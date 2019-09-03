@@ -6,6 +6,16 @@ import { createAction, props } from '@ngrx/store';
 import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Product } from 'libs/ps/util/src/lib/models/product';
 
+export const initiliazeFilters = createAction('[Filters] Init filters');
+export const initiliazeProducts = createAction('[Filters] Init products');
+
+export const loadFail = createAction('Errors', props<{ newError: any }>());
+
+export const loadCategoriesSuccess = createAction(
+  '[Filters] Load categories Success',
+  props<{ categories: string[] }>()
+);
+
 export const loadManufacturersSuccess = createAction(
   '[Filters] Load manufacturers Success',
   props<{ manufacturers: Manufacturer[] }>()
@@ -17,7 +27,7 @@ export const loadDiametersSuccess = createAction(
 );
 
 export const loadProductsSuccess = createAction(
-  '[ProductList] Load products Success',
+  '[Products] Load products Success',
   props<{ products: Product[] }>()
 );
 
@@ -34,6 +44,11 @@ export const changeManufacturers = createAction(
 export const changeDiameter = createAction(
   '[Filters] ChangeDiameter',
   props<{ newDiameter: number }>()
+);
+
+export const selectProduct = createAction(
+  '[Products] Select product',
+  props<{ selectedProduct: Product }>()
 );
 
 export const foundTrimbleId = createAction(

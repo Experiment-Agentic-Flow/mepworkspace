@@ -11,11 +11,7 @@ import {
   Action
 } from '@ngrx/store';
 import * as PSActions from './ps-shell.actions';
-
-// -------------------------------ERROR--------------------------------------------
-export interface ErrorState {
-  error: any;
-}
+import { Product } from 'libs/ps/util/src/lib/models/product';
 
 // -------------------------------TRIMBLE ID--------------------------------------------
 export interface TrimbleIdState {
@@ -52,6 +48,8 @@ export function reducerTrimbleId(
 }
 
 // -------------------------------FILTERS--------------------------------------------
+export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
+
 export interface FiltersState {
   categories: string[];
   manufacturers: Manufacturer[];
@@ -60,6 +58,8 @@ export interface FiltersState {
   selectedCategory: string;
   selectedManufacturers: string[]; // IDs
   selectedDiameter: number;
+
+  error: any;
 }
 
 export const initialFiltersState: FiltersState = {
@@ -67,13 +67,36 @@ export const initialFiltersState: FiltersState = {
   manufacturers: [],
   diameters: [],
 
-  selectedCategory: undefined,
-  selectedManufacturers: undefined,
-  selectedDiameter: undefined
+  selectedCategory: null,
+  selectedManufacturers: null,
+  selectedDiameter: null,
+
+  error: null
 };
 
 const filtersReducer = createReducer(
   initialFiltersState,
+  on(
+    PSActions.loadManufacturersSuccess,
+    (state, { manufacturers }): FiltersState => ({
+      ...state,
+      manufacturers: manufacturers ? manufacturers : []
+    })
+  ),
+  on(
+    PSActions.loadCategoriesSuccess,
+    (state, { categories }): FiltersState => ({
+      ...state,
+      categories: categories ? categories : []
+    })
+  ),
+  on(
+    PSActions.loadDiametersSuccess,
+    (state, { diameters }): FiltersState => ({
+      ...state,
+      diameters: diameters ? diameters : []
+    })
+  ),
   on(
     PSActions.changeCategory,
     (state, { newCategory }): FiltersState => ({
@@ -97,6 +120,15 @@ const filtersReducer = createReducer(
       selectedDiameter: newDiameter ? newDiameter : state.selectedDiameter
     })
   )
+  // on(
+  //   PSActions.initiliazeFilters,
+  //   (state, { categories, manufacturers, diameters }): FiltersState => ({
+  //     ...state,
+  //     categories: categories ? categories : [],
+  //     manufacturers: manufacturers ? manufacturers : [],
+  //     diameters: diameters ? diameters : []
+  //   })
+  // )
 );
 
 export function reducerFilters(
@@ -105,4 +137,82 @@ export function reducerFilters(
 ): FiltersState {
   return filtersReducer(state, action);
 }
-// -------------------------------PRODUCTS--------------------------------------------
+
+export const getCategories = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.categories
+);
+
+export const getManufacturers = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.manufacturers
+);
+
+export const getDiameters = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.diameters
+);
+
+// -----------------------------------------PRODUCTS------------------------------------
+export const getProductsState = createFeatureSelector<ProductsState>(
+  'Products'
+);
+
+export interface ProductsState {
+  products: Product[];
+  selectedProduct: Product;
+
+  error: any;
+}
+
+export const initialProductsState: ProductsState = {
+  products: [],
+  selectedProduct: null,
+
+  error: null
+};
+
+const productsReducer = createReducer(
+  initialProductsState,
+  on(
+    PSActions.loadProductsSuccess,
+    (state, { products }): ProductsState => ({
+      ...state,
+      products
+    })
+  ),
+  on(
+    PSActions.selectProduct,
+    (state, { selectedProduct }): ProductsState => ({
+      ...state,
+      selectedProduct
+    })
+  ),
+  on(PSActions.initiliazeProducts, (state): ProductsState => ({ ...state }))
+);
+
+export function reduceProducts(
+  state: ProductsState | undefined,
+  action: Action
+): ProductsState {
+  return productsReducer(state, action);
+}
+
+// -------------------------------ERROR--------------------------------------------
+export interface ErrorState {
+  error: any;
+}
+
+export const initialErrorState: ErrorState = {
+  error: null
+};
+
+export const getFiltersError = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.error
+);
+
+export const getProdutsError = createSelector(
+  getProductsState,
+  (state: ProductsState) => state.error
+);

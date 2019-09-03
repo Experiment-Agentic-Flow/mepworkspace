@@ -24,6 +24,14 @@ import {
   DxDataGridModule
 } from 'devextreme-angular';
 import { PsUtilModule } from '@contentselectorworkspacenew/ps/util';
+import { StoreModule } from '@ngrx/store';
+import {
+  reducerFilters,
+  reduceProducts,
+  reducerTrimbleId
+} from './+state/ps-shell.reducer';
+import { EffectsModule } from '@ngrx/effects';
+import { PSEffects } from './+state/ps-shell.effects';
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
@@ -46,7 +54,12 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     }),
     DxSelectBoxModule,
     DxTextBoxModule,
-    DxDataGridModule
+    DxDataGridModule,
+    StoreModule.forFeature('Filters', reducerFilters),
+    StoreModule.forFeature('Products', reduceProducts),
+    StoreModule.forFeature('TrimbleId', reducerTrimbleId),
+    EffectsModule.forRoot([PSEffects]),
+    EffectsModule.forFeature([PSEffects])
   ],
   declarations: [
     FiltersComponent,
