@@ -27,9 +27,10 @@ export class LoggerService {
       occured: new Date()
     }
 
-    if(log.type === 'error' || log.message.indexOf('removed from takeoff') !==-1){
+    if(log.type === 'error' && this.env.showToasts){
       this.toastService.createToast(log.message, type);
     }
+
     //does nothing but return log for now, redux adds 'new' log to state, replace with below when api is ready
     return of(log);
   //   return this.httpClient.post<Log>(this.env.loggerURI + '/logs',log).pipe(
@@ -37,6 +38,19 @@ export class LoggerService {
   //    catchError(this.handleError('createLog', log))
   //  );
  }
+
+ // put this one in to handle the 'remove from takeoff' which is different from what's happening in saveLog
+  saveShowMessage(type: string, message: string): Observable<Log> {
+    let log: Log = {
+      id: type + Date.now(),
+      type: type,
+      message: type + ': ' + message,
+      occured: new Date()
+    }
+
+    this.toastService.createToast(log.message, type);
+    return of(log);
+  }
 
 
 
