@@ -90,20 +90,6 @@ export class DataAccessMsdsService {
 
   constructor(private readonly httpClient: HttpClient) {}
 
-  getDiameters(category: string, manufacturer: string): Observable<Array<any>> {
-    const url =
-      `${this.baseUrl}ComponentCollections/list?CurrentPage=${
-        this.firstPage
-      }&ItemsOnPage=${
-        this.maxStep
-      }&Fields=attributeSets.catalogArticle.data.Diameter1,item.data.category&Filters=` +
-      encodeURIComponent(
-        `item.data.category="${category.toUpperCase()}"&&item.data.manufacturer="${manufacturer}"`
-      );
-    console.log(category + '' + manufacturer);
-    return this.getBatchData(url);
-  }
-
   /**
    *
    * Gets filtered manufacturers  by discipline and fitting with their coresponding productlines
@@ -215,14 +201,14 @@ export class DataAccessMsdsService {
   productsUrl = (
     manufacturers: string[],
     categories: string[],
+    diameter: number,
     currentPage = this.firstPage,
     itemsOnPage = this.maxStep
   ) => {
     let filters = '';
-    // if (manufacturerId) {
-    //   filters += `item.data.manufacturer="${manufacturerId}"&&`;
-    // }
-
+    if (diameter) {
+      filters += `attributeSets.catalogArticle.data.Diameter1=${diameter}&&`;
+    }
     if (manufacturers && manufacturers.length > 0) {
       filters += filters ? '(' : '';
       manufacturers.forEach(manufacturer => {
@@ -253,15 +239,55 @@ export class DataAccessMsdsService {
     return `${this.baseUrl}ComponentCollections/list`;
     // tslint:disable-next-line: semicolon
   };
+
   /**
    * Gets data from MS DS
    * @returns collection list
    */
   getProductList(
-    catgeories: string[],
-    manufacturers: string[]
+    categories: string[],
+    manufacturers: string[],
+    diameter: number
   ): Observable<any> {
-    return this.getBatchData(this.productsUrl(manufacturers, catgeories));
+    return this.getBatchData(
+      this.productsUrl(manufacturers, categories, diameter)
+    );
+  }
+
+  getDiameters(
+    categories: string[],
+    manufacturers: string[]
+  ): Observable<Array<any>> {
+    let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${
+      this.firstPage
+    }&ItemsOnPage=${
+      this.maxStep
+    }&Fields=attributeSets.catalogArticle.data.Diameter1,item.data.category&Filters=`;
+
+    let filters = '';
+
+    if (manufacturers && manufacturers.length > 0) {
+      filters += filters ? '(' : '';
+      manufacturers.forEach(manufacturer => {
+        filters += `item.data.manufacturer="${manufacturer}"||`;
+      });
+    }
+
+    if (categories && categories.length > 0) {
+      filters += filters ? '(' : '';
+      categories.forEach(category => {
+        filters += `item.data.category="${category}"||`;
+      });
+    }
+
+    if (filters.endsWith('&&') || filters.endsWith('||')) {
+      filters = filters.substring(0, filters.length - 2);
+    }
+    filters += filters.includes('(') ? ')' : '';
+
+    url += encodeURIComponent(filters);
+
+    return this.getBatchData(url);
   }
 
   // -----------------------------valve-----------------------------------------------
