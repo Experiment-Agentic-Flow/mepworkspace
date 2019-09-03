@@ -2,47 +2,69 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 
 import {
   DataAccessMsdsService,
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as util from 'libs/ps/util/src/lib/util-data';
+import { Store, select } from '@ngrx/store';
+import * as fromPSState from '../+state/ps-shell.reducer';
+import * as fromPSShellAction from './../+state/ps-shell.actions';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-filters',
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss']
 })
-export class FiltersComponent implements OnInit {
-  constructor(private readonly dataService: DataAccessMsdsService) {}
+export class FiltersComponent implements OnInit, OnDestroy {
+  diametersSubscription: Subscription;
+  constructor(private readonly filtersStore: Store<fromPSState.FiltersState>) {}
   categories = new Array<string>();
   manufacturers = new Array<Manufacturer>();
-  diameters = new Array<string>();
-
+  diameters = new Array<number>();
+  manufacturersSubscription: Subscription;
+  categoriesSubscription: Subscription;
   ngOnInit() {
-    this.categories = util.valvesCategories;
-    const diametersSet = new Set<string>();
-    console.log(this.categories[0]);
-    this.dataService
-      .getManufacturersAndProductLines('Piping', this.categories)
+    this.filtersStore.dispatch(fromPSShellAction.initiliazeFilters());
+
+    this.categoriesSubscription = this.filtersStore
+      .pipe(select(fromPSState.getCategories))
+      .subscribe(data => {
+        this.categories = data;
+      });
+
+    this.manufacturersSubscription = this.filtersStore
+      .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
         this.manufacturers = data;
-        console.log(data);
-        const manufacturersIds = this.manufacturers.map(m => m.id);
-        this.dataService
-          .getDiameters(this.categories, manufacturersIds)
-          .subscribe(data1 => {
-            data1.forEach(diam => {
-              const d1 = diam['attributeSets.catalogArticle.data.Diameter1'];
-              if (d1) {
-                diametersSet.add(d1);
-              }
-            });
-            this.diameters = Array.from(diametersSet);
-            console.log(this.diameters);
-          });
       });
+
+    this.diametersSubscription = this.filtersStore
+      .pipe(select(fromPSState.getDiameters))
+      .subscribe(data => {
+        const diametersSet = new Set<number>();
+        data.forEach(diam => {
+          const d1 = diam['attributeSets.catalogArticle.data.Diameter1'];
+          if (d1) {
+            diametersSet.add(d1);
+          }
+        });
+        this.diameters = Array.from(diametersSet).sort();
+      });
+  }
+
+  ngOnDestroy(): void {
+    if (this.manufacturersSubscription) {
+      this.manufacturersSubscription.unsubscribe();
+    }
+    if (this.categoriesSubscription) {
+      this.manufacturersSubscription.unsubscribe();
+    }
+    if (this.diametersSubscription) {
+      this.diametersSubscription.unsubscribe();
+    }
   }
 }
