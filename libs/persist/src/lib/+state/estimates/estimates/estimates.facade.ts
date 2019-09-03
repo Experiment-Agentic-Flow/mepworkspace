@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 
 @Injectable({
@@ -51,5 +51,10 @@ export class EstimatesFacade {
 
   duplicateEstimate(model: DuplicateEstimateViewModel) {
     this.store.dispatch(new DuplicateEstimate(model));
+  }
+
+   //used by all estimate effects when api call fails
+   raiseApiError(errorMessage: any) {
+    this.store.dispatch(new ApiErrorEstimates(errorMessage));
   }
 }
