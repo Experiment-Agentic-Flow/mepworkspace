@@ -29,7 +29,7 @@
     <div #scroll class="scroll-box">
       <div class="align-items-center" *ngFor="let x of libraryTypes">
         <div class="row d-flex align-items-center ml-0 mr-0 "[id]="'name + x.type'" (click)="status(x)"
-          style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; ">
+          style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; cursor: pointer; ">
           <span class="centerVertical" style="padding: 10px; float: right">
             <icon-button fontIcon="true" id="grid-icon-button" icon="chevron_right"
               [pressed]="!x.status" pressedIcon="chevron_down" [shouldShowCircle]="true" style="position: relative">
@@ -59,7 +59,7 @@
             </div>
             <span class="online-indicator" style="margin-top: 17px;margin-right: 10px;"></span>
             <div class="col-2 status" style="margin-top: 14px;">Online</div>
-            <div *ngIf= "x.type === 'wbs'" class="col-auto more-menu" style="margin-left: 27px; float: right; cursor: pointer; text-align: right;">
+            <div *ngIf= "x.type === 'wbs'" class="col-auto more-menu" style=" float: right; cursor: pointer; text-align: right;">
               <more-menu></more-menu>
             </div>
             </div>
