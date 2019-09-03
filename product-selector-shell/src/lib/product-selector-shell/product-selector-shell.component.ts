@@ -10,6 +10,9 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./product-selector-shell.component.scss']
 })
 export class ProductSelectorShellComponent implements OnInit {
+  primaryButtonTextName = 'place';
+  secondaryButtonTextName = 'cancel';
+
   constructor() {}
 
   ngOnInit() {}
