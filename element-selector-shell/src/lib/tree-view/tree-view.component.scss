@@ -74,6 +74,7 @@
     background-color: $col_white !important;
     .dx-treeview-node-container {
       .dx-treeview-node {
+        padding-left: 18px;
         line-height: 18px;
         .selected-tree-item {
           background-color: $col_trimble_blue_mid;
