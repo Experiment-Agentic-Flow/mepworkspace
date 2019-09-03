@@ -31,7 +31,7 @@ export const changeProductLine = createAction(
 
 export const loadManufacturersSuccess = createAction(
   '[TreeView] Load manufacturers Success',
-  props<{ manufacturers: Manufacturer[] }>()
+  props<{ manufacturers: Manufacturer[], noContent: boolean }>()
   // TODO RAI change with   props< Manufacturer[]>()
 );
 
@@ -50,6 +50,7 @@ export const loadSelectablePropertiesContentSuccess = createAction(
   props<{
     selectablePropertiesContent: SelectableProperties;
     components: any[];
+    noContent: boolean;
   }>()
 );
 

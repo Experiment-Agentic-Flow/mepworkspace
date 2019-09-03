@@ -8,7 +8,9 @@ import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-ms
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
-import { map } from 'rxjs/operators';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { HttpErrorResponse } from '@angular/common/http';
+import { NO_CONTENT } from 'http-status-codes';
 
 @Component({
   selector: 'app-tree-view',
@@ -23,9 +25,14 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   selectedProductLineId = '';
   readonly unspecifiedManufacturerName = 'Unspecified';
   readonly genericManufacturerName = 'Generic';
+  noContentWarning: Subscription;
+  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
+    status: NO_CONTENT
+  });
 
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
+    private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>
   ) {}
 
@@ -37,18 +44,23 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     this.manufacturersSubscription = this.productsStore
       .pipe(select(fromESState.getManufacturers))
       .subscribe(data => {
-        data.forEach(manufacturer =>
+        data.manufacturers.forEach(manufacturer => {
           manufacturer.productLineList.sort((x, y) => {
             return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
               ? -1
               : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
               ? 1
               : 0;
-          })
-        );
-        this.manufacturers = data;
-
+          });
+          manufacturer.productLineList.forEach(productLine => {
+            productLine.tags = manufacturer.name;
+          });
+        });
+        this.manufacturers = data.manufacturers;
         this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
+        data.noContent
+          ? this.handlerService.noDataError()
+          : this.handlerService.noDisplayDataWarning();
       });
 
     this.loadingScreenSubscription = this.productsStore
@@ -67,6 +79,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
     if (this.loadingScreenSubscription) {
       this.loadingScreenSubscription.unsubscribe();
+    }
+    if (this.noContentWarning) {
+      this.noContentWarning.unsubscribe();
     }
   }
 
