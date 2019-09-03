@@ -79,6 +79,7 @@ class UniqueDrawingNameValidatorStubDirective {
 class BusyStubDirective {
   @Input() mepBusy;
   @Input() mepBusySize;
+  @Input() mepBusyPosition;
 }
 
 describe('TakeoffComponent', () => {
