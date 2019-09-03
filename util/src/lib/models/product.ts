@@ -4,7 +4,7 @@
 import { Entity } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export interface Product extends Entity {
-  manufacturerName?: string;
+  manufacturerName: string;
   diameter1Description: string;
   diameter1: number;
   valveAngle: string;
@@ -14,5 +14,6 @@ export interface Product extends Entity {
   minimumMediumTemperature: string;
   maximumMediumTemperature: string;
   articleNumber: string;
-  gtin?: string;
+  gtin: string;
+  trimbimUrl: string;
 }
