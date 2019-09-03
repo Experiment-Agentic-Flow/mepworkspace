@@ -117,8 +117,6 @@ describe('TakeoffTicksheetComponent', () => {
     get allTakeoff$() {return of(<any> []);},
     get auditTrail$() {return of(<any> []) ;},
     collapseTicksheetPanel(x: boolean) { },
-    get writeAuditRecord$() {return of(false)},
-    writeAuditRecord() {},
     isTicksheetCollapsed$: of(false)
   };
 
@@ -166,7 +164,6 @@ describe('TakeoffTicksheetComponent', () => {
   const picklistFacadeStub = <any>{
     allPicklistParts$: of([]),
     allPicklists$: of([]),
-    writeAuditRecord$: of([]),
     takeoffPicklistId$: of({}),
     autoAssignedSize$: of([]),
     unloadPricing() {},
@@ -426,6 +423,7 @@ describe('TakeoffTicksheetComponent', () => {
       expect(emissions).toEqual([true]);
     });
 
+    //devnote: fails inconsistently
     xit('should emit true when in graphical takeoff and the selected drawing is physical one and a scale has been selected', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);

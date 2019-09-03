@@ -1,3 +1,4 @@
+import { TakeoffFacade } from './takeoff.facade';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -19,6 +20,7 @@ import { TakeoffService } from './services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
 import { TakeoffDataModel } from './models/takeoff-model';
 import { LogsFacade } from '@hcworkspace/logger';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class TakeoffEffects {
@@ -29,7 +31,7 @@ export class TakeoffEffects {
       //devnote: can have a null action.payload.secondaryPayload but it exists in state.  
       //This infers we're in the estimate and doing a delete on an existing estimate
       //and secondaryPayload cache/Map isn't yet set in the takeofffacade, so retrieve it from state
-      if (!action.payload.secondaryPayload) { 
+      if (!action.payload.secondaryPayload) {
         const target = state.takeoff.auditTrail.find(x => x.id === action.payload.itemId);
         if (target) {
           action.payload.secondaryPayload = target;
@@ -60,6 +62,7 @@ export class TakeoffEffects {
     },
     onError: (action: SaveTakeoff, error) => {
       this.logsFacade.saveLog('Error saving Takeoff', 'error');
+      this.apiErrorRaise(error, 'SaveTakeoff');
       return new TakeoffSaveError(error);
     }
   });
@@ -76,6 +79,7 @@ export class TakeoffEffects {
     },
     onError: (action: LoadTakeoff, error) => {
       console.error('Error', error);
+      this.apiErrorRaise(error, 'LoadTakeoff');
       return new TakeoffLoadError(error);
     }
   });
@@ -92,6 +96,7 @@ export class TakeoffEffects {
     },
     onError: (action: ChangeTakeoffScale, error) => {
       console.error('Error', error);
+      this.apiErrorRaise(error, 'ChangeTakeoffScale');
       return new TakeoffLoadError(error);
     }
   });
@@ -109,6 +114,7 @@ export class TakeoffEffects {
     },
     onError: (action: DeleteTakeoff, error) => {
       this.logsFacade.saveLog('Error deleting takeoff: ' + error, 'error');
+      this.apiErrorRaise(error, 'DeleteTakeoff');
       return new DeleteTakeoffError(error);
     }
 
@@ -117,6 +123,26 @@ export class TakeoffEffects {
   constructor(
     private dataPersistence: DataPersistence<TakeoffState>,
     private takeoffService: TakeoffService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private takeoffFacade: TakeoffFacade
+
   ) { }
+  errorMessage = { customText: '', error: '' }
+
+  private apiErrorRaise(error: any, action: string) {
+    if (error instanceof HttpErrorResponse) {
+      //Backend returns unsuccessful response codes such as 404, 500 etc.				  
+      console.error('Backend returned status code: ', error.status);
+      console.error('Response body:', error.message);
+      this.errorMessage.customText = "Backend returned error message in action: " + action + ".";
+      this.errorMessage.error = JSON.stringify(error.message);
+    }
+    else {
+      //A client-side or network error occurred.	          
+      console.error('A client-side or network error occurred: ', error.message);
+      this.errorMessage.customText = "A client-side or network error occurred in action: " + action + ".";
+      this.errorMessage.error = JSON.stringify(error.message);
+    }
+    this.takeoffFacade.raiseApiError(this.errorMessage);
+  }
 }
