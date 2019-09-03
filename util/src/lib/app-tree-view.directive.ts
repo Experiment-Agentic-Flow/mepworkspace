@@ -4,7 +4,13 @@
 
 import { Directive, HostListener, ContentChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
-import { selectedClassName, treeViewNodeLeaf, treeViewItem } from './util-data';
+import {
+  selectedClassName,
+  treeViewNodeLeaf,
+  treeViewItem,
+  eventType,
+  stateFocused
+} from './util-data';
 
 @Directive({
   selector: '[appTreeViewDirective]'
@@ -45,6 +51,11 @@ export class TreeViewDirective {
           this.isSelection = true;
         } else {
           this.deselectElement(event);
+        }
+      } else {
+        if (event.event.type === eventType.DxClick) {
+          const elements = document.getElementsByClassName(stateFocused);
+          elements.item(1).classList.remove(stateFocused);
         }
       }
     }

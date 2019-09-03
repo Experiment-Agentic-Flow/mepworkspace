@@ -220,10 +220,16 @@ export const textEditor = 'dx-texteditor-input';
 export const textBoxId = 'treeview-text-box';
 export const selectedClassName = 'selected-tree-item';
 export const treeViewNodeLeaf = 'dx-treeview-node-is-leaf';
+export const stateFocused = 'dx-state-focused';
 export const keyCodes = {
+  BackSpace: 8,
   ArrowUp: 38,
-  ArrowDown: 40
+  ArrowDown: 40,
+  Delete: 46
 };
 export const keyEvent = {
   KeyUp: 'keyup'
+};
+export const eventType = {
+  DxClick: 'dxclick'
 };
