@@ -20,7 +20,7 @@ export const environment = {
     drawingScalesURI : "https://dev-services.trimbleplatform.ninja/canvasutilities",
     honeycombProductSKU : "HON-LCC-PROD-D",
     drawingConvertURI : "https://dev-services.trimbleplatform.ninja/conversions",
-    summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
+    //summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
 
     socketsURI : "wss://dev-services.trimbleplatform.ninja/sockets/ws",
@@ -32,7 +32,7 @@ export const environment = {
     //licenseURI : "http://localhost:5000/licenses",
     //estimateURI : "http://localhost:49791/estimates",
     //takeoffURI : "http://localhost:49792/takeoffs",
-    //summaryURI : "http://localhost:5000/summaries/summary",
+    summaryURI : "http://localhost:5000/summaries/summary",
 
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 

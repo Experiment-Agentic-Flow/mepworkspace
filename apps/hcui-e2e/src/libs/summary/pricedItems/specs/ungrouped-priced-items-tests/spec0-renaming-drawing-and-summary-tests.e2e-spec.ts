@@ -2,7 +2,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
-import { SeedDataUtils, Estimate } from "../../utils/seed-data.util";
+import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
@@ -11,6 +11,7 @@ import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-he
 import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
 import { formatNumber } from "@angular/common";
+import { Estimate } from "../../utils/models/estimate.model";
 
 describe('Grouped Priced Items - Renaming drawing and grouping by drawing Tests', () => {
   const estimateName = generateUniqueName('GroupedPricedItemsRenamingDrawingAndGroupingTests');
@@ -122,8 +123,8 @@ describe('Grouped Priced Items - Renaming drawing and grouping by drawing Tests'
   ]
 
   beforeAll(async (done) => {
-    await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-    await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+    await loginIfUserIsNotAlreadyLoggedIn();
+    await seeder.login();
     estimate = await seeder.createEstimate(estimateName, '0000001');
 
     await seeder.seedDataForEstimate(

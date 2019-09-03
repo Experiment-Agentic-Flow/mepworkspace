@@ -17,15 +17,14 @@ describe('Ungrouped Priced Items - Grid Tests', () => {
     const estimatesPage = new EstimatesPage();
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
         await seeder.seedData(
             estimateName,
             '0000001',
             fileName,
             takeoffData);
         
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
