@@ -4,5 +4,12 @@
     <div class="col-4"><app-product-list></app-product-list></div>
     <div class="col-4"><app-product-details></app-product-details></div>
   </div>
+  <div class="row">
+    <div class="col-12">
+      <app-ok-cancel-buttons
+        [primaryButtonTextName]="primaryButtonTextName | translate"
+        [secondaryButtonTextName]="secondaryButtonTextName | translate"
+      ></app-ok-cancel-buttons>
+    </div>
+  </div>
 </div>
-<app-ok-cancel-buttons></app-ok-cancel-buttons>

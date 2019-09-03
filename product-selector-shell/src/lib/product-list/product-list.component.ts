@@ -43,10 +43,11 @@ export class ProductListComponent implements OnInit {
    */
   getEntities() {
     const manufacturersIds = this.manufacturersList.map(m => m.id);
+    const diameter = undefined;
+    this.cachedEntities = new Array<Product>();
     this.dataService
-      .getProductList(this.categories, manufacturersIds)
+      .getProductList(this.categories, manufacturersIds, diameter)
       .subscribe(result => {
-        this.cachedEntities = new Array<Product>();
         result.forEach((element: any) => {
           const imageUrl = this.dataService.getJsonProperty(
             element,

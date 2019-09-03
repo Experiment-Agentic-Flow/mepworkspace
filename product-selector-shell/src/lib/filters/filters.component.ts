@@ -5,7 +5,6 @@
 import { Component, OnInit } from '@angular/core';
 
 import {
-  FilterItem,
   DataAccessMsdsService,
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
@@ -31,14 +30,15 @@ export class FiltersComponent implements OnInit {
       .subscribe(data => {
         this.manufacturers = data;
         console.log(data);
-
+        const manufacturersIds = this.manufacturers.map(m => m.id);
         this.dataService
-          .getDiameters(this.categories[0], this.manufacturers[0].id)
+          .getDiameters(this.categories, manufacturersIds)
           .subscribe(data1 => {
             data1.forEach(diam => {
-              diametersSet.add(
-                diam['attributeSets.catalogArticle.data.Diameter1']
-              );
+              const d1 = diam['attributeSets.catalogArticle.data.Diameter1'];
+              if (d1) {
+                diametersSet.add(d1);
+              }
             });
             this.diameters = Array.from(diametersSet);
             console.log(this.diameters);
