@@ -154,7 +154,14 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   tryToSelect(event: any) {
-    if (this.searchValue) {
+    if (event) {
+      if (
+        this.searchValue === this.emptyString &&
+        this.manufacturers.length === 1 &&
+        this.manufacturers[0].productLineList.length === 1
+      ) {
+        this.treeViewDirective.selectLast();
+      }
       const result = [];
       for (const manufacturer of this.manufacturers) {
         const matchingProductLines = manufacturer.productLineList.filter(
@@ -183,7 +190,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   keyDownEvent(event: any) {
-    console.log(event);
     if (
       event.event.keyCode === this.keyCodes.ArrowUp ||
       event.event.keyCode === this.keyCodes.ArrowDown
@@ -199,7 +205,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       if (event.event.type === 'keyup') {
         this.passFocus();
       }
-      this.treeViewDirective.deselectElement();
+      this.treeViewDirective.deselectElement({
+        itemElement: document
+          .getElementsByClassName(this.treeViewDirective.selectedClassName)
+          .item(0)
+      });
     }
   }
 
@@ -229,7 +239,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   noResultsDisplayed(): boolean {
-    console.log(document.getElementsByClassName('dx-treeview-item'));
     return document.getElementsByClassName('dx-treeview-item').length === 0;
   }
 }

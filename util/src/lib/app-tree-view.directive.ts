@@ -2,13 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  Directive,
-  HostListener,
-  ContentChild,
-  Output,
-  EventEmitter
-} from '@angular/core';
+import { Directive, HostListener, ContentChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 
 @Directive({
@@ -17,17 +11,13 @@ import { DxTreeViewComponent } from 'devextreme-angular';
 export class TreeViewDirective {
   constructor() {}
 
-  static readonly keyCodes = {
-    Backspace: 8
-  };
-
   @ContentChild(DxTreeViewComponent, { static: false })
   treeView: DxTreeViewComponent;
 
   selectedItem: any;
   selectedItemId: string;
   private isSelection = false;
-  private readonly className = 'selected-tree-item';
+  readonly selectedClassName = 'selected-tree-item';
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.treeView) {
@@ -38,24 +28,28 @@ export class TreeViewDirective {
       }
       if (!event.itemData.productLineList) {
         if (
-          !this.selectedItem ||
-          this.selectedItem.itemData.id !== event.itemData.id
+          (!this.selectedItem ||
+            !this.selectedItem.itemData ||
+            this.selectedItem.itemData.id !== event.itemData.id) &&
+          !event.itemElement.className.includes(this.selectedClassName)
         ) {
           if (this.selectedItem) {
             this.deselectElement();
           }
           this.selectedItem = event;
-          this.selectedItem.itemElement.classList.add(this.className);
+          this.selectedItem.itemElement.classList.add(this.selectedClassName);
           this.isSelection = true;
         } else {
-          this.deselectElement();
+          this.deselectElement(event);
         }
       }
     }
   }
 
   @HostListener('itemsChange') onItemsChange() {
-    this.selectedItem = undefined;
+    if (this.selectedItem) {
+      this.deselectElement();
+    }
   }
 
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
@@ -65,7 +59,7 @@ export class TreeViewDirective {
         event.itemData.id === this.selectedItem.itemData.id) ||
       (this.selectedItemId && this.selectedItemId === event.itemData.id)
     ) {
-      event.itemElement.classList.add(this.className);
+      event.itemElement.classList.add(this.selectedClassName);
       this.selectedItem = event;
       this.selectedItemId = undefined;
     }
@@ -80,8 +74,22 @@ export class TreeViewDirective {
     }
   }
 
-  deselectElement(): void {
-    this.selectedItem.itemElement.classList.remove(this.className);
+  deselectElement(event?: any): void {
+    if (event) {
+      event.itemElement.classList.remove(this.selectedClassName);
+    } else {
+      this.selectedItem.itemElement.classList.remove(this.selectedClassName);
+    }
     this.selectedItem = undefined;
+    this.selectedItemId = undefined;
+  }
+
+  selectLast(): void {
+    const lastElement = document
+      .getElementsByClassName('dx-treeview-node-is-leaf')
+      .item(0)
+      .getElementsByClassName('dx-treeview-item');
+    lastElement.item(0).classList.add(this.selectedClassName);
+    this.selectedItem = { itemElement: lastElement.item(0) };
   }
 }
