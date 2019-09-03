@@ -115,10 +115,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.buildItemRows(this.library.items);
 
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+        this.padContentWrapper();
     }
 
     ngOnInit() {
         //this.initializeForNewLibrary();
+        const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
+        this.contentWrapper = elems[0] as HTMLDivElement;
     }
 
     ngAfterViewChecked() {
@@ -621,6 +624,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+
+        this.padContentWrapper();
     }
 
     costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
@@ -659,6 +664,20 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             itemRow.item.costs[costKeyNew].costCenter = costCenter;
         });
+    }
+
+    private contentWrapper: HTMLDivElement;
+
+    private padContentWrapper() {
+        if (this.contentWrapper && this.library.items.length > 0) {
+            const n = this.library.items.length;
+            // 64 = row height
+            const total = n * 64;
+            if (total < this.contentWrapper.parentElement.clientHeight) 
+            {
+                this.contentWrapper.style.minHeight = (total + 200) + "px"; // 200 = height of CT dropdown
+            }
+        }
     }
 }
 

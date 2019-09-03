@@ -1,3 +1,4 @@
+// TODO: disabled style
 import { Component, Input, Output, ContentChild, TemplateRef, SimpleChanges, EventEmitter, ChangeDetectorRef } from "@angular/core"
 import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
 import { Key } from "wijmo/wijmo";
@@ -14,7 +15,8 @@ import { Key } from "wijmo/wijmo";
     ]
 })
 export class BsComboBoxComponent extends BaseDropdown {
-    @ContentChild(TemplateRef, /* TODO: add static flag */ {static:false}) itemTemplate: TemplateRef<any>;
+    // Need true for valid itemTemplate
+    @ContentChild(TemplateRef, {static:true}) itemTemplate: TemplateRef<any>;
 
     // Optional
     @Input() placeholder: string;
@@ -121,6 +123,7 @@ export class BsComboBoxComponent extends BaseDropdown {
 
     onKeyUp(event: KeyboardEvent) {
         if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
+            // This will flicker the blue line. Still need the line?
             this.focused = true;
             if (this.focused) {
                 this.isError = false;
@@ -171,7 +174,9 @@ export class BsComboBoxComponent extends BaseDropdown {
 
     private findSelectedValue(value: any) {
         this._selectedValue = value;
-        this._selectedItem = this.items.mustFind(i => i.key == value);
+        if (value) {
+            this._selectedItem = this.items.mustFind(i => i.key == value);
+        }
     }
 
     private _selectedItem: BsBaseItem;

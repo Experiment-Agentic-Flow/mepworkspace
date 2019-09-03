@@ -29877,6 +29877,7 @@ var MEPCanvas = (function(self) {
     self.utils.setCursors(self.CURSORS.default,self.CURSORS.hover);
     self.canvas.fireMiddleClick = true;
     self.endRun();
+    
   }
 
   function setActiveRevisionId(revisionId) {

@@ -16,9 +16,9 @@ import {
   CanvasCommandRequest
 } from '@hcworkspace/persist';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
-import { ContentDataService } from '@hcworkspace/content-data';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
+import { TicksheetService } from '@hcworkspace/ticksheet';
 @Component({
   selector: 'mep-takeoff',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -104,8 +104,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   auditTrail$ = this.takeoffFacade.auditTrail$;
   canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
 
-  showTakeoffInstructions$ = this.contentDataService.showTakeoffInstructions$();
-  showScaleInstructions$ = this.contentDataService.showScaleInstructions$(true);
+  showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
+  showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(true);
 
   collapseVisible = true;
   // objectToSave: TakeoffViewModel;
@@ -115,7 +115,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
     private router: Router,
-    private contentDataService: ContentDataService
+    private ticksheetService: TicksheetService,
   ) { }
 
   ngOnInit() {
@@ -278,8 +278,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           //notify('Object deleted event.', 'success', 1000);
           //this.clearNotificationMessage();
           // deleteId is the id of the first item taken off
-          const deleteId = event.data.objects[0].groupId;
-          this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
+
+
+          // this is redundant -- takeoff tickshee is firing the delete -- in redux we get 
+          // double deleteTakeoff actions
+          // const deleteId = event.data.objects[0].groupId;
+          // this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
           break;
         default:
           console.log('Invalid data action');
@@ -299,29 +303,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       primaryPayload: rawShapes
     };
 
-    //devnote: set the quantity on the audittrail record since canvas changes haven't filled it in yet
-    // objectToSave.secondaryPayload.quantity = parseFloat(event.data.groupCount.countedLength === 0 ? this.roundTo(event.data.groupCount.countedCount, 2) : this.roundTo(event.data.groupCount.countedLength, 2));
-
     return objectToSave;
   }
-
-  // roundTo(n, digits) {
-  //   let negative = false;
-  //   if (!digits) {
-  //     digits = 0;
-  //   }
-  //   if (n < 0) {
-  //     negative = true;
-  //     n = n * -1;
-  //   }
-  //   const multiplicator = Math.pow(10, digits);
-  //   n = parseFloat((n * multiplicator).toFixed(11));
-  //   n = (Math.round(n) / multiplicator).toFixed(digits);
-  //   if (negative) {
-  //     n = (n * -1).toFixed(digits);
-  //   }
-  //   return n;
-  // }
 
   onTicksheetDataEvent(event: any) {
 
@@ -335,24 +318,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
 
     this.takeoffFacade.saveTakeoff(objectToSave, null);
-  }
-
-
-  compareDate(date1: Date, date2: Date) {
-    // With Date object we can compare dates them using the >, <, <= or >=.
-    // The ==, !=, ===, and !== operators require to use date.getTime(),
-    // so we need to create a new instance of Date with 'new Date()'
-    let d1 = new Date(date1); let d2 = new Date(date2);
-
-    // Check if the dates are equal
-    let same = d1.getTime() === d2.getTime();
-    if (same) return 0;
-
-    // Check if the first is greater than second
-    if (d1 > d2) return 1;
-
-    // Check if the first is less than second
-    if (d1 < d2) return -1;
   }
 
   setPrimaryPayload(itemId) {
@@ -415,6 +380,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearActiveCommand(this.activeCommandId);
         }
         if (event.data.groupId) {
+          console.log('takeoff onNotifyUser row calling facade deleteTakeoff');
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
         }
         this.clearNotificationMessage();
