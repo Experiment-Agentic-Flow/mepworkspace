@@ -20,18 +20,12 @@ export class SeedDataUtils {
   private pathToDrawings = '../../../../../test-data/pdf-drawings/';
 
   private httpService = new HttpService();
-  private userService = new UserService(this.httpService);
+  private userService = new UserService();
 
-  async login(username: string, password: string) {
-    const loginResult = await this.userService.login(username, password);
-    this.httpService.headers['Authorization'] = `Bearer ${loginResult.accessToken}`
-    this.isUserLoggedIn = true;
-    return this.uuid = loginResult.uuid;
+  async login() {
+    const authInfo = await this.userService.getAuthInfo();
+    this.httpService.headers['Authorization'] = `Bearer ${authInfo.accessToken}`;
   }
-
-  async chooseCustomer(customerId: string): Promise<void> {
-    await this.userService.chooseCustomer(customerId);
-  }  
 
   async seedData(estimateName: string, estimateId: string, drawingName: string, data: Takeoff[]) {
     if (!this.isUserLoggedIn) { throw new Error('You must login first.'); }

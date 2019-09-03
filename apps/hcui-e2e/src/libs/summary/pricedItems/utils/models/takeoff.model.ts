@@ -1,3 +1,11 @@
+export interface AuditView {
+  id: string;
+  itemId: string;
+  auditType: string;
+  primaryPayload: string;
+  secondaryPayload: string;
+}
+
 export class Takeoff {
   changedLabor?: number;
   unit?: string;
