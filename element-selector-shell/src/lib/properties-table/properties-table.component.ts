@@ -497,8 +497,8 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    */
   keyDownEvent(event: any) {
     if (
-      event.event.keyCode === this.keyCodes.ArrowUp ||
-      event.event.keyCode === this.keyCodes.ArrowDown
+      event.event.keyCode === keyCodes.ArrowUp ||
+      event.event.keyCode === keyCodes.ArrowDown
     ) {
       event.element.nextElementSibling.focus();
     }
