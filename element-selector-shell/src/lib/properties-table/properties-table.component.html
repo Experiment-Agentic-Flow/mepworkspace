@@ -32,7 +32,8 @@
           : noSelectedProductLine(prop.propertyName)
           ? noPlsMessage
           : noResultsMessage
-      " pageLoadMode="scrollBottom" (onItemClick)="selectDeselectEvent($event, prop)" appListViewDirective>
+      " pageLoadMode="scrollBottom" (onItemClick)="selectDeselectEvent($event, prop)" showScrollbar="always"
+      appListViewDirective>
       <div *dxTemplate="let data of 'item'">
         <div>{{ data.displayValue }}</div>
       </div>
