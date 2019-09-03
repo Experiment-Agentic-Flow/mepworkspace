@@ -25,6 +25,9 @@
 
     .tree-view {
       height: inherit;
+      ::ng-deep.dx-treeview-toggle-item-visibility {
+        left: 0px;
+      }
     }
 
     .minw-250 {
