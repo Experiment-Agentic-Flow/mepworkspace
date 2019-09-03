@@ -33869,15 +33869,21 @@ var MEPCanvas = (function(self) {
       return "Auto Count" === self.mode.name;
     };
 
-    var canPan = function(){
-      let allowed =  !isPatternSearch() && !self.hasTarget && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar);
+    var canPan = function() {
+      let allowed = !isPatternSearch() && !self.hasTarget && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar);
 
+      return allowed;
+    };
+
+    var panKey = function(key) {
+      var panKeys = [37, 38, 39, 40];
+      var allowed = panKeys.includes(key);
       return allowed;
     };
 
     self.canvas.on("mouse:down:before", function(event) {
       if (canPan() && !mouseDown) {
-        self.utils.setCursors(self.CURSORS.panning,self.CURSORS.panning);
+        self.utils.setCursors(self.CURSORS.panning, self.CURSORS.panning);
         // self.canvas.defaultCursor = "grabbing"; // does not always show grabbing cursor, no clue why
         // self.canvas.hoverCursor = "grabbing";
         mouseDown = true;
@@ -33896,24 +33902,24 @@ var MEPCanvas = (function(self) {
     });
 
     self.canvas.on("key:down", function(event) {
-      if (true) { //always enabled
+      if (panKey(event.keyCode)) {
 
         var delta;
 
         switch (event.keyCode) {
           case 37:
-            delta = new fabric.Point(-self.PANSTEP  * self.canvas.getZoom(), 0);
+            delta = new fabric.Point(-self.PANSTEP * self.canvas.getZoom(), 0);
             break;
           case 38:
-            delta = new fabric.Point(0, -self.PANSTEP  * self.canvas.getZoom());
+            delta = new fabric.Point(0, -self.PANSTEP * self.canvas.getZoom());
             break;
 
           case 39:
-            delta = new fabric.Point(self.PANSTEP  * self.canvas.getZoom(), 0);
-            break;     
-        
+            delta = new fabric.Point(self.PANSTEP * self.canvas.getZoom(), 0);
+            break;
+
           case 40:
-            delta = new fabric.Point(0, self.PANSTEP  * self.canvas.getZoom());
+            delta = new fabric.Point(0, self.PANSTEP * self.canvas.getZoom());
             break;
 
           default:
@@ -33927,7 +33933,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on("mouse:up", function(event) {
       if (mouseDown) {
-        self.utils.setCursors(self.CURSORS.default,self.CURSORS.hover);
+        self.utils.setCursors(self.CURSORS.default, self.CURSORS.hover);
         // self.canvas.defaultCursor = "default";
         // self.canvas.hoverCursor = "move";
         self.canvas.selection = true;
