@@ -19,7 +19,7 @@ import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
-import { Observable } from 'rxjs';
+
 @Component({
   selector: 'mep-takeoff',
   changeDetection: ChangeDetectionStrategy.OnPush,
