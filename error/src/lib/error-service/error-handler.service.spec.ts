@@ -16,6 +16,8 @@ import {
   NOT_FOUND
 } from 'http-status-codes';
 
+const NO_INTERNET_STATUS_CODE = 0;
+
 describe('ErrorHandlerService', () => {
   let service: ErrorHandlerService;
 
@@ -40,37 +42,63 @@ describe('ErrorHandlerService', () => {
     expect(service).toBeTruthy();
   });
 
-  // using
-  //   .cases(
-  //     [FORBIDDEN, 'Log in needed'],
-  //     [NETWORK_AUTHENTICATION_REQUIRED, 'Log in needed'],
-  //     [UNAUTHORIZED, 'Log in needed'],
-  //     [SERVICE_UNAVAILABLE, 'No internet'],
-  //     [INTERNAL_SERVER_ERROR, 'Server error'],
-  //     [512, 'Server error'],
-  //     [NOT_FOUND, 'Web address not found'],
-  //     [499, 'Web address not found'],
-  //     [null, 'General error'],
-  //     [0, 'General error']
-  //   )
-  //   .it('Should treat errors correctly (test case)', (statusCode, key) => {
-  //     const error = new Error(key);
-  //     const spy = spyOn(service.key, 'next').and.callThrough();
-  //     (error as any).rejection = new HttpErrorResponse({
-  //       status: statusCode
-  //     });
-  //     service.handleError(error);
-  //     expect(service.key.value).toEqual(key);
-  //     expect(spy).toHaveBeenCalledWith(error.message);
-  //     expect(spy).toHaveBeenCalledTimes(1);
-  //   });
-
   it('When rejection is null', () => {
-    const spy = spyOn(service.key, 'next').and.callThrough();
-    const error = new Error('General error');
-    service.handleError(error);
-    expect(service.key.value).toEqual('General error');
-    expect(spy).toHaveBeenCalledWith(error.message);
-    expect(spy).toHaveBeenCalledTimes(1);
+    const spyError = spyOn(service.keyError, 'next').and.callThrough();
+    const spyWarning = spyOn(service.keyWarning, 'next').and.callThrough();
+    const generalError = new Error('General error');
+
+    service.handleError(generalError);
+    service.noDataError();
+
+    expect(service.keyError.value).toEqual('General error');
+    expect(spyError).toHaveBeenCalledWith(generalError.message);
+    expect(spyError).toHaveBeenCalledTimes(1);
+    expect(spyWarning).toHaveBeenCalledTimes(1);
   });
+
+  it('make warning disappear', () => {
+    const spy = spyOn(service.keyWarning, 'next').and.callThrough();
+
+    service.noDisplayDataWarning();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+
+  });
+
+
+  using
+    .cases(
+      [UNAUTHORIZED, 'Log in needed'],
+      [FORBIDDEN, 'Log in needed'],
+      [NETWORK_AUTHENTICATION_REQUIRED, 'Log in needed'],
+      [NO_INTERNET_STATUS_CODE, 'No internet'],
+      [INTERNAL_SERVER_ERROR, 'Server error'],
+      [NOT_FOUND, 'Web address not found'],
+      [null, 'General error']
+    )
+    .it(
+      'Error types',
+      (statusError, errorName) => {
+        const spyErrors = spyOn(service.keyError, 'next').and.callThrough();
+        const error = new HttpErrorResponse({ status: statusError });
+
+        service.handleError(error);
+
+        expect(service.keyError.value).toEqual(errorName);
+        expect(spyErrors).toHaveBeenCalledWith(errorName);
+        expect(spyErrors).toHaveBeenCalledTimes(1);
+      });
+
+
+  using
+    .cases(
+      [undefined],
+      [null]
+    )
+    .it('error is undefined',
+      (value) => {
+        service.handleError(value);
+        const spy = spyOn(service.keyError, 'next').and.callThrough();
+        expect(spy).toHaveBeenCalledTimes(0);
+      });
 });
