@@ -41,8 +41,8 @@
             </ng-container>
         </li>
         <li *ngIf="includeOkCancel" class="centerVertical" style="float: right">
-            <button (click)="okClicked()" [ngClass]="okButtonEnabled? 'ok-button': 'ok-button-disabled'" i18n="@@Generic_OK">OK</button>
-            <button (click)="cancelClicked()" [ngClass]="cancelButtonEnabled? 'cancel-button': 'cancel-button-disabled'" i18n="@@Generic_Cancel">Cancel</button>
+            <button id="{{id}}Ok" (click)="okClicked()" [ngClass]="okButtonEnabled? 'ok-button': 'ok-button-disabled'" i18n="@@Generic_OK">OK</button>
+            <button id="{{id}}Cancel" (click)="cancelClicked()" [ngClass]="cancelButtonEnabled? 'cancel-button': 'cancel-button-disabled'" i18n="@@Generic_Cancel">Cancel</button>
         </li>
     </ul>
 </div>
