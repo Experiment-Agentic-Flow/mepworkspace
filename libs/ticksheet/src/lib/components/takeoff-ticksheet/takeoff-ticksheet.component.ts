@@ -52,27 +52,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() activeCommand: CanvasCommand;
   @Input() currencyCode: string;
   @Input() activeRun: any;
-
   @Input() activeDrawing: any; //pre-existing condition
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
-
   @Input() showTakeoffInstructions: boolean;
   @Input() showScaleInstructions: boolean;
-
-
   @Output() takeoffTicksheetCanvasEvent = new EventEmitter<CanvasCommandRequest>();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
-
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
   @Output() calibrateScaleEvent = new EventEmitter<any>();
   @Output() cancelCalibrateScaleEvent = new EventEmitter<any>();
   @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
-
   @Output() drawingSelectedEvent = new EventEmitter<any>();
-
   @Output() loadingEvent = new EventEmitter<any>();
-  //WriteAuditRecordEval = false;
   items: TakeoffPartView[];
   systems: FlatSystemsView[];
   auditTrail: any;
@@ -495,7 +487,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   saveData() {
-    //this.takeoffFacade.writeAuditRecord(true);
     this.tickSheetDataGrid.instance.saveEditData();
   }
 
@@ -514,7 +505,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (command) {
       this.takeoffTicksheetCanvasEvent.emit({ command: command, commandArgs: commandArgs, message: null });
     }
-
     //note: delete of row is handled in takeoffComponent onDataChanged for case 'Delete'
     //this call might still be necessary if the canvas object doesn't exist
     //todo move canvas command generation to the facade so the delete command is created there

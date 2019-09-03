@@ -61,7 +61,43 @@ describe('Auth Selectors', () => {
 
       const result = authQuery.isTrimbleAdmin(storeState);
       expect(result).toBeTruthy();
+    });
+
+    it('should return true for a valid auth', () => {
+      storeState.auth.authenticated = true;
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: null, jwt:  null }
+      storeState.auth.token.expires = "2199, 1, 1";
+      
+      const result = authQuery.validAuthentication(storeState);
+      expect(result).toBe(true);
+    });
+
+    it('should return false for an expired auth', () => {
+      storeState.auth.authenticated = true;
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: null, jwt:  null }
+      storeState.auth.token.expires = "1990, 1, 1";
+      
+      const result = authQuery.validAuthentication(storeState);
+      expect(result).toBe(false);
+    });
+
+    it('should be truthy for user name', () => {
+      storeState.auth.authenticated = true;
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: 'nmae', email: null, roles: null, jwt:  null }
+
+      const result = authQuery.getUserName(storeState);
+      expect(result).toBeTruthy();
+    });
+
+    it('should be truthy for user email', () => {
+      storeState.auth.authenticated = true;
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: 'nmae', email: 'email', roles: null, jwt:  null }
+
+      const result = authQuery.getUserEmail(storeState);
+      expect(result).toBeTruthy();
     })
+
+
   })
 
 });

@@ -40,7 +40,7 @@ import {
 } from '@hcworkspace/persist';
 import { StoreModule, Store } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
-import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
+import { TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetService } from '@hcworkspace/ticksheet';
 import { of } from 'rxjs';
 import { DrawingScaleComponent, DrawingsFacade, DrawingListComponent, FileUploadComponent } from '@hcworkspace/drawings';
 import { DrawingSelectComponent } from '@hcworkspace/drawings';
@@ -92,6 +92,7 @@ describe('TakeoffComponent', () => {
   let drawingFacadeStub: DrawingsFacade;
   let estimatesFacadeStub: EstimatesFacade;
   let contentDataServiceStub: ContentDataService;
+  let ticksheetStub: TicksheetService;
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -121,8 +122,7 @@ describe('TakeoffComponent', () => {
     addCanvasCommand(command: any) {},
     changeScale(scale: any) {},
     clearCanvasCommand() {},
-    collapseTicksheetPanel() {},
-    writeAuditRecord(write: boolean) {}
+    collapseTicksheetPanel() {}
   };
 
   drawingFacadeStub = <any>{
@@ -168,10 +168,12 @@ describe('TakeoffComponent', () => {
 
   contentDataServiceStub = <any>{
     searchItemProvided: () => { },
-    showTakeoffInstructions$() {},
-    showScaleInstructions$(show: boolean) {}
   };
 
+  ticksheetStub = <any> {
+    showTakeoffInstructions$(){},
+    showScaleInstructions$(show: boolean) {}
+  }
 
   MEPCanvasStub = {
     init: (options: any) => true,
@@ -314,7 +316,8 @@ describe('TakeoffComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
-        { provide: ContentDataService, useValue: contentDataServiceStub }
+        { provide: ContentDataService, useValue: contentDataServiceStub },
+        { provide: TicksheetService, useFactory: () => ticksheetStub}
       ]
     }).compileComponents();
   }));
@@ -380,16 +383,18 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
   });
 
-  it('should react to a data change delete event', () => {
-    spyOn(takeoffFacadeStub, 'deleteTakeoff');
-    component.onDataChanged({
-      action: 'delete',
-      data: {
-        objects: [{ id: 1, name: 'object1' }, { id: 2, name: 'object2' }, { id: 3, name: 'object3' }]
-      }
-    });
-    expect(takeoffFacadeStub.deleteTakeoff).toHaveBeenCalled();
-  });
+
+  // removed because data change / delete no longer fires deleteTakeoff on facade. takeoff-ticksheet is handling it
+  // it('should react to a data change delete event', () => {
+  //   spyOn(takeoffFacadeStub, 'deleteTakeoff');
+  //   component.onDataChanged({
+  //     action: 'delete',
+  //     data: {
+  //       objects: [{ id: 1, name: 'object1' }, { id: 2, name: 'object2' }, { id: 3, name: 'object3' }]
+  //     }
+  //   });
+  //   expect(takeoffFacadeStub.deleteTakeoff).toHaveBeenCalled();
+  // });
 
   it('should include the current drawing name as part of the secondary payload when saving the takeoff', () => {
     const facade: TakeoffFacade = TestBed.get(TakeoffFacade);

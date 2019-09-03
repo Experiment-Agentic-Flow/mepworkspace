@@ -31,7 +31,7 @@
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">
                 <!-- Combo item doesn't have url for router link -->
-                <a class="dropdown-item useEllipses" tabindex="-1" [ngClass]="item.disabled? 'disabled' : ''"
+                <a class="dropdown-item useEllipses centerVertical" tabindex="-1" [ngClass]="item.disabled? 'disabled' : ''"
                     [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="item.text"
                     href="javascript:void(0)" (click)="itemClicked(item)" (keyup)="onTabSelectItem($event, item)" style="height: 100% !important">{{item.text}}</a>
             </ng-container>
