@@ -278,8 +278,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           //notify('Object deleted event.', 'success', 1000);
           //this.clearNotificationMessage();
           // deleteId is the id of the first item taken off
-          const deleteId = event.data.objects[0].groupId;
-          this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
+
+
+          // this is redundant -- takeoff tickshee is firing the delete -- in redux we get 
+          // double deleteTakeoff actions
+          // const deleteId = event.data.objects[0].groupId;
+          // this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
           break;
         default:
           console.log('Invalid data action');
@@ -376,6 +380,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearActiveCommand(this.activeCommandId);
         }
         if (event.data.groupId) {
+          console.log('takeoff onNotifyUser row calling facade deleteTakeoff');
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
         }
         this.clearNotificationMessage();
