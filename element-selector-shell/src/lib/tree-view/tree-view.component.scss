@@ -11,7 +11,7 @@
   .dx-treeview
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
   > .dx-treeview-item:not(:hover) {
-  background-color: $col_gray_1 !important;
+  background-color: $col_trimble_blue_light !important;
 }
 
 ::ng-deep
@@ -26,7 +26,7 @@
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
   > .dx-treeview-item:not(:hover)
   * {
-  color: $col_black !important;
+  color: $col_white !important;
 }
 
 ::ng-deep
