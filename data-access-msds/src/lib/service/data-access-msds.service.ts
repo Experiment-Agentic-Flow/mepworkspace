@@ -244,7 +244,7 @@ export class DataAccessMsdsService {
     categories: string[],
     manufacturers: string[]
   ): Observable<Array<any>> {
-    let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}&Fields=attributeSets.catalogArticle.data.Diameter1,item.data.category&Filters=`;
+    let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}&Fields=attributeSets.catalogArticle.data.Diameter1,item.data.category,item.data.manufacturer,item.data.productLine&Filters=`;
 
     let filters = '';
 
