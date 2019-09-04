@@ -14,7 +14,7 @@ import {
   FORBIDDEN
 } from 'http-status-codes';
 import { BehaviorSubject } from 'rxjs';
-import * as util from '@contentselectorworkspacenew/es/util';
+import * as util from '@contentselectorworkspacenew/shared/utils/error-config';
 
 const MAX_SERVER_ERROR_STATUS = 599;
 const MAX_NOT_FOUND_STATUS = 499;
