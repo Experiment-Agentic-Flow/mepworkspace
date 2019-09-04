@@ -35,7 +35,6 @@ export class ProductListComponent implements OnInit {
       .getManufacturersAndProductLines('Piping', this.categories)
       .subscribe(data => {
         this.manufacturersList = data;
-        console.log(data);
       });
   }
   /**
