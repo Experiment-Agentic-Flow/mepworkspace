@@ -94,6 +94,12 @@ export class WbsCreateComponent implements OnInit {
       }
       this.load = true;
     });
+    this.systemWbsesFacade.error$.subscribe(error =>{
+      if(error !== undefined && error.status === 409){
+        this.name.errorCode = 'FieldDataError_WbsAlreadyExists'
+        this.name.focused = true;
+      }
+    })
   }
 
   cancel() {
@@ -156,11 +162,11 @@ export class WbsCreateComponent implements OnInit {
 
     this.hierarchyLevelsDto.forEach(h => wbsCreateCollection.push(h));
 
-    this.systemWbsesFacade.error$.subscribe(error => {
-      if(error !==undefined && error.status === 409){
-        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists'
-      }
-    })
+    // this.systemWbsesFacade.error$.subscribe(error => {
+    //   if(error !==undefined && error.status === 409){
+    //     this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists'
+    //   }
+    // })
 
     this.systemWbsesFacade.createWbs(wbsCreateCollection);
   }
