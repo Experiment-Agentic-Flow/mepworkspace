@@ -29877,7 +29877,6 @@ var MEPCanvas = (function(self) {
     self.utils.setCursors(self.CURSORS.default,self.CURSORS.hover);
     self.canvas.fireMiddleClick = true;
     self.endRun();
-    
   }
 
   function setActiveRevisionId(revisionId) {
@@ -33870,8 +33869,12 @@ var MEPCanvas = (function(self) {
       return "Auto Count" === self.mode.name;
     };
 
-    var canPan = function() {
-      let allowed = !isPatternSearch() && !self.hasTarget && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar);
+    var canPan = function(event) {
+      let button = -1;
+      if(event && event.button)
+        button = event.button;
+
+      let allowed = !isPatternSearch() && !self.hasTarget && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar || button === 1);
 
       return allowed;
     };
@@ -33883,7 +33886,7 @@ var MEPCanvas = (function(self) {
     };
 
     self.canvas.on("mouse:down:before", function(event) {
-      if (canPan() && !mouseDown) {
+      if (canPan(event.e) && !mouseDown) {
         self.utils.setCursors(self.CURSORS.panning, self.CURSORS.panning);
         // self.canvas.defaultCursor = "grabbing"; // does not always show grabbing cursor, no clue why
         // self.canvas.hoverCursor = "grabbing";
@@ -33895,7 +33898,7 @@ var MEPCanvas = (function(self) {
     });
 
     self.canvas.on("mouse:move", function(event) {
-      if (canPan() && mouseDown) {
+      if (mouseDown) {
         var delta = new fabric.Point(event.e.movementX, event.e.movementY);
         self.canvas.relativePan(delta);
         self.canvas.requestRenderAll();
@@ -33934,11 +33937,13 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on("mouse:up", function(event) {
       if (mouseDown) {
-        self.utils.setCursors(self.CURSORS.default, self.CURSORS.hover);
-        // self.canvas.defaultCursor = "default";
-        // self.canvas.hoverCursor = "move";
-        self.canvas.selection = true;
+        if(self.runInProgress){
+          self.utils.setCursors(self.CURSORS.activeTool,self.CURSORS.activeTool);
+        }else {
+          self.utils.setCursors(self.CURSORS.default, self.CURSORS.hover);
+        }
 
+        self.canvas.selection = true;
         mouseDown = false;
       }
     });
@@ -35172,6 +35177,7 @@ var MEPCanvas = (function(self) {
             circle = self.objects.buildCircle(options, lines[lines.length - 1].x2, lines[lines.length - 1].y2, lines[lines.length - 1], line);
             self.connections.connect(circle, connections);
           } else {
+            redrawLine();
             var connections2 = [{ attach: "end", line: lines[lines.length - 1] }, { attach: "start", line: line }];
             //  var connection2Ids = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
             circle = self.objects.buildCircle(options, line.x1, line.y1, lines[lines.length - 1], line);
@@ -35345,22 +35351,22 @@ var MEPCanvas = (function(self) {
 
         if (line.decorations) line.showDecorations(false);
 
-        var pointer = self.canvas.getPointer(event.e);
-        var x2, y2;
 
-        if (polarActive) {
-          var points = self.calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
-          x2 = points.x2;
-          y2 = points.y2;
-        } else {
-          x2 = pointer.x;
-          y2 = pointer.y;
-        }
+        
+        redrawLine();
+        // if (polarActive) {
+        //   var points = self.calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
+        //   x2 = points.x2;
+        //   y2 = points.y2;
+        // } else {
+        //   x2 = pointer.x;
+        //   y2 = pointer.y;
+        // }
 
-        line
-          .set({ x2: x2, y2: y2 })
-          .set("scaleX", self.scale)
-          .set("scaleY", self.scale);
+        // line
+        //   .set({ x2: x2, y2: y2 })
+        //   .set("scaleX", self.scale)
+        //   .set("scaleY", self.scale);
 
         if (self.keys && self.keys.active && self.keys.active.toUpperCase() === self.keybindings["disconnect"].toUpperCase()) {
           line.counted = false;
@@ -35382,6 +35388,24 @@ var MEPCanvas = (function(self) {
         self.canvas.requestRenderAll();
       }
     });
+
+    function redrawLine() {
+      var pointer = self.canvas.getPointer(event.e);
+      var x2, y2;
+      if (polarActive) {
+        var points = self.calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
+        x2 = points.x2;
+        y2 = points.y2;
+      } else {
+        x2 = pointer.x;
+        y2 = pointer.y;
+      }
+
+      line
+        .set({ x2: x2, y2: y2 })
+        .set("scaleX", self.scale)
+        .set("scaleY", self.scale);
+    }
 
     self.canvas.on("key:down", function(e) {
       if (isConnectedLine()) {
