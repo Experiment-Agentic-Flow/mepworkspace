@@ -1,5 +1,5 @@
 import { contentDataQuery } from './content-data.selectors';
-import { SearchResultsViewModel } from '@hcworkspace/content-data';
+import { SearchResultsViewModel } from '../models/search-view.model';
 
 describe('ContentData Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -8,70 +8,13 @@ describe('ContentData Selectors', () => {
   let storeStateNotLoaded;
 
   beforeEach(() => {
-    const createContentData = (
-      manufacturerName: string,
-      fittingUnitsName: string,
-      installType: string,
-      longDescription: string,
-      materialName: string,
-      fittingEntryID: number,
-      fittingIDNumber: string,
-      productLine: string,
-      product: string,
-      base64Image: string,
-      textMatchScore: number,
-      componentGroup: string,
-      subProductName: string
-    ): SearchResultsViewModel => ({
-      manufacturerName: manufacturerName,
-      fittingUnitsName: fittingUnitsName,
-      installType: installType,
-      longDescription: longDescription,
-      materialName: materialName,
-      fittingEntryID: fittingEntryID,
-      fittingIDNumber: fittingIDNumber,
-      productLine: productLine,
-      product: product,
-      base64Image: base64Image,
-      textMatchScore: textMatchScore,
-      componentGroup: componentGroup,
-      subProductName: subProductName
+    const createContentData = (fittingEntryID: number): SearchResultsViewModel => (<any>{
+      fittingEntryID: fittingEntryID
     });
 
     storeState = {
       contentData: {
-        list: [
-          createContentData(
-            'manufacturer1',
-            'fittingUnitsName1',
-            'installtype1',
-            'longdescription1',
-            'materialname1',
-            1,
-            'fittingidnumber1',
-            'productline1',
-            'product1',
-            'base64image1',
-            1,
-            'componentgroup1',
-            'subproductname1'
-          ),
-          createContentData(
-            'manufacturer2',
-            'fittingUnitsName2',
-            'installtype2',
-            'longdescription2',
-            'materialname2',
-            2,
-            'fittingidnumber2',
-            'productline2',
-            'product2',
-            'base64image2',
-            2,
-            'componentgroup2',
-            'subproductname2'
-          )
-        ],
+        list: [createContentData(1),createContentData(2)],
         selectedId: 2,
         error: ERROR_MSG,
         loaded: true
@@ -80,23 +23,7 @@ describe('ContentData Selectors', () => {
 
     storeStateNotLoaded = {
       contentData: {
-        list: [
-          createContentData(
-            'manufacturer1',
-            'fittingUnitsName1',
-            'installtype1',
-            'longdescription1',
-            'materialname1',
-            1,
-            'fittingidnumber1',
-            'productline1',
-            'product1',
-            'base64image1',
-            1,
-            'componentgroup1',
-            'subproductname1'
-          )
-        ],
+        list: [createContentData(1)],
         selectedId: 0,
         error: ERROR_MSG,
         loaded: false
@@ -124,7 +51,7 @@ describe('ContentData Selectors', () => {
       expect(selId).toBe(2);
     });
 
-    it('getSelectedContentData() should return undefinied', () => {
+    it('getSelectedContentData() should return undefined', () => {
       const result = contentDataQuery.getSelectedContentData(storeStateNotLoaded);
 
       expect(result).toBe(undefined);
@@ -147,6 +74,6 @@ describe('ContentData Selectors', () => {
 
       expect(result).toBe(2);
     });
-    
+
   });
 });

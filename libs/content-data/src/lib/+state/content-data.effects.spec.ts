@@ -18,46 +18,6 @@ import { ContentDataService } from '../services/content-data.service';
 describe('ContentDataEffects', () => {
   let actions$: Observable<any>;
   let subject: ContentDataEffects;
-  let state: any;
-
-  const fittingDataFilter: FittingDataFilter = {
-    searchWords: 'systemId',
-    startRecordIndex: 0,
-    productDisciplineID: 1,
-    recordCount: 1,
-    unitsOriginID: 1,
-    manufacturerID: 1
-  };
-
-  const createContentData = (
-    manufacturerName: string = 'manufacturerName',
-    fittingUnitsName: string = 'fittingUnitsName',
-    installType: string = 'installType',
-    longDescription: string = 'longDescription',
-    materialName: string = 'materialName',
-    fittingEntryID: number = 123,
-    fittingIDNumber: string = 'fittingIDNumber',
-    productLine: string = 'productLine',
-    product: string = 'product',
-    base64Image: string = 'imageUrl',
-    textMatchScore: number = 7,
-    componentGroup: string = 'componentGroup',
-    subProductName: string = 'subProductName'
-  ): SearchResultsViewModel => ({
-    manufacturerName: manufacturerName,
-    fittingUnitsName: fittingUnitsName,
-    installType: installType,
-    longDescription: longDescription,
-    materialName: materialName,
-    fittingEntryID: fittingEntryID,
-    fittingIDNumber: fittingIDNumber,
-    productLine: productLine,
-    product: product,
-    base64Image: base64Image,
-    textMatchScore: textMatchScore,
-    componentGroup: componentGroup,
-    subProductName: subProductName
-  });
 
   const contentDataServiceStub: ContentDataService = <any>{
     searchItemProvided(id) {},
@@ -67,7 +27,8 @@ describe('ContentDataEffects', () => {
 
   beforeEach(() => {
     const mockContentDataService = jasmine.createSpyObj('ContentDataService', ['getContentData']);
-    mockContentDataService.getContentData.and.returnValue([of(createContentData())]);
+    const initialData: SearchResultsViewModel = <any>{};
+    mockContentDataService.getContentData.and.returnValue([of(initialData)]);
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -87,16 +48,17 @@ describe('ContentDataEffects', () => {
 
   describe('loadContentData$', () => {
     it('should return a ContentDataLoaded action with the payload that includes SearchResultsViewModel', () => {
+      const fittingDataFilter: FittingDataFilter = <any>{};
       actions$ = of(new LoadContentData(fittingDataFilter));
 
       const contentDataServiceStub = TestBed.get(ContentDataService);
-      const initialContentData = createContentData();
-      const serviceSpy = spyOn(contentDataServiceStub, 'getContentData').and.returnValue(of([initialContentData]));
+      const initialData: SearchResultsViewModel = <any>{};
+      const serviceSpy = spyOn(contentDataServiceStub, 'getContentData').and.returnValue(of([initialData]));
 
       let resultData: any[] = [];
       subject.loadContentData$.subscribe(d => resultData.push(d));
 
-      expect(resultData).toEqual([new ContentDataLoaded(<any>jasmine.arrayContaining([initialContentData]))]);
+      expect(resultData).toEqual([new ContentDataLoaded(<any>jasmine.arrayContaining([initialData]))]);
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(subject.loadContentData$).toBeDefined;
@@ -105,6 +67,7 @@ describe('ContentDataEffects', () => {
     });
 
     it('should emit a ContentDataLoadError when an error occurs', () => {
+      const fittingDataFilter: FittingDataFilter = <any>{};
       actions$ = hot('a', { a: new LoadContentData(fittingDataFilter) });
 
       const contentDataServiceStub = TestBed.get(ContentDataService);
