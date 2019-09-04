@@ -21,6 +21,8 @@ export interface WbsItem {
   unit: string;
   parentWorkBreakDownId: string;
   workBreakDownTypeId: string;
+  lastModified: Date;
+  lastModifiedBy: string;
 }
 
 export interface WbsItemsState {
