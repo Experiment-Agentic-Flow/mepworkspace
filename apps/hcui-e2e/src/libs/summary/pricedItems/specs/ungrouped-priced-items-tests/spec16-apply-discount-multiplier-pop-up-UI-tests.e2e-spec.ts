@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { SeedDataUtils } from "../../utils/seed-data.util";
@@ -81,8 +81,9 @@ describe('Ungrouped Priced Items - Apply discount multiplier pop up UI Tests', (
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that a dialogue is displayed when clicked on Apply Discount Multiplier button', async () => {

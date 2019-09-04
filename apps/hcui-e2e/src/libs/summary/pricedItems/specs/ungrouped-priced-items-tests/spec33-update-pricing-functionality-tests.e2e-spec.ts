@@ -1,5 +1,5 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
@@ -87,8 +87,9 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
         done();
     })
 
-    afterAll(() => {
-        //deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that pricing update is displayed', async () => {

@@ -20,7 +20,7 @@ export class TakeoffPage {
 
      async hasPageLoaded() {
         const ec = browser.ExpectedConditions;
-        await <any>browser.wait(ec.or(ec.urlIs(TakeoffPage.pageUrl), ec.urlContains('ticksheet')), 20000);
+        await <any>browser.wait(ec.or(ec.urlIs(TakeoffPage.pageUrl), ec.urlContains('ticksheet')), 120000);
      }
 
     isMenuButtonDisplayed() : any {

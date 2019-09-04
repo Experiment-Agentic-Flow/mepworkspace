@@ -275,9 +275,27 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   //that has the system removed from it's picklist>system string array
   //then save the picklists to back end
   onDeleteSelectedPicklist(e: PickListViewModel) {
-   
-    confirm('Are you sure you want to Delete the Picklist: ' + e.name + '? ', 'Delete Picklist: ').then((result) => {
-      if (result) {
+
+    const result = custom({
+      title: "Delete Picklist",
+      message: "Are you sure you want to Delete the Picklist: " + e.name + "?",
+      buttons: [{
+        text: "Cancel",
+        onClick: (e) => {
+          return false;
+        }
+      }, {
+        text: "Remove",
+        elementAttr: { class: 'modal-delete-button' },
+        onClick: (e) => {
+          return true;
+        }
+      }],
+      showTitle: true
+    }).show();
+
+    result.then((response) => {
+      if (response) {
         this.picklistService.picklistsCheckDeleted(true);
         const picklistDeleteIndex = this.allpicklists.findIndex(y => y.id === e.id);
         this.allpicklists[picklistDeleteIndex] = e;
@@ -292,8 +310,9 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
             console.log(err);
           });
       }
-    });
+    })
   }
+   
 
   isValid = (systemName: string, id: string) => {
     return this.isSystemNameValid(systemName, id);

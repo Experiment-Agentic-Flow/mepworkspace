@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage } from "../../pages/priced-items.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -35,8 +35,9 @@ describe('Ungrouped Priced Items - Summary page footer Tests', () => {
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that correct message is displayed in footer', async () => {

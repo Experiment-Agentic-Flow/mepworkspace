@@ -104,8 +104,9 @@
   padding-left: 10px;
   border-radius: 0px;
 
-  & input {
+  & ::ng-deep input {
     border-radius: 0px;
+    background-color: transparent;
   }
 }
 
@@ -182,6 +183,7 @@
 
 .takeoff-button-ost {
   padding: 20px 0px;
+  border-bottom: 1px solid #E2E2E7;
 }
 
 .ostTicksheet #btnAddItem,
@@ -234,6 +236,10 @@
 }
 ::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4']{
   background-color: rgb(255, 250, 227);
+}
+
+::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid .dx-datagrid-headers {
+  border-top: none;
 }
 
 // hover styles to show/hide the delete/save icon

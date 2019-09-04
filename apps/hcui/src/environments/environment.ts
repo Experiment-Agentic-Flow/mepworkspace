@@ -27,10 +27,10 @@ export const environment = {
     loggerURI : "",
 
     // local
-    //closeoutURI: "http://localhost:49792/closeouts",
+    // closeoutURI: "http://localhost:49792/closeouts",
     //authenicationURI : "http://localhost:5000/authentications",
     //licenseURI : "http://localhost:5000/licenses",
-    //estimateURI : "http://localhost:49791/estimates",
+    // estimateURI : "http://localhost:49791/estimates",
     //takeoffURI : "http://localhost:49792/takeoffs",
     summaryURI : "http://localhost:5000/summaries/summary",
 

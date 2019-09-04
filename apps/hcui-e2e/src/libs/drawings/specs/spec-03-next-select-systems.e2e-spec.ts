@@ -24,28 +24,18 @@ describe('Next select system button tests', ()=>{
         done();
     });
 
-    it('Test 1 - ensure that button is enabled when a file is uploaded', async ()=> {
+    it('Test 1 - ensure that correct url is displayed when button is clicked - no files uploaded', async ()=> {
+        await drawingsPage.clickSelectSystemButton();
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
+        await secondaryNavigationPage.clickDrawingsLink();
+    });
+
+    it('Test 2 - ensure that correct url is displayed when button is clicked when drawings list is not empty', async ()=> {
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         
         await drawingsPage.clickSelectSystemButton();
-        expect(browserWaitUntilUrlIs(browser.baseUrl +'/picklist', 5000)).toBeTruthy();
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
         
         await secondaryNavigationPage.clickDrawingsLink();
-    });
-
-    it('Test 2 - ensure that button is clickable when a file is deleted and list is empty', async ()=> {
-        await drawingsPage.deleteDrawing(0);
-        
-        await drawingsPage.clickSelectSystemButton();
-        expect(browserWaitUntilUrlIs(browser.baseUrl +'/picklist', 5000)).toBeTruthy();
-        
-        await secondaryNavigationPage.clickDrawingsLink();
-    });
-
-    it('Test 3 - Ensure that the correct page is loaded when the button is clicked', async ()=> {
-        await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO');
-        
-        await drawingsPage.clickSelectSystemButton();
-        expect(browserWaitUntilUrlIs(browser.baseUrl +'/picklist', 5000)).toBeTruthy();
     });
 })

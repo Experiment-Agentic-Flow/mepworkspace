@@ -1,18 +1,15 @@
 import { Component, OnInit, Input, EventEmitter, AfterViewChecked } from '@angular/core';
 import { CosttypesFacade, CostCenter, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
-import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map'
-import { Guid } from 'guid-typescript';
 import { FocusHelper } from '../../utils/focus-helper/focus-helper';
-import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
-import { CosttypesettingsComponent } from '../costtypesettings/costtypesettings.component'
+import { SnackbarService } from '../../common/snackbar/SnackbarService';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 
@@ -46,7 +43,8 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   public focusHelper = new FocusHelper();
 
-  constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade) {
+  constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade, 
+    private readonly _snackbarService: SnackbarService) {
     this.dateModified = new Date();
     this.recentModifiedDate = new Date();
     this.name = new TextInputLogic();
@@ -61,10 +59,13 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     this.costtypefacade.allCosttypes$.subscribe(results => {
       this.costTypeData = [];
       results.forEach(result => {
-        let costType = new CostType();
-        //Object.assign(costType, result);
-        costType.loadFromDto(result);
-        this.costTypeData.push(costType);
+        // Exclude deleted ones
+        if (!result.isDeleted) {
+          let costType = new CostType();
+          //Object.assign(costType, result);
+          costType.loadFromDto(result);
+          this.costTypeData.push(costType);
+        }
       });
     });
 
@@ -132,6 +133,8 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     costType.pendingDelete = false;
     this.costTypeData.remove(costType);
     this.scrollToBottom();
+
+    this.showSnackbar("CosttypeTableComponent_CostTypeDeleted", [costType.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: costType });
   }
 
   duplicateCostType(costType: CostType) {
@@ -189,6 +192,21 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   onTabKey(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.navigateToLibrariesPage();
+    }
+  }
+
+  // Snackbar stuff
+  showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+    this._snackbarService.show("cost-types", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+  }
+
+  private onSnackbarUndo(data: any) {
+    if (data.action == MoreKeys.Delete){
+      this.costtypefacade.restoreCostType(data.item);
+      // Clear its flag and add CT back
+      data.item.isDeleted = undefined;
+      this.costTypeData.push(data.item);
+      this.scrollToBottom();
     }
   }
 }
