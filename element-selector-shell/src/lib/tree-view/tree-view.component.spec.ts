@@ -4,17 +4,63 @@
 
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
-import { DxTreeViewModule } from 'devextreme-angular';
+import {
+  DxTreeViewModule,
+  DxTooltipModule,
+  DxTextBoxModule
+} from 'devextreme-angular';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Store } from '@ngrx/store';
+import { UtilsService } from 'libs/es/util/src/lib/utils-service';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { of } from 'rxjs';
+import { ProductLine } from '@contentselectorworkspacenew/shared/data-access-msds';
 
-describe('TreeViewComponent', () => {
-  // let component: TreeViewComponent;
-  // let fixture: ComponentFixture<TreeViewComponent>;
-  /*
+fdescribe('TreeViewComponent', () => {
+  let component: TreeViewComponent;
+  let fixture: ComponentFixture<TreeViewComponent>;
+
+  const storeMock = {
+    pipe() {
+      return of({
+        selectablePropertiesHeader: [],
+        selectablePropertiesContent: [],
+        components: []
+      });
+    },
+    dispatch() {}
+  };
+
+  const productLineMock = {
+    id: 'test',
+    manufacturerId: '1',
+    name: 'TestProduct'
+  };
+
+  const emptyProductLine: ProductLine = {
+    id: '',
+    manufacturerId: '',
+    name: ''
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [TreeViewComponent],
-      imports: [DxTreeViewModule]
+      imports: [
+        DxTreeViewModule,
+        SharedLoadingScreenModule,
+        HttpClientTestingModule,
+        DxTooltipModule,
+        DxTextBoxModule
+      ],
+      providers: [
+        { provide: Store, useValue: storeMock },
+        UtilsService,
+        ErrorHandlerService
+      ]
     }).compileComponents();
   }));
 
@@ -24,7 +70,73 @@ describe('TreeViewComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
-  });*/
+  });
+
+  it('should initialize', () => {
+    expect(component.manufacturersSubscription).toBeTruthy();
+    expect(component.loadingScreenSubscription).toBeTruthy();
+  });
+
+  using
+    .cases(
+      // deselect
+      [
+        { itemData: productLineMock },
+        {
+          searchValue: '',
+          selectedProductLine: emptyProductLine,
+          callTimes: 1
+        }
+      ],
+      // clicking on a manufacturer
+      [
+        { itemData: { ...productLineMock, productLineList: ['mock'] } },
+        {
+          searchValue: 'test',
+          selectedProductLine: productLineMock,
+          callTimes: 0
+        }
+      ],
+      // select
+      [
+        { itemData: { ...productLineMock, id: '2' } },
+        {
+          searchValue: '',
+          selectedProductLine: { ...productLineMock, id: '2' },
+          callTimes: 1
+        }
+      ]
+    )
+    .it('test select item event', (event, expectedResult) => {
+      spyOn((component as any).filtersStore, 'dispatch');
+      spyOn(component, 'selectItem').and.callThrough();
+      component.searchValue = 'test';
+      component.selectedProductLine = productLineMock;
+
+      component.selectItem(event);
+
+      expect(component.searchValue).toEqual(expectedResult.searchValue);
+      expect(component.selectedProductLine).toEqual(
+        expectedResult.selectedProductLine
+      );
+      expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+        expectedResult.callTimes
+      );
+    });
+
+  it('test if selection is reset', () => {
+    spyOn(component, 'selectItem');
+
+    component.resetSelection();
+
+    expect(component.selectItem).toHaveBeenCalledWith({
+      itemData: { id: undefined }
+    });
+  });
 });
