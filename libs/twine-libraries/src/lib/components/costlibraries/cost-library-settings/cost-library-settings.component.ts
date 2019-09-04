@@ -6,8 +6,8 @@ import { CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
-import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
-import { CostLibraryCreationComponentConsts, TextInputValidator } from "../create/create.component";
+import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
+import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
@@ -42,9 +42,10 @@ export class CostLibrarySettingsComponent {
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
     focusHelper = new FocusHelper();
+
     get hasCostCenters() {
         return this.library && this.library.costCenters && this.library.costCenters.length > 0;
-      }
+    }
 
     private idNameLibs: {[id: string]: string} = {}
 
@@ -64,6 +65,8 @@ export class CostLibrarySettingsComponent {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
         this.centerNameInput.validateKey = () => this.validateCenterNameKey();
+        // TODO: Store sample lib in DB?
+        this.idNameLibs[LibraryDataVM.sampleId] = "Sample Cost Library";
     }
 
     ngOnInit() {
@@ -96,16 +99,16 @@ export class CostLibrarySettingsComponent {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
           this.beginEdit();
         }
-      }
+    }
 
     validateNameKey(): boolean {
-        return TextInputValidator.validateCostLibraryNameKey(this.name);
+        return CostLibraryNameValidator.validateKey(this.name);
     }
 
     validateNameBlur(): boolean {
-        if (!TextInputValidator.validateCostLibraryNameBlur(this.name)) {
+        if (!TextInputValidator.validateRequired(this.name)) {
             return false;
-        }        
+        }
         let nameInUse = false;
         if (this.idNameLibs && this.name.dirty) {
             for (let id in this.idNameLibs){
@@ -196,14 +199,10 @@ export class CostLibrarySettingsComponent {
 
     private centerNameInput = new TextInputLogic();
 
-    validateCenterNameKey(): boolean {
+    validateCenterNameKey() {
         if (!TextInputValidator.validateMaxLength(this.centerNameInput, CostCenterDto.constraints.name.maxLength)) {
             return false;
         }
-        // Uncomment IF minLength changes
-        /*if (!TextInputValidator.validateMinLength(this.centerNameInput, CostCenterDto.constraints.name.minLength)) {
-            return false;
-        }*/
         return TextInputValidator.clearErrorCode(this.centerNameInput);
     }
 

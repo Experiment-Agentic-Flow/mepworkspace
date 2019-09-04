@@ -9,6 +9,7 @@ import { protractor } from "protractor/built/ptor";
 import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
 import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
 import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
+import { SystemLevelTables } from "../pageObjects/systemLevelTable";
 
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
@@ -17,6 +18,7 @@ const params = browser.params;
 const leftNavigationPanel = new LeftNavigationPanel();
 const loginPage = new LoginPage();
 const libraries = new Libraries();
+const systemLevelTables = new SystemLevelTables();
 const costLibraryCreationWizard = new CostLibraryCreationWizard();
 const itemsAssemblies = new ItemsAssemblies();
 
@@ -80,6 +82,10 @@ describe("Verify Dashboard Page", () => {
     it("User should be able to close the cost library creation wizard by shifting focus to Esc button and hitting ENTER on it", () => {
         costLibraryCreationWizard.escText.sendKeys(protractor.Key.ENTER);
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
+        libraries.costLibrarynames.last().getText().then((costLibraryName) => {
+            MyGlobals.duplicateCLName = costLibraryName;
+            return MyGlobals.duplicateCLName;
+        })
     })
 
     it("Verify that clicking on new library button displays the drop down options", () => {
@@ -95,9 +101,9 @@ describe("Verify Dashboard Page", () => {
     it("User should be able to close the cost library creation wizard by shifting focus to Esc button and hitting SPACE on it", () => {
         costLibraryCreationWizard.escText.sendKeys(protractor.Key.SPACE);
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
-        libraries.costLibrarynames.last().getText().then((costLibraryName) => {
-            MyGlobals.duplicateCLName = costLibraryName;
-            return MyGlobals.duplicateCLName;
+        common.mouseMove(systemLevelTables.expandCollapseIcon.get(1));
+        systemLevelTables.expandCollapseIcon.get(1).click().then(() => {
+            systemLevelTables.retrieveListOfAvailableWBSTables();
         })
     })
 
@@ -600,7 +606,7 @@ describe("Verify Dashboard Page", () => {
     it("Cost library name field should accept two substrings seperated by a space", () => {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.subStringsWithSpaceInBetween);
         common.borderBottomBlue(costLibraryCreationWizard.clNameBorderBottom);
-        common.clearTextUsingBackspace(costLibraryCreationWizard.clNameInputText, 10);
+        common.clearTextUsingBackspace(costLibraryCreationWizard.clNameInputText, 13);
     })
 
     it("Make sure that the cost library name field does not allow duplicates", () => {

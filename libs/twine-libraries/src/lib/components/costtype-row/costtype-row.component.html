@@ -2,7 +2,7 @@
 <div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'"  (focusout)="validateDataBlur($event,textCostCategory,bsComboBoxCostType)">
     <div class="row align-items-center w-100 ml-0" 
          style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">    
-      <div class="col-4" style="width: 294px; padding-left: 3rem;" [ngClass]= "isEnabled?'disabledExistingRows':'enabledExistingDiv'">
+      <div class="col-4" style="width: 294px; padding-left: 3rem; padding-right:20px" [ngClass]= "isEnabled?'disabledExistingRows':'enabledExistingDiv'">
         <text-input #textCostCategory [id]="'costcategory-name-' + costType.id"   
                     [textInput]="name"
                     bind-placeHolder="'Enter a cost category name...'"
@@ -19,7 +19,7 @@
         </text-input> 
       </div>
       <div class="col-4" style="width: 360px; ">
-        <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7;" [ngClass]= "isEnabled?'disabledExistingRows':'enabledExistingDiv'">
+        <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" [ngClass]= "isEnabled?'disabledExistingRows':'enabledExistingDiv'">
           <combo-box *ngIf="useBsCombo"
                      [id]="'costtype-' + costType.id" #comboBoxCostType
                      [userOption]="false"
@@ -50,8 +50,9 @@
                     menuWidth="100%" 
                     menuHeight= "187px" 
                     bind-placeholder="'Select a cost type...'"
-                    icon="wizard:chevrondown" 
-                    iconColor="#009AD9" 
+                    fontIcon="true" 
+                    [icon]="'arrow_drop_down'" 
+                    iconColor="#363545" 
                     iconSize="24px"
                     [cssBorderBottom]="borderBottom"            
                     (OnValidateSelectedValue)="validateCostTypeCombo($event)"

@@ -8,9 +8,9 @@
             <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass"></mat-icon>
 
             <!-- Text -->
-            <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0">
-                <span *ngIf="!selectedItem" [style.color]="hasError?'#e72b2d':''" class="placeholder-text useEllipses">{{placeholder}}</span>
-                <span *ngIf="selectedItem" class="selected-text useEllipses" [title]="selectedItem.text">{{selectedItem.text}}</span>
+            <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0" class="useEllipses">
+                <span *ngIf="!selectedItem" [style.color]="hasError?'#e72b2d':''" class="placeholder-text">{{placeholder}}</span>
+                <span *ngIf="selectedItem" class="selected-text" [title]="selectedItem.text">{{selectedItem.text}}</span>
             </div>
 
             <!-- Right icon -->
@@ -31,7 +31,7 @@
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">
                 <!-- Combo item doesn't have url for router link -->
-                <a class="dropdown-item useEllipses" tabindex="-1" [ngClass]="item.disabled? 'disabled' : ''"
+                <a class="dropdown-item useEllipses centerVertical" tabindex="-1" [ngClass]="item.disabled? 'disabled' : ''"
                     [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="item.text"
                     href="javascript:void(0)" (click)="itemClicked(item)" (keyup)="onTabSelectItem($event, item)" style="height: 100% !important">{{item.text}}</a>
             </ng-container>

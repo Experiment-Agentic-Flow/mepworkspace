@@ -1,12 +1,15 @@
-import { element, by } from 'protractor';
+import { element, by, browser } from 'protractor';
+import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
 import { AdminDashboard } from './adminDashboardPage';
 import { NavigationHelper } from '../utils/navigationHelper.util';
 import { Common } from '../utils/common.util';
+import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 
 const adminDashboard = new AdminDashboard();
 const navigationHelper = new NavigationHelper();
+const browserWaitHelper = new BrowserWaitHelper();
 const common = new Common();
 
 export class SystemLevelTables {
@@ -30,6 +33,7 @@ export class SystemLevelTables {
     tableRow7 = element(by.id("not-in-scope-Markups,Taxes & Bonds"));
     tableRow8 = element(by.id("not-in-scope-Subs & Suppliers Rates"));
     expandCollapseIcon = element.all(by.css("div[id='grid-icon-buttonSvg'] div i"))
+    wbsTableNames = element.all(by.id("table-name-wbs"));
 
     //Method to verify the UX of system level table rows
     verifyUXOfSystemLevelTableRow(rowItem, rowItemIcon, expectedRowText): void {
@@ -73,5 +77,19 @@ export class SystemLevelTables {
         }).then(() => {
             this.newTableButton.click();
         })
+    }
+
+    //Method to retrive list of WBS tables displayed under WBS section of system level tables
+    async retrieveListOfAvailableWBSTables(): Promise<any> {
+        const arr = [];
+        await this.wbsTableNames.each((wbsTableName) => {
+            common.mouseMove(wbsTableName);
+            wbsTableName.getText().then((name) => {
+                const wbsNames = name.toUpperCase();
+                arr.push(wbsNames);
+                MyGlobals.availableWBSTablesList = arr.sort();
+            })
+        })
+        return MyGlobals.availableWBSTablesList;
     }
 }
