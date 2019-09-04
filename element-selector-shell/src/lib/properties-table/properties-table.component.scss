@@ -216,5 +216,9 @@
 }
 
 ::ng-deep.dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover {
-  width: 14px !important;
+  width: 0px !important;
+}
+
+::ng-deep.dx-scrollable-scrollbars-alwaysvisible.dx-scrollable-vertical .dx-scrollable-content, .dx-scrollable-scrollbars-alwaysvisible.dx-scrollable-both .dx-scrollable-content{
+  padding-right: 0px!important;
 }
