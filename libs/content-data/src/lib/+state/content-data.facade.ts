@@ -12,10 +12,10 @@ import { ContentDataService } from '../services/content-data.service';
 
 @Injectable()
 export class ContentDataFacade {
-  loaded$ = this.store.pipe(select(contentDataQuery.getLoaded));
-  allContentData$ = this.store.pipe(select(contentDataQuery.getAllContentData));
-  selectedContentData$ = this.store.pipe(select(contentDataQuery.getSelectedContentData));
-  selectedContentId$ = this.store.pipe(select(contentDataQuery.getSelectedId));
+  loaded$ = this.store.select(contentDataQuery.getLoaded);
+  allContentData$ = this.store.select(contentDataQuery.getAllContentData);
+  selectedContentData$ = this.store.select(contentDataQuery.getSelectedContentData);
+  selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
