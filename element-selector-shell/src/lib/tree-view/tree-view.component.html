@@ -24,6 +24,7 @@
     [value]="selectedProductLine.name"
     valueChangeEvent="keyup"
     (onValueChanged)="onRemove($event)"
+    (onKeyDown)="keyDownEvent($event)"
   ></dx-text-box>
   <dx-tree-view
     id="tree-view-list"
