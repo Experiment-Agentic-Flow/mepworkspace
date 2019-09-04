@@ -1,4 +1,4 @@
-import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
+import { TakeoffAction, TakeoffActionTypes, SaveTakeoff } from './takeoff.actions';
 import { TakeoffViewModel, TakeoffDataModel } from './models/takeoff-model';
 import { CanvasCommand } from './models/canvasCommand';
 import { AuditTrailRecord, CanvasObject } from './interfaces/canvasObjects';
@@ -21,10 +21,12 @@ export interface TakeoffState {
   selectedId?: string | number; // which Takeoff record has been selected
   canvasCommands?: CanvasCommand[]; // incoming canvas commands
   activeCommand?: CanvasCommand; // currently executing canvas command
-  loaded: boolean; // has the Takeoff list been loaded
+  loaded: boolean; // has the Takeoff list been loaded, also provides the busy spinner when loading takeoff
   error?: any; // last none error (if any)
   footerPriceTotal?: number; //sum of secondaryPayload priceTotal
   footerLaborTotal?: number; //sum of secondaryPayload laborTotal
+  takeoffSaving: boolean; //provides the busy spinner when saving takeoff
+  takeoffDeleting: boolean; //provides the busy spinner when deleting takeoff
 }
 
 export const TAKEOFF_FEATURE_KEY = 'takeoff';
@@ -39,7 +41,9 @@ export const initialTakeoffState: TakeoffState = {
   activeCommand: null,
   loaded: false,
   footerPriceTotal: null,
-  footerLaborTotal: null 
+  footerLaborTotal: null,
+  takeoffSaving: false,
+  takeoffDeleting: false
 };
 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
@@ -127,12 +131,28 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         list: allTakeoffData,
         footerPriceTotal: action.payload.totalPrice,
         footerLaborTotal: action.payload.totalLabor,
-        loaded: true
+        loaded: true,
+        takeoffSaving: false
       };
 
       break;
     }
-   
+    case TakeoffActionTypes.SaveTakeoff: {
+      state = {
+        ...state,
+        takeoffSaving: true
+      };
+
+      break;
+    }
+    case TakeoffActionTypes.DeleteTakeoff: {
+      state = {
+        ...state,
+        takeoffDeleting: true
+      };
+
+      break;
+    }
     case TakeoffActionTypes.TakeoffDeleted: {
         
       // DEVNOTE: takeoff API returns the notification messaage and the DeleteTakeoff
@@ -147,7 +167,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         //canvasMetrics: canvasMetrics,
         auditTrail: takeoffRecords,
         footerPriceTotal: action.payload.totalPrice,
-        footerLaborTotal: action.payload.totalLabor
+        footerLaborTotal: action.payload.totalLabor,
+        takeoffDeleting: false
       };
       break;
     }

@@ -8,7 +8,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Component, Input } from '@angular/core';
+import { Component, Input, Directive } from '@angular/core';
 import { Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
@@ -16,7 +16,7 @@ import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/ta
 import { TicksheetService } from '../../services/ticksheet.service';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
-class MepDrawingSelectTestDoubleComponent {}
+class MepDrawingSelectTestDoubleComponent { }
 
 @Component({ selector: 'mep-ticksheet-totals', template: '' })
 class MepTicksheetTotalsTestDoubleComponent {
@@ -24,16 +24,22 @@ class MepTicksheetTotalsTestDoubleComponent {
 }
 
 @Component({ template: '' })
-class FakeComponent {}
+class FakeComponent { }
 
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+  @Input() mepBusyPosition;
+}
 
 class SanitizerStub {
 
 }
 
 class ToolsStub {
-  buildSimpleCommand() {};
-  buildAddTakeoffCommand() {};
+  buildSimpleCommand() { };
+  buildAddTakeoffCommand() { };
 }
 
 describe('TicksheetComponent', () => {
@@ -44,36 +50,36 @@ describe('TicksheetComponent', () => {
   let estimatesStub: EstimatesFacade;
   let ticksheetStub: TicksheetService;
 
-  estimatesStub = <any> {
+  estimatesStub = <any>{
     selectedEstimates$: of(['123']),
 
   }
-  takeoffFacadeStub = <any> {
+  takeoffFacadeStub = <any>{
     loaded$: of([]),
     allTakeoff$: of([]),
     canvasMetrics$: of([]),
     auditTrail$: of([]),
-    loadAll(id: any) {},
-    deleteAllTakeoffByIds(id: any, ids: any) {},
-    saveTakeoff(id: any, model: TakeoffDataModel) {},
-    drawingSelected() {},
-    unloadTakeoff() {},
+    loadAll(id: any) { },
+    deleteAllTakeoffByIds(id: any, ids: any) { },
+    saveTakeoff(id: any, model: TakeoffDataModel) { },
+    drawingSelected() { },
+    unloadTakeoff() { },
   }
 
-  drawingFacadeStub = <any> {
+  drawingFacadeStub = <any>{
     loaded$: of([]),
-    loadAll() {},
+    loadAll() { },
     allDrawingScales$: of([]),
     selectedDrawing$: of([]),
     selectedScale$: of({}),
     suggestedScale$: of({}),
-    loadAllScales() {},
-    editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
+    loadAllScales() { },
+    editDrawingScale(drawingId: string, newScale: any, oldScale: any) { }
   }
 
-  ticksheetStub = <any> {
-    showTakeoffInstructions$(){},
-    showScaleInstructions$(show: boolean) {}
+  ticksheetStub = <any>{
+    showTakeoffInstructions$() { },
+    showScaleInstructions$(show: boolean) { }
   }
 
   beforeEach(async(() => {
@@ -88,22 +94,22 @@ describe('TicksheetComponent', () => {
         RouterTestingModule.withRoutes(routes)
       ],
       declarations: [TicksheetComponent, MepDrawingSelectTestDoubleComponent,
-        MepTicksheetTotalsTestDoubleComponent, 
+        MepTicksheetTotalsTestDoubleComponent,
         MockComponent(TakeoffTicksheetComponent),
-        FakeComponent],
+        FakeComponent, BusyStubDirective],
       providers: [
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
-        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
-        { provide: EstimatesFacade, useFactory: () => estimatesStub},
-        { provide: DomSanitizer, useClass: SanitizerStub},
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesStub },
+        { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
-        {provide: DrawingsConfig, useValue: {}},
-        { provide: TicksheetService, useFactory: () => ticksheetStub},
+        { provide: DrawingsConfig, useValue: {} },
+        { provide: TicksheetService, useFactory: () => ticksheetStub },
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

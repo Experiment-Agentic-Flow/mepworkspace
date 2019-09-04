@@ -106,7 +106,7 @@ export class TakeoffEffects {
     run: (action: DeleteTakeoff, state: TakeoffState) => {
       return this.takeoffService.deleteTakeoffByGroupId(action.payload.drawingId, action.payload.groupId).pipe(
         map(data => {
-          this.logsFacade.saveLog(data.message, 'success');
+          this.logsFacade.saveLogSuccess(data.message, 'success');
           return new TakeoffDeleted(data);
         })
       )
