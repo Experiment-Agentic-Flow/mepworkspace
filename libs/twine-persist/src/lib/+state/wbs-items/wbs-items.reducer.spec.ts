@@ -14,7 +14,9 @@ describe('WbsItems Reducer', () => {
       parentWorkBreakDownId: string,
       quantity: string,
       unit: string,
-      workBreakDownTypeId: string
+      workBreakDownTypeId: string,
+      lastModified: Date,
+      lastModifiedBy: string
     ): WbsItem => ({
       id,
       code,
@@ -23,7 +25,9 @@ describe('WbsItems Reducer', () => {
       parentWorkBreakDownId,
       quantity,
       unit,
-      workBreakDownTypeId
+      workBreakDownTypeId,
+      lastModified,
+      lastModifiedBy
     });
   });
 

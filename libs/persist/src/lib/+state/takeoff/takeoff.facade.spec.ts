@@ -46,7 +46,9 @@ describe('TakeoffFacade', () => {
       footerLaborTotal: null,
       footerPriceTotal: null,
       canvasMetrics: [],
-      auditTrail: []
+      auditTrail: [],
+      takeoffSaving: false,
+      takeoffDeleting: false
     });
   });
 

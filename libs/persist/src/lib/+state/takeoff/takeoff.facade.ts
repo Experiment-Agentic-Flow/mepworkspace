@@ -26,7 +26,9 @@ export class TakeoffFacade {
   activeCommand$ = this.store.select(takeoffQuery.getActiveCanvasCommand);
   footerPriceTotal$ = this.store.select(takeoffQuery.getFooterPriceTotal);
   footerLaborTotal$ = this.store.select(takeoffQuery.getFooterLaborTotal);
-
+  takeoffSaving$ = this.store.select(takeoffQuery.getTakeoffSaving);
+  takeoffDeleting$ = this.store.select(takeoffQuery.getTakeoffDeleting);
+  
   private _isTicksheetCollapsed$ = new BehaviorSubject(false);
   isTicksheetCollapsed$: Observable<boolean> = this._isTicksheetCollapsed$;
 

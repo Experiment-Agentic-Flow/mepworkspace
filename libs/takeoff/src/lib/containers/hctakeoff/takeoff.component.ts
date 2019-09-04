@@ -1,4 +1,4 @@
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
@@ -19,6 +19,7 @@ import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
+
 @Component({
   selector: 'mep-takeoff',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,7 +65,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showProperties = false;
   editActiveScale = false;
   editRotation = false;
-
+ 
   contextPosition = {
     position: 'absolute',
     top: '100px',
@@ -106,9 +107,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
   showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(true);
-
+  loadTickSheetBusy$ = this.takeoffFacade.loaded$;
+  takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
+  TakeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
+   
   collapseVisible = true;
-  // objectToSave: TakeoffViewModel;
+  
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
