@@ -134,7 +134,8 @@
 }
 
 ::ng-deep.dx-texteditor-input-container {
-  height: 24px;
+  width: calc(100% - 22px);
+  height: 22px;
   font-size: 12px;
   font-family: 'Segoe UI', sans-serif;
   align-self: center;
