@@ -9,3 +9,4 @@ export * from './lib/selectable-properties';
 export * from './lib/selectable-item';
 export * from './lib/utils-service';
 export * from './lib/measure-unit';
+export * from './lib/selected-item';
