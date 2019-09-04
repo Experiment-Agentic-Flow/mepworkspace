@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils, Estimate } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
@@ -135,7 +135,7 @@ describe('Grouped Priced Items - Renaming drawing and grouping by drawing Tests'
       estimate,
       fileName2,
       dataArray.slice(2, 4));
-    
+
     await loginIfUserIsNotAlreadyLoggedIn();
     await browser.refresh();
     await browser.executeScript(deleteLocalStorageGridUserStateKey);
@@ -145,8 +145,9 @@ describe('Grouped Priced Items - Renaming drawing and grouping by drawing Tests'
     done();
   })
 
-  afterAll(() => {
-    deleteAllEstimates();
+  afterAll(async (done) => {
+    await deleteEstimate(estimateName);
+    done();
   })
 
   it('Test01 - ensure that correct group header is displayed after drawing is renamed', async () => {

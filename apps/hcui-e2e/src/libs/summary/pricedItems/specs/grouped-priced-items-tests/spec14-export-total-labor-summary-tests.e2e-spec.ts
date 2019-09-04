@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { exportSelectedRows, exportAllRows } from "../../utils/export-helper.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -133,8 +133,9 @@ describe('Grouped Priced Items - Export and total labor summary Tests', () => {
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that row values are correct in exported file - group1 , row 1', () => {

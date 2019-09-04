@@ -345,7 +345,6 @@ export class PricedItemsPage {
     }
 
     clickCancelChangesIcon(): void {
-        this.gridEditInputBox.click();
         this.cancelChangesIcon.click();
     }
 

@@ -14,17 +14,34 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    // './src/**/spec-01-delete-drawings-tests.e2e-spec.ts',
+    // './src/**/spec-02-search-drawings.e2e-spec.ts',
+    // './src/**/spec-03-next-select-systems.e2e-spec.ts',
+    //'./src/**/spec-04-reorder-drawings-tests.e2e-spec.ts',
+    //'./src/**/spec-07-preview-image-tests.e2e-spec.ts',
+    //'./src/**/spec-10-edit-drawing-tests.e2e-spec.ts',
+    //'./src/**/spec-08-redirect-to-takeoff-refreshing-drawing-page-drawing-conversion-in-progress-test.e2e-spec.ts',
+    //'./src/**/spec-13-upload-multiple-files-tests.e2e-spec.ts',
+    //'./src/**/spec-14-upload-single-file-tests.e2e-spec.ts'
+    // './src/**/spec3-net-price-column-tests.e2e-spec.ts',
+    // './src/**/spec5-discount-multiplier-column-tests.e2e-spec.ts',
+    // './src/**/spec7-labor-column-tests.e2e-spec.ts'
+    //'./src/**/spec30-items-with-no-drawings-tests.e2e-spec.ts'
+    //'./src/**/spec33-update-pricing-functionality-tests.e2e-spec.ts'
+    // './src/**/spec-13-delete-drawings-with-takeoff-tests.e2e-spec.ts',
+    // './src/**/spec1-select-group-box-tests.e2e-spec.ts'
+    //'./src/**/spec-12-no-drawing-full-page-takeoff-sheet-tests.e2e-spec.ts'
     
   ],
 
   suites: {
-    Common : './src/**/common/specs/*.e2e-spec.ts',
-    Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
-    //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
-    //UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
-    //GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts'
+    // Common : './src/**/common/specs/*.e2e-spec.ts',
+     Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
+    // PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
+  // UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+   // GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts'
     //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
-    Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
+    //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     
 
     // Rich
