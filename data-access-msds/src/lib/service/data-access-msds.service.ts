@@ -46,7 +46,8 @@ export class DataAccessMsdsService {
   /**
    * Manufacturer url of msds service
    */
-  private readonly manufacturerUrl = `${this.baseUrl}ManufacturerCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
+  private readonly manufacturerUrl = `${this.baseUrl}ManufacturerCollections/list?CurrentPage=
+                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Product line url of msds service
