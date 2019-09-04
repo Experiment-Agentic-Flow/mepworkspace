@@ -187,7 +187,8 @@ describe('ViewComponent', () => {
       measurementSystem: null,
       laborUnits: null,
       priceUpdateAvailable: false,
-      datePriceUpdateAvailable: new Date()
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     };
     const index = 1;
 

@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -51,7 +51,8 @@ describe('EstimatesFacade', () => {
       createdDate: new Date(),
       laborUnits: null,
       priceUpdateAvailable: null,
-      datePriceUpdateAvailable: new Date()
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     });
   });
 
@@ -111,6 +112,27 @@ describe('EstimatesFacade', () => {
       });
     });
 
+    describe('selectedEstimatePhysicalDrawings$', () => {
+      it('should provide the selected estimate physical Drawings from state', () => {
+
+        spyOn(store, 'select').and.callFake((selector) => {
+          if(selector === estimatesQuery.getSelectedEstimatePhysicalDrawings) { 
+            return of(['drawing1', 'drawing2']);
+          };
+
+          return EMPTY
+        });
+
+        const subject = new EstimatesFacade(store);
+
+        const emits = [];
+        subject.selectedEstimatePhysicalDrawings$.subscribe(val => {
+          emits.push(val);
+        });
+
+        expect(emits[0]).toEqual(['drawing1', 'drawing2']);
+      });
+    });
 
     /**
      * The initially generated facade::loadAll() returns empty array
@@ -135,6 +157,15 @@ describe('EstimatesFacade', () => {
       } catch (err) {
         done.fail(err);
       }
+    });
+
+    it('LoadEstimate should dispatch a load estimate action', () => {
+        const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+        
+        facade.loadEstimate('estimate-id');
+        const action = dispatchSpy.calls.first().args[0];
+  
+        expect(action).toEqual(jasmine.any(LoadEstimate));
     });
 
     /**

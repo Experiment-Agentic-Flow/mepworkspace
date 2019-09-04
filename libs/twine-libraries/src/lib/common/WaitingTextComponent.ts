@@ -18,7 +18,6 @@ export class WaitingTextComponent implements OnInit {
     @Input() backgroundColor: string;
 
     ngOnInit() {
-        let breakpoint = 0;
     }
 
     get getBackgroundColor() {

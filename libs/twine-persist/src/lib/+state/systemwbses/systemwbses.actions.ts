@@ -8,7 +8,8 @@ export enum SystemwbsesActionTypes {
 
   CreateWbsType = '[Wbses] Create Wbses',
   WbsTypeCreateError = '[Wbses] Wbses Create Error',
-  WbsTypeCreated = '[Wbses] Wbses Created'
+  WbsTypeCreated = '[Wbses] Wbses Created',
+  SelectWbs = '[Wbs]Select Wbs'
 }
 
 export class LoadSystemwbses implements Action {
@@ -42,13 +43,19 @@ export class WbsTypeCreated implements Action {
   }
 }
 
+export class SelectWbs implements Action {
+  readonly type = SystemwbsesActionTypes.SelectWbs;
+  constructor(public payload: string) {}
+}
+
 export type SystemwbsesAction =
   | LoadSystemwbses
   | SystemwbsesLoaded
   | SystemwbsesLoadError
   | CreateWbsType
   | WbsTypeCreated
-  | WbsTypeCreateError;
+  | WbsTypeCreateError
+  | SelectWbs;
 
 export const fromSystemwbsesActions = {
   LoadSystemwbses,
@@ -56,5 +63,6 @@ export const fromSystemwbsesActions = {
   SystemwbsesLoadError,
   CreateWbsType,
   WbsTypeCreateError,
-  WbsTypeCreated
+  WbsTypeCreated,
+  SelectWbs
 };

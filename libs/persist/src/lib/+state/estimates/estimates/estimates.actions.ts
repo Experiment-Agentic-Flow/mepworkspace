@@ -1,8 +1,8 @@
 import { Action } from '@ngrx/store';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 
-
 export enum EstimatesActionTypes {
+  ApiErrorEstimates = 'API Error Estimates',
   LoadEstimates = '[Estimates] Load Estimates',
   EstimatesLoaded = '[Estimates] Estimates Loaded',
   EstimatesLoadError = '[Estimates] Estimates Load Error',
@@ -30,6 +30,10 @@ export enum EstimatesActionTypes {
   LoadEstimateSuccess = '[Estimates] Load Estimate Success',
   LoadEstimateError = '[Estimates] Load Estimate Error'
 }
+export class ApiErrorEstimates implements Action {
+  readonly type = EstimatesActionTypes.ApiErrorEstimates;
+  constructor(public payload: any) { }
+}
 
 export class LoadEstimates implements Action {
   readonly type = EstimatesActionTypes.LoadEstimates;
@@ -37,57 +41,57 @@ export class LoadEstimates implements Action {
 
 export class EstimatesLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoaded;
-  constructor(public payload: Estimate[]) {}
+  constructor(public payload: Estimate[]) { }
 }
 
 export class EstimateFirstDrawingLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimateFirstDrawingLoaded;
-  constructor(public drawing: { estimateId: string, thumbnailPath: string }) {}
+  constructor(public drawing: { estimateId: string, thumbnailPath: string }) { }
 }
 
 export class EstimatesLoadError implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoadError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(public payload: Estimate) {}
+  constructor(public payload: Estimate) { }
 }
 
 export class EstimateCreateError implements Action {
   readonly type = EstimatesActionTypes.EstimateCreateError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class EstimateCreated implements Action {
   readonly type = EstimatesActionTypes.EstimateCreated;
-  constructor(public payload: Estimate) {}
+  constructor(public payload: Estimate) { }
 }
 
 export class EstimateSelected implements Action {
   readonly type = EstimatesActionTypes.EstimateSelected;
-  constructor(public id: string) {} //id is the guid of the estimate record vs estimate.estimateId
+  constructor(public id: string) { } //id is the guid of the estimate record vs estimate.estimateId
 }
 
 export class EstimateDelete implements Action {
   readonly type = EstimatesActionTypes.EstimateDelete;
-  constructor(public id: string) {}
+  constructor(public id: string) { }
 }
 
 export class EstimateDeleted implements Action {
   readonly type = EstimatesActionTypes.EstimateDeleted;
-  constructor(public id: string) {}
+  constructor(public id: string) { }
 }
 
 export class EstimateSelectedError implements Action {
   readonly type = EstimatesActionTypes.EstimateSelectedError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class EstimateDeleteError implements Action {
   readonly type = EstimatesActionTypes.EstimateDeleteError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class EstimatesSaved implements Action {
@@ -96,19 +100,18 @@ export class EstimatesSaved implements Action {
 
 export class EstimatesSavedError implements Action {
   readonly type = EstimatesActionTypes.EstimatesSavedError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class EditEstimate implements Action {
   readonly type = EstimatesActionTypes.EditEstimate;
-  constructor(public payload: Estimate) {}
+  constructor(public payload: Estimate) { }
 }
 
 export class EditEstimateError implements Action {
   readonly type = EstimatesActionTypes.EditEstimateError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
-
 
 export class EstimateEdited implements Action {
   readonly type = EstimatesActionTypes.EstimateEdited;
@@ -116,40 +119,42 @@ export class EstimateEdited implements Action {
 
 export class EstimateEditedError implements Action {
   readonly type = EstimatesActionTypes.EstimateEditedError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class DuplicateEstimate implements Action {
   readonly type = EstimatesActionTypes.DuplicateEstimate;
-  constructor(public payload: DuplicateEstimateViewModel) {}
+  constructor(public payload: DuplicateEstimateViewModel) { }
 }
 
 export class EstimateDuplicated implements Action {
   readonly type = EstimatesActionTypes.EstimateDuplicated;
-  constructor(public payload: DuplicateEstimateViewModel, public duplicateEstimate: Estimate) {}
+  constructor(public payload: DuplicateEstimateViewModel, public duplicateEstimate: Estimate) { }
 }
 export class DuplicateEstimateError implements Action {
   readonly type = EstimatesActionTypes.DuplicateEstimateError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class LoadEstimate implements Action {
   readonly type = EstimatesActionTypes.LoadEstimate;
-  constructor(public payload: string) {}
+  constructor(public payload: string) { }
 }
 
 export class LoadEstimateSuccess implements Action {
   readonly type = EstimatesActionTypes.LoadEstimateSuccess;
-  constructor(public payload: Estimate) {}
+  constructor(public payload: Estimate) { }
 }
 
 export class LoadEstimateError implements Action {
   readonly type = EstimatesActionTypes.LoadEstimateError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export type EstimatesAction =
+  ApiErrorEstimates
   | LoadEstimates
+  | LoadEstimate
   | CreateEstimate
   | EstimateCreated
   | EstimateSelected
@@ -170,10 +175,12 @@ export type EstimatesAction =
   | DuplicateEstimateError
   | EstimateDuplicated
   | LoadEstimateSuccess
-   ;
+  ;
 
 export const fromEstimatesActions = {
+  ApiErrorEstimates,
   LoadEstimates,
+  LoadEstimate,
   CreateEstimate,
   EstimateCreated,
   EstimateSelected,
