@@ -19,7 +19,7 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
 import { ProductLine } from '@contentselectorworkspacenew/shared/data-access-msds';
 
-describe('TreeViewComponent', () => {
+fdescribe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
 
@@ -38,6 +38,11 @@ describe('TreeViewComponent', () => {
     id: 'test',
     manufacturerId: '1',
     name: 'TestProduct'
+  };
+
+  const filterItemMock = {
+    id: 'testItem',
+    name: 'Test Item'
   };
 
   const emptyProductLine: ProductLine = {
@@ -139,4 +144,39 @@ describe('TreeViewComponent', () => {
       itemData: { id: undefined }
     });
   });
+
+  using
+    .cases(
+      // try to select on enter with no searchValue and 1 productLine in list
+      [
+        {
+          searchValue: '',
+          manufacturers: [
+            { ...filterItemMock, productLineList: [productLineMock] }
+          ],
+          focusOut: false
+        },
+        {
+          selectLastCall: 1,
+          selectedId: productLineMock.id,
+          selectItemCall: 1
+        }
+      ]
+    )
+    .it('test if selection is made', (input, expectedResult) => {
+      spyOn(component.treeViewDirective, 'selectLast');
+      spyOn(component, 'selectItem');
+
+      component.tryToSelect(input.focusOut);
+
+      expect(component.treeViewDirective.selectLast).toHaveBeenCalledTimes(
+        expectedResult.selectLastCall
+      );
+      expect(component.selectItem).toHaveBeenCalledTimes(
+        expectedResult.selectItemCall
+      );
+      expect(component.treeViewDirective.selectedItemId).toEqual(
+        expectedResult.selectedId
+      );
+    });
 });
