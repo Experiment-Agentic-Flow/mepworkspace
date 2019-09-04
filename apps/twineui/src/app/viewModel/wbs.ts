@@ -17,7 +17,8 @@ export class WbsVM {
     levelNo: number;
     childrenLevels: WbsVM[] = [];
     workBreakDownTypeId: string;
-
+    lastModified: Date;
+    lastModifiedBy: string;
 
     loadFromDto(dto: WbsDto){
       this.id = dto.id;
@@ -28,6 +29,8 @@ export class WbsVM {
       this.unit = dto.unit;
       this.parentWorkBreakDownId = dto.parentWorkBreakDownId;
       this.workBreakDownTypeId = dto.workBreakDownTypeId;
+      this.lastModified = dto.lastModified;
+      this.lastModifiedBy = dto.lastModifiedBy;
     }
 
     toDto(): WbsDto {
@@ -40,7 +43,8 @@ export class WbsVM {
       dto.unit = this.unit;
       dto.parentWorkBreakDownId = this.parentWorkBreakDownId;
       dto.workBreakDownTypeId = this.workBreakDownTypeId;
-
+      dto.lastModified = this.lastModified;
+      dto.lastModifiedBy = this.lastModifiedBy;
       return dto;
     }
 
