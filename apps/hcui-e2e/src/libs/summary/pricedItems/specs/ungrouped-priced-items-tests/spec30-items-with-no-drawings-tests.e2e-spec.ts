@@ -4,7 +4,7 @@ import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils, Estimate } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { browser, ExpectedConditions } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
@@ -92,8 +92,9 @@ describe('Ungrouped Priced Items - Priced items with no drawings tests', () => {
     done();
   })
 
-  afterAll(() => {
-    deleteAllEstimates();
+  afterAll(async (done) => {
+    await deleteEstimate(estimateName);
+    done();
   })
 
   it('Test01 - ensure that correct number of rows are displayed when items are uploaded without drawing', async () => {
@@ -102,6 +103,6 @@ describe('Ungrouped Priced Items - Priced items with no drawings tests', () => {
 
   it('Test02 - ensure that items with no drawings are grouped correctly', async () => {
     await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
-    await expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.Drawing)).toEqual(['No drawing']);
+    await expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.Drawing)).toEqual(['No Drawing']);
   })
 })

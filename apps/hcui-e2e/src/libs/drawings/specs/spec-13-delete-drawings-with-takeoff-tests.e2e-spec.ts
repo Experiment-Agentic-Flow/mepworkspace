@@ -8,7 +8,7 @@ import { browser } from 'protractor';
 import { SeedDataUtils } from '../../summary/pricedItems/utils/seed-data.util';
 import { deleteLocalStorageGridUserStateKey } from '../../summary/pricedItems/utils/local-storage-helper.util';
 import { RemoveDrawingPopUpPage } from '../pages/remove-drawing-pop-up.page';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilExpression, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 
 // Failing due to drawing conversion bug. These tests cannot work reliably until the bug is fixed.
@@ -72,7 +72,7 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.hasPageLoaded();
-        
+        await browser.waitForAngularEnabled(true);
         done();
     });
 
@@ -105,6 +105,7 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
         await seeder.deleteTakeoffItem(1, dataArray);
 
         await browser.refresh();
+        await browserWaitUntilVisibilityOf(drawingsPage.getDeleteDrawingButtonElement(0), 120000)
         await drawingsPage.clickDeleteDrawingButton(0);
         await deleteDrawingPopUpPage.hasPageLoaded();
         

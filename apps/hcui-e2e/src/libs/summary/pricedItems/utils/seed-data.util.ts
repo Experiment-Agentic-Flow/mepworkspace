@@ -45,8 +45,6 @@ export class SeedDataUtils {
     const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
     const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 1);
 
-    console.log(uploadedDrawingId);
-    
     await this.uploadTakeoff(estimate.estimateid, uploadedDrawingId, path.basename(drawingName), data);
   }
 
