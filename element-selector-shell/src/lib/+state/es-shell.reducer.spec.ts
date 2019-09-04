@@ -42,7 +42,9 @@ describe('ESShell Reducer', () => {
         displayValue: 'displayValue_Type',
         value: 'value_Type',
         measureUnit: MeasureUnit.none,
-        sortingValue: 'sortingValue_Type'
+        sortingValue: 'sortingValue_Type',
+        disabled: false,
+        softSelected: false
       }
     ],
     d1: [
@@ -50,7 +52,9 @@ describe('ESShell Reducer', () => {
         displayValue: 'displayValue_D1',
         value: 'value_D1',
         measureUnit: MeasureUnit.DN,
-        sortingValue: 'sortingValue_D1'
+        sortingValue: 'sortingValue_D1',
+        disabled: false,
+        softSelected: false
       }
     ]
   };
