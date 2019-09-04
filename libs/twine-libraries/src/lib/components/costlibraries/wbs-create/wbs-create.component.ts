@@ -39,8 +39,7 @@ export class WbsCreateComponent implements OnInit {
 
   private Id: number;
   private defaultName: string = 'Work Breakdown Structure [{0}]';
-  private load: boolean = false;
-  private hierarchy: string;
+  private hierarchy:string;
   private hierarchyLevelHasError: boolean;
 
   wbs: WbsTypeDto[];
@@ -89,11 +88,11 @@ export class WbsCreateComponent implements OnInit {
       this.createWbsName();
     });
 
-    this.systemWbsesFacade.createdId$.subscribe(createdId => {
-      if (createdId && this.load) {
-        this.router.navigate([`/libraries/wbs/${createdId}`]);
+    this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+      if (selectedWbsTypes) {
+        let parentWbsType  = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
+        this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]);
       }
-      this.load = true;
     });
     this.systemWbsesFacade.error$.subscribe(error =>{
       if(error !== undefined && error.status === 409){

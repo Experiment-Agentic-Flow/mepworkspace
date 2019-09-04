@@ -81,6 +81,7 @@
     <div class="contanier scroll-bar-wrap" [style.height]="gridContainerHeight" style="margin: 0px 12px 0px 15px">
       <div class="scroll-box">
       <wbs-items-container
+        *ngIf="wbsTypeData"
         #wbsItemContainer
         [isNewLevel]="isNewLevel"
         [hierarchyLevelsApplied]="hierarchyLevelsApplied"
