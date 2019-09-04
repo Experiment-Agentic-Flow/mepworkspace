@@ -20,10 +20,7 @@
       }"
       class="dx-list-search"
       id="text-box{{ i }}"
-      *ngIf="
-        selectedItems[prop.propertyName] === undefined ||
-        selectedItems[prop.propertyName].displayValue === undefined
-      "
+      *ngIf="shouldSearchAppear(prop.propertyName)"
       valueChangeEvent="keyup"
       (onValueChanged)="onTxtBoxChange($event, prop.propertyName)"
       [showClearButton]="true"
@@ -35,12 +32,9 @@
     ></dx-text-box>
     <dx-text-box
       class="dx-list-select dx-list-search"
-      *ngIf="
-        selectedItems[prop.propertyName] !== undefined &&
-        selectedItems[prop.propertyName].displayValue !== undefined
-      "
+      *ngIf="!shouldSearchAppear(prop.propertyName)"
       [showClearButton]="true"
-      [value]="selectedItems[prop.propertyName].displayValue"
+      [value]="getSelectedValue(prop.propertyName)"
       valueChangeEvent="keyup"
       (onValueChanged)="onRemove($event, prop.propertyName, i)"
     ></dx-text-box>
@@ -62,11 +56,17 @@
           : noResultsMessage
       "
       pageLoadMode="scrollBottom"
-      (onItemClick)="selectDeselectEvent($event, prop)"
+      (onItemClick)="selectDeselectEvent($event, prop, i)"
       showScrollbar="always"
       appListViewDirective
     >
-      <div *dxTemplate="let data of 'item'">
+      <div
+        *dxTemplate="let data of 'item'"
+        [ngClass]="{
+          ' soft-selection ': data.softSelected === true
+        }"
+        class="padding-left-6"
+      >
         <div>{{ data.displayValue }}</div>
       </div>
     </dx-list>
