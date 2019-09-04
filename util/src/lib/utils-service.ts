@@ -141,7 +141,9 @@ export class UtilsService {
             value: valueToAdd,
             displayValue,
             measureUnit: measureUnitToAdd,
-            sortingValue: sortingValueToAdd
+            sortingValue: sortingValueToAdd,
+            disabled: false,
+            softSelected: false
           }
         );
       }
