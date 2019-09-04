@@ -27,6 +27,10 @@ export class FiltersComponent implements OnInit, OnDestroy {
   diameters = new Array<number>();
   manufacturersSubscription: Subscription;
   categoriesSubscription: Subscription;
+
+  currentCategory: string;
+  currentCategoryEvent: any;
+
   ngOnInit() {
     this.filtersStore.dispatch(fromPSShellAction.initiliazeFilters());
 
@@ -65,6 +69,27 @@ export class FiltersComponent implements OnInit, OnDestroy {
     }
     if (this.diametersSubscription) {
       this.diametersSubscription.unsubscribe();
+    }
+  }
+
+  /**
+   * Selects category
+   */
+  selectCategory(event: any) {
+    if (!event.itemData) {
+      return;
+    }
+
+    if (
+      !this.currentCategory ||
+      (this.currentCategory && this.currentCategory !== event.itemData)
+    ) {
+      this.currentCategory = event.itemData;
+      this.filtersStore.dispatch(
+        fromPSShellAction.changeCategory({
+          newCategory: event.itemData
+        })
+      );
     }
   }
 }

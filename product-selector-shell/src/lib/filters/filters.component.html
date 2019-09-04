@@ -11,6 +11,7 @@
       <dx-select-box
         [dataSource]="categories"
         placeholder="Search/select"
+        (onItemClick)="selectCategory($event)"
       ></dx-select-box>
     </div>
   </div>

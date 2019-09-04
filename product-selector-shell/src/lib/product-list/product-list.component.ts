@@ -2,21 +2,29 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
   DataAccessMsdsService,
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as util from 'libs/ps/util/src/lib/util-data';
 import { Product } from 'libs/ps/util/src/lib/models/product';
+import { Store, select } from '@ngrx/store';
+import * as fromPSState from '../+state/ps-shell.reducer';
+import * as fromPSShellAction from './../+state/ps-shell.actions';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-product-list',
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.scss']
 })
-export class ProductListComponent implements OnInit {
-  constructor(private readonly dataService: DataAccessMsdsService) {}
+export class ProductListComponent implements OnInit, OnDestroy {
+  constructor(
+    private readonly filtersStore: Store<fromPSState.FiltersState>,
+    private readonly productsStore: Store<fromPSState.ProductsState>,
+    private readonly dataService: DataAccessMsdsService
+  ) {}
 
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
@@ -24,30 +32,33 @@ export class ProductListComponent implements OnInit {
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
   cachedEntities = new Array<Product>();
+
+  manufacturersSubscription: Subscription;
+  productsSubscription: Subscription;
+
   ngOnInit() {
     this.categories = util.valvesCategories;
-    this.getManufacturers();
-    this.getEntities();
-  }
 
-  getManufacturers() {
-    this.dataService
-      .getManufacturersAndProductLines('Piping', this.categories)
+    this.manufacturersSubscription = this.filtersStore
+      .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
         this.manufacturersList = data;
       });
+
+    this.getEntities();
   }
+
   /**
    * Gets entities
    */
   getEntities() {
-    const manufacturersIds = this.manufacturersList.map(m => m.id);
-    const diameter = undefined;
-    this.cachedEntities = new Array<Product>();
-    this.dataService
-      .getProductList(this.categories, manufacturersIds, diameter)
-      .subscribe(result => {
-        result.forEach((element: any) => {
+    this.productsStore.dispatch(fromPSShellAction.initiliazeProducts());
+
+    this.productsSubscription = this.productsStore
+      .pipe(select(fromPSState.getProducts))
+      .subscribe(data => {
+        this.cachedEntities = new Array<Product>();
+        data.forEach((element: any) => {
           const imageUrl = this.dataService.getJsonProperty(
             element,
             util.image
@@ -117,7 +128,14 @@ export class ProductListComponent implements OnInit {
           };
           this.cachedEntities.push(entity);
         });
-        console.log(this.cachedEntities);
       });
+  }
+  ngOnDestroy(): void {
+    if (this.manufacturersSubscription) {
+      this.manufacturersSubscription.unsubscribe();
+    }
+    if (this.productsSubscription) {
+      this.productsSubscription.unsubscribe();
+    }
   }
 }

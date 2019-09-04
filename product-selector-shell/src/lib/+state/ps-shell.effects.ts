@@ -65,12 +65,39 @@ export class PSEffects {
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
-          .getDiameters(store.selectedCategory, store.selectedManufacturers)
+          .getDiameters([store.selectedCategory], store.selectedManufacturers)
           .pipe(
             map(diametersQueryResult =>
               actions.loadDiametersSuccess({
                 diameters: diametersQueryResult
               })
+            )
+          )
+      )
+    )
+  );
+
+  loadProducts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        actions.initiliazeProducts,
+        actions.changeCategory,
+        actions.changeManufacturers,
+        actions.changeManufacturers
+      ),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.dataService
+          .getProductList(
+            store.selectedCategory
+              ? [store.selectedCategory]
+              : util.valvesCategories,
+            store.selectedManufacturers,
+            store.selectedDiameter
+          )
+          .pipe(
+            map(productsQueryResults =>
+              actions.loadProductsSuccess({ products: productsQueryResults })
             )
           )
       )
