@@ -21,7 +21,7 @@ export class NavigationService {
           { text: 'Closeout', link: '/closeout', dataTest: 'closeout-link' }
         ]
 
-        if (estimate.physicalDrawings && estimate.physicalDrawings.length > 0 && physicalDrawingsFeature) {
+        if (estimate.physicalDrawings && estimate.physicalDrawings.length > 0 && physicalDrawingsFeature === true) {
           return otherMenuItems;
         }
         else {
