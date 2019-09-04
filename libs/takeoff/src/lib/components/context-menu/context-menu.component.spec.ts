@@ -75,11 +75,11 @@ describe('ContextMenuComponent', () => {
     expect(component.contextMenuEvent.emit).toHaveBeenCalled();
     expect(component.display).toBeFalsy();
   })
-
-  it('should emit a contextMenuEvent when add to run is clicked', ()=>{
-    component.addToRun({objects: [{groupType:'connectedLine', groupId:'groupId1',takeoffId: 'takeoffId1', takeoffItem: 'myitem'}] })
-    expect(component.contextMenuEvent.emit).toHaveBeenCalled();
-  })
+  //feature removed
+  // it('should emit a contextMenuEvent when add to run is clicked', ()=>{
+  //   component.addToRun({objects: [{groupType:'connectedLine', groupId:'groupId1',takeoffId: 'takeoffId1', takeoffItem: 'myitem'}] })
+  //   expect(component.contextMenuEvent.emit).toHaveBeenCalled();
+  // })
 
   it('should emit a contextMenuEvent when end run is clicked', ()=>{
     component.endRun();
@@ -92,18 +92,18 @@ describe('ContextMenuComponent', () => {
     expect(component.contextMenuEvent.emit).toHaveBeenCalled();
     expect(component.display).toBeFalsy();
   })
-
-  it('should emit a contextMenuEvent when multi page run is clicked', ()=>{
-    component.multiPageRun();
-    expect(component.contextMenuEvent.emit).toHaveBeenCalled();
-    expect(component.display).toBeFalsy();
-  })
-
-  it('should emit a contextMenuEvent when set Elevation is clicked', ()=>{
-    component.setElevation(10);
-    expect(component.contextMenuEvent.emit).toHaveBeenCalled();
-    expect(component.display).toBeFalsy();
-  })
+  //feature removed
+  // it('should emit a contextMenuEvent when multi page run is clicked', ()=>{
+  //   component.multiPageRun();
+  //   expect(component.contextMenuEvent.emit).toHaveBeenCalled();
+  //   expect(component.display).toBeFalsy();
+  // })
+  //feature removed
+  // it('should emit a contextMenuEvent when set Elevation is clicked', ()=>{
+  //   component.setElevation(10);
+  //   expect(component.contextMenuEvent.emit).toHaveBeenCalled();
+  //   expect(component.display).toBeFalsy();
+  // })
 
   it('should check for multipage links and return true if one exists', ()=>{
     const objects = [

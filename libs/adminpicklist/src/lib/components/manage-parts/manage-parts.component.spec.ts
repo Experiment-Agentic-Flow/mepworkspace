@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePartsComponent } from './manage-parts.component';
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { PersistConfigService, PickListViewModel, MeasurementSystem, SystemOrder } from '@hcworkspace/persist';
+import { PersistConfigService, PickListViewModel, MeasurementSystem, SystemOrder, Hardware } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
 import { of } from 'rxjs';
@@ -145,6 +145,56 @@ describe('ManagePartsComponent', () => {
     subject.cancelEditPicklistName(null);
     fixture.detectChanges();
     expect(subject.editPicklistPopupVisible).toBeFalsy();
-  })
+  });
+
+  it('should set popup true', () => {
+    subject.editPicklistSelect();
+    expect(subject.editPicklistPopupVisible).toBe(true);
+  });
+
+  it('should set button id', () => {
+    subject.showButtons('a');
+    expect(subject.showButtonsId).toEqual('a');
+  });
+
+  it('should clear button id', () => {
+    subject.hideButtons();
+    expect(subject.showButtonsId).toBeFalsy;
+
+  });
+
+  it('should emit on add new item', () => {
+    const spy = spyOn(subject.addNewBDItem, 'emit');
+    subject.onAddNewBDItem({name: 'pizza'});
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit on onBDPartUniqueEmit', () => {
+    const spy = spyOn(subject.BDPartUniqueEmit, 'emit');
+    subject.onBDPartUniqueEmit({name: 'pizza'});
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should cancel new item with search visible false', () => {
+    subject.searchVisible = true;
+    subject.onCancelNewItem({name: 'pizza'});
+    expect(subject.searchVisible).toBe(false);
+  });
+
+
+  it('should call data source on item reorder', () => {
+
+    const parts: Hardware[] = [   
+      { id: 'a', fittingDetail: null, fittingMetaData: null, createdDate: null}
+    ];
+
+    spyOn(subject, 'reorderPartsArray').and.callFake( ( {}, parts) => { return parts;} )
+    const spy = spyOn(subject, 'setDataSource').and.callFake( () => {});
+    subject.itemReordered( {fromIndex: 0, toIndex: 0});
+    expect(spy).toHaveBeenCalled();
+  });
+
+
 
 });

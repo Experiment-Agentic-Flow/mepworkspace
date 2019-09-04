@@ -1,5 +1,5 @@
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import { takeWhile, map } from 'rxjs/operators';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
@@ -12,11 +12,13 @@ import {
   TakeoffFacade,
   TakeoffViewModel,
   CanvasObject,
-  AuditTrailRecord
+  AuditTrailRecord,
+  CanvasCommandRequest
 } from '@hcworkspace/persist';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
+import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-import { ContentDataService } from '@hcworkspace/content-data';
+import { TicksheetService } from '@hcworkspace/ticksheet';
 
 @Component({
   selector: 'mep-takeoff',
@@ -24,6 +26,8 @@ import { ContentDataService } from '@hcworkspace/content-data';
   templateUrl: './takeoff.component.html',
   styleUrls: ['./takeoff.component.scss']
 })
+
+//devnote: this component is in play only when the canvas is present
 export class TakeoffComponent implements OnInit, OnDestroy {
   alive = true;
   activeCommand: CanvasCommand = null;
@@ -52,7 +56,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   scales = null;
   takeoffItems = null;
   keybindings = null;
-
+  sortDate = new Date(1970, 0, 1, 0, 0, 0, 0);
   displayContext = false;
   displaySelectedObjectBar = false;
   displayHoverPanel = false;
@@ -61,7 +65,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showProperties = false;
   editActiveScale = false;
   editRotation = false;
-
+ 
   contextPosition = {
     position: 'absolute',
     top: '100px',
@@ -94,12 +98,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   };
 
   tools: Array<CanvasCommand>;
-
-  drawingSub: any;
-  takeoffSub: any;
-  takeoffSubTest: any;
-  pendingCommandsSub: any;
-  activeCommandSub: any;
   scaleChangedReload = false;
   activeScaleSub: any;
   activeRun: any;
@@ -107,63 +105,49 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   auditTrail$ = this.takeoffFacade.auditTrail$;
   canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
 
-  showTakeoffInstructions$ = this.contentDataService.showTakeoffInstructions$();
-  showScaleInstructions$ = this.contentDataService.showScaleInstructions$(true);
-
+  showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
+  showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(true);
+  loadTickSheetBusy$ = this.takeoffFacade.loaded$;
+  takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
+  TakeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
+   
   collapseVisible = true;
-
+  
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
     private router: Router,
-    private contentDataService: ContentDataService
-  ) {}
+    private ticksheetService: TicksheetService,
+  ) { }
 
   ngOnInit() {
     // active user settings is still mocked
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
     this.keybindings = this.activeUserSettings.keybindings;
 
-    this.drawingSub = this.drawingsFacade.selectedDrawing$.pipe(
-      watch('takeoff component selected drawing', 500)
+    this.streamSelectedDrawing();
+    this.streamActiveScale();
+    this.streamAuditTrial();
+    this.streamCanvas();
+    this.streamPendingCanvasCommand();
+    this.streamActiveCanvasCommand();
 
-    ).subscribe(selectedDrawing => {
-      if (selectedDrawing) {
-        if (this.calculatedScale) {
-          this.calculatedScale = null;
-          this.onCancelCalibrateScaleEvent();
-        }
-        this.editActiveScale = false;
+    this.tools = this.toolsService.getTools('pro', false);
+    this.appSettings = this.settingsService.getDefaultAppSettings();
+    this.styles = this.settingsService.getDefaultStyles();
+    this.systems = this.settingsService.getDefaultSystems();
+    this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
+  }
 
-        if (!this.activeDrawing) {
-          this.takeoffFacade.unloadTakeoff();
-          this.takeoffFacade.loadAll(selectedDrawing.id);
-        } else if (this.activeDrawing.id !== selectedDrawing.id) {
-          //if the same drawing is reloaded dont reload annotations, only affects scale change, need a better way to orchestrate these
-          this.takeoffFacade.unloadTakeoff();
-          this.takeoffFacade.loadAll(selectedDrawing.id);
-          this.editRotation = false;
-        }
-
-        this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
-
-        this.activeCommandId = null;
-        this.clearNotificationMessage();
-      } else {
-        this.takeoffFacade.unloadTakeoff();
-        this.displayNotificationMessage('Select a drawing from the list to the left.');
-      }
-    });
-
-    this.activeScaleSub = this.drawingsFacade.activeDrawingScale$.subscribe(activeScale => {
-      if (
-        (activeScale && !this.activeScale) ||
-        (activeScale && this.activeScale && this.activeScale.id !== activeScale.id)
-      ) {
+  private streamActiveScale() {
+    this.drawingsFacade.activeDrawingScale$.subscribe(activeScale => {
+      if ((activeScale && !this.activeScale) ||
+        (activeScale && this.activeScale && this.activeScale.id !== activeScale.id)) {
         this.setScale(activeScale);
-      } else if (activeScale === undefined || activeScale === null) {
+      }
+      else if (activeScale === undefined || activeScale === null) {
         const defaultScale = {
           id: 'defaultscale',
           identifier: {},
@@ -188,65 +172,64 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.setScale(defaultScale);
       }
     });
+  }
 
-    this.takeoffSub = this.takeoffFacade.loaded$
-    .pipe(
-      takeWhile(() => this.alive),
-      withLatestFrom(this.takeoffFacade.allTakeoff$)
-    )
-    .subscribe(([isLoaded, allTakeoffData]) => {
-      if (isLoaded) {
-        //  this.activeAnnotations = null;
-        this.activeAuditTrail = null;
-        this.activeAnnotations = this.combineTakeoff(allTakeoffData);
-        this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
-      }
-    });
-
-  this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive)).subscribe(allTakeoff => {
-    if (allTakeoff && allTakeoff.length > 0) {
-      this.activeAuditTrail = null;
-      this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
-    }
-    this.loading = false;
-  });
-
-    this.pendingCommandsSub = this.takeoffFacade.canvasCommands$.subscribe(commands => {
-      this.pendingCommands = commands;
-    });
-
-    this.activeCommandSub = this.takeoffFacade.activeCommand$.subscribe(command => {
+  private streamActiveCanvasCommand() {
+    this.takeoffFacade.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
         this.processActiveCommand(command);
       }
     });
-
-    this.tools = this.toolsService.getTools('pro', false);
-    this.appSettings = this.settingsService.getDefaultAppSettings();
-    this.styles = this.settingsService.getDefaultStyles();
-    this.systems = this.settingsService.getDefaultSystems();
-    this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
   }
 
-  combineTakeoff(allTakeoffData: TakeoffViewModel[]) {
-    const takeoffData = { objects: [] };
-    takeoffData.objects = [];
-    for (const obj of allTakeoffData) {
-      if (obj.primaryPayload && obj.primaryPayload.length > 0)
-        takeoffData.objects = takeoffData.objects.concat(obj.primaryPayload);
-    }
-    return takeoffData;
+  private streamPendingCanvasCommand() {
+    this.takeoffFacade.canvasCommands$.pipe(takeWhile(() => this.alive)).subscribe(commands => {
+      this.pendingCommands = commands;
+    });
   }
 
-  combineAuditTrail(allTakeoffData: TakeoffViewModel[]) {
-    let combinedAuditTrail: AuditTrailRecord[] = [];
-    combinedAuditTrail = [];
-    for (const obj of allTakeoffData) {
-      if (obj.secondaryPayload && obj.secondaryPayload.id) {
-        combinedAuditTrail.push(obj.secondaryPayload);
+  private streamSelectedDrawing() {
+    this.drawingsFacade.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(selectedDrawing => {
+      if (selectedDrawing) {
+        if (this.calculatedScale) {
+          this.calculatedScale = null;
+          this.onCancelCalibrateScaleEvent();
+        }
+        this.editActiveScale = false;
+        if (!this.activeDrawing) {
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedDrawing.id);
+        }
+        else if (this.activeDrawing.id !== selectedDrawing.id) {
+          //if the same drawing is reloaded dont reload annotations, only affects scale change, need a better way to orchestrate these
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedDrawing.id);
+          this.editRotation = false;
+        }
+        this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
+        this.activeCommandId = null;
+        this.clearNotificationMessage();
       }
-    }
-    return combinedAuditTrail;
+      else {
+        this.takeoffFacade.unloadTakeoff();
+        this.displayNotificationMessage('Select a drawing from the list to the left.');
+      }
+    });
+  }
+
+  private streamCanvas() {
+    this.takeoffFacade.canvasMetrics$.pipe(watch('takeoffSmartContainerCanvasMetrics', 5000), takeWhile(() => this.alive))
+      .subscribe(data => {
+        this.activeAnnotations = _.cloneDeep(data);
+      });
+  }
+
+  //devnote: this is the ticksheet grid datasource
+  private streamAuditTrial() {
+    this.takeoffFacade.auditTrail$.pipe(watch('takeoffSmartContainerAuditTrail', 5000), takeWhile(() => this.alive))
+      .subscribe(data => {
+        this.activeAuditTrail = _.cloneDeep(data);
+      });
   }
 
   onToolSelected(command: CanvasCommand) {
@@ -272,10 +255,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onDrawingSelected(event: any) {
     //devnote:when we change a drawing..we do this so default view is expanded/full view
     this.expandPanel();
-   // this.takeoffFacade.unloadTakeoff();
+    // this.takeoffFacade.unloadTakeoff();
     this.activeAnnotations = null;
     this.activeAuditTrail = null;
-  //  this.takeoffFacade.loadAll(event.id);
+    //  this.takeoffFacade.loadAll(event.id);
     this.activeDrawing = event;
   }
 
@@ -289,17 +272,22 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       switch (event.action) {
         case 'save':
           this.takeoffFacade.saveTakeoff(
-            this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects),
+            this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects, event),
             event.data.groupCount
           );
+
           this.clearNotificationMessage();
           break;
         case 'delete':
           //notify('Object deleted event.', 'success', 1000);
           //this.clearNotificationMessage();
           // deleteId is the id of the first item taken off
-          const deleteId = event.data.objects[0].groupId;
-          this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
+
+
+          // this is redundant -- takeoff tickshee is firing the delete -- in redux we get 
+          // double deleteTakeoff actions
+          // const deleteId = event.data.objects[0].groupId;
+          // this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
           break;
         default:
           console.log('Invalid data action');
@@ -307,19 +295,23 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  createTakeoffSaveObject(drawingId, objects): TakeoffViewModel {
+  createTakeoffSaveObject(drawingId, objects, event): TakeoffViewModel {
+
     const objectGroupId = objects[0].groupId;
     const rawShapes = this.extractRawShape(objects);
+
     const objectToSave: TakeoffViewModel = {
       groupId: drawingId,
       itemId: objectGroupId,
       auditType: 'composite',
       primaryPayload: rawShapes
     };
+
     return objectToSave;
   }
 
   onTicksheetDataEvent(event: any) {
+
     const objectToSave: TakeoffViewModel = {
       groupId: this.activeDrawing.id,
       itemId: event.id,
@@ -346,7 +338,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     return rawShapes;
   }
   //placeholder for future input needed events
-  onInputRequired(event: any) {}
+  onInputRequired(event: any) { }
 
   onNotifyUser(event: any) {
     if (!event) return;
@@ -363,6 +355,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         this.openSelectedObjectBar(event.data);
+        this.loading = false;
+        console.log('loading ended');
         break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
         this.closeSelectedObjectBar();
@@ -389,7 +383,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
-        if(event.data.groupId){
+        if (event.data.groupId) {
+          console.log('takeoff onNotifyUser row calling facade deleteTakeoff');
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
         }
         this.clearNotificationMessage();
@@ -426,10 +421,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   onNotificationPanelEvent(event: any) {
     console.log('notification panel event occured');
-  }
-
-  onContextMenuEvent(event: any) {
-    this.setActiveCommand(event, '');
   }
 
   setScale(scale: Scale) {
@@ -495,8 +486,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTicksheetEvent(event: any) {
-    this.setActiveCommand(event.command, null);
+  onContextMenuEvent(request: CanvasCommandRequest) {
+    this.processCommandRequest(request);
+  }
+
+  onTicksheetCanvasEvent(request: CanvasCommandRequest) {
+    this.processCommandRequest(request);
   }
 
   onHoverPanelEvent(id) {
@@ -505,6 +500,32 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   onRotationChangedEvent(event) {
     this.currentRotation = this.activeDrawing.rotation;
+  }
+
+  processCommandRequest(request: CanvasCommandRequest) {
+    let command = null;
+
+    switch (request.command) {
+      case COMMAND.startRun:
+        command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
+        break;
+      case COMMAND.endRun:
+        command = this.toolsService.buildEndTakeoffCommand();
+        break;
+      case COMMAND.cancelRun:
+        command = this.toolsService.buildCancelTakeoffCommand();
+        break;
+      case COMMAND.deleteByTakeoffId:
+        command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+        break;
+      default:
+        console.log('No handler for ticksheet canvas event' + request.command);
+        break;
+    }
+
+    if (command)
+      this.setActiveCommand(command, request.message);
+
   }
 
   setActiveCommand(command: CanvasCommand, message) {
@@ -614,7 +635,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       this.selectedObject = null;
       this.selectedObjectPosition.left = data.clickPoint.x - 10 + 'px';
       this.selectedObjectPosition.top = data.clickPoint.y - 20 + 'px';
-     // this.displaySelectedObjectBar = true;  disabled per HON-1793
+      // this.displaySelectedObjectBar = true;  disabled per HON-1793
       this.selectedObject = data;
     }
   }
@@ -661,11 +682,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (this.drawingSub) this.drawingSub.unsubscribe();
-    if (this.takeoffSub) this.takeoffSub.unsubscribe();
-    if (this.takeoffSubTest) this.takeoffSubTest.unsubscribe();
-    if (this.pendingCommandsSub) this.pendingCommandsSub.unsubscribe();
-    if (this.activeCommandSub) this.activeCommandSub.unsubscribe();
     this.alive = false;
 
   }
