@@ -120,15 +120,6 @@ const filtersReducer = createReducer(
       selectedDiameter: newDiameter ? newDiameter : state.selectedDiameter
     })
   )
-  // on(
-  //   PSActions.initiliazeFilters,
-  //   (state, { categories, manufacturers, diameters }): FiltersState => ({
-  //     ...state,
-  //     categories: categories ? categories : [],
-  //     manufacturers: manufacturers ? manufacturers : [],
-  //     diameters: diameters ? diameters : []
-  //   })
-  // )
 );
 
 export function reducerFilters(
@@ -187,8 +178,7 @@ const productsReducer = createReducer(
       ...state,
       selectedProduct
     })
-  ),
-  on(PSActions.initiliazeProducts, (state): ProductsState => ({ ...state }))
+  )
 );
 
 export function reduceProducts(
@@ -197,6 +187,16 @@ export function reduceProducts(
 ): ProductsState {
   return productsReducer(state, action);
 }
+
+export const getProducts = createSelector(
+  getProductsState,
+  (state: ProductsState) => state.products
+);
+
+export const getSelectedProduct = createSelector(
+  getProductsState,
+  (state: ProductsState) => state.selectedProduct
+);
 
 // -------------------------------ERROR--------------------------------------------
 export interface ErrorState {
@@ -212,7 +212,7 @@ export const getFiltersError = createSelector(
   (state: FiltersState) => state.error
 );
 
-export const getProdutsError = createSelector(
+export const getProductsError = createSelector(
   getProductsState,
   (state: ProductsState) => state.error
 );

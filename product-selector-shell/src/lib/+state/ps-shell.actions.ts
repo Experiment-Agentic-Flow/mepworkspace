@@ -7,7 +7,7 @@ import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-ms
 import { Product } from 'libs/ps/util/src/lib/models/product';
 
 export const initiliazeFilters = createAction('[Filters] Init filters');
-export const initiliazeProducts = createAction('[Filters] Init products');
+export const initiliazeProducts = createAction('[Products] Init products');
 
 export const loadFail = createAction('Errors', props<{ newError: any }>());
 
