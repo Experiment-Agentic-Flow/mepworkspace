@@ -4,6 +4,7 @@ import { PhysicalDrawing, Estimate } from "@hcworkspace/persist";
 export abstract class StateService {
     abstract featureFlags$: Observable<any>
     abstract accessToken$: Observable<string>;
+    abstract selectedEstimateLoaded$: Observable<boolean>;
     abstract selectedEstimateId$: Observable<string>;
     abstract selectedEstimate$: Observable<Estimate>;
     abstract clearSession();
