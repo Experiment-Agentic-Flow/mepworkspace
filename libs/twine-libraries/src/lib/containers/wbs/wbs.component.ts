@@ -4,7 +4,6 @@ import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 
-
 @Component({
   selector: 'hcworkspace-wbs',
   templateUrl: './wbs.component.html',
@@ -20,17 +19,41 @@ export class WbsComponent implements OnInit, OnDestroy {
   hierarchies: any;
   wbsTypeData: any;
 
-  constructor(private router: Router,private systemWbsesFacade: SystemwbsesFacade) {}
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
 
   ngOnInit() {
-    this.systemWbsSub = this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
-      if (createdWbsType) {
-        this.hierarchies = createdWbsType.filter(f => f.parentWorkBreakDownTypeId != null);
-        this.wbsTypeData = createdWbsType[0];
-        this.hierarchyLevelsApplied = this.hierarchies.length;
-        this.setBreadcrumbs(this.wbsTypeData.name);
+    this.systemWbsesFacade.createdId$.subscribe(createdId => {
+      if (createdId) {
+        this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
+          if (createdWbsType) {
+            this.hierarchies = createdWbsType.filter(f => f.parentWorkBreakDownTypeId != null);
+            this.wbsTypeData = createdWbsType[0];
+            this.hierarchyLevelsApplied = this.hierarchies.length;
+            this.setBreadcrumbs(this.wbsTypeData.name);
+          }
+        });
       }
     });
+
+    this.systemWbsesFacade.selectedId$.subscribe(selectedId => {
+      if (selectedId) {
+        this.systemWbsesFacade.selectedWbsType$.subscribe(selectedWbsType => {
+          if (selectedWbsType) {
+            //TODO
+
+            this.systemWbsesFacade.allSystemWbses$.subscribe(allWbsType => {
+              let allHasRoot = allWbsType.filter(a => a.rootWorkBreakDownTypeId === selectedId);
+            });
+
+            this.hierarchies = selectedWbsType.filter(f => f.parentWorkBreakDownTypeId != null);
+            this.wbsTypeData = selectedWbsType.find(f => f.parentWorkBreakDownTypeId == null);
+            this.hierarchyLevelsApplied = this.hierarchies.length;
+            this.setBreadcrumbs(this.wbsTypeData.name);
+          }
+        });
+      }
+    });
+    this.systemWbsesFacade.loadAllSystemWbses();
   }
 
   ngOnDestroy() {
@@ -48,7 +71,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
-    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Wbses'), '/libraries']);
+    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Wbses'), '/libraries/wbs']);
     this.breadcrumbItems.push([libName, '']);
   }
 }

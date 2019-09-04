@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
+import { Observable, BehaviorSubject, of } from 'rxjs';
 import { switchMap, catchError } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -16,8 +16,9 @@ export class ContentDataService {
     private ticksheetService: TicksheetService,
     private luckinsSearchService: LuckinsSearchService,
     private contentDataStateService: StateService,
-    private logsFacade: LogsFacade
-  ) {}
+    private logsFacade: LogsFacade,
+  ) {
+  }
 
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
   onItemToSearch = this.itemToSearch.asObservable();
@@ -37,6 +38,8 @@ export class ContentDataService {
       }), catchError(this.handleError('getConfigureMaterialParts', null)));
 
   }
+
+
 
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {

@@ -42,7 +42,8 @@ export const librariesRoutes: Route[] = [
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]},
   { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]},
   { path: 'wbs/create', component: WbsCreateComponent, canActivate:[AuthguardService]},
-  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService]}
+  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService]},  
+  { path: 'wbs', component: LibrariesComponent, canActivate: [AuthguardService]}
 ];
 
 @NgModule({

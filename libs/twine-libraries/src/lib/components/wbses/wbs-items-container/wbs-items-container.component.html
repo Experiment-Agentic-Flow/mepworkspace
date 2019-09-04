@@ -4,7 +4,7 @@
     <!-- <div class="col-auto h-100" [ngStyle]="{'padding-left': getPaddingBasedOnLevels(level.levelNo)+'px'}"></div> -->
 
     <div class="col h-100">
-      <wbs-item-row
+      <wbs-item-row 
         class="w-100"
         [id]="'wbs-item-row-' + level.name"
         [wbsLevel]="level"
@@ -14,15 +14,19 @@
         (onMoreMenu)="moreClicked($event, level)"
         (childLevels)="childLevelsEventHander($event, level)"
         (isRowAdded)="isAdded($event)"
+        [isDisabled]="level.isNewParentWbs? !level.isNewParentWbs:disableExistingRows"
+        [allInputLevels]= "allInputLevels"
       >
       </wbs-item-row>
     </div>
   </div>
   <div class="collapse show" [id]="'childRows' + level.id">
     <wbs-items-container
+      [allInputLevels]= "allInputLevels"
       [childInputLevels]="level.childrenLevels"
       [hierarchyLevelsApplied]="hierarchyLevelsApplied"
       [wbsHierarchies]="wbsHierarchies"
+      [wbsType]="wbsType"
     >
     </wbs-items-container>
   </div>
@@ -57,4 +61,4 @@
 
 <ng-container>
   <span hidden id="WbsItemsContainerComponent_WbsDeleted" i18n="Snackbar message for Wbs Items deletion@@WbsItemsContainerComponent_WbsDeleted">WBS Items successfully deleted</span>
-</ng-container> 
+</ng-container>
