@@ -19,7 +19,7 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
 import { ProductLine } from '@contentselectorworkspacenew/shared/data-access-msds';
 
-fdescribe('TreeViewComponent', () => {
+describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
 
