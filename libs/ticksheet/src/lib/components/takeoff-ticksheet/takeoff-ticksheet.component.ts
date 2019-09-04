@@ -505,7 +505,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (command) {
       this.takeoffTicksheetCanvasEvent.emit({ command: command, commandArgs: commandArgs, message: null });
     }
-
     //note: delete of row is handled in takeoffComponent onDataChanged for case 'Delete'
     //this call might still be necessary if the canvas object doesn't exist
     //todo move canvas command generation to the facade so the delete command is created there
