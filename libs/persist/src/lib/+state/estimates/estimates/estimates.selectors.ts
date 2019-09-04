@@ -27,6 +27,11 @@ const getSelectedId = createSelector(
   (state: EstimatesState) => state.selectedId
 );
 
+const getSelectedEstimateLoaded = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => state.selectedEstimateLoaded
+);
+
 const getSelectedEstimate = createSelector(
   getAllEstimates,
   getSelectedId,
@@ -38,7 +43,7 @@ const getSelectedEstimate = createSelector(
 
 const getSelectedEstimatePhysicalDrawings = createSelector(
   getSelectedEstimate,
-  estimate => estimate.physicalDrawings !== undefined ? estimate.physicalDrawings : []
+  estimate => estimate.physicalDrawings ? estimate.physicalDrawings : []
 );
 
 const getSelectedEstimateMeasurementSystem = createSelector(
@@ -54,6 +59,7 @@ export const estimatesQuery = {
   getLoaded,
   getError,
   getAllEstimates,
+  getSelectedEstimateLoaded,
   getSelectedId,
   getSelectedEstimate,
   getSelectedEstimatePhysicalDrawings,
