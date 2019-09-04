@@ -8,8 +8,16 @@ export class BaseInputLogic {
 
     // (ED 020619) TODO: Seems like this sort of thing should be handled via CSS and applying a class. Inline styling is hard to maintain.
     get borderBottom() {
-        if (this.hasError)
-            return "3px solid #E72B2D";
-        return this.focused ? "3px solid #009AD9" : "3px solid white";
+        return BaseInputLogic.getBorderBottom(this);
     }
+
+    static getBorderBottom(value: any) {
+        if (value.hasError)
+            return BaseInputLogic.errorBorderBottom;
+        return value.focused ? BaseInputLogic.focusedBorderBottom : BaseInputLogic.defaultBorderBottom;
+    }
+
+    static readonly defaultBorderBottom = "3px solid white";
+    static readonly focusedBorderBottom = "3px solid #009AD9";
+    static readonly errorBorderBottom = "3px solid #E72B2D";
 }
