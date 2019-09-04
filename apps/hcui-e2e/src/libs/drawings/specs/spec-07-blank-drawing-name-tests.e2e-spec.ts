@@ -44,18 +44,12 @@ describe('Blank drawing name tests', () => {
         expect(drawingsPage.getDrawingName(0)).toEqual('E1.1 - Trimble WCO');
     });
 
-    it('Test 5 - ensure that blank drawing name cannot be accepted using ENTER key', async () => {
+    it('Test 5 - ensure that drawing name is reverted back to original name when hit ENTER key', async () => {
         await drawingsPage.clickEditDrawingButton(0);
         await drawingsPage.clearDrawingNameUsingBackSpaces(0);
         await drawingsPage.getEditDrawingNameInputBoxElement(0).sendKeys(protractor.Key.ENTER)
         
         expect(drawingsPage.isBlankDrawingErrorMessageDisplayed(0)).toBeFalsy();
+        expect(drawingsPage.getDrawingName(0)).toEqual('E1.1 - Trimble WCO');
     });
-
-    it('Test 6 - ensure that no blank drawing name error message is displayed after a new file upload is requested', async () => {
-        await drawingsPage.uploadSingleFile('E3.1 - Trimble WCO.pdf');
-        
-        expect(drawingsPage.isBlankDrawingErrorMessageDisplayed(0)).toBeFalsy();
-    });
-
 });

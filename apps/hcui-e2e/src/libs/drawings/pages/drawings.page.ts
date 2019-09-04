@@ -1,5 +1,5 @@
-import { browser, by, protractor } from 'protractor';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
+import { browser, by, protractor, ElementFinder } from 'protractor';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilExpression, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { DeleteDrawingPopUpPage } from './delete-drawing-pop-up.page';
 const path = require('path');
@@ -11,6 +11,7 @@ export class DrawingsPage {
     
     drawingList = browser.element(by.id('drawing-list'));
     searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
+    clearSearchBoxIcon = this.drawingList.element(by.className('dx-icon dx-icon-clear'));
     allDrawings = this.drawingList.all(by.css('[id*="drawing_"]'));
     selectSystemsButton = browser.element(by.id('select-systems-button'));
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
@@ -148,8 +149,7 @@ export class DrawingsPage {
     }
 
     async clearSearchBox() {
-        await this.searchBox.click();
-        await this.searchBox.clear();
+        await this.clearSearchBoxIcon.click();
     }
 
     async enterTextInSearchBox(text, sendEnterKey: boolean = false) {
@@ -183,11 +183,8 @@ export class DrawingsPage {
     }
 
     async clickSelectSystemButton() {
-        return await this.selectSystemsButton.click().then(() => {
-            return true;
-        }, () => {
-            return false;
-        });
+        await this.selectSystemsButton.click();
+        await browserWaitUntilUrlIs(browser.baseUrl +'/picklist', 75000);
     }
 
     async clickDrawingThumbnail(rowNumber) {

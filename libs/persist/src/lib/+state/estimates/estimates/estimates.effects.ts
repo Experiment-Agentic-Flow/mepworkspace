@@ -1,10 +1,10 @@
+import { EstimatesFacade } from './estimates.facade';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
 import { map, switchMap, mergeMap, mapTo } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
-
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
 import {
@@ -31,12 +31,10 @@ import {
   LoadEstimateError
 } from './estimates.actions';
 import { from, of, merge } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class EstimatesEffects {
-  constructor(
-    private dataPersistence: DataPersistence<EstimatesState>,
-    private restestimateService: RestEstimateService) { }
 
   @Effect()
   loadEstimates$ = this.dataPersistence.fetch(
@@ -57,6 +55,7 @@ export class EstimatesEffects {
       },
       onError: (action: LoadEstimates, error) => {
         console.error('Estimates Loaded Error', error);
+        this.apiErrorRaise(error, 'LoadEstimates');
         return new EstimatesLoadError(error);
       }
     }
@@ -68,14 +67,15 @@ export class EstimatesEffects {
     {
       run: (action: LoadEstimate, state: EstimatesState) => {
         return combineLatest([this.restestimateService.getEstimate(action.payload), this.restestimateService.getFirstDrawingForEstimate(action.payload)]).pipe(
-          map(([estimate, draiwngThumb]) => {
-            estimate.firstDrawingThumbUri = draiwngThumb.thumbnailPath;
+          map(([estimate, drawingThumb]) => {
+            estimate.firstDrawingThumbUri = drawingThumb.thumbnailPath;
             return new LoadEstimateSuccess(estimate);
           })
         )
       },
       onError: (action: LoadEstimate, error) => {
         console.error('Estimates Load Error', error);
+        this.apiErrorRaise(error, 'LoadEstimate');
         return new LoadEstimateError(error);
       }
     }
@@ -101,6 +101,7 @@ export class EstimatesEffects {
       },
       onError: (action: CreateEstimate, error) => {
         console.error('Error', error);
+        this.apiErrorRaise(error, 'CreateEstimate');
         return new EstimateCreateError(error);
       }
     }
@@ -109,13 +110,14 @@ export class EstimatesEffects {
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate) => {
-      // devote: createEstimate handles save and update
+      // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload).pipe(
         mapTo(new EstimateEdited())
       );
     },
     onError: (action: EditEstimate, error) => {
       console.error('Error', error);
+      this.apiErrorRaise(error, 'EditEstimate');
       return new EditEstimateError(error);
     }
   });
@@ -132,11 +134,11 @@ export class EstimatesEffects {
       },
       onError: (action: EstimateDelete, error) => {
         console.error('Error', error);
+        this.apiErrorRaise(error, 'EstimateDelete');
         return new EstimateDeleteError(error);
       }
     }
   );
-
 
   @Effect()
   duplicateEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.DuplicateEstimate, {
@@ -154,8 +156,32 @@ export class EstimatesEffects {
     },
     onError: (action: DuplicateEstimate, error) => {
       console.error('Error', error);
+      this.apiErrorRaise(error, 'DuplicateEstimate');
       return new DuplicateEstimateError(error);
     }
   });
 
+
+  constructor(
+    private dataPersistence: DataPersistence<EstimatesState>,
+    private restestimateService: RestEstimateService,
+    private estimatseFacade: EstimatesFacade) { }
+    errorMessage = { customText: '', error: '' }
+
+  private apiErrorRaise(error: any, action: string) {
+    if (error instanceof HttpErrorResponse) {
+      //Backend returns unsuccessful response codes such as 404, 500 etc.				  
+      console.error('Backend returned status code: ', error.status);
+      console.error('Response body:', error.message);
+      this.errorMessage.customText = "Backend returned error message in action: " + action + ".";
+      this.errorMessage.error = JSON.stringify(error.message);
+    }
+    else {
+      //A client-side or network error occurred.	          
+      console.error('A client-side or network error occurred: ', error.message);
+      this.errorMessage.customText = "A client-side or network error occurred in action: " + action + ".";
+      this.errorMessage.error = JSON.stringify(error.message);
+    }
+    this.estimatseFacade.raiseApiError(this.errorMessage);
+  }
 }

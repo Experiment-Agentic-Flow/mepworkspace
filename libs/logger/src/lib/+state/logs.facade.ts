@@ -11,6 +11,7 @@ import { LoggerService } from '../services/logger.service';
   providedIn: 'root'
 })
 export class LogsFacade {
+
   loadedLogs$ = this.store.pipe(select(logsQuery.getLoaded));
   allLogs$ = this.store.pipe(select(logsQuery.getAllLogs));
 
@@ -25,6 +26,10 @@ export class LogsFacade {
   saveLog(message: string, type = 'info'){
     // this.store.dispatch(new AddLog(type, message));
     this.loggerService.saveLog(type, message);
+  }
+
+  saveLogSuccess(message: string, type: string) {
+    this.loggerService.saveShowMessage(type, message);
   }
 
 }

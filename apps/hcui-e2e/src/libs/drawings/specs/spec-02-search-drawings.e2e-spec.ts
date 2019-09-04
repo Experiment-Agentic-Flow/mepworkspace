@@ -27,73 +27,49 @@ describe('Search drawings tests', () => {
         done();
     });
 
-    it('Test 1 - ensure that real time filter is applied and correct number of drawings are displayed', async () => {
+    it('Test 1 - ensure that real time filter is applied automatically and correct drawings are displayed', async () => {
         await drawingsPage.enterTextInSearchBox('E3');
         
         const numberOfDrawingsDisplayed = await drawingsPage.getDisplayedDrawingsNumber();
-        expect(numberOfDrawingsDisplayed).toEqual(2);
-    });
-
-    it('Test 2 - ensure that real time filter is applied and displayed drawing names are correct', async () => {
         const drawings = await drawingsPage.getAllDrawingNames();
-        
+
+        expect(numberOfDrawingsDisplayed).toEqual(2);
         expect(drawings).toContain('E3.1 - Trimble WCO');
         expect(drawings).toContain('E3.05 Roof Level Lighting Plan');
     });
 
-    it('Test 3 - ensure that further real time filter is applied and correct number of drawings are displayed', async () => {
+    it('Test 2 - ensure that further real time filter is applied automatically and correct drawings are displayed', async () => {
         await drawingsPage.enterTextInSearchBox('.0', true);
         
         const numberOfDrawingsDisplayed = await drawingsPage.getDisplayedDrawingsNumber();
+        const drawings = await drawingsPage.getAllDrawingNames();
+
         expect(numberOfDrawingsDisplayed).toEqual(1);
+        expect(drawings).toContain('E3.05 Roof Level Lighting Plan');
     });
 
-    it('Test 4 - ensure that further real time filter is applied and displayed drawing names are correct', async () => {
-        const drawings = await drawingsPage.getAllDrawingNames();
-        expect(drawings).toContain('E3.05 Roof Level Lighting Plan');
-    })
-
-    it('Test 5 - ensure that clearing filter is applied automatically and displayed drawing number is correct', async () => {
+    it('Test 3 - ensure that updating filter is applied automatically and correct drawings are displayed', async () => {
         await drawingsPage.enterTextInSearchBox(protractor.Key.BACK_SPACE, false)
         
         const numberOfDrawingsDisplayed = await drawingsPage.getDisplayedDrawingsNumber();
-        expect(numberOfDrawingsDisplayed).toEqual(2);
-    });
-
-    it('Test 6 - ensure that clearing filter is applied automatically and displayed drawing names are correct', async () => {
         const drawings = await drawingsPage.getAllDrawingNames();
+
+        expect(numberOfDrawingsDisplayed).toEqual(2);
         expect(drawings).toContain('E3.1 - Trimble WCO');
         expect(drawings).toContain('E3.05 Roof Level Lighting Plan');
     });
 
-    it('Test 7 - ensure that clearing filter is applied automatically and displayed drawing number is correct', async () => {
-        await drawingsPage.clearSearchDrawingFilterInputBox();
+    it('Test 4 - ensure that clearing filter is applied automatically and correct drawings are displayed', async () => {
+        await drawingsPage.clearSearchBox();
         
         const numberOfDrawingsDisplayed = await drawingsPage.getDisplayedDrawingsNumber();
-        expect(numberOfDrawingsDisplayed).toEqual(5);
-    });
-
-    it('Test 8 - ensure that clear filter is applied automatically and displyed drawing names are correct', async () => {
         const drawings = await drawingsPage.getAllDrawingNames();
+
+        expect(numberOfDrawingsDisplayed).toEqual(5);
         expect(drawings).toContain('E2.1 - Trimble WCO');
         expect(drawings).toContain('E3.05 Roof Level Lighting Plan');
         expect(drawings).toContain('E4.05 Roof Level Power Plan');
         expect(drawings).toContain('E3.1 - Trimble WCO');
         expect(drawings).toContain('E1.1 - Trimble WCO');
-    });
-
-    it('Test 9 - ensure that correct drawings are displayed in the list', async () => {
-        await drawingsPage.clearSearchBox();
-        await drawingsPage.enterTextInSearchBox('.1', true);
-        
-        const numberOfDrawingsDisplayed = await drawingsPage.getDisplayedDrawingsNumber();
-        expect(numberOfDrawingsDisplayed).toEqual(3);
-    });
-
-    it('Test 10 - ensure that correct drawings are displayed in the list', async () => {
-        const drawings = await drawingsPage.getAllDrawingNames();
-        expect(drawings).toContain('E1.1 - Trimble WCO');
-        expect(drawings).toContain('E2.1 - Trimble WCO');
-        expect(drawings).toContain('E3.1 - Trimble WCO');
     });
 })

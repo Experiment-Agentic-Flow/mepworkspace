@@ -1,9 +1,8 @@
-
 import { async, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { FileUploadComponent, DrawingListComponent, DrawingsFacade, DrawingsConfig } from '@hcworkspace/drawings';
-import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { Input, Directive, Component, ViewChild, TemplateRef, ContentChild } from '@angular/core';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Input, Directive } from '@angular/core';
 
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DrawingSelectComponent } from '../drawing-select/drawing-select.component';
@@ -13,6 +12,7 @@ import { of, BehaviorSubject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { ManageDrawingsComponent } from '../manage-drawings/manage-drawings.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { take } from 'rxjs/operators';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -55,14 +55,14 @@ describe('DrawingSelectComponent', () => {
           }
         },
         { provide: DrawingsConfig, useValue: {} },
-        { provide: StateService, useValue: {
+        {
+          provide: StateService, useValue: {
             featureFlags$: of({})
-          } 
+          }
         }
       ]
     })
       .compileComponents();
-    
   }));
 
   it('sortedDrawings$ should emit sorted list of drawings when subscribed to', () => {
@@ -84,7 +84,6 @@ describe('DrawingSelectComponent', () => {
   });
 
   it('sortedDigitalDrawings$ should exclude drawings with no physical drawing attached', () => {
-
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isDigitalDrawing: true }, { id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }, { id: 'no drawing', order: 3, isDigitalDrawing: false }]);
     drawingsFacade.selectedDrawing$ = <any>of({ id: 'drawing-1', order: 2 });
@@ -100,7 +99,6 @@ describe('DrawingSelectComponent', () => {
     component.sortedDigitalDrawings$.subscribe(v => emissions.push(v));
 
     expect(emissions).toEqual([[{ id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }, { id: 'drawing-1', order: 2, isDigitalDrawing: true }]]);
-
   });
 
   it('should select the first drawing on init', () => {
@@ -139,80 +137,80 @@ describe('DrawingSelectComponent', () => {
     it('should display a manage drawings option when flagged to manageDrawings', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
-  
+
       // Arrange
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false}]);
       drawingsFacade.selectedDrawing$ = <any>of(null);
-  
+
       const fixture = TestBed.createComponent(DrawingSelectComponent);
       const subject = fixture.componentInstance;
       const ngSelect = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
       ngSelect.open();
-  
+
       // Act
       subject.manageDrawings = false;
       fixture.detectChanges();
-  
+
       // Assert
       let manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-option']");
       expect(manageDrawingsOption).toBeFalsy();
-  
+
       // Act
       subject.manageDrawings = true;
       fixture.detectChanges();
-  
+
       // Assert
       manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-option']");
       expect(manageDrawingsOption).toBeTruthy();
     });
-  
+
     it('should display the manage drawing list when the manage drawing option has been clicked', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
       stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
-  
+
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false}]);
       drawingsFacade.selectedDrawing$ = <any>of(null);
-  
+
       const fixture = TestBed.createComponent(DrawingSelectComponent);
       const subject = fixture.componentInstance;
-      
+
       const select = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
       select.open();
-  
+
       subject.manageDrawings = true;
       fixture.detectChanges();
-  
+
       // Act
       const manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-option']");
       manageDrawingsOption.click();
       fixture.detectChanges();
-  
+
       // Assert
       const manageDrawings = fixture.debugElement.query(By.css('mep-manage-drawings'));
       expect(manageDrawings).toBeTruthy();
     });
-  
+
     it('should NOT display the manage drawing list when the popup is closed on focus lost', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
       stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
-      
+
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false}]);
       drawingsFacade.selectedDrawing$ = <any>of(null);
-  
+
       const fixture = TestBed.createComponent(DrawingSelectComponent);
       fixture.componentInstance.showManageDrawings$.next(true);
       fixture.detectChanges();
-  
+
       // Act
       const manageDrawingsPopup = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-popup']");
       manageDrawingsPopup.dispatchEvent(new Event('onHidden')); // Event that dxpop fires on focus lost
       fixture.detectChanges();
-  
+
       // Assert
       const manageDrawings = fixture.debugElement.query(By.css('mep-manage-drawings'));
       expect(manageDrawings).toBeFalsy();
@@ -220,12 +218,12 @@ describe('DrawingSelectComponent', () => {
 
     it('should NOT display a manage drawings option when the feature flag is disabled', () => {
       const stateService: StateService = TestBed.get(StateService);
-  
+
       // Arrange
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false}]);
       drawingsFacade.selectedDrawing$ = <any>of(null);
-  
+
       const fixture = TestBed.createComponent(DrawingSelectComponent);
       const subject = fixture.componentInstance;
       const ngSelect = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
@@ -235,13 +233,28 @@ describe('DrawingSelectComponent', () => {
       // Act
       stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: false });
       fixture.detectChanges();
-  
+
       // Assert
       const manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-option']");
       expect(manageDrawingsOption).toBeFalsy();
     });
-  
-    it('should close the manage drawing popup when the user cancels', () => {
+
+    it('should dispatch an action to save the updated estimate when savePhysicalDrawings is called', () => {
+      // Arrange
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.saveEstimate = jasmine.createSpy('saveEstimate');
+      stateService.selectedEstimate$ = <any>of({ id: 'estimate-id' });
+      const fixture = TestBed.createComponent(DrawingSelectComponent);
+      const subject = fixture.componentInstance;
+
+      // Act
+      subject.savePhysicalDrawings([{ id: 'drawing-id' }]);
+
+      // Assert
+      expect(stateService.saveEstimate).toHaveBeenCalledWith({ id: 'estimate-id', physicalDrawings: [{ id: 'drawing-id' }] });
+    });
+
+    it('should close the manage drawings dialog when cancelPhysicalDrawings is called', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
       stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
@@ -253,15 +266,13 @@ describe('DrawingSelectComponent', () => {
       const fixture = TestBed.createComponent(DrawingSelectComponent);
       fixture.componentInstance.showManageDrawings$.next(true);
       fixture.detectChanges();
-  
+      const subject = fixture.componentInstance;
+
       // Act
-      const cancelChanges = fixture.debugElement.nativeElement.querySelector("[data-test='cancel-changes']");
-      cancelChanges.click();
-      fixture.detectChanges();
-  
+      subject.cancelPhysicalDrawings();
+
       // Assert
-      const manageDrawings = fixture.debugElement.query(By.css('mep-manage-drawings'));
-      expect(manageDrawings).toBeFalsy();
+      fixture.componentInstance.showManageDrawings$.pipe(take(1)).subscribe(v => expect(v).toEqual(false));
     });
   });
 
@@ -269,67 +280,63 @@ describe('DrawingSelectComponent', () => {
 
     describe('Physical drawings feature flag disabled', () => {
       it('should show the upload drawing option if the uploadDrawing input is true', () => {
-  
         const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
         drawingsFacade.allDrawings$ = <any>of({});
         drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
         drawingsFacade.selectedDrawing$ = <any>of({});
-      
+
         const stateService: StateService = TestBed.get(StateService);
         stateService.selectedEstimateId$ = of('selected-estimate-id');
         const fixture = TestBed.createComponent(DrawingSelectComponent);
-      
+
         fixture.componentInstance.showUploadDrawing = true;
         fixture.detectChanges();
-  
+
         const select = fixture.debugElement.query(By.css("#drawingSelect")).injector.get(NgSelectComponent);
         select.open();
-  
+
         expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeTruthy();
-  
       });
-  
+
       it('should not show the upload drawing option if the uploadDrawing input is false', () => {
-  
         const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
         drawingsFacade.allDrawings$ = <any>of({});
         drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
         drawingsFacade.selectedDrawing$ = <any>of({});
-      
+
         const stateService: StateService = TestBed.get(StateService);
         stateService.selectedEstimateId$ = of('selected-estimate-id');
         const fixture = TestBed.createComponent(DrawingSelectComponent);
-      
+
         fixture.componentInstance.showUploadDrawing = false;
         fixture.detectChanges();
-  
+
         const select = fixture.debugElement.query(By.css("#drawingSelect")).injector.get(NgSelectComponent);
         select.open();
-  
+
         expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeNull();
       });
     });
 
     describe('Physical drawings feature flag enabled', () => {
       it('should only show the upload drawing option when there are existing drawings uploaded', () => {
-        
         const drawingsFacade = TestBed.get(DrawingsFacade);
 
         drawingsFacade.allDrawings$ = <any>new BehaviorSubject([{ isDigitalDrawing: false}]);
         drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
         drawingsFacade.selectedDrawing$ = <any>of({});
-      
+
         const stateService: StateService = TestBed.get(StateService);
         stateService.selectedEstimateId$ = of('selected-estimate-id');
         stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
         const fixture = TestBed.createComponent(DrawingSelectComponent);
-      
+
         fixture.componentInstance.showUploadDrawing = true;
         fixture.detectChanges();
-  
+
         const select = fixture.debugElement.query(By.css("#drawingSelect")).injector.get(NgSelectComponent);
         select.open();
-  
+
         expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeFalsy();
 
         drawingsFacade.allDrawings$.next([{isDigitalDrawing: true }]);
@@ -340,4 +347,3 @@ describe('DrawingSelectComponent', () => {
     });
   });
 });
-  

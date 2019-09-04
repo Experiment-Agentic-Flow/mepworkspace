@@ -28,6 +28,7 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -412,7 +413,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     if (this.costCenterInput.dirty) {
-      const ln = this.costCenterInput.value.toLowerCase();
+      const ln = this.costCenterInput.value.trim().toLowerCase();
       if (this.library.costCenters.any(p => p.name.toLowerCase() === ln)) {
         this.costCenterInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
         return false;
@@ -476,7 +477,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  importTestData () {
+  importTestData () { 
     this.wbsTypeService.get().subscribe(
       data => {
         let wbsTypes = data as WbsTypeDto[];
