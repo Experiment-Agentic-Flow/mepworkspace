@@ -79,6 +79,7 @@ class UniqueDrawingNameValidatorStubDirective {
 class BusyStubDirective {
   @Input() mepBusy;
   @Input() mepBusySize;
+  @Input() mepBusyPosition;
 }
 
 describe('TakeoffComponent', () => {
@@ -383,16 +384,18 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
   });
 
-  it('should react to a data change delete event', () => {
-    spyOn(takeoffFacadeStub, 'deleteTakeoff');
-    component.onDataChanged({
-      action: 'delete',
-      data: {
-        objects: [{ id: 1, name: 'object1' }, { id: 2, name: 'object2' }, { id: 3, name: 'object3' }]
-      }
-    });
-    expect(takeoffFacadeStub.deleteTakeoff).toHaveBeenCalled();
-  });
+
+  // removed because data change / delete no longer fires deleteTakeoff on facade. takeoff-ticksheet is handling it
+  // it('should react to a data change delete event', () => {
+  //   spyOn(takeoffFacadeStub, 'deleteTakeoff');
+  //   component.onDataChanged({
+  //     action: 'delete',
+  //     data: {
+  //       objects: [{ id: 1, name: 'object1' }, { id: 2, name: 'object2' }, { id: 3, name: 'object3' }]
+  //     }
+  //   });
+  //   expect(takeoffFacadeStub.deleteTakeoff).toHaveBeenCalled();
+  // });
 
   it('should include the current drawing name as part of the secondary payload when saving the takeoff', () => {
     const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
