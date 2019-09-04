@@ -14,11 +14,7 @@ import {
   FORBIDDEN
 } from 'http-status-codes';
 import { BehaviorSubject } from 'rxjs';
-import * as util from '@contentselectorworkspacenew/es/util';
-
-const MAX_SERVER_ERROR_STATUS = 599;
-const MAX_NOT_FOUND_STATUS = 499;
-const NO_INTERNET_STATUS_CODE = 0;
+import * as util from '@contentselectorworkspacenew/shared/utils/error-config';
 
 @Injectable()
 export class ErrorHandlerService implements ErrorHandler {
@@ -42,15 +38,15 @@ export class ErrorHandlerService implements ErrorHandler {
           case error.status === FORBIDDEN:
             this.keyError.next(util.logInNeeded);
             break;
-          case error.status === SERVICE_UNAVAILABLE || error.status === NO_INTERNET_STATUS_CODE:
+          case error.status === SERVICE_UNAVAILABLE || error.status === util.NO_INTERNET_STATUS_CODE:
             this.keyError.next(util.noInternet);
             break;
           case error.status >= INTERNAL_SERVER_ERROR &&
-            error.status <= MAX_SERVER_ERROR_STATUS:
+            error.status <= util.MAX_SERVER_ERROR_STATUS:
             this.keyError.next(util.serverError);
             break;
           case error.status >= NOT_FOUND &&
-            error.status <= MAX_NOT_FOUND_STATUS:
+            error.status <= util.MAX_NOT_FOUND_STATUS:
             this.keyError.next(util.webAddressNotFound);
             break;
           default:
