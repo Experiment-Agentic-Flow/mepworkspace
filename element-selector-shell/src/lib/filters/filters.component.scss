@@ -224,8 +224,8 @@
 
 ::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) {
   .dx-list-item.dx-state-focused {
-    background-color: $col_gray_light;
-    color: $col_black;
+    background-color: $col_trimble_blue_light;
+    color: $col_white;
   }
 
   .dx-list-item.dx-state-hover {

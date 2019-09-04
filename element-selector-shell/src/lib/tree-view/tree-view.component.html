@@ -10,9 +10,9 @@
     }"
     valueChangeEvent="keyup"
     [showClearButton]="true"
-    (onEnterKey)="tryToSelect($event)"
+    (onEnterKey)="tryToSelect(false)"
     [(value)]="searchValue"
-    (onFocusOut)="tryToSelect()"
+    (onFocusOut)="tryToSelect(true)"
     (onKeyDown)="keyDownEvent($event)"
     placeholder="Search/select"
   ></dx-text-box>
