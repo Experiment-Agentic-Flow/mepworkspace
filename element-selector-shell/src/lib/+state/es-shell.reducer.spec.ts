@@ -89,7 +89,7 @@ describe('ESShell Reducer', () => {
     }
   };
 
-  beforeEach(() => { });
+  beforeEach(() => {});
 
   describe('Error', () => {
     it('undefined error state', () => {

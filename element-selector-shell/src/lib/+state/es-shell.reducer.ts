@@ -64,7 +64,7 @@ export const initialTreeViewState: TreeViewState = {
 export const initialFiltersState: FiltersState = {
   discipline: 'Piping',
   fitting: 'bend',
-  selectedProductLine: ''
+  selectedProductLine: undefined
 };
 
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
@@ -114,7 +114,10 @@ export const getTreeViewState = createFeatureSelector<TreeViewState>(
 
 export const getManufacturers = createSelector(
   getTreeViewState,
-  (state: TreeViewState) => ({ manufacturers: state.manufacturers, noContent: state.noContent })
+  (state: TreeViewState) => ({
+    manufacturers: state.manufacturers,
+    noContent: state.noContent
+  })
 );
 
 export const getTreeViewLoadingScreen = createSelector(
@@ -201,7 +204,7 @@ const filtersReducer = createReducer(
       ...state,
       selectedProductLine: newSelectedProductLine
         ? newSelectedProductLine
-        : state.selectedProductLine
+        : undefined
     })
   ),
   on(ESActions.InitiliazeTreeView, (state): FiltersState => ({ ...state }))

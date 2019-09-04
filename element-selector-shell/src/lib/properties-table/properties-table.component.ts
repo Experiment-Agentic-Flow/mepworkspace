@@ -19,7 +19,8 @@ import {
   readId,
   readAttributeSets,
   readCatalogArticle,
-  readData
+  readData,
+  keyCodes
 } from '@contentselectorworkspacenew/es/util';
 import { Subscription } from 'rxjs';
 import {
@@ -63,10 +64,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   readonly noPropValue = '-';
   readonly emptyString = '';
-  readonly keyCodes = {
-    ArrowUp: 38,
-    ArrowDown: 40
-  };
 
   constructor(
     private storeSelectableProperties: Store<
@@ -154,7 +151,12 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param prop string
    */
   onTxtBoxChange(event: any, prop: string) {
-    this.isDeselection = false;
+    if (
+      event.event.keyCode !== keyCodes.BackSpace &&
+      event.event.keyCode !== keyCodes.Delete
+    ) {
+      this.isDeselection = false;
+    }
     this.searchValuesMap[prop] = event.value;
   }
 
@@ -545,8 +547,8 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    */
   keyDownEvent(event: any) {
     if (
-      event.event.keyCode === this.keyCodes.ArrowUp ||
-      event.event.keyCode === this.keyCodes.ArrowDown
+      event.event.keyCode === keyCodes.ArrowUp ||
+      event.event.keyCode === keyCodes.ArrowDown
     ) {
       event.element.nextElementSibling.focus();
     }
