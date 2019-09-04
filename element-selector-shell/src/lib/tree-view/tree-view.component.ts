@@ -165,8 +165,8 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * If only one productline is in the list, it is selected on enter press
    * @param event: any
    */
-  tryToSelect(event: any) {
-    if (event) {
+  tryToSelect(focusOut: boolean = false) {
+    if (this.searchValue !== this.emptyString || !focusOut) {
       if (
         this.searchValue === this.emptyString &&
         this.manufacturers.length === 1 &&
