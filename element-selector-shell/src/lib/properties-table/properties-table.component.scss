@@ -99,10 +99,19 @@
     }
     .dx-list-item {
       padding: 0 0;
-      padding-left: 6px;
       line-height: 18px;
       font-size: 12px;
       font-family: 'Segoe UI', sans-serif;
+
+      .padding-left-6 {
+        padding-left: 6px !important;
+      }
+      .soft-selection {
+        background-color: $col_gray_light;
+      }
+      .soft-selection:hover {
+        background: $col_trimble_blue_light;
+      }
     }
     .dx-list-item:hover {
       background: $col_trimble_blue_light;
@@ -201,7 +210,7 @@
   z-index: 1;
   width: 100%;
   top: 50px;
-  left:2px;
+  left: 2px;
 }
 
 .border-red {
