@@ -22,7 +22,7 @@ export class WbsItemRowComponent implements OnInit {
   @Input() isDisabled: boolean;
   // wbs type
   @Input() wbsType: WbsVM;
-  @Input() wbsLevel;
+  @Input() wbsLevel: WbsVM;
   @Input() allInputLevels: WbsVM[];
 
   @Output() onNewRow = new EventEmitter<string>();
@@ -182,6 +182,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   SaveOrUpdate() {
+    debugger;
     if (!this.validateDescChanges() || !this.validateCodeChanges()) {
       return;
     }
@@ -209,7 +210,7 @@ export class WbsItemRowComponent implements OnInit {
         }
 
         this.wbsItemsFacade.createWbsItem(wbsDto);
-        let subscription  = new Subscription();
+        let subscription = new Subscription();
         // let createdObservable = this.wbsItemsFacade.createdId$;
         // subscription.add(createdObservable.subscribe(createdId => {
         //   console.log('created id' +createdId);
@@ -225,9 +226,8 @@ export class WbsItemRowComponent implements OnInit {
         let createdObservable = this.wbsItemsFacade.getCreated$;
         subscription.add(createdObservable.subscribe(createdRecord => {
 
-          if (createdRecord && createdRecord.code === this.code.value)
-          {
-            console.log('created id' +createdRecord.id);
+          if (createdRecord && createdRecord.code === this.code.value) {
+            console.log('created id' + createdRecord.id);
             this.wbs.id = createdRecord.id.toString();
             this.wbsLevel.id = createdRecord.id;
             this.onNewRow.emit(this.wbs.id);
@@ -371,7 +371,7 @@ export class WbsItemRowComponent implements OnInit {
         this.code.errorArgs = { maxLength: this.wbsCodeMaxLength };
         return false;
       }
-      let filterWbsTypeList = this.allWbses && this.allWbses.filter(r => r.workBreakDownTypeId == this.wbsType.id);      
+      let filterWbsTypeList = this.allWbses && this.allWbses.filter(r => r.workBreakDownTypeId == this.wbsType.id);
       let codeInUse = filterWbsTypeList.any(r => r.id !== this.wbs.id && r.code.trim().toLowerCase() === this.code.value.trim().toLowerCase())
       if (codeInUse) {
         this.code.errorCode = codeInUse ? 'FieldDataError_WbsItemCodeAlreadyExists' : '';
