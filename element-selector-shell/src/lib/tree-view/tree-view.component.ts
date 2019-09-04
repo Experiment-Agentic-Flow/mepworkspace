@@ -172,6 +172,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         this.manufacturers.length === 1 &&
         this.manufacturers[0].productLineList.length === 1
       ) {
+        this.treeViewDirective.treeView.instance.expandAll();
         this.treeViewDirective.selectLast();
       }
       const result = [];
