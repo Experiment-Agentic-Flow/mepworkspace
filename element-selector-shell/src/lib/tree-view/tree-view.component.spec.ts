@@ -309,15 +309,11 @@ describe('TreeViewComponent', () => {
     .it('text on remove event', (input, expectedResult) => {
       spyOn(component.treeViewDirective, 'deselectElement');
       spyOn(component, 'passFocus');
-      spyOn(component, 'resetSelection');
 
       component.onRemove(input);
 
       expect(component.searchValue).toEqual(expectedResult.searchValue);
       expect(component.treeViewDirective.deselectElement).toHaveBeenCalledTimes(
-        expectedResult.deselectionCalls
-      );
-      expect(component.resetSelection).toHaveBeenCalledTimes(
         expectedResult.deselectionCalls
       );
       expect(component.passFocus).toHaveBeenCalledTimes(
