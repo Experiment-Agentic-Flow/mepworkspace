@@ -19,9 +19,16 @@
                 class="library-icon" i18n-title="Settings@@Settings" title="Settings" style="margin-right: 15px">
               </icon-button>
               <!-- Action buttons -->
-              <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD LEVEL 1" height="2.5em"
-                i18n-buttonText="ADD ITEM@@WbsComponent_Lables_AddLevel" id="add-level"
-                (onButton)="wbsItemContainer.addLevelOne()">
+              <primary-button
+                class="section-action"
+                charIcon="+"
+                [rightIcon]="false"
+                text="ADD LEVEL 1"
+                height="2.5em"
+                i18n-buttonText="ADD ITEM@@WbsComponent_Lables_AddLevel"
+                id="add-level"
+                (onButton)="addLevel()"
+              >
               </primary-button>
             </section-header>
             <div class="hierarchy-levels-label">
@@ -47,11 +54,14 @@
     </div>
     <div class="contanier scroll-bar-wrap" [style.height]="gridContainerHeight" style="margin: 0px 12px 0px 15px">
       <div class="scroll-box">
-        <wbs-items-container *ngIf="wbsTypeData" #wbsItemContainer [isNewLevel]="isNewLevel"
-          [hierarchyLevelsApplied]="hierarchyLevelsApplied" [wbsHierarchies]="hierarchies" [wbsType]="wbsTypeData">
-        </wbs-items-container>
-      </div>
-      <div class="cover-bar"></div>
+      <wbs-items-container
+        #wbsItemContainer
+        *ngFor="let wbs of wbses"
+        [wbsHierarchies]="hierarchies"
+        [wbsType]="wbsTypeData"
+        [level]="wbs"
+        [allLevels]="allWbses">
+      </wbs-items-container>
     </div>
     <!-- For TypeScript strings -->
     <ng-container>
