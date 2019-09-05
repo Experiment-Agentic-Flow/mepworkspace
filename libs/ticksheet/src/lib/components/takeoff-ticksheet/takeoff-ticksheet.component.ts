@@ -111,10 +111,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   isManageDrawingsAllowed$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
-  allTakeoff$: Observable<TakeoffViewModel[]>;
+ // allTakeoff$: Observable<TakeoffViewModel[]>;
   takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-  auditTrail$ = this.takeoffFacade.auditTrail$;
   ticksheetCollapsed$ = this.takeoffFacade.isTicksheetCollapsed$;
 
   sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
@@ -142,7 +141,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
 
-    this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.isDigitalDrawing$]).pipe(
       map(([scale, isDigitalDrawing]) => {
@@ -370,9 +368,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.data.sortOrder = this.sortDate;
     //to save keystrokes/speed of ticksheet, we're settting values in the next row to
     //previous row
-  
+
     if (this.activeAuditTrail.length > 0) {
-      //devnote: copy values from last row taken off which will always be 
+      //devnote: copy values from last row taken off which will always be
       //the last record in the list
       const activeAuditTrialLength = this.activeAuditTrail.length - 1;
       event.data.systemColor = this.activeAuditTrail[activeAuditTrialLength].systemColor;
@@ -532,16 +530,16 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     //don't count it as a bonafinde change if it's changing value during a new row create
     //which is handled in parent by evaluating event.sortDate != to our dummy 5/1/1970
     if (event.oldData && event.newData) {
-      this.userQuantityEdit = true;///this is a hijack to assign to secondaryPayload userQuantityEdit 
+      this.userQuantityEdit = true;///this is a hijack to assign to secondaryPayload userQuantityEdit
       //attribute but will tell takeoff and ticksheet component
       //to call the facade for save takeoff, renaming this attribute to dirtyFlag would be better
       const newRecord = this.consolidateChanges(event.oldData, event.newData);
       this.updateRecord(newRecord);//update
       //console.log('record was Updated');
-    } else {      
+    } else {
       this.updateRecord(event.data);//insert
       //console.log('record Inserted');
-    } 
+    }
 
   }
 
