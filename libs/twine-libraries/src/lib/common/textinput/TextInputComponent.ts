@@ -47,7 +47,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() cssBorderBottom: string;
     @Input() isCssMedium: boolean = false;
     @Input() isCssNoBorder: boolean = false;
-    @Input() isFlatBorder: boolean = false;
+    @Input() isFlatBorder: boolean = true;
     @Input() isCssTextInput: boolean = false;
 
     // Keep this in order to bump out class's
@@ -59,6 +59,31 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Output() editingComplete = new EventEmitter<boolean>();
     @Output() rightIconClick = new EventEmitter<any>();
     @Output() initialized = new EventEmitter();
+
+    get liveBorderBottom() {
+        if (this.textInput.hasError)
+            return "2px solid #E72B2D";
+        else if (this.textInput.focused)
+            return "2px solid #009AD9";
+        else if (!this.isCssNoBorder)
+            return "1px solid #EAEAEF";
+
+        return "none";
+    }
+
+    get liveBackgroundColor() {
+        if (this.disabled)
+            return "#F9F9FB";
+
+        return "white";
+    }
+
+    get liveColor() {
+        if (this.disabled)
+            return "#9D9DA6";
+
+        return "#363545";
+    }
 
     constructor(private changeDetectionRef: ChangeDetectorRef) {
     }
@@ -267,7 +292,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             }
         } catch (ex) {
             // TODO: what to do?
-            console.log("Exeption in getNextInputControl");
+            console.log("Exception in getNextInputControl");
         }
 
         return nextInput;
@@ -292,7 +317,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         if (!(this.cssBorderBottom && !this.textInput.focused)) {
             this.cssBorderBottom = this.textInput.borderBottom;
         } else {
-            this.cssBorderBottom = 'white';
+            //this.cssBorderBottom = 'white';
         }
     }
 
