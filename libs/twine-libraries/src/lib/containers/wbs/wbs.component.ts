@@ -20,7 +20,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbsTypeData: any;
   wbses: WbsVM[];
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
 
   ngOnInit() {
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
@@ -32,7 +32,7 @@ export class WbsComponent implements OnInit, OnDestroy {
 
         let wbses: WbsEntities = [];
         selectedWbsTypes
-          .filter(t => t.wbses.length > 0)
+          .filter(t => t.wbses != null && t.wbses.length > 0)
           .forEach(t => {
             wbses.push(...t.wbses);
           });

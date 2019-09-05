@@ -67,7 +67,8 @@ export function systemwbsesReducer(
         ...state,
         wbsTypeList: action.payload,
         loaded: true,
-        selectedWbsTypes: null
+        selectedWbsTypes: null,
+        error: null
       };
       break;
     }
@@ -82,14 +83,16 @@ export function systemwbsesReducer(
     case SystemwbsesActionTypes.WbsTypesSelected: {
       state = {
         ...state,
-        selectedWbsTypes: action.payload
+        selectedWbsTypes: action.payload,
+        error: null
       };
       break;
     }
     case SystemwbsesActionTypes.ClearSelectedWbsTypes: {
       state = {
         ...state,
-        selectedWbsTypes: null
+        selectedWbsTypes: null,
+        error: null
       };
       break;
     }
