@@ -2,12 +2,9 @@
   <div class="col">
     <!--Title-->
     <div id="wbs-title" class="row m-0">
-      <combo-title
-        title="Cost Libraries and System-Level Tables"
+      <combo-title title="Cost Libraries and System-Level Tables"
         i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
-        isSearchIconVisible="true"
-        style="width: 100%"
-      >
+        isSearchIconVisible="true" style="width: 100%">
       </combo-title>
     </div>
     <div class="row m-0 p-0 flex-grow-1">
@@ -18,28 +15,13 @@
               <!-- Title -->
               <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
               <!-- font buttons -->
-              <icon-button
-                id="wbs-settings"
-                fontIcon="true"
-                shouldShowCircle="false"
-                icon="settings"
-                class="library-icon"
-                i18n-title="Settings@@Settings"
-                title="Settings"
-                style="margin-right: 15px"
-              >
+              <icon-button id="wbs-settings" fontIcon="true" shouldShowCircle="false" icon="settings"
+                class="library-icon" i18n-title="Settings@@Settings" title="Settings" style="margin-right: 15px">
               </icon-button>
               <!-- Action buttons -->
-              <primary-button
-                class="section-action"
-                charIcon="+"
-                [rightIcon]="false"
-                text="ADD LEVEL 1"
-                height="2.5em"
-                i18n-buttonText="ADD ITEM@@WbsComponent_Lables_AddLevel"
-                id="add-level"
-                (onButton)="wbsItemContainer.addLevelOne()"
-              >
+              <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD LEVEL 1" height="2.5em"
+                i18n-buttonText="ADD ITEM@@WbsComponent_Lables_AddLevel" id="add-level"
+                (onButton)="wbsItemContainer.addLevelOne()">
               </primary-button>
             </section-header>
             <div class="hierarchy-levels-label">
@@ -49,47 +31,27 @@
         </div>
       </div>
     </div>
-    <div
-      class="row align-items-center"
-      style="background-color: #F9F9FB; margin-left: 15px; margin-right: 15px; height: 50px;"
-    >
+    <div class="row align-items-center"
+      style="background-color: #F9F9FB; margin-left: 15px; margin-right: 15px; height: 50px;">
       <div class="col-2 column-header" style="margin-left: 7px;" data-toggle="tooltip" data-placement="top"></div>
-      <div id="code" class="col-2 column-header ml-2" data-toggle="tooltip" data-placement="top" title="Code">Code</div>
-      <div
-        id="description"
-        class="col-4 column-header"
-        style="margin-left: 15px"
-        data-toggle="tooltip"
-        data-placement="top"
-        title="Description"
-      >
+      <div id="code" class="col-3 column-header" data-toggle="tooltip" data-placement="top" title="Code">Code</div>
+      <div id="description" class="col-3 column-header" style="margin-left: 17px" data-toggle="tooltip"
+        data-placement="top" title="Description">
         Description
       </div>
-      <div
-        id="unit"
-        class="col-2 column-header"
-        style="margin-left: 20px;"
-        data-toggle="tooltip"
-        data-placement="top"
-        title="Unit"
-        style="margin-left: 20px;"
-      >
+      <div id="unit" class="col-2 column-header" style="margin-left: 22px;" data-toggle="tooltip" data-placement="top"
+        title="Unit" style="margin-left: 20px;">
         Unit
       </div>
       <div class="col-2"></div>
     </div>
     <div class="contanier scroll-bar-wrap" [style.height]="gridContainerHeight" style="margin: 0px 12px 0px 15px">
       <div class="scroll-box">
-      <wbs-items-container
-        *ngIf="wbsTypeData"
-        #wbsItemContainer
-        [isNewLevel]="isNewLevel"
-        [hierarchyLevelsApplied]="hierarchyLevelsApplied"
-        [wbsHierarchies]="hierarchies"
-        [wbsType]="wbsTypeData">
-      </wbs-items-container>
-    </div>
-    <div class="cover-bar"></div>
+        <wbs-items-container *ngIf="wbsTypeData" #wbsItemContainer [isNewLevel]="isNewLevel"
+          [hierarchyLevelsApplied]="hierarchyLevelsApplied" [wbsHierarchies]="hierarchies" [wbsType]="wbsTypeData">
+        </wbs-items-container>
+      </div>
+      <div class="cover-bar"></div>
     </div>
     <!-- For TypeScript strings -->
     <ng-container>
