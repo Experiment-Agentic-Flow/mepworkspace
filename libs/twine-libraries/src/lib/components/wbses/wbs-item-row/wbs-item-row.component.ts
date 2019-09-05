@@ -10,6 +10,7 @@ import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { Key } from 'wijmo/wijmo';
 import { Guid } from 'guid-typescript';
 import { Subscription } from 'rxjs';
+import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 
 @Component({
   selector: 'wbs-item-row',
@@ -391,10 +392,16 @@ export class WbsItemRowComponent implements OnInit {
     this.showRowStyle = true;
     this.wbsLevel.pendingEdit = true;
   }
-  onFocusOut() {
+  onFocusOut(textBoxComponent: any) {
     this.selectedRow = undefined;
     this.showRowStyle = false;
     this.getBackgroundColor(this.wbs.levelNo);
+    var textInputComponent = textBoxComponent as TextInputComponent;
+
+    if(this.code.hasValue && !this.description.hasValue){
+      textInputComponent.textInput.focused = true;
+      textInputComponent.textInput.errorCode = "FieldDataError_FieldIsRequired"
+    }
   }
   rowClick(row: WbsVM) {
     this.selectedRow = row;
