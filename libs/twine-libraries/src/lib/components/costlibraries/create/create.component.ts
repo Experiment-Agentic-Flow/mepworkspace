@@ -1,6 +1,7 @@
 import { Component, OnInit, AfterViewChecked } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
+import { Guid } from "guid-typescript";
 import { FilterChipConfig, InputChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import {
@@ -184,7 +185,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   addCostCenter(value: string, costcenter: ChipWbsBoxComponent) {
-    let center: CostCenter = { id: value, name: value };
+    // Can't use value as id due to possible duplicate
+    let center: CostCenter = { id: Guid.create().toString(), name: value };
     this.costCenters.push(center);
     costcenter.addChip(center);
   }

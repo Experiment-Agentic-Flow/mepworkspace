@@ -31,6 +31,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   @Output() calibrateScaleEvent = new EventEmitter<any>();
   @Output() cancelCalibrateScaleEvent = new EventEmitter<any>();
   @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
+  @Output() cancelEditActiveScale = new EventEmitter<any>();
   suggestedScale$: Observable<Scale>;
   suggestedScale: Scale;
   customScale = false;
@@ -142,6 +143,10 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
     this.cancelCalibrateScaleEvent.emit();
     this.calibrationStarted = false;
     this.calculatedScale = null;
+  }
+
+  cancelEditScale() {
+    this.cancelEditActiveScale.emit();
   }
 
   calibrationValuesChanged() {

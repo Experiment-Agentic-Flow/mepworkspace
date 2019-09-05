@@ -32,7 +32,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   loadTickSheetBusy$ = this.takeoffFacade.loaded$;
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
   takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
-  sortDate = new Date(1970, 0, 1, 0, 0, 0, 0);
+  sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
   constructor(
     private takeoffFacade: TakeoffFacade,
