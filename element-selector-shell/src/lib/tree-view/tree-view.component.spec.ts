@@ -23,7 +23,7 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
 
-fdescribe('TreeViewComponent', () => {
+describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
 
