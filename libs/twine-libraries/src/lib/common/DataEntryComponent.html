@@ -5,7 +5,7 @@
     <text-input id="{{id}}" *ngIf="!useOptimize || active"
                 [textInput]="logic.textInputLogic"
                 [alwaysShowLabel]="logic.alwaysShowLabel"
-                [disabled]="isLocked"
+                [disabled]="disabled"
                 [maxLength]="logic.maxLength ? logic.maxLength + 1 : undefined"
                 [includeMagicLabel]="logic.includeMagicLabel"
                 [placeHolder]="logic.showPlaceholders ? logic.label : ''"
@@ -42,7 +42,7 @@
             <bs-combo-box [id]="id"
                         [fontSize]="'14px'"
                         [placeholder]="logic.showPlaceholders ? logic.label : ''"
-                        [disabled]="isLocked"
+                        [disabled]="disabled"
                         [isCssNoBorder]="logic.noBorder"
                         fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                         height="37px" width="100%" menuWidth="100%"
@@ -75,7 +75,7 @@
                    magicLabelHack="{{id}}-Label"
                    [includeMagicLabel]="logic.includeMagicLabel"
                    [alwaysShowLabel]="logic.alwaysShowLabel"
-                   [disabled]="isLocked"
+                   [disabled]="disabled"
                    [isCssNoBorder]="logic.noBorder"
                    [label]="logic.label"
                    fontIcon="true"
@@ -93,6 +93,7 @@
         <bs-check-box-combo-box id="{{id}}"
                    fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                    height="36px" width="100%" menuWidth="100%"
+                   [disabled]="disabled"
                    [placeholder]="logic.showPlaceholders ? logic.label : ''"
                    [itemsSource]="logic.comboBoxSource" [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
                    [includeOkCancel]="false" [required]="logic.dataEntryInfo.isRequired"
@@ -105,3 +106,6 @@
         <!--SPACER-->
     </span>
 </div>
+<!-- DEBUG only 
+<span>disabled={{disabled}}</span>
+-->
