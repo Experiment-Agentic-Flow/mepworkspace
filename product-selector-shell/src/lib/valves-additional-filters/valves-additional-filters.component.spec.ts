@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+// import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 // import { ValvesAdditionalFiltersComponent } from './valves-additional-filters.component';
 
@@ -10,12 +10,12 @@
 //   let component: ValvesAdditionalFiltersComponent;
 //   let fixture: ComponentFixture<ValvesAdditionalFiltersComponent>;
 
-//   beforeEach(async(() => {
+//   beforeEach(() => {
 //     TestBed.configureTestingModule({
 //       declarations: [ ValvesAdditionalFiltersComponent ]
 //     })
 //     .compileComponents();
-//   }));
+//   });
 
 //   beforeEach(() => {
 //     fixture = TestBed.createComponent(ValvesAdditionalFiltersComponent);
