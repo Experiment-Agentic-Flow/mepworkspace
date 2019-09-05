@@ -27,6 +27,8 @@ export interface TakeoffState {
   footerLaborTotal?: number; //sum of secondaryPayload laborTotal
   takeoffSaving: boolean; //provides the busy spinner when saving takeoff
   takeoffDeleting: boolean; //provides the busy spinner when deleting takeoff
+  runActive: boolean;
+  runValid: boolean;
 }
 
 export const TAKEOFF_FEATURE_KEY = 'takeoff';
@@ -43,7 +45,9 @@ export const initialTakeoffState: TakeoffState = {
   footerPriceTotal: null,
   footerLaborTotal: null,
   takeoffSaving: false,
-  takeoffDeleting: false
+  takeoffDeleting: false,
+  runActive: false,
+  runValid: false
 };
 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
@@ -154,7 +158,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
     case TakeoffActionTypes.TakeoffDeleted: {
-        
+
       // DEVNOTE: takeoff API returns the notification messaage and the DeleteTakeoff
       //effect renders the success toast
       //const canvasMetrics = rehydrateCanvasData(action.payload.canvasRecords);
@@ -172,6 +176,34 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       };
       break;
     }
+
+    case TakeoffActionTypes.RunStarted: {
+      state = {
+        ...state,
+        runActive: true
+      };
+
+      break;
+    }
+    case TakeoffActionTypes.RunEnded: {
+      state = {
+        ...state,
+        runActive: false
+      };
+
+      break;
+    }
+    case TakeoffActionTypes.RunCancelled: {
+      state = {
+        ...state,
+        runActive: false
+      };
+
+      break;
+    }
+
+
+
   }
   return state;
 }
@@ -211,7 +243,7 @@ function buildTakeoffData(data: TakeoffDataModel[]): TakeoffViewModel[] {
       if (takeoff.primaryPayload !== 'null') {
         const pp: string[] = JSON.parse(takeoff.primaryPayload);
         pp.forEach(x => {
-          const pkp = typeof x === 'string';  // limited sample size -- x in never a string 
+          const pkp = typeof x === 'string';  // limited sample size -- x in never a string
           const foo = typeof x === 'string' ? JSON.parse(x) : x;
           takeoffData.unshift(foo);
         });
