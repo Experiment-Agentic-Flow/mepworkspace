@@ -1,9 +1,7 @@
 <div class="card-body p-0 takeoff-ticksheet">
   <div class="container" style="max-width: 100%; position: relative;">
 
-    <div
-
-      [ngClass]=" ((showScaleInstructions) || ( showTakeoffInstructions)) ? 'row align-items-start instructions-shown' : 'row align-items-start sidebar-inner-container' ">
+    <div [ngClass]=" ((showScaleInstructions) || ( showTakeoffInstructions)) ? 'row align-items-start instructions-shown' : 'row align-items-start sidebar-inner-container' ">
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
         <div class="row" *ngIf="!enableOST">
           <div class="col-md-8">
@@ -158,7 +156,7 @@
                     <ng-template ng-footer-tmp let-search="searchTerm">
                       <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
                       <div class="ng-tag-label" (click)="createCustomItem('', ekp.data.picklistId)" *ngIf="search === null || (search != null && search.length === 0)">
-                        Search and Create
+                        Search and Create Item
                       </div>
                     </ng-template>
                   </ng-select>

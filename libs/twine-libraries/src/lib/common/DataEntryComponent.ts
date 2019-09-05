@@ -25,6 +25,7 @@ export class DataEntryComponent implements OnInit, OnChanges {
     // Experimental
     @Input() active = true;
     @Input() useOptimize = false;
+    @Input() isLocked: boolean = false;
 
     ngOnChanges(changes: SimpleChanges) {
         //console.log("DataEntryComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
