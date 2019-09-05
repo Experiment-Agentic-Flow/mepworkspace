@@ -14,8 +14,9 @@
         [moreMenuItems]="moreMenuItems"
         (onMoreMenu)="moreClicked($event, level)"
         (childLevels)="childLevelsEventHander($event, level)"
-        [isDisabled]="level.isNewParentWbs? !level.isNewParentWbs:disableExistingRows"
         (isRowAdded)="isAdded($event)"
+        [isDisabled]="level.isNewParentWbs? !level.isNewParentWbs:(level.pendingEdit? !level.pendingEdit:disableExistingRows)"
+        [allInputLevels]= "allInputLevels"
       >
       </wbs-item-row>
     </div>

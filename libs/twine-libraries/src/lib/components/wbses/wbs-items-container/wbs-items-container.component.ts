@@ -83,7 +83,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   addLevelOne() {
-    if (this.checkNewRowsAvailable(this.levels)) return;
+    if (this.checkNewRowsOrPendingEditAvailable(this.levels)) return;
     let wbsLevelOne = this.createInitalWbsLevels();
     let newWbsObj = new WbsVM();
     this.levels.push(wbsLevelOne[0]);
@@ -92,19 +92,19 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
 get disableExistingRows(): boolean {
-    if(this.checkNewRowsAvailable(this.allInputLevels)){
+    if(this.checkNewRowsOrPendingEditAvailable(this.allInputLevels)){
       return true;
     } else {
       return false;
 }
   }
 
-  checkNewRowsAvailable(childLevels: WbsVM[]): boolean {
+  checkNewRowsOrPendingEditAvailable(childLevels: WbsVM[]): boolean {
     for (let i = 0; i < childLevels.length; i++) {
       let levelData = childLevels[i];
-      if (levelData.isNewParentWbs) return true;
+      if (levelData.isNewParentWbs || levelData.pendingEdit) return true;
       if (levelData.childrenLevels.length > 0) {
-        let isDataValid = this.checkNewRowsAvailable(levelData.childrenLevels);
+        let isDataValid = this.checkNewRowsOrPendingEditAvailable(levelData.childrenLevels);
         if (isDataValid) return true;
       }
     }
@@ -112,7 +112,7 @@ get disableExistingRows(): boolean {
   }
 
   childLevelsEventHander($event, level: WbsVM) {
-   if (this.checkNewRowsAvailable(this.allInputLevels)) return;
+    if (this.checkNewRowsOrPendingEditAvailable(this.allInputLevels)) return;
     let hierarchy = this.wbsHierarchies[level.levelNo];
     let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.wbsType = hierarchy;
