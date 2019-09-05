@@ -101,7 +101,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   //only when saved to the database will it sort to the bottom of the grid: FIFO, first in, last out.
   //returns Thu Jan 01 1970 00:00:00 GMT-0700 (Mountain Standard Time)
   //ref: https://www.w3schools.com/jsref/tryit.asp?filename=tryjsref_date_obj
-  sortDate = new Date(1970, 0, 1, 0, 0, 0, 0);
+  sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   ascOrder = "asc";
   @ViewChild('ticksheetGridView', { static: true }) tickSheetDataGrid;
   @ViewChild('tbQuantity', { static: true }) tbQuantity;
@@ -521,7 +521,6 @@ endRun() {
     if (command) {
       this.takeoffTicksheetCanvasEvent.emit({ command: command, commandArgs: commandArgs, message: null });
     }
-
     //note: delete of row is handled in takeoffComponent onDataChanged for case 'Delete'
     //this call might still be necessary if the canvas object doesn't exist
     //todo move canvas command generation to the facade so the delete command is created there
@@ -547,7 +546,7 @@ endRun() {
 
   onRowUpdating(event) {
     //don't count it as a bonafinde change if it's changing value during a new row create
-    //which is handled in parent by evaluating event.sortDate != to our dummy 1/1/1970
+    //which is handled in parent by evaluating event.sortDate != to our dummy 5/1/1970
     if (event.oldData && event.newData) {
       this.userQuantityEdit = true;///this is a hijack to assign to secondaryPayload userQuantityEdit 
       //attribute but will tell takeoff and ticksheet component

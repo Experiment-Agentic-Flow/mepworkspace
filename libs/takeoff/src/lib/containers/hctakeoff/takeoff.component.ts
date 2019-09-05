@@ -1,4 +1,4 @@
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
@@ -19,6 +19,7 @@ import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
+
 @Component({
   selector: 'mep-takeoff',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,7 +56,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   scales = null;
   takeoffItems = null;
   keybindings = null;
-  sortDate = new Date(1970, 0, 1, 0, 0, 0, 0);
+  sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   displayContext = false;
   displaySelectedObjectBar = false;
   displayHoverPanel = false;
@@ -64,7 +65,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showProperties = false;
   editActiveScale = false;
   editRotation = false;
-
+ 
   contextPosition = {
     position: 'absolute',
     top: '100px',
@@ -106,9 +107,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
   showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(true);
-
+  loadTickSheetBusy$ = this.takeoffFacade.loaded$;
+  takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
+  TakeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
+   
   collapseVisible = true;
-  // objectToSave: TakeoffViewModel;
+  
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
@@ -278,8 +282,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           //notify('Object deleted event.', 'success', 1000);
           //this.clearNotificationMessage();
           // deleteId is the id of the first item taken off
-          const deleteId = event.data.objects[0].groupId;
-          this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
+
+
+          // this is redundant -- takeoff tickshee is firing the delete -- in redux we get 
+          // double deleteTakeoff actions
+          // const deleteId = event.data.objects[0].groupId;
+          // this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
           break;
         default:
           console.log('Invalid data action');
@@ -376,6 +384,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearActiveCommand(this.activeCommandId);
         }
         if (event.data.groupId) {
+          console.log('takeoff onNotifyUser row calling facade deleteTakeoff');
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
         }
         this.clearNotificationMessage();
@@ -453,6 +462,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       blocking: false
     });
     this.setActiveCommand(command, null);
+    this.editActiveScale = false;
+  }
+
+  onCancelEditActiveScale() {
     this.editActiveScale = false;
   }
 
