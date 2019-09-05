@@ -1,7 +1,7 @@
 <!-- Default background to white, use comboClass to override it and set others -->
 <!-- Size is independent from class -->
 <div [id]="id" class="dropdown" (focusout)="onFocusOut()" style="height: 100%; background-color: transparent;">
-    <button id="{{id}}Button" class="dropdown-toggle bs-combo" [ngClass]="comboClass" data-toggle="dropdown" 
+    <button id="{{id}}Button" class="dropdown-toggle bs-combo" [ngClass]="[comboClass, isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']" data-toggle="dropdown" 
         [style.border-bottom]="cssBorderBottom" [style.width]="width" [style.height]="height" [disabled]="disabled"
         (focus)="focused=true" (click)="onClick()">
         <div class="centerVertical">
