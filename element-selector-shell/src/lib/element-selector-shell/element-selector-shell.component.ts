@@ -46,12 +46,9 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
    * on init
    */
   ngOnInit() {
-    this.errorSub = this.storeError
-      .pipe(select(fromESState.getError))
-      .subscribe(data => {
-        this.handlerService.handleError(data);
-        // call loading screen
-      });
+    this.storeError.pipe(select(fromESState.getError)).subscribe(data => {
+      this.handlerService.handleError(data);
+    });
 
     this.trimbleIdSub = this.storeTrimbleId
       .pipe(select(fromESState.getTrimbleId))

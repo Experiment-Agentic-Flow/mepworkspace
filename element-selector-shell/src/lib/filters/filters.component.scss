@@ -23,6 +23,15 @@
     .dx-dropdowneditor-icon {
       background-color: $col_white;
       border: none;
+      border: 1px solid transparent;
+      color: #333;
+      width: 22px;
+      height: 100%;
+      font-size: 18px;
+      text-align: center;
+      line-height: 18px;
+      border-radius: 3px;
+      font-weight: 1000;
     }
 
     .dx-dropdowneditor-icon:hover {
@@ -47,7 +56,7 @@
     color: $col_black;
     font-family: 'Segoe UI', sans-serif;
     font-size: 12px;
-    line-height: 16px;
+    line-height: 18px;
     padding: 0px;
   }
 
@@ -82,25 +91,11 @@
     font-family: 'Segoe UI', sans-serif;
     font-size: 12px;
     background-color: $col_white;
-    // align-content: center;
-    // height: 24px !important;
   }
 
   .dx-item:hover {
     background-color: $col_trimble_blue_light;
     color: $col_white;
-  }
-}
-
-::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) {
-  .dx-list-item.dx-state-focused.dx-list-item-selected {
-    background-color: $col_trimble_blue_mid;
-    color: $col_white;
-  }
-  .dx-list-item.dx-list-item-selected {
-    background-color: $col_trimble_blue_mid;
-    color: $col_white;
-    font-weight: bold;
   }
 }
 
@@ -117,30 +112,30 @@
 ::ng-deep.dx-dropdownlist-popup-wrapper.dx-popup-wrapper {
   .dx-empty-message:last-of-type {
     border-bottom: none;
-    padding: 0px;
-    width: 55px;
+    width: inherit;
     height: 14px !important;
     align-self: center;
+    font-weight: normal;
   }
 
   .dx-overlay-content {
     border-color: $col_trimble_blue_mid;
+    border-top: none;
     box-shadow: none;
     max-height: 400px !important;
   }
 }
 
 ::ng-deep.dx-empty-collection {
-  align-content: center;
   font-weight: lighter;
-  padding-left: 5px;
   padding-top: 0px;
   font-size: 12px !important;
   font-style: italic;
 }
 
 ::ng-deep.dx-texteditor-input-container {
-  height: 24px;
+  width: calc(100% - 22px);
+  height: 22px;
   font-size: 12px;
   font-family: 'Segoe UI', sans-serif;
   align-self: center;
@@ -191,6 +186,7 @@
 
 ::ng-deep.dx-skip-gesture-event {
   border: 1px solid $col_trimble_blue_mid !important ;
+  border-bottom: none !important;
 }
 
 ::ng-deep.dx-texteditor.dx-state-hover {
@@ -199,7 +195,6 @@
 
 ::ng-deep.dx-icon-clear {
   content: '\f008';
-  opacity: 0.5;
   align-self: center;
 }
 
@@ -213,6 +208,9 @@
 
 ::ng-deep.red-margins {
   border: 1px solid $col_trimble_red !important;
+  ::ng-deep.dx-dropdowneditor-icon {
+    line-height: 20px !important;
+  }
 }
 
 ::ng-deep.no-top-margin {
@@ -227,12 +225,23 @@
 
 ::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) {
   .dx-list-item.dx-state-focused {
-    background-color: $col_gray_light;
-    color: $col_black;
+    background-color: $col_trimble_blue_light;
+    color: $col_white;
   }
 
   .dx-list-item.dx-state-hover {
     background-color: $col_trimble_blue_light;
+    color: $col_white;
+  }
+
+  .dx-list-item.dx-list-item-selected {
+    background-color: $col_trimble_blue_mid;
+    color: $col_white;
+    font-weight: bold;
+  }
+
+  .dx-list-item.dx-state-focused.dx-list-item-selected {
+    background-color: $col_trimble_blue_mid;
     color: $col_white;
   }
 
@@ -247,9 +256,13 @@
 }
 
 ::ng-deep.dx-dropdowneditor-button {
-  width: 10px;
-  height: 5px;
+  width: 22px;
   min-width: 0px;
   padding: 10px;
   border-radius: 0px;
+}
+
+::ng-deep.dx-texteditor-buttons-container {
+  width: 44px;
+  display: flow-root;
 }
