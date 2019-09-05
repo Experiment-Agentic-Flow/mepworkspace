@@ -140,15 +140,15 @@ describe('TreeViewComponent', () => {
       );
     });
 
-  it('test if selection is reset', () => {
-    spyOn(component, 'selectItem');
+  // it('test if selection is reset', () => {
+  //   spyOn(component, 'selectItem');
 
-    component.resetSelection();
+  //   component.resetSelection();
 
-    expect(component.selectItem).toHaveBeenCalledWith({
-      itemData: { id: undefined }
-    });
-  });
+  //   expect(component.selectItem).toHaveBeenCalledWith({
+  //     itemData: { id: undefined }
+  //   });
+  // });
 
   using
     .cases(
