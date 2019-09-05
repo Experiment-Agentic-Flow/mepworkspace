@@ -90,6 +90,13 @@ export class DataEntryComponent implements OnInit, OnChanges {
         return this.logic.dataEntryInfo.fieldName == "";
     }
 
+    get disabled(): boolean {
+        if (this.logic.isNewItem === true) {
+            return this.logic.required !== true;
+        }
+        return this.isLocked;
+    }
+
     /* Example of using BS4 template
     onItemClicked(event: MouseEvent) {
         event.stopPropagation();
