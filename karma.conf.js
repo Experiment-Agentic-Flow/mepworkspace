@@ -8,13 +8,22 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../karma.conf');
 
-module.exports = function (config) {
+module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/apps/productselector')
+      dir: join(__dirname, '../../coverage/apps/productselector'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 0,
+          branches: 0,
+          functions: 0,
+          lines: 0
+        }
+      }
     }
   });
 };
