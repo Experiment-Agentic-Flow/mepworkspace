@@ -31,7 +31,12 @@ describe('WbsCreateComponent', () => {
 
       loadAllSystemWbses() {},
 
-      createWbs() {}
+      createWbs() {},
+
+      get error$() {
+        return of([]);
+      }
+      
     };
 
     TestBed.configureTestingModule({
