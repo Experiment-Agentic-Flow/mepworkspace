@@ -17,7 +17,7 @@
         </div>
       </div>
 
-      <div class="col-2" style="border: 1px solid rgb(213, 213, 218)" [ngClass]= "description.hasError || isDisabled?'disableClickEvent':'enableClickEvent'">
+      <div class="col-3" style="border: 1px solid rgb(213, 213, 218)" [ngClass]= "description.hasError || isDisabled?'disableClickEvent':'enableClickEvent'">
         <text-input
           #textCode
           [id]="'wbs-code-' + wbsLevel.id"
@@ -37,7 +37,7 @@
         </text-input>
       </div>
 
-    <div class="col-4" style="width: 294px; margin-left: 20px; border: 1px solid rgb(213, 213, 218)"
+    <div class="col-3" style="width: 294px; margin-left: 20px; border: 1px solid rgb(213, 213, 218)"
          [ngClass]= "[(validateTextInput || isDisabled)?'disableClickEvent':'enableClickEvent']">
       <text-input
           #textDescription
@@ -82,9 +82,9 @@
           </combo-box>
         </div>
       </div>
-      <div class="col-1 h-100" style="display: flex; align-items: center; justify-content: center">
-        <div *ngIf="wbsLevel.levelNo < hierarchyCount" style="display: flex; cursor: pointer;"  [ngClass]="isNewRow? 'disableLevelButton': ''"
-             (click)="addChildLevels()" tabindex="0" (keyup)="onTabAddChildLevel($event)">
+      <div class="col-1 h-100" style="display: flex; align-items: center; justify-content: center" (click)="addChildLevels()">
+        <div *ngIf="wbsLevel.levelNo < hierarchyCount" style="display: flex; cursor: pointer; height: 70%; padding: 10px 0px"  [ngClass]="isNewRow? 'disableLevelButton': ''"
+              tabindex="0" (keyup)="onTabAddChildLevel($event)">
           <i class="ticons ticons-add_circle pr-2" style="font-size: 21px; color: #176aaf; display: flex"></i>
           <span style="display: flex; color: #176aaf; font-size: 13px; align-items: center;">LEVEL {{ wbsLevel.levelNo + 1 }}</span>
         </div>

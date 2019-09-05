@@ -244,6 +244,7 @@ export class WbsItemRowComponent implements OnInit {
           this.applyChanges(nameof<WbsDto>('code'), this.code, this.description);
         }
       }
+      this.wbsLevel.pendingEdit = false;
     }
   }
 
@@ -388,6 +389,7 @@ export class WbsItemRowComponent implements OnInit {
   onFocus(row: any) {
     this.selectedRow = row;
     this.showRowStyle = true;
+    this.wbsLevel.pendingEdit = true;
   }
   onFocusOut() {
     this.selectedRow = undefined;
@@ -407,6 +409,7 @@ export class WbsItemRowComponent implements OnInit {
   tabFocus(comboboxId: string, row: WbsVM) {
     this.selectedRow = row;
     this.showRowStyle = true;
+    this.wbsLevel.pendingEdit = true;
   }
 
   get toolTipWbsDescription() {

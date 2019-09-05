@@ -20,6 +20,7 @@ export class WbsVM {
   workBreakDownTypeId: string;
   lastModified: Date;
   lastModifiedBy: string;
+  pendingEdit: boolean = false;
 
   loadFromDto(dto: WbsDto | WbsEntity) {
     this.id = dto.id;
@@ -70,6 +71,6 @@ export class WbsVM {
   }
 
   get isNewParentWbs(): boolean {
-    return this.id == undefined;
+    return this.id == undefined || this.pendingEdit;
   }
 }
