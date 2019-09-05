@@ -56,7 +56,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   scales = null;
   takeoffItems = null;
   keybindings = null;
-  sortDate = new Date(1970, 0, 1, 0, 0, 0, 0);
+  sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   displayContext = false;
   displaySelectedObjectBar = false;
   displayHoverPanel = false;
@@ -462,6 +462,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       blocking: false
     });
     this.setActiveCommand(command, null);
+    this.editActiveScale = false;
+  }
+
+  onCancelEditActiveScale() {
     this.editActiveScale = false;
   }
 
