@@ -49,7 +49,7 @@ describe(TextInputComponent.name, () => {
     fixture.detectChanges();
     expect(comp.textInput.focused).toBeFalsy();
     expect(comp.focusout.emit).toHaveBeenCalled();
-    expect(comp.cssBorderBottom).toBe("white");
+    expect(comp.cssBorderBottom).toBe("3px solid #009AD9");
   });
 
   it("can focus out w/ input", ()=> {
