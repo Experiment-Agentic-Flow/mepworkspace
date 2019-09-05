@@ -29,8 +29,9 @@ export class DataEntryLogic {
     checkBoxComboBoxHasOkCancel = false;
     includeMagicLabel: boolean;
     alwaysShowLabel: boolean;
-    noBorder: boolean;
+    noBorder: boolean = false;
     showPlaceholders: boolean;
+    disabled: boolean;
     errorStateChanged: (elementId: string, inErrorState: boolean) => void;
 
     constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
