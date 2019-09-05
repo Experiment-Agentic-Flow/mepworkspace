@@ -19,6 +19,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   hierarchies: any;
   wbsTypeData: any;
   wbses: WbsVM[];
+  allWbses: WbsVM[] = [];
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
 
@@ -51,7 +52,12 @@ export class WbsComponent implements OnInit, OnDestroy {
   }
 
   addLevel() {
-    this.isNewLevel = true;
+    let wbs = new WbsVM();
+    wbs.workBreakDownTypeId = this.hierarchies[0].id;
+    wbs.wbsType = this.hierarchies[0];
+    wbs.levelNo = 1;
+    this.wbses.push(wbs);
+    this.allWbses.push(wbs);
   }
 
   get gridContainerHeight(): string {
@@ -73,8 +79,10 @@ export class WbsComponent implements OnInit, OnDestroy {
       .forEach(wbs => {
         let wbsVM = new WbsVM();
         wbsVM.levelNo = 1;
+        wbsVM.wbsType = this.hierarchies[wbsVM.levelNo - 1];
         wbsVM.loadFromDto(wbs);
         result.push(wbsVM);
+        this.allWbses.push(wbsVM);
         this.formWbes(wbses, wbsVM);
       });
 
@@ -89,7 +97,9 @@ export class WbsComponent implements OnInit, OnDestroy {
         wbsVM.loadFromDto(wbs);
         wbsVM.parent = parentWbs;
         wbsVM.levelNo = parentWbs.levelNo + 1;
+        wbsVM.wbsType = this.hierarchies[wbsVM.levelNo - 1];
         parentWbs.childrenLevels.push(wbsVM);
+        this.allWbses.push(wbsVM);
         this.formWbes(wbses, wbsVM);
       });
   }

@@ -5,14 +5,14 @@
 
       <div class="col-2" [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbsLevel.levelNo) + 'px' }" style="display: block; align-items: center; padding-right: 7px">
         <div style="font-size: 24px; cursor: pointer;align-items: center; display: flex;">
-          <span style="align-items: center; display: flex; padding-right: 10px" *ngIf="wbsLevel.levelNo < hierarchyCount || wbs.childrenLevels.length > 0">
+          <span style="align-items: center; display: flex; padding-right: 10px" *ngIf="wbsLevel.levelNo < hierarchies?.length || wbs.childrenLevels.length > 0">
           <i [ngClass]="'ticons ticons-' + (isExpanded ? 'chevron_down' : 'chevron_right')"
             data-toggle="collapse"
             [attr.data-target]="'#childRows' + wbsLevel.id"
             style="color: #7B7A86"></i></span>
             <span class="wbs-text-medium" style="align-items: center; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
-                  [ngClass]="wbsLevel.levelNo === hierarchyCount ? 'last-child' : ''" title="{{ wbsLevel.name }}" data-placement="top">
-                {{ wbsLevel.name }}
+                  [ngClass]="wbsLevel.levelNo === hierarchies?.length ? 'last-child' : ''" title="{{ wbsLevel.name }}" data-placement="top">
+                {{ wbsLevel?.wbsType?.name }}
             </span>
         </div>
       </div>
@@ -58,7 +58,7 @@
         </text-input>
       </div>
       <div class="col-2">
-        <div id="cost-types" [ngClass]="[(validateTextInput || description.hasError || isDisabled)?'disableClickEvent':'enableClickEvent']" 
+        <div id="cost-types" [ngClass]="[(validateTextInput || description.hasError || isDisabled)?'disableClickEvent':'enableClickEvent']"
              style="height: 38px; cursor: pointer; margin-left: 20px; border: 1px solid rgb(213, 213, 218);">
           <combo-box
             #comboBoxUnit
