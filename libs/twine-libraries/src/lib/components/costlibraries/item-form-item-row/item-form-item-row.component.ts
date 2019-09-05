@@ -217,7 +217,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     // there will be a header row that has the labels for these fields
                     logic.includeMagicLabel = false;
                     logic.alwaysShowLabel = false;
-                    logic.noBorder = true;                   
+                    logic.noBorder = true;
                     this.dataEntryLogics.push(logic);
                 }
             });
