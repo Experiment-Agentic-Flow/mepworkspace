@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+// import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 // import { ElementSelectorShellComponent } from './element-selector-shell.component';
 
@@ -10,11 +10,11 @@
 //   let component: ElementSelectorShellComponent;
 //   let fixture: ComponentFixture<ElementSelectorShellComponent>;
 
-//   beforeEach(async(() => {
+//   beforeEach(() => {
 //     TestBed.configureTestingModule({
 //       declarations: [ElementSelectorShellComponent]
 //     }).compileComponents();
-//   }));
+//   });
 
 //   beforeEach(() => {
 //     fixture = TestBed.createComponent(ElementSelectorShellComponent);
