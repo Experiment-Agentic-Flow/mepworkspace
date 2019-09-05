@@ -30,7 +30,9 @@ export class BsComboBoxComponent extends BaseDropdown {
     @Input() iconSize = "32px";
     @Input() fontSize = "16px";
     @Input() cssBorderBottom: string;
-    @Input() isChangeBackgroungColor: string;
+    @Input() isChangeBackgroungColor: string = '';
+    @Input() disabled: boolean = false;
+    @Input() isCssNoBorder: boolean = false;
 
     @Output() focusout = new EventEmitter();
     @Output() OnFocusOutEvent = new EventEmitter();
@@ -62,7 +64,28 @@ export class BsComboBoxComponent extends BaseDropdown {
 
     // May follow simple-text-input's
     get borderBottom() {
-        return BaseInputLogic.getBorderBottom(this);
+        if (this.hasError)
+            return "2px solid #E72B2D";
+        else if (this.focused)
+            return "2px solid #009AD9";
+        else if (!this.isCssNoBorder)
+            return "1px solid #EAEAEF";
+        
+        return "none";
+    }
+
+    get backgroundColor() {
+        if (this.disabled)
+            return "#F9F9FB";
+
+        return "white";
+    }
+
+    get color() {
+        if (this.disabled)
+            return "#9D9DA6";
+
+        return "#363545";
     }
 
     constructor(private changeDetectionRef: ChangeDetectorRef) {
@@ -90,8 +113,8 @@ export class BsComboBoxComponent extends BaseDropdown {
     }
 
     ngAfterContentChecked() {
-        this.setBorderBottom();
-        this.changeDetectionRef.detectChanges();
+        //this.setBorderBottom();
+        //this.changeDetectionRef.detectChanges();
     }
 
     itemClicked(item: BsBaseItem) {
@@ -105,6 +128,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         }
     }
 
+    /*
     setBorderBottom(): void {
         if (!(this.cssBorderBottom && !this.focused)) {
             this.cssBorderBottom = this.borderBottom;
@@ -115,6 +139,7 @@ export class BsComboBoxComponent extends BaseDropdown {
     get getBorderBottom(): string {
         return this.cssBorderBottom;
     }
+    */
 
     onclick() {
         this.isError = false;
