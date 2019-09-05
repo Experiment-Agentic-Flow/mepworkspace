@@ -36,14 +36,19 @@ export class PSEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        actions.initiliazeFilters
-        // actions.changeCategory,
+        actions.initiliazeFilters,
+        actions.changeCategory
         // actions.changeDiameter
       ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
-          .getManufacturersAndProductLines('Piping', util.valvesCategories)
+          .getManufacturersAndProductLines(
+            'Piping',
+            store.selectedCategory
+              ? [store.selectedCategory]
+              : util.valvesCategories
+          )
           .pipe(
             map(manufacturerQueryResult =>
               actions.loadManufacturersSuccess({
@@ -58,14 +63,19 @@ export class PSEffects {
   loadDiameters$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        actions.initiliazeFilters
-        // actions.changeCategory,
+        actions.initiliazeFilters,
+        actions.changeCategory
         // actions.changeManufacturers
       ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
-          .getDiameters([store.selectedCategory], store.selectedManufacturers)
+          .getDiameters(
+            store.selectedCategory
+              ? [store.selectedCategory]
+              : util.valvesCategories,
+            store.selectedManufacturers
+          )
           .pipe(
             map(diametersQueryResult =>
               actions.loadDiametersSuccess({
@@ -83,7 +93,7 @@ export class PSEffects {
         actions.initiliazeProducts,
         actions.changeCategory,
         actions.changeManufacturers,
-        actions.changeManufacturers
+        actions.changeDiameter
       ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
