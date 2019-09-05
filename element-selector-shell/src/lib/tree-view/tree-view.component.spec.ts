@@ -17,7 +17,11 @@ import { Store } from '@ngrx/store';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
-import { ProductLine } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  ProductLine,
+  Manufacturer
+} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
 
 fdescribe('TreeViewComponent', () => {
   let component: TreeViewComponent;
@@ -53,7 +57,7 @@ fdescribe('TreeViewComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [TreeViewComponent],
+      declarations: [TreeViewComponent, TreeViewDirective],
       imports: [
         DxTreeViewModule,
         SharedLoadingScreenModule,
@@ -84,6 +88,7 @@ fdescribe('TreeViewComponent', () => {
   });
 
   it('should initialize', () => {
+    expect(component.treeViewDirective).toBeTruthy();
     expect(component.manufacturersSubscription).toBeTruthy();
     expect(component.loadingScreenSubscription).toBeTruthy();
   });
@@ -153,11 +158,47 @@ fdescribe('TreeViewComponent', () => {
           searchValue: '',
           manufacturers: [
             { ...filterItemMock, productLineList: [productLineMock] }
-          ],
+          ] as Manufacturer[],
           focusOut: false
         },
         {
           selectLastCall: 1,
+          selectedId: productLineMock.id,
+          selectItemCall: 1
+        }
+      ],
+      // try to select with no searchValue on losing focus with 1 productline in list
+      [
+        {
+          searchValue: '',
+          manufacturers: [
+            { ...filterItemMock, productLineList: [productLineMock] }
+          ],
+          focusOut: true
+        },
+        {
+          selectLastCall: 0,
+          selectedId: undefined,
+          selectItemCall: 0
+        }
+      ],
+      // try to select with searchValue and 1 result
+      [
+        {
+          searchValue: 'test',
+          manufacturers: [
+            {
+              ...filterItemMock,
+              productLineList: [
+                productLineMock,
+                { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+              ]
+            }
+          ],
+          focusOut: false
+        },
+        {
+          selectLastCall: 0,
           selectedId: productLineMock.id,
           selectItemCall: 1
         }
@@ -166,8 +207,14 @@ fdescribe('TreeViewComponent', () => {
     .it('test if selection is made', (input, expectedResult) => {
       spyOn(component.treeViewDirective, 'selectLast');
       spyOn(component, 'selectItem');
+      component.manufacturers = input.manufacturers;
+      component.searchValue = input.searchValue;
 
-      component.tryToSelect(input.focusOut);
+      if (input.focusOut) {
+        component.tryToSelect(input.focusOut);
+      } else {
+        component.tryToSelect();
+      }
 
       expect(component.treeViewDirective.selectLast).toHaveBeenCalledTimes(
         expectedResult.selectLastCall
