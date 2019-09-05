@@ -15,8 +15,7 @@ describe('OkCancelButtonsComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [OkCancelButtonsComponent],
-      imports: [DxButtonModule, HttpClientModule,
-        TranslateModule.forRoot()]
+      imports: [DxButtonModule, HttpClientModule, TranslateModule.forRoot()]
     }).compileComponents();
   }));
 
@@ -24,6 +23,10 @@ describe('OkCancelButtonsComponent', () => {
     fixture = TestBed.createComponent(OkCancelButtonsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
   });
 
   it('should create', () => {

@@ -11,6 +11,10 @@ describe('SharedDataAccessMsdsModule', () => {
     }).compileComponents();
   }));
 
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('should create', () => {
     expect(SharedDataAccessMsdsModule).toBeDefined();
   });
