@@ -9,3 +9,8 @@
   background-color: white;
   height: 37px;
 }
+
+.cost-row-label {
+  font-size: 14px;
+  font-weight: 600;
+}
