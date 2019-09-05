@@ -1,0 +1,11 @@
+.combo-box {
+  background-color: white;
+  height: 37px;
+  border: 1px solid #EAEAEF;
+  /*box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);*/
+}
+
+.combo-box-no-border {
+  background-color: white;
+  height: 37px;
+}

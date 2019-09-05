@@ -116,6 +116,9 @@ describe('TakeoffTicksheetComponent', () => {
     get loaded$() {return of (false);},
     get allTakeoff$() {return of(<any> []);},
     get auditTrail$() {return of(<any> []) ;},
+    loadTickSheetBusy$: of([]),
+    takeoffSaving$: of([]),
+    takeoffDeleting$: of([]),
     collapseTicksheetPanel(x: boolean) { },
     isTicksheetCollapsed$: of(false)
   };

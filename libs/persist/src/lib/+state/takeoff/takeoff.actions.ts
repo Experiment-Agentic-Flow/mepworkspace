@@ -102,7 +102,7 @@ export class ChangeTakeoffScale implements Action {
   constructor(public payload: string, public scale: any) { }
  }
 
-export type TakeoffAction = ApiErrorTakeoff | LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |TakeoffDeleted | AddTakeoffCanvasCommand | ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale;
+export type TakeoffAction = ApiErrorTakeoff | LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved | DeleteTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand | ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale;
 
 export const fromTakeoffActions = {
   ApiErrorTakeoff,
@@ -117,5 +117,6 @@ export const fromTakeoffActions = {
   ClearTakeoffCanvasCommand,
   TakeoffUpdated,
   ChangeTakeoffScale,
+  DeleteTakeoff,
   TakeoffDeleted
 };
