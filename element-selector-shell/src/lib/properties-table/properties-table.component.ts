@@ -50,7 +50,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   noPlsMessage = 'No product line selected';
   noResultsMessage = 'No results';
   dataLists: any[];
-  canRemoveSelection = true;
 
   selectedProperties: string[];
   unselectedProperties: string[];
@@ -60,6 +59,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
     status: NO_CONTENT
   });
+  trySelectTimeout: any;
   readonly totalColumnsNumberRef = 3;
 
   readonly noPropValue = '-';
@@ -112,6 +112,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param property Property
    */
   selectDeselectEvent(event: any, property: Property, propertyIndex: number) {
+    if (this.trySelectTimeout) {
+      clearTimeout(this.trySelectTimeout);
+    }
     this.selectDeselectElement(
       event.itemData as SelectableItem,
       property.propertyName,
@@ -165,18 +168,20 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param index number
    */
   trySelectOnTextBox(index: number) {
-    if (!this.isDeselection) {
-      const itemsFromAProp = this.getListComponent(index);
+    this.trySelectTimeout = setTimeout(() => {
+      if (!this.isDeselection) {
+        const itemsFromAProp = this.getListComponent(index);
 
-      if (this.hasOneItemLeft(index)) {
-        itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
-        this.selectDeselectElement(
-          itemsFromAProp.items[0],
-          this.properties[index].propertyName,
-          index
-        );
+        if (this.hasOneItemLeft(index)) {
+          itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
+          this.selectDeselectElement(
+            itemsFromAProp.items[0],
+            this.properties[index].propertyName,
+            index
+          );
+        }
       }
-    }
+    }, 50);
   }
 
   /**
@@ -283,8 +288,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param propertyIndex property index
    */
   private updateSelection(propertyIndex: number) {
-    this.canRemoveSelection = false;
-
     let selectedItemsIndex: number = this.selectedItems.findIndex(
       value =>
         value.property === this.selectedItem.property &&
@@ -524,7 +527,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param index:number
    */
   onRemove(event: any, propertyName: string, index: number) {
-    if (this.canRemoveSelection) {
+    if (event.event) {
       this.isDeselection = false;
       this.selectDeselectElement(
         this.selectedItems.find(
@@ -538,7 +541,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
         this.passFocus(index);
       }
     }
-    this.canRemoveSelection = true;
   }
 
   /**
