@@ -2,14 +2,32 @@
 import { TestBed, async } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
+import { PsProductSelectorShellModule } from '@contentselectorworkspacenew/ps/product-selector-shell';
+import { RouterModule } from '@angular/router';
+import { BrowserModule } from '@angular/platform-browser';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
 
 describe('AppComponent', () => {
-  /*beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [
+        BrowserModule,
+        RouterModule.forRoot([]),
+        EffectsModule.forRoot([]),
+        StoreModule.forRoot({}),
+        SharedErrorModule,
+        PsProductSelectorShellModule
+      ],
       declarations: [AppComponent]
     }).compileComponents();
-  }));
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(AppComponent);
@@ -17,7 +35,7 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have as title 'productselector'`, () => {
+  /*it(`should have as title 'productselector'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.debugElement.componentInstance;
     expect(app.title).toEqual('productselector');
