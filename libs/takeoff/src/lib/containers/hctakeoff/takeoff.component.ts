@@ -465,6 +465,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.editActiveScale = false;
   }
 
+  onCancelEditActiveScale() {
+    this.editActiveScale = false;
+  }
+
   onCalibrateKnownLengthChangedEvent(event: any) {
     const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event, {
       displayName: 'set Scale',
