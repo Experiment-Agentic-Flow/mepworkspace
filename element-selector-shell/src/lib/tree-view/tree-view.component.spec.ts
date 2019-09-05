@@ -22,6 +22,8 @@ import {
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
+import { keyCodes, keyEvent } from 'libs/es/util/src/lib/util-data';
+import { By } from '@angular/platform-browser';
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
@@ -202,6 +204,28 @@ describe('TreeViewComponent', () => {
           selectedId: productLineMock.id,
           selectItemCall: 1
         }
+      ],
+
+      // try to select with no matching productLines
+      [
+        {
+          searchValue: 'noresults',
+          manufacturers: [
+            {
+              ...filterItemMock,
+              productLineList: [
+                productLineMock,
+                { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+              ]
+            }
+          ],
+          focusOut: false
+        },
+        {
+          selectLastCall: 0,
+          selectedId: undefined,
+          selectItemCall: 0
+        }
       ]
     )
     .it('test if selection is made', (input, expectedResult) => {
@@ -226,4 +250,90 @@ describe('TreeViewComponent', () => {
         expectedResult.selectedId
       );
     });
+
+  using
+    .cases(
+      // on up arrow key press
+      [
+        {
+          event: { keyCode: keyCodes.ArrowUp },
+          element: { nextElementSibling: { focus: () => {} } }
+        },
+        1
+      ],
+      // on down arrow key press
+      [
+        {
+          event: { keyCode: keyCodes.ArrowDown },
+          element: { nextElementSibling: { focus: () => {} } }
+        },
+        1
+      ],
+      // on pressing another key
+      [
+        {
+          event: { keyCode: keyCodes.BackSpace },
+          element: { nextElementSibling: { focus: () => {} } }
+        },
+        0
+      ]
+    )
+    .it('test key down event', (input, expectedResult) => {
+      spyOn(input.element.nextElementSibling, 'focus');
+
+      component.keyDownEvent(input);
+
+      expect(input.element.nextElementSibling.focus).toHaveBeenCalledTimes(
+        expectedResult
+      );
+    });
+
+  using
+    .cases(
+      // event is invalid type
+      [
+        { event: undefined },
+        { deselectionCalls: 0, passFocusCall: 0, searchValue: '' }
+      ],
+      // deselect without focus pass
+      [
+        { event: { type: 'click' }, value: 'test' },
+        { deselectionCalls: 1, passFocusCall: 0, searchValue: 'test' }
+      ],
+      // deselect with focus pass
+      [
+        { event: { type: keyEvent.KeyUp }, value: 'test' },
+        { deselectionCalls: 1, passFocusCall: 1, searchValue: 'test' }
+      ]
+    )
+    .it('text on remove event', (input, expectedResult) => {
+      spyOn(component.treeViewDirective, 'deselectElement');
+      spyOn(component, 'passFocus');
+      spyOn(component, 'resetSelection');
+
+      component.onRemove(input);
+
+      expect(component.searchValue).toEqual(expectedResult.searchValue);
+      expect(component.treeViewDirective.deselectElement).toHaveBeenCalledTimes(
+        expectedResult.deselectionCalls
+      );
+      expect(component.resetSelection).toHaveBeenCalledTimes(
+        expectedResult.deselectionCalls
+      );
+      expect(component.passFocus).toHaveBeenCalledTimes(
+        expectedResult.passFocusCall
+      );
+    });
+
+  // it('test if focus is passed', () => {
+  //   spyOn(window, 'setTimeout');
+
+  //   component.passFocus();
+
+  //   expect(window.setTimeout).toHaveBeenCalled();
+
+  //   const input = fixture.debugElement.query(By.css('#treeview-text-box'));
+  //   console.log('INPUT: ');
+  //   console.log(input);
+  // });
 });
