@@ -1,5 +1,5 @@
 <div [ngStyle]="{ 'backgroundColor': getBackgroundColor(wbsLevel.levelNo) }">
-  <div [ngClass]="(wbs === selectedRow) && showRowStyle && !isNewRow? 'background-Selected' :'getBackgroundColor(wbsLevel.levelNo)'" (focus)="onFocus(wbs)" (focusout)="onFocusOut()">
+  <div [ngClass]="(wbs === selectedRow) && showRowStyle && !isNewRow? 'background-Selected' :'getBackgroundColor(wbsLevel.levelNo)'" (focus)="onFocus(wbs)" (focusout)="onFocusOut(textDescription)">
     <div class="row align-items-center w-100 ml-0"
          style="height: 56px; font-size: 14px; border-bottom: 1px solid rgb(210, 210, 212); border-left: 1px solid #f1f1f7; border-right: 1px solid #e3e3e5; box-shadow: -1px 0px 0px 0px rgba(196, 194, 194, 0.75)">
 
