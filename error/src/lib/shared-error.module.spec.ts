@@ -35,6 +35,10 @@ describe('SharedErrorModule', () => {
     translateService.setDefaultLang('en');
   }));
 
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('should create module', () => {
     expect(SharedErrorModule).toBeDefined();
   });

@@ -11,6 +11,10 @@ describe('SharedButtonsModule', () => {
     }).compileComponents();
   }));
 
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('should create', () => {
     expect(SharedButtonsModule).toBeDefined();
   });

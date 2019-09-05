@@ -12,6 +12,10 @@ describe('SharedLoadingScreenModule', () => {
     }).compileComponents();
   }));
 
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('should create', () => {
     expect(SharedLoadingScreenModule).toBeDefined();
   });

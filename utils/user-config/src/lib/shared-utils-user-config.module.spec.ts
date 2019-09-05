@@ -12,6 +12,10 @@ describe('SharedUtilsUserConfigModule', () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('should create', () => {
     expect(SharedUtilsUserConfigModule).toBeDefined();
   });

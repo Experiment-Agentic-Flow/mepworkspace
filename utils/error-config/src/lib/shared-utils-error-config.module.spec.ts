@@ -12,6 +12,10 @@ describe('SharedUtilsErrorConfigModule', () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('should create', () => {
     expect(SharedUtilsErrorConfigModule).toBeDefined();
   });
