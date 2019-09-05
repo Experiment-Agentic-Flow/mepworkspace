@@ -39,7 +39,7 @@ export class WbsCreateComponent implements OnInit {
 
   private Id: number;
   private defaultName: string = 'Work Breakdown Structure [{0}]';
-  private hierarchy:string;
+  private hierarchy: string;
   private hierarchyLevelHasError: boolean;
 
   wbs: WbsTypeDto[];
@@ -90,7 +90,7 @@ export class WbsCreateComponent implements OnInit {
 
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
       if (selectedWbsTypes) {
-        let parentWbsType  = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
+        let parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
         this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]);
       }
     });
@@ -139,7 +139,7 @@ export class WbsCreateComponent implements OnInit {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2) ++this.step;
+    if (this.step < 2)++this.step;
     if (this.step === oldStep) {
       this.createWbs();
     }
@@ -152,6 +152,8 @@ export class WbsCreateComponent implements OnInit {
 
     var wbsCreateCollection = [];
     wbsCreateCollection.push(wbsTypeDto);
+
+    this.hierarchyLevelsDto = [];
 
     this.hierarchyLevels.forEach(hLevel => {
       var hierarchyLevelDto = new HierarchyLevelDto();
