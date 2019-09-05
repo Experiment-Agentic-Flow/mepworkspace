@@ -160,22 +160,25 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     ) {
       this.isDeselection = false;
     }
-    this.searchValuesMap[prop] = event.value;
   }
 
   /**
    * Event that handles Enter key press on TextBox
    * @param index number
    */
-  trySelectOnTextBox(index: number) {
+  trySelectOnTextBox(propertyName: string, index: number) {
     this.trySelectTimeout = setTimeout(() => {
       if (!this.isDeselection) {
         const itemsFromAProp = this.getListComponent(index);
 
-        if (this.hasOneItemLeft(index)) {
-          itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
+        if (
+          this.hasOneItemLeft(index) &&
+          this.searchValuesMap[propertyName] !== this.emptyString
+        ) {
+          const selectionItems = this.getAvailableItems(itemsFromAProp);
+          itemsFromAProp.selectedItems = [selectionItems[0]];
           this.selectDeselectElement(
-            itemsFromAProp.items[0],
+            selectionItems[0],
             this.properties[index].propertyName,
             index
           );
@@ -204,15 +207,22 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    */
   private hasOneItemLeft(index: number): boolean {
     const itemsFromAProp = this.getListComponent(index);
+    const filteredItems = this.getAvailableItems(itemsFromAProp);
 
-    if (
-      itemsFromAProp &&
-      itemsFromAProp.items &&
-      itemsFromAProp.items.length === 1
-    ) {
-      return true;
-    }
-    return false;
+    return filteredItems && filteredItems.length === 1 ? true : false;
+  }
+
+  /**
+   * Return all elements from the list that are not disabled;
+   * @param componentList DxListComponent
+   * @returns Array<any>
+   */
+  private getAvailableItems(componentList: DxListComponent) {
+    return componentList && componentList.items
+      ? componentList.items.filter(item => {
+          return !item.disabled;
+        })
+      : [];
   }
 
   /**
@@ -266,6 +276,8 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       this.filterUnselectedColumns();
       this.filterSelectedColumns();
       this.makeSoftSelection();
+
+      this.searchValuesMap[propertyName] = '';
     }
   }
 

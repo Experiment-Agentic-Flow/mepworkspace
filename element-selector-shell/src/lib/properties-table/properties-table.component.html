@@ -26,7 +26,7 @@
       [showClearButton]="true"
       (onEnterKey)="onEnterPress(i)"
       [(value)]="searchValuesMap[prop.propertyName]"
-      (onFocusOut)="trySelectOnTextBox(i)"
+      (onFocusOut)="trySelectOnTextBox(prop.propertyName, i)"
       (onKeyDown)="keyDownEvent($event)"
       placeholder="Search/select"
     ></dx-text-box>
