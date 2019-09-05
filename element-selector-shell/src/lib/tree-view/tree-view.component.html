@@ -38,14 +38,15 @@
     [searchExpr]="['name', 'tags']"
     (onItemClick)="selectItem($event)"
     [noDataText]="showLoadingScreenOnTreeView ? ' ' : 'No manufacturers'"
-    (itemsChange)="resetSelection()"
+    (itemsChange)="resetList()"
     focusStateEnabled="true"
     appTreeViewDirective
   ></dx-tree-view>
   <contentselectorworkspacenew-loading-screen
     *ngIf="showLoadingScreenOnTreeView"
     class="show-loading-tree"
-  ></contentselectorworkspacenew-loading-screen>
+  >
+  </contentselectorworkspacenew-loading-screen>
   <dx-tooltip
     target="#productLineLabel"
     showEvent="dxhoverstart"
