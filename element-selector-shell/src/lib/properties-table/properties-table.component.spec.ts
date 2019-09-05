@@ -3,10 +3,8 @@
  */
 
 // import {
-//   async,
 //   ComponentFixture,
 //   TestBed,
-//   fakeAsync
 // } from '@angular/core/testing';
 // import { PropertiesTableComponent } from './properties-table.component';
 // import { of } from 'rxjs';
@@ -83,7 +81,7 @@
 //     dispatch() {}
 //   };
 
-//   beforeEach(async(() => {
+//   beforeEach(() => {
 //     TestBed.configureTestingModule({
 //       imports: [
 //         TranslateModule.forRoot(),
@@ -100,7 +98,7 @@
 //         ErrorHandlerService
 //       ]
 //     }).compileComponents();
-//   }));
+//   });
 
 //   beforeEach(() => {
 //     fixture = TestBed.createComponent(PropertiesTableComponent);

@@ -125,10 +125,10 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Resets current selection
+   * Resets current selection when list content changes
    */
-  resetSelection() {
-    this.selectItem({ itemData: { id: undefined } });
+  resetList() {
+    this.selectedProductLine = this.emptyProductLine;
   }
 
   /**
@@ -226,7 +226,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    */
   onRemove(event: any) {
     if (event.event) {
-      this.resetSelection();
+      this.selectItem({ itemData: { id: undefined } });
       this.searchValue = event.value;
       if (event.event.type === keyEvent.KeyUp) {
         this.passFocus();
