@@ -1,9 +1,9 @@
 import {
     AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input,
-    OnChanges, OnInit, Output, QueryList, SimpleChanges, ViewChild,
+    OnChanges, OnInit, Output, SimpleChanges, ViewChild,
 } from "@angular/core"
 import { Key } from "wijmo/wijmo"
-import { TextInputLogic, TextInputLogicMode } from "./TextInputLogic"
+import { TextInputLogic } from "./TextInputLogic"
 
 @Component({
     selector: "text-input",
@@ -146,16 +146,10 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     onFocusOut() {
         //if (!this.textInput.tabDown)
         {
-            const wasDirty = this.textInput.dirty;
-
-            //if (wasDirty) {
-                this.validateBlurAndClearFocus();
-            //} else {
-            //    this.textInput.focused = false;
-            //}
+            this.validateBlurAndClearFocus();
 
             if (!this.textInput.hasError) {
-                if (wasDirty) {
+                if (this.textInput.hasChanges) {
                     this.editCompleted();
                     if (this.escapeKeyReverts) {
                         this.textInput.commitChanges();
@@ -208,8 +202,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
                 {
                     // this.editCompleted();
 
-                    if (this.escapeKeyReverts)
-                        this.textInput.commitChanges();
+                    //if (this.escapeKeyReverts)
+                    //    this.textInput.commitChanges();
                 }
             }
         } else {
