@@ -95,12 +95,12 @@ export class WbsCreateComponent implements OnInit {
       }
     });
     this.systemWbsesFacade.error$.subscribe(error =>{
-      if(error !== undefined && error.status === 409){
+      if(error != null && error.status === 409){
         this.name.errorCode = 'FieldDataError_WbsAlreadyExists'
         this.name.focused = true;
       }
     })
-   
+
   }
 
   cancel() {
