@@ -20,7 +20,8 @@ import {
   getSelectablePropertiesList,
   getManufacturers,
   getCurrentFitting,
-  getTrimbleId
+  getTrimbleId,
+  getTreeViewLoadingScreen
 } from './es-shell.reducer';
 import {
   MeasureUnit,
@@ -332,7 +333,7 @@ describe('ESShell Reducer', () => {
       });
   });
 
-  describe('Trimble ID', () => {
+  fdescribe('Trimble ID', () => {
     it('undefined trimble id state', () => {
       const result = reducerTrimbleId(undefined, {} as any);
       expect(result).toEqual(initialTrimbleIdState);
