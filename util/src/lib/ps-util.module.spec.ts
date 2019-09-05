@@ -2,15 +2,19 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { PsUtilModule } from './ps-util.module';
 
 describe('PsUtilModule', () => {
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [PsUtilModule]
     }).compileComponents();
-  }));
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
 
   it('should create', () => {
     expect(PsUtilModule).toBeDefined();
