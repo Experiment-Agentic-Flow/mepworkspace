@@ -12,6 +12,10 @@ describe('EsElementSelectorShellModule', () => {
     }).compileComponents();
   }));
 
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('should create', () => {
     expect(EsElementSelectorShellModule).toBeDefined();
   });
