@@ -1,13 +1,11 @@
 // Copyright (c) Trimble Inc. All rights reserved.
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { RouterTestingModule } from '@angular/router/testing';
 import { PsProductSelectorShellModule } from '@contentselectorworkspacenew/ps/product-selector-shell';
 import { RouterModule } from '@angular/router';
 import { BrowserModule } from '@angular/platform-browser';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
 
 describe('AppComponent', () => {
