@@ -222,9 +222,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             if (!this.textInput.hasError) {
                 // Complete edit first
                 this.editCompleted();
-                if (this.escapeKeyReverts){
-                    this.textInput.commitChanges();
-                }
+                // Then commit changes (can't revert from now)
+                this.textInput.commitChanges();
 
                 this.setReadOnlyOnFocusIEFix(false);
                 this.focusout.emit();

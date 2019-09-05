@@ -37,18 +37,18 @@ describe(TextInputComponent.name, () => {
   });
 
   it("can focus", () => {
-    spyOn(comp.focus, 'emit');
+    const spy1 = spyOn(comp.focus, 'emit').and.callThrough();
     comp.onFocus();
     fixture.detectChanges();
-    expect(comp.focus.emit).toHaveBeenCalled();
+    expect(spy1).toHaveBeenCalled();
     expect(comp.textInput.focused).toBeTruthy();
     expect(comp.cssBorderBottom).toBe(BaseInputLogic.focusedBorderBottom);
 
-    spyOn(comp.focusout, 'emit');
+    const spy2 = spyOn(comp.focusout, 'emit');
     comp.onFocusOut();
     fixture.detectChanges();
+    expect(spy2).toHaveBeenCalled();
     expect(comp.textInput.focused).toBeFalsy();
-    expect(comp.focusout.emit).toHaveBeenCalled();
     expect(comp.cssBorderBottom).toBe("3px solid #009AD9");
   });
 
@@ -57,39 +57,29 @@ describe(TextInputComponent.name, () => {
     fixture.detectChanges();
     expect(comp.textInput.hasChanges).toBeTruthy();
 
-    spyOn(comp.editingComplete, 'emit');
+    const spy = spyOn(comp.editingComplete, 'emit');
     comp.onFocusOut();
     fixture.detectChanges();
     expect(comp.textInput.hasChanges).toBeTruthy();
-    expect(comp.editingComplete.emit).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
   })
 
   it("can accept input w/ Enter", () => {
-    spyOn(comp.editingComplete, 'emit');
-    spyOn(comp.focusout, 'emit');
-
     comp.onFocus();
     comp.textInput.value = "a";
     comp.onKeyUp({keyCode: 13} as KeyboardEvent);
     fixture.detectChanges();
 
-    expect(comp.textInput.hasChanges).toBeTruthy();
-    expect(comp.editingComplete.emit).toHaveBeenCalled();
-    expect(comp.focusout.emit).toHaveBeenCalled();
+    expect(comp.textInput.hasChanges).toBeFalsy();
   });
 
   it("can accept input when focus out", () => {
-    spyOn(comp.editingComplete, 'emit');
-    spyOn(comp.focusout, 'emit');
-
     comp.onFocus();
     comp.textInput.value = "a";
     comp.onFocusOut();
     fixture.detectChanges();
 
     expect(comp.textInput.hasChanges).toBeTruthy();
-    expect(comp.editingComplete.emit).toHaveBeenCalled();
-    expect(comp.focusout.emit).toHaveBeenCalled();
   });
 
   it("can handle input error", () => {
