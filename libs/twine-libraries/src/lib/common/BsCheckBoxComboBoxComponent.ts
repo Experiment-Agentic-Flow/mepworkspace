@@ -25,6 +25,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
     @Input() iconSize = "32px";
     @Input() fontSize = "16px";
     @Input() cssBorderBottom: string;
+    @Input() isCssNoBorder: boolean = false;
 
     @Input() checkedItemIds: string[];
     @Input() includeOkCancel: boolean;
