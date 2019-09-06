@@ -48,35 +48,48 @@ export class DataAccessMsdsService {
    */
   private readonly manufacturerUrl = `${
     this.baseUrl
-    }ManufacturerCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
+  }ManufacturerCollections/list?CurrentPage=
+                                      ${this.firstPage}&ItemsOnPage=${
     this.maxStep
-    }`;
+  }`;
 
   /**
    * Product line url of msds service
    */
   private readonly productLineUrl = `${
     this.baseUrl
-    }ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
+  }ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
     this.maxStep
-    }`;
+  }`;
 
   /**
    * Sheet url of msds service
    */
-  private readonly sheetUrl = (discipline: string, fitting: string) => {
-    return (
-      `${this.baseUrl}SheetCollections/list?CurrentPage=${
+  private readonly sheetUrl = (discipline: string, categories: string[]) => {
+    let newUrl = `${this.baseUrl}SheetCollections/list?CurrentPage=${
       this.firstPage
-      }&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer&&Filters=` +
-      encodeURIComponent(
-        `MEPInformation.data.category="${fitting.toLocaleUpperCase()}"&&MEPInformation.data.module="${discipline}"`
-      )
-    );
+    }&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer`;
+
+    if (categories.length > 0) {
+      let filterUrl = this.stringEmpty;
+      categories.forEach(category => {
+        filterUrl += `MEPInformation.data.category="${category.toUpperCase()}"||`;
+      });
+
+      if (filterUrl.endsWith('||')) {
+        filterUrl = filterUrl.substring(0, filterUrl.length - 2);
+      }
+
+      if (discipline) {
+        filterUrl += `&&MEPInformation.data.module="${discipline}"`;
+      }
+      newUrl += `&&Filters=` + encodeURIComponent(filterUrl);
+    }
+    return newUrl;
     // tslint:disable-next-line: semicolon
   };
 
-  constructor(private readonly httpClient: HttpClient) { }
+  constructor(private readonly httpClient: HttpClient) {}
 
   /**
    *
@@ -87,13 +100,13 @@ export class DataAccessMsdsService {
    */
   getManufacturersAndProductLines(
     discipline: string,
-    fitting: string
+    fittings: string[]
   ): Observable<Array<Manufacturer>> {
-    const filteredManufacturers$ = forkJoin(
-      this.getBatchData(this.sheetUrl(discipline, fitting)),
+    const filteredManufacturers$ = forkJoin([
+      this.getBatchData(this.sheetUrl(discipline, fittings)),
       this.getBatchData(this.manufacturerUrl),
       this.getBatchData(this.productLineUrl)
-    ).pipe(
+    ]).pipe(
       map(resultColection => ({
         sheets: resultColection[0].map(item => item[this.manufacturerItemData]),
         manufacturers: this.mapManufacturers(resultColection[1]),
@@ -173,7 +186,7 @@ export class DataAccessMsdsService {
     if (fitting && productLine) {
       const url =
         `${this.baseUrl}ComponentCollections/list?CurrentPage=${
-        this.firstPage
+          this.firstPage
         }&ItemsOnPage=${this.maxStep}&Filters=` +
         encodeURIComponent(
           `item.data.category="${fitting.toUpperCase()}"&&item.data.productLine="${productLine}"`
@@ -183,6 +196,101 @@ export class DataAccessMsdsService {
     }
     return of(EMPTY);
   }
+
+  // -----------------------------valve-----------------------------------------------
+
+  productsUrl = (
+    manufacturers: string[],
+    categories: string[],
+    diameter: number,
+    currentPage = this.firstPage,
+    itemsOnPage = this.maxStep
+  ) => {
+    let filters = '';
+    if (diameter) {
+      filters += `attributeSets.catalogArticle.data.Diameter1=${diameter}&&`;
+    }
+    if (manufacturers && manufacturers.length > 0) {
+      filters += filters ? '(' : '';
+      manufacturers.forEach(manufacturer => {
+        filters += `item.data.manufacturer="${manufacturer}"||`;
+      });
+    }
+
+    if (categories && categories.length > 0) {
+      filters += filters ? '(' : '';
+      categories.forEach(category => {
+        filters += `item.data.category="${category}"||`;
+      });
+    }
+
+    if (filters.endsWith('&&') || filters.endsWith('||')) {
+      filters = filters.substring(0, filters.length - 2);
+    }
+    filters += filters.includes('(') ? ')' : '';
+
+    if (filters) {
+      return (
+        `${
+          this.baseUrl
+        }ComponentCollections/list?CurrentPage=${currentPage}&&ItemsOnPage=${itemsOnPage}&&Filters=` +
+        encodeURIComponent(filters)
+      );
+    }
+    return `${this.baseUrl}ComponentCollections/list`;
+    // tslint:disable-next-line: semicolon
+  };
+
+  /**
+   * Gets data from MS DS
+   * @returns collection list
+   */
+  getProductList(
+    categories: string[],
+    manufacturers: string[],
+    diameter: number
+  ): Observable<any> {
+    return this.getBatchData(
+      this.productsUrl(manufacturers, categories, diameter)
+    );
+  }
+
+  getDiameters(
+    categories: string[],
+    manufacturers: string[]
+  ): Observable<Array<any>> {
+    let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${
+      this.firstPage
+    }&ItemsOnPage=${this.maxStep}
+    &Fields=attributeSets.catalogArticle.data.Diameter1,item.data.category,item.data.manufacturer,item.data.productLine&Filters=`;
+
+    let filters = '';
+
+    if (manufacturers && manufacturers.length > 0) {
+      filters += filters ? '(' : '';
+      manufacturers.forEach(manufacturer => {
+        filters += `item.data.manufacturer="${manufacturer}"||`;
+      });
+    }
+
+    if (categories && categories.length > 0) {
+      filters += filters ? '(' : '';
+      categories.forEach(category => {
+        filters += `item.data.category="${category}"||`;
+      });
+    }
+
+    if (filters.endsWith('&&') || filters.endsWith('||')) {
+      filters = filters.substring(0, filters.length - 2);
+    }
+    filters += filters.includes('(') ? ')' : '';
+
+    url += encodeURIComponent(filters);
+
+    return this.getBatchData(url);
+  }
+
+  // -----------------------------valve-----------------------------------------------
 
   /**
    * Gets http headers
