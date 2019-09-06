@@ -64,12 +64,12 @@ describe('DataGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call contentDataFacade selectRowItem action', () => {
+  it('should call contentDataFacade selectRowItem action with the selected row ID', () => {
     const ID = '1234myId';
 
     spyOn(contentDataFacade, 'selectRowItem');
     component.rowClicked({ data: { fittingEntryID: ID } });
 
-    expect(contentDataFacade.selectRowItem).toHaveBeenCalled();
+    expect(contentDataFacade.selectRowItem).toHaveBeenCalledWith(ID);
   });
 });
