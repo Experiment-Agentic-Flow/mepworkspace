@@ -62,7 +62,6 @@ describe(ItemRowContainerComponent.name, () => {
  
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
-    comp.emergencyShutOffValveForTests = true;
  
     comp.library = new LibraryDataVM();
     comp.expanded = new Expanded();
