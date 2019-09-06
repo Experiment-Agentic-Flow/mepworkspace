@@ -6,7 +6,8 @@ import {
   ComponentFixture,
   TestBed,
   fakeAsync,
-  tick
+  tick,
+  flush
 } from '@angular/core/testing';
 
 import { using } from 'jasmine-test-cases';
@@ -30,7 +31,7 @@ import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive'
 import { keyCodes, keyEvent, textEditor } from 'libs/es/util/src/lib/util-data';
 import { By } from '@angular/platform-browser';
 
-describe('TreeViewComponent', () => {
+fdescribe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
 
@@ -327,23 +328,69 @@ describe('TreeViewComponent', () => {
     });
 
   it('test if focus is passed', fakeAsync(() => {
-    // const input = fixture.debugElement.query(By.css('#treeview-text-box'));
-    // spyOn(window, 'setTimeout');
-    // spyOn(document, 'getElementById');
-    // // spyOn(
-    // //   input.getElementsByClassName(textEditor).item(0) as HTMLElement,
-    // //   'focus'
-    // // );;
-    // console.log(input.nativeElement.getElementsByClassName(textEditor));
-    // component.passFocus();
-    // jasmine.clock().tick(100);
-    // fixture.detectChanges();
-    // fixture.whenStable().then(() => {
-    //   expect(window.setTimeout).toHaveBeenCalled();
-    //   expect(document.getElementById).toHaveBeenCalledWith('treeview-text-box');
-    //   expect(document.activeElement).toEqual(
-    //     input.nativeElement.getElementsByClassName(textEditor)
-    //   );
-    // });
+    spyOn(component, 'passFocus').and.callThrough();
+    spyOn(window, 'setTimeout').and.callThrough();
+
+    component.passFocus();
+    tick(11);
+    fixture.detectChanges();
+
+    expect(window.setTimeout).toHaveBeenCalled();
   }));
+
+  it('test if selected ProductLine is emptied when list values change', () => {
+    component.selectedProductLine = productLineMock;
+    spyOn(component, 'resetList').and.callThrough();
+
+    component.resetList();
+
+    expect(component.selectedProductLine).toEqual(emptyProductLine);
+  });
+
+  using
+    .cases(
+      // search value has a perfect match
+      [
+        {
+          searchValue: 'mock',
+          manufacturers: [
+            {
+              ...filterItemMock,
+              productLineList: [
+                productLineMock,
+                { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+              ]
+            }
+          ]
+        },
+        true
+      ],
+      // no perfect match
+      [
+        {
+          searchValue: 'notfound',
+          manufacturers: [
+            {
+              ...filterItemMock,
+              productLineList: [
+                productLineMock,
+                { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+              ]
+            }
+          ]
+        },
+        false
+      ]
+    )
+    .it(
+      'test if selected ProductLine is emptied when list values change',
+      (input, expectedResult) => {
+        component.manufacturers = input.manufacturers;
+        component.searchValue = input.searchValue;
+
+        const result = component.isPerfectMatch();
+
+        expect(result).toEqual(expectedResult);
+      }
+    );
 });
