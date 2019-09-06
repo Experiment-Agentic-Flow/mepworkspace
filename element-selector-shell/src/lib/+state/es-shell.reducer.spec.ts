@@ -96,6 +96,8 @@ describe('ESShell Reducer', () => {
 
   beforeEach(() => {});
 
+  afterEach(() => {});
+
   describe('Error', () => {
     it('undefined error state', () => {
       const result = reducerError(undefined, {} as any);
