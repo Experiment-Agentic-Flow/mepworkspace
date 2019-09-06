@@ -44,9 +44,8 @@ import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { luckinsConfig } from './module-configs/luckinsConfig';
 import { ContentDataStateService } from './module-services/content-data-state.service';
-import { StateService as ContentDataStateServiceInterface } from '@hcworkspace/content-data';
+import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
-
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
@@ -82,6 +81,7 @@ import { LuckinsModule } from '@hcworkspace/luckinsmodule';
     LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),
     LicenseModule,
+    ContentDataModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
