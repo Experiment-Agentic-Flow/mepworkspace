@@ -42,7 +42,7 @@ describe('ContentDataFacade', () => {
     store = TestBed.get(Store);
   });
 
-  it('should loaded$', () => {
+  it('loaded$ should return the loaded$ observable', () => {
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contentDataQuery.getLoaded) {
         return of(false);
@@ -62,7 +62,7 @@ describe('ContentDataFacade', () => {
     });
   });
 
-  it('should selectedContentId$', () => {
+  it('selectedContentId$ should return the selectedContentId$', () => {
     const SELECTED_ID = '12345';
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contentDataQuery.getSelectedId) {
@@ -83,7 +83,7 @@ describe('ContentDataFacade', () => {
     });
   });
 
-  it('should allContentData$', () => {
+  it('allContentData$ should return the allContentData$', () => {
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contentDataQuery.getAllContentData) {
         return of([]);
@@ -103,7 +103,7 @@ describe('ContentDataFacade', () => {
     });
   });
 
-  it('should selectedContentData$', () => {
+  it('selectedContentData$ should return the selectedContentData$', () => {
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contentDataQuery.getSelectedContentData) {
         return of([]);

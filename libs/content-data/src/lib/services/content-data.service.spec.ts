@@ -72,38 +72,40 @@ describe('ContentDataService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should getDataContent() from TicksheetService when NOT using a UK license', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+  it('should getContentData() from TicksheetService when NOT using a UK license', () => {
     const ticksheetService = TestBed.get(TicksheetService);
 
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUkLicense$ = of(false);
 
-    const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData');
+    const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
     const emits = [];
-
-    service.getContentData(dataFilter).subscribe(() => {
-      emits.push(true);
+    
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    
+    service.getContentData(dataFilter).subscribe((value) => {
+      emits.push(value);
       expect(ticksheetServiceSpy).toHaveBeenCalled();
     });
 
-    expect(emits.length).toBe(1);
+    expect(emits).toEqual([true]);
   });
 
-  it('should getDataContent() from LuckinsSearchService when using a UK license', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+  it('should getContentData() from LuckinsSearchService when using a UK license', () => {
     const luckinsSearch = TestBed.get(LuckinsSearchService);
 
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUkLicense$ = of(true);
-    const luckinsSearchSpy = spyOn(luckinsSearch, 'getContentData');
+    const luckinsSearchSpy = spyOn(luckinsSearch, 'getContentData').and.returnValue(of(true));
     const emits = [];
-    service.getContentData(dataFilter).subscribe(() => {
-      emits.push(true);
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    service.getContentData(dataFilter).subscribe((value) => {
+      emits.push(value);
       expect(luckinsSearchSpy).toHaveBeenCalled();
     });
 
-    expect(emits.length).toBe(1);
+    expect(emits).toEqual([true]);
   });
 
   it('should getGridColumns() from LuckinsSearchService when using a UK license', () => {
