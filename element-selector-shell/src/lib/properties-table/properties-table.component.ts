@@ -277,7 +277,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       this.filterSelectedColumns();
       this.makeSoftSelection();
 
-      this.searchValuesMap[propertyName] = '';
+      this.searchValuesMap[propertyName] = this.emptyString;
     }
   }
 
