@@ -270,6 +270,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * Checks if there are no items displayed.
    */
   noResultsDisplayed(): boolean {
-    return document.getElementsByClassName(treeViewItem).length === 0;
+    return (
+      document.getElementsByClassName(treeViewItem).length === 0 &&
+      this.searchValue !== this.emptyString
+    );
   }
 }

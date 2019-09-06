@@ -184,7 +184,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
           );
         }
       }
-    }, 50);
+    }, 100);
   }
 
   /**
@@ -617,5 +617,27 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
         : foundSelectedItem.selectedValue.displayValue;
     }
     return undefined;
+  }
+
+  /**
+   * Check if searchbox for property has a perfect match with an available item
+   * @param index number
+   * @param propertyName string
+   * @returns boolean
+   */
+  isPerfectMatch(propertyName: string, index: number): boolean {
+    const itemsFromAProp = this.getListComponent(index);
+    const filteredItems = this.getAvailableItems(itemsFromAProp);
+
+    const matchingItems = filteredItems.filter(item => {
+      return (
+        item.value.toLocaleLowerCase() ===
+          this.searchValuesMap[propertyName].toLocaleLowerCase() ||
+        item.displayValue.toLocaleLowerCase() ===
+          this.searchValuesMap[propertyName].toLocaleLowerCase()
+      );
+    });
+
+    return matchingItems.length === 1;
   }
 }
