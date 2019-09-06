@@ -71,6 +71,6 @@ export class WbsVM {
   }
 
   get isNewParentWbs(): boolean {
-    return this.id == undefined;
+    return this.id == null;
   }
 }
