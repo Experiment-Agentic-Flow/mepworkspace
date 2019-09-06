@@ -346,7 +346,7 @@ describe('ESShell Reducer', () => {
       });
   });
 
-  fdescribe('Trimble ID', () => {
+  describe('Trimble ID', () => {
     it('undefined trimble id state', () => {
       const result = reducerTrimbleId(undefined, {} as any);
       expect(result).toEqual(initialTrimbleIdState);
@@ -405,6 +405,11 @@ describe('ESShell Reducer', () => {
       expect(results.fitting).toBe(storeState.Filters.fitting);
       expect(results.productline).toBe(storeState.Filters.selectedProductLine);
     });
+
+    it('getTreeViewLoadingScreen()', () => {
+      const results = getTreeViewLoadingScreen(storeState);
+      expect(results).toBe(storeState.SelectableProperties)
+    })
 
     it('getTrimbleId()', () => {
       const results = getTrimbleId(storeState);
