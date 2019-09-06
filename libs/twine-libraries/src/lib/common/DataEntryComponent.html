@@ -93,7 +93,7 @@
         <bs-check-box-combo-box id="{{id}}" *ngIf="useBs4"
                    fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                    height="36px" width="100%" menuWidth="100%"
-                   [disabled]="disabled"
+                   [disabled]="disabled" [isCssNoBorder]="logic.noBorder"
                    [placeholder]="logic.showPlaceholders ? logic.label : ''"
                    [itemsSource]="logic.comboBoxSource" [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
                    [includeOkCancel]="false" [required]="logic.dataEntryInfo.isRequired"

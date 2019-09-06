@@ -340,6 +340,14 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 this.itemRow.itemUpdated(idFieldName);
                 
                 this.dataEntryLogics.forEach(logic => logic.isNewItem = false);
+                // Since focus may be given to other input when Description is still disabled, so give it time and then focus
+                setTimeout(() => {
+                    // Data entries are created when item's ID is unknown
+                    const input = document.getElementById("item::description") as HTMLInputElement;
+                    if (input){
+                        input.focus();
+                    }
+                }, 250);
               },
             error => {
                 // TODO: show error state
