@@ -3,6 +3,9 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
 import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { Key } from 'wijmo/wijmo';
+import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
+
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -20,6 +23,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbsTypeData: any;
   wbses: WbsVM[];
   allWbses: WbsVM[] = [];
+  isSidePanel: false;
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
 
