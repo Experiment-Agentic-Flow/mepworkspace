@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { Observable, BehaviorSubject } from "rxjs";
+import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
 import { EstimatesFacade, AuthFacade, TakeoffService, LicenseFacade, PhysicalDrawing, Estimate } from "@hcworkspace/persist";
 import { StateService } from "@hcworkspace/drawings";
@@ -12,6 +12,7 @@ export class DrawingsStateService extends StateService {
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
   accessToken$: Observable<string>;
+  isSelectedEstimateImperial$: Observable<boolean>;
 
   constructor(
     licenseFacade: LicenseFacade,
@@ -26,6 +27,7 @@ export class DrawingsStateService extends StateService {
     this.accessToken$ = authFacade.token$;
     this.featureFlags$ = licenseFacade.featureFlagData$;
     this.physicalDrawings$ = estimatesFacade.selectedEstimatePhysicalDrawings$;
+    this.isSelectedEstimateImperial$ = estimatesFacade.isSelectedEstimateImperial$;
   }
 
   clearSession() {
