@@ -111,9 +111,11 @@
       }
       .soft-selection {
         background-color: $col_gray_light;
+        color: $col_black;
       }
       .soft-selection:hover {
         background: $col_trimble_blue_light;
+        color: $col_white;
       }
     }
     .dx-list-item:hover {
@@ -228,6 +230,9 @@
   width: 0px !important;
 }
 
-::ng-deep.dx-scrollable-scrollbars-alwaysvisible.dx-scrollable-vertical .dx-scrollable-content, .dx-scrollable-scrollbars-alwaysvisible.dx-scrollable-both .dx-scrollable-content{
-  padding-right: 0px!important;
+::ng-deep.dx-scrollable-scrollbars-alwaysvisible.dx-scrollable-vertical
+  .dx-scrollable-content,
+.dx-scrollable-scrollbars-alwaysvisible.dx-scrollable-both
+  .dx-scrollable-content {
+  padding-right: 0px !important;
 }
