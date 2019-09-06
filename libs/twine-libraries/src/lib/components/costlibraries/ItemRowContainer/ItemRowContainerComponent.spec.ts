@@ -201,7 +201,7 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   it("should have right background colors", () => {
-    expect(comp.bgColor).toBe(RowHelperColors.newState);
+    expect(comp.bgColor).toBe(RowHelperColors.default);
 
     comp.item.code = "ABC";
     expect(comp.bgColor).toBe(RowHelperColors.default);
@@ -210,7 +210,7 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.bgColor).toBe(RowHelperColors.hover);
 
     comp.onExpandCollapseClick();
-    expect(comp.bgColor).toBe(RowHelperColors.hilite);
+    expect(comp.bgColor).toBe(RowHelperColors.default);
   });
 
   /* TODO: Finish
