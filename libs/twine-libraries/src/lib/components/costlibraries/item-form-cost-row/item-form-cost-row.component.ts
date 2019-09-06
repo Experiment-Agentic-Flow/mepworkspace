@@ -123,6 +123,10 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
 
             this.setLabel();
             this.iconName = this.costType.iconName;
+            //DW:TEST
+            if (this.iconName === "material_cost")
+                this.iconName = "release";
+            console.log("initFromInputs", this.costType.code, this.iconName)
 
             const entries: DataEntryInfo[] = [];
  

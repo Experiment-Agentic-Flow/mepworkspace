@@ -28,7 +28,6 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -558,7 +557,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameCode = "Mix"
     costType.displayNameRate = "Rate"
     costType.displayNameUnitCost = "Unit Cost"
-  
+    
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
@@ -585,6 +584,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameRate = "Price";
     costType.displayNameUnitCost = "Unit Cost";
     costType.displayNameQuantityAdjustment = "Waste";
+    // TODO: Righht one; CT page also needs to handle icon?
+    costType.iconName = "release";
 
     library.systemCostTypes.push(costType);
 
