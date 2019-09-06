@@ -2,4 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export const getGreeting = () => cy.get('h1');
+import { browser } from 'protractor';
+
+export class AppPage {
+  navigateTo() {
+    return browser.get(browser.baseUrl) as Promise<any>;
+  }
+}
