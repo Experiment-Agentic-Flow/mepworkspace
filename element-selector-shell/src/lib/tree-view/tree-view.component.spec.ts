@@ -2,7 +2,12 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick
+} from '@angular/core/testing';
 
 import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
@@ -22,10 +27,10 @@ import {
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
-import { keyCodes, keyEvent } from 'libs/es/util/src/lib/util-data';
+import { keyCodes, keyEvent, textEditor } from 'libs/es/util/src/lib/util-data';
 import { By } from '@angular/platform-browser';
 
-describe('TreeViewComponent', () => {
+fdescribe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
 
@@ -321,15 +326,26 @@ describe('TreeViewComponent', () => {
       );
     });
 
-  // it('test if focus is passed', () => {
-  //   spyOn(window, 'setTimeout');
+  it('test if focus is passed', fakeAsync(() => {
+    const input = fixture.debugElement.query(By.css('#treeview-text-box'));
+    spyOn(window, 'setTimeout');
+    spyOn(document, 'getElementById');
+    // spyOn(
+    //   input.getElementsByClassName(textEditor).item(0) as HTMLElement,
+    //   'focus'
+    // );;
+    console.log(input.nativeElement.getElementsByClassName(textEditor));
 
-  //   component.passFocus();
+    component.passFocus();
+    jasmine.clock().tick(100);
+    fixture.detectChanges();
 
-  //   expect(window.setTimeout).toHaveBeenCalled();
-
-  //   const input = fixture.debugElement.query(By.css('#treeview-text-box'));
-  //   console.log('INPUT: ');
-  //   console.log(input);
-  // });
+    fixture.whenStable().then(() => {
+      expect(window.setTimeout).toHaveBeenCalled();
+      expect(document.getElementById).toHaveBeenCalledWith('treeview-text-box');
+      expect(document.activeElement).toEqual(
+        input.nativeElement.getElementsByClassName(textEditor)
+      );
+    });
+  }));
 });
