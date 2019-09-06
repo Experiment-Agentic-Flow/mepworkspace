@@ -100,8 +100,8 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -120,7 +120,6 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
 
         expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);

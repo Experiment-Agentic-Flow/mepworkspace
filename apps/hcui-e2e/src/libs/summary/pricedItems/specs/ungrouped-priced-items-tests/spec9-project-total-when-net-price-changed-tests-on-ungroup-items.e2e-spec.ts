@@ -98,9 +98,9 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
         },
     ]
 
-    beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+    beforeAll(async (done) => {        
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
 
         await seeder.seedData(
             estimateName,
@@ -120,7 +120,6 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
 
         expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);

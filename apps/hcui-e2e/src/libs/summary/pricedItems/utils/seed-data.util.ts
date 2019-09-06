@@ -28,8 +28,6 @@ export class SeedDataUtils {
   }
 
   async seedData(estimateName: string, estimateId: string, drawingName: string, data: Takeoff[]) {
-    if (!this.isUserLoggedIn) { throw new Error('You must login first.'); }
-
     const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
     const estimate = await this.createEstimate(estimateName, estimateId);
     const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 2);
@@ -38,7 +36,7 @@ export class SeedDataUtils {
   }
 
   async seedDataForEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
-    if (!this.isUserLoggedIn) { throw new Error('You must login first.'); }
+    //if (!this.isUserLoggedIn) { throw new Error('You must login first.'); }
 
     const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
     const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 1);

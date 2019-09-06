@@ -85,8 +85,8 @@ describe('Ungrouped Priced Items - Material total Tests', () => {
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -103,7 +103,6 @@ describe('Ungrouped Priced Items - Material total Tests', () => {
         const materialTotal = parseFloat(materialTotalForRow1.replace(/,/g, '')) + parseFloat(materialTotalForRow2.replace(/,/g, '')) + parseFloat(materialTotalForRow3.replace(/,/g, ''));
         expectedMaterialTotal = formatNumber(materialTotal, ''+localisation, '1.2-2');
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
