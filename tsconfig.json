@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "types": ["protractor", "node"]
+    "types": ["jasmine", "jasminewd2"]
   },
   "include": ["**/*.ts"]
 }
