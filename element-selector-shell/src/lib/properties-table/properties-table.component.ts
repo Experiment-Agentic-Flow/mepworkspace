@@ -12,6 +12,8 @@ import {
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
 import * as fromESActions from '../+state/es-shell.actions';
+import * as util from '@contentselectorworkspacenew/es/util';
+
 import {
   SelectableProperties,
   SelectableItem,
@@ -197,6 +199,10 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       const itemsFromAProp = this.getListComponent(index);
       if (itemsFromAProp) {
         itemsFromAProp.selectedItems = [];
+        const elements = document.getElementsByClassName(util.stateFocused);
+        if (elements && elements.item && elements.item(1)) {
+          elements.item(1).classList.remove(util.stateFocused);
+        }
       }
     }
   }
