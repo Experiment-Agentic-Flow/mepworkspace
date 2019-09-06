@@ -78,7 +78,7 @@
               "vendorChunk": false,
               "buildOptimizer": true
             },
-            "prod": { 
+            "prod": {
               "fileReplacements": [
                 {
                   "replace": "apps/hcui/src/index.html",
