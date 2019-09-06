@@ -165,6 +165,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   /**
    * Event that handles Enter key press on TextBox
    * @param index number
+   * TODO: try to remove the setTimeout call
    */
   trySelectOnTextBox(propertyName: string, index: number) {
     this.trySelectTimeout = setTimeout(() => {
