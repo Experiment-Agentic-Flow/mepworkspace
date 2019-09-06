@@ -3,3 +3,4 @@
  */
 
 export * from './lib/shared-utils-error-config';
+export * from './lib/shared-utils-error-config.module';

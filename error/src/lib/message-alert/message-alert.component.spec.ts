@@ -1,7 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { MessageAlertComponent } from './message-alert.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -15,13 +15,13 @@ describe('ErrorHandlerComponent', () => {
   let errorService: ErrorHandlerService;
   let spyUse: jasmine.Spy;
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot(), HttpClientTestingModule],
       declarations: [MessageAlertComponent],
       providers: [ErrorHandlerService]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(MessageAlertComponent);
