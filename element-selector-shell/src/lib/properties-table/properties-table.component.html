@@ -16,7 +16,8 @@
     <dx-text-box
       [ngClass]="{
         'disable-search': noSelectedProductLine(prop.propertyName),
-        'border-red': noResultsDisplayed(i)
+        'border-red': noResultsDisplayed(i),
+        'dx-list-select': isPerfectMatch(prop.propertyName, i)
       }"
       class="dx-list-search"
       id="text-box{{ i }}"
