@@ -101,4 +101,6 @@ export class DataEntryComponent implements OnInit, OnChanges {
     onItemClicked(event: MouseEvent) {
         event.stopPropagation();
     }*/
+    // TODO: Remove when ready
+    useBs4 = false;
 }
