@@ -90,8 +90,9 @@ describe('Grouped Priced Items - Multi level grouping and total labor summary Te
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+
+        await seeder.login();
 
         const estimate = await seeder.createEstimate(estimateName, '0000001');
 
@@ -105,7 +106,6 @@ describe('Grouped Priced Items - Multi level grouping and total labor summary Te
             fileName2,
             dataArray.slice(3, 4));
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);

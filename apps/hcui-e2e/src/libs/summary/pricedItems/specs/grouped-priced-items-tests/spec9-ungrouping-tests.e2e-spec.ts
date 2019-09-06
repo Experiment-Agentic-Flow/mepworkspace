@@ -87,8 +87,9 @@ describe('Grouped Priced Items - Ungrouping Tests', () => {
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+
+        await seeder.login();
 
         const estimate = await seeder.createEstimate(estimateName, '0000001');
 
@@ -102,7 +103,6 @@ describe('Grouped Priced Items - Ungrouping Tests', () => {
             fileName2,
             dataArray.slice(3, 6));
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
