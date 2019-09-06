@@ -31,7 +31,9 @@
                 <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white"
                     [disabled]="itemRow.item.isNewRow">
                     <div *ngIf="isExpanded && itemRow.costItems.length; else noCost">
-                        <div id="{{id}}-tab1content" class="tab-div" [style.height]="tabContentHeight(id + '-tab1content')">
+                        <!-- Don't set height here for below or ExpressionChangedAfterItHasBeenCheckedError will be thrown for dev -->
+                        <!-- [style.height]="tabContentHeight(id + '-tab1content')"-->
+                        <div id="{{id}}-tab1content" class="tab-div">
                             <div class="pl-3 pb-3">
                                 <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
                                     <item-form-cost-row 
@@ -79,7 +81,9 @@
                 </twn-tab>
                 <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab"
                     [disabled]="itemRow.item.isNewRow">
-                    <div id="{{id}}-tab2content" class="tab-div" [style.height]="tabContentHeight(id + '-tab2content')">
+                    <!-- Ditto -->
+                    <!-- [style.height]="tabContentHeight(id + '-tab2content')"-->
+                    <div id="{{id}}-tab2content" class="tab-div">
                         <div style="padding-bottom: 8px; margin-left: 16px">
                             <ng-container *ngFor="let wbsType of selectedChipWbsTypes">
                                 <wbs-row *ngIf="!wbsType.isJobCostCategory" [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
