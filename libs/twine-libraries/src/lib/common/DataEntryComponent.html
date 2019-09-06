@@ -70,7 +70,7 @@
     
     <div [ngClass]="'combo-box-no-border'" *ngIf="!useOptimize || active">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
-        <check-box-combo-box id="{{id}}"
+        <check-box-combo-box id="{{id}}" *ngIf="!useBs4"
                    [fontSize]="'14px'"
                    magicLabelHack="{{id}}-Label"
                    [includeMagicLabel]="logic.includeMagicLabel"
@@ -89,8 +89,8 @@
                    (onClosed)="logic.onCheckboxComboClosed($event)"
                    (onChecked)="logic.onCheckboxComboChanged($event)">
         </check-box-combo-box>
-        <!-- TODO: Switch when ready 
-        <bs-check-box-combo-box id="{{id}}"
+        <!-- TODO: Switch when ready -->
+        <bs-check-box-combo-box id="{{id}}" *ngIf="useBs4"
                    fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                    height="36px" width="100%" menuWidth="100%"
                    [disabled]="disabled"
@@ -98,7 +98,7 @@
                    [itemsSource]="logic.comboBoxSource" [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
                    [includeOkCancel]="false" [required]="logic.dataEntryInfo.isRequired"
                    (onClosed)="logic.onCheckboxComboClosed($event)" (onChecked)="logic.onCheckboxComboChanged($event)">
-        </bs-check-box-combo-box>-->
+        </bs-check-box-combo-box>
     </div>
 </div>
 <div *ngIf="isSpacer" [style.width]="logic.width" class="data-ctrl">

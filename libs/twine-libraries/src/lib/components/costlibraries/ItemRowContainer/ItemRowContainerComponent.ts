@@ -131,7 +131,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
             return "0px";
 
         let div = document.getElementById(id);
-        if (div) {
+        if (div !== undefined && div !== null) {
             let client = window.innerHeight;
             let top = div.getBoundingClientRect().top;
 
