@@ -165,6 +165,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   /**
    * Event that handles Enter key press on TextBox
    * @param index number
+   * TODO: try to remove the setTimeout call
    */
   trySelectOnTextBox(propertyName: string, index: number) {
     this.trySelectTimeout = setTimeout(() => {
@@ -184,7 +185,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
           );
         }
       }
-    }, 50);
+    }, 100);
   }
 
   /**
@@ -277,7 +278,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       this.filterSelectedColumns();
       this.makeSoftSelection();
 
-      this.searchValuesMap[propertyName] = '';
+      this.searchValuesMap[propertyName] = this.emptyString;
     }
   }
 
@@ -617,5 +618,27 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
         : foundSelectedItem.selectedValue.displayValue;
     }
     return undefined;
+  }
+
+  /**
+   * Check if searchbox for property has a perfect match with an available item
+   * @param index number
+   * @param propertyName string
+   * @returns boolean
+   */
+  isPerfectMatch(propertyName: string, index: number): boolean {
+    const itemsFromAProp = this.getListComponent(index);
+    const filteredItems = this.getAvailableItems(itemsFromAProp);
+
+    const matchingItems = filteredItems.filter(item => {
+      return (
+        item.value.toLocaleLowerCase() ===
+          this.searchValuesMap[propertyName].toLocaleLowerCase() ||
+        item.displayValue.toLocaleLowerCase() ===
+          this.searchValuesMap[propertyName].toLocaleLowerCase()
+      );
+    });
+
+    return matchingItems.length === 1;
   }
 }
