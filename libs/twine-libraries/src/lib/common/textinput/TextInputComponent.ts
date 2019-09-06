@@ -24,7 +24,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() maxLength: number;
     @Input() disabled: boolean;
     @Input() isReadOnly: boolean = false;
-    
+
     // Event
     @Input() escapeKeyReverts: boolean = false;
     @Input() restoreFocusOnError: boolean = true;
@@ -72,8 +72,12 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     get liveBackgroundColor() {
-        if (this.disabled)
+        if (this.disabled){
             return "#F9F9FB";
+        }
+        else if(this.inheritBackground){
+          return "inherit";
+        }
 
         return "white";
     }
