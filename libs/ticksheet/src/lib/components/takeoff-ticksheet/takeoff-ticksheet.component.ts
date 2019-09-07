@@ -477,6 +477,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.pendingRunRowIdx = null;
   }
 
+  endRunSkipSave() {
+    const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
+    if (validateResult) {
+      const command = COMMAND.endRun;
+      this.clearPendingRunValues();
+      this.takeoffTicksheetCanvasEvent.emit({
+        command: command, commandArgs: null, message: null
+      });
+    }
+  }
+
   checkRowIsValid(idx) {
     let rows = this.tickSheetDataGrid.instance.getVisibleRows();
     let row = rows[idx];
@@ -552,6 +563,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   saveRecord(newRecord) {
+
     // if (newRecord.id) {
     const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
 
@@ -574,7 +586,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     //so this does not prevent the ticksheet quantity manual
     //entry of a 0 or negative value
     if (newRecord.quantity > 0) {
-      this.endRun();
+      this.endRunSkipSave();
     }
   }
 
