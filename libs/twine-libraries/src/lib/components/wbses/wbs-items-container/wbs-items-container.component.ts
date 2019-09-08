@@ -19,14 +19,17 @@ import { Guid } from 'guid-typescript';
 })
 export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   // To find child wbs collection
-  @Input() childInputLevels: WbsVM[];
-  @Input() hierarchyLevelsApplied: number;
-  @Input() isNewLevel: Boolean;
+  //@Input() childInputLevels: WbsVM[];
+  //@Input() hierarchyLevelsApplied: number;
+  //@Input() isNewLevel: Boolean;
   // wbs hierarchies
   @Input() wbsHierarchies;
   // wbs type table
   @Input() wbsType;
   @Input() allInputLevels: WbsVM[];
+  @Input() level: WbsVM;
+  @Input() allLevels: WbsVM[];
+
   public description: TextInputLogic;
   // Object to assign wbs children to collection
   public hierarchyLevelsGroupObj: WbsVM;
@@ -51,8 +54,8 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
     if (!this.adding) {
-      if (this.childInputLevels) {
-        this.levels = this.childInputLevels;
+      if (this.allLevels) {
+        this.levels = this.allLevels;
       } else {
         this.levels = this.createInitalWbsLevels();
       }
@@ -61,7 +64,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
       if (this.levels[0].levelNo === 1) {
         this.allInputLevels = this.levels;
       }
-    }
+     }
 
     if (this.wbsType) {
       this.wbsTypeData = this.wbsType;
@@ -72,14 +75,15 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     const wbsLevels = [];
     let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.levelNo = 1;
-    hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
+    hierarchyInitalLevel.name = this.wbsHierarchies[0].name;
+    hierarchyInitalLevel.workBreakDownTypeId = this.wbsHierarchies[0].id;
     this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);
     wbsLevels.push(hierarchyInitalLevel);
     return wbsLevels;
   }
 
   addLevelOne() {
-    if (this.checkNewRowsAvailable(this.levels)) return;
+    if (this.checkNewRowsOrPendingEditAvailable(this.levels)) return;
     let wbsLevelOne = this.createInitalWbsLevels();
     let newWbsObj = new WbsVM();
     this.levels.push(wbsLevelOne[0]);
@@ -88,19 +92,19 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
 get disableExistingRows(): boolean {
-    if(this.checkNewRowsAvailable(this.allInputLevels)){
+    if(this.checkNewRowsOrPendingEditAvailable(this.allInputLevels)){
       return true;
     } else {
-      return false; 
-    }    
+      return false;
+}
   }
 
-  checkNewRowsAvailable(childLevels: WbsVM[]): boolean {
+  checkNewRowsOrPendingEditAvailable(childLevels: WbsVM[]): boolean {
     for (let i = 0; i < childLevels.length; i++) {
       let levelData = childLevels[i];
-      if (levelData.isNewParentWbs) return true;
+      if (levelData.isNewParentWbs || levelData.pendingEdit) return true;
       if (levelData.childrenLevels.length > 0) {
-        let isDataValid = this.checkNewRowsAvailable(levelData.childrenLevels);
+        let isDataValid = this.checkNewRowsOrPendingEditAvailable(levelData.childrenLevels);
         if (isDataValid) return true;
       }
     }
@@ -108,13 +112,15 @@ get disableExistingRows(): boolean {
   }
 
   childLevelsEventHander($event, level: WbsVM) {
-    if (this.checkNewRowsAvailable(this.allInputLevels)) return;
-    let hierarchyName = this.wbsHierarchies.map(i => i.name)[level.levelNo];
+    if (this.checkNewRowsOrPendingEditAvailable(this.allInputLevels)) return;
+    let hierarchy = this.wbsHierarchies[level.levelNo];
     let hierarchyInitalLevel = new WbsVM();
-    hierarchyInitalLevel.name = hierarchyName;
+    hierarchyInitalLevel.wbsType = hierarchy;
     hierarchyInitalLevel.levelNo = level.levelNo + 1;
     hierarchyInitalLevel.parentWorkBreakDownId = level.id;
+    hierarchyInitalLevel.workBreakDownTypeId = hierarchy.id;
     level.childrenLevels.push(hierarchyInitalLevel);
+    this.allLevels.push(hierarchyInitalLevel);
     this.scrollToBottom();
     this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);
   }
@@ -137,12 +143,6 @@ get disableExistingRows(): boolean {
     this.focusHelper.setFocusOnPendingId();
   }
 
-  // Its first call is before ngOnInit's
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes) {
-      if (this.isNewLevel) this.addLevel();
-    }
-  }
 
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo - 1;
