@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
+import { BaseInputLogic } from '../../../common/textinput/BaseInputLogic';
 import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
 import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
@@ -38,7 +39,6 @@ export class WbsCreateComponent implements OnInit {
 
   private Id: number;
   private defaultName: string = 'Work Breakdown Structure [{0}]';
-  private load: boolean = false;
   private hierarchy: string;
   private hierarchyLevelHasError: boolean;
 
@@ -88,12 +88,19 @@ export class WbsCreateComponent implements OnInit {
       this.createWbsName();
     });
 
-    this.systemWbsesFacade.createdId$.subscribe(createdId => {
-      if (createdId && this.load) {
-        this.router.navigate([`/libraries/wbs/${createdId}`]);
+    this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+      if (selectedWbsTypes) {
+        let parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
+        this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]);
       }
-      this.load = true;
     });
+    this.systemWbsesFacade.error$.subscribe(error =>{
+      if(error != null && error.status === 409){
+        this.name.errorCode = 'FieldDataError_WbsAlreadyExists'
+        this.name.focused = true;
+      }
+    })
+
   }
 
   cancel() {
@@ -132,7 +139,7 @@ export class WbsCreateComponent implements OnInit {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2) ++this.step;
+    if (this.step < 2)++this.step;
     if (this.step === oldStep) {
       this.createWbs();
     }
@@ -146,6 +153,8 @@ export class WbsCreateComponent implements OnInit {
     var wbsCreateCollection = [];
     wbsCreateCollection.push(wbsTypeDto);
 
+    this.hierarchyLevelsDto = [];
+
     this.hierarchyLevels.forEach(hLevel => {
       var hierarchyLevelDto = new HierarchyLevelDto();
       hierarchyLevelDto.name = hLevel.name.value;
@@ -155,12 +164,6 @@ export class WbsCreateComponent implements OnInit {
     });
 
     this.hierarchyLevelsDto.forEach(h => wbsCreateCollection.push(h));
-
-    this.systemWbsesFacade.error$.subscribe(error => {
-      if(error !==undefined && error.status === 409){
-        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists'
-      }
-    })
 
     this.systemWbsesFacade.createWbs(wbsCreateCollection);
   }
@@ -388,7 +391,7 @@ export class WbsCreateComponent implements OnInit {
         let selectedLevelName = this.hierarchyLevel.value;
 
         let selectedLevel = this.hierarchyLevels.find(
-          n => n.name.value === selectedLevelName && n.name.borderBottom === '3px solid #009AD9'
+          n => n.name.value === selectedLevelName && n.name.borderBottom === BaseInputLogic.errorBorderBottom
         );
         let selectedIndex = this.hierarchyLevels.indexOf(selectedLevel);
         if (

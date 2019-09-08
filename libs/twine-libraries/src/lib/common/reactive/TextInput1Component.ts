@@ -26,7 +26,7 @@ export class TextInput1Component {
 
     // Classes/styles
     // May use bs-dropdown approach to set height, or use global CSS like theming
-    @Input() classes = "text-input-div text-input-div-border";
+    @Input() classes = "text-input-div text-input-div-flat-border";
     @Input() iconClass = "icon-size";
     // Keep this in order to bump out that of class
     @Input() backgroundColor: string;

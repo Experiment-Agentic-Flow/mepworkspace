@@ -144,7 +144,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     get itemsHeight(): string {
         let div = document.getElementById("items-list");
-        if (div) {
+        if (div !== undefined && div !== null) {
             let client = window.innerHeight;
             //let top = div.offsetTop; //this is the offset relative to the parent, not the absolute position within the browser client area
             //let top = this.getOffset(div).top;
