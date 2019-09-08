@@ -407,22 +407,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   startRun(data) {
-    const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
-    if (validateResult) {
+    const valid = this.tickSheetDataGrid.instance.getController('validating').validate(true);
+    if (valid) {
       if (this.appendExistingTakeoff && data.data.quantity !== 0) {
         data.data.isAddition = true;
       } else {
         data.data.isAddition = false;
       }
-      //  const command = this.toolsService.buildAddTakeoffCommand(data.data);
-      // data.data.takeoffId = data.data.takeoffId ? data.data.takeoffId : command.commandArgs.takeoffId;
-
-      // if (!this.activeCommand) {
-      //   this.activeCommand = command;
-      //   //devnote: repaint the widget without reloading data. Call it to update the widget's markup.
-      //   this.tickSheetDataGrid.instance.repaint();
-      // }
-
       this.saveData();
       this.takeoffTicksheetCanvasEvent.emit({
         command: COMMAND.startRun,
