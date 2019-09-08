@@ -19,6 +19,7 @@ interface IMEPCanvas {
   hideAnnotations: () => void;
   showAnnotations: () => void;
   cancelRun: (externalRequest: boolean) => void;
+  endRun: (externalRequest: boolean) => void;
   clearAnnotations: () => void;
   rotateDrawing: (drawing: any) => void;
 }

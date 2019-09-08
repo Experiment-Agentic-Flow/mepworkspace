@@ -65,7 +65,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showProperties = false;
   editActiveScale = false;
   editRotation = false;
- 
+
   contextPosition = {
     position: 'absolute',
     top: '100px',
@@ -110,9 +110,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   loadTickSheetBusy$ = this.takeoffFacade.loaded$;
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
   TakeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
-   
+
   collapseVisible = true;
-  
+
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
@@ -284,7 +284,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           // deleteId is the id of the first item taken off
 
 
-          // this is redundant -- takeoff tickshee is firing the delete -- in redux we get 
+          // this is redundant -- takeoff tickshee is firing the delete -- in redux we get
           // double deleteTakeoff actions
           // const deleteId = event.data.objects[0].groupId;
           // this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
@@ -512,12 +512,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     switch (request.command) {
       case COMMAND.startRun:
         command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
+        this.takeoffFacade.runStarted(request.commandArgs.takeoffId);
         break;
       case COMMAND.endRun:
         command = this.toolsService.buildEndTakeoffCommand();
+        this.takeoffFacade.runEnded("");
         break;
       case COMMAND.cancelRun:
         command = this.toolsService.buildCancelTakeoffCommand();
+        this.takeoffFacade.runCancelled("");
         break;
       case COMMAND.deleteByTakeoffId:
         command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
