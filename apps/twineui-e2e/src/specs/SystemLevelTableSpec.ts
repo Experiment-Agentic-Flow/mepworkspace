@@ -1,10 +1,8 @@
 import { browser, protractor } from 'protractor'
 import { SystemLevelTables } from '../pageObjects/systemLevelTable';
-import { CostLibraryCreationWizard } from '../pageObjects/costLibraryCreationWizard';
 import { LoginPage } from '../pageObjects/loginPage';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { Common } from '../utils/common.util';
-import { MyGlobals } from '../../globals';
 import { NavigationHelper } from '../utils/navigationHelper.util';
 import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';
 import { Libraries } from '../pageObjects/librariesPage';
@@ -14,14 +12,11 @@ const params = browser.params;
 const loginPage = new LoginPage();
 const systemLevelTables = new SystemLevelTables();
 const wbsCreationWizard = new WBSCreationWizard();
-const costLibraryCreationWizard = new CostLibraryCreationWizard();
 const costTypeTable = new CostTypeTable();
 const libraries = new Libraries();
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const navigationHelper = new NavigationHelper();
-
-const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json');
 const jsonWBSCreationWizard = require('../testData/wbsCreationWizardData.json');
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 
@@ -37,7 +32,7 @@ describe('System Level Table', () => {
   });
 
   it('Verify that the System level table has four columns and eight default table category rows', () => {
-    common.mouseMove(systemLevelTables.tableRow8)
+    common.mouseMove(systemLevelTables.subsAndSuppliersRatesRowHeader)
     systemLevelTables.systemLevelTableRows.count().then((count) => {
       expect(count).toBe(8);
     })
@@ -127,11 +122,11 @@ describe('System Level Table', () => {
   });
 
   it('Verify that except cost types, work breakdown structures and units rest all grouping rows are disabled ', () => {
-    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.tableRow4, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
-    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.tableRow5, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
-    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.tableRow6, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
-    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.tableRow7, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
-    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.tableRow8, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
+    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.formulasRowHeader, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
+    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.laborDefinationAndRatesRowHeader, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
+    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.equipmentDefinitionAndRatesRowHeader, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
+    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.markupsTaxesAndBondsRowHeader, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
+    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.subsAndSuppliersRatesRowHeader, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
   });
 
   it('Check whether cost type table submenu is displayed when expanding cost types menu row', () => {
@@ -156,20 +151,15 @@ describe('System Level Table', () => {
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
   });
 
-  it('Navigate to WBS creation wizard screen 1', () => {
-    systemLevelTables.newTableButton.click();
-    systemLevelTables.newTableDropDownListItems.get(0).click();
-  });
-
-  it('Create a WBS from New Table button in system level table', () => {
-    systemLevelTables.retrieveWBSNameBeforeCreation();
+  it('Crate a new WBS from system lavel tables', ()=>{
+    wbsCreationWizard.createNewWBS();
   })
 
   it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
     navigationHelper.navigateToCostLibrariesPage();
   });
 
-  it('Verify whether icon changes from expanded state to collapsed state for WBS on clicking', () => {
+  it('Verify that WBS should be in collapsed state by clicking the WBS header to expand the WBS table list', () => {
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
     systemLevelTables.expandCollapseIcon.get(1).click();
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
@@ -183,14 +173,14 @@ describe('System Level Table', () => {
   })
 
   it('Verify the created WBS is displayed with owner who created it', () => {
-    systemLevelTables.retrieveString(systemLevelTables.wbsOwner.last(), jsonSystemLevelTable.systemLevelTableComponents.userName);
+    systemLevelTables.retrieveString(systemLevelTables.wbsOwner.last(), params.username);
   })
 
   it('Verify the created WBS is displayed with Last Modified date', () => {
     common.retrieveCurrentSystemDate();
     common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
     common.retrieveCurrentSysDateAndAddAMinuteToIt();
-    common.verifyRecordedModifiedDate(systemLevelTables.wbsOwner.last());
+    common.verifyRecordedModifiedDate(systemLevelTables.wbsLastModified.last());
   })
 
   it('Verify that all the created WBS is displayed with status', () => {
@@ -218,7 +208,4 @@ describe('System Level Table', () => {
       expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
     })
   })
-
-
-
 });

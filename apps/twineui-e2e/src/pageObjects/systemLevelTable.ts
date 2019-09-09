@@ -1,11 +1,7 @@
 import { element, by } from 'protractor';
 import { Common } from '../utils/common.util';
-import { MyGlobals } from '../../globals';
-import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';
 
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
-
-const wbsCreationWizard = new WBSCreationWizard();
 const common = new Common();
 
 export class SystemLevelTables {
@@ -14,21 +10,21 @@ export class SystemLevelTables {
     newTableDropDownList = element(by.className("dropdown-menu dropdown-list dropdown-menu-right show"));
     newTableDropDownListItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'] li a"));
     systemTableScrollBar = element(by.css("div[class='scroll-box']"));
-    systemTableColumn1 = element(by.id("name"));
-    systemTableColumn2 = element(by.id("owner"));
-    systemTableColumn3 = element(by.id("last modified"));
-    systemTableColumn4 = element(by.id("status"));
+    nameColumn = element(by.id("name"));
+    ownerColumn = element(by.id("owner"));
+    lastModifiedColumn = element(by.id("last modified"));
+    statusColumn = element(by.id("status"));
     systemLevelTableRows = element.all(by.css("div[class='scroll-box'] div[class='row'] div[class='col-4']"));
-    tableRow1 = element(by.id("Cost Types"));
+    costTypesRowHeader = element(by.id("Cost Types"));
     costTypeTableSubmenu = element.all(by.css("div[class='col-4 name']")).first();
     wbsTableSubmenu = element.all(by.id("table-name-wbs"));
-    tableRow2 = element(by.id("Work Breakdown Structures (WBS)"));
-    tableRow3 = element(by.id("Units"));
-    tableRow4 = element(by.id("not-in-scope-Formulas"));
-    tableRow5 = element(by.id("not-in-scope-Labor Definition & Rates"));
-    tableRow6 = element(by.id("not-in-scope-Equipment Definition & Rates"));
-    tableRow7 = element(by.id("not-in-scope-Markups,Taxes & Bonds"));
-    tableRow8 = element(by.id("not-in-scope-Subs & Suppliers Rates"));
+    wBSRowHeader = element(by.id("Work Breakdown Structures (WBS)"));
+    unitsRowHeader = element(by.id("Units"));
+    formulasRowHeader = element(by.id("not-in-scope-Formulas"));
+    laborDefinationAndRatesRowHeader = element(by.id("not-in-scope-Labor Definition and Rates"));
+    equipmentDefinitionAndRatesRowHeader = element(by.id("not-in-scope-Equipment Definition and Rates"));
+    markupsTaxesAndBondsRowHeader = element(by.id("not-in-scope-Markups,Taxes and Bonds"));
+    subsAndSuppliersRatesRowHeader = element(by.id("not-in-scope-Subs and Suppliers Rates"));
     expandCollapseIcon = element.all(by.css("div[id='grid-icon-buttonSvg'] div i"))
     wbsTableNames = element.all(by.id("table-name-wbs"));
     wbsStatus = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-2 status']"));
@@ -65,13 +61,13 @@ export class SystemLevelTables {
     //Method to verify the UI components of system level table
     verifyTheUXOfsystemLevelTableComponents(): void {
         this.verifyUXOfSystemLevelTableColumn(this.systemLevelTableHeader, jsonSystemLevelTable.systemLevelTableComponents.SLTSectionHeader);
-        this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn1, jsonSystemLevelTable.systemLevelTableComponents.columnName);
-        this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn2, jsonSystemLevelTable.systemLevelTableComponents.columnOwner);
-        this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn3, jsonSystemLevelTable.systemLevelTableComponents.columnModified);
-        this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn4, jsonSystemLevelTable.systemLevelTableComponents.columnStatus);
-        this.verifyUXOfSystemLevelTableRow(this.tableRow1, this.expandCollapseIcon.first(), jsonSystemLevelTable.systemLevelTableComponents.tableMenu1);
-        this.verifyUXOfSystemLevelTableRow(this.tableRow2, this.expandCollapseIcon.get(1), jsonSystemLevelTable.systemLevelTableComponents.tableMenu2);
-        this.verifyUXOfSystemLevelTableRow(this.tableRow3, this.expandCollapseIcon.get(2), jsonSystemLevelTable.systemLevelTableComponents.tableMenu3);
+        this.verifyUXOfSystemLevelTableColumn(this.nameColumn, jsonSystemLevelTable.systemLevelTableComponents.columnName);
+        this.verifyUXOfSystemLevelTableColumn(this.ownerColumn, jsonSystemLevelTable.systemLevelTableComponents.columnOwner);
+        this.verifyUXOfSystemLevelTableColumn(this.lastModifiedColumn, jsonSystemLevelTable.systemLevelTableComponents.columnModified);
+        this.verifyUXOfSystemLevelTableColumn(this.statusColumn, jsonSystemLevelTable.systemLevelTableComponents.columnStatus);
+        this.verifyUXOfSystemLevelTableRow(this.costTypesRowHeader, this.expandCollapseIcon.first(), jsonSystemLevelTable.systemLevelTableComponents.costTypesText);
+        this.verifyUXOfSystemLevelTableRow(this.wBSRowHeader, this.expandCollapseIcon.get(1), jsonSystemLevelTable.systemLevelTableComponents.wBSText);
+        this.verifyUXOfSystemLevelTableRow(this.unitsRowHeader, this.expandCollapseIcon.get(2), jsonSystemLevelTable.systemLevelTableComponents.unitsText);
     }
 
     //Method to make sure that the option is disabled and grayed out
@@ -89,22 +85,7 @@ export class SystemLevelTables {
     retrieveString(ele, expectedString): any {
         ele.getText().then((text) => {
             const trimmedText = text.trim();
-            expect(trimmedText).toBe(expectedString);
+            expect(trimmedText).toContain(expectedString);
         })
     }
-
-    //Method to create a wbs with retreving the wbs name
-    retrieveWBSNameBeforeCreation(): any {
-        wbsCreationWizard.nextButton.click();
-        common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 50)
-        wbsCreationWizard.wbsNameInputText.sendKeys(common.fnRandomChar());
-        wbsCreationWizard.wbsNameInputText.getAttribute("ng-reflect-model").then((txt) => {
-            MyGlobals.newlyCreatedWBSName = txt;
-        })
-        wbsCreationWizard.createButton.click();
-    }
-
-
-
-
 }
