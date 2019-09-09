@@ -29,6 +29,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   @Input() allInputLevels: WbsVM[];
   @Input() level: WbsVM;
   @Input() allLevels: WbsVM[];
+  @Input() levelOne: WbsVM;
 
   public description: TextInputLogic;
   // Object to assign wbs children to collection
@@ -64,17 +65,22 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     //   }
     //  }
 
+    if (this.levelOne) {
+      this.scrollToBottom();
+      this.focusHelper.requestFocusOnId('wbs-code-' + this.levelOne.id);
+    }
+
     if (this.wbsType) {
       this.wbsTypeData = this.wbsType;
     }
   }
 
-get disableExistingRows(): boolean {
-    if(this.checkNewRowsOrPendingEditAvailable(this.levels)){
+  get disableExistingRows(): boolean {
+    if (this.checkNewRowsOrPendingEditAvailable(this.levels)) {
       return true;
     } else {
       return false;
-}
+    }
   }
 
   checkNewRowsOrPendingEditAvailable(childLevels: WbsVM[]): boolean {
@@ -120,7 +126,6 @@ get disableExistingRows(): boolean {
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
   }
-
 
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo - 1;
