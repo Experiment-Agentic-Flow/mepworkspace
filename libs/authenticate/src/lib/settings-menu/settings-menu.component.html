@@ -1,30 +1,46 @@
-<feature-toggle-provider [features]="featuretoggleData$" >
-<div *ngIf="isAuthenticated$ | async" class="nav-settings">
+<feature-toggle-provider [features]="featuretoggleData$ | async">
+  <div *ngIf="isAuthenticated$ | async" class="nav-settings">
 
-  <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : popupVisible}" (click)="openPopover()">
-    <i class="ticons ticons-settings"></i>
-  </div>
-
-  <div class="settings-popover" [hidden]="!popupVisible">
-    <div class="settings-user-info">
-      <div class="company-name">
-          {{(selectedCustomer$ | async)?.accountName  }}
-      </div>
-      <div class="user-name">
-          {{(userName$ | async)}}
-      </div>
+    <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : popupVisible}"
+      (click)="openPopover()">
+      <i class="ticons ticons-account_circle"></i>
     </div>
 
-    <div class="settings-menu">
-      <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">Picklist Management</a>
-      <a id="termsMenuLink" href="./assets/docs/TruEstTermsofService.pdf" target="_blank">Terms of Service</a>
-      <!-- <mep-logs *featureToggle="'TruestEventLog'"></mep-logs> -->
-      <!-- commenting out logs in anticipation of logrocket can always revert back -->
-    </div>
+    <div class="settings-popover" [hidden]="!popupVisible">
+      <div class="settings-user">
+        <i class="ticons ticons-account_circle user-photo"></i>
 
-    <div id="settingsLogout" class="settings-logout" (click)="logout()">
+        <div>
+          <div class="settings-user-info">
+            <div class="company-name">
+              {{(selectedCustomer$ | async)?.accountName}}
+            </div>
+            <div class="user-name">
+              {{(userName$ | async)}}
+            </div>
+          </div>
+
+          <div *featureToggle="'TruEst_MCAA_Labor'">
+            <div class="mcaa-token" (click)="getMCAAToken()">
+              <div *ngIf="!mcaa_token">Add MCAA Token</div>
+              <div *ngIf="mcaa_token">Update MCAA Token</div>
+            </div>
+            <div class="mcaa-link-date" *ngIf="mcaa_link_date">
+                <div *ngIf="!mcaa_expired">Linked {{mcaa_link_date}}</div>
+                <div *ngIf="mcaa_expired">key expired</div>
+              </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-menu">
+        <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">Picklist Management</a>
+        <a id="termsMenuLink" href="./assets/docs/TruEstTermsofService.pdf" target="_blank">Terms of Service</a>
+      </div>
+
+      <div id="settingsLogout" class="settings-logout" (click)="logout()">
         <i class="ticons ticons-power"></i> Sign Out
+      </div>
     </div>
   </div>
-</div>
 </feature-toggle-provider>

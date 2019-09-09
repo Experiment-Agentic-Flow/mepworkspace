@@ -7,19 +7,27 @@ import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist'
   templateUrl: './settings-menu.component.html',
   styleUrls: ['./settings-menu.component.scss']
 })
-export class SettingsMenuComponent  {
+export class SettingsMenuComponent {
 
-  popupVisible  = false;
+  popupVisible = false;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
   clickedInside = false;
   featuretoggleData$ = this.licenseService.featureFlagData$;
 
+  mcaa_token = undefined;
+  mcaa_link_date = undefined;
+  mcaa_expired = false;
+
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
     private licenseService: LicenseFacade
-  ) {  }
+  ) { }
+
+  getMCAAToken() {
+    console.log("Not yet implemented");
+  }
 
   logout() {
     const confirmLogOut = custom({
@@ -68,4 +76,3 @@ export class SettingsMenuComponent  {
     this.clickedInside = false;
   }
 }
-
