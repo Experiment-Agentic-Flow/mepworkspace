@@ -372,7 +372,7 @@ describe('ESShell Reducer', () => {
           }),
           initialSelectablePropertiesState.showSelectablePropertiesLoading,
           initialSelectablePropertiesState.selectablePropertiesHeader
-        ] 
+        ]
       )
       .it('actions', (action, expectedPropContent, expectedPropHeader) => {
         const result = reducerSelectableProperties(
