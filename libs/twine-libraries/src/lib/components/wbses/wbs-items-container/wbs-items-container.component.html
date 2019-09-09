@@ -16,14 +16,13 @@
         (childLevels)="childLevelsEventHander($event, level)"
         (isRowAdded)="isAdded($event)"
         [isDisabled]="level.isNewParentWbs? !level.isNewParentWbs:(level.pendingEdit? !level.pendingEdit:disableExistingRows)"
-        [allInputLevels]= "allInputLevels"
       >
       </wbs-item-row>
     </div>
   </div>
   <div class="collapse show" [id]="'childRows' + level.id">
     <wbs-items-container *ngFor="let childLevel of level.childrenLevels"
-    [allInputLevels]= "allInputLevels"
+      [allInputLevels]= "levels"
       [level]="childLevel"
       [wbsHierarchies]="wbsHierarchies"
       [allLevels]="allLevels">
