@@ -43,7 +43,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
-   
+
     this.initSystemUpdate();
   }
 
@@ -112,7 +112,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
       results.forEach(x => {
         x.base64Image = 'data:image/png;base64,' + x.base64Image;
       });
-        this.searchResults = results;
+        this.searchResults = results as SearchResultsViewModel[];
     });
     this.showSearchResults = true;
   }

@@ -1,5 +1,6 @@
 import { ContentDataAction, ContentDataActionTypes } from './content-data.actions';
 import { SearchResultsViewModel } from '../models/search-view.model';
+import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 
 export const CONTENTDATA_FEATURE_KEY = 'contentData';
 
@@ -13,7 +14,7 @@ export const CONTENTDATA_FEATURE_KEY = 'contentData';
 /* tslint:disable:no-empty-interface */
 
 export interface ContentDataState {
-  list: SearchResultsViewModel[]; // list of ContentData; analogous to a sql normalized table
+  list: SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]; // list of ContentData; analogous to a sql normalized table
   showSearchResults: boolean;
   selectedId?: string | number; // which ContentData record has been selected
   loaded: boolean; // has the ContentData list been loaded
@@ -49,6 +50,15 @@ export function contentDataReducer(
         ...state,
         selectedId: action.payload
       };
+      break;
+    }
+    case ContentDataActionTypes.ClearContentData: {
+      state = {
+        ...state,
+        loaded: false,
+        list: []
+      };
+      break;
     }
   }
   return state;
