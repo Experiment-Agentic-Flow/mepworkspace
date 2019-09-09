@@ -25,6 +25,7 @@ export class DataEntryComponent implements OnInit, OnChanges {
     // Experimental
     @Input() active = true;
     @Input() useOptimize = false;
+    @Input() isLocked: boolean = false;
 
     ngOnChanges(changes: SimpleChanges) {
         //console.log("DataEntryComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
@@ -89,8 +90,17 @@ export class DataEntryComponent implements OnInit, OnChanges {
         return this.logic.dataEntryInfo.fieldName == "";
     }
 
+    get disabled(): boolean {
+        if (this.logic.isNewItem === true) {
+            return this.logic.required !== true;
+        }
+        return this.isLocked;
+    }
+
     /* Example of using BS4 template
     onItemClicked(event: MouseEvent) {
         event.stopPropagation();
     }*/
+    // TODO: Remove when ready
+    useBs4 = false;
 }

@@ -7,6 +7,7 @@ export abstract class StateService {
     abstract selectedEstimateLoaded$: Observable<boolean>;
     abstract selectedEstimateId$: Observable<string>;
     abstract selectedEstimate$: Observable<Estimate>;
+    abstract isSelectedEstimateImperial$: Observable<boolean>;
     abstract clearSession();
     abstract canDeleteDrawing(id: string): Observable<boolean>;
     abstract physicalDrawings$: Observable<PhysicalDrawing[]>;

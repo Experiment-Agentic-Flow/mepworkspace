@@ -18,6 +18,7 @@ export class MyGlobals {
     static newlyCreatedWBSName = ""
     static itemCode = ""
     static duplicateCLName = ""
+    static duplicateWBSName = ""
     static newlyAddedEstimatetName = "";
     static estimatesList = new Array();
     static projectsList = new Array();
