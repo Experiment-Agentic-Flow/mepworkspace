@@ -8,13 +8,18 @@ import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 import { PricingUpdatePage } from "../../pages/pricing-update.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
+import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
+import { SystemsPage } from "../../../../systems/pages/systems.page";
+import { browserWaitUntilElementIsClickable } from "../../../../common/utils/browser-wait-helper.util";
 
 describe('Ungrouped Priced Items - Updating price tests', () => {
     const pricingUpdatePage = new PricingUpdatePage();
     const pricedItemsPage = new PricedItemsPage();
+    const systemsPage = new SystemsPage();
     const estimateName = generateUniqueName('PricedItemsUpdatingPriceTests');
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
+    const secondaryNavigationPage = new SecondaryNavigationPage();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
     const dataArray = [
@@ -50,11 +55,11 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
         },
         {
             id: '2',
-            fittingEntryId: "2727",
+            fittingEntryId: "2729",
             systemName: 'Chilled Water (Return)',
             itemType: 'Flange',
-            materialName: 'Copper',
-            itemName: "771 Companion Flange",
+            materialName: 'Cast Copper',
+            itemName: "741 Companion Flange",
             sizeId: "3/4",
             manufacturerName: 'Nibco',
             quantity: 189,
@@ -87,7 +92,7 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
     })
 
     afterAll(async (done) => {
-        await deleteEstimate(estimateName);
+       await deleteEstimate(estimateName);
         done();
     })
 
@@ -101,7 +106,7 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
 
         await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['1.54']);
         await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['18.10']);
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['263.90']);
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['222.00']);
     })
 
     it('Test03 - ensure that discount multiplier, edited net price are returned to default value when "Update Prices" button is clicked', async () => {
@@ -127,5 +132,21 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
 
     it('Test07 - ensure that pricing update information box text is updated correctly after "Update Prices" button is clicked', async () => {
         await expect(pricingUpdatePage.priceUpdateSuccessMessage).toBeTruthy();
+    })
+
+    it('Test08 - ensure that each row with an updated price have a slightly thicker green left border for the Price cell', async () => {
+        await expect(pricedItemsPage.isGridCellHighlighted(0)).toBeTruthy();
+        await expect(pricedItemsPage.isGridCellHighlighted(1)).toBeTruthy();
+        await expect(pricedItemsPage.isGridCellHighlighted(2)).toBeTruthy();
+    })
+
+    it('Test09 - ensure that when user clicks on to another page (Closeout, Takeoff, etc.) and return to Summary page, the indicator is no longer there', async () => {
+        await secondaryNavigationPage.clickSystemsLink();
+        await browserWaitUntilElementIsClickable(systemsPage.takeoffButton, 120000);
+        await secondaryNavigationPage.clickSummaryLink();
+        await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 120000);
+        await expect(pricedItemsPage.isGridCellHighlighted(0)).toBeFalsy();
+        await expect(pricedItemsPage.isGridCellHighlighted(1)).toBeFalsy();
+        await expect(pricedItemsPage.isGridCellHighlighted(2)).toBeFalsy();
     })
 })
