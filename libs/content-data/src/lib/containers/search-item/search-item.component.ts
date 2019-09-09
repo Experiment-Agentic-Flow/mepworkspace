@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-search-item',
@@ -6,10 +7,9 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./search-item.component.scss']
 })
 export class SearchItemComponent implements OnInit {
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
 
-  constructor() { }
+  constructor(private licenseFacade: LicenseFacade) {}
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }
