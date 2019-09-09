@@ -3,10 +3,10 @@ import { CostTypeDto } from "../dto/costtype"
 export class CostTypeVM {
     // Must match server's
     static iconNames = {
-        Labor: "labor",
+        Labor: "user",
         Equipment: "equipment_cost",
 		Material: "material_cost",
-		Subcontractor: "subcontractor",
+		Subcontractor: "hard_hat",
 		Other: "other_cost"
     };
 
