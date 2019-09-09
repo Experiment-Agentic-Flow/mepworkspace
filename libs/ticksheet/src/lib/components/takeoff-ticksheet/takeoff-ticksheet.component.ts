@@ -286,6 +286,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onloadPriceAndLabor() {
     this.picklistFacade.takeoffItemPricing$.pipe(takeWhile(() => this.alive)).subscribe(pricing => {
       if (pricing) {
+        this.cancelRunOnSizeChange();
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
         if (this.initNewRun) {
@@ -488,6 +489,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  cancelRunOnSizeChange() {
+    const command = COMMAND.cancelRun;
+    this.clearPendingRunValues();
+    this.takeoffTicksheetCanvasEvent.emit({
+      command: command, commandArgs: null, message: null
+    });
+  }
+
   checkRowIsValid(idx) {
     let rows = this.tickSheetDataGrid.instance.getVisibleRows();
     let row = rows[idx];
@@ -582,10 +591,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.takeoffTicksheetDataEvent.emit(newRecord);
 
     this.userQuantityEdit = false;
-    //devnote: endrun is a canvas command insruction
+    //devnote: endrun is a canvas command instruction
     //so this does not prevent the ticksheet quantity manual
     //entry of a 0 or negative value
     if (newRecord.quantity > 0) {
+      // this is here for when the grid submits the record via checkbox click or delete 
       this.endRunSkipSave();
     }
   }
