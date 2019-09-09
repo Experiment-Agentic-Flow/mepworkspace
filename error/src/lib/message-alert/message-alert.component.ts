@@ -1,5 +1,5 @@
 // Copyright (c) Trimble Inc. All rights reserved.
-import { Component, OnDestroy, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
