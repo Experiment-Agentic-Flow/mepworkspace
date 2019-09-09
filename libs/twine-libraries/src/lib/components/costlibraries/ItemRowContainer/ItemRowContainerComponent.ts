@@ -437,9 +437,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     get bgColor(){
-        if (this.item.isNewRow)
-            return RowHelperColors.newState;
-
+        if (this.isExpanded)
+            return RowHelperColors.default;
         if (this.rowHelper.isHiliting(this.item))
             return RowHelperColors.hilite;
         if (this.rowHelper.isHovering(this.item))
