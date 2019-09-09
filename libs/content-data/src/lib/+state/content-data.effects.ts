@@ -1,0 +1,33 @@
+import { Injectable } from '@angular/core';
+import { Effect, Actions, ofType } from '@ngrx/effects';
+
+import {
+  LoadContentData,
+  ContentDataLoaded,
+  ContentDataLoadError,
+  ContentDataActionTypes
+} from './content-data.actions';
+import { map, switchMap, catchError } from 'rxjs/operators';
+import { ContentDataService } from '../services/content-data.service';
+import { of } from 'rxjs';
+@Injectable()
+export class ContentDataEffects {
+  @Effect()
+  loadContentData$ = this.actions$.pipe(
+    ofType(ContentDataActionTypes.LoadContentData),
+    map((action: LoadContentData) => action),
+    switchMap(action =>
+      this.contentDataService.getContentData(action.payload).pipe(
+        map(data => {
+          data.forEach(x => {
+            x.base64Image = 'data:image/png;base64,' + x.base64Image;
+          });
+          return new ContentDataLoaded(data);
+        }),
+        catchError(error => of(new ContentDataLoadError(error)))
+      )
+    )
+  );
+
+  constructor(private actions$: Actions, private contentDataService: ContentDataService) {}
+}

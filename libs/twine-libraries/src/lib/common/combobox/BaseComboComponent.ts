@@ -17,6 +17,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
     @Input() rightIconIsMaterial: boolean;
     @Input() placeHolder: string;
     @Input() disabled: boolean;
+    @Input() fontSize: "14px";
 
     // TODO: title for long value like location, but be careful for those like no architects
     private _title = "";

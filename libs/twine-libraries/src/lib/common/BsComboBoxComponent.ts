@@ -1,7 +1,8 @@
 // TODO: disabled style
 import { Component, Input, Output, ContentChild, TemplateRef, SimpleChanges, EventEmitter, ChangeDetectorRef } from "@angular/core"
-import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
 import { Key } from "wijmo/wijmo";
+import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
+import { BaseInputLogic } from "./textinput/BaseInputLogic"
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
@@ -29,7 +30,9 @@ export class BsComboBoxComponent extends BaseDropdown {
     @Input() iconSize = "32px";
     @Input() fontSize = "16px";
     @Input() cssBorderBottom: string;
-    @Input() isChangeBackgroungColor: string;
+    @Input() isChangeBackgroungColor: string = '';
+    @Input() disabled: boolean = false;
+    @Input() isCssNoBorder: boolean = false;
 
     @Output() focusout = new EventEmitter();
     @Output() OnFocusOutEvent = new EventEmitter();
@@ -62,8 +65,27 @@ export class BsComboBoxComponent extends BaseDropdown {
     // May follow simple-text-input's
     get borderBottom() {
         if (this.hasError)
-            return "3px solid #E72B2D";
-        return this.focused ? "3px solid #009AD9" : "3px solid white";
+            return "2px solid #E72B2D";
+        else if (this.focused)
+            return "2px solid #009AD9";
+        else if (!this.isCssNoBorder)
+            return "1px solid #EAEAEF";
+        
+        return "none";
+    }
+
+    get backgroundColor() {
+        if (this.disabled)
+            return "#F9F9FB";
+
+        return "white";
+    }
+
+    get color() {
+        if (this.disabled)
+            return "#9D9DA6";
+
+        return "#363545";
     }
 
     constructor(private changeDetectionRef: ChangeDetectorRef) {
@@ -91,8 +113,8 @@ export class BsComboBoxComponent extends BaseDropdown {
     }
 
     ngAfterContentChecked() {
-        this.setBorderBottom();
-        this.changeDetectionRef.detectChanges();
+        //this.setBorderBottom();
+        //this.changeDetectionRef.detectChanges();
     }
 
     itemClicked(item: BsBaseItem) {
@@ -106,6 +128,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         }
     }
 
+    /*
     setBorderBottom(): void {
         if (!(this.cssBorderBottom && !this.focused)) {
             this.cssBorderBottom = this.borderBottom;
@@ -116,6 +139,7 @@ export class BsComboBoxComponent extends BaseDropdown {
     get getBorderBottom(): string {
         return this.cssBorderBottom;
     }
+    */
 
     onclick() {
         this.isError = false;

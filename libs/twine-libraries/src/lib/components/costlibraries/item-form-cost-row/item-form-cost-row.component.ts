@@ -147,6 +147,8 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
                     
                     const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
 
+                    logic.noBorder = false;
+
                     if (isJcc)
                         this.setupJobCostCategory(logic);
                     else if (entry.fieldName === this.nameof<CostItem>("unit")) {
