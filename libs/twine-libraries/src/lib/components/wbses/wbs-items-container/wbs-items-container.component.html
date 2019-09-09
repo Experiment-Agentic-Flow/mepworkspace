@@ -1,4 +1,4 @@
-<div *ngFor="let level of levels" id="wbs-item-row-container">
+<div id="wbs-item-row-container">
   <div class="row align-items-center cost-type-rows w-100" style="height: 56px">
     <!-- uncomment when row indentation is required -->
     <!-- <div class="col-auto h-100" [ngStyle]="{'padding-left': getPaddingBasedOnLevels(level.levelNo)+'px'}"></div> -->
@@ -8,22 +8,25 @@
         class="w-100"
         [id]="'wbs-item-row-' + level.name"
         [wbsLevel]="level"
+        [allWbsLevels]="allLevels"
         [wbsType]="wbsTypeData"
-        [hierarchyCount]="hierarchyLevelsApplied"
+        [hierarchies]="wbsHierarchies"
         [moreMenuItems]="moreMenuItems"
         (onMoreMenu)="moreClicked($event, level)"
         (childLevels)="childLevelsEventHander($event, level)"
         (isRowAdded)="isAdded($event)"
+        [isDisabled]="level.isNewParentWbs? !level.isNewParentWbs:(level.pendingEdit? !level.pendingEdit:disableExistingRows)"
+        [allInputLevels]= "allInputLevels"
       >
       </wbs-item-row>
     </div>
   </div>
   <div class="collapse show" [id]="'childRows' + level.id">
-    <wbs-items-container
-      [childInputLevels]="level.childrenLevels"
-      [hierarchyLevelsApplied]="hierarchyLevelsApplied"
+    <wbs-items-container *ngFor="let childLevel of level.childrenLevels"
+    [allInputLevels]= "allInputLevels"
+      [level]="childLevel"
       [wbsHierarchies]="wbsHierarchies"
-    >
+      [allLevels]="allLevels">
     </wbs-items-container>
   </div>
    <!-- Modal based on bootstrap's -->
@@ -57,4 +60,4 @@
 
 <ng-container>
   <span hidden id="WbsItemsContainerComponent_WbsDeleted" i18n="Snackbar message for Wbs Items deletion@@WbsItemsContainerComponent_WbsDeleted">WBS Items successfully deleted</span>
-</ng-container> 
+</ng-container>

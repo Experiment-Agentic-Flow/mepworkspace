@@ -29510,7 +29510,11 @@ var MEPCanvas = (function(self) {
 
   self.keys = {
     pressedKeys: [],
-    active: 0,
+    active: null,
+    activeCode: null,
+    shift: false,
+    ctrl: false,
+    alt: false,
     manager: new HotkeyHandler()
   };
 
@@ -29720,7 +29724,7 @@ var MEPCanvas = (function(self) {
   self.changeTool = changeTool;
   self.changeMode = changeMode;
   self.changeToolProperties = changeToolProperties;
-  self.updateAnnotation = updateAnnotation;
+  // self.updateAnnotation = updateAnnotation;
   self.updateAnnotationReview = updateAnnotationReview;
   self.updateAnnotationTakeoffId = updateAnnotationTakeoffId;
   self.updateAnnotationCountedByGroupId = updateAnnotationCountedByGroupId;
@@ -29780,7 +29784,6 @@ var MEPCanvas = (function(self) {
   self.setDrawingDPI = setDrawingDPI;
   self.drawReviewResults = drawReviewResults;
   self.removeReviewAnnotations = removeReviewAnnotations;
-  self.setHoverCursor = setHoverCursor;
   self.getObjectsByGroupId = getObjectsByGroupId;
 
   // simple canvas commands
@@ -29809,7 +29812,7 @@ var MEPCanvas = (function(self) {
 
     if (options.viewport) {
       self.viewport = options.viewport;
-     // setViewport(self.viewport);
+      // setViewport(self.viewport);
     }
 
     self.drawingId = options.drawingId;
@@ -29841,7 +29844,6 @@ var MEPCanvas = (function(self) {
     //show context menus outside of active run
     self.showStaticContextMenu = options.showStaticContextMenu;
 
-
     self.canvas.stateful = false;
     self.canvas.selection = false;
 
@@ -29872,6 +29874,7 @@ var MEPCanvas = (function(self) {
     self.bindPanMode();
     self.bindCrosshairMode();
 
+    self.utils.setCursors(self.CURSORS.default,self.CURSORS.hover);
     self.canvas.fireMiddleClick = true;
     self.endRun();
   }
@@ -29916,9 +29919,9 @@ var MEPCanvas = (function(self) {
     self.adderMode = state;
   }
 
-  function setInitialDimensions(){
-    if(self.canvas.backgroundImage){
-      self.canvas.setDimensions({width: self.canvas.backgroundImage.width, height: self.canvas.backgroundImage.height});
+  function setInitialDimensions() {
+    if (self.canvas.backgroundImage) {
+      self.canvas.setDimensions({ width: self.canvas.backgroundImage.width, height: self.canvas.backgroundImage.height });
       self.canvas.calcOffset();
       self.canvas.requestRenderAll();
       self.callback({
@@ -29930,52 +29933,44 @@ var MEPCanvas = (function(self) {
   }
 
   function setViewport(viewport) {
-
-    if(self.canvas.backgroundImage){
-    if (self.canvas.backgroundImage.width < viewport.width) {
-      zoom = viewport.height / self.canvas.backgroundImage.height;
-
-      if (zoom * self.canvas.backgroundImage.width > viewport.width) {
-        zoom = viewport.width / self.canvas.backgroundImage.width;
-      }
-    } else {
-      zoom = viewport.width / self.canvas.backgroundImage.width;
-
-      if (zoom * self.canvas.backgroundImage.height > viewport.height) {
+    if (self.canvas.backgroundImage) {
+      if (self.canvas.backgroundImage.width < viewport.width) {
         zoom = viewport.height / self.canvas.backgroundImage.height;
+
+        if (zoom * self.canvas.backgroundImage.width > viewport.width) {
+          zoom = viewport.width / self.canvas.backgroundImage.width;
+        }
+      } else {
+        zoom = viewport.width / self.canvas.backgroundImage.width;
+
+        if (zoom * self.canvas.backgroundImage.height > viewport.height) {
+          zoom = viewport.height / self.canvas.backgroundImage.height;
+        }
       }
+
+      self.canvas.setDimensions({ width: viewport.width, height: viewport.height });
+
+      self.canvas.setZoom(zoom);
+      self.canvas.calcOffset();
+      self.canvas.forEachObject(function(o) {
+        o.setCoords();
+        o.isDirty = true;
+      });
+      self.canvas.requestRenderAll();
     }
-
-    self.canvas.setDimensions({width: viewport.width, height: viewport.height});
-
-    self.canvas.setZoom(zoom);
-    self.canvas.calcOffset();
-    self.canvas.forEachObject(function(o) {
-      o.setCoords();
-      o.isDirty = true;
-    });
-    self.canvas.requestRenderAll();
   }
-}
 
-function loadDrawing(drawing) {
-  if (drawing) {
-    if (!drawing.rotation) drawing.rotation = 0;
-    self.setBackgroundImage(drawing.imagePath, drawing.rotation);
-    self.setActiveRevisionId(drawing.id);
-    self.setActiveRevisionName(drawing.name);
-    if (drawing.scale) self.setDrawingScale(drawing.scale);
+  function loadDrawing(drawing) {
+    if (drawing) {
+      if (!drawing.rotation) drawing.rotation = 0;
+      self.setBackgroundImage(drawing.imagePath, drawing.rotation);
+      self.setActiveRevisionId(drawing.id);
+      self.setActiveRevisionName(drawing.name);
+      if (drawing.scale) self.setDrawingScale(drawing.scale);
+    }
   }
-}
 
   function loadAnnotations(annotations, drawing, defaultSelectedId) {
-    // if (drawing) {
-    //   if (!drawing.rotation) drawing.rotation = 0;
-    //   self.setBackgroundImage(drawing.imagePath, drawing.rotation);
-    //   self.setActiveRevisionId(drawing.id);
-    //   self.setActiveRevisionName(drawing.name);
-    //   if (drawing.scale) self.setDrawingScale(drawing.scale);
-    // }
 
     if (annotations) {
       self.processEvent.select = false;
@@ -29998,13 +29993,8 @@ function loadDrawing(drawing) {
         disableByGroupType("linkedView", false);
       }
 
-
       //   drawTestShape();
     }
-
-
-   // setViewport(self.viewport);
-
 
     self.callback({
       name: self.CALLBACK.annotationsLoadedCallback,
@@ -30034,8 +30024,8 @@ function loadDrawing(drawing) {
     self.processEvent.select = false;
     self.canvas.remove(...self.canvas.getObjects().concat());
     self.canvas.clear();
-    self.canvas.setZoom(1); 
-    self.canvas.setDimensions({width: 300, height: 150});
+    self.canvas.setZoom(1);
+    self.canvas.setDimensions({ width: 300, height: 150 });
     self.canvas.requestRenderAll();
     self.processEvent.select = true;
     self.callback({
@@ -30057,18 +30047,18 @@ function loadDrawing(drawing) {
     }
     if (tool !== "") {
       self.canvas.isDrawingMode = false;
-      self.canvas.defaultCursor = "crosshair";
-      self.canvas.hoverCursor = 'crosshair';
+      self.utils.setCursors(self.CURSORS.activeTool,self.CURSORS.activeTool);
       self.runInProgress = true;
       disableAll();
     } else {
-      self.canvas.defaultCursor = "pointer";
-      self.canvas.hoverCursor = 'move';
+      self.utils.setCursors(self.CURSORS.default,self.CURSORS.hover);
       self.runInProgress = false;
       enableAll();
     }
-    self.canvas.fire(self.EVENTS.startRun, { tool: tool });
-    setHoverCursor(tool);
+
+    if (self.runInProgress) {
+      self.canvas.fire(self.EVENTS.startRun, { tool: tool });
+    }
   }
 
   function changeMode(mode) {
@@ -30091,9 +30081,7 @@ function loadDrawing(drawing) {
       enableAll();
     }
 
-    setHoverCursor(mode.tool);
-
-    self.canvas.selection = self.mode.name !== "Pan" && self.mode.name !== "Align";
+   // self.canvas.selection = self.mode.name !== "Pan" && self.mode.name !== "Align";
     self.canvas.selection = false;
   }
 
@@ -30104,147 +30092,147 @@ function loadDrawing(drawing) {
   }
 
   //TODO verify if this is still being called
-  function updateAnnotation(object, properties, updateGroup, context) {
-    var objectsToSave = [];
+  // function updateAnnotation(object, properties, updateGroup, context) {
+  //   var objectsToSave = [];
 
-    if (object.groupId && updateGroup) {
-      var objects = self.canvas.getObjects();
+  //   if (object.groupId && updateGroup) {
+  //     var objects = self.canvas.getObjects();
 
-      for (var obj in objects) {
-        if (objects.hasOwnProperty(obj)) {
-          if (objects[obj].groupId === object.groupId) {
-            if (objects[obj].type === "amorphousVertex") {
-              // flip the line ending if it is an arrow and this is the start point
-              if (properties.lineEnding === "arrow") {
-                if (objects[obj].ordinal === 0) {
-                  properties.lineEnding = "reverseArrow";
-                } else {
-                  properties.lineEnding = "arrow";
-                }
-              }
-            }
+  //     for (var obj in objects) {
+  //       if (objects.hasOwnProperty(obj)) {
+  //         if (objects[obj].groupId === object.groupId) {
+  //           if (objects[obj].type === "amorphousVertex") {
+  //             // flip the line ending if it is an arrow and this is the start point
+  //             if (properties.lineEnding === "arrow") {
+  //               if (objects[obj].ordinal === 0) {
+  //                 properties.lineEnding = "reverseArrow";
+  //               } else {
+  //                 properties.lineEnding = "arrow";
+  //               }
+  //             }
+  //           }
 
-            var strokeColor = properties.getChangeOrDefault("stroke", objects[obj]);
-            if (objects[obj].groupType === "highlighter") {
-              strokeColor = self.utils.convertHexToRGBA(properties.stroke, 40);
-            }
+  //           var strokeColor = properties.getChangeOrDefault("stroke", objects[obj]);
+  //           if (objects[obj].groupType === "highlighter") {
+  //             strokeColor = self.utils.convertHexToRGBA(properties.stroke, 40);
+  //           }
 
-            var linePattern = properties.getChangeOrDefault("linePattern", objects[obj]);
+  //           var linePattern = properties.getChangeOrDefault("linePattern", objects[obj]);
 
-            objects[obj].set({
-              baseStroke: strokeColor,
-              baseVertexStroke: properties.getChangeOrDefault("vertexStroke", objects[obj], "baseVertexStroke"),
-              baseFill: properties.getChangeOrDefault("fill", objects[obj], "baseFill"),
-              strokeDashArray: linePattern.strokeDashArray,
-              baseStrokeDashArray: linePattern.strokeDashArray,
-              linePattern: linePattern,
-              strokeWidth: properties.getChangeOrDefault("strokeWidth", objects[obj]),
-              radius: properties.getChangeOrDefault("radius", objects[obj]),
-              label: properties.getChangeOrDefault("label", objects[obj]),
-              text: properties.getChangeOrDefault("label", objects[obj], "text"),
-              selectable: properties.getChangeOrDefault("selectable", objects[obj]),
-              fontSize: properties.getChangeOrDefault("fontSize", objects[obj]),
-              fontWeight: properties.getChangeOrDefault("fontWeight", objects[obj]),
-              fontFamily: properties.getChangeOrDefault("fontFamily", objects[obj]),
-              apprentice: properties.getChangeOrDefault("apprentice", objects[obj]),
-              //elevation: properties.getChangeOrDefault('elevation', objects[obj]),
-              detailScale: properties.getChangeOrDefault("detailScale", objects[obj]),
-              version: self.annotationVersion,
-              lineEnding: properties.getChangeOrDefault("lineEnding", objects[obj]),
-              layer: properties.getChangeOrDefault("layer", objects[obj]),
-              layerId: properties.getChangeOrDefault("layerId", objects[obj])
-            });
+  //           objects[obj].set({
+  //             baseStroke: strokeColor,
+  //             baseVertexStroke: properties.getChangeOrDefault("vertexStroke", objects[obj], "baseVertexStroke"),
+  //             baseFill: properties.getChangeOrDefault("fill", objects[obj], "baseFill"),
+  //             strokeDashArray: linePattern.strokeDashArray,
+  //             baseStrokeDashArray: linePattern.strokeDashArray,
+  //             linePattern: linePattern,
+  //             strokeWidth: properties.getChangeOrDefault("strokeWidth", objects[obj]),
+  //             radius: properties.getChangeOrDefault("radius", objects[obj]),
+  //             label: properties.getChangeOrDefault("label", objects[obj]),
+  //             text: properties.getChangeOrDefault("label", objects[obj], "text"),
+  //             selectable: properties.getChangeOrDefault("selectable", objects[obj]),
+  //             fontSize: properties.getChangeOrDefault("fontSize", objects[obj]),
+  //             fontWeight: properties.getChangeOrDefault("fontWeight", objects[obj]),
+  //             fontFamily: properties.getChangeOrDefault("fontFamily", objects[obj]),
+  //             apprentice: properties.getChangeOrDefault("apprentice", objects[obj]),
+  //             //elevation: properties.getChangeOrDefault('elevation', objects[obj]),
+  //             detailScale: properties.getChangeOrDefault("detailScale", objects[obj]),
+  //             version: self.annotationVersion,
+  //             lineEnding: properties.getChangeOrDefault("lineEnding", objects[obj]),
+  //             layer: properties.getChangeOrDefault("layer", objects[obj]),
+  //             layerId: properties.getChangeOrDefault("layerId", objects[obj])
+  //           });
 
-            if (objects[obj].groupType === "stickyNote") {
-              objects[obj].set({
-                backgroundColor: properties.getChangeOrDefault("fill", objects[obj], "backgroundColor")
-              });
-            }
+  //           if (objects[obj].groupType === "stickyNote") {
+  //             objects[obj].set({
+  //               backgroundColor: properties.getChangeOrDefault("fill", objects[obj], "backgroundColor")
+  //             });
+  //           }
 
-            if (properties.lineEnding === "reverseArrow") {
-              properties.lineEnding = "arrow"; //reset arrow after setting first one
-            }
+  //           if (properties.lineEnding === "reverseArrow") {
+  //             properties.lineEnding = "arrow"; //reset arrow after setting first one
+  //           }
 
-            self.utils.setObjectSpecialStyle(objects[obj]);
+  //           self.utils.setObjectSpecialStyle(objects[obj]);
 
-            objects[obj].dirty = true;
+  //           objects[obj].dirty = true;
 
-            objectsToSave.push(objects[obj]);
-          }
-        }
-      }
-    } else {
-      // flip the line ending if it is an arrow and this is the start point
-      if (object.type === "amorphousVertex" && properties.lineEnding === "arrow") {
-        if (object.ordinal === 0) {
-          properties.lineEnding = "reverseArrow";
-        }
-      }
+  //           objectsToSave.push(objects[obj]);
+  //         }
+  //       }
+  //     }
+  //   } else {
+  //     // flip the line ending if it is an arrow and this is the start point
+  //     if (object.type === "amorphousVertex" && properties.lineEnding === "arrow") {
+  //       if (object.ordinal === 0) {
+  //         properties.lineEnding = "reverseArrow";
+  //       }
+  //     }
 
-      var strokeColor = properties.getChangeOrDefault("stroke", object);
-      if (object.groupType === "highlighter") {
-        strokeColor = self.utils.convertHexToRGBA(properties.stroke, 40);
-      }
+  //     var strokeColor = properties.getChangeOrDefault("stroke", object);
+  //     if (object.groupType === "highlighter") {
+  //       strokeColor = self.utils.convertHexToRGBA(properties.stroke, 40);
+  //     }
 
-      var linePattern = properties.getChangeOrDefault("linePattern", object);
+  //     var linePattern = properties.getChangeOrDefault("linePattern", object);
 
-      object.set({
-        baseStroke: strokeColor,
-        baseVertexStroke: properties.getChangeOrDefault("vertexStroke", object, "baseVertexStroke"),
-        baseFill: properties.getChangeOrDefault("fill", object, "baseFill"),
-        strokeDashArray: linePattern.strokeDashArray,
-        baseStrokeDashArray: linePattern.strokeDashArray,
-        linePattern: linePattern,
-        strokeWidth: properties.getChangeOrDefault("strokeWidth", object),
-        radius: properties.getChangeOrDefault("radius", object),
-        label: properties.getChangeOrDefault("label", object),
-        text: properties.getChangeOrDefault("label", object, "text"),
-        selectable: properties.getChangeOrDefault("selectable", object),
-        fontSize: properties.getChangeOrDefault("fontSize", object),
-        fontWeight: properties.getChangeOrDefault("fontWeight", object),
-        fontFamily: properties.getChangeOrDefault("fontFamily", object),
-        apprentice: properties.getChangeOrDefault("apprentice", object),
-        elevation: properties.getChangeOrDefault("elevation", object),
-        detailScale: properties.getChangeOrDefault("detailScale", object),
-        version: self.annotationVersion,
-        lineEnding: properties.getChangeOrDefault("lineEnding", object),
-        counted: properties.getChangeOrDefault("counted", object),
-        adder: properties.getChangeOrDefault("adder", object),
-        isoLength: properties.getChangeOrDefault("isoLength", object)
-      });
+  //     object.set({
+  //       baseStroke: strokeColor,
+  //       baseVertexStroke: properties.getChangeOrDefault("vertexStroke", object, "baseVertexStroke"),
+  //       baseFill: properties.getChangeOrDefault("fill", object, "baseFill"),
+  //       strokeDashArray: linePattern.strokeDashArray,
+  //       baseStrokeDashArray: linePattern.strokeDashArray,
+  //       linePattern: linePattern,
+  //       strokeWidth: properties.getChangeOrDefault("strokeWidth", object),
+  //       radius: properties.getChangeOrDefault("radius", object),
+  //       label: properties.getChangeOrDefault("label", object),
+  //       text: properties.getChangeOrDefault("label", object, "text"),
+  //       selectable: properties.getChangeOrDefault("selectable", object),
+  //       fontSize: properties.getChangeOrDefault("fontSize", object),
+  //       fontWeight: properties.getChangeOrDefault("fontWeight", object),
+  //       fontFamily: properties.getChangeOrDefault("fontFamily", object),
+  //       apprentice: properties.getChangeOrDefault("apprentice", object),
+  //       elevation: properties.getChangeOrDefault("elevation", object),
+  //       detailScale: properties.getChangeOrDefault("detailScale", object),
+  //       version: self.annotationVersion,
+  //       lineEnding: properties.getChangeOrDefault("lineEnding", object),
+  //       counted: properties.getChangeOrDefault("counted", object),
+  //       adder: properties.getChangeOrDefault("adder", object),
+  //       isoLength: properties.getChangeOrDefault("isoLength", object)
+  //     });
 
-      if (object.type.toLowerCase() === "stickynote") {
-        object.set({
-          backgroundColor: properties.getChangeOrDefault("fill", object, "baseFill") // the backgroundColor property is used in stickyNote control
-        });
-      }
+  //     if (object.type.toLowerCase() === "stickynote") {
+  //       object.set({
+  //         backgroundColor: properties.getChangeOrDefault("fill", object, "baseFill") // the backgroundColor property is used in stickyNote control
+  //       });
+  //     }
 
-      self.utils.setObjectSpecialStyle(object);
+  //     self.utils.setObjectSpecialStyle(object);
 
-      if (object.decorations) {
-        object.updateDecorations();
-      }
+  //     if (object.decorations) {
+  //       object.updateDecorations();
+  //     }
 
-      object.dirty = true;
-      objectsToSave.push(object);
-    }
+  //     object.dirty = true;
+  //     objectsToSave.push(object);
+  //   }
 
-    self.canvas.requestRenderAll();
+  //   self.canvas.requestRenderAll();
 
-    if (updateGroup) {
-      self.data.saveObjects(objectsToSave, false, false, true, context);
-    } else {
-      self.data.saveGroupByObject(object, false, false, true, context);
-    }
+  //   if (updateGroup) {
+  //     self.data.saveObjects(objectsToSave, false, false, true, context);
+  //   } else {
+  //     self.data.saveGroupByObject(object, false, false, true, context);
+  //   }
 
-    self.bindObjectDecorations();
+  //   self.bindObjectDecorations();
 
-    objectsToSave.length = 0;
+  //   objectsToSave.length = 0;
 
-    selectObjectsByGroupId(object.groupId, false);
+  //   selectObjectsByGroupId(object.groupId, false);
 
-    properties.clearChanges();
-  }
+  //   properties.clearChanges();
+  // }
 
   function updateAnnotationReview(object, properties) {
     if (object !== null && object !== undefined) {
@@ -30900,9 +30888,7 @@ function loadDrawing(drawing) {
   function setBackgroundImage(imageUrl, rotation) {
     var center = self.canvas.getCenter();
 
-    self.canvas.setBackgroundImage(imageUrl,
-      setInitialDimensions.bind(self.viewport),
-       {
+    self.canvas.setBackgroundImage(imageUrl, setInitialDimensions.bind(self.viewport), {
       top: center.top,
       left: center.left,
       stroke: "red",
@@ -31061,23 +31047,7 @@ function loadDrawing(drawing) {
     changeReviewAnnotationZOrder(reviewAnnotations);
     self.canvas.requestRenderAll();
 
-    self.callback({ name: self.CALLBACK.reviewAnnotationsDrawnCallback, type: "notify", data: {reviewAnnotations:reviewAnnotations } });
-  }
-
-  /**
-   * set hover cursor for each controls of canvas;
-   * @param tool - the 'tool' property from tools of the toolbar; if the 'tool' param is null or undefine then the value of hoverCursor property for each control
-   * of canvas is the value of hoverCursor canvas property
-   */
-  function setHoverCursor(tool) {
-    var objects = self.canvas.getObjects();
-    var hoverCursor = tool && tool.hoverCursor ? tool.hoverCursor : self.canvas.hoverCursor;
-
-    for (var i = 0; i < objects.length; i++) {
-      objects[i].hoverCursor = hoverCursor;
-    }
-
-    self.canvas.requestRenderAll();
+    self.callback({ name: self.CALLBACK.reviewAnnotationsDrawnCallback, type: "notify", data: { reviewAnnotations: reviewAnnotations } });
   }
 
   function getObjectsByGroupId(groupId) {
@@ -31087,6 +31057,157 @@ function loadDrawing(drawing) {
   return self;
 })(MEPCanvas || {});
 
+var MEPCanvas = (function (self) {
+
+    // Default canvas config 
+ 
+    self.SCREEN_DPI = 96;
+    self.DRAWING_DPI = 150;
+    self.DPCM = 37.795276;
+    self.CMMULTIPLIER = 2.54;
+    self.DECIMALS = 2;
+    self.SCALEMULTIPLIER = 1;
+    self.PANSTEP = 25;
+    self.DRAWINGSCALE = {
+        scaleType: 'NoScale',
+        screenLength: 1,
+        screenUoM: {
+            name: 'Inches',
+            abbreviation: 'In',
+            IsMetric: false
+        },
+        drawingLength: 10, 
+        drawingUoM: {
+            name: 'Feet',
+            abbreviation: 'ft',
+            IsMetric: false
+        }
+    };
+
+    self.HOTKEYS = {
+        E: 69,
+        I: 73,
+        Enter: 13,
+        Backspace: 8,
+        Delete: 46,
+        Escape: 27,
+        spacebar: 32
+    };
+
+    self.SELECT_STYLE = {
+        apprentice: {
+            border: '#a94442',
+            borderDashArray: [4, 2], 
+            corner: '#a94442',
+            cornerSize: 6,
+            borderScaleFactor: 2,
+            padding: 2
+        },
+        unlinked: {
+            border: 'rgba(255, 190, 0, 0.8)',
+            borderDashArray: [4, 2], 
+            corner: '#31708f',
+            cornerSize: 6,
+            borderScaleFactor: 3,
+            padding: 2
+        },
+        linked: {
+            border: 'rgba(255, 190, 0, 0.8)',
+            borderDashArray: [4, 2],
+            corner: '#3c763d',
+            cornerSize: 6,
+            borderScaleFactor: 2,
+            padding: 2
+        }
+
+    };
+
+    self.ELEVATION_INDICATOR = {
+        above: [0, 0],
+        below: [4, 4]
+    };
+
+    self.SELECT_SHADOW = {
+        color: 'rgba(0, 67, 123, 0.9)', 
+        blur: 10,
+        offsetX: 0,
+        offsetY: 0,
+        affectStroke: true
+    }; 
+
+    self.UNLINKED_SHADOW = {
+        color: 'rgba(0, 83, 239, 0.9)',
+        blur: 6,
+        offsetX: 0,
+        offsetY: 0,
+        affectStroke: true
+    };
+
+    self.GROUP_TYPE = {
+        arrow: 'arrow',        
+        calibrationLine: 'calibrationLine',
+        circle: 'circle',
+        connectedLine: 'connectedLine',
+        connectedPolygon: 'connectedPolygon',
+        dimensionLine: 'dimensionLine',
+        highlighter: 'highlighter',
+        linkedView: 'linkedView',
+        pointGroup: 'pointGroup', 
+        rectangle: 'rectangle',
+        rectangleWorkspace: 'rectangleWorkspace',
+        searchBox: 'searchBox',
+        stickyNote: 'stickyNote'
+    };
+
+    self.CALLBACK = {
+        saveAnnotationsCallBack: 'saveAnnotationsCallBack',
+        notifyActionPreventedCallBack: 'notifyActionPreventedCallBack',
+        startLoadScreenCallBack: 'startLoadScreenCallBack',
+        completeLoadScreenCallBack: 'completeLoadScreenCallBack',
+        annotationsLoadedCallback: 'annotationsLoadedCallback',   
+        drawingLoadedCallback: 'drawingLoadedCallback',     
+        unloadAnnotationsCallback: 'unloadAnnotationsCallback',
+        objectsSelectedCallBack: 'objectsSelectedCallBack',
+        deleteAnnotationCallBack: 'deleteAnnotationCallBack',
+        toolChangedCallBack: 'toolChangedCallBack',
+        openContextMenuCallBack: 'openContextMenuCallBack',
+        closeContextMenuCallBack: 'closeContextMenuCallBack',
+        selectionClearedCallBack: 'selectionClearedCallBack',
+        displayTooltipCallBack: 'displayTooltipCallBack',
+        patternSearchAreaCallBack: 'patternSearchAreaCallBack',
+        AutoCountAreaCallBack: 'AutoCountAreaCallBack',
+        calibrationCompleteCallBack: 'calibrationCompleteCallBack',
+        presentCalibratedScaleCallBack: 'presentCalibratedScaleCallBack',
+        getCurrentRunCallBack: 'getCurrentRunCallBack',
+        continueRunCallBack: 'continueRunCallBack',
+        cancelRunCallBack: 'cancelRunCallBack',
+        displayVerticalInputCallback: 'displayVerticalInputCallback',
+        linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
+        linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced',
+        reviewAnnotationsDrawnCallback: 'reviewAnnotationsDrawnCallback',
+        updateAnnotationReviewCallback: 'updateAnnotationReviewCallback'
+    };
+
+    self.EVENTS = {
+        startRun: 'custom:startRun',
+        endRun: 'custom:endRun',
+        cancelRun: 'custom:cancelRun',
+        toggleCrosshair: 'custom:toggleCrosshair',
+        setElevation: 'custom:setElevation',
+        calculateCalibration: 'custom:calculateCalibration',
+        cleanupCalibration: 'custom:cleanupCalibration',
+        newObjectAdded: 'custom:newObjectAdded'
+    };
+
+    self.CURSORS = {
+        default: 'grab',
+        panning: 'grabbing',
+        hover: 'move',
+        activeTool: 'crosshair'
+    }
+
+    return self;
+}(MEPCanvas || {}));
 var MEPCanvas = (function(self) {
   //various calculation helpers
 
@@ -31563,149 +31684,6 @@ var MEPCanvas = (function(self) {
   return self;
 })(MEPCanvas || {});
 
-var MEPCanvas = (function (self) {
-
-    // Default canvas constants 
-    // TODO Move groupType and object string literals into here
-    self.SCREEN_DPI = 96;
-    self.DRAWING_DPI = 150;
-    self.DPCM = 37.795276;
-    self.CMMULTIPLIER = 2.54;
-    self.DECIMALS = 2;
-    self.SCALEMULTIPLIER = 1;
-    self.DRAWINGSCALE = {
-        scaleType: 'NoScale',
-        screenLength: 1,
-        screenUoM: {
-            name: 'Inches',
-            abbreviation: 'In',
-            IsMetric: false
-        },
-        drawingLength: 10, 
-        drawingUoM: {
-            name: 'Feet',
-            abbreviation: 'ft',
-            IsMetric: false
-        }
-    };
-
-    self.HOTKEYS = {
-        E: 69,
-        I: 73,
-        Enter: 13,
-        Backspace: 8,
-        Delete: 46,
-        Escape: 27,
-        Spacebar: 32
-    };
-
-    self.SELECT_STYLE = {
-        apprentice: {
-            border: '#a94442',
-            borderDashArray: [4, 2], 
-            corner: '#a94442',
-            cornerSize: 6,
-            borderScaleFactor: 2,
-            padding: 2
-        },
-        unlinked: {
-            border: 'rgba(255, 190, 0, 0.8)',
-            borderDashArray: [4, 2], 
-            corner: '#31708f',
-            cornerSize: 6,
-            borderScaleFactor: 3,
-            padding: 2
-        },
-        linked: {
-            border: 'rgba(255, 190, 0, 0.8)',
-            borderDashArray: [4, 2],
-            corner: '#3c763d',
-            cornerSize: 6,
-            borderScaleFactor: 2,
-            padding: 2
-        }
-
-    };
-
-    self.ELEVATION_INDICATOR = {
-        above: [0, 0],
-        below: [4, 4]
-    };
-
-    self.SELECT_SHADOW = {
-        color: 'rgba(0, 67, 123, 0.9)', 
-        blur: 10,
-        offsetX: 0,
-        offsetY: 0,
-        affectStroke: true
-    }; 
-
-    self.UNLINKED_SHADOW = {
-        color: 'rgba(0, 83, 239, 0.9)',
-        blur: 6,
-        offsetX: 0,
-        offsetY: 0,
-        affectStroke: true
-    };
-
-    self.GROUP_TYPE = {
-        arrow: 'arrow',        
-        calibrationLine: 'calibrationLine',
-        circle: 'circle',
-        connectedLine: 'connectedLine',
-        connectedPolygon: 'connectedPolygon',
-        dimensionLine: 'dimensionLine',
-        highlighter: 'highlighter',
-        linkedView: 'linkedView',
-        pointGroup: 'pointGroup', 
-        rectangle: 'rectangle',
-        rectangleWorkspace: 'rectangleWorkspace',
-        searchBox: 'searchBox',
-        stickyNote: 'stickyNote'
-    };
-
-    self.CALLBACK = {
-        saveAnnotationsCallBack: 'saveAnnotationsCallBack',
-        notifyActionPreventedCallBack: 'notifyActionPreventedCallBack',
-        startLoadScreenCallBack: 'startLoadScreenCallBack',
-        completeLoadScreenCallBack: 'completeLoadScreenCallBack',
-        annotationsLoadedCallback: 'annotationsLoadedCallback',   
-        drawingLoadedCallback: 'drawingLoadedCallback',     
-        unloadAnnotationsCallback: 'unloadAnnotationsCallback',
-        objectsSelectedCallBack: 'objectsSelectedCallBack',
-        deleteAnnotationCallBack: 'deleteAnnotationCallBack',
-        toolChangedCallBack: 'toolChangedCallBack',
-        openContextMenuCallBack: 'openContextMenuCallBack',
-        closeContextMenuCallBack: 'closeContextMenuCallBack',
-        selectionClearedCallBack: 'selectionClearedCallBack',
-        displayTooltipCallBack: 'displayTooltipCallBack',
-        patternSearchAreaCallBack: 'patternSearchAreaCallBack',
-        AutoCountAreaCallBack: 'AutoCountAreaCallBack',
-        calibrationCompleteCallBack: 'calibrationCompleteCallBack',
-        presentCalibratedScaleCallBack: 'presentCalibratedScaleCallBack',
-        getCurrentRunCallBack: 'getCurrentRunCallBack',
-        continueRunCallBack: 'continueRunCallBack',
-        cancelRunCallBack: 'cancelRunCallBack',
-        displayVerticalInputCallback: 'displayVerticalInputCallback',
-        linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
-        linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced',
-        reviewAnnotationsDrawnCallback: 'reviewAnnotationsDrawnCallback',
-        updateAnnotationReviewCallback: 'updateAnnotationReviewCallback'
-    };
-
-    self.EVENTS = {
-        startRun: 'custom:startRun',
-        endRun: 'custom:endRun',
-        cancelRun: 'custom:cancelRun',
-        toggleCrosshair: 'custom:toggleCrosshair',
-        setElevation: 'custom:setElevation',
-        calculateCalibration: 'custom:calculateCalibration',
-        cleanupCalibration: 'custom:cleanupCalibration',
-        newObjectAdded: 'custom:newObjectAdded'
-    }
-
-    return self;
-}(MEPCanvas || {}));
 var MEPCanvas = (function(self) {
   /**
    * data persistence functions
@@ -31903,10 +31881,12 @@ var MEPCanvas = (function(self) {
         return false;
       }
 
-      if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
-        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "User Account does not have permissions to delete another users takeoff." } });
-        return false;
-      }
+      // Disabled per HON-1729
+      //TODO re-enable when we have clearer requirements
+      // if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
+      //   self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "User Account does not have permissions to delete another users takeoff." } });
+      //   return false;
+      // }
 
       self.utils.clearCanvasTextObjects();
 
@@ -32735,7 +32715,7 @@ var MEPCanvas = (function(self) {
             object.lockScalingX = false;
             object.lockScalingY = false;
           } else {
-            object.hasControls = object.hasBorders =  false;
+            object.hasControls = object.hasBorders = false;
             object.lockRotation = true;
             object.lockScalingX = true;
             object.lockScalingY = true;
@@ -32932,7 +32912,7 @@ var MEPCanvas = (function(self) {
         selectMode: false,
         groupMode: true
       };
-      self.canvas.defaultCursor = "default";
+      self.canvas.defaultCursor = "grab";
       self.canvas.hoverCursor = "move";
       self.runInProgress = false;
 
@@ -32941,8 +32921,27 @@ var MEPCanvas = (function(self) {
       }
       self.enableAll();
       self.callback({ name: self.CALLBACK.toolChangedCallBack, type: "notify", data: { tool: self.tool, activeToolId: null } });
+    },
 
-      self.setHoverCursor();
+    /**
+     * set hover cursor for each controls of canvas;
+     * @param tool - the 'tool' property from tools of the toolbar; if the 'tool' param is null or undefine then the value of hoverCursor property for each control
+     * of canvas is the value of hoverCursor canvas property
+     */
+    setHoverCursor: function(tool) {
+      var objects = self.canvas.getObjects();
+      var hoverCursor = tool && tool.hoverCursor ? tool.hoverCursor : self.canvas.hoverCursor;
+
+      for (var i = 0; i < objects.length; i++) {
+        objects[i].hoverCursor = hoverCursor;
+      }
+
+      self.canvas.requestRenderAll();
+    },
+
+    setCursors: function(canvas, hover){
+      self.canvas.defaultCursor = canvas;
+      self.canvas.hoverCursor = hover;
     },
 
     generateGuid: function() {
@@ -33309,7 +33308,7 @@ var MEPCanvas = (function(self) {
       }
     },
 
-    connectLineByOrdinal(connection, ordinal, connectedObjects ) {
+    connectLineByOrdinal(connection, ordinal, connectedObjects) {
       // move inc line from object to next vertex in connectedObjects
 
       for (var obj in connectedObjects) {
@@ -33502,65 +33501,74 @@ var MEPCanvas = (function(self) {
   return self;
 })(MEPCanvas || {});
 
-var MEPCanvas = (function (self) {
-    // key handler for canvas events
-    // needs to be consolidated with angular key event handlers or rethought entirely 
-    self.bindKeyboardEvents = function () {
+var MEPCanvas = (function(self) {
+  // key handler for canvas events
+  // needs to be consolidated with angular key event handlers or rethought entirely
+  self.bindKeyboardEvents = function() {
+    var lastDownTarget;
+    var element = self.canvas.upperCanvasEl;
 
-        var lastDownTarget;
-        var element = self.canvas.upperCanvasEl;
+    $(document).mousedown(function(e) {
+      if (lastDownTarget) {
+        if (e.target.id !== "addToRunClick") {
+          lastDownTarget = e.target;
+        }
+      } else {
+        lastDownTarget = e.target;
+      }
+    });
 
-        $(document)
-            .mousedown(function (e) {
+    $(document).keydown(function(e) {
+      if (lastDownTarget === element && $(":focus").length === 0) {
+        // monitor hot keys
+        self.keys.pressedKeys[e.keyCode] = 1;
+        self.keys.manager.keyHandler(e);
+        self.keys.active = e.key;
+        self.keys.activeCode = e.keyCode;
+        self.keys.shift = e.shiftKey;
+        self.keys.ctrl = e.ctrlKey;
+        self.keys.alt = e.altKey;
+        if (self.keys.activeCode === self.HOTKEYS.spacebar) {
+          self.utils.setCursors(self.CURSORS.default, self.CURSORS.hover);
+        }
+        self.canvas.fire("key:down", e);
 
-                if (lastDownTarget) {
-                    if (e.target.id !== 'addToRunClick') {
-                        lastDownTarget = e.target;
-                    }
-                } else {
-                    lastDownTarget = e.target;
-                }
-            });
+        // Prevent bubbling
+        // Keyboard events should use our key:down method
+        // Helps stop page scrolling when using cursor keys
 
-        $(document)
-            .keydown(function (e) {
-                if (lastDownTarget === element && $(':focus').length === 0) {
-                    // monitor hot keys
-                    self.keys.pressedKeys[e.keyCode] = 1;
-                    self.keys.manager.keyHandler(e);
-                    self.keys.active = e.key;
-                    self.canvas.fire("key:down", e);
+        // I re-enabled bubbling to fix the pass through to the UI hotkey handler in angular, did not see an issue with cursor keys
+        return true;
+      }
+    });
 
-                    // Prevent bubbling
-                    // Keyboard events should use our key:down method
-                    // Helps stop page scrolling when using cursor keys
+    $(document).keyup(function(e) {
+      if (lastDownTarget === element && $(":focus").length === 0) {
+        // turn off hotkeys.
+        self.keys.pressedKeys[e.keyCode] = 0;
+        self.keys.active = null;
+        self.keys.activeCode = null;
+        self.keys.shift = false;
+        self.keys.ctrl = false;
+        self.keys.alt = false;
+        self.canvas.fire("key:up", e);
+        if (self.runInProgress) {
+          self.utils.setCursors(self.CURSORS.activeTool, self.CURSORS.activeTool);
+        }
+        e.preventDefault();
+        // Prevent bubbling
+        // Keyboard events should use our key:up method
+        // Helps stop page scrolling when using cursor keys
 
-                    // I re-enabled bubbling to fix the pass through to the UI hotkey handler in angular, did not see an issue with cursor keys
-                    return true;
-                }
-            });
+        // I re-enabled bubbling to fix the pass through to the UI hotkey handler in angular, did not see an issue with cursor keys
+        return true;
+      }
+    });
+  };
 
-        $(document)
-            .keyup(function (e) {
-                if (lastDownTarget === element && $(":focus").length === 0) {
-                    // turn off hotkeys.
-                    self.keys.pressedKeys[e.keyCode] = 0;
-                    self.keys.active = '';
-                    self.canvas.fire("key:up", e);
-                    e.preventDefault();
-                    // Prevent bubbling
-                    // Keyboard events should use our key:up method
-                    // Helps stop page scrolling when using cursor keys
+  return self;
+})(MEPCanvas || {});
 
-                    // I re-enabled bubbling to fix the pass through to the UI hotkey handler in angular, did not see an issue with cursor keys
-                    return true;
-                }
-            });
-
-    };
-
-    return self;
-}(MEPCanvas || {}));
 var MEPCanvas = (function(self) {
   //Object event functions, handlers for object moving, modified and added events
 
@@ -33861,10 +33869,27 @@ var MEPCanvas = (function(self) {
       return "Auto Count" === self.mode.name;
     };
 
+    var canPan = function(event) {
+      let button = -1;
+      if(event && event.button)
+        button = event.button;
+
+      let allowed = !isPatternSearch() && !self.hasTarget && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar || button === 1);
+
+      return allowed;
+    };
+
+    var panKey = function(key) {
+      var panKeys = [37, 38, 39, 40];
+      var allowed = panKeys.includes(key);
+      return allowed;
+    };
+
     self.canvas.on("mouse:down:before", function(event) {
-      if (!mouseDown && !isPatternSearch() && !self.runInProgress && (!self.hasTarget || event.e.which === 2)) {
-        self.canvas.defaultCursor = "grabbing"; // does not always show grabbing cursor, no clue why
-        self.canvas.hoverCursor = "grabbing";
+      if (canPan(event.e) && !mouseDown) {
+        self.utils.setCursors(self.CURSORS.panning, self.CURSORS.panning);
+        // self.canvas.defaultCursor = "grabbing"; // does not always show grabbing cursor, no clue why
+        // self.canvas.hoverCursor = "grabbing";
         mouseDown = true;
         self.canvas.selection = false;
 
@@ -33873,8 +33898,38 @@ var MEPCanvas = (function(self) {
     });
 
     self.canvas.on("mouse:move", function(event) {
-      if (!self.runInProgress && mouseDown) {
+      if (mouseDown) {
         var delta = new fabric.Point(event.e.movementX, event.e.movementY);
+        self.canvas.relativePan(delta);
+        self.canvas.requestRenderAll();
+      }
+    });
+
+    self.canvas.on("key:down", function(event) {
+      if (panKey(event.keyCode)) {
+
+        var delta;
+
+        switch (event.keyCode) {
+          case 37:
+            delta = new fabric.Point(-self.PANSTEP * self.canvas.getZoom(), 0);
+            break;
+          case 38:
+            delta = new fabric.Point(0, -self.PANSTEP * self.canvas.getZoom());
+            break;
+
+          case 39:
+            delta = new fabric.Point(self.PANSTEP * self.canvas.getZoom(), 0);
+            break;
+
+          case 40:
+            delta = new fabric.Point(0, self.PANSTEP * self.canvas.getZoom());
+            break;
+
+          default:
+            break;
+        }
+
         self.canvas.relativePan(delta);
         self.canvas.requestRenderAll();
       }
@@ -33882,14 +33937,15 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on("mouse:up", function(event) {
       if (mouseDown) {
-        self.canvas.defaultCursor = "default";
-        self.canvas.hoverCursor = "move";
-        self.canvas.selection = true;
+        if(self.runInProgress){
+          self.utils.setCursors(self.CURSORS.activeTool,self.CURSORS.activeTool);
+        }else {
+          self.utils.setCursors(self.CURSORS.default, self.CURSORS.hover);
+        }
 
+        self.canvas.selection = true;
         mouseDown = false;
       }
-      //   self.canvas.defaultCursor = "default";
-      //   self.canvas.hoverCursor = "move";
     });
 
     self.canvas.on("mouse:wheel", event => {
@@ -34972,7 +35028,7 @@ var MEPCanvas = (function(self) {
   // TODO refactor, this tool has become a Frankensteinian monster of epic proportions
   self.bindToolConnectedLine = function() {
     var isConnectedLine = function() {
-      return self.tool && "connectedLine" === self.tool.name;
+      return self.tool && "connectedLine" === self.tool.name && self.keys.activeCode !== 32;
     };
 
     var options = {
@@ -35121,6 +35177,7 @@ var MEPCanvas = (function(self) {
             circle = self.objects.buildCircle(options, lines[lines.length - 1].x2, lines[lines.length - 1].y2, lines[lines.length - 1], line);
             self.connections.connect(circle, connections);
           } else {
+            redrawLine();
             var connections2 = [{ attach: "end", line: lines[lines.length - 1] }, { attach: "start", line: line }];
             //  var connection2Ids = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
             circle = self.objects.buildCircle(options, line.x1, line.y1, lines[lines.length - 1], line);
@@ -35294,22 +35351,22 @@ var MEPCanvas = (function(self) {
 
         if (line.decorations) line.showDecorations(false);
 
-        var pointer = self.canvas.getPointer(event.e);
-        var x2, y2;
 
-        if (polarActive) {
-          var points = self.calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
-          x2 = points.x2;
-          y2 = points.y2;
-        } else {
-          x2 = pointer.x;
-          y2 = pointer.y;
-        }
+        
+        redrawLine();
+        // if (polarActive) {
+        //   var points = self.calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
+        //   x2 = points.x2;
+        //   y2 = points.y2;
+        // } else {
+        //   x2 = pointer.x;
+        //   y2 = pointer.y;
+        // }
 
-        line
-          .set({ x2: x2, y2: y2 })
-          .set("scaleX", self.scale)
-          .set("scaleY", self.scale);
+        // line
+        //   .set({ x2: x2, y2: y2 })
+        //   .set("scaleX", self.scale)
+        //   .set("scaleY", self.scale);
 
         if (self.keys && self.keys.active && self.keys.active.toUpperCase() === self.keybindings["disconnect"].toUpperCase()) {
           line.counted = false;
@@ -35331,6 +35388,24 @@ var MEPCanvas = (function(self) {
         self.canvas.requestRenderAll();
       }
     });
+
+    function redrawLine() {
+      var pointer = self.canvas.getPointer(event.e);
+      var x2, y2;
+      if (polarActive) {
+        var points = self.calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
+        x2 = points.x2;
+        y2 = points.y2;
+      } else {
+        x2 = pointer.x;
+        y2 = pointer.y;
+      }
+
+      line
+        .set({ x2: x2, y2: y2 })
+        .set("scaleX", self.scale)
+        .set("scaleY", self.scale);
+    }
 
     self.canvas.on("key:down", function(e) {
       if (isConnectedLine()) {
@@ -36463,7 +36538,7 @@ var MEPCanvas = (function (self) {
 var MEPCanvas = (function(self) {
   self.bindToolPointSVGGroup = function() {
     var isPointGroup = function() {
-      return self.tool && "pointGroup" === self.tool.name;
+      return self.tool && "pointGroup" === self.tool.name && self.keys.activeCode !== 32;
     };
 
     var runStarted;

@@ -36,7 +36,7 @@
     },
     "expandCollapseIcon": {
         "expand": "ticons ticons-chevron_down",
-        "collapse": "ticons ticons-chevron_right"
+        "collapse": "ticons ticons-chevron_down"
     },
     "buttonText": {
         "newTable": "NEW TABLE"

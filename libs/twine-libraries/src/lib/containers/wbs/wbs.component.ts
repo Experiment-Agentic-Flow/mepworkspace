@@ -1,9 +1,8 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
-
+import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -19,18 +18,33 @@ export class WbsComponent implements OnInit, OnDestroy {
   hierarchyLevelsApplied: number;
   hierarchies: any;
   wbsTypeData: any;
+  wbses: WbsVM[];
+  allWbses: WbsVM[] = [];
 
-  constructor(private router: Router,private systemWbsesFacade: SystemwbsesFacade) {}
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
 
   ngOnInit() {
-    this.systemWbsSub = this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
-      if (createdWbsType) {
-        this.hierarchies = createdWbsType.filter(f => f.parentWorkBreakDownTypeId != null);
-        this.wbsTypeData = createdWbsType[0];
+    this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+      if (selectedWbsTypes) {
+        this.hierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
+        this.wbsTypeData = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
         this.hierarchyLevelsApplied = this.hierarchies.length;
         this.setBreadcrumbs(this.wbsTypeData.name);
+
+        let wbses: WbsEntities = [];
+        selectedWbsTypes
+          .filter(t => t.wbses != null && t.wbses.length > 0)
+          .forEach(t => {
+            wbses.push(...t.wbses);
+          });
+        this.wbses = this.formWbses(wbses);
+
+        if (this.wbses.length == 0) {
+          this.addLevel();
+        }
       }
     });
+    this.systemWbsesFacade.loadAllSystemWbses();
   }
 
   ngOnDestroy() {
@@ -38,7 +52,12 @@ export class WbsComponent implements OnInit, OnDestroy {
   }
 
   addLevel() {
-    this.isNewLevel = true;
+    let wbs = new WbsVM();
+    wbs.workBreakDownTypeId = this.hierarchies[0].id;
+    wbs.wbsType = this.hierarchies[0];
+    wbs.levelNo = 1;
+    this.wbses.push(wbs);
+    this.allWbses.push(wbs);
   }
 
   get gridContainerHeight(): string {
@@ -50,5 +69,38 @@ export class WbsComponent implements OnInit, OnDestroy {
     // TODO: Use right path if other than libraries
     this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Wbses'), '/libraries/wbs']);
     this.breadcrumbItems.push([libName, '']);
+  }
+
+  formWbses(wbses: WbsEntities): WbsVM[] {
+    let result: WbsVM[] = [];
+
+    wbses
+      .filter(wbs => wbs.parentWorkBreakDownId == null)
+      .forEach(wbs => {
+        let wbsVM = new WbsVM();
+        wbsVM.levelNo = 1;
+        wbsVM.wbsType = this.hierarchies[wbsVM.levelNo - 1];
+        wbsVM.loadFromDto(wbs);
+        result.push(wbsVM);
+        this.allWbses.push(wbsVM);
+        this.formWbes(wbses, wbsVM);
+      });
+
+    return result;
+  }
+
+  formWbes(wbses: WbsEntities, parentWbs: WbsVM) {
+    wbses
+      .filter(wbs => wbs.parentWorkBreakDownId == parentWbs.id)
+      .forEach(wbs => {
+        let wbsVM = new WbsVM();
+        wbsVM.loadFromDto(wbs);
+        wbsVM.parent = parentWbs;
+        wbsVM.levelNo = parentWbs.levelNo + 1;
+        wbsVM.wbsType = this.hierarchies[wbsVM.levelNo - 1];
+        parentWbs.childrenLevels.push(wbsVM);
+        this.allWbses.push(wbsVM);
+        this.formWbes(wbses, wbsVM);
+      });
   }
 }
