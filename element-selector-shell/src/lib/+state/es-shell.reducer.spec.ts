@@ -79,13 +79,13 @@ describe('ESShell Reducer', () => {
       manufacturers: testManufacturers,
       error: newValue,
       noContent: noDataWarning,
-      showTreeViewLoading : true
+      showTreeViewLoading: false
     },
     SelectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
-      showSelectablePropertiesLoading : false
+      showSelectablePropertiesLoading: false
     },
     Filters: {
       discipline: 'test_discipline',
@@ -291,6 +291,24 @@ describe('ESShell Reducer', () => {
           newValue,
           initialTreeViewState.noContent,
           initialTreeViewState.showTreeViewLoading
+        ],
+        [
+          ESActions.showTreeViewLoadingScreen({
+            showTreeViewLoading: false
+          }),
+          initialTreeViewState.manufacturers,
+          initialTreeViewState.error,
+          initialTreeViewState.noContent,
+          initialTreeViewState.showTreeViewLoading
+        ],
+        [
+          ESActions.showTreeViewLoadingScreen({
+            showTreeViewLoading: true
+          }),
+          initialTreeViewState.manufacturers,
+          initialTreeViewState.error,
+          initialTreeViewState.noContent,
+          initialTreeViewState.showTreeViewLoading
         ]
       )
       .it('actions', (action, expectedManufacturers, expectedError) => {
@@ -340,12 +358,21 @@ describe('ESShell Reducer', () => {
           }),
           initialSelectablePropertiesState.selectablePropertiesContent,
           initialSelectablePropertiesState.selectablePropertiesHeader
+        ] ,
+        [
+          ESActions.showSelectablePropertiesLoadingScreen({
+            showSelectablePropertiesLoading : false
+          }),
+          initialSelectablePropertiesState.showSelectablePropertiesLoading,
+          initialSelectablePropertiesState.selectablePropertiesHeader
         ],
-        /*[
-          ESActions.showTreeViewLoadingScreen({
-            showTreeViewLoading : true
-          })
-        ]*/
+        [
+          ESActions.showSelectablePropertiesLoadingScreen({
+            showSelectablePropertiesLoading : true
+          }),
+          initialSelectablePropertiesState.showSelectablePropertiesLoading,
+          initialSelectablePropertiesState.selectablePropertiesHeader
+        ] 
       )
       .it('actions', (action, expectedPropContent, expectedPropHeader) => {
         const result = reducerSelectableProperties(
@@ -423,12 +450,14 @@ describe('ESShell Reducer', () => {
     it('getTreeViewLoading', () => {
       const results = getTreeViewLoadingScreen(storeState);
       expect(results).toBe(storeState.TreeView.showTreeViewLoading);
-    })
+    });
 
     it('getSelectablePropertiesLoading', () => {
       const results = getSelectablePropertiesLoadingScreen(storeState);
-      expect(results).toBe(storeState.SelectableProperties.showSelectablePropertiesLoading);
-    })
+      expect(results).toBe(
+        storeState.SelectableProperties.showSelectablePropertiesLoading
+      );
+    });
 
     it('getTrimbleId()', () => {
       const results = getTrimbleId(storeState);
