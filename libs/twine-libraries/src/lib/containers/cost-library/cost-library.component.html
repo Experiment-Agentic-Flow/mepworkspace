@@ -87,7 +87,8 @@
         </div>
         <div class="row flex-grow-1 overflow-hidden">  
           <div class="col overflow-auto">
-            <items-container [library]="library" [selectedChipWbsTypes]="selectedChipWbsTypes" [useOptimize]="library.id === '12345'"
+            <!-- [useOptimize]="library.id === '12345'"-->
+            <items-container [library]="library" [selectedChipWbsTypes]="selectedChipWbsTypes"
               (fieldChanged)="onItemFieldChanged($event)" (itemDeleted)="onItemDeleted($event)">
             </items-container>
           </div> 
