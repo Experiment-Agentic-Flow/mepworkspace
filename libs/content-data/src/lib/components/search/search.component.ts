@@ -36,6 +36,7 @@ export class SearchComponent implements OnInit {
   }
 
   onSearch() {
+    this.facade.clearContentData();
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
       startRecordIndex: 0,

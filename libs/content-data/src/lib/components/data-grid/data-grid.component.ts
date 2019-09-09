@@ -8,7 +8,7 @@ import { ContentDataFacade } from '../../+state/content-data.facade';
   styleUrls: ['./data-grid.component.scss']
 })
 export class DataGridComponent implements OnInit {
-  fittingEntryId: string;
+  selectedItemId: string;
   searchResults$ = this.contentDataFacade.allContentData$;
   gridColumns$ = this.contentDataFacade.gridColumns$;
 
@@ -17,7 +17,7 @@ export class DataGridComponent implements OnInit {
   ngOnInit() {}
 
   rowClicked(event) {
-    this.fittingEntryId = event.data.fittingEntryID;
-    this.contentDataFacade.selectRowItem(this.fittingEntryId);
+    this.selectedItemId = event.data.fittingEntryID || event.data.tsiItemCode;
+    this.contentDataFacade.selectRowItem(this.selectedItemId);
   }
 }
