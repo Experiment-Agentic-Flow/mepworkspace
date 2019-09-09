@@ -135,6 +135,7 @@
     "tsickle": ">=0.33.1",
     "tslib": "^1.9.0",
     "tslint": "~5.18.0",
-    "typescript": "3.5.3"
+    "typescript": "3.5.3",
+    "@ngrx/schematics": "8.1.0"
   }
 }

@@ -1,4 +1,4 @@
-import { WbsTypeEntities, SystemwbsesPartialState, WbsTypeEntity } from './systemwbses.reducer';
+import { WbsTypeEntities, SystemwbsesPartialState, WbsTypeEntity, WbsEntities } from './systemwbses.reducer';
 import { systemwbsesQuery } from './systemwbses.selectors';
 
 // TODO: Fix it
@@ -7,6 +7,7 @@ xdescribe('Systemwbses Selectors', () => {
   const getSystemwbsesId = it => it['id'];
 
   let storeState: SystemwbsesPartialState;
+  let sampleWbses: WbsEntities;
 
   beforeEach(() => {
     const createSystemwbses = (
@@ -16,18 +17,17 @@ xdescribe('Systemwbses Selectors', () => {
       isJobCostCategory: boolean,
       order: number,
       parentWorkBreakDownTypeId: string,
-      rootWorkBreakDownTypeId: string
-    ): WbsTypeEntities => [ {id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId} ];
-
+      rootWorkBreakDownTypeId: string,
+      wbses: WbsEntities
+    ): WbsTypeEntities => [
+      { id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses }
+    ];
 
     storeState = {
       systemwbses: {
-        wbsTypeList: 
-          createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null),
-        selectedId: 'PRODUCT-BBB',
+        wbsTypeList: createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null, sampleWbses),
         error: ERROR_MSG,
         loaded: true,
-        isNew: true
       }
     };
   });

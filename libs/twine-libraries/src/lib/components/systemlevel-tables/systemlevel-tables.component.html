@@ -45,9 +45,9 @@
         <div *ngIf="!x.status">
           <div *ngFor="let y of x.elements">
             <div class="row menuItems d-flex align-items-center" style="background-color:#F9F9FB; cursor:pointer; margin-left: 19px;margin-right: 0px;height: 48px;
-                 font-size:14px;border-bottom: 1px solid #E2E2E7; display:-webkit-box;" (click)="navigateToTable(y)"
-            (keyup)="onTabKey($event, y)" tabindex="0">
-            <div class="col-3 name" [id]="'table-name-' + x.type" style="margin-left:10px;">{{ y.name }}</div>
+                 font-size:14px;border-bottom: 1px solid #E2E2E7; display:-webkit-box;" (click)="navigateToTable(y, x.type)"
+            (keyup)="onTabKey($event, y, x.type)" tabindex="0">
+            <div class="col-4 name" [id]="'table-name-' + x.type" style="margin-left:10px;">{{ y.name }}</div>
 
             <div class="col-3 owner"[id]="'owner-name-' + x.type" style="margin-left: 26px;margin-top: 14px;">  
               <span>{{ y.lastModifiedBy }}</span>
