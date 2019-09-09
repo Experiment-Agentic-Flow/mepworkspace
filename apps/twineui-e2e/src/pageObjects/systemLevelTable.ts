@@ -14,7 +14,7 @@ export class SystemLevelTables {
     ownerColumn = element(by.id("owner"));
     lastModifiedColumn = element(by.id("last modified"));
     statusColumn = element(by.id("status"));
-    systemLevelTableRows = element.all(by.css("div[class='scroll-box'] div[class='row'] div[class='col-4']"));
+    systemLevelTableRows = element.all(by.css("div[class='scroll-box'] div[class='align-items-center'] div[class='col-4']"));
     costTypesRowHeader = element(by.id("Cost Types"));
     costTypeTableSubmenu = element.all(by.css("div[class='col-4 name']")).first();
     wbsTableSubmenu = element.all(by.id("table-name-wbs"));
@@ -28,7 +28,7 @@ export class SystemLevelTables {
     expandCollapseIcon = element.all(by.css("div[id='grid-icon-buttonSvg'] div i"))
     wbsTableNames = element.all(by.id("table-name-wbs"));
     wbsStatus = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-2 status']"));
-    wbsLastModified = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-3 date']"));
+    wbsLastModified = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-3 date'] span"));
     wbsOwner = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-2 owner']"));
     wbsRowsSystemLevelTable = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='row menuItems'] div[class='col-4 name']:nth-child(1)"));
     wbsMoreButton = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-1 more-menu']"));

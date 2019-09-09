@@ -8,6 +8,8 @@ import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { Key } from 'wijmo/wijmo';
+import { Subscription } from 'rxjs';
+import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 
 @Component({
   selector: 'wbs-item-row',
@@ -16,10 +18,13 @@ import { Key } from 'wijmo/wijmo';
 })
 export class WbsItemRowComponent implements OnInit {
   @Input() moreMenuItems: DropdownItem[];
-  @Input() hierarchyCount: number;
+  @Input() hierarchies: any;
+  @Input() isDisabled: boolean;
   // wbs type
-  @Input() wbsType;
-  @Input() wbsLevel;
+  @Input() wbsType: WbsVM;
+  @Input() wbsLevel: WbsVM;
+  @Input() allWbsLevels: WbsVM[];
+  @Input() allInputLevels: WbsVM[];
 
   @Output() onNewRow = new EventEmitter<string>();
   @Output() isRowAdded = new EventEmitter<boolean>();
@@ -44,6 +49,8 @@ export class WbsItemRowComponent implements OnInit {
   deleteText: string = '';
   isExpanded: boolean = true;
   enableOrDisableLevel: boolean = false;
+  lastModified: Date;
+  lastModifiedBy: string;
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
     this.description = new TextInputLogic();
@@ -52,9 +59,6 @@ export class WbsItemRowComponent implements OnInit {
     this.code.validateBlur = () => this.validateCodeBlur();
     this.description.validateKey = () => this.validateDescriptionKey();
     this.description.validateBlur = () => this.validateDescriptionBlur();
-
-    const wbsObj = new WbsVM();
-    this.wbs = wbsObj;
 
     // Mock units data
     let sampleUnits = new MockUnits();
@@ -66,7 +70,11 @@ export class WbsItemRowComponent implements OnInit {
 
     this.wbsItemsFacade.loadAll();
     this.wbsItemsFacade.allWbsItems$.subscribe(results => {
-      this.allWbses = results.map(dto => { const wbs = new WbsVM(); wbs.loadFromDto(dto); return wbs; });
+      this.allWbses = results.map(dto => {
+        const wbs = new WbsVM();
+        wbs.loadFromDto(dto);
+        return wbs;
+      });
     });
   }
 
@@ -74,6 +82,13 @@ export class WbsItemRowComponent implements OnInit {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
+    if (this.wbsLevel.code) {
+      this.code.setValueDirect(this.wbsLevel.code);
+    }
+    if (this.wbsLevel.name) {
+      this.description.setValueDirect(this.wbsLevel.name);
+    }
+    this.wbs = this.wbsLevel || new WbsVM();
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
@@ -106,7 +121,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   //Deleting wbs
-  deleteWbsTypes() { }
+  deleteWbsTypes() {}
 
   //Enable or disable delete button in the popup
   get deleteButtonDisabled() {
@@ -192,16 +207,43 @@ export class WbsItemRowComponent implements OnInit {
         wbsDto.name = desc;
         wbsDto.code = code;
 
-        // TODO: Should pass wbs type id with out any condition
-        if (this.wbsType) {
-          wbsDto.workBreakDownTypeId = this.wbsType.workBreakDownTypeId;
+        if (this.wbsLevel) {
+          wbsDto.workBreakDownTypeId = this.wbsLevel.workBreakDownTypeId;
         }
-        this.wbsItemsFacade.createWbsItem(wbsDto);
-        this.wbsItemsFacade.createdId$.subscribe(createdId => {
-          if (createdId && this.wbs.id == null) this.wbs.id = createdId.toString();
-        });
 
-        this.onNewRow.emit(this.wbs.id);
+        if (this.wbsLevel.levelNo === 1) {
+          wbsDto.parentWorkBreakDownId = null;
+        } else {
+          wbsDto.parentWorkBreakDownId = this.wbsLevel.parentWorkBreakDownId;
+        }
+
+        this.wbsItemsFacade.createWbsItem(wbsDto);
+        let subscription = new Subscription();
+        // let createdObservable = this.wbsItemsFacade.createdId$;
+        // subscription.add(createdObservable.subscribe(createdId => {
+        //   console.log('created id' +createdId);
+        //   if (createdId)
+        //   {
+        //     this.wbs.id = createdId.toString();
+        //     this.wbsLevel.id = createdId;
+        //     this.onNewRow.emit(this.wbs.id);
+        //     subscription.unsubscribe();
+        //   }
+        // }));
+
+        let createdObservable = this.wbsItemsFacade.getCreated$;
+        subscription.add(
+          createdObservable.subscribe(createdRecord => {
+            if (createdRecord && createdRecord.code === this.code.value) {
+              console.log('created id' + createdRecord.id);
+              this.wbs.id = createdRecord.id.toString();
+              this.wbsLevel.code = createdRecord.code;
+              this.wbsLevel.name = createdRecord.name;
+              this.onNewRow.emit(this.wbs.id);
+              subscription.unsubscribe();
+            }
+          })
+        );
       } else {
         const nameof = <T>(name: keyof T) => name;
         if (this.description.hasChanges) {
@@ -211,6 +253,7 @@ export class WbsItemRowComponent implements OnInit {
           this.applyChanges(nameof<WbsDto>('code'), this.code, this.description);
         }
       }
+      this.wbsLevel.pendingEdit = false;
     }
   }
 
@@ -338,14 +381,53 @@ export class WbsItemRowComponent implements OnInit {
         this.code.errorArgs = { maxLength: this.wbsCodeMaxLength };
         return false;
       }
+
+      let codeInUse = this.allWbsLevels.any(
+        r =>
+          r.id !== null && r.id !== this.wbs.id && r.code.trim().toLowerCase() === this.code.value.trim().toLowerCase()
+      );
+      if (codeInUse) {
+        this.code.errorCode = codeInUse ? 'FieldDataError_WbsItemCodeAlreadyExists' : '';
+      }
     }
     if (this.code.hasError) return false;
 
     return true;
   }
+  selectedRow: WbsVM;
+  showRowStyle: boolean = false;
+  isRowHighlighted: boolean = false;
 
-  get nomenclatureAssetTypeWbs(): string {
-    return 'Description';
+  onFocus(row: any) {
+    this.selectedRow = row;
+    this.showRowStyle = true;
+    this.wbsLevel.pendingEdit = true;
+  }
+  onFocusOut(textBoxComponent: any) {
+    this.selectedRow = undefined;
+    this.showRowStyle = false;
+    this.getBackgroundColor(this.wbs.levelNo);
+    var textInputComponent = textBoxComponent as TextInputComponent;
+
+    if(this.code.hasValue && !this.description.hasValue){
+      textInputComponent.textInput.focused = true;
+      textInputComponent.textInput.errorCode = "FieldDataError_FieldIsRequired"
+    }
+  }
+  rowClick(row: WbsVM) {
+    this.selectedRow = row;
+    this.showRowStyle = true;
+  }
+  onChangeUnit(row: WbsVM) {
+    this.selectedRow = row;
+    this.isRowHighlighted = true;
+    this.showRowStyle = true;
+  }
+
+  tabFocus(comboboxId: string, row: WbsVM) {
+    this.selectedRow = row;
+    this.showRowStyle = true;
+    this.wbsLevel.pendingEdit = true;
   }
 
   get toolTipWbsDescription() {
@@ -357,14 +439,13 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   get isNewRow(): boolean {
-    return this.wbs.isNewParentWbs;
+    return this.wbs == null || this.wbs.isNewParentWbs;
   }
 
   getBackgroundColor(levelNo: number): string {
-    if (this.isNewRow) {
+    if (this.isNewRow || this.selectedRow) {
       return 'white';
-    }
-    else {
+    } else {
       switch (levelNo) {
         case 1:
           return '#E0E0E0';
@@ -418,7 +499,7 @@ export class WbsItemRowComponent implements OnInit {
 
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo + 1;
-    return indexLevelNo * 5;
+    return indexLevelNo * 6;
   }
 }
 

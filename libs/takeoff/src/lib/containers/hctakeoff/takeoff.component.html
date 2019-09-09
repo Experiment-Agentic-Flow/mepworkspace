@@ -14,17 +14,18 @@
       <div class="card fixed-left-panel" [ngClass]="{ 'expanded-left-panel' : collapseVisible }" id="pnlTicksheet">
         <!-- Ticksheet -->
         <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail"
-          [activeCommand]="activeCommand" [enableOST]="true" [activeRun]="activeRun" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
+          [activeCommand]="activeCommand" [enableOST]="true" [activeRun]="activeRun"
+          (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
           (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [showInstructions]="true"
           [calculatedScale]="calculatedScale" (scaleChangedEvent)="onScaleChangedEvent($event)"
           (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
-          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
-          (drawingSelectedEvent)="onDrawingSelected($event)"
+          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()" (drawingSelectedEvent)="onDrawingSelected($event)"
           (loadingEvent)="onTicksheetLoadingEvent($event)" style="height: calc(100% - 40px);"
           [showTakeoffInstructions]="showTakeoffInstructions$ | async"
           [showScaleInstructions]="showScaleInstructions$ | async"
-          >
+          [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (TakeoffDeleting$ | async)"
+          mepBusySize="medium" mepBusyPosition="top">
         </mep-takeoff-ticksheet>
 
         <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px">
@@ -79,19 +80,13 @@
   class="card shadow fixed-bottom-left-panel edit-scale-card">
   <div class="card-body">
     <div class="row">
-      <div class="col text-right">
-        <div id="btnCancelActiveScaleEdit2" class="edit-scale-close" (click)="editActiveScale = false">
-          X
-        </div>
-      </div>
-    </div>
-    <div class="row">
       <div class="col">
         <mep-drawing-scale [showInstructions]="false" [activeDrawing]="activeDrawing"
           [calculatedScale]="calculatedScale" (scaleChangedEvent)="onScaleChangedEvent($event)"
           (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
-          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
+          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
+          (cancelEditActiveScale)="onCancelEditActiveScale()">
         </mep-drawing-scale>
       </div>
     </div>
@@ -111,8 +106,8 @@
           class="clickable-text scale-edit" (click)="editActiveScale = true">
           Edit
         </div>
-        <div id="btnCancelActiveScaleEdit" *ngIf="activeDrawing?.scaleId && editActiveScale" class="clickable-text scale-edit"
-          (click)="editActiveScale = false">
+        <div id="btnCancelActiveScaleEdit" *ngIf="activeDrawing?.scaleId && editActiveScale"
+          class="clickable-text scale-edit" (click)="editActiveScale = false">
           Cancel
         </div>
       </div>

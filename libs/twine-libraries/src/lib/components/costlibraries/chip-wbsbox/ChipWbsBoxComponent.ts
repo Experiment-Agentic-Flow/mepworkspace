@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 
-import { ChipItem, BaseChipConfig, ChipSelectionLogic } from '../chip/ChipComponent';
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, InputChipItem } from '../chip/ChipComponent';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 
@@ -139,6 +139,25 @@ export class ChipWbsBoxComponent {
     this.placeHolderText();
     this.calculateWidth();
     this.checkClearDuplicateError();
+
+    // Check duplicate among chips
+    let dupItem: InputChipItem;
+    for (let i = 0; i < this.items.length; i++) {
+      let input = this.items[i] as InputChipItem;
+      if (input.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists') {
+        dupItem = input;
+        break;
+      }
+    }
+    if (dupItem) {
+      const another = this.items.firstOrDefault(item => item !== dupItem && item.text !== dupItem.text);
+      if (!another) {
+        dupItem.textInput.errorCode = '';
+        dupItem.chipItemError = undefined;
+        this._costCenterErrorCode = undefined;
+      }
+    }
+
     this.onCostCenterRemove.emit(item.id);
   }
 

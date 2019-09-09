@@ -1,4 +1,13 @@
-import { Component, OnInit, Input, OnChanges, AfterViewChecked,ViewChild,ElementRef, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  OnChanges,
+  AfterViewChecked,
+  ViewChild,
+  ElementRef,
+  AfterViewInit
+} from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -12,7 +21,7 @@ import * as _ from 'lodash';
   styleUrls: ['./systemlevel-tables.component.scss']
 })
 export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
-  @ViewChild('scroll', {static: false}) private myScrollContainer: ElementRef;
+  @ViewChild('scroll', { static: false }) private myScrollContainer: ElementRef;
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
     systemWbses: null
@@ -27,19 +36,29 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       type: 'cost',
       name: 'Cost Types',
       status: true,
-      elements: [{ name: 'Cost Type Table', action: 'newPage', route: '/libraries/cost/costtypetable' }]
+      elements: [
+        {
+          name: 'Cost Type Table',
+          lastModifiedBy: '',
+          lastModified: '',
+          action: 'newPage',
+          route: '/libraries/cost/costtypetable'
+        }
+      ]
     },
     {
       type: 'wbs',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
-      elements: [{ name: 'WBS', action: 'newPage', route: '/libraries/wbs' }]
+      elements: [{ name: 'WBS', lastModifiedBy: '', lastModified: '', action: 'newPage', route: '/libraries/wbs' }]
     },
     {
       type: 'units',
       status: true,
       name: 'Units',
-      elements: [{ name: 'Units Table', action: 'newPage', route: '/libraries/units' }]
+      elements: [
+        { name: 'Units Table', lastModifiedBy: '', lastModified: '', action: 'newPage', route: '/libraries/units' }
+      ]
     }
   ];
 
@@ -56,26 +75,33 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade,
-  ) { }
+    private systemWbsesFacade: SystemwbsesFacade
+  ) {}
   ngOnInit() {
     this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
     this.systemWbsesFacade.loadAllSystemWbses();
     this.libraryTypes.forEach(element => {
-      if (element.type === "wbs") {
+      if (element.type === 'wbs') {
         this.systemWbses.subscribe(data => {
           element.elements.clear();
           data.forEach(wbs => {
-            this.wbs = wbs['name'];
-            element.elements.push({ name: wbs['name'], action: 'newPage', route: '/libraries' })
+            element.elements.push({
+              name: wbs['name'],
+              lastModifiedBy: wbs['lastModifiedBy'],
+              lastModified: wbs['lastModified'],
+              action: 'newPage',
+              route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
+            });
           });
-
         });
       }
     });
 
     let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
-    item.action = () => this.router.navigate([`/libraries/wbs/create`]);
+    item.action = () => {
+      this.systemWbsesFacade.clearSelectedWbsTypes();
+      this.router.navigate([`/libraries/wbs/create`]);
+    };
     this.menuItems.push(item);
 
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Formulas'));
@@ -99,47 +125,54 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     this.menuItems.push(item);
     if (this.route.snapshot.url[0] !== undefined) {
       const path = this.route.snapshot.url[0].path;
-      const ltype = _.find(this.libraryTypes, function (lt) {
+      const ltype = _.find(this.libraryTypes, function(lt) {
         return lt.type === path;
       });
       ltype.status = false;
-      this.setFocusOnId = "table-name-wbs";
+      this.setFocusOnId = 'table-name-wbs';
     }
   }
   public setFocusOnId: string;
 
   ngAfterViewChecked() {
-        if (this.setFocusOnId) {
-        let id = this.setFocusOnId;
-        
-        let element = document.getElementById(id);
-        if (element){
-          this.scrollToBottom();
-        this.setFocusOnId = "";
-            element.focus();
-          }
+    if (this.setFocusOnId) {
+      let id = this.setFocusOnId;
+
+      let element = document.getElementById(id);
+      if (element) {
+        this.scrollToBottom();
+        this.setFocusOnId = '';
+        element.focus();
+      }
     }
-}
+  }
 
   private scrollToBottom() {
     // Scroll to div's bottom
-   this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
-}
+    this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
+  }
 
   get wbsType(): any {
-    return this.libraryTypes && this.libraryTypes.any(i => i.elements['name'])
+    return this.libraryTypes && this.libraryTypes.any(i => i.elements['name']);
   }
-  navigateToTable(route: string) {
-    this.router.navigate([route]);
+  navigateToTable(table: any, type: string) {
+    if (type === 'wbs') {
+      let splitRoute = table.route.split('/');
+      let selectedId = splitRoute[3];
+
+      this.systemWbsesFacade.selectWbsTypes(selectedId);
+    }
+
+    this.router.navigate([table.route]);
   }
 
   status(item: any) {
-    return item.status=!item.status;
+    return (item.status = !item.status);
   }
 
-  onTabKey(event: KeyboardEvent, route: string) {
+  onTabKey(event: KeyboardEvent, table: any, type: string) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.navigateToTable(route);
+      this.navigateToTable(table.route, type);
     }
   }
 }
