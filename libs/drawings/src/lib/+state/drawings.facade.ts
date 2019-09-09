@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, SetCalibratedDrawingScale, EditDrawingScale, DeleteDrawing, EditDrawingOrder, SaveCalibratedDrawingScale, EditDrawingRotation } from './drawings.actions';
-import { take, switchMap, map } from 'rxjs/operators';
+import { take, switchMap, map, combineLatest } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
 import { StateService } from '../application-services/state.service';
+import { watch } from 'rxjs-watcher';
 
 @Injectable()
 export class DrawingsFacade {
@@ -22,8 +23,6 @@ export class DrawingsFacade {
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
   scalesLoaded$ = this.store.select(drawingsQuery.getScalesLoaded);
-
-  allScales$ = this.store.select(drawingsQuery.getAllScales);
 
   allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
 
@@ -45,12 +44,24 @@ export class DrawingsFacade {
     ))
   );
 
+
+  allScales$ = this.stateService.isSelectedEstimateImperial$.pipe(
+    combineLatest(this.selectedId$),
+    watch('show scales', 500),
+    switchMap(([isImperial, selectedId]) => this.store.select(drawingsQuery.getAllScales).pipe(
+      map(scales => {
+        return scales.filter(scales => scales.drawingUoM.isMetric !== isImperial  && !scales.drawingId || scales.drawingUoM.isMetric !== isImperial && 
+        scales.drawingId === selectedId);
+      })
+    ))
+  );
+
   convertingDrawings$ = this.stateService.selectedEstimateId$.pipe(
     switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
       map(conversions => {
-        if(conversions)
+        if (conversions)
           return conversions.filter(drawing => drawing.estimateId === estimateId);
-         else
+        else
           return [];
       })
     ))
@@ -59,6 +70,10 @@ export class DrawingsFacade {
 
   loadAll() {
     this.store.dispatch(new LoadDrawings());
+  }
+
+  loadAllScales() {
+    this.store.dispatch(new LoadDrawingScales());
   }
 
   convertDrawing(convertId: string, filename: string) {
@@ -93,10 +108,6 @@ export class DrawingsFacade {
 
   editDrawingScale(drawingId: string, newScale: any, oldScale: any) {
     this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScale));
-  }
-
-  loadAllScales() {
-    this.store.dispatch(new LoadDrawingScales());
   }
 
   selectDrawingScale(scaleId: string) {

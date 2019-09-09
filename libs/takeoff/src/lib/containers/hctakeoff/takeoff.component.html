@@ -80,19 +80,13 @@
   class="card shadow fixed-bottom-left-panel edit-scale-card">
   <div class="card-body">
     <div class="row">
-      <div class="col text-right">
-        <div id="btnCancelActiveScaleEdit2" class="edit-scale-close" (click)="editActiveScale = false">
-          X
-        </div>
-      </div>
-    </div>
-    <div class="row">
       <div class="col">
         <mep-drawing-scale [showInstructions]="false" [activeDrawing]="activeDrawing"
           [calculatedScale]="calculatedScale" (scaleChangedEvent)="onScaleChangedEvent($event)"
           (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
-          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
+          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
+          (cancelEditActiveScale)="onCancelEditActiveScale()">
         </mep-drawing-scale>
       </div>
     </div>

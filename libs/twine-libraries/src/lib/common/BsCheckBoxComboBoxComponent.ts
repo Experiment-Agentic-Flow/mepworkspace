@@ -1,7 +1,8 @@
 // TODO: disabled style
 import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef } from "@angular/core"
-import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
 import { Key } from "wijmo/wijmo";
+import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
+import { BaseInputLogic } from "./textinput/BaseInputLogic"
 
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
@@ -24,6 +25,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
     @Input() iconSize = "32px";
     @Input() fontSize = "16px";
     @Input() cssBorderBottom: string;
+    @Input() isCssNoBorder: boolean = false;
 
     @Input() checkedItemIds: string[];
     @Input() includeOkCancel: boolean;
@@ -44,9 +46,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
 
     // May follow simple-text-input's
     get borderBottom() {
-        if (this.hasError)
-            return "3px solid #E72B2D";
-        return this.focused ? "3px solid #009AD9" : "3px solid white";
+        return BaseInputLogic.getBorderBottom(this);
     }
 
     constructor(private changeDetectionRef: ChangeDetectorRef) {
