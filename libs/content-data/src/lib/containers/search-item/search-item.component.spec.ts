@@ -68,11 +68,15 @@ describe('SearchItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have property assigned', () => {
+  it('should have featureFlagData$ assigned true', () => {
     expect(component.featureFlagData$).toBeDefined;
 
-    component.featureFlagData$.subscribe(data => {
-      expect(data).toEqual(featureToggleData);
+    const emits = [];
+    component.featureFlagData$.subscribe((data) => {
+      emits.push(data);
     });
+
+    expect(emits.length).toBe(1);
+    expect(emits[0]).toEqual({ TruEst_UKLicense: true});
   });
 });
