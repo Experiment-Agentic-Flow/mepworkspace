@@ -36,7 +36,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) { }
+  ) {}
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
   manufacturersSubscription: Subscription;
@@ -69,8 +69,8 @@ export class TreeViewComponent implements OnInit, OnDestroy {
             return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
               ? -1
               : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-                ? 1
-                : 0;
+              ? 1
+              : 0;
           });
           manufacturer.productLineList.forEach(productLine => {
             productLine.tags = manufacturer.name;
@@ -145,12 +145,12 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         return x.name === this.unspecifiedManufacturerName
           ? -1
           : y.name === this.unspecifiedManufacturerName
-            ? 1
-            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-              ? -1
-              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-                ? 1
-                : 0;
+          ? 1
+          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+          ? -1
+          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+          ? 1
+          : 0;
       });
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;
@@ -183,9 +183,10 @@ export class TreeViewComponent implements OnInit, OnDestroy {
               productLine.name
                 .toLocaleLowerCase()
                 .includes(this.searchValue.toLocaleLowerCase()) ||
-              productLine.tags
-                .toLocaleLowerCase()
-                .includes(this.searchValue.toLocaleLowerCase())
+              (productLine.tags &&
+                productLine.tags
+                  .toLocaleLowerCase()
+                  .includes(this.searchValue.toLocaleLowerCase()))
             );
           }
         );
@@ -269,6 +270,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * Checks if there are no items displayed.
    */
   noResultsDisplayed(): boolean {
-    return document.getElementsByClassName(treeViewItem).length === 0;
+    return (
+      document.getElementsByClassName(treeViewItem).length === 0 &&
+      this.searchValue !== this.emptyString
+    );
   }
 }
