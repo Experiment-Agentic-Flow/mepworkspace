@@ -6,17 +6,16 @@
         "columnModified": "Last Modified",
         "columnStatus": "Status",
         "newTable": "NEW TABLE",
-        "tableMenu1": "Cost Types",
-        "tableMenu2": "Work Breakdown Structures (WBS)",
-        "tableMenu3": "Units",
-        "tableMenu4": "Formulas",
-        "tableMenu5": "Labor Definition & Rates",
-        "tableMenu6": "Equipment Definition & Rates",
-        "tableMenu7": "Markups,Taxes & Bonds",
-        "tableMenu8": "Subs & Suppliers Rates",
+        "costTypesText": "Cost Types",
+        "wBSText": "Work Breakdown Structures (WBS)",
+        "unitsText": "Units",
+        "formulasText": "Formulas",
+        "laborDefinitionAndRatesText": "Labor Definition and Rates",
+        "equipmentDefinitionAndRatesText": "Equipment Definition and Rates",
+        "markupsTaxesAndBondsText": "Markups,Taxes and Bonds",
+        "SubsAndSuppliersRatesText": "Subs and Suppliers Rates",
         "costTypeSubmenu": "Cost Type Table",
         "onHoverScrollBar": "scroll",
-        "userName": "Bharath Kumar",
         "disabledRowOpacity": "1"
     },
     "colourCodeRgb": {
@@ -53,7 +52,7 @@
         ]
     },
     "toolTips": {
-        "wbsDropDownOption": "Create New Work Breakdown Structure (WBS)"
+        "wbsDropDownOption": "Work Breakdown Structure (WBS)"
     },
     "cssAttributeValue": {
         "cursor": "not-allowed"
