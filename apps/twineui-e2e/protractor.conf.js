@@ -25,17 +25,17 @@ exports.config = {
     specs: [
         // './src/**/DashboardSpec.ts',
         // './src/**/CostTypesTableSpec.ts',
-        // './src/**/SystemLevelTableSpec.ts'
+        //  './src/**/SystemLevelTableSpec.ts'
         // './src/**/ProjectInventorySpec.ts'
         // './src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
         // './src/**/CostLibraryCreationWizardSpec.ts',
         // './src/**/LeftNavigationPanelSpec.ts'
-        // './src/**/CostLibrarySectionSpec.ts'
+        './src/**/CostLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts',
-        './src/**/WBSCreationWizardSpec.ts'
+        // './src/**/WBSCreationWizardSpec.ts',
     ],
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000

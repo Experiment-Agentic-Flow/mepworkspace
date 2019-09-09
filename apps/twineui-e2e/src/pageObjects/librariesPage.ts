@@ -21,7 +21,7 @@ export class Libraries {
     costLibraryTiles = element.all(by.className("cost-library-card mr-3"));
     costLibraryImages = element.all(by.css("a img"));
     costLibrarynames = element.all(by.css("div[class='cost-library-name useEllipses'] span"));
-    moreButton = element.all(by.className("flexColumnStatic mat-icon more-icon mat-icon-no-color"));
+    moreButton = element.all(by.className("dropdown-toggle d-flex flex-row more-button"));
     moreMenu = element(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList']"));
     moreMenuItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList'] li a"));
     deleteCostLibraryButton = element.all(by.id("bsdropdown-noroute-item-Delete"));
