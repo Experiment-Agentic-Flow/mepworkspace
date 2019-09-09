@@ -34,7 +34,8 @@ describe('SearchComponent', () => {
     },
     loadAll(contentData) {},
     selectRowItem(item) {},
-    onAddNewBDItem(item) {}
+    onAddNewBDItem(item) {},
+    clearContentData() {}
   };
 
   beforeEach(async(() => {
@@ -79,5 +80,14 @@ describe('SearchComponent', () => {
     const spy = spyOn(component.searchForm.instance, 'resetValues');
     component.resetForm();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should clear content data results in the grid', () => {
+    const facade = TestBed.get(ContentDataFacade);
+    const clearContentDataSpy = spyOn(facade, 'clearContentData');
+
+    component.onSearch();
+
+    expect(clearContentDataSpy).toHaveBeenCalled();
   });
 });

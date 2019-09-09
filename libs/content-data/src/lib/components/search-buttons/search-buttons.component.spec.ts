@@ -25,7 +25,8 @@ describe('SearchButtonsComponent', () => {
     },
     loadAll(contentData) {},
     selectRowItem(item) {},
-    onAddNewBDItem(item) {}
+    onAddNewBDItem(item) {},
+    clearContentData() {}
   };
 
   contentDataServiceStub = <any>{
