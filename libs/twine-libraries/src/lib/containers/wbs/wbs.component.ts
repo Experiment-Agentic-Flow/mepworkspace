@@ -20,6 +20,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbsTypeData: any;
   wbses: WbsVM[];
   allWbses: WbsVM[] = [];
+  levelOneObj: WbsVM;
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
 
@@ -58,6 +59,7 @@ export class WbsComponent implements OnInit, OnDestroy {
     wbs.levelNo = 1;
     this.wbses.push(wbs);
     this.allWbses.push(wbs);
+    this.levelOneObj = wbs;
   }
 
   get gridContainerHeight(): string {
