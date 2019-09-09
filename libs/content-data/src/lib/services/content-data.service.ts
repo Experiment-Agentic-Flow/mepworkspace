@@ -4,10 +4,11 @@ import { switchMap, catchError } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TicksheetService, TakeoffFacade } from '@hcworkspace/persist';
-import { SearchResultsViewModel } from '../models/search-view.model';
+import { TicksheetService } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
+import { SearchResultsViewModel } from '../models/search-view.model';
+import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 
 @Injectable({
   providedIn: 'root'
@@ -45,11 +46,11 @@ export class ContentDataService {
     this.searchItemSource.next(status);
   }
 
-  setFittingEntryId(id:string){
+  setFittingEntryId(id: string){
     this.fittingIdSource.next(id);
   }
 
-  getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
+  getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]> {
     return this.contentDataStateService.isUkLicense$.pipe(
       switchMap(isUkLicense => {
         if (isUkLicense) {
@@ -58,7 +59,7 @@ export class ContentDataService {
           return this.ticksheetService.getContentData(searchTerm);
         }
       }),
-      catchError(this.handleError('getConfigureMaterialParts', null))
+      catchError(this.handleError('getContentData', null))
     );
   }
 
