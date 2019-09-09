@@ -413,7 +413,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     if (this.costCenterInput.dirty) {
-      const ln = this.costCenterInput.value.toLowerCase();
+      const ln = this.costCenterInput.value.trim().toLowerCase();
       if (this.library.costCenters.any(p => p.name.toLowerCase() === ln)) {
         this.costCenterInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
         return false;
@@ -912,7 +912,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs8WbsType.code] = wbs8;
     item.wbses[wbs9WbsType.code] = wbs9;
 
-    let count = 10;
+    let count = 10000;
     let breakpointHere = 1;
 
     for (let ix = 0; ix < count; ix++) {

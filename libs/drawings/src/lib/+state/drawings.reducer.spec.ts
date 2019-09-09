@@ -1,4 +1,4 @@
-import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit, EditDrawingOrder, EditDrawingOrderError } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit, EditDrawingOrder, EditDrawingOrderError, ConvertDrawingError, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingRotationError, EditDrawingScale, EditDrawingScaleError } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -116,6 +116,83 @@ describe('Drawings Reducer', () => {
         { id: 'drawing-2', order: 0.5 },
         { id: 'drawing-3', order: 3 }
       ]));
+    });
+
+    it('ConvertDrawingError - should remove the drawing from the conversion list', () => {
+      const state = { convertingList: [
+        <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false }
+      ]};
+      
+      const result = drawingsReducer(<any>state, new ConvertDrawingError('error','drawing-id'));
+      expect(result.convertingList).toEqual([]);
+    });
+
+    it('LoadDrawings - should clear the selected scale id ', () =>  {
+      const state = { selectedDrawingScaleId: 'abc' };
+      const result = drawingsReducer(<any>state, new LoadDrawings());
+      expect(result.selectedDrawingScaleId).toBeFalsy();
+    });
+
+    it('SelectDrawing - should set the selectedId and clear selectedDrawingScaleId', () => {
+      const state = { selectedId: null, selectedDrawingScaleId: 'abc'};
+      const result = drawingsReducer(<any>state, new SelectDrawing('drawing-id'));
+      expect(result.selectedDrawingScaleId).toBeFalsy();
+      expect(result.selectedId).toBeTruthy();
+    });
+
+    it('ClearSelectedDrawing - should clear the selectedId and clear selectedDrawingScaleId', () => {
+      const state = { selectedId: 'abc', selectedDrawingScaleId: 'abc'};
+      const result = drawingsReducer(<any>state, new ClearSelectedDrawing());
+      expect(result.selectedDrawingScaleId).toBeFalsy();
+      expect(result.selectedId).toBeFalsy();
+    });
+
+    it('EditDrawingRotation - should set rotation to new rotation', () => {
+      const drawings = [
+        { id: 'drawing-1', order: 1, rotation: 0 },
+        { id: 'drawing-2', order: 2, rotation: 0 },
+        { id: 'drawing-3', order: 3, rotation: 0 }
+      ];
+
+      const state = { drawingsList: drawings};
+      const result = drawingsReducer(<any>state, new EditDrawingRotation('drawing-1', 180, 0));
+      expect(result.drawingsList[0].rotation ).toBe(180);
+    });
+
+    it('EditDrawingRotationError - should set rotation to old rotation', () => {
+      const drawings = [
+        { id: 'drawing-1', order: 1, rotation: 180 },
+        { id: 'drawing-2', order: 2, rotation: 0 },
+        { id: 'drawing-3', order: 3, rotation: 0 }
+      ];
+
+      const state = { drawingsList: drawings};
+      const result = drawingsReducer(<any>state, new EditDrawingRotationError('drawing-1', 0));
+      expect(result.drawingsList[0].rotation ).toBe(0);
+    });
+
+    it('EditDrawingScale - should set scale to new scale', () => {
+      const drawings = [
+        { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a' },
+        { id: 'drawing-2', order: 2, rotation: 0, scaleId: 'a' },
+        { id: 'drawing-3', order: 3, rotation: 0, scaleId: 'a' }
+      ];
+
+      const state = { drawingsList: drawings};
+      const result = drawingsReducer(<any>state, new EditDrawingScale('drawing-1', 'b', 'a'));
+      expect(result.drawingsList[0].scaleId ).toBe('b');
+    });
+
+    it('EditDrawingScaleError - should set scale to old scale', () => {
+      const drawings = [
+        { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'b' },
+        { id: 'drawing-2', order: 2, rotation: 0, scaleId: 'a' },
+        { id: 'drawing-3', order: 3, rotation: 0, scaleId: 'a' }
+      ];
+
+      const state = { drawingsList: drawings};
+      const result = drawingsReducer(<any>state, new EditDrawingScaleError('drawing-1', 'a'));
+      expect(result.drawingsList[0].scaleId ).toBe('a');
     });
 
     it('RevertDrawingOrder - should set the drawing order to the specified previous value, for the correct drawing', () => {
