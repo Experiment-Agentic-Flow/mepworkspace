@@ -271,10 +271,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
       switch (event.action) {
         case 'save':
+        let options = event.data.options;
           this.takeoffFacade.saveTakeoff(
             this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects, event),
             event.data.groupCount
           );
+
+          if(options.runEnded){
+            this.takeoffFacade.runEnded("");
+          }
 
           this.clearNotificationMessage();
           break;
