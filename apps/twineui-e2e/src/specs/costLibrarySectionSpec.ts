@@ -260,9 +260,9 @@ describe("Verify the cost library section", () => {
         libraries.deleteExistingCostLibraries();
     });
 
-    it('Verify that there are only 2 cost libraries left after deleting all existing cost libraries', () => {
+    it('Verify that there are only 1 cost libraries left after deleting all existing cost libraries', () => {
         libraries.retrieveCLTileCountAfterCreationDeletion().then(() => {
-            expect(MyGlobals.clTileCountAfterCreationDeletion).toEqual(2);
+            expect(MyGlobals.clTileCountAfterCreationDeletion).toEqual(1);
         })
     })
 
