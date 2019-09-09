@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
+import { MeasurementSystem } from './models/estimate';
 
 // Lookup the 'Estimates' feature state managed by NgRx
 const getEstimatesState = createFeatureSelector<EstimatesState>('estimates');
@@ -55,6 +56,13 @@ const getSelectedEstimateMeasurementSystem = createSelector(
   }
 )
 
+const getIsSelectedEstimateImperial = createSelector(
+  getSelectedEstimateMeasurementSystem,
+  (uom) => {
+    return uom === MeasurementSystem.UsScale ? true : false; 
+  }
+)
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -63,5 +71,6 @@ export const estimatesQuery = {
   getSelectedId,
   getSelectedEstimate,
   getSelectedEstimatePhysicalDrawings,
-  getSelectedEstimateMeasurementSystem
+  getSelectedEstimateMeasurementSystem,
+  getIsSelectedEstimateImperial
 };

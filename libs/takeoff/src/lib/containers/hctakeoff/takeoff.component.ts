@@ -495,6 +495,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTicksheetCanvasEvent(request: CanvasCommandRequest) {
+
+    if (this.activeCommandId) {
+      this.clearActiveCommand(this.activeCommandId);
+    }
     this.processCommandRequest(request);
   }
 

@@ -109,6 +109,15 @@ export class CostLibrarySettingsComponent {
         if (!TextInputValidator.validateRequired(this.name)) {
             return false;
         }
+
+        // TODO: Revisit trimming in validateKey when adjusting validation order
+        const value = this.name.value.trim();
+        if (value.length > 0 && value.length < CostLibraryCreationComponentConsts.minLengths.costLibraryName) {
+            this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+            this.name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.costLibraryName };
+            return false;
+        }
+
         let nameInUse = false;
         if (this.idNameLibs && this.name.dirty) {
             for (let id in this.idNameLibs){
