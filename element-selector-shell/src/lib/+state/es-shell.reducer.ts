@@ -176,8 +176,9 @@ const treeViewReducer = createReducer(
     ESActions.showTreeViewLoadingScreen,
     (state, { showTreeViewLoading }): TreeViewState => ({
       ...state,
-      showTreeViewLoading,
-      manufacturers: showTreeViewLoading ? [] : state.manufacturers
+      showTreeViewLoading: showTreeViewLoading,
+      manufacturers: showTreeViewLoading ? [] : state.manufacturers,
+      noContent: showTreeViewLoading ? false : state.noContent
     })
   )
 );
@@ -239,10 +240,11 @@ const selectablePropertiesReducer = createReducer(
       { showSelectablePropertiesLoading }
     ): SelectablePropertiesState => ({
       ...state,
-      showSelectablePropertiesLoading,
+      showSelectablePropertiesLoading: showSelectablePropertiesLoading,
       selectablePropertiesContent: showSelectablePropertiesLoading
         ? {}
-        : state.selectablePropertiesContent
+        : state.selectablePropertiesContent,
+      noContent: showSelectablePropertiesLoading ? false : state.noContent
     })
   )
 );
