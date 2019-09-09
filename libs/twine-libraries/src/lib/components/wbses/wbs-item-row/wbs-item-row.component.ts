@@ -24,7 +24,6 @@ export class WbsItemRowComponent implements OnInit {
   @Input() wbsType: WbsVM;
   @Input() wbsLevel: WbsVM;
   @Input() allWbsLevels: WbsVM[];
-  @Input() allInputLevels: WbsVM[];
 
   @Output() onNewRow = new EventEmitter<string>();
   @Output() isRowAdded = new EventEmitter<boolean>();
