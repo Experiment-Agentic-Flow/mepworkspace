@@ -1,5 +1,5 @@
 // Copyright (c) Trimble Inc. All rights reserved.
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit, AfterViewInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
@@ -27,8 +27,20 @@ export class MessageAlertComponent implements OnDestroy {
     translate.use(
       browserLang.match(/en/) ? browserLang : translate.getDefaultLang()
     );
-    this.subWarning = this.service.currentKeyWarning.subscribe(warning => (this.keyWarning = warning));
-    this.subError = this.service.currentKeyError.subscribe(error => (this.key = error));
+    this.subWarning = this.service.currentKeyWarning.subscribe(warning => {
+      this.keyWarning = warning;
+    });
+    this.subError = this.service.currentKeyError.subscribe(
+      error => (this.key = error)
+    );
+  }
+
+  closeWarning() {
+    this.keyWarning = null;
+  }
+
+  closeWebAdressNotFoundWarning() {
+    this.key = null;
   }
 
   /**
