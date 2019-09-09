@@ -64,14 +64,14 @@ export class Libraries {
     //Method to delete all the existing cost llibraries
     deleteExistingCostLibraries(): any {
         this.costLibraryTiles.count().then((tileCount) => {
-            if (tileCount > 2) {
-                for (let i = tileCount; i > 2; i--) {
-                    common.mouseMove(this.moreButton.get(1));
-                    this.moreButton.get(1).click();
-                    this.deleteCostLibraryButton.get(1).click();
-                    this.deleteInputText.get(1).click();
+            if (tileCount > 1) {
+                for (let i = tileCount; i > 1; i--) {
+                    common.mouseMove(this.moreButton.get(0));
+                    this.moreButton.get(0).click();
+                    this.deleteCostLibraryButton.get(0).click();
+                    this.deleteInputText.get(0).click();
                     browser.driver.switchTo().activeElement().sendKeys(jsonCostLibrarySectionData.inputText.Delete);
-                    this.deleteButton.get(1).click();
+                    this.deleteButton.get(0).click();
                     expect(this.costLibrarySnackbar.isDisplayed).toBeTruthy();
                     browser.sleep(5000);
                 }

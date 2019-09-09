@@ -25,4 +25,8 @@ export class WbsTypeService extends CrudService {
   addHierarchy(wbsType: WbsTypeDto[]): Observable<WbsTypeDto[]> {
     return this.postRequest<WbsTypeDto[]>('addhierarchy', wbsType);
   }
+
+  getWbsTypesByRootWorkBreakDownTypeId(rootWorkBreakDownTypeId: string): Observable<WbsTypeDto[]> {
+    return this.getRequest(`${rootWorkBreakDownTypeId}/hierarchy`);
+  }
 }
