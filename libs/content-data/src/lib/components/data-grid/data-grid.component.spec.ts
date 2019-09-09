@@ -40,7 +40,8 @@ describe('DataGridComponent', () => {
     loadAll() {},
     selectRowItem: function() {},
     onAddNewBDItem() {},
-    loadGridColumns() {}
+    loadGridColumns() {},
+    clearContentData() {}
   };
 
   beforeEach(async(() => {

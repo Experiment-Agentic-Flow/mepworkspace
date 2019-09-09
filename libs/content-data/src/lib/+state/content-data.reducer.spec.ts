@@ -1,4 +1,4 @@
-import { ContentDataLoaded, RowItemSelected } from './content-data.actions';
+import { ContentDataLoaded, RowItemSelected, ClearContentData } from './content-data.actions';
 import { ContentDataState, initialState, contentDataReducer } from './content-data.reducer';
 
 describe('ContentData Reducer', () => {
@@ -22,6 +22,19 @@ describe('ContentData Reducer', () => {
       const result: ContentDataState = contentDataReducer(state, action);
 
       expect(result.selectedId).toBe(selectedItem);
+    });
+
+    it('ClearContentData - should remove the result from the grid and set loaded to false', () => {
+      const action = new ClearContentData();
+      const state = {
+        list: <any>[{ tsiItemCode: '1234', catalogueNumber: 'cnr1234', description: 'description' }],
+        showSearchResults: true,
+        loaded: true
+      };
+
+      const result: ContentDataState = contentDataReducer(state, action);
+      expect(result.list.length).toBe(0);
+      expect(result.loaded).toBe(false);
     });
   });
 
