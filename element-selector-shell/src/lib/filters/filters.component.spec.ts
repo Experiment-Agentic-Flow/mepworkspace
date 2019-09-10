@@ -197,9 +197,9 @@ describe('FiltersComponent', () => {
   using
     .cases(
       // starts with (remove)
-      [testDisciplines[0].name, -1, 1],
+      [testDisciplines[0].name, -1],
       // doesn't starts with (add)
-      ['testDiscipline', 1, 0]
+      ['testDiscipline', 1]
     )
     .it(
       'inputValueChangeforDisciplines',
