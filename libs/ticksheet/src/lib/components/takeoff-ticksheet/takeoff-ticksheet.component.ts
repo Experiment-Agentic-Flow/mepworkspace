@@ -115,6 +115,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   ticksheetCollapsed$ = this.takeoffFacade.isTicksheetCollapsed$;
+  runActive$ = this.takeoffFacade.runActive$;
 
   sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   autoAssignedSize: string;
@@ -460,7 +461,7 @@ endRun() {
         this.tickSheetDataGrid.instance.saveEditData();
         command = COMMAND.endRun;
       }
-      this.tickSheetDataGrid.instance.cancelEditData();
+    //  this.tickSheetDataGrid.instance.cancelEditData();
     } else {
       this.tickSheetDataGrid.instance.cancelEditData();
       command = COMMAND.cancelRun;
@@ -600,7 +601,7 @@ endRun() {
     //so this does not prevent the ticksheet quantity manual
     //entry of a 0 or negative value
     if (newRecord.quantity > 0) {
-      // this is here for when the grid submits the record via checkbox click or delete 
+      // this is here for when the grid submits the record via checkbox click or delete
       this.endRunSkipSave();
     }
   }
