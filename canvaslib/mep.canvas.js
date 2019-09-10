@@ -30643,7 +30643,7 @@ var MEPCanvas = (function(self) {
 
   function removeReviewAnnotations(reviewGroupId) {
     self.reviewOnDrawingInProgress = false;
-    self.data.deleteObjects(reviewGroupId);
+    self.data.deleteTemporaryObjects(reviewGroupId);
     self.canvas.requestRenderAll();
   }
 
@@ -31686,10 +31686,10 @@ var MEPCanvas = (function(self) {
     },
 
     /**
-     * Delete a group of objects by groupId.
+     * Delete a group of temporary (not persisted) objects by groupId.
      * @param {groupId} group id.
      */
-    deleteObjects: function(groupId) {
+    deleteTemporaryObjects: function(groupId) {
       var objectsToDelete = self.selectors.getObjectGroup(groupId);
       for (var obj in objectsToDelete) {
         if (objectsToDelete.hasOwnProperty(obj)) {
@@ -31706,9 +31706,9 @@ var MEPCanvas = (function(self) {
     /**
      * Deletes an object and optional object group.
      * @param {object} object to delete.
-     * @param {removeGroup} bool to indicate removing entire object group.
+     * @param {options} object with parameters removeGroup bool to indicate removing entire object group. hardDelete: bool passed to callback to flag object for full delete in db
      */
-    deleteObject: function(object, removeGroup) {
+    deleteObject: function(object, options) {
       //helper functions for deleteObject
       function deleteObjectLines(object) {
 
@@ -31750,7 +31750,7 @@ var MEPCanvas = (function(self) {
       var objectsToDelete = [];
       var objectsToSave = [];
 
-      if (removeGroup === false && object.type === "line") {
+      if (options.removeGroup === false && object.type === "line") {
         return false;
       }
 
@@ -31766,7 +31766,7 @@ var MEPCanvas = (function(self) {
         }
       }
 
-      if (removeGroup === true) {
+      if (options.removeGroup === true) {
         objectsToDelete = self.selectors.getObjectGroup(object.groupId);
         for (var obj in objectsToDelete) {
           if (objectsToDelete.hasOwnProperty(obj)) {
@@ -31798,7 +31798,7 @@ var MEPCanvas = (function(self) {
       self.canvas.requestRenderAll();
       self.callback({ name: self.CALLBACK.startLoadScreenCallBack, type: "notify", data: {} });
 
-      if(!removeGroup){
+      if(!options.removeGroup){
         objectsToSave = self.selectors.getObjectGroup(objectGroupId);
       }
 
@@ -31808,7 +31808,7 @@ var MEPCanvas = (function(self) {
         self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: updatedGroup, isExternal: false } });
         self.data.saveObjects(updatedGroup, {isNew: false, unCount: false, notify:true, context: null, recalcOrdinal: true});
       } else {
-        self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: self.utils.isCanvasEmpty(), deletedAll: true } });
+        self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: self.utils.isCanvasEmpty(), deletedAll: true, hardDelete: options.hardDelete } });
         self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
       }
 
@@ -32085,7 +32085,7 @@ var MEPCanvas = (function(self) {
         groupType: "",
         takeoffId: self.tool.takeoffId,
         takeoffItem: self.tool.takeoffItem,
-        systemId: self.tool.takeoffItem.configuredSystemId,
+        systemId: self.tool.takeoffItem ? self.tool.takeoffItem.configuredSystemId : '',
         ordinal: 0,
         drawingId: self.drawingId,
         jobId: self.jobId,
@@ -33505,7 +33505,7 @@ var MEPCanvas = (function(self) {
             if (event.shiftKey) {
               delAll = true;
             }
-            self.data.deleteObject(object, delAll);
+            self.data.deleteObject(object, {removeGroup:delAll, hardDelete: true});
             break;
         }
       }
