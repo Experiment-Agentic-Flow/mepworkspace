@@ -38,6 +38,7 @@
 .placeholder-text {
     font-style: italic;
     color: #9D9DA6;
+    padding-left: 6px;
 }
 
 .selected-text {
