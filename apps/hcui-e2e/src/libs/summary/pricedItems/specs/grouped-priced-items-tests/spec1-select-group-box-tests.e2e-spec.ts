@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
@@ -112,15 +112,14 @@ describe('Grouped Priced Items - Select group box Tests', () => {
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
         await seeder.seedData(
             estimateName,
             '0000001',
             fileName,
             dataArray);
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
@@ -129,8 +128,9 @@ describe('Grouped Priced Items - Select group box Tests', () => {
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test 1 - ensure that group select box is displayed and enabled by default', async () => {

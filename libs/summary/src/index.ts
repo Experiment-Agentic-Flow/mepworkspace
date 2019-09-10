@@ -6,5 +6,4 @@ export * from './lib/summary.module';
 export * from './lib/+state/summary.actions';
 export * from './lib/containers/summary.component';
 export * from './lib/components/priced-items/priced-items.component';
-export * from './lib/components/quoted-items/quoted-items.component';
 export * from './lib/application-services/state.service';

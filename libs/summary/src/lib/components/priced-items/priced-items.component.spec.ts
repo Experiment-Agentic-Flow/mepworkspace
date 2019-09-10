@@ -57,6 +57,7 @@ describe('Priced items component', () => {
       selectedPricedItemIds$: of(),
       pricedItems$: of(),
       summaryLoaded$: of(),
+      priceUpdateStatus$: of(),
       updatePricedItemDiscountMultiplier(id, value) { },
       updatePricedItemNetPrice(id, value) { },
       updatePricedItemLaborHours(id, value) { },
@@ -106,7 +107,7 @@ describe('Priced items component', () => {
     summaryFacade.saveSummary = ()=> {};
 
     summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
-    summaryFacade.summary$ = new BehaviorSubject(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
+    summaryFacade.priceUpdateStatus$ =  new BehaviorSubject(PriceUpdateStatus.Pending);
     
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const subject: PricedItemsComponent = fixture.componentInstance;
@@ -118,7 +119,7 @@ describe('Priced items component', () => {
     
     expect(emits[0]).toBeTruthy();
 
-    summaryFacade.summary$.next(<any>{ })
+    summaryFacade.priceUpdateStatus$.next(PriceUpdateStatus.Undefined)
     expect(emits[1]).toBeTruthy();
     
     summaryFacade.summaryLoaded$.next(true);
@@ -392,38 +393,163 @@ describe('Priced items component', () => {
     expect(result).toEqual("100.000");
   })
 
-  it('formatEditedCell should return false if cell is not editable', () => {
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    expect(subject.formatEditedCell({ column: { allowEditing: false } })).toEqual(false);
+  describe('isWarningNecessary', () => {
+    it('should return true if datafield is netPrice and cell value is undefined', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: undefined,
+        column: {
+          dataField: 'netPrice'
+        }
+      }
+      )).toEqual(true);
+    });
+
+    it('should return true if datafield is netPrice and cell value is 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 0,
+        column: {
+          dataField: 'netPrice'
+        }
+      }
+      )).toEqual(true);
+    });
+
+    it('should return true if datafield is laborHours and cell value is undefined', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: undefined,
+        column: {
+          dataField: 'laborHours'
+        }
+      }
+      )).toEqual(true);
+    });
+
+    it('should return true if datafield is laborHours and cell value is 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 0,
+        column: {
+          dataField: 'laborHours'
+        }
+      }
+      )).toEqual(true);
+    });
+
+    it('should return false if datafield is laborHours and cell value is more than 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 1,
+        column: {
+          dataField: 'laborHours'
+        }
+      }
+      )).toEqual(false);
+    });
+
+    it('should return false if datafield is netPrice and cell value is more than 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 1,
+        column: {
+          dataField: 'netPrice'
+        }
+      }
+      )).toEqual(false);
+    });
+
+    it('should return false if datafield is not netPrice or laborHours and cell value is 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 0,
+        column: {
+          dataField: 'other'
+        }
+      }
+      )).toEqual(false);
+    });
   });
 
-  it('formatEditedCell should return false if cell is editable but value has not been changed', () => {
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    expect(subject.formatEditedCell({
-      data: {
-        field: 10,
-        fieldManuallyChanged: false
-      },
-      column: {
-        allowEditing: true, dataField: 'field'
+  describe('isManuallyChanged', () => {
+    it('should return false if cell is not editable', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isManuallyChanged({ column: { allowEditing: false } })).toEqual(false);
+    });
+  
+    it('should return false if cell is editable but value has not been changed', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isManuallyChanged({
+        data: {
+          field: 10,
+          fieldManuallyChanged: false
+        },
+        column: {
+          allowEditing: true, dataField: 'field'
+        }
       }
-    }
-    )).toEqual(false);
-
+      )).toEqual(false);
+  
+    });
+  
+    it('should return true if cell is editable and value has not been changed', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isManuallyChanged({
+        data: {
+          field: 20,
+          fieldManuallyChanged: true
+        },
+        column: {
+          allowEditing: true, dataField: 'field'
+        }
+      }
+      )).toEqual(true);
+    });
   });
 
-  it('formatEditedCell should return true if cell is editable and value has not been changed', () => {
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    expect(subject.formatEditedCell({
-      data: {
-        field: 20,
-        fieldManuallyChanged: true
-      },
-      column: {
-        allowEditing: true, dataField: 'field'
-      }
-    }
-    )).toEqual(true);
+  describe('isPriceChanged$', () => {
+    it('should return an observable that emits false if the field is not price', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent); 
+      const result = subject.isPriceChanged$({ column: { dataField: 'other' }, data: { isPriceChanged: true } });
+
+      const emissions = [];
+      result.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([false])
+    });
+
+    it('should return an observable that emits false if the price has not changed', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent); 
+      const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: false } });
+
+      const emissions = [];
+      result.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([false])
+    });
+
+    it('should return an observable that emits true if the price has changed and the priceUpdateStatus is Success', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent); 
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Success);
+
+      const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
+
+      const emissions = [];
+      result.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([true])
+    });
+
+    it('should return an observable that emits false if the price has changed and the priceUpdateStatus is not Success', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent); 
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Pending);
+
+      const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
+
+      const emissions = [];
+      result.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([false])
+    });
   });
 
   describe('sortPricedItemsByItemType', () => {
@@ -980,85 +1106,6 @@ describe('Priced items component', () => {
       subject.dataSource$.subscribe(v => emits.push(v));
 
       expect(emits.map(datasource => datasource.filter())).toEqual([['a', '=', 'b']]);
-    });
-  });
-
-  describe('isWarningNecessary', () => {
-    it('should return true if datafield is netPrice and cell value is undefined', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: undefined,
-        column: {
-          dataField: 'netPrice'
-        }
-      }
-      )).toEqual(true);
-    });
-
-    it('should return true if datafield is netPrice and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: 0,
-        column: {
-          dataField: 'netPrice'
-        }
-      }
-      )).toEqual(true);
-    });
-
-    it('should return true if datafield is laborHours and cell value is undefined', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: undefined,
-        column: {
-          dataField: 'laborHours'
-        }
-      }
-      )).toEqual(true);
-    });
-
-    it('should return true if datafield is laborHours and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: 0,
-        column: {
-          dataField: 'laborHours'
-        }
-      }
-      )).toEqual(true);
-    });
-
-    it('should return false if datafield is laborHours and cell value is more than 0', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: 1,
-        column: {
-          dataField: 'laborHours'
-        }
-      }
-      )).toEqual(false);
-    });
-
-    it('should return false if datafield is netPrice and cell value is more than 0', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: 1,
-        column: {
-          dataField: 'netPrice'
-        }
-      }
-      )).toEqual(false);
-    });
-
-    it('should return false if datafield is not netPrice or laborHours and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: 0,
-        column: {
-          dataField: 'other'
-        }
-      }
-      )).toEqual(false);
     });
   });
   
