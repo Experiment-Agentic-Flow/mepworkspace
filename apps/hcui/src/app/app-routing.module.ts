@@ -67,7 +67,7 @@ const appRoutes: Routes = [
         }, 
     },
     {
-        path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [MepAuthGuard, EulaGuardService, TheronGuard,MepEmsLicenseGuard, EstimatesGuard],
+        path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [MepAuthGuard, TheronGuard, MepcustomerGuard],
         resolve: {
             systems: SystemsResolverService,
             manufacturers: ManufacturersResolveService,
