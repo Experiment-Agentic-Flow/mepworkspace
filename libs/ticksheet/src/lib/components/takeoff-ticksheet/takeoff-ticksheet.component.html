@@ -13,12 +13,12 @@
 
             <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
               (click)="$event.stopPropagation; endRun();">
-              End Takeoff
+              End Takeoff {{runActive$ | async}}
             </button>
 
             <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
               (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async)">
-              Start Takeoff
+              Start Takeoff {{runActive$ | async}}
             </button>
           </div>
 
@@ -41,12 +41,12 @@
         <div class="takeoff-button-ost" *ngIf="enableOST">
           <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
             (click)="$event.stopPropagation; endRun();">
-            End Takeoff
+            End Takeoff {{runActive$ | async}}
           </button>
 
           <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
             (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async)">
-            Start Takeoff
+            Start Takeoff {{runActive$ | async}}
           </button>
         </div>
 
