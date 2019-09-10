@@ -21,6 +21,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbses: WbsVM[];
   allWbses: WbsVM[] = [];
   levelOneObj: WbsVM;
+  wbs: WbsVM;
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
 
@@ -50,6 +51,10 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if (this.systemWbsSub) this.systemWbsSub.unsubscribe();
+  }
+
+  get hasWbsError(): boolean {
+    return this.allWbses.any(wbs => wbs.wbsHasError);
   }
 
   addLevel() {

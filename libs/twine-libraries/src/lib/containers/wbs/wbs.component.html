@@ -21,6 +21,7 @@
               <!-- Action buttons -->
               <primary-button
                 class="section-action"
+                [ngClass]= "hasWbsError?'disableClickEvent':'enableClickEvent'"
                 charIcon="+"
                 [rightIcon]="false"
                 text="ADD LEVEL 1"
