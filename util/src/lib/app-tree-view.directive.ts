@@ -54,7 +54,7 @@ export class TreeViewDirective {
         }
       } else {
         if (event.event.type === eventType.DxClick) {
-          // first item is on position 1 on elements list
+          // first item is on position 1 in elements list
           const firstFocusedItem = 1;
           const elements = document.getElementsByClassName(stateFocused);
           elements.item(firstFocusedItem).classList.remove(stateFocused);
