@@ -166,3 +166,11 @@
   padding: 0%;
   top: 49px;
 }
+
+.dx-list-search.dx-state-hover:not(.border-red) {
+  border: 1px solid $col_trimble_blue_light !important;
+}
+
+.dx-list-search.dx-state-focused:not(.border-red) {
+  border: 1px solid $col_trimble_blue_mid !important;
+}
