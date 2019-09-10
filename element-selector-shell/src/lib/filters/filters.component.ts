@@ -118,7 +118,10 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     this.currentDisciplineEvent = event.element.classList;
     this.currentDisciplineEvent.remove(util.hideClearButton);
 
-    if (!this.disciplineDropdown.opened) {
+    if (
+      !this.disciplineDropdown.opened &&
+      !this.currentDisciplineEvent.contains(util.stateDisabled)
+    ) {
       this.disciplineDropdown.instance.open();
     }
 
@@ -149,7 +152,10 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     this.currentFittingEvent = event.element.classList;
     this.currentFittingEvent.remove(util.hideClearButton);
 
-    if (!this.fittingDropdown.opened) {
+    if (
+      !this.fittingDropdown.opened &&
+      !this.currentFittingEvent.contains(util.stateDisabled)
+    ) {
       this.fittingDropdown.instance.open();
     }
 
