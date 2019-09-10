@@ -10,6 +10,7 @@ export class PricedItem {
   size: string;
   quantity: number;
   quantityUnit: string;
+  isPriceChanged: boolean;
   price: number;
   priceUnit: string;
   discountMultiplier: number;

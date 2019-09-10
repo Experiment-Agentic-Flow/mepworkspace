@@ -143,6 +143,11 @@ tr.dx-row.dx-group-row {
   margin-left: -8px;
 }
 
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td div.info-cell-value {
+  border-left: 2px solid $col_green;
+  margin-left: -8px;
+}
+
 // Styling for editor cell colors
 .dx-datagrid-focus-overlay {
   border: 2px solid $col_yellow_light;
