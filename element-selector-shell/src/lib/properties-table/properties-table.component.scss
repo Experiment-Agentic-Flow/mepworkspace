@@ -101,6 +101,11 @@
       }
     }
 
+    .dx-state-disabled.dx-list-item {
+      opacity: 1;
+      color: $col_gray_3;
+    }
+
     .dx-list-item.dx-state-focused {
       .soft-selection {
         background: $col_trimble_blue_light !important;
