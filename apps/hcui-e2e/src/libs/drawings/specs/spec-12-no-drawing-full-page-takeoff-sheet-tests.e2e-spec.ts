@@ -36,7 +36,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
     });
 
     it('Test 2 - ensure that full page takeoff sheet is displayed when no drawings are uploaded when clicked on takeoff link in horizontal navigation from Systmes page', async () => {
-        await browserWaitUntilElementIsClickable(takeoffPage.menuButton, 120000);
+        await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
         await takeoffPage.menuButton.click();
         await takeoffPage.clickSystmesLink();
         await secondaryNavigationPage.clickTakeoffLink();
@@ -45,7 +45,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
     });
 
     it('Test 3 - ensure that full page takeoff sheet is displayed when no drawings are uploaded when clicked on takeoff link in horizontal navigation from drawings page', async () => {
-        await browserWaitUntilElementIsClickable(takeoffPage.menuButton, 120000);
+        await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
         await takeoffPage.menuButton.click();
         await takeoffPage.clickDrawingsLink();
         await secondaryNavigationPage.clickTakeoffLink();
@@ -55,7 +55,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
     });
 
     it('Test 4 - ensure that takeoff canvas is displayed when a drawing is uploaded and when clicked on takeoff button on systems page', async () => {
-        await browserWaitUntilElementIsClickable(takeoffPage.menuButton, 120000);
+        await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
         await takeoffPage.menuButton.click();
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.uploadSingleFile(drawingName);
