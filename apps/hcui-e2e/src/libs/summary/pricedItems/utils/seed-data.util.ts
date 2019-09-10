@@ -82,6 +82,7 @@ export class SeedDataUtils {
         laborUnits: 'Trimble Labor',
         measurementSystem: 'US customary units (feet, inches)',
         priceUpdateAvailable: true,
+        physicalDrawings: [],
         name
       });
   }
