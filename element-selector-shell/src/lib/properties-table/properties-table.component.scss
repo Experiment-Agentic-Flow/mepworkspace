@@ -191,8 +191,8 @@
   }
 }
 
-.dx-list-search.dx-state-hover:not(.border-red),
-.dx-list-search.dx-state-focused:not(.border-red) {
+.dx-list-search.dx-state-hover:not(.border-red):not(.disable-search),
+.dx-list-search.dx-state-focused:not(.border-red):not(.disable-search) {
   border: 1px solid $col_trimble_blue_mid !important;
 }
 
