@@ -15,6 +15,7 @@ import * as util from '@contentselectorworkspacenew/es/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
+import { stateDisabled } from '@contentselectorworkspacenew/es/util';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -197,15 +198,24 @@ describe('FiltersComponent', () => {
   using
     .cases(
       // starts with (remove)
-      [testDisciplines[0].name, -1],
+      [testDisciplines[0].name, -1, 0],
       // doesn't starts with (add)
-      ['testDiscipline', 1]
+      ['testDiscipline', 1, 0],
+      // starts with (remove) && opens dropdown
+      [testDisciplines[0].name, -1, 1],
+      // doesn't starts with (add) && opens dropdown
+      ['testDiscipline', 1, 1]
     )
     .it(
       'inputValueChangeforDisciplines',
-      (targetValue, adjustEventClassList) => {
+      (targetValue, adjustEventClassList, openDropDownCalls) => {
         // Use test disciplines for input.
         (component as any).disciplines = testDisciplines;
+        spyOn(component.disciplineDropdown.instance, 'open');
+
+        if (openDropDownCalls) {
+          inputElement.classList.remove(stateDisabled);
+        }
 
         // Save the initial class list length for validations.
         const initialClassListLength = inputElement.classList.length;
