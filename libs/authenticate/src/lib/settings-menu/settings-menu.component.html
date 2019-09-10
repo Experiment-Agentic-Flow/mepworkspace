@@ -21,11 +21,11 @@
           </div>
 
           <div *featureToggle="'TruEst_MCAA_Labor'">
-            <div class="mcaa-token" (click)="getMCAAToken()">
+            <div id="mcaaTokenButton" class="mcaa-token" (click)="getMCAAToken()">
               <div *ngIf="!mcaa_token">Add MCAA Token</div>
               <div *ngIf="mcaa_token">Update MCAA Token</div>
             </div>
-            <div class="mcaa-link-date" *ngIf="mcaa_link_date">
+            <div id="mcaaLinkDate" class="mcaa-link-date" *ngIf="mcaa_link_date">
                 <div *ngIf="!mcaa_expired">Linked {{mcaa_link_date}}</div>
                 <div *ngIf="mcaa_expired">key expired</div>
               </div>
