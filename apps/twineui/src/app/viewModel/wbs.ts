@@ -1,12 +1,13 @@
 import { WbsTypeVM } from './wbstype';
 import { WbsDto } from '../dto/wbs';
 import { WbsEntity } from '@hcworkspace/twine-persist';
+import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 
 export class WbsVM {
   id: string;
   libraryId: string;
-  code: string;
-  name: string;
+  code: TextInputLogic = new TextInputLogic();
+  name: TextInputLogic = new TextInputLogic();
   quantity: string;
   unit: string;
   parentWorkBreakDownId: string;
@@ -22,11 +23,15 @@ export class WbsVM {
   lastModifiedBy: string;
   pendingEdit?: boolean = false;
 
+  get wbsHasError(): boolean {
+    return (this.code != null && this.code.hasError) || (this.name != null && this.name.hasError);
+  }
+
   loadFromDto(dto: WbsDto | WbsEntity) {
     this.id = dto.id;
     this.libraryId = dto.libraryId;
-    this.code = dto.code;
-    this.name = dto.name;
+    this.code.setInitialValue(dto.code);
+    this.name.setInitialValue(dto.name);
     this.quantity = dto.quantity;
     this.unit = dto.unit;
     this.parentWorkBreakDownId = dto.parentWorkBreakDownId;
@@ -39,8 +44,8 @@ export class WbsVM {
     const dto = new WbsDto();
     dto.id = this.id;
     dto.libraryId = this.libraryId;
-    dto.code = this.code;
-    dto.name = this.name;
+    dto.code = this.code.value.trim();
+    dto.name = this.name.value.trim();
     dto.quantity = this.quantity;
     dto.unit = this.unit;
     dto.parentWorkBreakDownId = this.parentWorkBreakDownId;
