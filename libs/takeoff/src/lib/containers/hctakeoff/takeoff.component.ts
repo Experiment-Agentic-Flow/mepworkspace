@@ -291,8 +291,11 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
           // this is redundant -- takeoff tickshee is firing the delete -- in redux we get
           // double deleteTakeoff actions
-          // const deleteId = event.data.objects[0].groupId;
-          // this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
+          //not really redundant if delete action originates from the canvas
+          // added new property to delete callback to indicate a need to delete from facade.
+          if(event.data.hardDelete) {
+            const deleteId = event.data.objects[0].groupId;
+            this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId); }
           break;
         default:
           console.log('Invalid data action');
