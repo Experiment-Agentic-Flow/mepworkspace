@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { calculateProjectTotal } from "../../utils/calculations-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
@@ -100,8 +100,8 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -120,7 +120,6 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
 
         expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
@@ -129,8 +128,9 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that project total is correct when discount multiplier is changed when items are ungrouped', async () => {

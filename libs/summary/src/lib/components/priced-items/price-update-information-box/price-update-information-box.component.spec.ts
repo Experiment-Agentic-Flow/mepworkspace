@@ -40,8 +40,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = of({ });
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -58,8 +58,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       const stateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = new BehaviorSubject(true);
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = of({});
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -83,8 +83,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = of({ hasPriceUpdateBeenApplied: false });
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -104,8 +104,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = of({ hasPriceUpdateBeenApplied: false });
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -119,8 +119,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = new BehaviorSubject({ });
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -146,8 +146,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = of({ priceUpdateStatus: PriceUpdateStatus.Success });
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Success);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -161,8 +161,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of();
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = new BehaviorSubject({ priceUpdateStatus: PriceUpdateStatus.Success });
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = new BehaviorSubject(PriceUpdateStatus.Success);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -170,7 +170,7 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       let updateSuccess = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-success']");
       expect(updateSuccess).toBeTruthy();
 
-      summaryFacade.summary$.next({ });
+      (<BehaviorSubject<any>>summaryFacade.priceUpdateStatus$).next(PriceUpdateStatus.Undefined);
       fixture.detectChanges();
 
       updateSuccess = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-success']");
@@ -182,8 +182,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = of({ priceUpdateStatus: PriceUpdateStatus.Failed });
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Failed);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -197,8 +197,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of();
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = new BehaviorSubject({ priceUpdateStatus: PriceUpdateStatus.Failed });
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = new BehaviorSubject(PriceUpdateStatus.Failed);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -206,7 +206,7 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       let updateFailed = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-failed']");
       expect(updateFailed).toBeTruthy();
 
-      summaryFacade.summary$.next({ });
+      (<BehaviorSubject<any>>summaryFacade.priceUpdateStatus$).next(PriceUpdateStatus.Undefined);
       fixture.detectChanges();
 
       updateFailed = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-failed']");
@@ -218,8 +218,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = of({ priceUpdateStatus: PriceUpdateStatus.Failed });
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Failed);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -236,8 +236,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
 
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = of({ hasPriceUpdateBeenApplied: true });
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();

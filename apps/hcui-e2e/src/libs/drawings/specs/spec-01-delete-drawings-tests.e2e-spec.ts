@@ -30,34 +30,27 @@ describe('Delete drawing tests', () => {
         done();
     });
     
-    it('Test 1 - ensure that delete drawing can be cancelled by clicking No', async () => {
+    it('Test 1 - ensure that delete drawing can be cancelled', async () => {
         await drawingsPage.clickDeleteDrawingButton(0);
         await deleteDrawingPopUpPage.hasPageLoaded();
         await deleteDrawingPopUpPage.clickCancelDrawing();
         
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
+        expect(drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
+
     });
 
-    it('Test 2 - ensure that drawing is deleted and drawing list is refreshed', async () => {
+    it('Test 2 - ensure that drawing list is refreshed when drawing is deleted', async () => {
         await drawingsPage.clickDeleteDrawingButton(0);
         await deleteDrawingPopUpPage.hasPageLoaded();
         await deleteDrawingPopUpPage.clickDeleteDrawing();
         
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
+        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
     });
 
-    it('Test 3 - ensure that drawing can be deleted while being edited', async () => {
-        await drawingsPage.clickEditDrawingButton(0);
-        await drawingsPage.clickDeleteDrawingButton(0);
-        await drawingsPage.clickDeleteDrawingButton(0);
-        
-        await deleteDrawingPopUpPage.hasPageLoaded();
-        await deleteDrawingPopUpPage.clickDeleteDrawing();
-        
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
-    });
-
-    it('Test 4 - ensure that changes are saved in estimate after drawing is deleted', async () => {
+    it('Test 3 - ensure that changes are saved in estimate after drawing is deleted', async () => {
         await drawingsPage.clickBackToEstimatesLink();
         await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
         await estimatesPage.clickOnEstimate(estimateName);
@@ -65,6 +58,7 @@ describe('Delete drawing tests', () => {
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
         
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
+        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
+        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
     });    
 });
