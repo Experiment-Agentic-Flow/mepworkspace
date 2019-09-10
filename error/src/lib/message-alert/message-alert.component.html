@@ -1,5 +1,4 @@
 <div
-  id="errorButton"
   [hidden]="!key"
   class="alert alert-dismissible"
   [ngClass]="[key + '.type' | translate]"
@@ -20,6 +19,7 @@
     }}</a>
   </div>
   <button
+    id="alertErrorButton"
     *ngIf="(key + '.type' | translate) == 'warning'"
     type="button"
     class="close"
@@ -32,7 +32,6 @@
 </div>
 
 <div
-  id="alertButton"
   [hidden]="!keyWarning"
   class="alert alert-dismissible"
   [ngClass]="[keyWarning + '.type' | translate]"
@@ -43,6 +42,7 @@
     <span>{{ keyWarning + '.message' | translate }}</span>
   </div>
   <button
+    id="alertWarningButton"
     type="button"
     class="close"
     aria-label="Close"
