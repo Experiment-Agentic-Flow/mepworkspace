@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY} from '../models/canvasCommand';
 import { HttpClient } from '@angular/common/http';
 import { Observable ,  of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, retryWhen } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 
 import { HELP_MESSAGE } from '../models/canvasHelpMessage';
@@ -75,6 +75,36 @@ export class ToolsService {
     return command;
   }
 
+  buildEndTakeoffCommand(){
+    const command = this.buildSimpleCommand(COMMAND.endRun, false, {
+      displayName: 'endRun',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    return command;
+  }
+
+  buildCancelTakeoffCommand() {
+    const command = this.buildSimpleCommand(COMMAND.cancelRun, null, {
+      displayName: 'Cancel Run',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    return command;
+  }
+
+  buildDeleteTakeoffCommand(takeoffId) {
+   const command = this.buildSimpleCommand(COMMAND.deleteByTakeoffId, takeoffId, {
+      displayName: 'Delete Takeoff',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    return command;
+  }
+
  createTakeoffArgs(data, style) {
     const args = {
       takeoffId: data.takeoffId ? data.takeoffId : this.newGuid(),
@@ -95,6 +125,8 @@ export class ToolsService {
     };
     return args;
   }
+
+
 
  /**
  * Handle Http operation that failed.

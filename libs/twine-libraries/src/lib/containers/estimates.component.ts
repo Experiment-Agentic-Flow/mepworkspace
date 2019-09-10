@@ -10,6 +10,7 @@ import { SnackbarService } from "../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/snackbar/SnackbarEntry"
 import { DateTimeFormats } from "../common/localization/DateTimeFormats";
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { WaitingTextLogic } from "../../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 
 // Note: Unit tests can't work w/ $() yet
 @Component({
@@ -25,6 +26,8 @@ export class EstimatesComponent {
   cancelText: string;
   createText: string;
   createEstimateText: string;
+
+  readonly loadingEstimates: WaitingTextLogic;
 
   consts = {
     name: {minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength}
@@ -42,9 +45,15 @@ export class EstimatesComponent {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
     this.size.validatorKey = () => this.validateProjectSizeKey();
+
+    // TODO: LOC
+    this.loadingEstimates = new WaitingTextLogic("Loading Estimates list");
   }
 
   ngOnInit() {
+    // TODO: Uncomment when ready
+    //this.loadingEstimates.start();
+
     // TODO
     this.estimates = //this.estimateService.get();
       this.estimateService.estimates;
@@ -54,6 +63,7 @@ export class EstimatesComponent {
       //,new UnitDto("2", "Square Meeter (SM)")
     ];
     this.unitId = this.units[0].id;
+    //this.loadingEstimates.stop();
 
     this.menuItems.push(new DropdownItem(LocalizationManager.getElementText('Generic_Delete')));
 

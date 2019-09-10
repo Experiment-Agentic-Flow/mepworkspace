@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
+import { BaseInputLogic } from '../../../common/textinput/BaseInputLogic';
 import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
 import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
@@ -94,6 +95,13 @@ export class WbsCreateComponent implements OnInit {
       }
       this.load = true;
     });
+    this.systemWbsesFacade.error$.subscribe(error =>{
+      if(error !== undefined && error.status === 409){
+        this.name.errorCode = 'FieldDataError_WbsAlreadyExists'
+        this.name.focused = true;
+      }
+    })
+   
   }
 
   cancel() {
@@ -382,7 +390,7 @@ export class WbsCreateComponent implements OnInit {
         let selectedLevelName = this.hierarchyLevel.value;
 
         let selectedLevel = this.hierarchyLevels.find(
-          n => n.name.value === selectedLevelName && n.name.borderBottom === '3px solid #009AD9'
+          n => n.name.value === selectedLevelName && n.name.borderBottom === BaseInputLogic.errorBorderBottom
         );
         let selectedIndex = this.hierarchyLevels.indexOf(selectedLevel);
         if (

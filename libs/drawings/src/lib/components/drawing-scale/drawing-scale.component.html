@@ -59,8 +59,9 @@
       >
       </dx-select-box>
     </div>
-    <div class="col-4"><button class="btn btn-secondary btn-block --small" id="btnSetScale2" (click)="setScale()">Set
-        Scale</button></div>
+    <div class="col-4">
+      <button class="btn btn-secondary btn-block --small" id="btnSetScale2" (click)="setScale()">Set Scale</button>
+    </div>
   </div>
 
   <!-- custom scale entry -->
@@ -116,14 +117,20 @@
   </div> -->
 
   <div class="row py-2" *ngIf="!customScale"><div class="col text-center">- OR -</div></div>
-  <div class="row py-2">
+  <div class="row">
     <div class="col">
 
       <button *ngIf="customScale" class="btn btn-primary btn-block --small" id="btnSetCalibratedScale2" [disabled]="!calculatedScale" (click)="setCalibratedScale()">Set Scale</button>
 
-      <button *ngIf="customScale" id="btnSelectPresetScale" class="btn btn-cancel btn-block --small" (click)="customScale = false; cancelCalibrate()">Cancel</button>
+      <button *ngIf="customScale" id="btnSelectPresetScale" class="btn btn-secondary btn-block --small" (click)="customScale = false; cancelCalibrate()">Cancel</button>
 
       <button *ngIf="!customScale" id="btnMeasureScale" class="btn btn-primary btn-block --small" (click)="customScale = true">Draw Scale</button>
+    </div>
+  </div>
+
+  <div *ngIf="!customScale" class="row">
+    <div class="col">
+      <button *ngIf="!customScale" id="btnCancelEditScale" class="btn btn-secondary btn-block --small" (click)="customScale = false; cancelEditScale();">Cancel</button>
     </div>
   </div>
 </div>

@@ -44,6 +44,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
     @Input() updated$: Observable<ItemUpdate<Item>>;    
     @Input() isExpanded: boolean; // in case someone needs this someday
+    @Input() active: boolean;
     @Output() fieldChanged = new EventEmitter<object>();
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
@@ -164,7 +165,25 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 let logic: DataEntryLogic;
 
                 if (entry.fieldName === "costTypes") {
-                    const costTypes = this.itemRow.collections.systemCostTypes || [];
+                    const costTypes: CostType[] = [];
+                    if (this.itemRow.collections.systemCostTypes) {
+                        this.itemRow.collections.systemCostTypes.forEach(ct => {
+                            if (!ct.isDeleted) 
+                            {
+                                costTypes.push(ct);
+                            } else {
+                                // Include deleted CT in an item's combo if its costs use it
+                                for (let key in this.item.costs) {
+                                    const tokens = key.split('@');
+                                    if (tokens[0] === ct.code) {
+                                        costTypes.push(ct);
+                                        break;
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    
                     const checkableItems = costTypes;
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
@@ -198,7 +217,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     // there will be a header row that has the labels for these fields
                     logic.includeMagicLabel = false;
                     logic.alwaysShowLabel = false;
-                    logic.noBorder = true;                   
+                    logic.noBorder = true;
                     this.dataEntryLogics.push(logic);
                 }
             });
@@ -702,6 +721,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 */
+    // Experiment
+    @Input() useOptimize: boolean;
 }
 
 interface ColumnInfo {

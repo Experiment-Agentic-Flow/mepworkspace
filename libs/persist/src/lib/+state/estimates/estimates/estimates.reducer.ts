@@ -17,14 +17,16 @@ export interface EstimatePartialState {
 export interface EstimatesState {
   estimateList: Estimate[]; // list of Estimates; analogous to a sql normalized table
   selectedId?: string; // which Estimates record has been selected
-  loaded: boolean; // has the Estimates list been loaded
+  loaded: boolean; // has the Estimates list been loaded?
+  selectedEstimateLoaded: boolean; // has the selected estimate been loaded?
   error?: any; // last none error (if any)
 }
 
 export const initialStateEst: EstimatesState = {
   estimateList: [],
   loaded: false,
-  selectedId: null
+  selectedId: null,
+  selectedEstimateLoaded: false
 };
 
 export function estimatesReducer(
@@ -39,7 +41,7 @@ export function estimatesReducer(
         loaded: true
       };
       break;
-    }
+    };
 
     case EstimatesActionTypes.EstimateFirstDrawingLoaded: {
       const index = state.estimateList.findIndex(estimate => estimate.id === action.drawing.estimateId);
@@ -48,7 +50,7 @@ export function estimatesReducer(
 
       state = { ...state, estimateList };
       break;
-    }
+    };
 
     case EstimatesActionTypes.EstimateCreated: {
       state = {
@@ -57,7 +59,7 @@ export function estimatesReducer(
         selectedId: action.payload.id
       };
       break;
-    }
+    };
 
     case EstimatesActionTypes.EstimateSelected: {
       state = {
@@ -65,7 +67,7 @@ export function estimatesReducer(
         selectedId: action.id
       };
       break;
-    }
+    };
 
     case EstimatesActionTypes.EstimateDeleted: {
       const index = state.estimateList.findIndex(estimate => estimate.id === action.id);
@@ -78,7 +80,7 @@ export function estimatesReducer(
         estimateList: oldEstimates,
       };
       break;
-    }
+    };
 
     case EstimatesActionTypes.EstimateDuplicated: {
       state = {
@@ -87,7 +89,7 @@ export function estimatesReducer(
         selectedId: action.duplicateEstimate.id
       };
       break;
-    }
+    };
 
     case EstimatesActionTypes.EditEstimate: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
@@ -105,18 +107,32 @@ export function estimatesReducer(
         estimateList: estimatelist,
       };
       break;
-    }
+    };
+
+    case EstimatesActionTypes.LoadEstimate: {
+      state = {
+        ...state,
+        estimateList: [...state.estimateList],
+        selectedEstimateLoaded: false
+      };
+
+      const index = state.estimateList.findIndex(estimate => estimate.id === action.payload);
+      const estimate = state.estimateList[index];
+      state.estimateList.splice(index, 1, estimate);
+      break;
+    };
 
     case EstimatesActionTypes.LoadEstimateSuccess: {
       state = {
         ...state,
-        estimateList: [...state.estimateList]
+        estimateList: [...state.estimateList],
+        selectedEstimateLoaded: true
       };
 
       const index = state.estimateList.findIndex(estimate => estimate.id === action.payload.id);
       state.estimateList.splice(index, 1, action.payload);
       break;
-    }
+    };
   }
   return state;
 }

@@ -26,7 +26,6 @@
 
 .text-input-div-flat-border {
     border: 1px solid #EAEAEF;
-    border-bottom: 1px solid #EAEAEF !important;
 }
 
 /* Main style for text-input */
@@ -52,11 +51,11 @@
     height: 26px;
     font-size: 14px;
 }
-
+/*
     .text-input:disabled, .text-input-medium:disabled {
         background-color: white;
     }
-
+*/
 .text-input-value {
     height: 32px;
     width: 100%;

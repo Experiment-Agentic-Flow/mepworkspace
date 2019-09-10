@@ -19,7 +19,7 @@ describe('DrawingStateService', () => {
   describe('canDeleteDrawing', ()=> {
     it('should emit false if there are drawings', () => {
       const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = () => of([{ id: 'takeoff-id' }]);
+      takeoffService.getAllTakeoffByDrawingId = () => of([{ groupId: 'group-id', itemId: 'item-id', auditType: 'audit-type', primaryPayload: 'payload', secondaryPayload: 'payload2' }]);
 
       const subject = TestBed.get(DrawingsStateService);
 
