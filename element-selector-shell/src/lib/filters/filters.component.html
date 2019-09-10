@@ -26,6 +26,7 @@
       noDataText="No results"
       showClearButton="true"
       (onClosed)="resetSearchTextOnCloseDropdownDiscipline()"
+      (onFocusIn)="openList(discipline)"
     ></dx-select-box>
   </div>
 </div>
@@ -57,6 +58,7 @@
       (onInput)="inputValueChangeforFittings($event)"
       showClearButton="true"
       (onClosed)="resetSearchTextOnCloseDropdownFitting()"
+      (onFocusIn)="openList(fitting)"
     >
     </dx-select-box>
   </div>
