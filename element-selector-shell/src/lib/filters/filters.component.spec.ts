@@ -206,7 +206,6 @@ describe('FiltersComponent', () => {
       (targetValue, adjustEventClassList) => {
         // Use test disciplines for input.
         (component as any).disciplines = testDisciplines;
-        spyOn(component.disciplineDropdown.instance, 'open');
 
         // Save the initial class list length for validations.
         const initialClassListLength = inputElement.classList.length;
