@@ -1,6 +1,5 @@
-<feature-toggle-provider [features]="featuretoggleData$ | async">
+<feature-toggle-provider [features]="featureToggleData$ | async">
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
-
     <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : popupVisible}"
       (click)="openPopover()">
       <i class="ticons ticons-account_circle"></i>
@@ -9,7 +8,6 @@
     <div class="settings-popover" [hidden]="!popupVisible">
       <div class="settings-user">
         <i class="ticons ticons-account_circle user-photo"></i>
-
         <div>
           <div class="settings-user-info">
             <div class="company-name">
@@ -21,14 +19,14 @@
           </div>
 
           <div *featureToggle="'TruEst_MCAA_Labor'">
-            <div id="mcaaTokenButton" class="mcaa-token" (click)="getMCAAToken()">
-              <div *ngIf="!mcaa_token">Add MCAA Token</div>
-              <div *ngIf="mcaa_token">Update MCAA Token</div>
+            <div data-test="mcaa-token-button" id="mcaaTokenButton" class="mcaa-token" (click)="getMCAAToken()">
+              <div *ngIf="(mcaaToken$ | async) === undefined">Add MCAA Token</div>
+              <div *ngIf="(mcaaToken$ | async) !== undefined">Update MCAA Token</div>
             </div>
-            <div id="mcaaLinkDate" class="mcaa-link-date" *ngIf="mcaa_link_date">
-                <div *ngIf="!mcaa_expired">Linked {{mcaa_link_date}}</div>
-                <div *ngIf="mcaa_expired">key expired</div>
-              </div>
+            <div data-test="mcaa-link-date" id="mcaaLinkDate" class="mcaa-link-date" *ngIf="(mcaaLinkDate$ | async) !== undefined">
+              <div *ngIf="!(mcaaExpired$ | async)">Linked {{mcaaLinkDate$ | async}}</div>
+              <div *ngIf="(mcaaExpired$ | async)">key expired</div>
+            </div>
           </div>
         </div>
       </div>
