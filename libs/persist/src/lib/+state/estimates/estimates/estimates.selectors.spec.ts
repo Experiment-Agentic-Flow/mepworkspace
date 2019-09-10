@@ -71,6 +71,13 @@ describe('Estimates Selectors', () => {
       expect(result).toEqual([]);
     });
 
+    it('getSelectedEstimatePhysicalDrawings should return empty array if selected estimate is not defined', () => {
+      storeState.estimates.selectedId = undefined;
+      const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
+
+      expect(result).toEqual([]);
+    });
+      
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = estimatesQuery.getLoaded(storeState);
 
