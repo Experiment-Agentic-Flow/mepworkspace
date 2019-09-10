@@ -20,7 +20,9 @@ import {
   getSelectablePropertiesList,
   getManufacturers,
   getCurrentFitting,
-  getTrimbleId
+  getTrimbleId,
+  getTreeViewLoadingScreen,
+  getSelectablePropertiesLoadingScreen
 } from './es-shell.reducer';
 import {
   MeasureUnit,
@@ -76,12 +78,14 @@ describe('ESShell Reducer', () => {
     TreeView: {
       manufacturers: testManufacturers,
       error: newValue,
-      noContent: noDataWarning
+      noContent: noDataWarning,
+      showTreeViewLoading: false
     },
     SelectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
-      components: []
+      components: [],
+      showSelectablePropertiesLoading: false
     },
     Filters: {
       discipline: 'test_discipline',
@@ -253,7 +257,8 @@ describe('ESShell Reducer', () => {
           {} as any,
           initialTreeViewState.manufacturers,
           initialTreeViewState.error,
-          initialTreeViewState.noContent
+          initialTreeViewState.noContent,
+          initialTreeViewState.showTreeViewLoading
         ],
         [
           // undefined manufacturer
@@ -263,7 +268,8 @@ describe('ESShell Reducer', () => {
           }),
           initialTreeViewState.manufacturers,
           initialTreeViewState.error,
-          initialTreeViewState.noContent
+          initialTreeViewState.noContent,
+          initialTreeViewState.showTreeViewLoading
         ],
         [
           // load manufacturer succedded
@@ -273,7 +279,8 @@ describe('ESShell Reducer', () => {
           }),
           testManufacturers,
           initialTreeViewState.error,
-          initialTreeViewState.noContent
+          initialTreeViewState.noContent,
+          initialTreeViewState.showTreeViewLoading
         ],
         [
           // load fail
@@ -282,7 +289,26 @@ describe('ESShell Reducer', () => {
           }),
           initialTreeViewState.manufacturers,
           newValue,
-          initialTreeViewState.noContent
+          initialTreeViewState.noContent,
+          initialTreeViewState.showTreeViewLoading
+        ],
+        [
+          ESActions.showTreeViewLoadingScreen({
+            showTreeViewLoading: false
+          }),
+          initialTreeViewState.manufacturers,
+          initialTreeViewState.error,
+          initialTreeViewState.noContent,
+          initialTreeViewState.showTreeViewLoading
+        ],
+        [
+          ESActions.showTreeViewLoadingScreen({
+            showTreeViewLoading: true
+          }),
+          initialTreeViewState.manufacturers,
+          initialTreeViewState.error,
+          initialTreeViewState.noContent,
+          initialTreeViewState.showTreeViewLoading
         ]
       )
       .it('actions', (action, expectedManufacturers, expectedError) => {
@@ -331,6 +357,20 @@ describe('ESShell Reducer', () => {
             trimbleId: newValue
           }),
           initialSelectablePropertiesState.selectablePropertiesContent,
+          initialSelectablePropertiesState.selectablePropertiesHeader
+        ] ,
+        [
+          ESActions.showSelectablePropertiesLoadingScreen({
+            showSelectablePropertiesLoading : false
+          }),
+          initialSelectablePropertiesState.showSelectablePropertiesLoading,
+          initialSelectablePropertiesState.selectablePropertiesHeader
+        ],
+        [
+          ESActions.showSelectablePropertiesLoadingScreen({
+            showSelectablePropertiesLoading : true
+          }),
+          initialSelectablePropertiesState.showSelectablePropertiesLoading,
           initialSelectablePropertiesState.selectablePropertiesHeader
         ]
       )
@@ -405,6 +445,18 @@ describe('ESShell Reducer', () => {
 
       expect(results.fitting).toBe(storeState.Filters.fitting);
       expect(results.productline).toBe(storeState.Filters.selectedProductLine);
+    });
+
+    it('getTreeViewLoading', () => {
+      const results = getTreeViewLoadingScreen(storeState);
+      expect(results).toBe(storeState.TreeView.showTreeViewLoading);
+    });
+
+    it('getSelectablePropertiesLoading', () => {
+      const results = getSelectablePropertiesLoadingScreen(storeState);
+      expect(results).toBe(
+        storeState.SelectableProperties.showSelectablePropertiesLoading
+      );
     });
 
     it('getTrimbleId()', () => {
