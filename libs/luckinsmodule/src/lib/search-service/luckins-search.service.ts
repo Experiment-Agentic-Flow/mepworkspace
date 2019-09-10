@@ -1,16 +1,30 @@
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { LuckinsHttpClientService } from 'libs/luckinsmodule/src/lib/httpclient/luckins-http-client.service';
 import { LuckinsConfig } from '../config/luckins.config';
 import { FittingDataFilter, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
+import { CreateJobItemModel, FittingDetail, FittingSizeViewModel } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LuckinsSearchService {
+  getItemDetailsAsCustomItem(id: string): any {
+    return this.httpClient.get<FittingDetail>(this.luckinsConfig.luckinsURI + '/consumer/itemdetail/' + id).pipe(map(result => {
+      const customItem: CreateJobItemModel = <any>{
+        itemName: result.longDescription,
+        size: result.sizesString[0],
+        shortDescription: result.shortDescription,
+        laborHours: result.sizes[0] != null ? result.sizes[0].stdLaborHours : undefined,
+        unitPrice: result.sizes[0] != null ? result.sizes[0].harrisonPriceData : undefined
+      };
+      return customItem;
+    }))
+  }
+
   getContentData(searchTerm: FittingDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
     searchTerm.recordCount = 10; //TODO: change this when we have it optimised
     return this.httpClient

@@ -137,11 +137,11 @@ describe('SearchButtonsComponent', () => {
     const setItemSpy = spyOn(service, 'setSearchItemStatus');
     const FITTING_ID = '1235';
     spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(FITTING_ID));
-    spyOn(service, 'setFittingEntryId');
+    spyOn(service, 'setItemEntryId');
 
     component.onSelectItem();
 
-    expect(service.setFittingEntryId).toHaveBeenCalledWith(FITTING_ID);
+    expect(service.setItemEntryId).toHaveBeenCalledWith(FITTING_ID);
 
     expect(setItemSpy).toHaveBeenCalledWith(false);
     expect(component.isSearchItemVisible).toBeFalsy();
