@@ -141,7 +141,7 @@ export class BsComboBoxComponent extends BaseDropdown {
     }
     */
 
-    onclick() {
+    onClick() {
         this.isError = false;
     }
 
