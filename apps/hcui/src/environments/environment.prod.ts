@@ -31,5 +31,7 @@ export const environment = {
 
     productSKU : "SUB-TRUEST-12M",
     trialproductSKU : "SOF-TRUEST-TRIAL",
+
+    luckinsURI : "https://services.trimbleplatform.com/luckinsservice"
 };
 
