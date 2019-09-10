@@ -96,9 +96,9 @@ export class WbsRowComponent {
         }
         else if (key.indexOf("enter") >= 0) {
             e.preventDefault();
-            if (this.droplistselectedindex >= 0 && 
+            if (this.droplistselectedindex >= 0 &&
                 this.droplistselectedindex < nitems) {
-                
+
                 this.selectWbs(wbsTypeId, this.droplists[level][this.droplistselectedindex]);
             }
         }
@@ -151,7 +151,7 @@ export class WbsRowComponent {
             if (parentId)
                 this.list = this.library.systemWbses.filter( w => w.wbsType.id == wbsTypeId && w.parent.id == parentId );
         }
-        
+
         if (!this.list) {
             //get all wbs items for this type
             this.list = this.library.systemWbses.filter( w => w.wbsType.id == wbsTypeId );
@@ -188,8 +188,8 @@ export class WbsRowComponent {
         let wbs = new WbsVM();
         wbs.wbsType = wbsType;
         wbs.id = "";
-        wbs.code = "";
-        wbs.name = "";
+        wbs.code.value = "";
+        wbs.name.value = "";
 
         return wbs;
     }
@@ -294,8 +294,8 @@ export class WbsRowComponent {
                     popwbs = new WbsVM();
                     popwbs.wbsType = wt;
                     popwbs.id = "";
-                    popwbs.code = "";
-                    popwbs.name = "";
+                    popwbs.code.value = "";
+                    popwbs.name.value = "";
                 }
 
                 this.item.wbses[popwbs.wbsType.code] = popwbs;
@@ -345,7 +345,7 @@ export class WbsRowComponent {
             this.droplistselectedindex = 0;
             this.droplists[level].push(this.unassignText);
             this.list.forEach( w => {
-                if (w.code.startsWith(text) || (w.code + " " + w.name).startsWith(text) || w.name.toLocaleLowerCase().indexOf(text) >= 0) {
+                if (w.code.value.startsWith(text) || (w.code + " " + w.name).startsWith(text) || w.name.value.toLocaleLowerCase().indexOf(text) >= 0) {
                     this.droplists[level].push(w.code + " " + w.name);
                     this.droplistselectedindex = 1;  //select the first match
                 }
