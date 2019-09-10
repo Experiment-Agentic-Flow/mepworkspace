@@ -199,9 +199,12 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       const itemsFromAProp = this.getListComponent(index);
       if (itemsFromAProp) {
         itemsFromAProp.selectedItems = [];
+
+        // first item is on position 1 on elements list
+        const firstFocusedItem = 1;
         const elements = document.getElementsByClassName(util.stateFocused);
-        if (elements && elements.item && elements.item(1)) {
-          elements.item(1).classList.remove(util.stateFocused);
+        if (elements && elements.item && elements.item(firstFocusedItem)) {
+          elements.item(firstFocusedItem).classList.remove(util.stateFocused);
         }
       }
     }

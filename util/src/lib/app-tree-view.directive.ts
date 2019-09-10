@@ -54,8 +54,10 @@ export class TreeViewDirective {
         }
       } else {
         if (event.event.type === eventType.DxClick) {
+          // first item is on position 1 on elements list
+          const firstFocusedItem = 1;
           const elements = document.getElementsByClassName(stateFocused);
-          elements.item(1).classList.remove(stateFocused);
+          elements.item(firstFocusedItem).classList.remove(stateFocused);
         }
       }
     }
@@ -114,7 +116,9 @@ export class TreeViewDirective {
     } else if (this.selectedItem && this.selectedItem.itemElement) {
       this.selectedItem.itemElement.classList.remove(selectedClassName);
       if (this.selectedItem.itemElement.parentElement) {
-        this.selectedItem.itemElement.parentElement.classList.remove(stateFocused);
+        this.selectedItem.itemElement.parentElement.classList.remove(
+          stateFocused
+        );
       }
     }
 
