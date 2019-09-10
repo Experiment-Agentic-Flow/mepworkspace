@@ -150,7 +150,7 @@ export class ChipWbsBoxComponent {
       }
     }
     if (dupItem) {
-      const another = this.items.firstOrDefault(item => item !== dupItem && item.text !== dupItem.text);
+      const another = this.items.firstOrDefault(item => item.id !== dupItem.id && item.text === dupItem.text);
       if (!another) {
         dupItem.textInput.errorCode = '';
         dupItem.chipItemError = undefined;
