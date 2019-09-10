@@ -198,6 +198,20 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.contentDataService.setSearchItemStatus(false);
       }
     });
+
+    this.fittingEntryIdSubscription = this.contentDataService.tsiItemCode$.subscribe(id => {
+      if (id != null && id != undefined) {
+
+        this.contentDataService.getItemDetailsAsCustomItem(id).subscribe(item => {
+          if(item != null && item != undefined){
+            this.contentDataService.setJobItemStatus(false);
+            this.picklistFacade.createNewJobItem(item);
+          }
+        });
+
+        this.contentDataService.setSearchItemStatus(false);
+      }
+    });
   }
 
 
@@ -387,9 +401,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.data.sortOrder = this.sortDate;
     //to save keystrokes/speed of ticksheet, we're settting values in the next row to
     //previous row
-  
+
     if (this.activeAuditTrail.length > 0) {
-      //devnote: copy values from last row taken off which will always be 
+      //devnote: copy values from last row taken off which will always be
       //the last record in the list
       const activeAuditTrialLength = this.activeAuditTrail.length - 1;
       event.data.systemColor = this.activeAuditTrail[activeAuditTrialLength].systemColor;
@@ -548,16 +562,16 @@ endRun() {
     //don't count it as a bonafinde change if it's changing value during a new row create
     //which is handled in parent by evaluating event.sortDate != to our dummy 5/1/1970
     if (event.oldData && event.newData) {
-      this.userQuantityEdit = true;///this is a hijack to assign to secondaryPayload userQuantityEdit 
+      this.userQuantityEdit = true;///this is a hijack to assign to secondaryPayload userQuantityEdit
       //attribute but will tell takeoff and ticksheet component
       //to call the facade for save takeoff, renaming this attribute to dirtyFlag would be better
       const newRecord = this.consolidateChanges(event.oldData, event.newData);
       this.updateRecord(newRecord);//update
       //console.log('record was Updated');
-    } else {      
+    } else {
       this.updateRecord(event.data);//insert
       //console.log('record Inserted');
-    } 
+    }
 
   }
 
