@@ -32,11 +32,11 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
             itemName: "Type L Hard Copper Tube PE",
             sizeId: "1/4",
             manufacturerName: 'Cambridge-Lee',
-            quantity: 56,            
+            quantity: 56,
             unitPrice: 11.54,
             discountMultiplier: 1.000,
-            unitLabor: 0.045,           
-            netPrice: 101.00,
+            unitLabor: 0.045,
+            netPrice: 11.54,
         },
         {
             id: '1',
@@ -46,12 +46,12 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
             materialName: 'Carbon Steel',
             itemName: "611 Tee Straight CxCxC",
             sizeId: "1/8",
-            manufacturerName: 'Nibco',    
-            quantity: 34,        
+            manufacturerName: 'Nibco',
+            quantity: 34,
             unitPrice: 1.10,
             discountMultiplier: 1.000,
             unitLabor: 0.428,
-            netPrice: 18.10
+            netPrice: 1.10
         },
         {
             id: '2',
@@ -65,7 +65,7 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
             quantity: 189,
             unitPrice: 263.90,
             discountMultiplier: 1.000,
-            unitLabor: 0.510,      
+            unitLabor: 0.510,
             netPrice: 263.90
         },
     ]
@@ -92,7 +92,7 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
     })
 
     afterAll(async (done) => {
-       await deleteEstimate(estimateName);
+        await deleteEstimate(estimateName);
         done();
     })
 
