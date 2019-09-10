@@ -71,6 +71,10 @@
     margin: 0 !important;
     line-height: 22px !important;
   }
+
+  .dx-icon-clear:hover {
+    color: $col_trimble_blue_light !important;
+  }
 }
 
 ::ng-deep .selectable-property {
