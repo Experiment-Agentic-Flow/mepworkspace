@@ -166,6 +166,7 @@
   border-radius: 0 !important;
   line-height: 18px;
   border: 1px solid $col_gray_1 !important;
+  margin-bottom: 4px;
 
   .dx-texteditor-input {
     padding: 0 6px;
@@ -191,7 +192,9 @@
   }
 }
 
-.dx-list-search.dx-state-hover:not(.border-red),
+.dx-list-search.dx-state-hover:not(.border-red){
+  border: 1px solid $col_trimble_blue_light !important;
+}
 .dx-list-search.dx-state-focused:not(.border-red) {
   border: 1px solid $col_trimble_blue_mid !important;
 }
