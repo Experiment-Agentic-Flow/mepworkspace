@@ -21,25 +21,23 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { of } from 'rxjs';
+import { of, Subscription } from 'rxjs';
 import {
   ProductLine,
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
-import { keyCodes, keyEvent, textEditor } from 'libs/es/util/src/lib/util-data';
-import { By } from '@angular/platform-browser';
+import { keyCodes, keyEvent } from 'libs/es/util/src/lib/util-data';
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
+  let service: ErrorHandlerService;
 
   const storeMock = {
     pipe() {
       return of({
-        selectablePropertiesHeader: [],
-        selectablePropertiesContent: [],
-        components: []
+        manufacturers: []
       });
     },
     dispatch() {}
@@ -83,6 +81,7 @@ describe('TreeViewComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TreeViewComponent);
     component = fixture.componentInstance;
+    service = TestBed.get(ErrorHandlerService);
     fixture.detectChanges();
   });
 
@@ -146,16 +145,6 @@ describe('TreeViewComponent', () => {
         expectedResult.callTimes
       );
     });
-
-  // it('test if selection is reset', () => {
-  //   spyOn(component, 'selectItem');
-
-  //   component.resetSelection();
-
-  //   expect(component.selectItem).toHaveBeenCalledWith({
-  //     itemData: { id: undefined }
-  //   });
-  // });
 
   using
     .cases(
@@ -327,23 +316,373 @@ describe('TreeViewComponent', () => {
     });
 
   it('test if focus is passed', fakeAsync(() => {
-    // const input = fixture.debugElement.query(By.css('#treeview-text-box'));
-    // spyOn(window, 'setTimeout');
-    // spyOn(document, 'getElementById');
-    // // spyOn(
-    // //   input.getElementsByClassName(textEditor).item(0) as HTMLElement,
-    // //   'focus'
-    // // );;
-    // console.log(input.nativeElement.getElementsByClassName(textEditor));
-    // component.passFocus();
-    // jasmine.clock().tick(100);
-    // fixture.detectChanges();
-    // fixture.whenStable().then(() => {
-    //   expect(window.setTimeout).toHaveBeenCalled();
-    //   expect(document.getElementById).toHaveBeenCalledWith('treeview-text-box');
-    //   expect(document.activeElement).toEqual(
-    //     input.nativeElement.getElementsByClassName(textEditor)
-    //   );
-    // });
+    spyOn(component, 'passFocus').and.callThrough();
+    spyOn(window, 'setTimeout').and.callThrough();
+
+    component.passFocus();
+    tick(11);
+    fixture.detectChanges();
+
+    expect(window.setTimeout).toHaveBeenCalled();
   }));
+
+  it('test if selected ProductLine is emptied when list values change', () => {
+    component.selectedProductLine = productLineMock;
+    spyOn(component, 'resetList').and.callThrough();
+
+    component.resetList();
+
+    expect(component.selectedProductLine).toEqual(emptyProductLine);
+  });
+
+  using
+    .cases(
+      // search value has a perfect match
+      [
+        {
+          searchValue: 'mock',
+          manufacturers: [
+            {
+              ...filterItemMock,
+              productLineList: [
+                productLineMock,
+                { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+              ]
+            }
+          ]
+        },
+        true
+      ],
+      // no perfect match
+      [
+        {
+          searchValue: 'notfound',
+          manufacturers: [
+            {
+              ...filterItemMock,
+              productLineList: [
+                productLineMock,
+                { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+              ]
+            }
+          ]
+        },
+        false
+      ]
+    )
+    .it(
+      'test if selected ProductLine is emptied when list values change',
+      (input, expectedResult) => {
+        component.manufacturers = input.manufacturers;
+        component.searchValue = input.searchValue;
+
+        const result = component.isPerfectMatch();
+
+        expect(result).toEqual(expectedResult);
+      }
+    );
+
+  using
+    .cases(
+      [
+        {
+          manufacturersSubscription: new Subscription(),
+          loadingScreenSubscription: new Subscription(),
+          noContentWarning: new Subscription()
+        },
+        false
+      ],
+      [
+        {
+          manufacturersSubscription: undefined,
+          loadingScreenSubscription: undefined,
+          noContentWarning: undefined
+        },
+        true
+      ]
+    )
+    .it('test on destroy', (input, subscriptionsAreEmpty) => {
+      component.manufacturersSubscription = input.manufacturersSubscription;
+      component.loadingScreenSubscription = input.loadingScreenSubscription;
+      component.noContentWarning = input.noContentWarning;
+      if (!subscriptionsAreEmpty) {
+        spyOn(component.manufacturersSubscription, 'unsubscribe');
+        spyOn(component.loadingScreenSubscription, 'unsubscribe');
+        spyOn(component.noContentWarning, 'unsubscribe');
+      }
+
+      component.ngOnDestroy();
+
+      if (!subscriptionsAreEmpty) {
+        expect(
+          component.manufacturersSubscription.unsubscribe
+        ).toHaveBeenCalled();
+        expect(
+          component.loadingScreenSubscription.unsubscribe
+        ).toHaveBeenCalled();
+        expect(component.noContentWarning.unsubscribe).toHaveBeenCalled();
+      }
+    });
+
+  using
+    .cases(
+      // no manufacturers
+      [[], []],
+      // no generic manufacturer in array
+      [
+        [
+          {
+            ...filterItemMock,
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            id: '2',
+            name: 'manufacturerMock',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          }
+        ],
+        [
+          {
+            id: '2',
+            name: 'manufacturerMock',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            ...filterItemMock,
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          }
+        ]
+      ],
+      // array contains generic manufacturer (array already sorted)
+      [
+        [
+          {
+            id: '2',
+            name: 'Unspecified',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            id: '4',
+            name: 'Copper',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            ...filterItemMock,
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          }
+        ],
+        [
+          {
+            id: '2',
+            name: 'Generic',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            id: '4',
+            name: 'Copper',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            ...filterItemMock,
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          }
+        ]
+      ],
+      // array contains generic manufacturer (array not sorted)
+      [
+        [
+          {
+            id: '3',
+            name: 'AnotherMock',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            id: '2',
+            name: 'Unspecified',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            id: '4',
+            name: 'AnotherMock',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            ...filterItemMock,
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          }
+        ],
+        [
+          {
+            id: '2',
+            name: 'Generic',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            id: '3',
+            name: 'AnotherMock',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            id: '4',
+            name: 'AnotherMock',
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          },
+          {
+            ...filterItemMock,
+            productLineList: [
+              productLineMock,
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
+            ]
+          }
+        ]
+      ]
+    )
+    .it(
+      'test generic manufacturer placing',
+      (manufacturers, expectedResult) => {
+        spyOn(component as any, 'placeGenericManufacturer').and.callThrough();
+
+        const result = (component as any).placeGenericManufacturer(
+          manufacturers
+        );
+
+        expect(result).toEqual(expectedResult);
+      }
+    );
+
+  using
+    .cases(
+      // store has data
+      [
+        [
+          {
+            id: '3',
+            name: 'AnotherMock',
+            productLineList: [
+              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' },
+              productLineMock
+            ]
+          },
+          {
+            id: '2',
+            name: 'Unspecified',
+            productLineList: [
+              productLineMock,
+              {
+                manufacturerId: '423',
+                id: '2',
+                name: 'procuctLineMock',
+                tags: 'mock'
+              },
+              {
+                manufacturerId: '4234',
+                id: '243',
+                name: 'anotherMock',
+                tags: 'mock'
+              },
+              {
+                manufacturerId: '4234',
+                id: '2321',
+                name: 'anotherMock',
+                tags: 'mock'
+              }
+            ]
+          },
+          {
+            id: '4',
+            name: 'Copper',
+            productLineList: []
+          },
+          {
+            ...filterItemMock,
+            productLineList: [
+              {
+                ...productLineMock,
+                id: '2',
+                name: 'anotherMock',
+                tags: 'mock'
+              }
+            ]
+          }
+        ],
+        false
+      ],
+      // store returns no data
+      [[], true]
+    )
+    .it('test on init', (storeManufacturers, storeNoContent) => {
+      (component as any).handlerService = service;
+      spyOn((component as any).filtersStore, 'dispatch');
+      spyOn(service, 'noDataError');
+      spyOn(service, 'noDisplayDataWarning');
+      (component as any).productsStore = {
+        pipe() {
+          return of({
+            manufacturers: storeManufacturers,
+            noContent: storeNoContent
+          });
+        },
+        dispatch() {}
+      };
+
+      component.ngOnInit();
+
+      expect(component.manufacturersSubscription).toBeTruthy();
+      expect((component as any).filtersStore.dispatch).toHaveBeenCalled();
+      expect(service.noDataError).toHaveBeenCalledTimes(storeNoContent ? 1 : 0);
+      expect(service.noDisplayDataWarning).toHaveBeenCalledTimes(
+        storeNoContent ? 0 : 1
+      );
+    });
 });
