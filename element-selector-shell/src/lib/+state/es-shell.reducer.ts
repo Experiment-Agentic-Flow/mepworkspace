@@ -177,7 +177,8 @@ const treeViewReducer = createReducer(
     (state, { showTreeViewLoading }): TreeViewState => ({
       ...state,
       showTreeViewLoading,
-      manufacturers: showTreeViewLoading ? [] : state.manufacturers
+      manufacturers: showTreeViewLoading ? [] : state.manufacturers,
+      noContent: showTreeViewLoading ? false : state.noContent
     })
   )
 );
@@ -242,7 +243,8 @@ const selectablePropertiesReducer = createReducer(
       showSelectablePropertiesLoading,
       selectablePropertiesContent: showSelectablePropertiesLoading
         ? {}
-        : state.selectablePropertiesContent
+        : state.selectablePropertiesContent,
+      noContent: showSelectablePropertiesLoading ? false : state.noContent
     })
   )
 );
