@@ -2,6 +2,7 @@ import { SummaryAction, SummaryActionTypes } from './summary.actions';
 import { PricedItem } from '../models/priced-item.model';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
+import { RouterNavigatedAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
@@ -25,6 +26,7 @@ export interface SummaryState {
   selectedPricedItemIds: string[];
   summaryLoaded: boolean;
   error?: any;
+  priceUpdateStatus: PriceUpdateStatus;
 }
 
 export interface SummaryPartialState {
@@ -35,9 +37,10 @@ export const initialState: SummaryState = {
   summary: null,
   summaryLoaded: false,
   selectedPricedItemIds: [],
+  priceUpdateStatus: PriceUpdateStatus.Undefined
 };
 
-export function summaryReducer(state: SummaryState = initialState, action: SummaryAction): SummaryState {
+export function summaryReducer(state: SummaryState = initialState, action: SummaryAction | RouterNavigatedAction): SummaryState {
   switch (action.type) {
     case SummaryActionTypes.LoadSummary: {
       state = {
@@ -166,29 +169,31 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
     case SummaryActionTypes.ApplyPricingUpdate: {
       state = {
         ...state,
-        summary: {
-          ...state.summary, priceUpdateStatus: PriceUpdateStatus.Pending
-        },
+        priceUpdateStatus: PriceUpdateStatus.Pending
       }
       break;
     }
     case SummaryActionTypes.ApplyPricingUpdateSuccess: {
       state = {
         ...state,
-        summary: {
-          ...state.summary, priceUpdateStatus: PriceUpdateStatus.Success
-        },
+        priceUpdateStatus: PriceUpdateStatus.Success
       }
       break;
     }
     case SummaryActionTypes.ApplyPricingUpdateError: {
       state = {
         ...state,
-        summary: {
-          ...state.summary, priceUpdateStatus: PriceUpdateStatus.Failed
-        },
+        priceUpdateStatus: PriceUpdateStatus.Failed
       }
       break;
+    }
+    case ROUTER_NAVIGATED: {
+      if (state.priceUpdateStatus!==PriceUpdateStatus.Undefined) {
+        state = {
+          ...state,
+          priceUpdateStatus: PriceUpdateStatus.Undefined
+        }
+      }
     }
   }
   return state;
