@@ -514,6 +514,7 @@ endRun() {
 
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
+    this.isEditing = false;
   }
 
   deleteRow(event, data) {
