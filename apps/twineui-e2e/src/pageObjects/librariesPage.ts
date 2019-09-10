@@ -21,7 +21,7 @@ export class Libraries {
     costLibraryTiles = element.all(by.className("cost-library-card mr-3"));
     costLibraryImages = element.all(by.css("a img"));
     costLibrarynames = element.all(by.css("div[class='cost-library-name useEllipses'] span"));
-    moreButton = element.all(by.className("flexColumnStatic mat-icon more-icon mat-icon-no-color"));
+    moreButton = element.all(by.className("dropdown-toggle d-flex flex-row more-button"));
     moreMenu = element(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList']"));
     moreMenuItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList'] li a"));
     deleteCostLibraryButton = element.all(by.id("bsdropdown-noroute-item-Delete"));
@@ -64,14 +64,14 @@ export class Libraries {
     //Method to delete all the existing cost llibraries
     deleteExistingCostLibraries(): any {
         this.costLibraryTiles.count().then((tileCount) => {
-            if (tileCount > 2) {
-                for (let i = tileCount; i > 2; i--) {
-                    common.mouseMove(this.moreButton.get(1));
-                    this.moreButton.get(1).click();
-                    this.deleteCostLibraryButton.get(1).click();
-                    this.deleteInputText.get(1).click();
+            if (tileCount > 1) {
+                for (let i = tileCount; i > 1; i--) {
+                    common.mouseMove(this.moreButton.get(0));
+                    this.moreButton.get(0).click();
+                    this.deleteCostLibraryButton.get(0).click();
+                    this.deleteInputText.get(0).click();
                     browser.driver.switchTo().activeElement().sendKeys(jsonCostLibrarySectionData.inputText.Delete);
-                    this.deleteButton.get(1).click();
+                    this.deleteButton.get(0).click();
                     expect(this.costLibrarySnackbar.isDisplayed).toBeTruthy();
                     browser.sleep(5000);
                 }
