@@ -118,6 +118,10 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     this.currentDisciplineEvent = event.element.classList;
     // this.currentDisciplineEvent.remove(util.hideClearButton);
 
+    if (!this.disciplineDropdown.opened) {
+      this.disciplineDropdown.instance.open();
+    }
+
     this.dropdownContentDiscipline = document.querySelector(
       util.dropdownContent
     ).classList;
@@ -145,6 +149,10 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     this.currentFittingEvent = event.element.classList;
     // this.currentFittingEvent.remove(util.hideClearButton);
 
+    if (!this.fittingDropdown.opened) {
+      this.fittingDropdown.instance.open();
+    }
+
     this.dropdownContentFitting = document.querySelector(
       util.dropdownContent
     ).classList;
@@ -169,9 +177,11 @@ export class FiltersComponent implements OnInit, AfterViewInit {
   }
 
   resetSearchTextOnCloseDropdownDiscipline() {
-    this.disciplineDropdown.instance.reset();
-    this.disciplineDropdown.value = this.currentDiscipline.name;
-    this.disciplineDropdown.selectedItem = this.currentDiscipline;
+    if (this.disciplineDropdown.value !== this.currentDiscipline.name) {
+      this.disciplineDropdown.instance.reset();
+      this.disciplineDropdown.value = this.currentDiscipline.name;
+      this.disciplineDropdown.selectedItem = this.currentDiscipline;
+    }
     if (this.currentDisciplineEvent) {
       // this.currentDisciplineEvent.add(util.hideClearButton);
       this.currentDisciplineEvent.remove(util.redMarginDropdown);
@@ -183,9 +193,11 @@ export class FiltersComponent implements OnInit, AfterViewInit {
   }
 
   resetSearchTextOnCloseDropdownFitting() {
-    this.fittingDropdown.instance.reset();
-    this.fittingDropdown.value = this.currentFitting.name;
-    this.fittingDropdown.selectedItem = this.currentFitting;
+    if (this.fittingDropdown.value !== this.currentFitting.name) {
+      this.fittingDropdown.instance.reset();
+      this.fittingDropdown.value = this.currentFitting.name;
+      this.fittingDropdown.selectedItem = this.currentFitting;
+    }
     if (this.currentFittingEvent) {
       // this.currentFittingEvent.add(util.hideClearButton);
       this.currentFittingEvent.remove(util.redMarginDropdown);
@@ -194,5 +206,13 @@ export class FiltersComponent implements OnInit, AfterViewInit {
         util.noTopMarginDropdown
       );
     }
+  }
+
+  openList(filterComponent: any) {
+    setTimeout(() => {
+      if (!filterComponent.opened) {
+        filterComponent.instance.open();
+      }
+    }, 100);
   }
 }
