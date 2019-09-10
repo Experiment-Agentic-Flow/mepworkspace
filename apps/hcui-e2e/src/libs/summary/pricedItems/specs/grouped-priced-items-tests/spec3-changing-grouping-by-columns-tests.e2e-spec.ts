@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
@@ -84,8 +84,9 @@ describe('Grouped Priced Items - Grouping extension Tests', () => {
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+
+        await seeder.login();
         const estimate = await seeder.createEstimate(estimateName, '0000001');
 
         await seeder.seedDataForEstimate(
@@ -98,7 +99,6 @@ describe('Grouped Priced Items - Grouping extension Tests', () => {
             fileName2,
             dataArray.slice(3, 4));
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
@@ -110,8 +110,9 @@ describe('Grouped Priced Items - Grouping extension Tests', () => {
         done();
     })
 
-    afterAll(() => {
-        //deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test 1 - ensure grouping is correct when grouped by all columns - group1', async () => {

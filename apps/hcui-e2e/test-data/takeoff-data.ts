@@ -1,4 +1,4 @@
-import { Takeoff } from "../src/libs/summary/pricedItems/utils/seed-data.util";
+import { Takeoff } from "../src/libs/summary/pricedItems/utils/models/takeoff.model";
 
 export const takeoffData: Takeoff[] = [
     {
