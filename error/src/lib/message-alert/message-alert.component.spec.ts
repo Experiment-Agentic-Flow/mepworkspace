@@ -7,6 +7,7 @@ import { MessageAlertComponent } from './message-alert.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
+import { By } from '@angular/platform-browser';
 
 describe('ErrorHandlerComponent', () => {
   let component: MessageAlertComponent;
@@ -38,6 +39,36 @@ describe('ErrorHandlerComponent', () => {
 
   it('should create component', () => {
     expect((component as any).service).toBeTruthy();
+  });
+
+  it(' closeWarning', () => {
+    component.keyWarning = 'No Data';
+    let spyWarning = component.keyWarning;
+    // spyWarning = 'No Data';
+    spyOn(component, 'closeWarning').and.callThrough();
+
+    // let alertButton = fixture.debugElement.query(By.css('.alertWarningButton'));
+    // alertButton.nativeElement.click();
+    // fixture.detectChanges();
+    component.closeWarning();
+    expect(component.closeWarning).toHaveBeenCalled();
+    // expect(spyWarning).toEqual(null);
+  });
+
+  it(' closeWebAddressNotFoundWarning', () => {
+    component.key = 'Web Address Not Found';
+    let webAddressNotFoundWarning = component.key;
+    spyOn(component, 'closeWebAdressNotFoundWarning').and.callThrough();
+
+    // let webAddresNotFoundButton = fixture.debugElement.query(
+    //   By.css('.alertErrorButton')
+    // );
+
+    // webAddresNotFoundButton.nativeElement.click();
+    // fixture.detectChanges();
+    component.closeWebAdressNotFoundWarning();
+    expect(component.closeWebAdressNotFoundWarning).toHaveBeenCalled();
+    // expect(webAddressNotFoundWarning).toEqual(null);
   });
 
   it('unsubscribes when destroyed', () => {
