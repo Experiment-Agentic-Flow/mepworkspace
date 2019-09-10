@@ -87,14 +87,16 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
         if (this.visible) {
             const r0 = this.divBar.getBoundingClientRect();
             const r1 = this.divDropDown.getBoundingClientRect();
-            const outside = event.clientX > r1.right ||
+            if (r0 !== undefined && r0 !== null && r1 !== undefined && r1 !== null){
+                const outside = event.clientX > r1.right ||
                 event.clientX < r1.left ||
                 event.clientY > r1.bottom ||
                 event.clientY < r0.top;
 
-            if (outside) {
-                this.visible = false;
-                this.clearScroll();
+                if (outside) {
+                    this.visible = false;
+                    this.clearScroll();
+                }
             }
         }
     }
