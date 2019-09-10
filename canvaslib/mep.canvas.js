@@ -32085,6 +32085,7 @@ var MEPCanvas = (function(self) {
         groupType: "",
         takeoffId: self.tool.takeoffId,
         takeoffItem: self.tool.takeoffItem,
+        systemId: self.tool.takeoffItem.configuredSystemId,
         ordinal: 0,
         drawingId: self.drawingId,
         jobId: self.jobId,
@@ -34053,7 +34054,7 @@ var MEPCanvas = (function (self) {
                 ['drawingId', 'searchId',  'id', 'userId', 'userName', 'groupId', 'groupType', 'takeoffId', 'workspaceId', 'ordinal',
                     'line1Id', 'line2Id',  'counted', 'elevation', 'rawLength', 'length', 'locked',
                     'area', 'isoLength', 'detailScale', 'detailScaleMultiplier', 'isIsometric', 'linePattern',
-                    'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 
+                    'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 'systemId',
                   'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath',  'supportHover', 'connectionIds'
               ]
             );
