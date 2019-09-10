@@ -42,7 +42,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     private filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly utilsService: UtilsService,
     private readonly translateService: TranslateService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.categories = this.utilsService.addFittingsCategories();
@@ -62,14 +62,14 @@ export class FiltersComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    const fittingClearButton: HTMLElement = document.getElementById(
-      'fiitingClearButton'
-    );
-    fittingClearButton.classList.add(util.hideClearButton);
-    const disciplineClearButton: HTMLElement = document.getElementById(
-      'disciplineClearButton'
-    );
-    disciplineClearButton.classList.add(util.hideClearButton);
+    // const fittingClearButton: HTMLElement = document.getElementById(
+    //   'fiitingClearButton'
+    // );
+    // fittingClearButton.classList.add(util.hideClearButton);
+    // const disciplineClearButton: HTMLElement = document.getElementById(
+    //   'disciplineClearButton'
+    // );
+    // disciplineClearButton.classList.add(util.hideClearButton);
   }
 
   selectDiscipline(event: any) {
@@ -95,7 +95,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   // TO_DO RAI duplicate code with selectDiscipline
   selectFitting(event: any) {
-    event.element.classList.add(util.hideClearButton);
+    // event.element.classList.add(util.hideClearButton);
 
     if (!event.itemData) {
       return;
@@ -116,7 +116,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   inputValueChangeforDisciplines(event: any) {
     this.currentDisciplineEvent = event.element.classList;
-    this.currentDisciplineEvent.remove(util.hideClearButton);
+    // this.currentDisciplineEvent.remove(util.hideClearButton);
 
     this.dropdownContentDiscipline = document.querySelector(
       util.dropdownContent
@@ -143,7 +143,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   inputValueChangeforFittings(event: any) {
     this.currentFittingEvent = event.element.classList;
-    this.currentFittingEvent.remove(util.hideClearButton);
+    // this.currentFittingEvent.remove(util.hideClearButton);
 
     this.dropdownContentFitting = document.querySelector(
       util.dropdownContent
@@ -173,7 +173,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     this.disciplineDropdown.value = this.currentDiscipline.name;
     this.disciplineDropdown.selectedItem = this.currentDiscipline;
     if (this.currentDisciplineEvent) {
-      this.currentDisciplineEvent.add(util.hideClearButton);
+      // this.currentDisciplineEvent.add(util.hideClearButton);
       this.currentDisciplineEvent.remove(util.redMarginDropdown);
       this.dropdownContentDiscipline.remove(
         util.redMarginDropdown,
@@ -187,7 +187,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     this.fittingDropdown.value = this.currentFitting.name;
     this.fittingDropdown.selectedItem = this.currentFitting;
     if (this.currentFittingEvent) {
-      this.currentFittingEvent.add(util.hideClearButton);
+      // this.currentFittingEvent.add(util.hideClearButton);
       this.currentFittingEvent.remove(util.redMarginDropdown);
       this.dropdownContentFitting.remove(
         util.redMarginDropdown,
