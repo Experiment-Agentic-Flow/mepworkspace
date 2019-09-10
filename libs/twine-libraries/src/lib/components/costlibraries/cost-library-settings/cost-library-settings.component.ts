@@ -121,7 +121,7 @@ export class CostLibrarySettingsComponent {
         let nameInUse = false;
         if (this.idNameLibs && this.name.dirty) {
             for (let id in this.idNameLibs){
-                if (id !== this.library.id && this.idNameLibs[id].toLowerCase() === this.name.value.toLowerCase()) {
+                if (id !== this.library.id && this.idNameLibs[id].trim().toLowerCase() === value.toLowerCase()) {
                     nameInUse = true;
                     break;
                 }
