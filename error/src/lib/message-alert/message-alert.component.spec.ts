@@ -41,34 +41,26 @@ describe('ErrorHandlerComponent', () => {
     expect((component as any).service).toBeTruthy();
   });
 
-  it(' closeWarning', () => {
+  it('closeWarning', () => {
     component.keyWarning = 'No Data';
-    let spyWarning = component.keyWarning;
-    // spyWarning = 'No Data';
+    fixture.detectChanges();
     spyOn(component, 'closeWarning').and.callThrough();
 
-    // let alertButton = fixture.debugElement.query(By.css('.alertWarningButton'));
-    // alertButton.nativeElement.click();
-    // fixture.detectChanges();
     component.closeWarning();
+
     expect(component.closeWarning).toHaveBeenCalled();
-    // expect(spyWarning).toEqual(null);
+    expect(component.keyWarning).toEqual(null);
   });
 
-  it(' closeWebAddressNotFoundWarning', () => {
+  it('closeWebAddressNotFoundWarning', () => {
     component.key = 'Web Address Not Found';
-    let webAddressNotFoundWarning = component.key;
+    fixture.detectChanges();
     spyOn(component, 'closeWebAdressNotFoundWarning').and.callThrough();
 
-    // let webAddresNotFoundButton = fixture.debugElement.query(
-    //   By.css('.alertErrorButton')
-    // );
-
-    // webAddresNotFoundButton.nativeElement.click();
-    // fixture.detectChanges();
     component.closeWebAdressNotFoundWarning();
+
     expect(component.closeWebAdressNotFoundWarning).toHaveBeenCalled();
-    // expect(webAddressNotFoundWarning).toEqual(null);
+    expect(component.key).toEqual(null);
   });
 
   it('unsubscribes when destroyed', () => {
