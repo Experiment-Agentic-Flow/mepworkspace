@@ -56,15 +56,15 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
 
     beforeAll(async (done) => {
         await browser.waitForAngularEnabled(false);
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
         await seeder.seedData(
             estimateName,
             '0000001',
             fileName,
             dataArray);
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
@@ -99,8 +99,7 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
     });
 
     it('Test04 - ensure that warning message is not displayed instead delete drawing dialogue is displayed when trying to delete a drawing with no takeoffs', async () => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await seeder.login();
         await seeder.deleteTakeoffItem(0, dataArray);
         await seeder.deleteTakeoffItem(1, dataArray);
 
