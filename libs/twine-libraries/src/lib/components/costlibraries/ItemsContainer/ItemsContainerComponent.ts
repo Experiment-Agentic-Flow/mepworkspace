@@ -19,6 +19,7 @@ import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent"
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
+import { ItemDto } from "apps/twineui/src/app/dto/item";
 
 @Component({
     selector: "items-container",
@@ -69,6 +70,35 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.rowHelper.reset();
     }
 
+    // Experiment; remove when done
+    generateItems(num: number) {
+        if (num == 0) return;
+        this.library.items.clear();
+
+        let digits = 3;
+        if (num == 1000) {
+            digits = 4;
+        } else if (num == 10000) {
+            digits = 5;
+        }
+
+        for (let i = 0; i < num; i++) {
+            let code = this.padDigits(i + 1, digits);
+            let item = new ItemDto();
+            item.id = item.code = code;
+            item.libraryId = this.library.id;
+            this.library.items.push(Item.fromDto(item, undefined, undefined, undefined, undefined));
+        }
+        this.buildItemRows(this.library.items);
+    }
+
+    private padDigits(num: number, digits: number) {
+        return Array(Math.max(digits - String(num).length + 1, 0)).join('0') + num;
+    }
+
+    useOptimize = false;
+    showOptimize = false;
+
     private initializeForNewLibrary() {
         const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
         
@@ -85,10 +115,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.buildItemRows(this.library.items);
 
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+        this.padContentWrapper();
     }
 
     ngOnInit() {
         //this.initializeForNewLibrary();
+        const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
+        this.contentWrapper = elems[0] as HTMLDivElement;
     }
 
     ngAfterViewChecked() {
@@ -591,6 +624,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+
+        this.padContentWrapper();
     }
 
     costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
@@ -629,6 +664,20 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             itemRow.item.costs[costKeyNew].costCenter = costCenter;
         });
+    }
+
+    private contentWrapper: HTMLDivElement;
+
+    private padContentWrapper() {
+        if (this.contentWrapper && this.library.items.length > 0) {
+            const n = this.library.items.length;
+            // 64 = row height
+            const total = n * 64;
+            if (total < this.contentWrapper.parentElement.clientHeight) 
+            {
+                this.contentWrapper.style.minHeight = (total + 200) + "px"; // 200 = height of CT dropdown
+            }
+        }
     }
 }
 

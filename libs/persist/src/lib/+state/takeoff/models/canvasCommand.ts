@@ -28,6 +28,12 @@ export interface CanvasCommand {
   blocking?: boolean;
 }
 
+export interface CanvasCommandRequest {
+  command: string,
+  commandArgs: any,
+  message: string
+}
+
 export interface CanvasCallback {
   name: CANVAS_CALLBACK,
   type: CANVAS_CALLBACK_TYPE,
@@ -71,6 +77,7 @@ export enum COMMAND {
   toggleCrosshair = 'toggleCrosshair',
   togglePolar = 'togglePolar',
   toolActivationRequested = 'toolActivationRequested',
+  startRun ='startRun',
   endRun = 'endRun',
   cancelRun = 'cancelRun',
   updateObjectStyle = 'updateObjectStyle',

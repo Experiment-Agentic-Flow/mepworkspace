@@ -29,8 +29,9 @@ export class DataEntryLogic {
     checkBoxComboBoxHasOkCancel = false;
     includeMagicLabel: boolean;
     alwaysShowLabel: boolean;
-    noBorder: boolean;
+    noBorder: boolean = false;
     showPlaceholders: boolean;
+    disabled: boolean;
     errorStateChanged: (elementId: string, inErrorState: boolean) => void;
 
     constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
@@ -245,6 +246,28 @@ export class DataEntryLogic {
         if (this.dataEntryInfo.fieldName && this.checkBoxComboBoxHasOkCancel && acceptChanges) {
             this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);
         }
+    }
+
+    get comboBoxText() {
+        if (!this.comboBoxSelectedId) {
+            return this.label;
+        }
+        return this.comboBoxSource.mustFind(i => i.id === this.comboBoxSelectedId)["name"];
+    }
+
+    get checkBoxComboBoxTexts() {
+        if (this.checkBoxComboBoxSelectedIds.length == 0) {
+            return this.label;
+        }
+
+        let str = "";
+        for(let i = 0; i < this.checkBoxComboBoxSelectedIds.length; i++) {
+            if (i > 0) {
+                str += ", ";
+            }
+            str += this.comboBoxSource.mustFind(s => s.id === this.checkBoxComboBoxSelectedIds[i])["name"];
+        }
+        return str;
     }
 
     get label(): string {

@@ -17,25 +17,27 @@ export class BsBaseItem {
         let items = new Array<BsBaseItem>();
 
         // Or provide type info
-        const first = itemsSource[0];
-        let type = typeof first;
-        //console.log(`sourceToItems: type=${type}, textPath=${this.textPath}`);
-
-        if (type == "string" || type == "number" || first instanceof Date) {
-            itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item, item)));
-            return items;
+        if (itemsSource.length > 0) {
+            const first = itemsSource[0];
+            let type = typeof first;
+            //console.log(`sourceToItems: type=${type}, textPath=${this.textPath}`);
+    
+            if (type == "string" || type == "number" || first instanceof Date) {
+                itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item, item)));
+                return items;
+            }
+    
+            if (!textPath || !keyPath)
+                throw "textPath and keyPath are required";
+            if (!first.hasOwnProperty(textPath) || !first.hasOwnProperty(keyPath))
+                throw `Properties ${textPath} and ${keyPath} not found`;
+    
+            if (textPath && keyPath) {
+                // Object must have textPath and keyPath
+                itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item[textPath], item[keyPath])));
+            }
         }
-
-        if (!textPath || !keyPath)
-            throw "textPath and keyPath are required";
-        if (!first.hasOwnProperty(textPath) || !first.hasOwnProperty(keyPath))
-            throw `Properties ${textPath} and ${keyPath} not found`;
-
-        if (textPath && keyPath) {
-            // Object must have textPath and keyPath
-            itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item[textPath], item[keyPath])));
-        }
-
+        
         return items;
     }
 
@@ -64,7 +66,6 @@ export class BaseDropdown {
     // Optional
     @Input() id: string;
     @Input() fontIcon = false;
-    // TODO: disabled style
     @Input() disabled: boolean;
     @Input() itemTextAlign: string;
     @Input() itemFontSize = "14px";
