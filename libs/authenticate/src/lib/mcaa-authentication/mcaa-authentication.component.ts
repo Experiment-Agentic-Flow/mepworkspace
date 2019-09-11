@@ -17,25 +17,13 @@ export class McaaAuthenticationComponent implements OnInit {
 
   ngOnInit() {
   }
-
-  validateCallBackAuthenticationKeyinTheValidFormat(e) {
-    
-    var upperCaselettersAndNumbers = /^[0-9a-zA-Z]+$/;
-
-    if (e.value.match(upperCaselettersAndNumbers && e.value.length === 32)){
-      e.rule.isValid = true;
-      this.validMcaaTokenFormat = true;
-    }
-    else{
-      e.rule.isValid = false;
-      this.validMcaaTokenFormat = false;
-    }
-    
-    return e.isValid;
+  
+  valueChanged(e) {
+    var lettersAndNumbers = /^[0-9a-zA-Z]+$/;
+    this.validMcaaTokenFormat = e.value.match(lettersAndNumbers) && e.value.length === 32;
   }
-
+  
   onCancel() {
-    this.mcaaAuthenticationForm.instance.resetValues();
     this.cancelled.emit(true);
   }
 }

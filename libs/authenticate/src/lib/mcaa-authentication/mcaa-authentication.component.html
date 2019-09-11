@@ -1,23 +1,19 @@
 <form (submit)="onFormSubmit()">
-  <dx-form #mcaaAuthenticationForm id="mcaaAuthenticationForm" [formData]="jobItem" [showColonAfterLabel]="false"
-    labelLocation="top" [showValidationSummary]="true">
+ 
+    <div id="mcaaAuthenticationForm" class="form-group  dx-field-item-content formMcaaAuthentication">
 
-    <dxi-item dataField="name" cssClass="formMcaaAuthentication" [label]="{text: 'Authentication Code'}"
-      id="authenticationCode" >
-      <dxi-validation-rule type="required" message="Authentication code is required."  [reevaluate]="false"></dxi-validation-rule>
-      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackAuthenticationKeyinTheValidFormat"
-        message="Invalid member token. Member tokens are a 32-character non-delimited alphanumeric key."
-        [reevaluate]="true">
-      </dxi-validation-rule>
-    </dxi-item>
-
-
-  </dx-form>
+      <label for="email">Authentication Code</label>
+      <dx-text-box id="authenticationCodeTextBox"          
+          valueChangeEvent="keyup"
+          (onValueChanged)="valueChanged($event)">
+      </dx-text-box>
+  </div>
 
   <div class="create-item-buttons">
-    <dx-button class="primary-font" text="Cancel" (onClick)="onCancel()" id="buttonCancelMcaaAuthentication">
+    <dx-button class="primary-font" text="Cancel" 
+      (onClick)="onCancel()" id="buttonCancelMcaaAuthentication">
     </dx-button>
     <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save" type="default"
-      id="buttonSaveMcaaAuthentication" disabled="validMcaaTokenFormat"></dx-button>
+      id="buttonSaveMcaaAuthentication" [disabled]="!validMcaaTokenFormat"></dx-button>
   </div>
 </form>
