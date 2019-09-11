@@ -25,12 +25,6 @@
   "secondBranchDiameter": "Second branch",
   "pressureStage": "Pressure stage",
   "diameter": "Diameter",
-  "No internet": {
-    "type": "error",
-    "message": "There seems to be an internet connection problem.",
-    "title": "No internet",
-    "linkMessage": "Try again"
-  },
   "Server error": {
     "type": "error",
     "title": "Server error",
