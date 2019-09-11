@@ -18,7 +18,7 @@
         </h1>
     </div>
     <div class="col-xs-6 m-0" id="edit-btn" style="padding-top: 8px; padding-left: 3px">
-        <i class="ticons ticons-edit cost-library-settings-edit" tabindex="0" (click)="beginEdit()" (keyup)="onTabKeyEsc($event)"></i>
+        <i class="ticons ticons-edit cost-library-settings-edit" tabindex="0" (click)="beginEdit()" (keyup)="onKeyUpEdit($event)"></i>
     </div>
 </div>
 <!-- Details row -->
@@ -48,10 +48,12 @@
                             <input id="toggleOnlineSwitch" 
                                 type="checkbox" 
                                 class="custom-control-input" 
-                                tabindex="1" 
+                                tabindex="0" 
                                 [disabled]="!library"
                                 [ngModel]="library.isOnline"
-                                (change)="toggleOnline()" />
+                                (change)="toggleOnline()"
+                                (keyup)="onKeyUpOnline($event)"
+                                (focus)="onFocusOnline()"/>
                             <label class="custom-control-label" for="toggleOnlineSwitch">
                                 <!-- No label here.  It always goes on the right and we want a left lable. -->
                             </label>
@@ -94,10 +96,12 @@
                             <input id="togglePricingSwitch"
                                 type="checkbox" 
                                 class="custom-control-input" 
-                                tabindex="1" 
+                                tabindex="0" 
                                 [disabled]="!library"
                                 [checked]="hasCostCenters"
-                                (change)="togglePricing()"/>
+                                (change)="togglePricing()"
+                                (keyup)="onKeyUpPricing($event)"
+                                (focus)="onFocusPricing()"/>
                             <label class="custom-control-label" for="togglePricingSwitch">
                                 <!-- No label here.  It always goes on the right and we want a left lable. -->
                             </label>
