@@ -109,6 +109,7 @@ export class PropertiesTableComponent implements OnInit {
   selectDeselectEvent(event: any, property: Property, propertyIndex: number) {
     if (this.trySelectTimeout) {
       clearTimeout(this.trySelectTimeout);
+      this.trySelectTimeout = undefined;
     }
     this.selectDeselectElement(
       event.itemData as SelectableItem,
@@ -196,7 +197,7 @@ export class PropertiesTableComponent implements OnInit {
         // first item is on position 1 in elements list
         const firstFocusedItem = 1;
         const elements = document.getElementsByClassName(util.stateFocused);
-        if (elements && elements.item && elements.item(firstFocusedItem)) {
+        if (elements && elements.item(firstFocusedItem)) {
           elements.item(firstFocusedItem).classList.remove(util.stateFocused);
         }
       }
