@@ -1,1 +1,94 @@
-<p>wbssettings works!</p>
+<div class="row m-0 p-0 mt-3 d-flex flex-row">
+  <div class="col m-0 p-0">
+      <!-- Move it a bit left -->
+      <h1 id="wbsTypeName" style="font-size: 20px; margin-left: -6px">
+          <text-input
+          [id]="'name-'"
+          [textInput]="name"
+          bind-placeHolder="'Enter a name...'"
+          i18n-bind-placeHolder="Placeholder for Header Name@@CostLibrarySettingsComponent_CostLibraryNamePlaceholder"
+          [isCssMedium]="true"
+          [maxLength]="consts.maxLengths.WbsName + 1"
+          [title]="toolTipWbsName"
+          [isCssNoBorder]="true"
+          [escapeKeyReverts]="true"
+          (editingComplete)="changeName()">
+          </text-input>
+      </h1>
+  </div>
+  <div class="col-xs-6 m-0" id="edit-btn" style="padding-top: 8px; padding-left: 3px">
+      <i class="ticons ticons-edit cost-library-settings-edit" tabindex="0" (click)="beginEdit()" (keyup)="onTabKeyEsc($event)"></i>
+  </div>
+</div>
+<!-- Details row -->
+<div class="row m-0 p-0">
+  <div *ngIf="wbsType" class="col">
+      <attribute-list-panel id="{{wbsType.id}}-attribute-list" class="attribute-list-panel">
+          <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="wbsType.lastModified | date: dateTimeFormats.mediumDateAndTime" 
+              i18n-attribute-name="Last Modified@@CostLibrarySettingsComponent_Attributes_LastModified"/>
+          <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="wbsType.lastModifiedBy" 
+              i18n-attribute-name="Last Modified By@@CostLibrarySettingsComponent_Attributes_LastModifiedBy"/>
+          <input type="hidden" attribute attribute-name="Created On" [attribute-value]="wbsType.created | date: dateTimeFormats.mediumDateAndTime" 
+              i18n-attribute-name="CreatedOn@@CostLibrarySettingsComponent_Attributes_CreatedOn"/>
+      </attribute-list-panel>
+  </div>
+</div>
+<div class="row m-0 p-0">
+  <div class="col">
+      <div class="row">
+          <div class="col card">
+              <div class="card-body">
+                  <h1 class="card-title" i18n="Title for sharing in cost library settings@@CostLibrarySettingsComponent_SharingTitle">
+                      Wbs Table Sharing
+                  </h1>
+                  <div class="d-flex flex-row justify-content-between">
+                      <div>Allow sharing of Wbs Table</div>
+                      <div class="custom-control custom-switch align-self-end">
+                          <input id="toggleOnlineSwitch" 
+                              type="checkbox" 
+                              class="custom-control-input" 
+                              tabindex="1" 
+                              />
+                          <label class="custom-control-label" for="toggleOnlineSwitch">
+                              <!-- No label here.  It always goes on the right and we want a left lable. -->
+                          </label>
+                      </div>
+                  </div>
+                  <!-- But put label here -->
+                  <div style="text-align: right; padding-top: 3px">
+                    <span style="margin-right: 5px" *ngIf="wbsType.isOnline" i18n="Online@@CostLibrarySettingsComponent_SharingText1" id="online-text">Online</span>
+                    <span style="margin-right: 5px" *ngIf="!wbsType.isOnline" i18n="Offline@@CostLibrarySettingsComponent_SharingText2" id="online-text">Offline</span>
+                  </div>
+              </div>
+          </div>
+      </div>   
+  </div>
+</div>
+<div>
+    <div class="d-flex flex-row text-input-parent w-100 mt-3"
+      [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
+
+      <div class="flex-column">
+        <div id="wbs-hierarchy" class="wbs-create-hierarchy"></div>
+        <div id="wbs-hierarchy-input-box" class="row w-100 ml-0 mr-0" style="margin-top: 5px;">
+          <label id="wbs-hierarchy-field-label" class="field-name" i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
+            Hierarchy Levels</label>
+          <!-- <plusminus-text-input>
+          </plusminus-text-input> -->
+        </div>
+      </div>
+    </div>
+    <div class="d-flex flex-row">
+      <div class="flexRowStatic wbs-name-row" style="margin-top: 20px;">
+      </div>
+    </div>
+    <!-- <div class="flex-column hierarchy-level-scrollbar">
+      <div *ngFor="let hierarchyLevel of hierarchyLevels">
+        <div style="margin-top: 15px; width: 99%;">
+          <text-input [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name" [includeMagicLabel]="true" [maxLength]="consts.maxLengths.hierarchyLevelName + 1"
+            [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true" (focus)="onSelect($event)" (focusout)="hierarchyLevelFocusOut($event)" [restoreFocusOnError]="false">
+          </text-input>
+        </div>
+      </div>
+    </div> -->
+  </div>
