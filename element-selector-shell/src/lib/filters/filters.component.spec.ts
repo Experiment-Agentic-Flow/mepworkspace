@@ -198,13 +198,13 @@ fdescribe('FiltersComponent', () => {
   using
     .cases(
       // starts with (remove)
-      [testDisciplines[0].name, -1, 0],
+      [testDisciplines[0].name, 0, 0],
       // doesn't starts with (add)
-      ['testDiscipline', 1, 0],
+      ['testDiscipline', 2, 0],
       // starts with (remove) and opens dropdown
-      [testDisciplines[0].name, -2, 1],
+      [testDisciplines[0].name, -1, 1],
       // doesn't starts with (add) and opens dropdown
-      ['testDiscipline', 0, 1]
+      ['testDiscipline', 1, 1]
     )
     .it(
       'inputValueChangeforDisciplines',
@@ -253,13 +253,13 @@ fdescribe('FiltersComponent', () => {
   using
     .cases(
       // starts with (remove)
-      [testCategories[0].name, -1, 0],
+      [testCategories[0].name, 0, 0],
       // doesn't starts with (add)
-      ['testCategories', 1, 0],
+      ['testCategories', 2, 0],
       // starts with (remove) and open dropdown
-      [testCategories[0].name, -2, 1],
+      [testCategories[0].name, -1, 1],
       // doesn't starts with (add) and open dropdown
-      ['testCategories', 0, 1]
+      ['testCategories', 1, 1]
     )
     .it(
       'inputValueChangeforFittings',
@@ -320,11 +320,6 @@ fdescribe('FiltersComponent', () => {
         // Set the input data
         (component as any).currentDisciplineEvent = inputElement.classList;
         (component as any).dropdownContentDiscipline = inputElement.classList;
-
-        spyOn(
-          (component as any).currentDisciplineEvent,
-          'add'
-        ).and.callThrough();
         spyOn(
           (component as any).currentDisciplineEvent,
           'remove'
@@ -348,9 +343,6 @@ fdescribe('FiltersComponent', () => {
 
         if (!noEvent) {
           expect(
-            (component as any).currentDisciplineEvent.add
-          ).toHaveBeenCalled();
-          expect(
             (component as any).currentDisciplineEvent.remove
           ).toHaveBeenCalled();
           expect(
@@ -369,7 +361,6 @@ fdescribe('FiltersComponent', () => {
     (component as any).currentFittingEvent = inputElement.classList;
     (component as any).dropdownContentFitting = inputElement.classList;
 
-    spyOn((component as any).currentFittingEvent, 'add').and.callThrough();
     spyOn((component as any).currentFittingEvent, 'remove').and.callThrough();
 
     // Call method
@@ -383,7 +374,6 @@ fdescribe('FiltersComponent', () => {
       component.currentFitting
     );
 
-    expect((component as any).currentFittingEvent.add).toHaveBeenCalled();
     expect((component as any).currentFittingEvent.remove).toHaveBeenCalled();
     expect((component as any).dropdownContentFitting.remove).toHaveBeenCalled();
   });
