@@ -310,10 +310,10 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      ['test', 'test', false],
-      ['test', 'mock', false],
-      ['test', 'test', true],
-      ['test', 'mock', true]
+      ['testDiscipline_1', 'testDiscipline_1', false],
+      ['testDiscipline_1', 'testDiscipline_2', false],
+      ['testDiscipline_1', 'testDiscipline_1', true],
+      ['testDiscipline_1', 'testDiscipline_2', true]
     )
     .it(
       'resetSearchTextOnCloseDropdownDiscipline',
@@ -363,10 +363,10 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      ['test', 'test', false],
-      ['test', 'mock', false],
-      ['test', 'test', true],
-      ['test', 'mock', true]
+      ['testFitting_1', 'testFitting_1', false],
+      ['testFitting_1', 'testFitting_2', false],
+      ['testFitting_1', 'testFitting_1', true],
+      ['testFitting_1', 'testFitting_2', true]
     )
     .it(
       'resetSearchTextOnCloseDropdownFitting',
@@ -417,7 +417,7 @@ describe('FiltersComponent', () => {
       [{ opened: true, instance: { open: () => {} } }]
     )
     .it(
-      'test if focus is passed',
+      'test if dropdown opens on focus,
       fakeAsync(filterComponent => {
         spyOn(component, 'openList').and.callThrough();
         spyOn(window, 'setTimeout').and.callThrough();
