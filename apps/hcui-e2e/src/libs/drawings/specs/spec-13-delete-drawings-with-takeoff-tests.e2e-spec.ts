@@ -8,7 +8,7 @@ import { browser } from 'protractor';
 import { SeedDataUtils } from '../../summary/pricedItems/utils/seed-data.util';
 import { deleteLocalStorageGridUserStateKey } from '../../summary/pricedItems/utils/local-storage-helper.util';
 import { RemoveDrawingPopUpPage } from '../pages/remove-drawing-pop-up.page';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilExpression, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 
 // Failing due to drawing conversion bug. These tests cannot work reliably until the bug is fixed.
@@ -56,15 +56,15 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
 
     beforeAll(async (done) => {
         await browser.waitForAngularEnabled(false);
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
         await seeder.seedData(
             estimateName,
             '0000001',
             fileName,
             dataArray);
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
@@ -72,7 +72,7 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.hasPageLoaded();
-        
+        await browser.waitForAngularEnabled(true);
         done();
     });
 
@@ -99,12 +99,12 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
     });
 
     it('Test04 - ensure that warning message is not displayed instead delete drawing dialogue is displayed when trying to delete a drawing with no takeoffs', async () => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await seeder.login();
         await seeder.deleteTakeoffItem(0, dataArray);
         await seeder.deleteTakeoffItem(1, dataArray);
 
         await browser.refresh();
+        await browserWaitUntilVisibilityOf(drawingsPage.getDeleteDrawingButtonElement(0), 120000)
         await drawingsPage.clickDeleteDrawingButton(0);
         await deleteDrawingPopUpPage.hasPageLoaded();
         

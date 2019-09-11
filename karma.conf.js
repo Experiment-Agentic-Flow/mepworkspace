@@ -4,6 +4,7 @@
 const { join } = require('path');
 const { constants } = require('karma');
 const puppeteer = require('puppeteer');
+
 process.env.CHROME_BIN = puppeteer.executablePath();
 
 module.exports = () => {
@@ -15,6 +16,7 @@ module.exports = () => {
       require('karma-chrome-launcher'),
       require('karma-jasmine-html-reporter'),
       require('karma-coverage-istanbul-reporter'),
+      require('karma-verbose-reporter'),
       require('@angular-devkit/build-angular/plugins/karma')
     ],
     client: {
@@ -25,7 +27,7 @@ module.exports = () => {
       reports: ['html', 'lcovonly'],
       fixWebpackSourcePaths: true
     },
-    reporters: ['progress', 'kjhtml'],
+    reporters: ['progress', 'kjhtml', 'verbose'],
     port: 9877,
     colors: true,
     logLevel: constants.LOG_INFO,

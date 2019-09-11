@@ -1,10 +1,12 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TicksheetService } from '@hcworkspace/persist';
+import { TicksheetService, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { Component } from '@angular/core';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { ItemDetailsComponent } from '../../components/item-details/item-details.component';
+import { DevExtremeModule } from 'devextreme-angular';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
@@ -19,6 +21,16 @@ describe('SearchItemComponent', () => {
     }
   };
 
+  const featureToggleData: any = {
+    TruEst_UKLicense: true
+  };
+
+  const licenseFacadeStub = {
+    get featureFlagData$() {
+      return of(featureToggleData);
+    }
+  };
+
   @Component({ selector: 'mep-search', template: '' })
   class SearchStubComponent {}
 
@@ -30,10 +42,19 @@ describe('SearchItemComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, DevextremeTestDoublesModule],
-      declarations: [SearchItemComponent, SearchStubComponent, SearchButtonsStubComponent, DataGridStubComponent],
+      imports: [HttpClientTestingModule, DevExtremeModule, FeatureToggleModule],
+      declarations: [
+        SearchItemComponent,
+        SearchStubComponent,
+        SearchButtonsStubComponent,
+        DataGridStubComponent,
+        ItemDetailsComponent
+      ],
 
-      providers: [{ provide: TicksheetService, useFactory: () => ticksheetService }]
+      providers: [
+        { provide: TicksheetService, useFactory: () => ticksheetService },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+      ]
     }).compileComponents();
   }));
 
@@ -45,5 +66,23 @@ describe('SearchItemComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should render <mep-item-details> when featureFlagData$ is true', () => {
+    expect(component.featureFlagData$).toBeDefined;
+
+    const emits = [];
+    component.featureFlagData$.subscribe(data => {
+      emits.push(data);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits[0]).toEqual({ TruEst_UKLicense: true });
+
+    const compiledElement = fixture.debugElement.nativeElement;
+    const itemDetailsComponent = compiledElement.querySelector('mep-item-details');
+
+    expect(itemDetailsComponent).toBeDefined();
+    expect(itemDetailsComponent).not.toBe(null);
   });
 });
