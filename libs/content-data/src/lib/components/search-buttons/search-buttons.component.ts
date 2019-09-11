@@ -31,7 +31,8 @@ export class SearchButtonsComponent implements OnInit {
 
   onCancel() {
     this.contentDataService.setSearchItemStatus(false);
-    this.contentDataService.searchItemStatus$.subscribe(data => (this.isSearchItemVisible = data));
+    this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
+    this.facade.clearContentData();
   }
 
   onSelectItem() {
