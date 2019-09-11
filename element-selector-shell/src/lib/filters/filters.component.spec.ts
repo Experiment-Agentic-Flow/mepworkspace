@@ -417,7 +417,7 @@ describe('FiltersComponent', () => {
       [{ opened: true, instance: { open: () => {} } }]
     )
     .it(
-      'test if dropdown opens on focus,
+      'test if dropdown opens on focus',
       fakeAsync(filterComponent => {
         spyOn(component, 'openList').and.callThrough();
         spyOn(window, 'setTimeout').and.callThrough();
