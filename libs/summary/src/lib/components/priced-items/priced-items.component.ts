@@ -4,7 +4,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, skip, tap } from "rxjs/operators";
+import { map, distinctUntilChanged, take, skip } from "rxjs/operators";
 import { Observable, combineLatest, BehaviorSubject,  Subscription, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { LocaleService } from "@hcworkspace/share";
@@ -62,8 +62,6 @@ export class PricedItemsComponent implements  OnDestroy {
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
- // get currentDate() { return Date.now().toString() }
-
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
@@ -82,47 +80,54 @@ export class PricedItemsComponent implements  OnDestroy {
     private localeService: LocaleService,
     private itemTypeOrderService: PricedItemsOrderService) {
 
-    this.summarySubscription = this.summaryFacade.summary$.pipe(
-      skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
+      this.summarySubscription = this.summaryFacade.summary$.pipe(
+        skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
 
-    this.showBusy$ = combineLatest([this.summaryFacade.summaryLoaded$, this.summaryFacade.summary$.pipe(
-      map(summary => summary.priceUpdateStatus === PriceUpdateStatus.Pending))]).pipe(
-      map(([loaded, priceUpdatePending]) => priceUpdatePending || !loaded));
+      this.showBusy$ = combineLatest([
+        this.summaryFacade.summaryLoaded$,
+        this.summaryFacade.priceUpdateStatus$
+        ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
+      );
 
-    this.gridStateKeySubscription = this.stateService.userId$.pipe(
-      map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
+    
+      this.gridStateKeySubscription = this.stateService.userId$.pipe(
+        map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
+        
+      this.pickedGroups$.subscribe(columns => {
+        if(!this.dataGrid || !this.dataGrid.instance) { return; }
+  
+        this.dataGrid.instance.clearGrouping();
+  
+        for(let i = 0; i < columns.length; i++) {
+          this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
+        }
+      });
+    
+      this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
+        map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
+      );
+    
+      this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
+        map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
+      );
+    
+    
+      this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
+        map(([items, groups]) => {
+          const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
+          return new DataSource({
+            store: new ArrayStore({
+              data: rolledUpItems,
+              key: this.keyFieldName,
+              onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key))
+            }),
+            filter: this.currentFilter
+          });
+        }));
+  }
 
-    this.pickedGroups$.subscribe(columns => {
-      if(!this.dataGrid || !this.dataGrid.instance) { return; }
+  ngOnInit() {
 
-      this.dataGrid.instance.clearGrouping();
-
-      for(let i = 0; i < columns.length; i++) {
-        this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
-      }
-    });
-
-    this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
-    );
-
-    this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
-    );
-
-
-    this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
-      map(([items, groups]) => {
-        const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
-        return new DataSource({
-          store: new ArrayStore({
-            data: rolledUpItems,
-            key: this.keyFieldName,
-            onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key))
-          }),
-          filter: this.currentFilter
-        });
-      }));
   }
 
 
@@ -131,7 +136,6 @@ export class PricedItemsComponent implements  OnDestroy {
     if(this.gridStateKeySubscription) { this.gridStateKeySubscription.unsubscribe(); }
     if(this.pickedGroupsSubscription) { this.pickedGroupsSubscription.unsubscribe(); }
     if(this.gridStateKey$) { this.gridStateKey$.complete(); }
-
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
@@ -199,7 +203,7 @@ export class PricedItemsComponent implements  OnDestroy {
     return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.3-3');
   }
 
-  formatEditedCell(cell) {
+  isManuallyChanged(cell) {
     if (cell.column.allowEditing) {
       return cell.data[cell.column.dataField + 'ManuallyChanged'];
     }
@@ -208,6 +212,14 @@ export class PricedItemsComponent implements  OnDestroy {
 
   isWarningNecessary(cellInfo) {
     return (cellInfo.column.dataField === 'netPrice' || cellInfo.column.dataField === 'laborHours') && !cellInfo.value;
+  }
+
+  isPriceChanged$(cell): Observable<boolean> {
+    const res = cell.column.dataField == 'price' && cell.data.isPriceChanged
+      ? this.summaryFacade.priceUpdateStatus$.pipe(map(status => status == PriceUpdateStatus.Success))
+      : of(false);
+
+    return res;
   }
 
   onOptionChanged(e) {

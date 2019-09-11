@@ -1,13 +1,14 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
-import { SeedDataUtils, Estimate } from "../../utils/seed-data.util";
+import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { Estimate } from "../../utils/models/estimate.model";
 
 describe('Ungrouped Priced Items - Deleting items from takeoff and summary page test - Retaining edit after delete test', () => {
     const estimateName = generateUniqueName('PricedItemsDeletingItemsFromTakeOffRetainingEditAfterDeleteTest');
@@ -97,8 +98,8 @@ describe('Ungrouped Priced Items - Deleting items from takeoff and summary page 
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
 
         estimate = await seeder.createEstimate(estimateName, '0000001');
         await seeder.seedDataForEstimate(
@@ -106,7 +107,6 @@ describe('Ungrouped Priced Items - Deleting items from takeoff and summary page 
             fileName,
             dataArray);
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
@@ -115,8 +115,9 @@ describe('Ungrouped Priced Items - Deleting items from takeoff and summary page 
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that edited values are retained when items are unrolled as a result of deleting', async () => {
@@ -124,8 +125,7 @@ describe('Ungrouped Priced Items - Deleting items from takeoff and summary page 
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.250');
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '25.000');
 
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await seeder.login();
         await seeder.deleteTakeoffItem(0, dataArray);
         await seeder.deleteTakeoffItem(2, dataArray);
 
