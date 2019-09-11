@@ -1,12 +1,11 @@
 <!-- Default background to white, use comboClass to override it and set others -->
 <!-- Size is independent from class -->
 <div [id]="id" class="dropdown" (focusout)="onFocusOut()" style="height: 100%; background-color: white; padding-top:1px" (keyup)="onKeyUp($event)">
-    <button id="{{id}}Button" class="bs-combo" (click)="onclick()" data-toggle="dropdown" [disabled]="disabled"
-        [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']" 
-        [style.border-bottom]="borderBottom"
-        [style.background-color]="backgroundColor" 
-        [style.color]="color" 
-        [style.width]="width" [style.height]="height" (focus)="focused=true" >
+    <button id="{{id}}Button" 
+        class="dropdown-toggle bs-combo" [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']" 
+        [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color" 
+        [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled"
+        (click)="onClick()" (focus)="focused=true" >
         <div class="centerVertical">
             <!-- Left icon if given -->
             <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass"></mat-icon>

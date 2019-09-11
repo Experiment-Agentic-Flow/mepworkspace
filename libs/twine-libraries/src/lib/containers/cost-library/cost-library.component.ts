@@ -28,7 +28,6 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -558,7 +557,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameCode = "Mix"
     costType.displayNameRate = "Rate"
     costType.displayNameUnitCost = "Unit Cost"
-
+    costType.iconName = CostTypeVM.iconNames.Labor
+    
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
@@ -571,7 +571,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameCode = "Mix"
     costType.displayNameRate = "Rate"
     costType.displayNameUnitCost = "Unit Cost"
-
+    costType.iconName = CostTypeVM.iconNames.Labor
+  
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
@@ -585,6 +586,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameRate = "Price";
     costType.displayNameUnitCost = "Unit Cost";
     costType.displayNameQuantityAdjustment = "Waste";
+    costType.iconName = CostTypeVM.iconNames.Material;
 
     library.systemCostTypes.push(costType);
 
@@ -599,6 +601,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameRate = "Price";
     costType.displayNameUnitCost = "Unit Cost";
     costType.displayNameQuantityAdjustment = "Waste";
+    costType.iconName = CostTypeVM.iconNames.Material;
 
     library.systemCostTypes.push(costType);
 
@@ -613,6 +616,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameRate = "Rate";
     costType.displayNameUnitCost = "Unit Cost";
     library.systemCostTypes.push(costType);
+    costType.iconName = CostTypeVM.iconNames.Equipment;
 
     costType = new CostTypeVM();
     costType.id = "6";
@@ -622,6 +626,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameConversion = "Productivity";
     costType.displayNameUnit = "Productivity Unit";
     costType.displayNameUnitCost = "Unit Cost";
+    costType.iconName = CostTypeVM.iconNames.Subcontractor;
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
@@ -630,6 +635,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.code = "Other";
     costType.name = "Other";
     costType.displayNameUnitCost = "Unit Cost"
+    costType.iconName = CostTypeVM.iconNames.Other;
     library.systemCostTypes.push(costType);
 
     //wbs types

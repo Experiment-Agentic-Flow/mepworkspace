@@ -19,7 +19,6 @@ describe('Reorder drawings tests', ()=>{
         await createNewEstimates(estimateName);
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');
-        await drawingsPage.uploadSingleFile('E3.1 - Trimble WCO.pdf');
         await drawingsPage.uploadSingleFile('E3.05 Roof Level Lighting Plan.pdf');
         done();
     });
@@ -30,13 +29,12 @@ describe('Reorder drawings tests', ()=>{
     });
 
     it('Test 1 - ensure that drawings can be reordered using drag and drop', async ()=> {
-        await drawingsPage.dragAndDropFromTo(1,3);
+        await drawingsPage.dragAndDropFromTo(0,2);
 
         expect(drawingsPage.getAllDrawingNames()).toEqual([
-            'E1.1 - Trimble WCO',
-            'E3.1 - Trimble WCO',
+            'E2.1 - Trimble WCO',
             'E3.05 Roof Level Lighting Plan',
-            'E2.1 - Trimble WCO'
+            'E1.1 - Trimble WCO'
         ]);
     }) 
 
@@ -46,34 +44,32 @@ describe('Reorder drawings tests', ()=>{
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.menuButton.click();
         await takeoffPage.drawingsDropDownLink.click();
+        await browser.sleep(5000);
 
-        expect(drawingsPage.getAllDrawingNames()).toEqual([
-            'E1.1 - Trimble WCO',
-            'E3.1 - Trimble WCO',
+        await expect(drawingsPage.getAllDrawingNames()).toEqual([
+            'E2.1 - Trimble WCO',
             'E3.05 Roof Level Lighting Plan',
-            'E2.1 - Trimble WCO'
+            'E1.1 - Trimble WCO'
         ]);
     });
 
     it('Test 3 - ensure that filtered drawings can be reordered', async ()=> {   
         await drawingsPage.enterTextInSearchBox('.1');
-        await drawingsPage.dragAndDropFromTo(0,2);
+        await drawingsPage.dragAndDropFromTo(0,1);
 
         expect(drawingsPage.getAllDrawingNames()).toEqual([
-            'E3.1 - Trimble WCO',
-            'E2.1 - Trimble WCO',
-            'E1.1 - Trimble WCO'
+            'E1.1 - Trimble WCO',
+            'E2.1 - Trimble WCO'
         ]);
     });
 
     it('Test 4 - ensure that ordering of the filtered drawings is retained after filter is cleared', async ()=> {  
-        await drawingsPage.clearSearchDrawingFilterInputBox();
+        await drawingsPage.clearSearchBox();
         
-        expect(drawingsPage.getAllDrawingNames()).toEqual([
-            'E3.1 - Trimble WCO',
+        await expect(drawingsPage.getAllDrawingNames()).toEqual([
             'E3.05 Roof Level Lighting Plan',
-            'E2.1 - Trimble WCO',
             'E1.1 - Trimble WCO',
+            'E2.1 - Trimble WCO',
         ]);
     });
 })

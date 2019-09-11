@@ -123,8 +123,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   currentRowIndexOnEdit = 0;
   showUploadDrawing$: Observable<boolean>;
   searchItemStatus: boolean = false;
-  fittingEntryIdSubscription: Subscription;
-
+ 
   constructor(
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
@@ -192,7 +191,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.createJobItemVisible$ = this.contentDataService.jobItemStatus$;
 
-    this.fittingEntryIdSubscription = this.contentDataService.fittingId$.subscribe(id => {
+    this.contentDataService.fittingId$.pipe(takeWhile(() => this.alive)).subscribe(id => {
       if (id != null && id != undefined) {
         this.picklistFacade.createNewBDItem(id);
         this.contentDataService.setSearchItemStatus(false);
@@ -302,6 +301,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onloadPriceAndLabor() {
     this.picklistFacade.takeoffItemPricing$.pipe(takeWhile(() => this.alive)).subscribe(pricing => {
       if (pricing) {
+        this.cancelRunOnSizeChange();
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
         if (this.initNewRun) {
@@ -493,6 +493,25 @@ endRun() {
     this.pendingRunRowIdx = null;
   }
 
+  endRunSkipSave() {
+    const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
+    if (validateResult) {
+      const command = COMMAND.endRun;
+      this.clearPendingRunValues();
+      this.takeoffTicksheetCanvasEvent.emit({
+        command: command, commandArgs: null, message: null
+      });
+    }
+  }
+
+  cancelRunOnSizeChange() {
+    const command = COMMAND.cancelRun;
+    this.clearPendingRunValues();
+    this.takeoffTicksheetCanvasEvent.emit({
+      command: command, commandArgs: null, message: null
+    });
+  }
+
   checkRowIsValid(idx) {
     let rows = this.tickSheetDataGrid.instance.getVisibleRows();
     let row = rows[idx];
@@ -568,6 +587,7 @@ endRun() {
   }
 
   saveRecord(newRecord) {
+
     // if (newRecord.id) {
     const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
 
@@ -586,11 +606,12 @@ endRun() {
     this.takeoffTicksheetDataEvent.emit(newRecord);
 
     this.userQuantityEdit = false;
-    //devnote: endrun is a canvas command insruction
+    //devnote: endrun is a canvas command instruction
     //so this does not prevent the ticksheet quantity manual
     //entry of a 0 or negative value
     if (newRecord.quantity > 0) {
-      this.endRun();
+      // this is here for when the grid submits the record via checkbox click or delete 
+      this.endRunSkipSave();
     }
   }
 
@@ -807,7 +828,6 @@ endRun() {
 
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
-    this.alive = false;
-    this.fittingEntryIdSubscription.unsubscribe();
+    this.alive = false;  
   }
 }
