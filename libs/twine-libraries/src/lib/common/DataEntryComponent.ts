@@ -102,5 +102,5 @@ export class DataEntryComponent implements OnInit, OnChanges {
         event.stopPropagation();
     }*/
     // TODO: Remove when ready
-    useBs4 = false;
+    useBs4 = true;
 }

@@ -62,7 +62,7 @@
     <div class="col-6">
       Dimension
       <input type="number" class="form-control" [(ngModel)]="knownLength.value"
-        (ngModelChange)="calibrationValuesChanged()" />
+        (ngModelChange)="calibrationValuesChanged()" min="0" />
         
     </div>
     <div class="col-6">
@@ -115,7 +115,7 @@
     </div>
   </div>
 
-  <div *ngIf="!customScale" class="row">
+  <div *ngIf="!customScale && !showInstructions" class="row">
     <div class="col">
       <button *ngIf="!customScale" id="btnCancelEditScale" class="btn btn-secondary btn-block --small" (click)="customScale = false; cancelEditScale();">Cancel</button>
     </div>
