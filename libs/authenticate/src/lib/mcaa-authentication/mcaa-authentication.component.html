@@ -1,19 +1,42 @@
-<form (submit)="onFormSubmit()">
- 
+<div *ngIf="showAuthenticationInput">
+  <div id='mcaaAuthenticationTitle'>Enter your MCAA member token</div>
+
+  <form (submit)="onFormSubmit()">
+
     <div id="mcaaAuthenticationForm" class="form-group  dx-field-item-content formMcaaAuthentication">
 
       <label for="email">Authentication Code</label>
-      <dx-text-box id="authenticationCodeTextBox"          
-          valueChangeEvent="keyup"
-          (onValueChanged)="valueChanged($event)">
+      <dx-text-box id="authenticationCodeTextBox" valueChangeEvent="keyup" (onValueChanged)="valueChanged($event)">
       </dx-text-box>
+    </div>
+
+    <div class="create-item-buttons">
+      <dx-button class="primary-font" text="Cancel" (onClick)="onCancel()" id="buttonCancelMcaaAuthentication">
+      </dx-button>
+      <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save" type="default" (onClick)="onSave()"
+        id="buttonSaveMcaaAuthentication" [disabled]="!validMcaaTokenFormat"></dx-button>
+    </div>
+  </form>
+
+</div>
+
+<div *ngIf="showAuthenticating">
+  <div id="mcaaAuthenticatingTitle">Authenticating...</div>
+
+  <div style="margin-top: 12px" [mepBusy]="showBusy$ | async" mepBusySize="medium" class="h-100"></div>
+
+
+</div>
+
+
+<div *ngIf="showAuthenticated" style="padding:0 58px 0 58px">
+  <div class="check"></div>
+  <div id="mcaaAuthenticatedTitle">Your MCAA account has been authenticated!</div>
+  <div class="create-item-buttons">
+    <dx-button class="primary-font" [useSubmitBehavior]="true" text="Back to Estimating" type="default"
+      (onClick)="onSave()" id="backToEstimatingButton"></dx-button>
   </div>
 
-  <div class="create-item-buttons">
-    <dx-button class="primary-font" text="Cancel" 
-      (onClick)="onCancel()" id="buttonCancelMcaaAuthentication">
-    </dx-button>
-    <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save" type="default"
-      id="buttonSaveMcaaAuthentication" [disabled]="!validMcaaTokenFormat"></dx-button>
-  </div>
-</form>
+
+
+</div>

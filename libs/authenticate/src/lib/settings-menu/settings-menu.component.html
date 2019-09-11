@@ -29,14 +29,12 @@
 </div>
 </feature-toggle-provider>
 
-<dx-popup [width]="437" [height]="218" [showTitle]="true" titleTemplate="mcaaAuthenticationTitle" [dragEnabled]="true"
+<dx-popup [width]="437" [height]="218" [showTitle]="false" titleTemplate="mcaaAuthenticationTitle" [dragEnabled]="true"
   [closeOnOutsideClick]="false" [(visible)]="mcaaPopupVisible" id="popupMcaaAuthentication" [showCloseButton]="false"
   [resizeEnabled]="false" >
   <div *dxTemplate="let data of 'content'">
     <mep-mcaa-authentication (cancelled)="onMcaaAuthenticationSaveCancelled()"></mep-mcaa-authentication>
     
   </div>
-  <div *dxTemplate="let data of 'mcaaAuthenticationTitle'" id='mcaaAuthenticationTitle' >
-      <div >Enter your MCAA member token</div>
-    </div>
+  
 </dx-popup>

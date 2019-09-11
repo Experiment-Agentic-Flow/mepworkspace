@@ -12,6 +12,7 @@ import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/per
 import { LoggerModule } from '@hcworkspace/logger';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { McaaAuthenticationComponent } from './mcaa-authentication/mcaa-authentication.component';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const authenticateRoutes: Route[] = [
   {path: 'eula', component: EulaComponent}
@@ -19,6 +20,7 @@ export const authenticateRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
+    UtilsCommonModule,
     RouterModule,
     DxPopoverModule,
     DxPopupModule,
