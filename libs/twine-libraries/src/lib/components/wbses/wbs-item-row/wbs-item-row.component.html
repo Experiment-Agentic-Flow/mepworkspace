@@ -32,6 +32,7 @@
           [isCssNoBorder]="true"
           [escapeKeyReverts]="true"
           (focus)= "onFocus(wbs)"
+          (focusout) ="onTextFocusout(wbs)"
           (editingComplete)="applyNameChanges()"
           [inheritBackground]="!(isNewRow || selectedRow)"
           data-role="tagsinput">
@@ -54,6 +55,7 @@
           [isCssNoBorder]="true"
           [escapeKeyReverts]="true"
           (focus)= "onFocus(wbs)"
+          (focusout) ="onTextFocusout(wbs)"
           (editingComplete)="applyNameChanges()"
           [inheritBackground]="!(isNewRow || selectedRow)"
           data-role="tagsinput">
