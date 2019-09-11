@@ -8,7 +8,12 @@ import { TranslateModule } from '@ngx-translate/core';
 import { DxSelectBoxModule } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick
+} from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import * as util from '@contentselectorworkspacenew/es/util';
@@ -17,7 +22,7 @@ import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { stateDisabled } from '@contentselectorworkspacenew/es/util';
 
-fdescribe('FiltersComponent', () => {
+describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let inputElement: any;
@@ -356,25 +361,76 @@ fdescribe('FiltersComponent', () => {
       }
     );
 
-  it('resetSearchTextOnCloseDropdownFitting', () => {
-    // Set the input data
-    (component as any).currentFittingEvent = inputElement.classList;
-    (component as any).dropdownContentFitting = inputElement.classList;
+  using
+    .cases(
+      ['test', 'test', false],
+      ['test', 'mock', false],
+      ['test', 'test', true],
+      ['test', 'mock', true]
+    )
+    .it(
+      'resetSearchTextOnCloseDropdownFitting',
+      (dropdownValue, fittingName, noEvent) => {
+        component.fittingDropdown.value = dropdownValue;
+        component.currentFitting.name = fittingName;
+        component.fittingDropdown.selectedItem = component.currentFitting;
 
-    spyOn((component as any).currentFittingEvent, 'remove').and.callThrough();
+        // Set the input data
+        (component as any).currentFittingEvent = inputElement.classList;
+        (component as any).dropdownContentFitting = inputElement.classList;
 
-    // Call method
-    component.resetSearchTextOnCloseDropdownFitting();
+        spyOn(
+          (component as any).currentFittingEvent,
+          'remove'
+        ).and.callThrough();
+        spyOn(component.fittingDropdown.instance, 'reset');
 
-    // Validate
-    expect(component.fittingDropdown.value).toEqual(
-      component.currentFitting.name
+        if (noEvent) {
+          (component as any).currentFittingEvent = undefined;
+        }
+
+        // Call method
+        component.resetSearchTextOnCloseDropdownFitting();
+
+        // Validate
+        expect(component.fittingDropdown.value).toEqual(
+          component.currentFitting.name
+        );
+        expect(component.fittingDropdown.selectedItem).toEqual(
+          component.currentFitting
+        );
+
+        if (!noEvent) {
+          expect(
+            (component as any).currentFittingEvent.remove
+          ).toHaveBeenCalled();
+          expect(
+            (component as any).dropdownContentFitting.remove
+          ).toHaveBeenCalled();
+        }
+      }
     );
-    expect(component.fittingDropdown.selectedItem).toEqual(
-      component.currentFitting
-    );
 
-    expect((component as any).currentFittingEvent.remove).toHaveBeenCalled();
-    expect((component as any).dropdownContentFitting.remove).toHaveBeenCalled();
-  });
+  using
+    .cases(
+      [{ opened: false, instance: { open: () => {} } }],
+      [{ opened: true, instance: { open: () => {} } }]
+    )
+    .it(
+      'test if focus is passed',
+      fakeAsync(filterComponent => {
+        spyOn(component, 'openList').and.callThrough();
+        spyOn(window, 'setTimeout').and.callThrough();
+        spyOn(filterComponent.instance, 'open');
+
+        component.openList(filterComponent);
+        tick(101);
+        fixture.detectChanges();
+
+        expect(window.setTimeout).toHaveBeenCalled();
+        expect(filterComponent.instance.open).toHaveBeenCalledTimes(
+          filterComponent.opened ? 0 : 1
+        );
+      })
+    );
 });
