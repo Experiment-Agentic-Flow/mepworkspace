@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { ContentDataFacade } from './content-data.facade';
-import { LoadContentData, RowItemSelected } from './content-data.actions';
+import { LoadContentData, RowItemSelected, ClearContentData } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
 import { FittingDataFilter, ContentDataService, contentDataQuery } from '@hcworkspace/content-data';
 import { of } from 'rxjs/internal/observable/of';
@@ -173,6 +173,19 @@ describe('ContentDataFacade', () => {
       const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(jasmine.any(LoadContentData));
+    });
+  });
+
+  describe('clearContentData', () => {
+    it('should dispatch a ClearContentData action', () => {
+      const service = TestBed.get(ContentDataService);
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+      const subject = new ContentDataFacade(store, service);
+
+      subject.clearContentData();
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(ClearContentData));
     });
   });
 });
