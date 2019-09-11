@@ -3,5 +3,9 @@
   "compilerOptions": {
     "types": ["jasmine"]
   },
-  "include": ["**/*.ts"]
+  "include": [
+    "**/*.ts",
+    "../../shared/error/src/lib/error-service/error-handler.service.spec.ts",
+    "../../shared/error/src/lib/error-service/error-handler.service.ts"
+  ]
 }
