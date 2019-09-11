@@ -123,7 +123,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   currentRowIndexOnEdit = 0;
   showUploadDrawing$: Observable<boolean>;
   searchItemStatus: boolean = false;
- 
+
   constructor(
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
@@ -198,7 +198,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
 
-    this.fittingEntryIdSubscription = this.contentDataService.tsiItemCode$.subscribe(id => {
+    this.contentDataService.tsiItemCode$.pipe(takeWhile(() => this.alive)).subscribe(id => {
       if (id != null && id != undefined) {
 
         this.contentDataService.getItemDetailsAsCustomItem(id).subscribe(item => {
@@ -624,7 +624,7 @@ endRun() {
     //so this does not prevent the ticksheet quantity manual
     //entry of a 0 or negative value
     if (newRecord.quantity > 0) {
-      // this is here for when the grid submits the record via checkbox click or delete 
+      // this is here for when the grid submits the record via checkbox click or delete
       this.endRunSkipSave();
     }
   }
@@ -842,6 +842,6 @@ endRun() {
 
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
-    this.alive = false;  
+    this.alive = false;
   }
 }
