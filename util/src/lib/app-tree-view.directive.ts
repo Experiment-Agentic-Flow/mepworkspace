@@ -96,7 +96,7 @@ export class TreeViewDirective {
    * Deselect item on search value change
    */
   @HostListener('searchValueChange') onSearchValueChange() {
-    if (!this.isSelection) {
+    if (!this.isSelection && this.selectedItem) {
       this.deselectElement();
     }
   }
