@@ -5,6 +5,7 @@ import { SearchComponent } from './search.component';
 import { of } from 'rxjs';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { ContentDataFacade } from '../../+state/content-data.facade';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -37,13 +38,20 @@ describe('SearchComponent', () => {
     onAddNewBDItem(item) {}
   };
 
+  const licenseFacadeStub = {
+    get isUkLicenseFlag$() {
+      return of(true);
+    }
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, DevextremeTestDoublesModule],
       declarations: [SearchComponent],
       providers: [
         { provide: ContentDataService, useFactory: () => contentDataService },
-        { provide: ContentDataFacade, useFactory: () => contentDataFacade }
+        { provide: ContentDataFacade, useFactory: () => contentDataFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -79,5 +87,20 @@ describe('SearchComponent', () => {
     const spy = spyOn(component.searchForm.instance, 'resetValues');
     component.resetForm();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should hide imperial checkbox when isUkLicenseFlag$ is true', () => {
+    expect(component.isUkLicenseFlag$).toBeDefined;
+
+    const emits = [];
+    component.isUkLicenseFlag$.subscribe(data => {
+      emits.push(data);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits[0]).toBeTruthy();
+
+    const unitsIDCheckbox = fixture.debugElement.nativeElement.querySelector("[dataField='unitsOriginID']");
+    expect(unitsIDCheckbox).toBeNull();
   });
 });
