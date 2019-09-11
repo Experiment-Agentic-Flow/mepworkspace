@@ -30,7 +30,11 @@
     padding-left: 0px !important;
   }
 }
-
+.tooltip-style {
+  white-space: pre-line;
+  padding-left: 4px;
+  padding-right: 4px;
+}
 .property-container {
   height: inherit;
   align-items: stretch;
@@ -195,7 +199,7 @@
   }
 }
 
-.dx-list-search.dx-state-hover:not(.border-red){
+.dx-list-search.dx-state-hover:not(.border-red) {
   border: 1px solid $col_trimble_blue_light !important;
 }
 .dx-list-search.dx-state-focused:not(.border-red) {
@@ -254,4 +258,8 @@
 .dx-scrollable-scrollbars-alwaysvisible.dx-scrollable-both
   .dx-scrollable-content {
   padding-right: 0px !important;
+}
+
+::ng-deep.dx-tooltip-wrapper .dx-overlay-content .wrap {
+  max-width: 100px;
 }
