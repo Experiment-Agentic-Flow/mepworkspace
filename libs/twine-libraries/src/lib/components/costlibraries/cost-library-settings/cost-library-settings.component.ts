@@ -128,6 +128,11 @@ export class CostLibrarySettingsComponent {
             }
             this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
         }
+
+        if (!nameInUse) {
+            // Set it back
+            this.name.value = value;
+        }
         return !nameInUse;
     }
 
