@@ -203,7 +203,6 @@ export const disciplines: FilterItem[] = [
 ];
 
 // scss classes
-export const hideClearButton = 'hide-clear-button';
 export const redMarginDropdown = 'red-margins';
 export const dropdownContent =
   '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
@@ -214,6 +213,7 @@ export const textBoxId = 'treeview-text-box';
 export const selectedClassName = 'selected-tree-item';
 export const treeViewNodeLeaf = 'dx-treeview-node-is-leaf';
 export const stateFocused = 'dx-state-focused';
+export const stateDisabled = 'dx-state-disabled';
 export const keyCodes = {
   BackSpace: 8,
   ArrowUp: 38,
