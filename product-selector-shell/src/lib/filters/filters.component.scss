@@ -1,9 +1,11 @@
+@import '../../../../../shared/styles/colors.scss';
+
 .filters-container {
   .dx-field {
     .filter-label {
       height: 16px;
       width: 71px;
-      color: #363545;
+      color: $col_trimble_gray;
       font-size: 12px;
       line-height: 16px;
     }
@@ -13,8 +15,8 @@
       font-size: 12px;
       line-height: 16px;
       height: 24px;
-      border: 1px solid #e2e2e7;
-      background-color: #ffffff;
+      border: 1px solid $col_gray_1;
+      background-color: $col_white;
       border-radius: 0;
 
       .dx-texteditor-container .dx-texteditor-input-container {
