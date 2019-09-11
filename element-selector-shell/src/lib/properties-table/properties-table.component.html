@@ -10,9 +10,15 @@
     }"
     *ngFor="let prop of properties; let i = index"
   >
-    <label id="property{{ i }}" class="property-label">{{
-      prop.translationKey | translate
-    }}</label>
+    <label id="property{{ i }}" class="property-label"
+      >{{ prop.translationKey | translate
+      }}<span
+        *ngIf="prop.translationKey.includes('Diameter')"
+        id="diameterSign{{ i }}"
+      >
+        Ø</span
+      >
+    </label>
     <dx-text-box
       [ngClass]="{
         'disable-search': noSelectedProductLine(prop.propertyName),
@@ -72,12 +78,12 @@
       </div>
     </dx-list>
     <dx-tooltip
-      target="#property{{ i }}"
+      target="#diameterSign{{ i }}"
       showEvent="dxhoverstart"
       hideEvent="dxhoverend"
     >
       <div>
-        {{ prop.translationKey | translate }}
+        Diameter
       </div>
     </dx-tooltip>
     <contentselectorworkspacenew-loading-screen
