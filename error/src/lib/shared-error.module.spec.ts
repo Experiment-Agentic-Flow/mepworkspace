@@ -1,7 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
-import { async, TestBed, inject } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { SharedErrorModule, HttpLoaderFactory } from './shared-error.module';
 import {
   TranslateService,
@@ -14,7 +14,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 describe('SharedErrorModule', () => {
   let translateService: TranslateService;
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
         SharedErrorModule,
@@ -28,12 +28,16 @@ describe('SharedErrorModule', () => {
         })
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(inject([TranslateService], (service: TranslateService) => {
     translateService = service;
     translateService.setDefaultLang('en');
   }));
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
 
   it('should create module', () => {
     expect(SharedErrorModule).toBeDefined();

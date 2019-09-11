@@ -5,7 +5,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MessageAlertComponent } from './message-alert/message-alert.component';
 import { DxToastModule, DxButtonModule } from 'devextreme-angular';
-import { SnackbarModule } from 'ngx-snackbar';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
@@ -21,7 +20,6 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     CommonModule,
     DxToastModule,
     DxButtonModule,
-    SnackbarModule,
     NgbModule,
     AngularFontAwesomeModule,
     HttpClientModule,
