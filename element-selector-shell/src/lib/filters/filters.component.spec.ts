@@ -120,209 +120,209 @@ describe('FiltersComponent', () => {
     expect(component.disciplines).toBe(util.disciplines);
   });
 
-  using
-    .cases(
-      // undefined disciplines
-      [undefined, undefined, 0],
-      // undefined initial discipline
-      [undefined, testDisciplines[0], 1],
-      // the previous discipline is the same with the event discipline
-      [testDisciplines[0], testDisciplines[0], 0],
-      // the previous discipline is different than the event discipline
-      [testDisciplines[1], testDisciplines[0], 1]
-    )
-    .it(
-      'selectDiscipline',
-      (initialDiscipline, expectedCurrentDiscipline, expectedDispatchCalls) => {
-        // Because the component is created ngOnInit is called first by beforeEach.
-        // We need to reset the state for disciplines.
-        (component as any).currentDiscipline = initialDiscipline;
+  // using
+  //   .cases(
+  //     // undefined disciplines
+  //     [undefined, undefined, 0],
+  //     // undefined initial discipline
+  //     [undefined, testDisciplines[0], 1],
+  //     // the previous discipline is the same with the event discipline
+  //     [testDisciplines[0], testDisciplines[0], 0],
+  //     // the previous discipline is different than the event discipline
+  //     [testDisciplines[1], testDisciplines[0], 1]
+  //   )
+  //   .it(
+  //     'selectDiscipline',
+  //     (initialDiscipline, expectedCurrentDiscipline, expectedDispatchCalls) => {
+  //       // Because the component is created ngOnInit is called first by beforeEach.
+  //       // We need to reset the state for disciplines.
+  //       (component as any).currentDiscipline = initialDiscipline;
 
-        spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-          return of(false);
-        });
+  //       spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
+  //         return of(false);
+  //       });
 
-        const event = {
-          element: {
-            classList: inputElement.classList
-          },
-          itemData: expectedCurrentDiscipline
-        };
-        component.selectDiscipline(event);
+  //       const event = {
+  //         element: {
+  //           classList: inputElement.classList
+  //         },
+  //         itemData: expectedCurrentDiscipline
+  //       };
+  //       component.selectDiscipline(event);
 
-        expect(component.currentDiscipline).toEqual(expectedCurrentDiscipline);
-        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
-          expectedDispatchCalls
-        );
-      }
-    );
+  //       expect(component.currentDiscipline).toEqual(expectedCurrentDiscipline);
+  //       expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+  //         expectedDispatchCalls
+  //       );
+  //     }
+  //   );
 
-  using
-    .cases(
-      // undefined fitting
-      [undefined, undefined, 0],
-      // undefined initial fitting
-      [undefined, testCategories[0], 1],
-      // the previous fitting is the same with the event fitting
-      [testCategories[0], testCategories[0], 0],
-      // the previous fitting is different than the event fitting
-      [testCategories[1], testCategories[0], 1]
-    )
-    .it(
-      'selectFitting',
-      (initialFitting, expectedCurrentFitting, expectedDispatchCalls) => {
-        // Because the component is created ngOnInit is called first by beforeEach.
-        // We need to reset the state for current fitting.
-        (component as any).currentFitting = initialFitting;
+  // using
+  //   .cases(
+  //     // undefined fitting
+  //     [undefined, undefined, 0],
+  //     // undefined initial fitting
+  //     [undefined, testCategories[0], 1],
+  //     // the previous fitting is the same with the event fitting
+  //     [testCategories[0], testCategories[0], 0],
+  //     // the previous fitting is different than the event fitting
+  //     [testCategories[1], testCategories[0], 1]
+  //   )
+  //   .it(
+  //     'selectFitting',
+  //     (initialFitting, expectedCurrentFitting, expectedDispatchCalls) => {
+  //       // Because the component is created ngOnInit is called first by beforeEach.
+  //       // We need to reset the state for current fitting.
+  //       (component as any).currentFitting = initialFitting;
 
-        spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-          return of(true);
-        });
+  //       spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
+  //         return of(true);
+  //       });
 
-        const event = {
-          element: {
-            classList: inputElement.classList
-          },
-          itemData: expectedCurrentFitting
-        };
-        component.selectFitting(event);
+  //       const event = {
+  //         element: {
+  //           classList: inputElement.classList
+  //         },
+  //         itemData: expectedCurrentFitting
+  //       };
+  //       component.selectFitting(event);
 
-        expect(component.currentFitting).toEqual(expectedCurrentFitting);
-        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
-          expectedDispatchCalls
-        );
-      }
-    );
+  //       expect(component.currentFitting).toEqual(expectedCurrentFitting);
+  //       expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+  //         expectedDispatchCalls
+  //       );
+  //     }
+  //   );
 
-  using
-    .cases(
-      // starts with (remove)
-      [testDisciplines[0].name, -1],
-      // doesn't starts with (add)
-      ['testDiscipline', 1]
-    )
-    .it(
-      'inputValueChangeforDisciplines',
-      (targetValue, adjustEventClassList) => {
-        // Use test disciplines for input.
-        (component as any).disciplines = testDisciplines;
+  // using
+  //   .cases(
+  //     // starts with (remove)
+  //     [testDisciplines[0].name, -1],
+  //     // doesn't starts with (add)
+  //     ['testDiscipline', 1]
+  //   )
+  //   .it(
+  //     'inputValueChangeforDisciplines',
+  //     (targetValue, adjustEventClassList) => {
+  //       // Use test disciplines for input.
+  //       (component as any).disciplines = testDisciplines;
 
-        // Save the initial class list length for validations.
-        const initialClassListLength = inputElement.classList.length;
+  //       // Save the initial class list length for validations.
+  //       const initialClassListLength = inputElement.classList.length;
 
-        // Create the event.
-        const event = {
-          element: {
-            classList: inputElement.classList
-          },
-          event: {
-            target: {
-              value: targetValue
-            }
-          }
-        };
+  //       // Create the event.
+  //       const event = {
+  //         element: {
+  //           classList: inputElement.classList
+  //         },
+  //         event: {
+  //           target: {
+  //             value: targetValue
+  //           }
+  //         }
+  //       };
 
-        spyOn(document, 'querySelector').and.callFake(() => {
-          return inputElement;
-        });
+  //       spyOn(document, 'querySelector').and.callFake(() => {
+  //         return inputElement;
+  //       });
 
-        component.inputValueChangeforDisciplines(event);
+  //       component.inputValueChangeforDisciplines(event);
 
-        const expectedLength = initialClassListLength + adjustEventClassList;
-        expect(component.currentDisciplineEvent.length).toEqual(expectedLength);
-        expect(component.dropdownContentDiscipline.length).toEqual(
-          expectedLength
-        );
-      }
-    );
+  //       const expectedLength = initialClassListLength + adjustEventClassList;
+  //       expect(component.currentDisciplineEvent.length).toEqual(expectedLength);
+  //       expect(component.dropdownContentDiscipline.length).toEqual(
+  //         expectedLength
+  //       );
+  //     }
+  //   );
 
-  using
-    .cases(
-      // starts with (remove)
-      [testCategories[0].name, -1],
-      // doesn't starts with (add)
-      ['testCategories', 1]
-    )
-    .it('inputValueChangeforFittings', (targetValue, adjustEventClassList) => {
-      // Use test categories for input.
-      (component as any).categories = testCategories;
+  // using
+  //   .cases(
+  //     // starts with (remove)
+  //     [testCategories[0].name, -1],
+  //     // doesn't starts with (add)
+  //     ['testCategories', 1]
+  //   )
+  //   .it('inputValueChangeforFittings', (targetValue, adjustEventClassList) => {
+  //     // Use test categories for input.
+  //     (component as any).categories = testCategories;
 
-      // Save the initial class list length for validations.
-      const initialClassListLength = inputElement.classList.length;
+  //     // Save the initial class list length for validations.
+  //     const initialClassListLength = inputElement.classList.length;
 
-      // Create the event.
-      const event = {
-        element: {
-          classList: inputElement.classList
-        },
-        event: {
-          target: {
-            value: targetValue
-          }
-        }
-      };
+  //     // Create the event.
+  //     const event = {
+  //       element: {
+  //         classList: inputElement.classList
+  //       },
+  //       event: {
+  //         target: {
+  //           value: targetValue
+  //         }
+  //       }
+  //     };
 
-      spyOn(document, 'querySelector').and.callFake(() => {
-        return inputElement;
-      });
+  //     spyOn(document, 'querySelector').and.callFake(() => {
+  //       return inputElement;
+  //     });
 
-      component.inputValueChangeforFittings(event);
+  //     component.inputValueChangeforFittings(event);
 
-      const expectedLength = initialClassListLength + adjustEventClassList;
-      expect(component.currentFittingEvent.length).toEqual(expectedLength);
-      expect(component.dropdownContentFitting.length).toEqual(expectedLength);
-    });
+  //     const expectedLength = initialClassListLength + adjustEventClassList;
+  //     expect(component.currentFittingEvent.length).toEqual(expectedLength);
+  //     expect(component.dropdownContentFitting.length).toEqual(expectedLength);
+  //   });
 
-  it('resetSearchTextOnCloseDropdownDiscipline', () => {
-    // Set the input data
-    (component as any).currentDisciplineEvent = inputElement.classList;
-    (component as any).dropdownContentDiscipline = inputElement.classList;
+  // it('resetSearchTextOnCloseDropdownDiscipline', () => {
+  //   // Set the input data
+  //   (component as any).currentDisciplineEvent = inputElement.classList;
+  //   (component as any).dropdownContentDiscipline = inputElement.classList;
 
-    spyOn((component as any).currentDisciplineEvent, 'add').and.callThrough();
-    spyOn(
-      (component as any).currentDisciplineEvent,
-      'remove'
-    ).and.callThrough();
+  //   spyOn((component as any).currentDisciplineEvent, 'add').and.callThrough();
+  //   spyOn(
+  //     (component as any).currentDisciplineEvent,
+  //     'remove'
+  //   ).and.callThrough();
 
-    // Call method
-    component.resetSearchTextOnCloseDropdownDiscipline();
+  //   // Call method
+  //   component.resetSearchTextOnCloseDropdownDiscipline();
 
-    // Validate
-    expect(component.disciplineDropdown.value).toEqual(
-      component.currentDiscipline.name
-    );
-    expect(component.disciplineDropdown.selectedItem).toEqual(
-      component.currentDiscipline
-    );
+  //   // Validate
+  //   expect(component.disciplineDropdown.value).toEqual(
+  //     component.currentDiscipline.name
+  //   );
+  //   expect(component.disciplineDropdown.selectedItem).toEqual(
+  //     component.currentDiscipline
+  //   );
 
-    expect((component as any).currentDisciplineEvent.add).toHaveBeenCalled();
-    expect((component as any).currentDisciplineEvent.remove).toHaveBeenCalled();
-    expect(
-      (component as any).dropdownContentDiscipline.remove
-    ).toHaveBeenCalled();
-  });
+  //   expect((component as any).currentDisciplineEvent.add).toHaveBeenCalled();
+  //   expect((component as any).currentDisciplineEvent.remove).toHaveBeenCalled();
+  //   expect(
+  //     (component as any).dropdownContentDiscipline.remove
+  //   ).toHaveBeenCalled();
+  // });
 
-  it('resetSearchTextOnCloseDropdownFitting', () => {
-    // Set the input data
-    (component as any).currentFittingEvent = inputElement.classList;
-    (component as any).dropdownContentFitting = inputElement.classList;
+  // it('resetSearchTextOnCloseDropdownFitting', () => {
+  //   // Set the input data
+  //   (component as any).currentFittingEvent = inputElement.classList;
+  //   (component as any).dropdownContentFitting = inputElement.classList;
 
-    spyOn((component as any).currentFittingEvent, 'add').and.callThrough();
-    spyOn((component as any).currentFittingEvent, 'remove').and.callThrough();
+  //   spyOn((component as any).currentFittingEvent, 'add').and.callThrough();
+  //   spyOn((component as any).currentFittingEvent, 'remove').and.callThrough();
 
-    // Call method
-    component.resetSearchTextOnCloseDropdownFitting();
+  //   // Call method
+  //   component.resetSearchTextOnCloseDropdownFitting();
 
-    // Validate
-    expect(component.fittingDropdown.value).toEqual(
-      component.currentFitting.name
-    );
-    expect(component.fittingDropdown.selectedItem).toEqual(
-      component.currentFitting
-    );
+  //   // Validate
+  //   expect(component.fittingDropdown.value).toEqual(
+  //     component.currentFitting.name
+  //   );
+  //   expect(component.fittingDropdown.selectedItem).toEqual(
+  //     component.currentFitting
+  //   );
 
-    expect((component as any).currentFittingEvent.add).toHaveBeenCalled();
-    expect((component as any).currentFittingEvent.remove).toHaveBeenCalled();
-    expect((component as any).dropdownContentFitting.remove).toHaveBeenCalled();
-  });
+  //   expect((component as any).currentFittingEvent.add).toHaveBeenCalled();
+  //   expect((component as any).currentFittingEvent.remove).toHaveBeenCalled();
+  //   expect((component as any).dropdownContentFitting.remove).toHaveBeenCalled();
+  // });
 });
