@@ -104,7 +104,10 @@ export class FiltersComponent implements OnInit {
   inputValueChangeforDisciplines(event: any) {
     this.currentDisciplineEvent = event.element.classList;
 
-    if (!this.disciplineDropdown.opened) {
+    if (
+      !this.disciplineDropdown.opened &&
+      !this.currentDisciplineEvent.contains(util.stateDisabled)
+    ) {
       this.disciplineDropdown.instance.open();
     }
 
@@ -134,7 +137,10 @@ export class FiltersComponent implements OnInit {
   inputValueChangeforFittings(event: any) {
     this.currentFittingEvent = event.element.classList;
 
-    if (!this.fittingDropdown.opened) {
+    if (
+      !this.fittingDropdown.opened &&
+      !this.currentFittingEvent.contains(util.stateDisabled)
+    ) {
       this.fittingDropdown.instance.open();
     }
 
