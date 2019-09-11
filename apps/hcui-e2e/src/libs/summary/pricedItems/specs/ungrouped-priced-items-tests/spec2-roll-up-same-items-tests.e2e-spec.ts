@@ -4,7 +4,7 @@ import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { browser, ExpectedConditions } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
@@ -141,15 +141,14 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
         await seeder.seedData(
             estimateName,
             '0000001',
             fileName,
             dataArray);
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
@@ -158,8 +157,9 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that correct number of rows are displayed', () => {

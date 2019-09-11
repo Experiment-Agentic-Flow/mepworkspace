@@ -21,6 +21,29 @@ describe('Navigation service', () => {
     ]);
   });
 
+  it('menuItems$ should include all items when there is no estimate selected as the service is called on every page', () => {
+    // note: only certain pages will actually show the menu items but there may not always be a selected estimate when the list of menuitems is evaluated so this makes sure
+    // in this case that all menu items are returned even if they are not shown
+
+    const subject = new NavigationService(
+      <any>{ selectedEstimates$: of(undefined) }, 
+      <any>{ allDrawings$: of([]) }, 
+      <any>{featurePhysicalDrawings$: of(false)
+    });
+
+    const emissions = [];
+    subject.menuItems$.subscribe(v => emissions.push(v));
+    
+    expect(emissions).toEqual(
+      [[
+        { text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' },
+        { text: 'Systems', link: '/picklist', dataTest: 'systems-link' },
+        { text: 'Takeoff', link: '/ticksheet', dataTest : 'takeoff-link' },
+        { text: 'Summary', link: '/summary', dataTest :  'summary-link'   },
+        { text: 'Closeout', link: '/closeout', dataTest: 'closeout-link' }
+      ]]);
+  });
+
   it('menuItems$ should remove drawings from the menu if there are physical drawings and physical drawings feature flag is set to true', () => {
     const subject = new NavigationService(
       <any>{ selectedEstimates$: of({physicalDrawings: ["physicalDrawing1"]}) }, 
@@ -85,7 +108,7 @@ describe('Navigation service', () => {
     ]);
   });
 
-  it('menuItems$ Takeoff should navigate to /ticksheet when there are physical drawings drawings.', () => {
+  it('menuItems$ Takeoff should navigate to /ticksheet when there are physical drawings.', () => {
     const subject = new NavigationService(
       <any>{ selectedEstimates$: of({physicalDrawings: ["physicalDrawing1"]}) },
       <any>{ allDrawings$: of([]) },
@@ -100,4 +123,5 @@ describe('Navigation service', () => {
       { text: 'Takeoff', link: '/ticksheet', dataTest : 'takeoff-link' }
     ]);
   });
+
 });

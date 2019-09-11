@@ -12,7 +12,7 @@ export class NavigationService {
 
     this.menuItems$ = combineLatest(estimateFacade.selectedEstimates$,drawingsFacade.allDrawings$, licenseFacade.featurePhysicalDrawings$).pipe(
       map(([estimate, drawings, physicalDrawingsFeature]) => {
-        const showTicksheet = (estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
+        const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
         const drawingMenuItem = [{ text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' }];
         const otherMenuItems = [
           { text: 'Systems', link: '/picklist', dataTest: 'systems-link' },
@@ -21,7 +21,7 @@ export class NavigationService {
           { text: 'Closeout', link: '/closeout', dataTest: 'closeout-link' }
         ]
 
-        if (estimate.physicalDrawings && estimate.physicalDrawings.length > 0 && physicalDrawingsFeature === true) {
+        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0 && physicalDrawingsFeature === true) {
           return otherMenuItems;
         }
         else {
