@@ -62,8 +62,6 @@ export class FiltersComponent implements OnInit {
   }
 
   selectDiscipline(event: any) {
-    event.element.classList.add(util.hideClearButton);
-
     if (!event.itemData) {
       return;
     }

@@ -203,7 +203,6 @@ export const disciplines: FilterItem[] = [
 ];
 
 // scss classes
-export const hideClearButton = 'hide-clear-button';
 export const redMarginDropdown = 'red-margins';
 export const dropdownContent =
   '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
