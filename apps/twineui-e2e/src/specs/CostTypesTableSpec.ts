@@ -366,7 +366,7 @@ describe("Verify Cost Types page and table ", () => {
     });
 
     it('Hitting TAB without entering the value in the mandatory field, should throw an error message', () => {
-        common.clearTextUsingBackspace(costTypeTable.costCategoryInputField.last(), 10);
+        common.clearTextUsingBackspace(costTypeTable.costCategoryInputField.last(), 40);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
         common.borderBottomRed(costTypeTable.newCostCategoryNameBorderBottom);
         common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCommonData.errorString.blankInput);
@@ -469,19 +469,19 @@ describe("Verify Cost Types page and table ", () => {
         costTypeTable.closeButton.click();
     })
 
-    it("Verify that clicking on a cost type combo-box should open the drop down list if it is closed and close the drop down list if it is open", () => {
+    xit("Verify that clicking on a cost type combo-box should open the drop down list if it is closed and close the drop down list if it is open", () => {
         common.clickOnComboBoxToOpenOrCloseDropDownList(costTypeTable.costTypeDropDown.last(), costTypeTable.costTypeDropDownList.last());
     })
 
-    it("Verify that pressing the enter key when a cost type combo-box has focus should open the drop down list if it is closed and close the dropdown if it is open", () => {
+    xit("Verify that pressing the enter key when a cost type combo-box has focus should open the drop down list if it is closed and close the dropdown if it is open", () => {
         common.validateKeyboardAccessibilityOfComboBox(costTypeTable.costCategoryInputField.last(), protractor.Key.ENTER, costTypeTable.costTypeDropDownList.last());
     })
 
-    it("Verify that pressing the space-bar key when a cost type combo-box has focus should open the drop down list if it is closed and close the dropdown if it is open", () => {
+    xit("Verify that pressing the space-bar key when a cost type combo-box has focus should open the drop down list if it is closed and close the dropdown if it is open", () => {
         common.validateKeyboardAccessibilityOfComboBox(costTypeTable.costCategoryInputField.last(), protractor.Key.SPACE, costTypeTable.costTypeDropDownList.last());
     })
 
-    it("Verify that the user is able to get rid of the Cost type drop down by clicking away from it", () => {
+    xit("Verify that the user is able to get rid of the Cost type drop down by clicking away from it", () => {
         common.clickAwayFromDropDownListtoCloseDropDownlist(costTypeTable.costTypeDropDown.last(), costTypeTable.costTypeDropDownList.last(), costTypeTable.pageHeader);
     })
 
@@ -732,7 +732,7 @@ describe("Verify Cost Types page and table ", () => {
         costTypeTable.deleteOption.last().click();
     })
 
-    it('Red border bottom should display when user clicks away from the cost type drop down for newly added row after entering cost category name', () => {
+    xit('Red border bottom should display when user clicks away from the cost type drop down for newly added row after entering cost category name', () => {
         costTypeTable.addButton.click().then(() => {
             costTypeTable.costCategoryInputField.last().sendKeys(jsonCostTypesTable.costTypeTable.crumbTitle);
         })
@@ -743,7 +743,7 @@ describe("Verify Cost Types page and table ", () => {
         })
     })
 
-    it('Make sure that the cost category field is case insensitive', () => {
+    xit('Make sure that the cost category field is case insensitive', () => {
         common.clearTextUsingBackspace(costTypeTable.costCategoryInputField.get(1), 36);
         costTypeTable.costCategoryInputField.get(1).sendKeys(jsonCostTypesTable.costTypeTable.crumbTitle, protractor.Key.TAB).then(() => {
             costTypeTable.addButton.click().then(() => {
@@ -756,7 +756,7 @@ describe("Verify Cost Types page and table ", () => {
         })
     })
 
-    it('Upon clicking enter or hitting tab after entering cost type table name, current system date and time should get updated at Date modified field in side panel', () => {
+    xit('Upon clicking enter or hitting tab after entering cost type table name, current system date and time should get updated at Date modified field in side panel', () => {
         costTypeTable.settingsIcon.click();
         costTypeTable.tableNameInputTextBox.sendKeys(jsonCommonData.textBoxInput.singleChar, protractor.Key.TAB);
         common.retrieveCurrentSystemDate();
@@ -765,5 +765,60 @@ describe("Verify Cost Types page and table ", () => {
         common.verifyRecordedModifiedDate(costTypeTable.dateModifiedSettingsPanel);
         costTypeTable.closeButton.click();
     })
+
+    xit('Hitting TAB without entering the value in the existing cost category field, should throw an error message', () => {
+        common.clearTextUsingBackspace(costTypeTable.costCategoryInputField.first(), 40);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        common.borderBottomRed(costTypeTable.costCategoryField);
+        common.retrieveErrorString(costTypeTable.costCategoryError, jsonCommonData.errorString.blankInput);
+    })
+
+    xit('User should not be able to add new cost category row without entering value in the existing cost category field', () => {
+        costTypeTable.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
+        costTypeTable.addButton.click();
+        common.borderBottomRed(costTypeTable.costCategoryField);
+        common.retrieveErrorString(costTypeTable.costCategoryError, jsonCommonData.errorString.blankInput);
+        costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
+    });
+
+    xit("Make sure that the cost category row count is not incremented by 1 when the user clicks on add button again without saving the existing added cost category row", () => {
+        expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication);
+    });
+
+    it('Verify that pressing esc key new row should get deleted', () => {
+        costTypeTable.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
+        costTypeTable.addButton.click().then(() => {
+            browser.driver.actions().sendKeys(protractor.Key.ESCAPE).perform();
+            costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
+            expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication);
+        })
+    })
+
+    it('Verify that pressing esc key the edited cost category name should restore the previous name', () => {
+        common.clearTextUsingBackspace(costTypeTable.costCategoryInputField.first(), 40);
+        costTypeTable.costCategoryInputField.first().sendKeys(common.fnRandomChar(), protractor.Key.TAB);
+        costTypeTable.costCategoryInputField.first().getAttribute("title").then((items) => {
+            const Text = items;
+            common.clearTextUsingBackspace(costTypeTable.costCategoryInputField.first(), 1);
+            browser.driver.actions().sendKeys(protractor.Key.ESCAPE).perform();
+            expect(costTypeTable.costCategoryInputField.first().getAttribute("title")).toBe(Text);
+        })
+    })
+
+    it('Verify that pressing esc key after entering cost category name the new row should not get deleted and name should still remain', () => {
+        costTypeTable.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
+        costTypeTable.addButton.click().then(() => {
+            costTypeTable.costCategoryInputField.last().sendKeys(common.fnRandomChar());
+            costTypeTable.costCategoryInputField.last().getAttribute("title").then((items) => {
+                const Text = items;
+                browser.driver.actions().sendKeys(protractor.Key.ESCAPE).perform();
+                expect(costTypeTable.costCategoryInputField.last().getAttribute("title")).toBe(Text);
+                costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
+                expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication);
+            })
+        })
+    })
+
+    
 
 })

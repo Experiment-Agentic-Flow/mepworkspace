@@ -87,8 +87,10 @@
         </div>
         <div class="row flex-grow-1 overflow-hidden">  
           <div class="col overflow-auto">
-            <items-container [library]="library" [selectedChipWbsTypes]="selectedChipWbsTypes" (fieldChanged)="onItemFieldChanged($event)" 
-              (itemDeleted)="onItemDeleted($event)"></items-container>
+            <!-- [useOptimize]="library.id === '12345'"-->
+            <items-container [library]="library" [selectedChipWbsTypes]="selectedChipWbsTypes"
+              (fieldChanged)="onItemFieldChanged($event)" (itemDeleted)="onItemDeleted($event)">
+            </items-container>
           </div> 
         </div>
         <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;">
