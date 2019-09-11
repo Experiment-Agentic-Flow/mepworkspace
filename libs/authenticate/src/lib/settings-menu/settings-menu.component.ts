@@ -9,7 +9,6 @@ import { BehaviorSubject } from 'rxjs';
   styleUrls: ['./settings-menu.component.scss']
 })
 export class SettingsMenuComponent {
-  [x: string]: any;
   popupVisible = false;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
