@@ -1,0 +1,29 @@
+@import '../../../../../shared/styles/colors.scss';
+
+.ps-container {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  flex-direction: column;
+  font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
+
+  .row {
+    margin-right: 0;
+    margin-left: 0;
+
+    .no-padding {
+      padding-left: 0;
+      padding-right: 0;
+    }
+  }
+
+  .filters {
+    flex: 0 1 auto;
+  }
+
+  .product-list {
+    flex: 1 1 auto;
+    display: flex;
+    height: inherit;
+  }
+}
