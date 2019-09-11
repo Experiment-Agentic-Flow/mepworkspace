@@ -21,6 +21,10 @@ export interface WbsTypeEntity {
   rootWorkBreakDownTypeId: string;
   isJobCostCategory: boolean;
   wbses: WbsEntities;
+  lastModified: Date;
+  lastModifiedBy: string;
+  created: Date;
+  isOnline: boolean;
 }
 
 export interface WbsEntity {
@@ -34,6 +38,7 @@ export interface WbsEntity {
   workBreakDownTypeId: string; 
   lastModified: Date;
   lastModifiedBy: string;
+  created: Date;
 }
 
 export interface WbsTypeEntities extends Array<WbsTypeEntity> {}
