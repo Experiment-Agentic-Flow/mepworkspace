@@ -19,9 +19,6 @@ export class ContentDataEffects {
     switchMap(action =>
       this.contentDataService.getContentData(action.payload).pipe(
         map(data => {
-          data.forEach(x => {
-            x.base64Image = 'data:image/png;base64,' + x.base64Image;
-          });
           return new ContentDataLoaded(data);
         }),
         catchError(error => of(new ContentDataLoadError(error)))
