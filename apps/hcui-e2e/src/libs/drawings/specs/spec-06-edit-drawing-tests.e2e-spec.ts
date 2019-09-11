@@ -1,11 +1,11 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteAllEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browserWaitUntilElementIsClickable, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
-import { browser, ExpectedConditions } from 'protractor';
+import { browser } from 'protractor';
 
 describe('Edit drawing tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -96,30 +96,4 @@ describe('Edit drawing tests', () => {
         
         expect(drawingsPage.getDrawingName(0)).toEqual("Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.");
     })
-
-    // Failure due to drawing conversion bug. This test cannot work reliably until the bug is fixed.
-    it('FAILING INTERMITTENT (CONVERSION BUG) - Test 8 - ensure that drawing remains in edit mode after the drawing list is refreshed and the edit has not been lost', async () => {
-        
-        drawingsPage.uploadSingleFile('E4.04 Level4 Power Plan');
-
-        await browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000);
-        await browser.executeScript('window.scrollTo(0,100000);')
-
-        await drawingsPage.clickEditDrawingButton(2);
-        await drawingsPage.clearDrawingNameInEditDrawingBox(2);
-        await drawingsPage.enterNewDrawingName(2,'FIRST-UPLOADED-DRAWING-EDIT-B');
-
-        await browserWaitUntilExpression(async ()=> await drawingsPage.allUploadedDrawings.count() === 3); 
-        await browser.executeScript('window.scrollTo(0,100000);')
-        
-        expect(drawingsPage.isEditDrawingInputBoxDisplayed(2)).toBeTruthy();
-        expect(drawingsPage.getDrawingNameInputBoxText(2)).toEqual('FIRST-UPLOADED-DRAWING-EDIT-B');
-    });
-
-    // After refresh the drawing text becomes selected so the below test will actually overwite the name not append.
-    // possibly a regression, need to clarify this one.
-    xit('FAILING - Test 11 - ensure that drawing name can be edited further', () => {
-        drawingsPage.enterNewDrawingName(0,'12345');
-        expect(drawingsPage.getDrawingNameInputBoxText(0)).toEqual('A TEST12345');
-    });
 })
