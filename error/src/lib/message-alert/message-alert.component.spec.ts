@@ -1,12 +1,13 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { MessageAlertComponent } from './message-alert.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
+import { By } from '@angular/platform-browser';
 
 describe('ErrorHandlerComponent', () => {
   let component: MessageAlertComponent;
@@ -15,13 +16,13 @@ describe('ErrorHandlerComponent', () => {
   let errorService: ErrorHandlerService;
   let spyUse: jasmine.Spy;
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot(), HttpClientTestingModule],
       declarations: [MessageAlertComponent],
       providers: [ErrorHandlerService]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(MessageAlertComponent);
@@ -38,6 +39,28 @@ describe('ErrorHandlerComponent', () => {
 
   it('should create component', () => {
     expect((component as any).service).toBeTruthy();
+  });
+
+  it('closeWarning', () => {
+    component.keyWarning = 'No Data';
+    fixture.detectChanges();
+    spyOn(component, 'closeWarning').and.callThrough();
+
+    component.closeWarning();
+
+    expect(component.closeWarning).toHaveBeenCalled();
+    expect(component.keyWarning).toEqual(null);
+  });
+
+  it('closeWebAddressNotFoundWarning', () => {
+    component.key = 'Web Address Not Found';
+    fixture.detectChanges();
+    spyOn(component, 'closeWebAdressNotFoundWarning').and.callThrough();
+
+    component.closeWebAdressNotFoundWarning();
+
+    expect(component.closeWebAdressNotFoundWarning).toHaveBeenCalled();
+    expect(component.key).toEqual(null);
   });
 
   it('unsubscribes when destroyed', () => {

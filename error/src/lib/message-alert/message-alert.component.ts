@@ -27,8 +27,20 @@ export class MessageAlertComponent implements OnDestroy {
     translate.use(
       browserLang.match(/en/) ? browserLang : translate.getDefaultLang()
     );
-    this.subWarning = this.service.currentKeyWarning.subscribe(warning => (this.keyWarning = warning));
-    this.subError = this.service.currentKeyError.subscribe(error => (this.key = error));
+    this.subWarning = this.service.currentKeyWarning.subscribe(warning => {
+      this.keyWarning = warning;
+    });
+    this.subError = this.service.currentKeyError.subscribe(
+      error => (this.key = error)
+    );
+  }
+
+  closeWarning() {
+    this.keyWarning = null;
+  }
+
+  closeWebAdressNotFoundWarning() {
+    this.key = null;
   }
 
   /**

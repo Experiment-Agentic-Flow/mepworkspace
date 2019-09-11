@@ -48,7 +48,10 @@ describe('UserConfig', () => {
     spyOn(UserConfig as any, 'getParameterByName').and.returnValues('test');
     const params = new URL('http://test.com/');
     params.searchParams.set('UserConfig.trimble_Id', 'id_test');
-    params.searchParams.set('UserConfig.system_types', '[test_system_type1,test_system_type2]');
+    params.searchParams.set(
+      'UserConfig.system_types',
+      '[test_system_type1,test_system_type2]'
+    );
     params.searchParams.set('UserConfig.category', 'category_test');
     params.searchParams.set('UserConfig.region', 'region_test');
     params.searchParams.set('UserConfig.language', 'language_test');
