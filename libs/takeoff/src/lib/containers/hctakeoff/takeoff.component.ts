@@ -255,10 +255,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onDrawingSelected(event: any) {
     //devnote:when we change a drawing..we do this so default view is expanded/full view
     this.expandPanel();
-    // this.takeoffFacade.unloadTakeoff();
     this.activeAnnotations = null;
     this.activeAuditTrail = null;
-    //  this.takeoffFacade.loadAll(event.id);
     this.activeDrawing = event;
   }
 
