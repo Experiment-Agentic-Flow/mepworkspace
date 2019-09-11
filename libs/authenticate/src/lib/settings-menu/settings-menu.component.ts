@@ -21,7 +21,6 @@ export class SettingsMenuComponent {
   mcaaToken$: BehaviorSubject<string>;
   mcaaLinkDate$: BehaviorSubject<string>;
   mcaaExpired$: BehaviorSubject<boolean>;
-  // component: any;
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
