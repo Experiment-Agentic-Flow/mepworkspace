@@ -89,15 +89,18 @@ describe('SearchComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should have isUkLicenseFlag$ assigned true', () => {
+  it('should hide imperial checkbox when isUkLicenseFlag$ is true', () => {
     expect(component.isUkLicenseFlag$).toBeDefined;
 
     const emits = [];
-    component.isUkLicenseFlag$.subscribe((data) => {
+    component.isUkLicenseFlag$.subscribe(data => {
       emits.push(data);
     });
 
     expect(emits.length).toBe(1);
     expect(emits[0]).toBeTruthy();
+
+    const unitsIDCheckbox = fixture.debugElement.nativeElement.querySelector("[dataField='unitsOriginID']");
+    expect(unitsIDCheckbox).toBeNull();
   });
 });

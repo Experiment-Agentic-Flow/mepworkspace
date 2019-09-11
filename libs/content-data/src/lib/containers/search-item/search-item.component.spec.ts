@@ -68,15 +68,21 @@ describe('SearchItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have featureFlagData$ assigned true', () => {
+  it('should render <mep-item-details> when featureFlagData$ is true', () => {
     expect(component.featureFlagData$).toBeDefined;
 
     const emits = [];
-    component.featureFlagData$.subscribe((data) => {
+    component.featureFlagData$.subscribe(data => {
       emits.push(data);
     });
 
     expect(emits.length).toBe(1);
-    expect(emits[0]).toEqual({ TruEst_UKLicense: true});
+    expect(emits[0]).toEqual({ TruEst_UKLicense: true });
+
+    const compiledElement = fixture.debugElement.nativeElement;
+    const itemDetailsComponent = compiledElement.querySelector('mep-item-details');
+
+    expect(itemDetailsComponent).toBeDefined();
+    expect(itemDetailsComponent).not.toBe(null);
   });
 });
