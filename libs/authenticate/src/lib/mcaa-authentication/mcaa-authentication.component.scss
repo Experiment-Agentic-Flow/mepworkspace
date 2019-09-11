@@ -14,6 +14,10 @@
   display: flex;
 }
 
+
+#backToEstimatingButton{
+  width:100%;
+}
 .create-item-buttons dx-button {
   width: 187px;
   height: 40px;
@@ -21,6 +25,11 @@
 
 #buttonSaveMcaaAuthentication {
   margin-left: auto;
+}
+
+.check {
+	height: 48px;
+	width: 48px;
 }
 
 
@@ -34,5 +43,38 @@
 
 ::ng-deep form #mcaaAuthenticationForm .dx-item .dx-item-content .dx-first-col {
   padding: 8px 55px  30px 55px;
+}
+
+#mcaaAuthenticationTitle{
+  text-align: center;
+  font-style: normal;
+  font-size: 22px;
+  font-weight: 600;
+  height: 35px;   
+  margin-top: 8px;
+  margin-bottom: 13px;
+}
+
+#mcaaAuthenticatingTitle{
+  text-align: center;
+  font-style: normal;
+  font-size: 22px;
+  font-weight: 600;
+  height: 35px;   
+  margin-top: 33px;
+  margin-bottom: 13px;
+}
+
+#mcaaAuthenticatedTitle{
+  text-align: center;
+  font-style: normal;
+  font-size: 22px;
+  font-weight: 600;
+  margin-top: 8px;
+  margin-bottom: 13px;
+}
+
+[data-test='mep-busy-spinner']{
+  margin-top: 12px;
 }
 
