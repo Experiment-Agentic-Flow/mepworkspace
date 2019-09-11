@@ -89,8 +89,8 @@
       <div class="col-1 h-100" style="display: flex; align-items: center; justify-content: center" (click)="addChildLevels()">
         <div *ngIf="wbsLevel.levelNo < hierarchies?.length" style="display: flex; cursor: pointer; height: 70%; padding: 10px 0px"  [ngClass]="isNewRow? 'disableLevelButton': ''"
               tabindex="0" (keyup)="onTabAddChildLevel($event)">
-          <i class="ticons ticons-add_circle pr-2" style="font-size: 21px; color: #176aaf; display: flex"></i>
-          <span style="display: flex; color: #176aaf; font-size: 13px; align-items: center;">LEVEL {{ wbsLevel.levelNo + 1 }}</span>
+          <i class="ticons ticons-add_circle" style="font-size: 21px; color: #176aaf; display: flex"></i>
+          <span class="pr-3 pl-2" style="display: flex; color: #176aaf; font-size: 13px; align-items: center;">LEVEL {{ wbsLevel.levelNo + 1 }}</span>
         </div>
       </div>
 
