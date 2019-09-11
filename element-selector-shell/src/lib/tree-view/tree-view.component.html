@@ -1,24 +1,52 @@
 <div class="form tree-view">
   <label id="productLineLabel" class="property-label">Product line</label>
+  <dx-text-box
+    id="treeview-text-box"
+    *ngIf="!selectedProductLine.id"
+    class="dx-list-search"
+    [ngClass]="{
+      'dx-list-select': isPerfectMatch(),
+      'border-red': noResultsDisplayed()
+    }"
+    valueChangeEvent="keyup"
+    [showClearButton]="true"
+    (onEnterKey)="tryToSelect(false)"
+    [(value)]="searchValue"
+    (onFocusOut)="tryToSelect(true)"
+    (onKeyDown)="keyDownEvent($event)"
+    placeholder="Search/select"
+  ></dx-text-box>
+  <dx-text-box
+    placeholder="Search/select"
+    *ngIf="selectedProductLine.id"
+    class="dx-list-select dx-list-search"
+    [showClearButton]="true"
+    [value]="selectedProductLine.name"
+    valueChangeEvent="keyup"
+    (onValueChanged)="onRemove($event)"
+    (onKeyDown)="keyDownEvent($event)"
+  ></dx-text-box>
   <dx-tree-view
     id="tree-view-list"
     class="tree"
     [items]="manufacturers"
-    [searchEnabled]="true"
     [animationEnabled]="false"
+    [searchValue]="searchValue"
     searchMode="contains"
     itemsExpr="productLineList"
     displayExpr="name"
     [searchExpr]="['name', 'tags']"
     (onItemClick)="selectItem($event)"
     [noDataText]="showLoadingScreenOnTreeView ? ' ' : 'No manufacturers'"
-    (itemsChange)="itemsChanged()"
+    (itemsChange)="resetList()"
+    focusStateEnabled="true"
     appTreeViewDirective
   ></dx-tree-view>
   <contentselectorworkspacenew-loading-screen
     *ngIf="showLoadingScreenOnTreeView"
     class="show-loading-tree"
-  ></contentselectorworkspacenew-loading-screen>
+  >
+  </contentselectorworkspacenew-loading-screen>
   <dx-tooltip
     target="#productLineLabel"
     showEvent="dxhoverstart"

@@ -41,7 +41,6 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
 }
 
-
 @NgModule({
   imports: [
     CommonModule,

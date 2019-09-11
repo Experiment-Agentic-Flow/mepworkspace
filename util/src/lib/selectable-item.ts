@@ -9,4 +9,6 @@ export class SelectableItem {
   value: string;
   measureUnit: MeasureUnit;
   sortingValue?: string;
+  disabled: boolean;
+  softSelected: boolean;
 }

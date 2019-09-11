@@ -16,31 +16,26 @@
     <dx-text-box
       [ngClass]="{
         'disable-search': noSelectedProductLine(prop.propertyName),
-        'border-red': noResultsDisplayed(i)
+        'border-red': noResultsDisplayed(i),
+        'dx-list-select': isPerfectMatch(prop.propertyName, i)
       }"
       class="dx-list-search"
       id="text-box{{ i }}"
-      *ngIf="
-        selectedItems[prop.propertyName] === undefined ||
-        selectedItems[prop.propertyName].displayValue === undefined
-      "
+      *ngIf="shouldSearchAppear(prop.propertyName)"
       valueChangeEvent="keyup"
       (onValueChanged)="onTxtBoxChange($event, prop.propertyName)"
       [showClearButton]="true"
       (onEnterKey)="onEnterPress(i)"
       [(value)]="searchValuesMap[prop.propertyName]"
-      (onFocusOut)="trySelectOnTextBox(i)"
-      (onKeyDown)="keyDownEvent($event, i)"
+      (onFocusOut)="trySelectOnTextBox(prop.propertyName, i)"
+      (onKeyDown)="keyDownEvent($event)"
       placeholder="Search/select"
     ></dx-text-box>
     <dx-text-box
       class="dx-list-select dx-list-search"
-      *ngIf="
-        selectedItems[prop.propertyName] !== undefined &&
-        selectedItems[prop.propertyName].displayValue !== undefined
-      "
+      *ngIf="!shouldSearchAppear(prop.propertyName)"
       [showClearButton]="true"
-      [value]="selectedItems[prop.propertyName].displayValue"
+      [value]="getSelectedValue(prop.propertyName)"
       valueChangeEvent="keyup"
       (onValueChanged)="onRemove($event, prop.propertyName, i)"
     ></dx-text-box>
@@ -62,10 +57,17 @@
           : noResultsMessage
       "
       pageLoadMode="scrollBottom"
-      (onItemClick)="selectDeselectEvent($event, prop)"
+      (onItemClick)="selectDeselectEvent($event, prop, i)"
+      showScrollbar="always"
       appListViewDirective
     >
-      <div *dxTemplate="let data of 'item'">
+      <div
+        *dxTemplate="let data of 'item'"
+        [ngClass]="{
+          ' soft-selection ': data.softSelected === true
+        }"
+        class="padding-left-6"
+      >
         <div>{{ data.displayValue }}</div>
       </div>
     </dx-list>
