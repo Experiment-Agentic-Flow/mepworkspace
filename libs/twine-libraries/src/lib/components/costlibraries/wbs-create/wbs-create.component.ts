@@ -30,7 +30,6 @@ export const WbsCreationComponentConsts = {
 export class WbsCreateComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @ViewChildren('hierarchyLevelRef') hierarchyLevelRefs: QueryList<TextInputComponent>;
-  @ViewChild('hierarchyLevelsContainerRef', { static: false }) hierarchyLevelsContainerRef: ElementRef;
 
   public durationLogic: TextInputLogic;
   public name: TextInputLogic;
