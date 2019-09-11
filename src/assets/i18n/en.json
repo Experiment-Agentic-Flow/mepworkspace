@@ -12,5 +12,10 @@
   "THREEWAYVALVE": "Threeway valve",
 
   "DOUBLEPUMP": "Double pump",
-  "PUMP": "Pump"
+  "PUMP": "Pump",
+
+  "search": "Search",
+  "categories": "Categories",
+  "manufacturers": "Manufacturers",
+  "diameters": "Diameters"
 }
