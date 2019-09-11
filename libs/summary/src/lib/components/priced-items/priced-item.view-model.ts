@@ -8,6 +8,7 @@ export class PricedItemViewModel {
   itemType;
   size;
   manufacturer;
+  isPriceChanged;
   price;
   laborFactor;
   laborHours;
@@ -32,6 +33,7 @@ export class PricedItemViewModel {
       this.itemDescription = item.itemDescription;
       this.size = item.size;
       this.manufacturer = item.manufacturer;
+      this.isPriceChanged = item.isPriceChanged;
       this.price = item.price;
       this.laborFactor = item.laborFactor;
       this.laborHours = item.laborHours;

@@ -1,13 +1,14 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
-import { SeedDataUtils, Estimate } from "../../utils/seed-data.util";
+import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { browser, ExpectedConditions } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { Estimate } from "../../utils/models/estimate.model";
 
 describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () => {
     const estimateName = generateUniqueName('PricedItemsAddingNewItemFromTakeOffTests');
@@ -112,8 +113,9 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+
+        await seeder.login();
         
         estimate = await seeder.createEstimate(estimateName, '0000001');
         await seeder.seedDataForEstimate(
@@ -121,7 +123,6 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
             fileName,
             dataArray);
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
@@ -130,8 +131,9 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that new item, same as an existing item but different SIZE, is added successfully from takeoff', async () => {
@@ -154,8 +156,7 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
             netPrice: 16.54
         }]
 
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await seeder.login();
         await seeder.uploadTakeoffForExistingEstimate(estimate, fileName, newPricedItem);
 
         await browser.refresh();
@@ -201,8 +202,7 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
             netPrice: 4589.99
         }]
 
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await seeder.login();
         await seeder.uploadTakeoffForExistingEstimate(estimate, fileName, newPricedItem);
 
         await browser.refresh();
