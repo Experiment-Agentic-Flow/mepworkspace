@@ -58,6 +58,8 @@ export class WbsComponent implements OnInit, OnDestroy {
   }
 
   addLevel() {
+    //@Dinesh, I have done validation as per the below commented code, remove if not required.
+    // if(this.checkNewRowsOrPendingEditAvailable(this.wbses)) return;
     let wbs = new WbsVM();
     wbs.workBreakDownTypeId = this.hierarchies[0].id;
     wbs.wbsType = this.hierarchies[0];
@@ -66,6 +68,18 @@ export class WbsComponent implements OnInit, OnDestroy {
     this.allWbses.push(wbs);
     this.levelOneObj = wbs;
   }
+
+  // checkNewRowsOrPendingEditAvailable(childLevels: WbsVM[]): boolean {
+  //   for (let i = 0; i < childLevels.length; i++) {
+  //     let levelData = childLevels[i];
+  //     if (levelData.isNewParentWbs || levelData.pendingEdit) return true;
+  //     if (levelData.childrenLevels.length > 0) {
+  //       let isDataValid = this.checkNewRowsOrPendingEditAvailable(levelData.childrenLevels);
+  //       if (isDataValid) return true;
+  //     }
+  //   }
+  //   return false;
+  // }
 
   get gridContainerHeight(): string {
     return window.document.body.clientHeight - 290 + 'px';

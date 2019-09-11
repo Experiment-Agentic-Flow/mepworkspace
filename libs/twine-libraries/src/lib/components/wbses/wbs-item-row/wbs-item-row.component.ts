@@ -323,6 +323,9 @@ export class WbsItemRowComponent implements OnInit {
     this.showRowStyle = true;
     this.wbsLevel.pendingEdit = true;
   }
+  onTextFocusout(wbsData:WbsVM) {
+      this.wbsLevel.pendingEdit = false;
+  }
   onFocusOut(textBoxComponent: any) {
     this.selectedRow = undefined;
     this.showRowStyle = false;
