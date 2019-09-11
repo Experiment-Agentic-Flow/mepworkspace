@@ -231,6 +231,9 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       }
     }
 
+    // Set it back
+    this.name.value = value;
+
     return true;
   }
 
@@ -278,7 +281,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   createCostLibrary() {
     let cl: CostLibraryCreateDto = {
       id: '1',
-      name: this.name.value.trim(),
+      name: this.name.value,
       isOnline: false
     };
     cl.id = null;
