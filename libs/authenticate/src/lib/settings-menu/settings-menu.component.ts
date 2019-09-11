@@ -10,11 +10,13 @@ import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist'
 export class SettingsMenuComponent  {
 
   popupVisible  = false;
+  mcaaPopupVisible = true;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
   clickedInside = false;
   featuretoggleData$ = this.licenseService.featureFlagData$;
+  showMcaaAuthenticationPopup = true;
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
@@ -66,6 +68,10 @@ export class SettingsMenuComponent  {
       this.closePopover();
     }
     this.clickedInside = false;
+  }
+
+  onMcaaAuthenticationSaveCancelled() {
+    this.mcaaPopupVisible = false;
   }
 }
 

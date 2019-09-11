@@ -1,0 +1,62 @@
+.formMcaaAuthentication{
+  padding: 0px 61px  19px 61px;
+}
+
+.create-item-buttons {
+  
+  display: flex;
+}
+
+.create-item-buttons dx-button {
+  width: 187px;
+  height: 40px;
+}
+
+#buttonSaveMcaaAuthentication {
+  margin-left: auto;
+}
+
+
+.noPadding{
+  padding: 0;
+}
+
+::ng-deep .dx-popup-content {
+  padding: 0px 24px 0px 24px;
+}
+
+::ng-deep form #mcaaAuthenticationForm .dx-item .dx-item-content .dx-first-col {
+  padding: 8px 55px  30px 55px;
+}
+
+::ng-deep form #mcaaAuthenticationForm .dx-item .dx-item-content .dx-item .dx-item-content .form-row {
+  margin-bottom: 0px;
+}
+
+::ng-deep #mcaaAuthenticationForm .dx-field-item-content{
+  height:32px;
+  outline: none;
+
+  & .dx-texteditor {
+      height:32px;
+      border: 1px solid #E2E2E7;
+      border-radius: 0px;
+
+      & .dx-texteditor-container {
+        height: 32px;
+
+        & input.dx-texteditor-input {
+          height:32px;
+          min-height: 32px;
+
+          //border: 1px solid #E2E2E7;
+          border-radius: 0px;
+          background-color: transparent;
+
+          &:focus{
+              border-bottom: 2px solid #197CB6;
+          }
+      }
+    }
+  }
+}
