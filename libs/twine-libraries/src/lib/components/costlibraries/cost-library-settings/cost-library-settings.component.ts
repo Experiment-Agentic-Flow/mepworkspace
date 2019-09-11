@@ -100,7 +100,7 @@ export class CostLibrarySettingsComponent {
           this.beginEdit();
         }
     }
-
+    
     validateNameKey(): boolean {
         return CostLibraryNameValidator.validateKey(this.name);
     }
@@ -170,9 +170,7 @@ export class CostLibrarySettingsComponent {
         }
     }
 
-    onFocusOnline() {
-        console.log("TODO: Change Online style")
-    }
+    onlineFocused: boolean = false;
 
     // Multi-pricing
     onKeyUpPricing(event: KeyboardEvent) {
@@ -181,9 +179,7 @@ export class CostLibrarySettingsComponent {
         }
     }
 
-    onFocusPricing() {
-        console.log("TODO: Change Pricing style")
-    }
+    pricingFocused: boolean = false;
 
     togglePricing() {
         if (this.library.costCenters.length == 0) {
