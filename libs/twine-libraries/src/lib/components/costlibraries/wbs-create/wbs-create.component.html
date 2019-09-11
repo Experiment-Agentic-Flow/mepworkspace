@@ -93,7 +93,7 @@
           <div class="flexRowStatic wbs-name-row" style="margin-top: 20px;">
           </div>
         </div>
-        <div class="flex-column hierarchy-level-scrollbar" #hierarchyLevelsContainerRef>
+        <div class="flex-column hierarchy-level-scrollbar">
           <div *ngFor="let hierarchyLevel of hierarchyLevels">
             <div style="margin-top: 15px; width: 99%;">
               <text-input #hierarchyLevelRef [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name" [includeMagicLabel]="true" [maxLength]="consts.maxLengths.hierarchyLevelName + 1"
