@@ -95,7 +95,7 @@ export class CostLibrarySettingsComponent {
         this.focusHelper.requestFocusOnId('name-');
     }
 
-    onTabKeyEsc(event: KeyboardEvent) {
+    onKeyUpEdit(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
           this.beginEdit();
         }
@@ -159,7 +159,27 @@ export class CostLibrarySettingsComponent {
         );
     }
 
+    onKeyUpOnline(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.toggleOnline();
+        }
+    }
+
+    onFocusOnline() {
+        console.log("TODO: Change Online style")
+    }
+
     // Multi-pricing
+    onKeyUpPricing(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.togglePricing();
+        }
+    }
+
+    onFocusPricing() {
+        console.log("TODO: Change Pricing style")
+    }
+
     togglePricing() {
         if (this.library.costCenters.length == 0) {
             // Enable
