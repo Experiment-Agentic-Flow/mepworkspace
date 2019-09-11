@@ -1,13 +1,15 @@
 <div class="card-body p-0 takeoff-ticksheet">
   <div class="container" style="max-width: 100%; position: relative;">
 
-    <div [ngClass]=" ((showScaleInstructions) || ( showTakeoffInstructions)) ? 'row align-items-start instructions-shown' : 'row align-items-start sidebar-inner-container' ">
+    <div
+      [ngClass]=" ((showScaleInstructions) || ( showTakeoffInstructions)) ? 'row align-items-start instructions-shown' : 'row align-items-start sidebar-inner-container' ">
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
         <div class="row" *ngIf="!enableOST">
           <div class="col-md-8">
             <div class="drawing-select-holder">
               <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"
-                [showUploadDrawing]="showUploadDrawing$ | async" [isDisabled]="isEditing" [manageDrawings]="(isManageDrawingsAllowed$ | async)">
+                [showUploadDrawing]="showUploadDrawing$ | async" [isDisabled]="isEditing"
+                [manageDrawings]="(isManageDrawingsAllowed$ | async)">
               </mep-drawing-select>
             </div>
 
@@ -34,7 +36,8 @@
 
         <div class="drawing-select-holder-ost" *ngIf="enableOST">
           <mep-drawing-select [manageDrawings]="isManageDrawingsAllowed$ | async"
-            [showUploadDrawing]="showUploadDrawing$ | async" [isDisabled]="isEditing" (drawingSelectedEvent)="onDrawingSelected($event)">
+            [showUploadDrawing]="showUploadDrawing$ | async" [isDisabled]="isEditing"
+            (drawingSelectedEvent)="onDrawingSelected($event)">
           </mep-drawing-select>
         </div>
 
@@ -62,7 +65,8 @@
               (onRowInserted)="onRowUpdating($event)" (onRowUpdating)="onRowUpdating($event)"
               (onInitNewRow)="onInitNewRow($event)" (onEditingStart)="onEditingStart($event)"
               [allowColumnResizing]="false" (onRowClick)="rowClicked($event)">
-
+              <dxo-sorting mode="none">
+              </dxo-sorting>
               <!-- <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling> -->
               <dxo-scrolling mode="virtual"></dxo-scrolling>
               <dxo-paging [enabled]="false"></dxo-paging>
@@ -83,7 +87,8 @@
               <dxi-column dataField="customItem" [visible]="false"></dxi-column>
               <dxi-column dataField="jobItem" [visible]="false"></dxi-column>
               <dxi-column dataField="picklistId" [visible]="false"></dxi-column>
-              <dxi-column dataField="sortOrder" [visible]="false" [sortOrder]="ascOrder"  dataType="datetime" ></dxi-column>
+              <dxi-column dataField="sortOrder" [visible]="false" [sortOrder]="ascOrder" dataType="datetime">
+              </dxi-column>
               <dxi-column dataField="version" [visible]="false"></dxi-column>
               <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
               <dxi-column dataField="flatId" caption="Picklist" [setCellValue]="setMaterialValue"
@@ -155,7 +160,8 @@
                     </ng-template>
                     <ng-template ng-footer-tmp let-search="searchTerm">
                       <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
-                      <div class="ng-tag-label" (click)="createCustomItem('', ekp.data.picklistId)" *ngIf="search === null || (search != null && search.length === 0)">
+                      <div class="ng-tag-label" (click)="createCustomItem('', ekp.data.picklistId)"
+                        *ngIf="search === null || (search != null && search.length === 0)">
                         Search and Create Item
                       </div>
                     </ng-template>
@@ -257,7 +263,7 @@
 
               <!-- save/cancel buttons-->
               <dxi-column *ngIf="!enableOST" dataField="dirty" caption="" [allowFiltering]="false"
-                [allowSorting]="false" cellTemplate="commandTemplate" editCellTemplate="commandEditTemplate"
+                 cellTemplate="commandTemplate" editCellTemplate="commandEditTemplate"
                 [width]="34">
                 <div *dxTemplate="let data of 'commandTemplate'" class="delete-row-cell">
                   <div class="delete-row-cell-inner" (click)="$event.stopPropagation(); deleteRow($event, data)">
@@ -301,8 +307,7 @@
     </div>
 
     <div class="row drawing-scale-row">
-      <div *ngIf="showScaleInstructions" style="max-width: 90%; margin:auto; padding-top:36px;"
-        id="drawingScalePanel">
+      <div *ngIf="showScaleInstructions" style="max-width: 90%; margin:auto; padding-top:36px;" id="drawingScalePanel">
         <div class=text-center><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
         <mep-drawing-scale [showInstructions]="true" [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
           (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
