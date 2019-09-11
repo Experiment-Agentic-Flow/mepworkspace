@@ -120,6 +120,7 @@ export class PropertiesTableComponent implements OnInit {
 
   /**
    * Pass focus to TextBox after selection
+   * TODO: try to remove the setTimeout call
    * @param index number
    */
   passFocus(index: number) {
