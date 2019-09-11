@@ -18,6 +18,7 @@ import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveSe
 import { TakeoffResolverService } from '@hcworkspace/persist';
 import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
+import { PhysicalDrawingsGuard } from './services/physical.drawings.guard';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -47,7 +48,7 @@ const appRoutes: Routes = [
     },
     { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ], canActivate: [MepEmsLicenseGuard, EstimatesGuard] },
 
-    { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard], resolve: [DrawingsResolverService]},
+    { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard,PhysicalDrawingsGuard], resolve: [DrawingsResolverService]},
     {
         path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard],
         resolve: {
@@ -79,7 +80,7 @@ const appRoutes: Routes = [
 ];
 
 @NgModule({
-    providers: [RedirectGuard, EstimatesGuard],
+    providers: [RedirectGuard, EstimatesGuard, PhysicalDrawingsGuard],
     declarations: [RedirectGuard],
     imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
     exports: [RouterModule]
