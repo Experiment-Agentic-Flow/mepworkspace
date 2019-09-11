@@ -14,3 +14,11 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+.cost-icon {
+  font-size: 14px;
+  margin: 4px 8px 0 0;
+  vertical-align: -4px;
+  display: inline-block;
+  padding-left: 3px;
+}

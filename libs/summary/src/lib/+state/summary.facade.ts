@@ -11,7 +11,7 @@ export class SummaryFacade {
   summary$ = this.store.select(summaryQuery.getSummary);
   summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
   pricedItems$ = this.store.select(summaryQuery.getPricedItems);
-  quotedItems$ = this.store.select(summaryQuery.getQuotedItems);
+  priceUpdateStatus$ = this.store.select(summaryQuery.getPriceUpdateStatus);
   selectedPricedItemIds$ = this.store.select(summaryQuery.getSelectedPricedItemIds);
   
   constructor(private store: Store<SummaryPartialState>) {}
