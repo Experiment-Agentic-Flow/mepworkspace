@@ -1,13 +1,13 @@
-<div class="dx-fieldset">
+<div class="dx-fieldset filters-container">
   <div class="dx-field">
-    <div class="dx-field-label">Search</div>
-    <div class="dx-field-value">
+    <div class="filter-label">{{ 'search' | translate }}</div>
+    <div>
       <dx-text-box placeholder="Search"></dx-text-box>
     </div>
   </div>
   <div class="dx-field">
-    <div class="dx-field-label">Categories</div>
-    <div class="dx-field-value">
+    <div class="filter-label">{{ 'categories' | translate }}</div>
+    <div>
       <dx-select-box
         [dataSource]="categories"
         placeholder="Search/select"
@@ -16,8 +16,8 @@
     </div>
   </div>
   <div class="dx-field">
-    <div class="dx-field-label">Manufacturers</div>
-    <div class="dx-field-value">
+    <div class="filter-label">{{ 'manufacturers' | translate }}</div>
+    <div>
       <dx-select-box
         [dataSource]="manufacturers"
         displayExpr="name"
@@ -27,8 +27,8 @@
     </div>
   </div>
   <div class="dx-field">
-    <div class="dx-field-label">Diameters</div>
-    <div class="dx-field-value">
+    <div class="filter-label">{{ 'diameters' | translate }}</div>
+    <div>
       <dx-select-box
         [dataSource]="diameters"
         placeholder="Search/select"

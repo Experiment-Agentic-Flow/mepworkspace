@@ -1,0 +1,30 @@
+.filters-container {
+  .dx-field {
+    .filter-label {
+      height: 16px;
+      width: 71px;
+      color: #363545;
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    ::ng-deep .dx-selectbox,
+    ::ng-deep .dx-textbox {
+      font-size: 12px;
+      line-height: 16px;
+      height: 24px;
+      border: 1px solid #e2e2e7;
+      background-color: #ffffff;
+      border-radius: 0;
+
+      .dx-texteditor-container .dx-texteditor-input-container {
+        .dx-texteditor-input {
+          min-height: 24px;
+        }
+        .dx-placeholder::before {
+          padding: 0px 5px 0px;
+        }
+      }
+    }
+  }
+}
