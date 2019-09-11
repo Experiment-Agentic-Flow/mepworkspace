@@ -5,7 +5,7 @@ import { LoginComponent } from './login/login.component';
 import { EulaComponent } from './eula/eula.component';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { StoreModule } from '@ngrx/store';
-import { DxPopoverModule, DxPopupModule, DxFormModule, DxValidationSummaryModule, DxButtonModule } from 'devextreme-angular';
+import { DxPopoverModule, DxPopupModule, DxButtonModule,DxTextBoxModule } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
@@ -22,9 +22,8 @@ export const authenticateRoutes: Route[] = [
     RouterModule,
     DxPopoverModule,
     DxPopupModule,
-    DxFormModule,
-    DxValidationSummaryModule,
     DxButtonModule,
+    DxTextBoxModule,
     LoggerModule,
     FeatureToggleModule,
     StoreModule.forFeature('auth', authreducer),
