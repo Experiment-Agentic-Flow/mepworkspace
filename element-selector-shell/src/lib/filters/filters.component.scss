@@ -191,18 +191,6 @@
   border-color: $col_trimble_blue_mid;
 }
 
-::ng-deep.hide-clear-button {
-  .dx-clear-button-area {
-    visibility: hidden;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-  .dx-icon-clear {
-    content: '\f008';
-    align-self: center;
-  }
-}
-
 ::ng-deep.red-margins {
   border: 1px solid $col_trimble_red !important;
   ::ng-deep.dx-dropdowneditor-icon {
