@@ -53,7 +53,7 @@ describe('ContentData Selectors', () => {
       expect(result).toBeUndefined();
     });
 
-    it('getSelectedContentData() should return the selected item as SearchResultsViewModel empty', () => {
+    it('getSelectedContentData() should return the selected item as SearchResultsViewModel', () => {
       const result = contentDataQuery.getSelectedContentData(storeState);
       const selId = (result as SearchResultsViewModel).fittingEntryID;
 
