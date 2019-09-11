@@ -53,7 +53,7 @@
 
 ::ng-deep.dx-clear-button-area {
   width: 24px !important;
-  height: 24px !important;
+  height: 22px !important;
   min-width: 0 !important;
   .dx-icon-clear::before {
     content: '\f00a' !important;
@@ -61,16 +61,19 @@
 
   .dx-icon-clear {
     opacity: 1;
-    color: $col_black !important;
-    font-size: 12px !important;
+    color: $col_trimble_gray !important;
+    font-size: 9.5px !important;
     font-weight: bold;
     top: 0 !important;
-    position: none !important;
     width: 22px !important;
     height: 22px !important;
     padding: 0 !important;
     margin: 0 !important;
     line-height: 22px !important;
+  }
+
+  .dx-icon-clear:hover {
+    color: $col_trimble_blue_light !important;
   }
 }
 

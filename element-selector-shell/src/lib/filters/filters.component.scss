@@ -23,14 +23,10 @@
     .dx-dropdowneditor-icon {
       background-color: $col_white;
       border: none;
-      border: 1px solid transparent;
-      color: #333;
-      width: 22px;
-      height: 100%;
-      font-size: 18px;
+      color: $col_trimble_gray;
+      width: 10px;
+      height: 5px;
       text-align: center;
-      line-height: 18px;
-      border-radius: 3px;
       font-weight: 1000;
     }
 
@@ -60,18 +56,13 @@
     padding: 0px;
   }
 
-  ::ng-deep.dx-texteditor-input {
-    height: 16px !important;
-    width: 108px !important;
-  }
-
   ::ng-deep.texteditor-input-container {
     width: 200px !important;
   }
 
   ::ng-deep .input .dx-texteditor-input {
     min-height: 16px !important;
-    width: 108px !important;
+    float: left;
     padding-left: 5px !important;
     align-self: center;
     font-size: 12px;
@@ -195,19 +186,6 @@
   border-color: $col_trimble_blue_mid;
 }
 
-::ng-deep.dx-icon-clear {
-  content: '\f008';
-  align-self: center;
-}
-
-::ng-deep.hide-clear-button {
-  .dx-clear-button-area {
-    visibility: hidden;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-}
-
 ::ng-deep.red-margins {
   border: 1px solid $col_trimble_red !important;
   ::ng-deep.dx-dropdowneditor-icon {
@@ -269,5 +247,5 @@
 
 ::ng-deep.dx-texteditor-buttons-container {
   width: 44px;
-  display: flow-root;
+  display: contents;
 }

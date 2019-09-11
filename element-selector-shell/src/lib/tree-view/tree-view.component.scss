@@ -63,7 +63,8 @@
       min-width: 20px;
       .dx-icon-clear {
         padding-left: 0;
-        width: 20px;
+        width: 10px;
+        height: 5px;
       }
     }
   }
@@ -105,6 +106,7 @@
 
         .dx-treeview-toggle-item-visibility {
           height: 18px;
+          color: $col_trimble_gray;
         }
       }
     }
