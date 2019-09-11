@@ -15,8 +15,9 @@ import * as util from '@contentselectorworkspacenew/es/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
+import { stateDisabled } from '@contentselectorworkspacenew/es/util';
 
-describe('FiltersComponent', () => {
+fdescribe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let inputElement: any;
@@ -197,15 +198,20 @@ describe('FiltersComponent', () => {
   using
     .cases(
       // starts with (remove)
-      [testDisciplines[0].name, -1],
+      [testDisciplines[0].name, -1, 0],
       // doesn't starts with (add)
-      ['testDiscipline', 1]
+      ['testDiscipline', 1, 0],
+      // starts with (remove) and opens dropdown
+      [testDisciplines[0].name, -2, 1],
+      // doesn't starts with (add) and opens dropdown
+      ['testDiscipline', 0, 1]
     )
     .it(
       'inputValueChangeforDisciplines',
-      (targetValue, adjustEventClassList) => {
+      (targetValue, adjustEventClassList, dropdownOpenCalls) => {
         // Use test disciplines for input.
         (component as any).disciplines = testDisciplines;
+        spyOn(component.disciplineDropdown.instance, 'open');
 
         // Save the initial class list length for validations.
         const initialClassListLength = inputElement.classList.length;
@@ -228,79 +234,135 @@ describe('FiltersComponent', () => {
 
         component.inputValueChangeforDisciplines(event);
 
+        if (dropdownOpenCalls === 1) {
+          component.currentDisciplineEvent.remove(stateDisabled);
+          component.inputValueChangeforDisciplines(event);
+        }
+
         const expectedLength = initialClassListLength + adjustEventClassList;
         expect(component.currentDisciplineEvent.length).toEqual(expectedLength);
         expect(component.dropdownContentDiscipline.length).toEqual(
           expectedLength
         );
+        expect(
+          component.disciplineDropdown.instance.open
+        ).toHaveBeenCalledTimes(dropdownOpenCalls);
       }
     );
 
   using
     .cases(
       // starts with (remove)
-      [testCategories[0].name, -1],
+      [testCategories[0].name, -1, 0],
       // doesn't starts with (add)
-      ['testCategories', 1]
+      ['testCategories', 1, 0],
+      // starts with (remove) and open dropdown
+      [testCategories[0].name, -2, 1],
+      // doesn't starts with (add) and open dropdown
+      ['testCategories', 0, 1]
     )
-    .it('inputValueChangeforFittings', (targetValue, adjustEventClassList) => {
-      // Use test categories for input.
-      (component as any).categories = testCategories;
+    .it(
+      'inputValueChangeforFittings',
+      (targetValue, adjustEventClassList, dropdownOpenCalls) => {
+        // Use test categories for input.
+        (component as any).categories = testCategories;
+        spyOn(component.fittingDropdown.instance, 'open');
 
-      // Save the initial class list length for validations.
-      const initialClassListLength = inputElement.classList.length;
+        // Save the initial class list length for validations.
+        const initialClassListLength = inputElement.classList.length;
 
-      // Create the event.
-      const event = {
-        element: {
-          classList: inputElement.classList
-        },
-        event: {
-          target: {
-            value: targetValue
+        // Create the event.
+        const event = {
+          element: {
+            classList: inputElement.classList
+          },
+          event: {
+            target: {
+              value: targetValue
+            }
           }
+        };
+
+        spyOn(document, 'querySelector').and.callFake(() => {
+          return inputElement;
+        });
+
+        component.inputValueChangeforFittings(event);
+
+        if (dropdownOpenCalls === 1) {
+          component.currentFittingEvent.remove(stateDisabled);
+          component.inputValueChangeforFittings(event);
         }
-      };
 
-      spyOn(document, 'querySelector').and.callFake(() => {
-        return inputElement;
-      });
-
-      component.inputValueChangeforFittings(event);
-
-      const expectedLength = initialClassListLength + adjustEventClassList;
-      expect(component.currentFittingEvent.length).toEqual(expectedLength);
-      expect(component.dropdownContentFitting.length).toEqual(expectedLength);
-    });
-
-  it('resetSearchTextOnCloseDropdownDiscipline', () => {
-    // Set the input data
-    (component as any).currentDisciplineEvent = inputElement.classList;
-    (component as any).dropdownContentDiscipline = inputElement.classList;
-
-    spyOn((component as any).currentDisciplineEvent, 'add').and.callThrough();
-    spyOn(
-      (component as any).currentDisciplineEvent,
-      'remove'
-    ).and.callThrough();
-
-    // Call method
-    component.resetSearchTextOnCloseDropdownDiscipline();
-
-    // Validate
-    expect(component.disciplineDropdown.value).toEqual(
-      component.currentDiscipline.name
-    );
-    expect(component.disciplineDropdown.selectedItem).toEqual(
-      component.currentDiscipline
+        const expectedLength = initialClassListLength + adjustEventClassList;
+        expect(component.currentFittingEvent.length).toEqual(expectedLength);
+        expect(component.dropdownContentFitting.length).toEqual(expectedLength);
+        expect(component.fittingDropdown.instance.open).toHaveBeenCalledTimes(
+          dropdownOpenCalls
+        );
+      }
     );
 
-    expect((component as any).currentDisciplineEvent.add).toHaveBeenCalled();
-    expect((component as any).currentDisciplineEvent.remove).toHaveBeenCalled();
-    expect(
-      (component as any).dropdownContentDiscipline.remove
-    ).toHaveBeenCalled();
-  });
+  using
+    .cases(
+      ['test', 'test', false],
+      ['test', 'mock', false],
+      ['test', 'test', true],
+      ['test', 'mock', true]
+    )
+    .it(
+      'resetSearchTextOnCloseDropdownDiscipline',
+      (dropdownValue, disciplineName, noEvent) => {
+        component.disciplineDropdown.value = dropdownValue;
+        component.currentDiscipline.name = disciplineName;
+        component.disciplineDropdown.selectedItem = component.currentDiscipline;
+
+        // Set the input data
+        (component as any).currentDisciplineEvent = inputElement.classList;
+        (component as any).dropdownContentDiscipline = inputElement.classList;
+
+        spyOn(
+          (component as any).currentDisciplineEvent,
+          'add'
+        ).and.callThrough();
+        spyOn(
+          (component as any).currentDisciplineEvent,
+          'remove'
+        ).and.callThrough();
+        spyOn(component.disciplineDropdown.instance, 'reset');
+
+        if (noEvent) {
+          (component as any).currentDisciplineEvent = undefined;
+        }
+
+        // Call method
+        component.resetSearchTextOnCloseDropdownDiscipline();
+
+        // Validate
+        expect(component.disciplineDropdown.value).toEqual(
+          component.currentDiscipline.name
+        );
+        expect(component.disciplineDropdown.selectedItem).toEqual(
+          component.currentDiscipline
+        );
+
+        if (!noEvent) {
+          expect(
+            (component as any).currentDisciplineEvent.add
+          ).toHaveBeenCalled();
+          expect(
+            (component as any).currentDisciplineEvent.remove
+          ).toHaveBeenCalled();
+          expect(
+            (component as any).dropdownContentDiscipline.remove
+          ).toHaveBeenCalled();
+        }
+        const callTimes = dropdownValue === disciplineName ? 0 : 1;
+        expect(
+          component.disciplineDropdown.instance.reset
+        ).toHaveBeenCalledTimes(callTimes);
+      }
+    );
 
   it('resetSearchTextOnCloseDropdownFitting', () => {
     // Set the input data
