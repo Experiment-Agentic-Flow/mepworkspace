@@ -1,3 +1,4 @@
+import { LuckinsSearchResultsViewModel } from './../models/luckins-search-view.model';
 import { contentDataQuery } from './content-data.selectors';
 import { SearchResultsViewModel } from '../models/search-view.model';
 
@@ -8,13 +9,14 @@ describe('ContentData Selectors', () => {
   let storeStateNotLoaded;
 
   beforeEach(() => {
-    const createContentData = (fittingEntryID: number): SearchResultsViewModel => (<any>{
-      fittingEntryID: fittingEntryID
-    });
+    const createContentData = (fittingEntryID: number): SearchResultsViewModel =>
+      <any>{
+        fittingEntryID: fittingEntryID
+      };
 
     storeState = {
       contentData: {
-        list: [createContentData(1),createContentData(2)],
+        list: [createContentData(1), createContentData(2)],
         selectedId: 2,
         error: ERROR_MSG,
         loaded: true
@@ -44,11 +46,43 @@ describe('ContentData Selectors', () => {
       expect(results.length).toBe(0);
     });
 
-    it('getSelectedContentData() should return the selected item', () => {
+    it('getSelectedContentData() should return undefined when the content data list is empty', () => {
+      storeState.contentData.list = [];
       const result = contentDataQuery.getSelectedContentData(storeState);
-      const selId = result.fittingEntryID;
+
+      expect(result).toBeUndefined();
+    });
+
+    it('getSelectedContentData() should return the selected item as SearchResultsViewModel when the data result contains a property fittingEntryID', () => {
+      const result = contentDataQuery.getSelectedContentData(storeState);
+      const selId = (result as SearchResultsViewModel).fittingEntryID;
 
       expect(selId).toBe(2);
+    });
+
+    it('getSelectedContentData() should return the selected item as LuckinsSearchResultsViewModel when the data result contains a property tsiItemCode', () => {
+      const createLuckinsContentData = (tsiItemCode: string): LuckinsSearchResultsViewModel =>
+        <any>{
+          tsiItemCode: tsiItemCode
+        };
+
+      let storeState = {
+        contentData: {
+          list: [
+            createLuckinsContentData('code1'),
+            createLuckinsContentData('code2'),
+            createLuckinsContentData('code3')
+          ],
+          selectedId: 'code3',
+          error: ERROR_MSG,
+          loaded: true
+        }
+      };
+
+      const result = contentDataQuery.getSelectedContentData(storeState);
+      const selectedTSICode = (result as LuckinsSearchResultsViewModel).tsiItemCode;
+
+      expect(selectedTSICode).toBe('code3');
     });
 
     it('getSelectedContentData() should return undefined', () => {
@@ -74,6 +108,5 @@ describe('ContentData Selectors', () => {
 
       expect(result).toBe(2);
     });
-
   });
 });
