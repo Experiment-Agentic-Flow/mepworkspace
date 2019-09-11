@@ -68,8 +68,7 @@ exports.config = {
 
 
     // Edmund
-    './specs/invalid-logon.e2e-spec.ts'
-
+    './src/libs/summary/pricedItems/utils/test.spec.ts'
   ],
 
   suites: {
