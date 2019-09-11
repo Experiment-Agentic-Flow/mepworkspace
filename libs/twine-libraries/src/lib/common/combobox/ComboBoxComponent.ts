@@ -250,10 +250,12 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         if (this.visible) {
             const r0 = this.divCombo.getBoundingClientRect();
             const r1 = this.divComboItems.getBoundingClientRect();
-            this.keySuggestion = "white";
+            if (r0 !== undefined && r0 !== null && r1 !== undefined && r1 !== null) {
+                this.keySuggestion = "white";
 
-            if (event.clientX > r1.right || event.clientX < r1.left || event.clientY > r1.bottom || event.clientY < r0.top)
-                this.visible = false;
+                if (event.clientX > r1.right || event.clientX < r1.left || event.clientY > r1.bottom || event.clientY < r0.top)
+                    this.visible = false;
+            }
         }
     }
 

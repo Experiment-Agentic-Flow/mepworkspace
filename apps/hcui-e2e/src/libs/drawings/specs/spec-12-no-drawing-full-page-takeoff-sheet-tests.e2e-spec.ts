@@ -6,6 +6,7 @@ import { SystemsPage } from '../../systems/pages/systems.page';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { DrawingsPage } from '../pages/drawings.page';
+import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 
 describe('No Drawing uploaded - full page takeoff sheet tests', () => {
     const estimateName = generateUniqueName('NoDrawingsTakeoffSheetTests');
@@ -31,26 +32,30 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
         await systemsPage.takeoffButton.click();
         await takeoffPage.hasPageLoaded();
 
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
+        await expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
     });
 
     it('Test 2 - ensure that full page takeoff sheet is displayed when no drawings are uploaded when clicked on takeoff link in horizontal navigation from Systmes page', async () => {
-        await takeoffPage.clickMenuButton();
+        await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
+        await takeoffPage.menuButton.click();
         await takeoffPage.clickSystmesLink();
         await secondaryNavigationPage.clickTakeoffLink();
 
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
+        await expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
     });
 
     it('Test 3 - ensure that full page takeoff sheet is displayed when no drawings are uploaded when clicked on takeoff link in horizontal navigation from drawings page', async () => {
+        await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
         await takeoffPage.menuButton.click();
         await takeoffPage.clickDrawingsLink();
         await secondaryNavigationPage.clickTakeoffLink();
+        await takeoffPage.hasPageLoaded();
 
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
+        await expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
     });
 
     it('Test 4 - ensure that takeoff canvas is displayed when a drawing is uploaded and when clicked on takeoff button on systems page', async () => {
+        await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
         await takeoffPage.menuButton.click();
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.uploadSingleFile(drawingName);
@@ -58,7 +63,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
         await systemsPage.takeoffButton.click();
         await takeoffPage.hasPageLoaded();
 
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
+        await expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
     });
 
     it('Test 5 - ensure that takeoff canvas is displayed when a drawing is uploaded and when clicked on takeoff link in horizontal navigation from Systmes page', async () => {
