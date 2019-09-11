@@ -10,7 +10,16 @@
     <div>
       <dx-select-box
         [dataSource]="categories"
-        placeholder="Search/select"
+        valueExpr="id"
+        displayExpr="name"
+        placeholder="{{ 'search/select' | translate }}"
+        showClearButton="true"
+        noDataText="No results"
+        [searchEnabled]="true"
+        [searchMode]="searchModeOption"
+        [searchExpr]="searchExprOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
         (onItemClick)="selectCategory($event)"
       ></dx-select-box>
     </div>
