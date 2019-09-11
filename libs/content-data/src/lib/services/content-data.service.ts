@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject, of } from 'rxjs';
-import { switchMap, catchError } from 'rxjs/operators';
+import { Observable, BehaviorSubject, of, pipe } from 'rxjs';
+import { switchMap, catchError, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
@@ -50,7 +50,7 @@ export class ContentDataService {
   }
 
   setItemEntryId(id: string){
-    this.contentDataStateService.isUkLicense$.subscribe( // switchMap doesn't work here
+    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(
       isUkLicense => {
         if (isUkLicense) {
           this.tsiItemCodeSource.next(id);
