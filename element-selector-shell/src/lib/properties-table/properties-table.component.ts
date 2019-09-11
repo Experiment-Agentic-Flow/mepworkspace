@@ -12,14 +12,17 @@ import {
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
 import * as fromESActions from '../+state/es-shell.actions';
+import * as util from '@contentselectorworkspacenew/es/util';
+
 import {
   SelectableProperties,
   SelectableItem,
-  MeasureUnit,
+  SelectedItem,
   readId,
   readAttributeSets,
   readCatalogArticle,
-  readData
+  readData,
+  keyCodes
 } from '@contentselectorworkspacenew/es/util';
 import { Subscription } from 'rxjs';
 import {
@@ -41,8 +44,8 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   showLoadingScreenOnSelectableProperties = false;
   url: string;
   selectableProperties: SelectableProperties = {};
-  selectedItems: { [propertyName: string]: SelectableItem } = {};
-  selectedItem: { value: SelectableItem; property: string };
+  selectedItems: SelectedItem[] = [];
+  selectedItem: SelectedItem;
   properties: Property[];
   selectablePropertiesSubscription: Subscription;
   loadingScreenSubscription: Subscription;
@@ -55,25 +58,14 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   isDeselection: boolean;
   searchValuesMap: { [property: string]: string } = {};
   noContentWarning: Subscription;
-  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({ status: NO_CONTENT });
+  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
+    status: NO_CONTENT
+  });
+  trySelectTimeout: any;
   readonly totalColumnsNumberRef = 3;
 
   readonly noPropValue = '-';
   readonly emptyString = '';
-  readonly keyCodes = {
-    ArrowUp: 38,
-    ArrowDown: 40
-  };
-
-  private measureUnitRegExMap: Map<MeasureUnit, any> = new Map<
-    MeasureUnit,
-    any
-  >([
-    [MeasureUnit.DN, /(?<![wd])DN[0-9]+/im],
-    [MeasureUnit.mm, /(?<![wd])[0-9]+MM/im],
-    [MeasureUnit.inch, /(?<![wd])[0-9]+''/im],
-    [MeasureUnit.m, /(?<![wd])[0-9]+M[^M]*$/im]
-  ]);
 
   constructor(
     private storeSelectableProperties: Store<
@@ -82,7 +74,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     private storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly handlerService: ErrorHandlerService,
     private service: DataAccessMsdsService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.selectablePropertiesSubscription = this.storeSelectableProperties
@@ -92,7 +84,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
         this.selectableProperties = data.selectablePropertiesContent;
         this.dataLists = data.components;
         this.resetDataAndTrimbleId();
-        data.noContent ? this.handlerService.noDataError() : this.handlerService.noDisplayDataWarning();
+        data.noContent
+          ? this.handlerService.noDataError()
+          : this.handlerService.noDisplayDataWarning();
       });
 
     this.loadingScreenSubscription = this.storeSelectableProperties
@@ -106,7 +100,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       fromESActions.foundTrimbleId({ trimbleId: this.emptyString })
     );
 
-    this.selectedItems = {};
+    this.selectedItems = [];
     this.selectedProperties = [];
     this.unselectedProperties = [];
     this.properties.forEach(prop => {
@@ -119,10 +113,14 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param event any
    * @param property Property
    */
-  selectDeselectEvent(event: any, property: Property) {
+  selectDeselectEvent(event: any, property: Property, propertyIndex: number) {
+    if (this.trySelectTimeout) {
+      clearTimeout(this.trySelectTimeout);
+    }
     this.selectDeselectElement(
       event.itemData as SelectableItem,
-      property.propertyName
+      property.propertyName,
+      propertyIndex
     );
   }
 
@@ -148,7 +146,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     return (
       !this.selectableProperties[propertyName] ||
       (this.selectableProperties[propertyName] &&
-        this.selectableProperties[propertyName].length < 1)
+        this.selectableProperties[propertyName].length === 0)
     );
   }
 
@@ -158,24 +156,56 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param prop string
    */
   onTxtBoxChange(event: any, prop: string) {
-    this.isDeselection = false;
-    this.searchValuesMap[prop] = event.value;
+    if (
+      event.event.keyCode !== keyCodes.BackSpace &&
+      event.event.keyCode !== keyCodes.Delete
+    ) {
+      this.isDeselection = false;
+    }
   }
 
   /**
    * Event that handles Enter key press on TextBox
    * @param index number
+   * TODO: try to remove the setTimeout call
    */
-  trySelectOnTextBox(index: number) {
-    if (!this.isDeselection) {
-      const itemsFromAProp = this.getListComponent(index);
+  trySelectOnTextBox(propertyName: string, index: number) {
+    this.trySelectTimeout = setTimeout(() => {
+      if (!this.isDeselection) {
+        const itemsFromAProp = this.getListComponent(index);
 
-      if (this.hasOneItemLeft(index)) {
-        itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
-        this.selectDeselectElement(
-          itemsFromAProp.items[0],
-          this.properties[index].propertyName
-        );
+        if (
+          this.hasOneItemLeft(index) &&
+          this.searchValuesMap[propertyName] !== this.emptyString
+        ) {
+          const selectionItems = this.getAvailableItems(itemsFromAProp);
+          itemsFromAProp.selectedItems = [selectionItems[0]];
+          this.selectDeselectElement(
+            selectionItems[0],
+            this.properties[index].propertyName,
+            index
+          );
+        }
+      }
+    }, 100);
+  }
+
+  /**
+   * Event that handles the visual deselect of an option
+   * @param index number
+   */
+  visualDeselect(index: number) {
+    if (this.isDeselection) {
+      const itemsFromAProp = this.getListComponent(index);
+      if (itemsFromAProp) {
+        itemsFromAProp.selectedItems = [];
+
+        // first item is on position 1 in elements list
+        const firstFocusedItem = 1;
+        const elements = document.getElementsByClassName(util.stateFocused);
+        if (elements && elements.item && elements.item(firstFocusedItem)) {
+          elements.item(firstFocusedItem).classList.remove(util.stateFocused);
+        }
       }
     }
   }
@@ -187,15 +217,22 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    */
   private hasOneItemLeft(index: number): boolean {
     const itemsFromAProp = this.getListComponent(index);
+    const filteredItems = this.getAvailableItems(itemsFromAProp);
 
-    if (
-      itemsFromAProp &&
-      itemsFromAProp.items &&
-      itemsFromAProp.items.length === 1
-    ) {
-      return true;
-    }
-    return false;
+    return filteredItems && filteredItems.length === 1 ? true : false;
+  }
+
+  /**
+   * Return all elements from the list that are not disabled;
+   * @param componentList DxListComponent
+   * @returns Array<any>
+   */
+  private getAvailableItems(componentList: DxListComponent) {
+    return componentList && componentList.items
+      ? componentList.items.filter(item => {
+          return !item.disabled;
+        })
+      : [];
   }
 
   /**
@@ -228,71 +265,212 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * Select or deselect specified element
    * @param selectedItem SelectableItem
    * @param propertyName string
+   * @param propertyIndex number
    */
   private selectDeselectElement(
     selectedItem: SelectableItem,
-    propertyName: string
+    propertyName: string,
+    propertyIndex: number
   ) {
-    this.selectedItem = {
-      value: selectedItem,
-      property: propertyName
-    };
-    this.updateSelection();
-    if (this.isDeselection) {
+    if (
+      selectedItem &&
+      selectedItem.value &&
+      selectedItem.value !== this.noPropValue
+    ) {
+      this.selectedItem = {
+        selectedValue: selectedItem,
+        property: propertyName
+      };
+      this.clearPreviousFilters();
+      this.updateSelection(propertyIndex);
+      this.filterUnselectedColumns();
+      this.filterSelectedColumns();
+      this.makeSoftSelection();
+
       this.searchValuesMap[propertyName] = this.emptyString;
     }
-    this.checkIfAllPropertiesAreSelected();
-    this.filterDisplayedLists();
-    this.makePreselectionAndSortLists();
   }
 
   /**
-   * Updates selection. If an element is not already selected, it selects it, otherwise it unselects it.
+   * Clears previous filters
    */
-  private updateSelection() {
-    if (
-      this.selectedItems[this.selectedItem.property] &&
-      this.selectedItems[this.selectedItem.property].value ===
-      this.selectedItem.value.value
-    ) {
-      this.isDeselection = true;
-      this.selectedItems[this.selectedItem.property].value = undefined;
-      this.selectedItems[this.selectedItem.property].sortingValue = undefined;
-      this.selectedItems[this.selectedItem.property].displayValue = undefined;
-      this.selectedItems[this.selectedItem.property].measureUnit =
-        MeasureUnit.none;
-    } else {
-      this.isDeselection = false;
-      this.selectedItems[this.selectedItem.property] = this.selectedItem.value;
+  private clearPreviousFilters() {
+    for (const property of this.properties) {
+      this.selectableProperties[property.propertyName].forEach(
+        selectableProperty => {
+          selectableProperty.disabled = false;
+          selectableProperty.softSelected = false;
+        }
+      );
     }
   }
 
   /**
-   * Checks if all columns are selected and it emits the corresponding element id to the other components
+   * Updates selection
+   * @param propertyIndex property index
    */
-  private checkIfAllPropertiesAreSelected() {
-    let allPropertiesSelected = true;
-    this.selectedProperties = [];
-    this.unselectedProperties = [];
-    for (const selectableProperty of this.properties) {
-      if (
-        this.selectedItems[selectableProperty.propertyName] !== undefined &&
-        this.selectedItems[selectableProperty.propertyName].value !==
-        undefined &&
-        this.selectedItems[selectableProperty.propertyName].value !==
-        this.emptyString
-      ) {
-        this.keepOnlySelectedOptionInSet(selectableProperty.propertyName);
-        this.selectedProperties.push(selectableProperty.propertyName);
+  private updateSelection(propertyIndex: number) {
+    let selectedItemsIndex: number = this.selectedItems.findIndex(
+      value =>
+        value.property === this.selectedItem.property &&
+        value.selectedValue.value === this.selectedItem.selectedValue.value
+    );
+
+    this.isDeselection = selectedItemsIndex !== -1;
+    if (this.isDeselection) {
+      this.selectedItems.splice(selectedItemsIndex, 1);
+      this.visualDeselect(propertyIndex);
+    } else {
+      selectedItemsIndex = this.selectedItems.findIndex(
+        value => value.property === this.selectedItem.property
+      );
+      if (selectedItemsIndex === -1) {
+        this.selectedItems.push(this.selectedItem);
       } else {
-        allPropertiesSelected = false;
-        this.unselectedProperties.push(selectableProperty.propertyName);
+        this.selectedItems[selectedItemsIndex] = this.selectedItem;
       }
     }
-    if (allPropertiesSelected) {
+
+    this.selectedProperties = this.selectedItems.map(
+      selectedItem => selectedItem.property
+    );
+    this.unselectedProperties = this.properties
+      .map(property => property.propertyName)
+      .filter(
+        propertyName =>
+          !this.selectedProperties.find(
+            selectedproperty => selectedproperty === propertyName
+          )
+      );
+  }
+
+  /**
+   * Filters displayed lists based on selection.
+   * If a value in one column is selected, only the values that can be matched with the selected one will be displayed in other columns.
+   */
+  private filterUnselectedColumns() {
+    for (const unselectedProperty of this.unselectedProperties) {
+      this.selectableProperties[unselectedProperty].forEach(
+        selectableProperty => (selectableProperty.disabled = true)
+      );
+    }
+    for (const dataList of this.dataLists) {
+      const catalogArticle =
+        dataList[readAttributeSets][readCatalogArticle][readData];
+      let validDataList = true;
+      for (const selectedProperty of this.selectedProperties) {
+        if (
+          this.service.getJsonProperty(catalogArticle, selectedProperty) !==
+          this.selectedItems.find(
+            selectedItem => selectedItem.property === selectedProperty
+          ).selectedValue.value
+        ) {
+          validDataList = false;
+        }
+      }
+      if (validDataList) {
+        for (const unselectedProperty of this.unselectedProperties) {
+          const toAddItem = this.service.getJsonProperty(
+            catalogArticle,
+            unselectedProperty
+          );
+          if (toAddItem !== this.noPropValue) {
+            this.selectableProperties[unselectedProperty].find(
+              selectableProperty => selectableProperty.value === toAddItem
+            ).disabled = false;
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Filters displayed lists of already selected column based on selection.
+   * If a value in one column is selected, only the values that can be matched with the selected one will be displayed in other columns.
+   */
+  private filterSelectedColumns() {
+    if (this.selectedProperties.length > 1) {
+      for (const selectedProperty of this.selectedProperties) {
+        this.selectableProperties[selectedProperty].forEach(
+          selectableProperty => {
+            if (
+              !this.selectedItems.find(
+                selectedItem =>
+                  selectedItem.property === selectedProperty &&
+                  selectedItem.selectedValue.value === selectableProperty.value
+              )
+            ) {
+              selectableProperty.disabled = true;
+            }
+          }
+        );
+
+        for (const dataList of this.dataLists) {
+          const catalogArticle =
+            dataList[readAttributeSets][readCatalogArticle][readData];
+          let validDataList = true;
+          for (const selProperty of this.selectedProperties.filter(
+            property => property !== selectedProperty
+          )) {
+            if (
+              this.service.getJsonProperty(catalogArticle, selProperty) !==
+              this.selectedItems.find(
+                selectedItem => selectedItem.property === selProperty
+              ).selectedValue.value
+            ) {
+              validDataList = false;
+            }
+          }
+          if (validDataList) {
+            const toAddItem = this.service.getJsonProperty(
+              catalogArticle,
+              selectedProperty
+            );
+            if (toAddItem !== this.noPropValue) {
+              this.selectableProperties[selectedProperty].find(
+                selectableProperty => selectableProperty.value === toAddItem
+              ).disabled = false;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Makes soft selection
+   */
+  private makeSoftSelection() {
+    let allUnselectedColumnsAreSoftSelected = true;
+    const softSelectedItems: SelectedItem[] = [];
+    for (const unselectedProperty of this.unselectedProperties) {
+      if (
+        this.selectableProperties[unselectedProperty].filter(
+          selectableProperty => selectableProperty.disabled === false
+        ).length === 1 &&
+        this.selectableProperties[unselectedProperty][0].value !==
+          this.noPropValue
+      ) {
+        const softSelectedItem = this.selectableProperties[
+          unselectedProperty
+        ].find(selectableProperty => selectableProperty.disabled === false);
+        softSelectedItem.softSelected = true;
+        softSelectedItems.push({
+          property: unselectedProperty,
+          selectedValue: softSelectedItem
+        });
+      } else {
+        allUnselectedColumnsAreSoftSelected = false;
+      }
+    }
+
+    if (
+      this.unselectedProperties.length === 0 ||
+      allUnselectedColumnsAreSoftSelected
+    ) {
       this.storeTrimbleId.dispatch(
         fromESActions.foundTrimbleId({
-          trimbleId: this.findTrimbleIdBasedOnProperties()
+          trimbleId: this.findTrimbleIdBasedOnProperties(softSelectedItems)
         })
       );
     } else {
@@ -303,20 +481,13 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Keeps only the selected option in set
-   * @param selectableProperty string
+   * Finds trimble id based on properties
+   * @param softSelectedItems soft selected items
+   * @returns trimble id based on properties
    */
-  private keepOnlySelectedOptionInSet(selectableProperty: string) {
-    this.selectableProperties[selectableProperty] = [
-      this.selectedItems[selectableProperty]
-    ];
-  }
-
-  /**
-   * Finds trimble id based on selected properties values
-   * @returns string (trimble id based on properties)
-   */
-  private findTrimbleIdBasedOnProperties(): string {
+  private findTrimbleIdBasedOnProperties(
+    softSelectedItems: SelectedItem[]
+  ): string {
     let validTrimbleId = this.emptyString;
     let validDataListCount = 0;
     for (const dataList of this.dataLists) {
@@ -325,12 +496,23 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
       let validDataList = true;
       for (const selectableProperty of this.properties) {
+        let selecteddItem = this.selectedItems.find(
+          selectedItem =>
+            selectedItem.property === selectableProperty.propertyName
+        );
+        if (!selecteddItem) {
+          selecteddItem = softSelectedItems.find(
+            selectedItem =>
+              selectedItem.property === selectableProperty.propertyName
+          );
+        }
         if (
-          this.selectedItems[selectableProperty.propertyName].value !==
-          this.service.getJsonProperty(
-            catalogArticle,
-            selectableProperty.propertyName
-          )
+          selecteddItem &&
+          selecteddItem.selectedValue.value !==
+            this.service.getJsonProperty(
+              catalogArticle,
+              selectableProperty.propertyName
+            )
         ) {
           validDataList = false;
         }
@@ -346,116 +528,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       }
     }
     return validTrimbleId;
-  }
-
-  /**
-   * Filters displayed lists based on selection.
-   * If a value in one column is selected, only the values that can be matched with the selected one will be displayed in other columns.
-   */
-  private filterDisplayedLists() {
-    for (const unselectedProperty of this.unselectedProperties) {
-      this.selectableProperties[unselectedProperty] = [];
-    }
-    for (const dataList of this.dataLists) {
-      const catalogArticle =
-        dataList[readAttributeSets][readCatalogArticle][readData];
-      let validDataList = true;
-      for (const selectedProperty of this.selectedProperties) {
-        if (
-          this.service.getJsonProperty(catalogArticle, selectedProperty) !==
-          this.selectedItems[selectedProperty].value
-        ) {
-          validDataList = false;
-        }
-      }
-      if (validDataList) {
-        for (const unselectedProperty of this.unselectedProperties) {
-          const toAddItem = this.service.getJsonProperty(
-            catalogArticle,
-            unselectedProperty
-          );
-          const toAddSortingProperty = this.properties.find(
-            value => value.propertyName === unselectedProperty
-          ).sortingPropertyName;
-          const measureUnitToAdd = this.determineMeasureUnit(toAddItem);
-          let displayValue = toAddItem.replace(/DN/im, 'DN ');
-          displayValue = displayValue.replace(/''/im, ' in');
-
-          let toAddSortingValue: string;
-          if (toAddSortingProperty) {
-            toAddSortingValue = this.service.getJsonProperty(
-              catalogArticle,
-              toAddSortingProperty
-            );
-          }
-          if (toAddItem !== this.noPropValue) {
-            const toAddTuple: SelectableItem = {
-              value: toAddItem,
-              sortingValue: toAddSortingValue,
-              measureUnit: measureUnitToAdd,
-              displayValue
-            };
-            this.selectableProperties[unselectedProperty].addSelectableItem(
-              toAddTuple
-            );
-          }
-        }
-      }
-    }
-  }
-
-  /**
-   * Makes preselection and sort lists.
-   * If only one item is in list, it will be automatically preselected. - this won't work with deselection
-   */
-  private makePreselectionAndSortLists() {
-    for (const unselectedProperty of this.unselectedProperties) {
-      if (this.selectableProperties[unselectedProperty].length < 1) {
-        this.selectableProperties[unselectedProperty].push({
-          value: '-',
-          displayValue: '-',
-          measureUnit: MeasureUnit.none
-        });
-      } else {
-        if (this.selectableProperties[unselectedProperty].length === 1) {
-          if (this.isDeselection === false) {
-            // this is not relevant for soft selection
-            const index = this.properties
-              .map(prop => prop.propertyName)
-              .indexOf(unselectedProperty);
-
-            this.dxListComponents.toArray()[index].selectedItems = [
-              this.selectableProperties[unselectedProperty][0]
-            ];
-            this.selectedItems[unselectedProperty] = this.selectableProperties[
-              unselectedProperty
-            ][0];
-            this.checkIfAllPropertiesAreSelected();
-          }
-        } else {
-          this.selectableProperties[
-            unselectedProperty
-          ] = this.selectableProperties[
-            unselectedProperty
-          ].sortSelectableItem();
-        }
-      }
-    }
-  }
-
-  /**
-   * Determines measure unit
-   * @param value string
-   * @returns MeasureUnit
-   */
-  private determineMeasureUnit(value: string): MeasureUnit {
-    let measureUnit = MeasureUnit.none;
-    for (const key of Array.from(this.measureUnitRegExMap.keys())) {
-      if (value.match(this.measureUnitRegExMap.get(key))) {
-        measureUnit = key;
-      }
-    }
-    return measureUnit;
   }
 
   /**
@@ -477,11 +549,19 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param index:number
    */
   onRemove(event: any, propertyName: string, index: number) {
-    this.isDeselection = false;
-    this.selectDeselectElement(this.selectedItems[propertyName], propertyName);
-    this.searchValuesMap[propertyName] = event.value;
-    if (event.event.type === 'keyup') {
-      this.passFocus(index);
+    if (event.event) {
+      this.isDeselection = false;
+      this.selectDeselectElement(
+        this.selectedItems.find(
+          selectedItem => selectedItem.property === propertyName
+        ).selectedValue,
+        propertyName,
+        index
+      );
+      this.searchValuesMap[propertyName] = event.value;
+      if (event.event.type === 'keyup') {
+        this.passFocus(index);
+      }
     }
   }
 
@@ -491,8 +571,8 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    */
   keyDownEvent(event: any) {
     if (
-      event.event.keyCode === this.keyCodes.ArrowUp ||
-      event.event.keyCode === this.keyCodes.ArrowDown
+      event.event.keyCode === keyCodes.ArrowUp ||
+      event.event.keyCode === keyCodes.ArrowDown
     ) {
       event.element.nextElementSibling.focus();
     }
@@ -505,5 +585,69 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       searchResult.noDataText === this.noResultsMessage
       ? true
       : false;
+  }
+
+  /**
+   * Should search appear
+   * @param propertyName propertyName
+   * @returns true if search appear
+   */
+  shouldSearchAppear(propertyName: string): boolean {
+    if (this.selectedItems && this.selectedItems.length > 0) {
+      const foundSelectedItem = this.selectedItems.find(
+        selectedItem => selectedItem.property === propertyName
+      );
+      return foundSelectedItem === undefined
+        ? true
+        : foundSelectedItem.selectedValue === undefined
+        ? true
+        : foundSelectedItem.selectedValue.displayValue === undefined
+        ? true
+        : false;
+    }
+    return true;
+  }
+
+  /**
+   * Gets selected value
+   * @param propertyName propertyName
+   * @returns selected value
+   */
+  getSelectedValue(propertyName: string): string {
+    if (this.selectedItems && this.selectedItems.length > 0) {
+      const foundSelectedItem = this.selectedItems.find(
+        selectedItem => selectedItem.property === propertyName
+      );
+      return foundSelectedItem === undefined
+        ? undefined
+        : foundSelectedItem.selectedValue === undefined
+        ? undefined
+        : foundSelectedItem.selectedValue.displayValue === undefined
+        ? undefined
+        : foundSelectedItem.selectedValue.displayValue;
+    }
+    return undefined;
+  }
+
+  /**
+   * Check if searchbox for property has a perfect match with an available item
+   * @param index number
+   * @param propertyName string
+   * @returns boolean
+   */
+  isPerfectMatch(propertyName: string, index: number): boolean {
+    const itemsFromAProp = this.getListComponent(index);
+    const filteredItems = this.getAvailableItems(itemsFromAProp);
+
+    const matchingItems = filteredItems.filter(item => {
+      return (
+        item.value.toLocaleLowerCase() ===
+          this.searchValuesMap[propertyName].toLocaleLowerCase() ||
+        item.displayValue.toLocaleLowerCase() ===
+          this.searchValuesMap[propertyName].toLocaleLowerCase()
+      );
+    });
+
+    return matchingItems.length === 1;
   }
 }

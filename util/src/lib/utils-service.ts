@@ -29,7 +29,7 @@ export class UtilsService {
     [MeasureUnit.m, /(?<![wd])[0-9]+M[^M]*$/im]
   ]);
 
-  constructor(private service: DataAccessMsdsService) { }
+  constructor(private service: DataAccessMsdsService) {}
 
   /**
    * Adds fittings categories
@@ -51,8 +51,8 @@ export class UtilsService {
         return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
           ? 1
           : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-            ? -1
-            : 0;
+          ? -1
+          : 0;
       });
     }
 
@@ -141,7 +141,9 @@ export class UtilsService {
             value: valueToAdd,
             displayValue,
             measureUnit: measureUnitToAdd,
-            sortingValue: sortingValueToAdd
+            sortingValue: sortingValueToAdd,
+            disabled: false,
+            softSelected: false
           }
         );
       }

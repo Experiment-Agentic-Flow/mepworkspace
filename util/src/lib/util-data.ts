@@ -7,13 +7,6 @@ import {
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 
-export const logInNeeded = 'Log in needed';
-export const noInternet = 'No internet';
-export const serverError = 'Server error';
-export const webAddressNotFound = 'Web address not found';
-export const generalError = 'General error';
-export const noData = 'No Data';
-
 export const readId = 'id';
 export const readAttributeSets = 'attributeSets';
 export const readCatalogArticle = 'catalogArticle';
@@ -210,8 +203,26 @@ export const disciplines: FilterItem[] = [
 ];
 
 // scss classes
-export const hideClearButton = 'hide-clear-button';
 export const redMarginDropdown = 'red-margins';
 export const dropdownContent =
   '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
 export const noTopMarginDropdown = 'no-top-margin';
+export const treeViewItem = 'dx-treeview-item';
+export const textEditor = 'dx-texteditor-input';
+export const textBoxId = 'treeview-text-box';
+export const selectedClassName = 'selected-tree-item';
+export const treeViewNodeLeaf = 'dx-treeview-node-is-leaf';
+export const stateFocused = 'dx-state-focused';
+export const stateDisabled = 'dx-state-disabled';
+export const keyCodes = {
+  BackSpace: 8,
+  ArrowUp: 38,
+  ArrowDown: 40,
+  Delete: 46
+};
+export const keyEvent = {
+  KeyUp: 'keyup'
+};
+export const eventType = {
+  DxClick: 'dxclick'
+};

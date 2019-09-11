@@ -31,17 +31,18 @@ export class ESEffects {
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
-          .getManufacturersAndProductLines(store.discipline, store.fitting)
+          .getManufacturersAndProductLines(store.discipline, [store.fitting])
           .pipe(
             map(manufacturerQueryResult =>
-              manufacturerQueryResult.length !== 0 ?
-                actions.loadManufacturersSuccess({
-                  manufacturers: manufacturerQueryResult,
-                  noContent: false
-                }) : actions.loadManufacturersSuccess({
-                  manufacturers: manufacturerQueryResult,
-                  noContent: true
-                })
+              manufacturerQueryResult.length !== 0
+                ? actions.loadManufacturersSuccess({
+                    manufacturers: manufacturerQueryResult,
+                    noContent: false
+                  })
+                : actions.loadManufacturersSuccess({
+                    manufacturers: manufacturerQueryResult,
+                    noContent: true
+                  })
             ),
             catchError(err => of(actions.LoadFail({ newError: err })))
           )
@@ -103,28 +104,24 @@ export class ESEffects {
     this.actions$.pipe(
       ofType(actions.changeProductLine),
       withLatestFrom(this.store$.select(store => store.Filters)),
-      filter(
-        value =>
-          value[0].newSelectedProductLine !== undefined &&
-          value[0].newSelectedProductLine !== ''
-      ),
       switchMap(([action, store]) =>
         this.utilService
           .getSelectableProperties(store.fitting, store.selectedProductLine)
           .pipe(
             map(selectablePropertiesResult =>
-              selectablePropertiesResult.components.length !== 0 ?
-                actions.loadSelectablePropertiesContentSuccess({
-                  selectablePropertiesContent:
-                    selectablePropertiesResult.selectableItems,
-                  components: selectablePropertiesResult.components,
-                  noContent: false
-                }) : actions.loadSelectablePropertiesContentSuccess({
-                  selectablePropertiesContent:
-                    selectablePropertiesResult.selectableItems,
-                  components: selectablePropertiesResult.components,
-                  noContent: true
-                })
+              selectablePropertiesResult.components.length !== 0
+                ? actions.loadSelectablePropertiesContentSuccess({
+                    selectablePropertiesContent:
+                      selectablePropertiesResult.selectableItems,
+                    components: selectablePropertiesResult.components,
+                    noContent: false
+                  })
+                : actions.loadSelectablePropertiesContentSuccess({
+                    selectablePropertiesContent:
+                      selectablePropertiesResult.selectableItems,
+                    components: selectablePropertiesResult.components,
+                    noContent: true
+                  })
             ),
             catchError(err => of(actions.LoadFail({ newError: err })))
           )
@@ -149,5 +146,5 @@ export class ESEffects {
     private store$: Store<any>,
     private dataService: DataAccessMsdsService,
     private utilService: UtilsService
-  ) { }
+  ) {}
 }

@@ -3,7 +3,7 @@
  */
 
 import { Store } from '@ngrx/store';
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
@@ -18,7 +18,7 @@ import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss']
 })
-export class FiltersComponent implements OnInit, AfterViewInit {
+export class FiltersComponent implements OnInit {
   @ViewChild('fitting', { static: true }) fittingDropdown: DxSelectBoxComponent;
   @ViewChild('discipline', { static: true })
   disciplineDropdown: DxSelectBoxComponent;
@@ -42,7 +42,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     private filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly utilsService: UtilsService,
     private readonly translateService: TranslateService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.categories = this.utilsService.addFittingsCategories();
@@ -61,20 +61,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     }
   }
 
-  ngAfterViewInit() {
-    const fittingClearButton: HTMLElement = document.getElementById(
-      'fiitingClearButton'
-    );
-    fittingClearButton.classList.add(util.hideClearButton);
-    const disciplineClearButton: HTMLElement = document.getElementById(
-      'disciplineClearButton'
-    );
-    disciplineClearButton.classList.add(util.hideClearButton);
-  }
-
   selectDiscipline(event: any) {
-    event.element.classList.add(util.hideClearButton);
-
     if (!event.itemData) {
       return;
     }
@@ -95,8 +82,6 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   // TO_DO RAI duplicate code with selectDiscipline
   selectFitting(event: any) {
-    event.element.classList.add(util.hideClearButton);
-
     if (!event.itemData) {
       return;
     }
@@ -116,7 +101,13 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   inputValueChangeforDisciplines(event: any) {
     this.currentDisciplineEvent = event.element.classList;
-    this.currentDisciplineEvent.remove(util.hideClearButton);
+
+    if (
+      !this.disciplineDropdown.opened &&
+      !this.currentDisciplineEvent.contains(util.stateDisabled)
+    ) {
+      this.disciplineDropdown.instance.open();
+    }
 
     this.dropdownContentDiscipline = document.querySelector(
       util.dropdownContent
@@ -143,7 +134,13 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   inputValueChangeforFittings(event: any) {
     this.currentFittingEvent = event.element.classList;
-    this.currentFittingEvent.remove(util.hideClearButton);
+
+    if (
+      !this.fittingDropdown.opened &&
+      !this.currentFittingEvent.contains(util.stateDisabled)
+    ) {
+      this.fittingDropdown.instance.open();
+    }
 
     this.dropdownContentFitting = document.querySelector(
       util.dropdownContent
@@ -169,11 +166,12 @@ export class FiltersComponent implements OnInit, AfterViewInit {
   }
 
   resetSearchTextOnCloseDropdownDiscipline() {
-    this.disciplineDropdown.instance.reset();
-    this.disciplineDropdown.value = this.currentDiscipline.name;
-    this.disciplineDropdown.selectedItem = this.currentDiscipline;
+    if (this.disciplineDropdown.value !== this.currentDiscipline.name) {
+      this.disciplineDropdown.instance.reset();
+      this.disciplineDropdown.value = this.currentDiscipline.name;
+      this.disciplineDropdown.selectedItem = this.currentDiscipline;
+    }
     if (this.currentDisciplineEvent) {
-      this.currentDisciplineEvent.add(util.hideClearButton);
       this.currentDisciplineEvent.remove(util.redMarginDropdown);
       this.dropdownContentDiscipline.remove(
         util.redMarginDropdown,
@@ -183,16 +181,25 @@ export class FiltersComponent implements OnInit, AfterViewInit {
   }
 
   resetSearchTextOnCloseDropdownFitting() {
-    this.fittingDropdown.instance.reset();
-    this.fittingDropdown.value = this.currentFitting.name;
-    this.fittingDropdown.selectedItem = this.currentFitting;
+    if (this.fittingDropdown.value !== this.currentFitting.name) {
+      this.fittingDropdown.instance.reset();
+      this.fittingDropdown.value = this.currentFitting.name;
+      this.fittingDropdown.selectedItem = this.currentFitting;
+    }
     if (this.currentFittingEvent) {
-      this.currentFittingEvent.add(util.hideClearButton);
       this.currentFittingEvent.remove(util.redMarginDropdown);
       this.dropdownContentFitting.remove(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );
     }
+  }
+
+  openList(filterComponent: any) {
+    setTimeout(() => {
+      if (!filterComponent.opened) {
+        filterComponent.instance.open();
+      }
+    }, 100);
   }
 }

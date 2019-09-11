@@ -64,7 +64,7 @@ export const initialTreeViewState: TreeViewState = {
 export const initialFiltersState: FiltersState = {
   discipline: 'Piping',
   fitting: 'bend',
-  selectedProductLine: ''
+  selectedProductLine: undefined
 };
 
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
@@ -114,7 +114,10 @@ export const getTreeViewState = createFeatureSelector<TreeViewState>(
 
 export const getManufacturers = createSelector(
   getTreeViewState,
-  (state: TreeViewState) => ({ manufacturers: state.manufacturers, noContent: state.noContent })
+  (state: TreeViewState) => ({
+    manufacturers: state.manufacturers,
+    noContent: state.noContent
+  })
 );
 
 export const getTreeViewLoadingScreen = createSelector(
@@ -174,7 +177,8 @@ const treeViewReducer = createReducer(
     (state, { showTreeViewLoading }): TreeViewState => ({
       ...state,
       showTreeViewLoading,
-      manufacturers: showTreeViewLoading ? [] : state.manufacturers
+      manufacturers: showTreeViewLoading ? [] : state.manufacturers,
+      noContent: showTreeViewLoading ? false : state.noContent
     })
   )
 );
@@ -201,7 +205,7 @@ const filtersReducer = createReducer(
       ...state,
       selectedProductLine: newSelectedProductLine
         ? newSelectedProductLine
-        : state.selectedProductLine
+        : undefined
     })
   ),
   on(ESActions.InitiliazeTreeView, (state): FiltersState => ({ ...state }))
@@ -239,7 +243,8 @@ const selectablePropertiesReducer = createReducer(
       showSelectablePropertiesLoading,
       selectablePropertiesContent: showSelectablePropertiesLoading
         ? {}
-        : state.selectablePropertiesContent
+        : state.selectablePropertiesContent,
+      noContent: showSelectablePropertiesLoading ? false : state.noContent
     })
   )
 );
