@@ -721,7 +721,7 @@ endRun() {
     this.currentRowIndexOnEdit = ekp.row.rowIndex;
     if (event.tag) {
       this.customSizeItem = new CustomSizeViewModel();
-      this.customSizeItem.size = event.name;
+      //this.customSizeItem.size = event.name;
       this.addCustomSizeVisible = true;
     } else {
       let value;
@@ -739,6 +739,11 @@ endRun() {
       this.newRunInfo = ekp;
       this.loadingEvent.emit(true);
     }
+  }
+
+  showCreateNewSize() {
+    this.customSizeItem = new CustomSizeViewModel();
+    this.addCustomSizeVisible = true;
   }
 
   onCreateCustomSize(customSize: CustomSizeData) {
