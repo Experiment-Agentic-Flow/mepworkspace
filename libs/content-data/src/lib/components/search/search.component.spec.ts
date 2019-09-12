@@ -35,7 +35,8 @@ describe('SearchComponent', () => {
     },
     loadAll(contentData) {},
     selectRowItem(item) {},
-    onAddNewBDItem(item) {}
+    onAddNewBDItem(item) {},
+    clearContentData() {}
   };
 
   const licenseFacadeStub = {
@@ -89,6 +90,15 @@ describe('SearchComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should clear content data results in the grid', () => {
+    const facade = TestBed.get(ContentDataFacade);
+    const clearContentDataSpy = spyOn(facade, 'clearContentData');
+
+    component.onSearch();
+
+    expect(clearContentDataSpy).toHaveBeenCalled();
+  });
+  
   it('should hide imperial checkbox when isUkLicenseFlag$ is true', () => {
     expect(component.isUkLicenseFlag$).toBeDefined;
 

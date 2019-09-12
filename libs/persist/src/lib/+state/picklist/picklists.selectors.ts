@@ -1,6 +1,7 @@
 import { FlatSystemsView } from './../../ticksheet/models/flatSystem.model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PICKLISTS_FEATURE_KEY, PicklistsState } from './picklists.reducer';
+import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 
 // Lookup the 'Picklists' feature state managed by NgRx
 const getPicklistsState = createFeatureSelector<PicklistsState>(PICKLISTS_FEATURE_KEY);
@@ -143,6 +144,21 @@ const getAllJobItemPicklists = createSelector(
   }
 );
 
+const getCustomItemAvailable = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => {
+    if (state.listTakeoffParts && state.customItemId) {
+      const target = state.listTakeoffParts.find( x => x.fittingEntryId === state.customItemId);
+      return target;
+    }
+   } 
+);
+
+const getIsCreatingJobItem = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => state.isCreatingJobItem
+);
+
 export const picklistsQuery = {
   getLoaded,
   getPicklistCreating,
@@ -163,5 +179,7 @@ export const picklistsQuery = {
   getTakeoffItemPricing,
   getJobItemPicklists,
   getNonJobItemPicklists,
-  getAllJobItemPicklists
+  getAllJobItemPicklists,
+  getCustomItemAvailable,
+  getIsCreatingJobItem
 };
