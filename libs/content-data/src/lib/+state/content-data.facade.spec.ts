@@ -8,6 +8,7 @@ import { FittingDataFilter, ContentDataService, contentDataQuery } from '@hcwork
 import { of } from 'rxjs/internal/observable/of';
 import { take } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
+import { EstimateSelected } from '@hcworkspace/persist';
 
 describe('ContentDataFacade', () => {
   const initialState: ContentDataState = {
@@ -56,10 +57,12 @@ describe('ContentDataFacade', () => {
     expect(facade.loaded$).toBeDefined;
     expect(facade.loaded$).toBeObservable;
 
+    const emits=[];
     facade.loaded$.subscribe(loaded => {
-      expect(loaded).toBeDefined();
-      expect(loaded).toEqual(false);
+      emits.push(loaded);
     });
+
+    expect(emits).toEqual([false]);
   });
 
   it('selectedContentId$ should return the selectedContentId$', () => {
@@ -77,16 +80,17 @@ describe('ContentDataFacade', () => {
     expect(facade.selectedContentId$).toBeDefined;
     expect(facade.selectedContentId$).toBeObservable;
 
+    const emits=[];
     facade.selectedContentId$.subscribe(selectedId => {
-      expect(selectedId).toBeDefined();
-      expect(selectedId).toEqual(SELECTED_ID);
+      emits.push(selectedId);
     });
+    expect(emits).toEqual([SELECTED_ID]);
   });
 
   it('allContentData$ should return the allContentData$', () => {
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contentDataQuery.getAllContentData) {
-        return of([]);
+        return of('all-content-data');
       }
       return EMPTY;
     });
@@ -97,16 +101,18 @@ describe('ContentDataFacade', () => {
     expect(facade.allContentData$).toBeDefined;
     expect(facade.allContentData$).toBeObservable;
 
+    const emits=[];
     facade.allContentData$.subscribe(allContentData => {
-      expect(allContentData).toBeDefined();
-      expect(allContentData).toEqual([]);
+      emits.push(allContentData)
     });
+
+    expect(emits).toEqual(['all-content-data']);
   });
 
   it('selectedContentData$ should return the selectedContentData$', () => {
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contentDataQuery.getSelectedContentData) {
-        return of([]);
+        return of('selected-content-data');
       }
       return EMPTY;
     });
@@ -116,11 +122,13 @@ describe('ContentDataFacade', () => {
 
     expect(facade.selectedContentData$).toBeDefined;
     expect(facade.selectedContentData$).toBeObservable;
+    const emits=[];
 
-    facade.allContentData$.subscribe(contentData => {
-      expect(contentData).toBeDefined();
-      expect(contentData).toEqual([]);
+    facade.selectedContentData$.subscribe(contentData => {
+      emits.push(contentData);
     });
+
+    expect(emits).toEqual(['selected-content-data']);
   });
 
   it('should dispatch a RowItemSelected action', () => {
@@ -138,13 +146,18 @@ describe('ContentDataFacade', () => {
 
   describe('grid Columns', () => {
     it('should load gridColumns$ on ctor', () => {
+      const contentDataService = TestBed.get(ContentDataService);
+      contentDataService.getGridColumns = ()=>of(['column 1','column 2']);
       const contentDataFacade = TestBed.get(ContentDataFacade);
 
       expect(contentDataFacade.gridColumns$).toBeDefined;
 
+      const emits=[];
       contentDataFacade.gridColumns$.pipe(take(1)).subscribe(columns => {
-        expect(columns).toBeDefined();
+        emits.push(columns);
       });
+
+      expect(emits).toEqual([['column 1', 'column 2']]);
     });
   });
 

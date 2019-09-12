@@ -70,6 +70,9 @@ export interface PicklistsState {
   selectedItemSize: string;
   takeoffItemPricing: PricingViewModel;
   creating: boolean;
+  customItemId: string;
+  isCreatingJobItem: boolean;
+
 }
 
 export interface PicklistsPartialState {
@@ -90,7 +93,9 @@ export const initialPicklistState: PicklistsState = {
   selectedItemSizes: [],
   selectedItemSize: null,
   takeoffItemPricing: null,
-  creating: false
+  creating: false,
+  customItemId: null,
+  isCreatingJobItem: false
 };
 
 export function picklistsReducer(state: PicklistsState = initialPicklistState, action: PicklistsAction): PicklistsState {
@@ -158,7 +163,7 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       state = {
         ...state,
         loadedTakeoffParts: true,
-        listTakeoffParts: action.payload
+        listTakeoffParts: action.payload,
       }
       break;
     }
@@ -167,21 +172,23 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       state = {
         ...state,
         selectedTakeoffItemId: action.payload,
-        selectedItemSizes: target.sizes
+        selectedItemSizes: target.sizes,
+        isCreatingJobItem: false
+        // customItemId: null
       };
       break;
     }
     case PicklistsActionTypes.CreateNewItem: {
       state = {
         ...state,
-        loadedTakeoffParts: false
+        customItemId: null
       };
       break;
     }
     case PicklistsActionTypes.CustomItemAdded: {
       state = {
         ...state,
-        loadedTakeoffParts: true,
+        customItemId: action.payload
       };
       break;
     };
@@ -192,6 +199,15 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
+
+    case PicklistsActionTypes.CreateNewJobItem: {
+      state = {
+        ...state,
+        isCreatingJobItem: true
+      };
+      break;
+    }
+
     case PicklistsActionTypes.SelectedItemPriceLoaded: {
       state = {
         ...state,

@@ -4,6 +4,7 @@ import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
 import { FittingDataFilter } from '../../models/fitting-data-filter.model';
 import { Subscription } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-search',
@@ -16,7 +17,9 @@ export class SearchComponent implements OnInit {
   createItemText: string;
   searchTermSubscription: Subscription;
   manufacturers:[];
-  constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade) {}
+  isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
+
+  constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade, private licenseFacade: LicenseFacade) {}
 
   ngOnInit() {
     this.initSearchTerm();

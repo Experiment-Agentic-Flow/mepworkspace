@@ -1,4 +1,4 @@
-import { PersistConfigService, TakeoffDataModel, EstimatesFacade, CanvasCommandRequest } from '@hcworkspace/persist';
+import { PersistConfigService, TakeoffDataModel, EstimatesFacade, CanvasCommandRequest, PicklistsFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
@@ -94,6 +94,7 @@ describe('TakeoffComponent', () => {
   let estimatesFacadeStub: EstimatesFacade;
   let contentDataServiceStub: ContentDataService;
   let ticksheetStub: TicksheetService;
+  let picklistsStub: PicklistsFacade;
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -108,6 +109,11 @@ describe('TakeoffComponent', () => {
     commandArgs: 'args',
     message: 'mockCommand'
   };
+
+  picklistsStub = <any> {
+    isCreatingJobItem$: of()
+  }
+
 
   takeoffFacadeStub = <any>{
     loaded$: of([]),
@@ -318,7 +324,8 @@ describe('TakeoffComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
-        { provide: TicksheetService, useFactory: () => ticksheetStub}
+        { provide: TicksheetService, useFactory: () => ticksheetStub},
+        { provide: PicklistsFacade, useFactory: () => picklistsStub }
       ]
     }).compileComponents();
   }));
