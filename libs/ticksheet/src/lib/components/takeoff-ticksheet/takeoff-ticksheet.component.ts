@@ -313,7 +313,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onloadPriceAndLabor() {
     this.picklistFacade.takeoffItemPricing$.pipe(takeWhile(() => this.alive)).subscribe(pricing => {
       if (pricing) {
-       // this.cancelRunOnSizeChange();
+        this.cancelRunOnSizeChange();
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
         if (this.initNewRun) {
