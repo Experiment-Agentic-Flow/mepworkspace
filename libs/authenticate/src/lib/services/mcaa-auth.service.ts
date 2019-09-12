@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Store } from '@ngrx/store';
-import { AuthState } from '@hcworkspace/persist';
 import { catchError } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -10,17 +8,17 @@ import { LogsFacade } from '@hcworkspace/logger';
 export class McaaAuthService {
   private webLemUrl = 'http://localhost:49792/v1/members/';  // TODO!!!: URL & endpoints TBC, then move into environment.ts
 
-  constructor(private httpClient: HttpClient, private store: Store<{ auth: AuthState }>, private logsFacade: LogsFacade) { }
+  constructor(private httpClient: HttpClient, private logsFacade: LogsFacade) { }
 
-  isTokenValid(token: string) {
-    return this.httpClient.get(this.webLemUrl + '/ValidateToken?membertoken=' + token).pipe(
+  isTokenValid(token: string): Observable<boolean> {
+    return this.httpClient.get<boolean>(this.webLemUrl + 'ValidateToken/' + token).pipe(
       catchError(this.handleError('McaaAuthService.isTokenValid', false)
       ));
   }
 
-  hasTokenExpired(token: string) {
-    return this.httpClient.get(this.webLemUrl + '/HasTokenExpired?membertoken=' + token).pipe(
-      catchError(this.handleError('McaaAuthService.hasTokenExpired', false)
+  hasTokenExpired(token: string): Observable<boolean> {
+    return this.httpClient.get<boolean>(this.webLemUrl + 'HasTokenExpired/' + token).pipe(
+      catchError(this.handleError('McaaAuthService.hasTokenExpired', true)
       ));
   }
 
