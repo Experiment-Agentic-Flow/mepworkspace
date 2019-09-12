@@ -11,9 +11,10 @@ import { EffectsModule } from '@ngrx/effects';
 import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
 import { LoggerModule } from '@hcworkspace/logger';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { McaaAuthService } from './services/mcaa-auth.service';
 
 export const authenticateRoutes: Route[] = [
-  {path: 'eula', component: EulaComponent}
+  { path: 'eula', component: EulaComponent }
 ];
 @NgModule({
   imports: [
@@ -24,20 +25,16 @@ export const authenticateRoutes: Route[] = [
     LoggerModule,
     FeatureToggleModule,
     StoreModule.forFeature('auth', authreducer),
-    EffectsModule.forFeature([AuthEffects]),
-
+    EffectsModule.forFeature([AuthEffects])
   ],
   declarations: [LoginComponent, SettingsMenuComponent, EulaComponent],
-  exports: [SettingsMenuComponent, LoginComponent, EulaComponent]
-  ,
-  providers: [ {
+  exports: [SettingsMenuComponent, LoginComponent, EulaComponent],
+  providers: [{
     provide: HTTP_INTERCEPTORS,
     useClass: HttpinterceptService,
     multi: true
-  },
-],
+    },
+    McaaAuthService
+  ]
 })
-export class AuthenticateModule {}
-
-
-
+export class AuthenticateModule { }
