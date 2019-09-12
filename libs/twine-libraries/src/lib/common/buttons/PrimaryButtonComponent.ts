@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core"
+import { Component, Input } from "@angular/core"
 import { Router } from "@angular/router"
 import { TextButton } from "./TextButton"
 import { LocalizationManager } from "../localization/LocalizationManager"
@@ -24,7 +24,6 @@ export class PrimaryButtonComponent extends TextButton {
     @Input() rightIcon = true;
     // onButton won't fire if routerLink is set
     @Input() routerLink: string;
-    @Input() isButtonMedium: boolean = false;
     @Input() isColorChanged: boolean = false;
 
     constructor(private router: Router) {

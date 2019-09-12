@@ -11,11 +11,11 @@ import {
   TicksheetService,
   PicklistsFacade,
   TakeoffFacade,
-  TakeoffViewModel,
-  TakeoffService
+  TakeoffService,
+  TakeoffPartView
 } from '@hcworkspace/persist';
 import { ContentDataService } from '@hcworkspace/content-data';
-import { of, BehaviorSubject } from 'rxjs';
+import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent, Scale } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
@@ -24,7 +24,8 @@ import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
-import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
+import { hot, getTestScheduler } from '@nrwl/nx/testing';
+import { PricingViewModel } from 'libs/persist/src/lib/item/models/pricingview-model';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
@@ -165,6 +166,7 @@ describe('TakeoffTicksheetComponent', () => {
   ];
 
   const picklistFacadeStub = <any>{
+    customItem$: of(),
     allPicklistParts$: of([]),
     allPicklists$: of([]),
     takeoffPicklistId$: of({}),
@@ -178,7 +180,8 @@ describe('TakeoffTicksheetComponent', () => {
     takeoffItemPricing$: of([]),
     addCustomSize() {},
     selectItemSize(val, idx) {},
-    createNewBDItem(id){}
+    createNewBDItem(id){},
+    selectTakeoffItem(id) {}
   };
 
   beforeEach(async(() => {
@@ -516,6 +519,23 @@ describe('TakeoffTicksheetComponent', () => {
 
       expect(takeoffInstructionsStub).toBeUndefined();
     });
+  });
+
+  it('should select a takeoff item when a custom item becomes available', async () => {
+    const part: TakeoffPartView = <any> {
+      fittingEntryId: 'abc'
+    }
+
+    const picklistFacade: PicklistsFacade  = TestBed.get(PicklistsFacade);
+    picklistFacade.customItem$ = of(part);
+
+    const spy = spyOn(picklistFacade, 'selectTakeoffItem');
+
+    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    testFixture.detectChanges();
+    await testFixture.whenStable();
+
+    expect(spy).toHaveBeenCalled();
   });
 
   describe('Scale instructions', () => {
