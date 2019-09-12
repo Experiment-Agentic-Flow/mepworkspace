@@ -37,3 +37,6 @@
   font-size: 14px;
   color: black;
 }
+.delete-textinput:focus {
+  border-bottom: 2px solid #009AD9;
+}
