@@ -13,10 +13,7 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 export class AppComponent implements OnInit {
   title = 'elementselector';
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-    const url = new URL(window.location.href);
-    UserConfig.setParameters(url);
-  }
+  ngOnInit() {}
 }
