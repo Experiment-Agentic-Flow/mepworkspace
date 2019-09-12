@@ -71,8 +71,13 @@ describe('SearchComponent', () => {
     const facade = TestBed.get(ContentDataFacade);
     const loadAllSpy = spyOn(facade, 'loadAll');
 
+    spyOn(component.displayGridSpinner$, 'emit');
+    spyOn(component.noDataGridText$, 'emit');
+
     component.onSearch();
 
+    expect(component.noDataGridText$.emit).toHaveBeenCalled();
+    expect(component.displayGridSpinner$.emit).toHaveBeenCalled();
     expect(loadAllSpy).toHaveBeenCalled();
   });
 

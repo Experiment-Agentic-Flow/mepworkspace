@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
+import { Observable, of } from 'rxjs';
 
 @Component({
   selector: 'mep-item-details',
@@ -6,5 +7,10 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./item-details.component.scss']
 })
 export class ItemDetailsComponent implements OnInit {
-  ngOnInit() {}
+  @Input() displayDetailsSpinner$: Observable<boolean>;
+  @Input() noDataDetailsText$: Observable<string>;
+
+  ngOnInit() {
+    this.noDataDetailsText$ = of('Please select an item to show more details');
+  }
 }
