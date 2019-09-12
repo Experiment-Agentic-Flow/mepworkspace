@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, AfterViewChecked, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, AfterViewChecked } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
@@ -10,7 +10,6 @@ import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
 import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
-import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'wbs-items-container',
@@ -18,20 +17,10 @@ import { Guid } from 'guid-typescript';
   styleUrls: ['./wbs-items-container.component.scss']
 })
 export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
-  // To find child wbs collection
-  //@Input() childInputLevels: WbsVM[];
-  //@Input() hierarchyLevelsApplied: number;
-  //@Input() isNewLevel: Boolean;
-  // wbs hierarchies
   @Input() wbsHierarchies;
-  // wbs type table
-  @Input() wbsType;
-  @Input() allInputLevels: WbsVM[];
   @Input() level: WbsVM;
   @Input() allLevels: WbsVM[];
-  @Input() levelOne: WbsVM;
 
-  public description: TextInputLogic;
   // Object to assign wbs children to collection
   public hierarchyLevelsGroupObj: WbsVM;
   public focusHelper = new FocusHelper();
@@ -46,75 +35,29 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   deleteText: string = '';
   wbsCollection: WbsVM[] = [];
 
-  constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {
-    this.description = new TextInputLogic();
-  }
+  constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {}
 
   ngOnInit() {
     const moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
-    if (!this.adding) {
-      if (this.allLevels) {
-        this.levels = this.allLevels;
-      }
-    }
-    // if (this.levels && this.levels.length > 0) {
-    //   if (this.levels[0].levelNo === 1) {
-    //     this.allInputLevels = this.levels;
-    //   }
-    //  }
-
-    if (this.levelOne) {
-      this.scrollToBottom();
-      this.focusHelper.requestFocusOnId('wbs-code-' + this.levelOne.id);
-    }
-
-    if (this.wbsType) {
-      this.wbsTypeData = this.wbsType;
-    }
   }
 
-  get disableExistingRows(): boolean {
-    if (this.checkNewRowsOrPendingEditAvailable(this.levels)) {
-      return true;
-    } else {
-      return false;
-    }
-  }
+  childLevelsEventHander($event) {
+    if (this.isDisabled || this.level.wbsHasError) return;
 
-  checkNewRowsOrPendingEditAvailable(childLevels: WbsVM[]): boolean {
-    for (let i = 0; i < childLevels.length; i++) {
-      let levelData = childLevels[i];
-      if (levelData.isNewParentWbs || levelData.pendingEdit) return true;
-      if (levelData.childrenLevels.length > 0) {
-        let isDataValid = this.checkNewRowsOrPendingEditAvailable(levelData.childrenLevels);
-        if (isDataValid) return true;
-      }
-    }
-    return false;
-  }
-
-  childLevelsEventHander($event, level: WbsVM) {
-    if (this.checkNewRowsOrPendingEditAvailable(this.levels)) return;
-    let hierarchy = this.wbsHierarchies[level.levelNo];
+    let hierarchy = this.wbsHierarchies[this.level.levelNo];
     let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.wbsType = hierarchy;
-    hierarchyInitalLevel.levelNo = level.levelNo + 1;
-    hierarchyInitalLevel.parentWorkBreakDownId = level.id;
+    hierarchyInitalLevel.levelNo = this.level.levelNo + 1;
+    hierarchyInitalLevel.parentWorkBreakDownId = this.level.id;
     hierarchyInitalLevel.workBreakDownTypeId = hierarchy.id;
-    level.childrenLevels.push(hierarchyInitalLevel);
+    this.level.childrenLevels.push(hierarchyInitalLevel);
     this.allLevels.push(hierarchyInitalLevel);
     this.scrollToBottom();
-    this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);
-  }
-
-  childWbsLevels(): WbsVM[] {
-    const childWbsLevels = [];
-    let hierarchyChildLevels = new WbsVM();
-    hierarchyChildLevels.name = this.wbsHierarchies.map(i => i.name)[1];
-    childWbsLevels.push(hierarchyChildLevels);
-    return childWbsLevels;
+    setTimeout(() => {
+      hierarchyInitalLevel.codeInput.input.nativeElement.focus();
+    });
   }
 
   private scrollToBottom() {
@@ -160,19 +103,14 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     this.levels.remove(wbs);
   }
 
-  moreClicked(key: string, wbs: WbsVM) {
+  moreClicked(key: string) {
     if (key == 'delete') {
       if (this.added) {
-        this.deleteWbs(wbs);
+        this.deleteWbs(this.level);
       } else {
-        this.showDeletePopup(wbs);
+        this.showDeletePopup(this.level);
       }
-      console.log('check');
     }
-  }
-
-  isAdded(val: boolean) {
-    this.added = val;
   }
 
   private _keyCantDeleteModal: string = '#cantDeleteModal';
@@ -258,5 +196,13 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   get gridContainerHeight(): string {
     return window.document.body.clientHeight - 280 + 'px';
+  }
+
+  get isDisabled(): boolean {
+    if (this.level.isNewParentWbs) {
+      return false;
+    } else {
+      return this.allLevels.any(level => level.id !== this.level.id && level.wbsHasError);
+    }
   }
 }

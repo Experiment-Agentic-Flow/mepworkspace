@@ -66,7 +66,9 @@ export class WbsComponent implements OnInit, OnDestroy {
     wbs.levelNo = 1;
     this.wbses.push(wbs);
     this.allWbses.push(wbs);
-    this.levelOneObj = wbs;
+    setTimeout(()=>{
+      wbs.codeInput.input.nativeElement.focus();
+    });
   }
 
   // checkNewRowsOrPendingEditAvailable(childLevels: WbsVM[]): boolean {
