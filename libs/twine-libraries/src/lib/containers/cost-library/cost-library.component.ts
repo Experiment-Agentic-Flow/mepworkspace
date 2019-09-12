@@ -72,6 +72,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.library = new LibraryDataVM();
 
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
+    this.costCenterInput.validatorBlur = () => this.validateCostCenterInputBlur();
     this.costCenterInput.showError = false;
   }
 
@@ -428,7 +429,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
+    this.costCenterInput.errorCode = '';
+    return true;
+  }
 
+  validateCostCenterInputBlur() {
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.trim().toLowerCase();
       if (this.library.costCenters.any(p => p.name.toLowerCase() === ln)) {
@@ -436,7 +441,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         return false;
       }
     }
-    this.costCenterInput.errorCode = '';
     return true;
   }
 
