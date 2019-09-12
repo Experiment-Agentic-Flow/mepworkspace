@@ -32,7 +32,7 @@ describe('SearchButtonsComponent', () => {
   contentDataServiceStub = <any>{
     setSearchItemStatus: () => {},
     setJobItemStatus: () => {},
-    setFittingEntryId: () => {},
+    setItemEntryId: () => {},
     get searchItemStatus$() {
       return of(false);
     },
