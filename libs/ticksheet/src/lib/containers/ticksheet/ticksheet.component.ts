@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, Inject, LOCALE_ID } from '@angular/core';
-import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel } from '@hcworkspace/persist';
+import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel, PicklistsFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { takeWhile } from 'rxjs/operators';
 import { getLocaleCurrencySymbol } from '@angular/common';
@@ -32,6 +32,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   loadTickSheetBusy$ = this.takeoffFacade.loaded$;
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
   takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
+  isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
   constructor(
@@ -40,6 +41,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private router: Router,
     private ticksheetService: TicksheetService,
+    private picklistFacade: PicklistsFacade,
     @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
