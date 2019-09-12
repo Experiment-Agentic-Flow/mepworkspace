@@ -58,12 +58,20 @@ export class PricedItemsPage {
     closeoutLink = browser.element(by.css('[data-test="button-next"]'));
 
     async isGroupCollapsed(requiredHeaderRowText) {
-        const groupIsCollapsed = await this.getGroupToggleArrow(requiredHeaderRowText).element(by.className('dx-datagrid-group-closed')).isDisplayed().then(()=>{
+        const groupIsCollapsed = await this.getGroupToggleArrow(requiredHeaderRowText).element(by.className('dx-datagrid-group-closed')).isDisplayed().then(() => {
             return true;
-        },()=>{
+        }, () => {
             return false;
         })
         return groupIsCollapsed;
+    }
+
+    async isGridCellHighlighted(rowIndex: number) {
+        const gridCellClass = await this.getGridCell(rowIndex, PricedItemsGridColumns.Price).getAttribute('class');
+        if (gridCellClass.includes('info-cell-value'))
+            return true;
+        else
+            return false;
     }
 
     getRequiredCellValue(row, column: PricedItemsGridColumns) {
@@ -345,13 +353,12 @@ export class PricedItemsPage {
     }
 
     clickCancelChangesIcon(): void {
-        this.gridEditInputBox.click();
         this.cancelChangesIcon.click();
     }
 
     isSelectRowCheckboxSelected() {
         return this.getAllSelectRowCheckboxes().then((allCheckboxes) => {
-            const allSelectRowCheckboxes= [];
+            const allSelectRowCheckboxes = [];
             for (let i = 0; i < allCheckboxes.length; i++) {
                 allSelectRowCheckboxes.push(allCheckboxes[i].element(by.tagName('input')).getAttribute('value').then((isDisplayed) => {
                     return isDisplayed === 'true' ? true : false

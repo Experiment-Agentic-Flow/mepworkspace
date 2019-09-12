@@ -65,39 +65,15 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     private nameof = <T>(name: keyof T) => name;
   
     constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService,
-        //private itemRowService: ItemRowService,
         private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
     }
 
     // Experiment; remove when done
-    generateItems(num: number) {
-        if (num == 0) return;
-        this.library.items.clear();
-
-        let digits = 3;
-        if (num == 1000) {
-            digits = 4;
-        } else if (num == 10000) {
-            digits = 5;
-        }
-
-        for (let i = 0; i < num; i++) {
-            let code = this.padDigits(i + 1, digits);
-            let item = new ItemDto();
-            item.id = item.code = code;
-            item.libraryId = this.library.id;
-            this.library.items.push(Item.fromDto(item, undefined, undefined, undefined, undefined));
-        }
-        this.buildItemRows(this.library.items);
-    }
-
+    @Input() useOptimize = false;
     private padDigits(num: number, digits: number) {
         return Array(Math.max(digits - String(num).length + 1, 0)).join('0') + num;
     }
-
-    useOptimize = false;
-    showOptimize = false;
 
     private initializeForNewLibrary() {
         const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
@@ -122,6 +98,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //this.initializeForNewLibrary();
         const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
         this.contentWrapper = elems[0] as HTMLDivElement;
+
+        const holders: {[key: string]: string} = {};
+        holders['code'] = LocalizationManager.getElementText('IFIR_Code');
+        holders['description'] = LocalizationManager.getElementText('IFIR_Description');
+        holders['formulaId'] = LocalizationManager.getElementText('IFIR_Formula');
+        holders['takeoffUnit'] = LocalizationManager.getElementText('IFIR_Unit');
+        holders['costTypes'] = LocalizationManager.getElementText('IFIR_CostTypes');
+        ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
     }
 
     ngAfterViewChecked() {

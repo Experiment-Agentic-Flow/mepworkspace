@@ -28,7 +28,6 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -154,6 +153,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               {
                 this.itemsContainerComponent.costCenterSwitched(ccVM, undefined);
               }
+              this.getLastModified();
             },
             error => {
               // TODO: Show error to user?
@@ -168,6 +168,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.library.lastModified = value.library.lastModified;
       this.library.lastModifiedBy = value.library.lastModifiedBy;
     }
+  }
+
+  private getLastModified() {
+    this.costLibraryService.getById(this.library.id).subscribe(
+      (data: LibraryDataDto) => {
+        this.library.lastModified = data.lastModified;
+        this.library.lastModifiedBy = data.lastModifiedBy;
+      }
+    );
   }
 
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
@@ -261,10 +270,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
       .update(this.library.id, patch)
       .subscribe(
-        () => {
+        (data: LibraryDataDto) => {
           library.addWbsType(addMe);
           this.chipPanelService.chipAdded.emit({panelId: "panelWbsTypes", vm: addMe});
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
@@ -292,9 +303,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
     .update(this.library.id, patch)
     .subscribe(
-        () => {
+        // TODO: Uncomment when removing WBS is ready
+        (/*data: LibraryDataDto*/) => {
           this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
           this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
+          //this.library.lastModified = data.lastModified;
+          //this.library.lastModifiedBy = data.lastModifiedBy;
         },
         err => console.log(err) // TODO: Handle error correctly.
     );
@@ -337,6 +351,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterService.add(dto).subscribe(
         data => {
           this.costCenterAdded(data);
+          this.getLastModified();
         },
         error => {
           // TODO: Show error to user?
@@ -389,6 +404,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.itemsContainerComponent.costCenterDeleted(cc.name);
           
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
+          this.getLastModified();
         },
         error => console.log("Error deleting cost center", error)
       );
@@ -399,6 +415,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.library.costCenters.remove(cc);
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
           this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
+          this.getLastModified();
         },
         error => console.log("Error deleting cost center", error)
       );
@@ -558,7 +575,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameCode = "Mix"
     costType.displayNameRate = "Rate"
     costType.displayNameUnitCost = "Unit Cost"
-  
+    costType.iconName = CostTypeVM.iconNames.Labor
+    
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
@@ -571,6 +589,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameCode = "Mix"
     costType.displayNameRate = "Rate"
     costType.displayNameUnitCost = "Unit Cost"
+    costType.iconName = CostTypeVM.iconNames.Labor
   
     library.systemCostTypes.push(costType);
 
@@ -585,6 +604,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameRate = "Price";
     costType.displayNameUnitCost = "Unit Cost";
     costType.displayNameQuantityAdjustment = "Waste";
+    costType.iconName = CostTypeVM.iconNames.Material;
 
     library.systemCostTypes.push(costType);
 
@@ -599,6 +619,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameRate = "Price";
     costType.displayNameUnitCost = "Unit Cost";
     costType.displayNameQuantityAdjustment = "Waste";
+    costType.iconName = CostTypeVM.iconNames.Material;
 
     library.systemCostTypes.push(costType);
 
@@ -613,6 +634,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameRate = "Rate";
     costType.displayNameUnitCost = "Unit Cost";
     library.systemCostTypes.push(costType);
+    costType.iconName = CostTypeVM.iconNames.Equipment;
 
     costType = new CostTypeVM();
     costType.id = "6";
@@ -622,6 +644,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameConversion = "Productivity";
     costType.displayNameUnit = "Productivity Unit";
     costType.displayNameUnitCost = "Unit Cost";
+    costType.iconName = CostTypeVM.iconNames.Subcontractor;
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
@@ -630,6 +653,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.code = "Other";
     costType.name = "Other";
     costType.displayNameUnitCost = "Unit Cost"
+    costType.iconName = CostTypeVM.iconNames.Other;
     library.systemCostTypes.push(costType);
 
     //wbs types

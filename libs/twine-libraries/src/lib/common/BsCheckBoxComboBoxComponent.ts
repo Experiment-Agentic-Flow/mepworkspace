@@ -46,7 +46,28 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
 
     // May follow simple-text-input's
     get borderBottom() {
-        return BaseInputLogic.getBorderBottom(this);
+        if (this.hasError)
+            return "2px solid #E72B2D";
+        else if (this.focused)
+            return "2px solid #009AD9";
+        else if (!this.isCssNoBorder)
+            return "1px solid #EAEAEF";
+        
+        return "none";
+    }
+
+    get backgroundColor() {
+        if (this.disabled)
+            return "#F9F9FB";
+
+        return "white";
+    }
+
+    get color() {
+        if (this.disabled)
+            return "#9D9DA6";
+
+        return "#363545";
     }
 
     constructor(private changeDetectionRef: ChangeDetectorRef) {
