@@ -17,7 +17,7 @@
         </div>
       </div>
 
-      <div class="col-3" style="border: 1px solid rgb(213, 213, 218)" [ngClass]= "wbs.name.hasError || isDisabled?'disableClickEvent':'enableClickEvent'">
+      <div class="col-3" style="border: 1px solid rgb(213, 213, 218)" [ngClass]= "(wbs.name.hasError || isDisabled)?'disableClickEvent':'enableClickEvent'">
         <text-input
           #textCode
           [id]="'wbs-code-' + wbsLevel.id"

@@ -2,6 +2,7 @@ import { WbsTypeVM } from './wbstype';
 import { WbsDto } from '../dto/wbs';
 import { WbsEntity } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
+import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 
 export class WbsVM {
   id: string;
@@ -17,6 +18,8 @@ export class WbsVM {
   pendingDelete?: boolean = false;
   pendingDuplicate?: boolean = false;
   levelNo: number;
+  codeInput: TextInputComponent;
+  descriptionInput: TextInputComponent;
   childrenLevels: WbsVM[] = [];
   workBreakDownTypeId: string;
   lastModified: Date;
@@ -44,8 +47,8 @@ export class WbsVM {
     const dto = new WbsDto();
     dto.id = this.id;
     dto.libraryId = this.libraryId;
-    dto.code = this.code.value.trim();
-    dto.name = this.name.value.trim();
+    dto.code = this.code != null && this.code.value != null ? this.code.value.trim() : undefined;
+    dto.name = this.name != null && this.name.value != null ? this.name.value.trim() : undefined;
     dto.quantity = this.quantity;
     dto.unit = this.unit;
     dto.parentWorkBreakDownId = this.parentWorkBreakDownId;

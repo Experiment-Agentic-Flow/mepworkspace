@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
@@ -21,16 +21,25 @@ export class WbsItemRowComponent implements OnInit {
   @Input() hierarchies: any;
   @Input() isDisabled: boolean;
   // wbs type
-  @Input() wbsType: WbsVM;
   @Input() wbsLevel: WbsVM;
   @Input() allWbsLevels: WbsVM[];
 
-  @Output() onNewRow = new EventEmitter<string>();
-  @Output() isRowAdded = new EventEmitter<boolean>();
-  @Output() onUpdatedRow = new EventEmitter<WbsVM>();
   @Output() onMoreMenu = new EventEmitter<string>();
   // childLevels to notify parent event (wbsItemsContainer)
   @Output() childLevels = new EventEmitter<any>();
+
+  @ViewChild('textCode', { static: false })
+  set setTextCode(value: TextInputComponent) {
+    if (this.wbs) {
+      this.wbs.codeInput = value;
+    }
+  }
+  @ViewChild('textDescription', { static: false })
+  set setTextDescription(value: TextInputComponent) {
+    if (this.wbs) {
+      this.wbs.descriptionInput = value;
+    }
+  }
 
   // wbs items collection
   public allWbses: WbsVM[];
@@ -89,7 +98,6 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   moreClicked(key: string) {
-    this.isRowAdded.emit(this.isNewRow);
     this.onMoreMenu.emit(key);
   }
 
@@ -140,20 +148,6 @@ export class WbsItemRowComponent implements OnInit {
     }
 
     if (this.isNewRow) {
-      // const wbsDto = new WbsDto();
-      // wbsDto.name = desc;
-      // wbsDto.code = code;
-
-      // if (this.wbsLevel) {
-      //   wbsDto.workBreakDownTypeId = this.wbsLevel.workBreakDownTypeId;
-      // }
-
-      // if (this.wbsLevel.levelNo === 1) {
-      //   wbsDto.parentWorkBreakDownId = null;
-      // } else {
-      //   wbsDto.parentWorkBreakDownId = this.wbsLevel.parentWorkBreakDownId;
-      // }
-
       this.wbsItemsFacade.createWbsItem(this.wbs.toDto());
       let subscription = new Subscription();
 
@@ -165,7 +159,6 @@ export class WbsItemRowComponent implements OnInit {
             this.wbs.id = createdRecord.id.toString();
             this.wbsLevel.code.value = createdRecord.code;
             this.wbsLevel.name.value = createdRecord.name;
-            this.onNewRow.emit(this.wbs.id);
             subscription.unsubscribe();
           }
         })
@@ -191,7 +184,6 @@ export class WbsItemRowComponent implements OnInit {
 
     // Description
     if (fieldName == 'name' && descriptionText.hasChanges) {
-
       if (descriptionText.value == undefined) {
         return;
       }
@@ -208,7 +200,6 @@ export class WbsItemRowComponent implements OnInit {
 
     // Code
     if (fieldName == 'code' && codeText.hasChanges) {
-
       if (codeText.value == undefined) {
         return;
       }
@@ -222,21 +213,23 @@ export class WbsItemRowComponent implements OnInit {
 
       patch.replace(fieldName, codeTrim);
     }
-    
+
     let wbsDto = this.wbs.toDto();
     this.wbsItemsFacade.editWbsItem(wbsDto, patch);
-
-    this.onUpdatedRow.emit(this.wbs);
   }
 
   validateDescriptionKey(): boolean {
-    if (this.wbs.name.value.length > this.wbsDescriptionMaxLength) {
+    if (this.wbs.name.value != null && this.wbs.name.value.length > this.wbsDescriptionMaxLength) {
       this.wbs.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.wbs.name.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
       return false;
     }
 
-    if (this.wbs.name.value.length > 0 && this.wbs.name.value.length < this.wbsDescriptionMinLength) {
+    if (
+      this.wbs.name.value != null &&
+      this.wbs.name.value.length > 0 &&
+      this.wbs.name.value.length < this.wbsDescriptionMinLength
+    ) {
       this.wbs.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.wbs.name.errorArgs = { minLength: this.wbsDescriptionMinLength };
       return false;
@@ -252,7 +245,7 @@ export class WbsItemRowComponent implements OnInit {
       return false;
     }
 
-    if (this.wbs.name.dirty && this.wbs.name.value != undefined) {
+    if (this.wbs.name.dirty && this.wbs.name.value != null) {
       let trim = this.wbs.name.value.trim();
       if (this.wbs.name.value != trim) this.wbs.name.value = trim;
 
@@ -323,8 +316,8 @@ export class WbsItemRowComponent implements OnInit {
     this.showRowStyle = true;
     this.wbsLevel.pendingEdit = true;
   }
-  onTextFocusout(wbsData:WbsVM) {
-      this.wbsLevel.pendingEdit = false;
+  onTextFocusout(wbsData: WbsVM) {
+    this.wbsLevel.pendingEdit = false;
   }
   onFocusOut(textBoxComponent: any) {
     this.selectedRow = undefined;
@@ -366,7 +359,6 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   getBackgroundColor(levelNo: number): string {
-    debugger;
     if (this.isNewRow || this.selectedRow || this.wbs.wbsHasError) {
       return 'white';
     } else {
