@@ -123,7 +123,10 @@ describe('TakeoffComponent', () => {
     addCanvasCommand(command: any) {},
     changeScale(scale: any) {},
     clearCanvasCommand() {},
-    collapseTicksheetPanel() {}
+    collapseTicksheetPanel() {},
+    runEnded(id: string) {},
+    runCancelled(id: string) {},
+    runStarted(id: string) {}
   };
 
   drawingFacadeStub = <any>{
@@ -196,7 +199,8 @@ describe('TakeoffComponent', () => {
     cancelRun: (externalRequest: boolean) => null,
     clearAnnotations: () => null,
     rotateDrawing: (rotation: any) => null,
-    loadDrawing: (drawing: any) => null
+    loadDrawing: (drawing: any) => null,
+    endRun: (externalRequest: boolean) => null
   };
 
   mockDrawings = [
@@ -378,7 +382,8 @@ describe('TakeoffComponent', () => {
           { id: 2, name: 'object2', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'},
           { id: 3, name: 'object3', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'}
         ],
-        groupCount: { countedLength: 1, countedCount: 1}
+        groupCount: { countedLength: 1, countedCount: 1},
+        options: {runEnded:true}
       },
     });
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
@@ -510,7 +515,7 @@ describe('TakeoffComponent', () => {
       spyOn(component, 'clearActiveCommand');
       spyOn(component, 'clearNotificationMessage');
       component.activeCommandId = 'activeCommandId';
-      const event = { name: CANVAS_CALLBACK.cancelRunCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK.cancelRunCallBack, data: {groupId:'id'} };
       component.onNotifyUser(event);
       expect(component.clearActiveCommand).toHaveBeenCalled();
       expect(component.clearNotificationMessage).toHaveBeenCalled();
