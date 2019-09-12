@@ -45,11 +45,13 @@ export class PropertiesTableComponent implements OnInit {
   loadingScreenSubscription: Subscription;
   noPlsMessage = 'No product line selected';
   noResultsMessage = 'No results';
+  noDataToDisplay = 'No data to display';
   dataLists: any[];
-
+  dataExist: boolean = true;
   selectedProperties: string[];
   unselectedProperties: string[];
   isDeselection: boolean;
+  selectedProductLineId: string;
   searchValuesMap: { [property: string]: string } = {};
   noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
     status: NO_CONTENT
@@ -64,6 +66,7 @@ export class PropertiesTableComponent implements OnInit {
     private storeSelectableProperties: Store<
       fromESState.SelectablePropertiesState
     >,
+    private readonly filterStore: Store<fromESState.FiltersState>,
     private storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly handlerService: ErrorHandlerService,
     private service: DataAccessMsdsService
@@ -80,12 +83,19 @@ export class PropertiesTableComponent implements OnInit {
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
+        this.dataExist = !data.noContent;
       });
 
     this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesLoadingScreen))
       .subscribe(showState => {
         this.showLoadingScreenOnSelectableProperties = showState;
+      });
+
+    this.filterStore
+      .pipe(select(fromESState.getFiltersState))
+      .subscribe(filter => {
+        this.selectedProductLineId = filter.selectedProductLine;
       });
   }
   resetDataAndTrimbleId() {
@@ -99,6 +109,16 @@ export class PropertiesTableComponent implements OnInit {
     this.properties.forEach(prop => {
       this.searchValuesMap[prop.propertyName] = '';
     });
+  }
+
+  setPlaceholder(): string {
+    return this.showLoadingScreenOnSelectableProperties
+      ? this.emptyString
+      : !this.selectedProductLineId
+      ? this.noPlsMessage
+      : this.dataExist
+      ? this.noResultsMessage
+      : this.noDataToDisplay;
   }
 
   /**
@@ -137,14 +157,13 @@ export class PropertiesTableComponent implements OnInit {
    * @param propertyName string
    * @returns boolean
    */
-  noSelectedProductLine(propertyName: string): boolean {
+  noPropertiesContent(propertyName: string): boolean {
     return (
       !this.selectableProperties[propertyName] ||
       (this.selectableProperties[propertyName] &&
         this.selectableProperties[propertyName].length === 0)
     );
   }
-
   /**
    * Event that handles TextBox value change
    * @param event any
