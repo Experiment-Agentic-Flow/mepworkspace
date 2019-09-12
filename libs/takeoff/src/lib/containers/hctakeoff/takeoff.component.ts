@@ -13,7 +13,8 @@ import {
   TakeoffViewModel,
   CanvasObject,
   AuditTrailRecord,
-  CanvasCommandRequest
+  CanvasCommandRequest,
+  PicklistsFacade
 } from '@hcworkspace/persist';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
@@ -109,7 +110,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(true);
   loadTickSheetBusy$ = this.takeoffFacade.loaded$;
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
-  TakeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
+  takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
+  isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
    
   collapseVisible = true;
   
@@ -120,6 +122,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private router: Router,
     private ticksheetService: TicksheetService,
+    private picklistFacade: PicklistsFacade
   ) { }
 
   ngOnInit() {
@@ -495,6 +498,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTicksheetCanvasEvent(request: CanvasCommandRequest) {
+
+    if (this.activeCommandId) {
+      this.clearActiveCommand(this.activeCommandId);
+    }
     this.processCommandRequest(request);
   }
 

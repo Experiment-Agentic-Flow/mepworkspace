@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { WarningsPage } from "../../pages/missing-net-price-and-labor-warning.page";
 import { browser } from "protractor";
@@ -86,8 +86,9 @@ describe('Ungrouped Priced Items - missing net price warning tests', () => {
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+
+        await seeder.login();
 
         await seeder.seedData(
             estimateName,
@@ -95,7 +96,6 @@ describe('Ungrouped Priced Items - missing net price warning tests', () => {
             fileName,
             dataArray);
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
@@ -104,8 +104,9 @@ describe('Ungrouped Priced Items - missing net price warning tests', () => {
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that warning message is displayed for missing net price items', async () => {

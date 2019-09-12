@@ -1,13 +1,14 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage } from "../../pages/priced-items.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
-import { SeedDataUtils, Estimate } from "../../utils/seed-data.util";
+import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { Estimate } from "../../utils/models/estimate.model";
 
 describe('Ungrouped Priced Items - Deleting multiple items from takeoff test', () => {
     const estimateName = generateUniqueName('PricedItemsDeletingMultipleItemsFromTakeOffTest');
@@ -97,8 +98,7 @@ describe('Ungrouped Priced Items - Deleting multiple items from takeoff test', (
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await seeder.login();
 
         estimate = await seeder.createEstimate(estimateName, '0000001');
         await seeder.seedDataForEstimate(
@@ -115,13 +115,13 @@ describe('Ungrouped Priced Items - Deleting multiple items from takeoff test', (
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that summary page is updated when multiple items are deleted from takeoff', async () => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await seeder.login();
         await seeder.deleteTakeoffItem(0, dataArray);
         await seeder.deleteTakeoffItem(3, dataArray);
         await seeder.deleteTakeoffItem(4, dataArray);

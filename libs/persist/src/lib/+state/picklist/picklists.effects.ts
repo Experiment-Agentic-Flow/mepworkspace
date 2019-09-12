@@ -134,9 +134,9 @@ export class PicklistsEffects {
         };
 
         return this.tickSheetService.addCustomItem(payload, state.estimates.selectedId, state.picklists.takeoffPicklistId).pipe(
-          map( _ => {
+          map( customId => {
             this.logsFacade.saveLog('New item ' + action.payload.itemName + ' created', 'success');
-            return new CustomItemAdded();
+            return new CustomItemAdded(customId);
           })
         )
       },
@@ -152,9 +152,9 @@ export class PicklistsEffects {
     {
       run: (action: CreateNewBDItem, state: any) => {
         return this.tickSheetService.addBDItem(action.payload, state.estimates.selectedId, state.picklists.takeoffPicklistId).pipe(
-          map( _ => {
+          map( fittingId => {
             this.logsFacade.saveLog('Building Data New item: fitting entry id ' + action.payload + ' created', 'success');
-            return new CustomItemAdded();
+            return new CustomItemAdded(fittingId);
           })
         )
       },
