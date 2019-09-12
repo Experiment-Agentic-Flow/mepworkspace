@@ -1,14 +1,16 @@
 <!-- Default background to white, use comboClass to override it and set others -->
 <!-- Size is independent from class -->
-<div [id]="id" class="dropdown" (focusout)="onFocusOut()" style="height: 100%; background-color: transparent;">
-    <button id="{{id}}Button" class="dropdown-toggle bs-combo" [ngClass]="[comboClass, isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']" data-toggle="dropdown" 
-        [style.border-bottom]="cssBorderBottom" [style.width]="width" [style.height]="height" [disabled]="disabled"
+<div [id]="id" class="dropdown" (focusout)="onFocusOut()" style="height: 100%; background-color: white; padding-top:1px">
+    <button id="{{id}}Button" 
+        class="dropdown-toggle bs-combo" [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
+        [style.border-bottom]="cssBorderBottom" [style.background-color]="backgroundColor" [style.color]="color" 
+        [style.width]="width" [style.height]="height" [disabled]="disabled" data-toggle="dropdown" 
         (focus)="focused=true" (click)="onClick()">
         <div class="centerVertical">
             <!-- Text -->
-            <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0" class="useEllipses">
-                <span *ngIf="!checkedItemIds" [style.color]="hasError?'#e72b2d':''" class="placeholder-text">{{placeholder}}</span>
-                <span *ngIf="checkedItemIds" class="selected-text" [title]="selectedText">{{selectedText}}</span>
+            <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0" [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
+                <span *ngIf="!checkedItemIds || checkedItemIds.length == 0; else hasCheckedItemIds" [style.color]="hasError?'#e72b2d':''" class="placeholder-text">{{placeholder}}</span>
+                <ng-template #hasCheckedItemIds><span *ngIf="checkedItemIds" class="selected-text" [title]="selectedText">{{selectedText}}</span></ng-template>
             </div>
 
             <!-- Right icon -->

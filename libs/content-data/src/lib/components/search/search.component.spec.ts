@@ -5,6 +5,7 @@ import { SearchComponent } from './search.component';
 import { of } from 'rxjs';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { ContentDataFacade } from '../../+state/content-data.facade';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -34,7 +35,14 @@ describe('SearchComponent', () => {
     },
     loadAll(contentData) {},
     selectRowItem(item) {},
-    onAddNewBDItem(item) {}
+    onAddNewBDItem(item) {},
+    clearContentData() {}
+  };
+
+  const licenseFacadeStub = {
+    get isUkLicenseFlag$() {
+      return of(true);
+    }
   };
 
   beforeEach(async(() => {
@@ -43,7 +51,8 @@ describe('SearchComponent', () => {
       declarations: [SearchComponent],
       providers: [
         { provide: ContentDataService, useFactory: () => contentDataService },
-        { provide: ContentDataFacade, useFactory: () => contentDataFacade }
+        { provide: ContentDataFacade, useFactory: () => contentDataFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -79,5 +88,29 @@ describe('SearchComponent', () => {
     const spy = spyOn(component.searchForm.instance, 'resetValues');
     component.resetForm();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should clear content data results in the grid', () => {
+    const facade = TestBed.get(ContentDataFacade);
+    const clearContentDataSpy = spyOn(facade, 'clearContentData');
+
+    component.onSearch();
+
+    expect(clearContentDataSpy).toHaveBeenCalled();
+  });
+  
+  it('should hide imperial checkbox when isUkLicenseFlag$ is true', () => {
+    expect(component.isUkLicenseFlag$).toBeDefined;
+
+    const emits = [];
+    component.isUkLicenseFlag$.subscribe(data => {
+      emits.push(data);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits[0]).toBeTruthy();
+
+    const unitsIDCheckbox = fixture.debugElement.nativeElement.querySelector("[dataField='unitsOriginID']");
+    expect(unitsIDCheckbox).toBeNull();
   });
 });
