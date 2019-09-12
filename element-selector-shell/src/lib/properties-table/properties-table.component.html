@@ -13,10 +13,10 @@
     <label id="property{{ i }}" class="property-label"
       >{{ prop.translationKey | translate
       }}<span
-        *ngIf="prop.translationKey.includes('Diameter')"
+        *ngIf="prop.translationKey.includes(diameter)"
         id="diameterSign{{ i }}"
       >
-        Ø</span
+        {{ diameterSign }}</span
       >
     </label>
     <dx-text-box
@@ -83,7 +83,7 @@
       hideEvent="dxhoverend"
     >
       <div class="tooltip-style">
-        Diameter
+        {{ diameter }}
       </div>
     </dx-tooltip>
     <contentselectorworkspacenew-loading-screen
