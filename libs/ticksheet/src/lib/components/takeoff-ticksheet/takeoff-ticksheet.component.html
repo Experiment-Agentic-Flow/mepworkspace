@@ -56,8 +56,8 @@
           'visible-overflow' : (ticksheetCollapsed$ | async) }">
           <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
            'grid-collapsed' : (ticksheetCollapsed$ | async), 'sidebar-grid' : enableOST }">
-            <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="activeAuditTrail" keyExpr="id"
-              [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
+            <dx-data-grid #ticksheetGridView id="ticksheetGridView"  [dataSource]="activeAuditTrail" keyExpr="id"
+              [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true" [disabled]="runActive$ | async"
               (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText"
               (onRowInserted)="onRowUpdating($event)" (onRowUpdating)="onRowUpdating($event)"
               (onInitNewRow)="onInitNewRow($event)" (onEditingStart)="onEditingStart($event)"
