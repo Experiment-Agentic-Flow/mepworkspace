@@ -8,18 +8,18 @@ import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
 export class McaaAuthService {
-  private webLemUrl = 'http://demoapi.weblem.webfirst.com';  // TODO!!!: URL & endpoints TBC, then move into environment.ts
+  private webLemUrl = 'http://localhost:49792/v1/members/';  // TODO!!!: URL & endpoints TBC, then move into environment.ts
 
   constructor(private httpClient: HttpClient, private store: Store<{ auth: AuthState }>, private logsFacade: LogsFacade) { }
 
   isTokenValid(token: string) {
-    return this.httpClient.get(this.webLemUrl + '/validate?token=' + token).pipe(
+    return this.httpClient.get(this.webLemUrl + '/ValidateToken?membertoken=' + token).pipe(
       catchError(this.handleError('McaaAuthService.isTokenValid', false)
       ));
   }
 
   hasTokenExpired(token: string) {
-    return this.httpClient.get(this.webLemUrl + '/hasTokenExpired?token=' + token).pipe(
+    return this.httpClient.get(this.webLemUrl + '/HasTokenExpired?membertoken=' + token).pipe(
       catchError(this.handleError('McaaAuthService.hasTokenExpired', false)
       ));
   }
