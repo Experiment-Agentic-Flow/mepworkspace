@@ -11,14 +11,14 @@
               </mep-drawing-select>
             </div>
 
-            <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
+            <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="(runActive$ | async)"
               (click)="$event.stopPropagation; endRun();">
-              End Takeoff {{runActive$ | async}}
+              End Takeoff
             </button>
 
-            <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
-              (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async)">
-              Start Takeoff {{runActive$ | async}}
+            <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!(runActive$ | async)"
+              (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async) || isEditing">
+              Start Takeoff
             </button>
           </div>
 

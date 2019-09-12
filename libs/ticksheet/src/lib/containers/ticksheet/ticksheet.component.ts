@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, Inject, LOCALE_ID } from '@angular/core';
-import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel } from '@hcworkspace/persist';
+import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel, COMMAND, CanvasCommandRequest, ToolsService } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { takeWhile } from 'rxjs/operators';
 import { getLocaleCurrencySymbol } from '@angular/common';
@@ -36,6 +36,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 
   constructor(
     private takeoffFacade: TakeoffFacade,
+    private toolsService: ToolsService,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private router: Router,
@@ -87,8 +88,37 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.takeoffFacade.saveTakeoff(objectToSave, null);
   }
 
-  onTicksheetEvent(event: any) {
-    this.takeoffFacade.addCanvasCommand(event.command);
+  onTicksheetCanvasEvent(request: CanvasCommandRequest) {
+    this.processCommandRequest(request);
+
+  }
+
+  processCommandRequest(request: CanvasCommandRequest) {
+    let command = null;
+
+    switch (request.command) {
+      case COMMAND.startRun:
+        command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
+        this.takeoffFacade.runStarted(request.commandArgs.takeoffId);
+        break;
+      case COMMAND.endRun:
+        command = this.toolsService.buildEndTakeoffCommand();
+        this.takeoffFacade.runEnded("");
+        break;
+      case COMMAND.cancelRun:
+        command = this.toolsService.buildCancelTakeoffCommand();
+        this.takeoffFacade.runCancelled("");
+        break;
+      case COMMAND.deleteByTakeoffId:
+        command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+        break;
+      default:
+        console.log('No handler for ticksheet canvas event' + request.command);
+        break;
+    }
+
+    if (command)
+      this.takeoffFacade.addCanvasCommand(command);
   }
 
   navigateSummary() {
