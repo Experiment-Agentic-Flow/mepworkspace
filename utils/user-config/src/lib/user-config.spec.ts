@@ -5,6 +5,7 @@
 import { TestBed } from '@angular/core/testing';
 import { UserConfig } from './user-config';
 import { Params } from '@angular/router';
+import { using } from 'jasmine-test-cases';
 
 let userConfig: any;
 
@@ -23,44 +24,82 @@ describe('UserConfig', () => {
     expect(userConfig).toBeDefined();
   });
 
-  it('Get Parameter By Name', () => {
-    window.location.hash = 'access_token=bearer';
+  using
+    .cases(
+      [
+        {
+          accessToken: 'testToken',
+          region: 'testRegion',
+          resultBoundObjectName: 'testBoundObject',
+          uILanguage: 'testLanguage',
+          trimbleID: 'testTrimbleID',
+          systemTypes: 'systemTypes'
+        },
+        'testToken',
+        'testRegion',
+        'testBoundObject',
+        'testLanguage',
+        'testTrimbleID',
+        'systemTypes',
+        'inputObject'
+      ],
+      [
+        null,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        'inputObject'
+      ],
+      [
+        {},
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        'inputObject'
+      ],
+      [
+        {},
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        'wrongInputObjectName'
+      ]
+    )
+    .it(
+      'Set parameters',
+      (
+        inputObject,
+        accessToken,
+        region,
+        resultObject,
+        language,
+        trimbleId,
+        systemTypes,
+        inputObjectName
+      ) => {
+        const params = new URL('http://test.com/');
+        window[inputObjectName] = inputObject;
+        if (inputObjectName !== 'wrongInputObjectName') {
+          params.searchParams.set('input_object_name', inputObjectName);
+        }
+        const resultObjectName = UserConfig.setBoundObject(params);
 
-    const bearer = (UserConfig as any).getParameterByName('access_token');
-
-    expect(bearer).toBe('bearer');
-  });
-
-  it('Set parameters, empty list', () => {
-    const params: URL = new URL(window.location.href);
-    spyOn(UserConfig as any, 'getParameterByName').and.returnValues('bearer');
-    UserConfig.setParameters(params);
-    expect((UserConfig as any).getParameterByName).toHaveBeenCalledTimes(1);
-    expect(UserConfig.trimbleId).toEqual(UserConfig.stringEmpty);
-    expect(UserConfig.region).toEqual(UserConfig.stringEmpty);
-    expect(UserConfig.category).toEqual(UserConfig.stringEmpty);
-    expect(UserConfig.accessToken).toEqual('bearer');
-    expect(UserConfig.language).toEqual(UserConfig.stringEmpty);
-    expect(UserConfig.systemTypes).toBeDefined();
-  });
-
-  it('Set parameters', () => {
-    spyOn(UserConfig as any, 'getParameterByName').and.returnValues('test');
-    const params = new URL('http://test.com/');
-    params.searchParams.set('UserConfig.trimble_Id', 'id_test');
-    params.searchParams.set(
-      'UserConfig.system_types',
-      '[test_system_type1,test_system_type2]'
+        expect(UserConfig.accessToken).toBe(accessToken);
+        expect(UserConfig.region).toBe(region);
+        expect(UserConfig.resultBoundObjectName).toBe(resultObject);
+        expect(UserConfig.language).toBe(language);
+        expect(UserConfig.trimbleId).toBe(trimbleId);
+        expect(UserConfig.systemTypes).toBe(systemTypes);
+        expect(resultObjectName).toBe(resultObject);
+      }
     );
-    params.searchParams.set('UserConfig.category', 'category_test');
-    params.searchParams.set('UserConfig.region', 'region_test');
-    params.searchParams.set('UserConfig.language', 'language_test');
-    UserConfig.setParameters(params);
-    // expect((UserConfig as any).getParameterByName).toHaveBeenCalledTimes(1);
-    // expect(UserConfig.trimbleId).toEqual(params.searchParams.get('trimble_id'));
-    // expect(UserConfig.systemTypes).toEqual(params.searchParams.get('system_types'));
-    // expect(UserConfig.category).toEqual(params.searchParams.get('category'));
-    // expect(UserConfig.region).toEqual(params.searchParams.get('region'));
-    // expect(UserConfig.language).toEqual(params.searchParams.get('language'));
-  });
 });
