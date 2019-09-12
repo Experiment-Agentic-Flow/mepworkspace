@@ -95,12 +95,14 @@
                 cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'"
                 [minWidth]="!enableOST ? '235' : ''" [width]="enableOST ? '140' : null">
                 <dxi-validation-rule type="required" message=""></dxi-validation-rule>
-                <div style="padding-left: 8px;padding-right: 8px;overflow: hidden;"
+                <div style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
                   *dxTemplate="let sys of 'systemsTemplate'">
 
-                  <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp; <div
-                    style="display:inline-block" title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">
-                    {{sys.data.picklistName}}</div>
+                  <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp; 
+                  <div style="display:inline-block" title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">
+                    {{sys.data.picklistName}}
+                  </div>
+                  <i class="fas fa-caret-down fa-lg picklist-dropdown-arrow" style="position: absolute; right: 8px; top: 14px;"></i>
 
                 </div>
 
