@@ -6,7 +6,7 @@ import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { browser } from 'protractor';
-import { browserWaitUntilExpression, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilExpression, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 
 describe('Delete drawing tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -54,9 +54,10 @@ describe('Delete drawing tests', () => {
         await drawingsPage.clickBackToEstimatesLink();
         await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
         await estimatesPage.clickOnEstimate(estimateName);
-        
+        await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
+        await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsButton, 120000);
         
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
         expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
