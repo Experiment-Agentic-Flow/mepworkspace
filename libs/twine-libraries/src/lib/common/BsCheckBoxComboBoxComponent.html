@@ -9,8 +9,8 @@
         <div class="centerVertical">
             <!-- Text -->
             <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0" [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
-                <span *ngIf="!checkedItemIds" [style.color]="hasError?'#e72b2d':''" class="placeholder-text">{{placeholder}}</span>
-                <span *ngIf="checkedItemIds" class="selected-text" [title]="selectedText">{{selectedText}}</span>
+                <span *ngIf="!checkedItemIds || checkedItemIds.length == 0; else hasCheckedItemIds" [style.color]="hasError?'#e72b2d':''" class="placeholder-text">{{placeholder}}</span>
+                <ng-template #hasCheckedItemIds><span *ngIf="checkedItemIds" class="selected-text" [title]="selectedText">{{selectedText}}</span></ng-template>
             </div>
 
             <!-- Right icon -->

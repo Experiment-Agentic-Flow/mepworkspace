@@ -46,21 +46,21 @@ describe('ContentData Selectors', () => {
       expect(results.length).toBe(0);
     });
 
-    it('getSelectedContentData() should return undefined', () => {
+    it('getSelectedContentData() should return undefined when the content data list is empty', () => {
       storeState.contentData.list = [];
       const result = contentDataQuery.getSelectedContentData(storeState);
 
       expect(result).toBeUndefined();
     });
 
-    it('getSelectedContentData() should return the selected item as SearchResultsViewModel empty', () => {
+    it('getSelectedContentData() should return the selected item as SearchResultsViewModel when the data result contains a property fittingEntryID', () => {
       const result = contentDataQuery.getSelectedContentData(storeState);
       const selId = (result as SearchResultsViewModel).fittingEntryID;
 
       expect(selId).toBe(2);
     });
 
-    it('getSelectedContentData() should return the selected item as LuckinsSearchResultsViewModel', () => {
+    it('getSelectedContentData() should return the selected item as LuckinsSearchResultsViewModel when the data result contains a property tsiItemCode', () => {
       const createLuckinsContentData = (tsiItemCode: string): LuckinsSearchResultsViewModel =>
         <any>{
           tsiItemCode: tsiItemCode

@@ -3,6 +3,8 @@
 }
 
 .chip {
+    /* Use pointer for all types */
+    cursor: pointer;
     outline: 0;
     border: 1px solid transparent;
     border-radius: 1.250em;

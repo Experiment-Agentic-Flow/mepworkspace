@@ -12,8 +12,8 @@ import {
 
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, filter, switchMap, take } from 'rxjs/operators';
-import { combineLatest, Observable, of, Subscription } from 'rxjs';
+import { takeWhile, map, withLatestFrom, switchMap, take } from 'rxjs/operators';
+import { combineLatest, Observable, of } from 'rxjs';
 
 import {
   ToolsService,
@@ -34,7 +34,7 @@ import { ContentDataService } from '@hcworkspace/content-data';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Scale, DrawingsFacade, Drawing } from '@hcworkspace/drawings';
+import { Scale, DrawingsFacade } from '@hcworkspace/drawings';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 import { watch } from 'rxjs-watcher';
 
@@ -67,11 +67,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Output() loadingEvent = new EventEmitter<any>();
   items: TakeoffPartView[];
   systems: FlatSystemsView[];
-  auditTrail: any;
   groupedSystems: any;
-  filteredSizes: any;
   isGridClicked = false;
-  showSearch = false;
   addRowInit = false;
   isEditing = false;
   editIndex = null;
@@ -80,7 +77,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   configureMaterialParts$ = this.picklistFacade.allPicklistParts$;
   sizes$ = this.picklistFacade.allItemSizes$;
   private alive = true;
-  createItemName: string;
   addCustomSizeVisible = false;
   isSearchVisible$: Observable<boolean>;
   currentKey = -1;
@@ -142,6 +138,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.loadPicklistParts();
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
+    this.spyCustomItemAvailable();
 
     this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
@@ -310,6 +307,22 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.picklistFacade.allPicklistParts$.pipe(takeWhile(() => this.alive)).subscribe(parts => {
       this.items = parts;
     });
+  }
+
+  spyCustomItemAvailable() {
+    this.picklistFacade.customItem$.pipe(
+      watch('Custom Item Available', 500),
+      takeWhile( () => this.alive)
+    ).subscribe( customItem => {
+
+      if (customItem) {
+        this.tickSheetDataGrid.instance.cellValue(0, 'type', customItem.type);
+        this.tickSheetDataGrid.instance.cellValue(0, 'fittingEntryId', customItem.fittingEntryId);
+        this.tickSheetDataGrid.instance.cellValue(0, 'itemId', customItem.fittingEntryId);
+        this.tickSheetDataGrid.instance.cellValue(0, 'customItem', true);
+        this.picklistFacade.selectTakeoffItem(customItem.fittingEntryId);
+      }
+    })
   }
 
   onloadPriceAndLabor() {

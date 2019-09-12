@@ -95,12 +95,12 @@ export class CostLibrarySettingsComponent {
         this.focusHelper.requestFocusOnId('name-');
     }
 
-    onTabKeyEsc(event: KeyboardEvent) {
+    onKeyUpEdit(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
           this.beginEdit();
         }
     }
-
+    
     validateNameKey(): boolean {
         return CostLibraryNameValidator.validateKey(this.name);
     }
@@ -127,6 +127,11 @@ export class CostLibrarySettingsComponent {
                 }
             }
             this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
+        }
+
+        if (!nameInUse) {
+            // Set it back
+            this.name.value = value;
         }
         return !nameInUse;
     }
@@ -159,7 +164,23 @@ export class CostLibrarySettingsComponent {
         );
     }
 
+    onKeyUpOnline(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.toggleOnline();
+        }
+    }
+
+    onlineFocused: boolean = false;
+
     // Multi-pricing
+    onKeyUpPricing(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.togglePricing();
+        }
+    }
+
+    pricingFocused: boolean = false;
+
     togglePricing() {
         if (this.library.costCenters.length == 0) {
             // Enable
