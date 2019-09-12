@@ -13,13 +13,13 @@
               </mep-drawing-select>
             </div>
 
-            <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
+            <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="(runActive$ | async)"
               (click)="$event.stopPropagation; endRun();">
               End Takeoff
             </button>
 
-            <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
-              (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async)">
+            <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!(runActive$ | async)"
+              (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async) || isEditing">
               Start Takeoff
             </button>
           </div>
@@ -42,24 +42,24 @@
         </div>
 
         <div class="takeoff-button-ost" *ngIf="enableOST">
-          <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
+          <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="(runActive$ | async)"
             (click)="$event.stopPropagation; endRun();">
             End Takeoff
           </button>
 
-          <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
-            (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async)">
+          <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!(runActive$ | async)"
+            (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async) || isEditing">
             Start Takeoff
           </button>
         </div>
 
 
         <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions) ||
-          (showTakeoffInstructions)) || ((auditTrail$ | async)?.length > 0) ),
+          (showTakeoffInstructions)) || (activeAuditTrail?.length > 0) ),
           'visible-overflow' : (ticksheetCollapsed$ | async) }">
           <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
            'grid-collapsed' : (ticksheetCollapsed$ | async), 'sidebar-grid' : enableOST }">
-            <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="activeAuditTrail" keyExpr="id"
+            <dx-data-grid #ticksheetGridView id="ticksheetGridView"  [dataSource]="activeAuditTrail" keyExpr="id"
               [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
               (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText"
               (onRowInserted)="onRowUpdating($event)" (onRowUpdating)="onRowUpdating($event)"
