@@ -31,7 +31,7 @@
 
 <div *ngIf="showAuthenticated" style="padding:0 58px 0 58px">
   <div class="">
-    <i class="ticons ticons-check_circle ticon" >
+    <i class="ticons ticons-check_circle_outline ticon" >
      
     </i>
 
@@ -46,7 +46,7 @@
 
 </div>
 
-<div *ngIf="showFAuthenticationFailed" style="padding:0 58px 0 58px">
+<div *ngIf="showAuthenticationFailed" style="padding:0 58px 0 58px">
     <div class="">
       <i class="ticons ticons-cross ticon" >
        
@@ -55,8 +55,10 @@
     </div>
     <div id="mcaaAuthenticatedTitle">Your MCAA account has been authenticated!</div>
     <div class="create-item-buttons">
-      <dx-button class="primary-font" [useSubmitBehavior]="true" text="Back to Estimating" type="default"
-        (onClick)="onCancel()" id="backToEstimatingButton"></dx-button>
+      <dx-button class="primary-font" text="Cancel" (onClick)="onCancel()" id="buttonCancelMcaaAuthentication">
+      </dx-button>
+      <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save" type="default" (onClick)="onSave()"
+        id="buttonSaveMcaaAuthentication" [disabled]="!validMcaaTokenFormat"></dx-button>
     </div>
   
   
