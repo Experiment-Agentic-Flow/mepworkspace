@@ -9,20 +9,16 @@
         [id]="'wbs-item-row-' + level.name"
         [wbsLevel]="level"
         [allWbsLevels]="allLevels"
-        [wbsType]="wbsTypeData"
         [hierarchies]="wbsHierarchies"
         [moreMenuItems]="moreMenuItems"
-        (onMoreMenu)="moreClicked($event, level)"
-        (childLevels)="childLevelsEventHander($event, level)"
-        (isRowAdded)="isAdded($event)"
-        [isDisabled]="level.isNewParentWbs? !level.isNewParentWbs:(level.pendingEdit? !level.pendingEdit:disableExistingRows)"
-      >
+        (onMoreMenu)="moreClicked($event)"
+        (childLevels)="childLevelsEventHander($event)"
+        [isDisabled]="isDisabled">
       </wbs-item-row>
     </div>
   </div>
   <div class="collapse show" [id]="'childRows' + level.id">
     <wbs-items-container *ngFor="let childLevel of level.childrenLevels"
-      [allInputLevels]= "levels"
       [level]="childLevel"
       [wbsHierarchies]="wbsHierarchies"
       [allLevels]="allLevels">
