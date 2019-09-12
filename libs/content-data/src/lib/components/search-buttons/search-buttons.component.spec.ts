@@ -73,6 +73,15 @@ describe('SearchButtonsComponent', () => {
     expect(component.isSearchItemVisible).toBeFalsy();
   });
 
+  it('should clear the grid on cancel', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+
+    const clearContentDataSpy = spyOn(facade, 'clearContentData');
+    component.onCancel();
+
+    expect(clearContentDataSpy).toHaveBeenCalled();
+  });
+
   it('should search and create new item', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
 

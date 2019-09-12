@@ -12,8 +12,9 @@
                 <div id="name-text-{{id}}" style="margin-right: 5px">
                     <input type="text" *ngIf="!inputLogic" id="logic-{{id}}" class="delete-textinput" [(ngModel)]="inputText">
                     
-                    <text-input *ngIf="inputLogic" [id]="'logic-' + id" [textInput]="inputLogic" placeHolder=""
-                        [maxLength]="inputLength" [escapeKeyReverts]="true" [title]="inputTooltip">
+                    <text-input *ngIf="inputLogic" [id]="'logic-' + id" [textInput]="inputLogic" placeHolder="" #textInput
+                        [maxLength]="inputLength" [escapeKeyReverts]="true" [title]="inputTooltip"
+                        (initialized)="textInput.autoFocus(false)">
                     </text-input>
                 </div>
             </div>
