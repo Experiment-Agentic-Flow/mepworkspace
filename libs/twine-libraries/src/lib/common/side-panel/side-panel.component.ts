@@ -29,6 +29,7 @@ export class SidePanelComponent {
     show(): void {
         //console.log("show");
         this.isVisible = true;
+        document.getElementById("close").focus();
     }
 
     /**
