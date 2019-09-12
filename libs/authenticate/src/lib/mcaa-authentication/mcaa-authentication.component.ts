@@ -15,6 +15,7 @@ export class McaaAuthenticationComponent implements OnInit {
   showAuthenticating = false;
   showAuthenticationInput = true;
   showAuthenticated = false;
+  showAuthenticationFailed = false;
   showBusy$: Observable<boolean>;
 
   //temporary mocking code
@@ -39,6 +40,10 @@ export class McaaAuthenticationComponent implements OnInit {
   }
   
   onCancel() {
+    this.showAuthenticated =  false;
+    this.showAuthenticationFailed = false;
+    this.showAuthenticating = false;
+    this.showAuthenticationInput = true;
     this.cancelled.emit(true);
   }
 
@@ -48,11 +53,14 @@ export class McaaAuthenticationComponent implements OnInit {
 
   onSave() {
     this.showAuthenticating = true;
+    
     this.showAuthenticationInput = false;
+
 
     this.showBusy$ = of(true);
     setTimeout(() => {
-      this.showAuthenticated = true;
+      this.showAuthenticated =  !this.mockFailedAuthentication;
+      this.showAuthenticationFailed = this.mockFailedAuthentication;
       this.showAuthenticating = false;
       this.showBusy$ = of(false);
     },3000);
