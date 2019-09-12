@@ -22,7 +22,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   foundTrimbleId = '';
   systemType = '';
   serializedOutput = '';
-  boundObjectName = UserConfig.resultBoundObjectName;
+  boundObjectName: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
   errorSub: Subscription;
@@ -63,6 +63,9 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
       .subscribe(data => {
         this.numberOfColumns = data.selectablePropertiesHeader.length + 1;
       });
+
+    const url = new URL(window.location.href);
+    this.boundObjectName = UserConfig.setBoundObject(url);
   }
 
   /**
