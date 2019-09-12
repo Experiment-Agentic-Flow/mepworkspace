@@ -18,7 +18,7 @@
         </h1>
     </div>
     <div class="col-xs-6 m-0" id="edit-btn" style="padding-top: 8px; padding-left: 3px">
-        <i class="ticons ticons-edit cost-library-settings-edit" tabindex="0" (click)="beginEdit()" (keyup)="onTabKeyEsc($event)"></i>
+        <i class="ticons ticons-edit cost-library-settings-edit" tabindex="0" (click)="beginEdit()" (keyup)="onKeyUpEdit($event)"></i>
     </div>
 </div>
 <!-- Details row -->
@@ -44,14 +44,17 @@
                     </h1>
                     <div class="d-flex flex-row justify-content-between">
                         <div>Allow sharing of cost library</div>
-                        <div class="custom-control custom-switch align-self-end">
+                        <div class="custom-control custom-switch align-self-end" [ngClass]="{ 'toggle-focused' : onlineFocused }">
                             <input id="toggleOnlineSwitch" 
                                 type="checkbox" 
                                 class="custom-control-input" 
-                                tabindex="1" 
+                                tabindex="0" 
                                 [disabled]="!library"
                                 [ngModel]="library.isOnline"
-                                (change)="toggleOnline()" />
+                                (change)="toggleOnline()"
+                                (keyup)="onKeyUpOnline($event)"
+                                (focus)="onlineFocused=true" 
+                                (focusout)="onlineFocused=false"/>
                             <label class="custom-control-label" for="toggleOnlineSwitch">
                                 <!-- No label here.  It always goes on the right and we want a left lable. -->
                             </label>
@@ -90,14 +93,17 @@
                     </h1>
                     <div class="d-flex flex-row justify-content-between">
                         <div>Allow items to support multiple prices</div>
-                        <div class="custom-control custom-switch align-self-end">
+                        <div class="custom-control custom-switch align-self-end" [ngClass]="{ 'toggle-focused' : pricingFocused }">
                             <input id="togglePricingSwitch"
                                 type="checkbox" 
                                 class="custom-control-input" 
-                                tabindex="1" 
+                                tabindex="0" 
                                 [disabled]="!library"
                                 [checked]="hasCostCenters"
-                                (change)="togglePricing()"/>
+                                (change)="togglePricing()"
+                                (keyup)="onKeyUpPricing($event)"
+                                (focus)="pricingFocused=true" 
+                                (focusout)="pricingFocused=false"/>
                             <label class="custom-control-label" for="togglePricingSwitch">
                                 <!-- No label here.  It always goes on the right and we want a left lable. -->
                             </label>

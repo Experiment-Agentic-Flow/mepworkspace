@@ -7,8 +7,8 @@
     (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencyCode]="currencyCode"
     [showTakeoffInstructions]="showTakeoffInstructions$ | async"
     [showScaleInstructions]="showScaleInstructions$ | async"
-    [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)"
-    mepBusySize="large" mepBusyPosition="center">
+    [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async) || (isCreatingJobItem$ | async)"
+    mepBusySize="large" mepBusyPosition="centre">
   </mep-takeoff-ticksheet>
 </div>
 
