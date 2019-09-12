@@ -29,7 +29,8 @@ export class SidePanelComponent {
     show(): void {
         //console.log("show");
         this.isVisible = true;
-        document.getElementById("close").focus();
+        // 300 = 250ms (for show anim) + 50 (extra)
+        setTimeout(() => document.getElementById("close").focus(), 300);
     }
 
     /**
