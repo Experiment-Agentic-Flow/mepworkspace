@@ -17,7 +17,11 @@ export class McaaAuthenticationComponent implements OnInit {
   showAuthenticated = false;
   showBusy$: Observable<boolean>;
 
+  //temporary mocking code
+  mockFailedAuthentication = false;
+
   @Output() cancelled: EventEmitter<boolean> = new EventEmitter();
+  @Output() completed: EventEmitter<boolean> = new EventEmitter();
 
   constructor() { }
 
@@ -27,10 +31,19 @@ export class McaaAuthenticationComponent implements OnInit {
   valueChanged(e) {
     var lettersAndNumbers = /^[0-9a-zA-Z]+$/;
     this.validMcaaTokenFormat = e.value.match(lettersAndNumbers) && e.value.length === 32;
+
+    //Temporary mock code
+    if (e.value.startsWith("FAIL")){
+      this.mockFailedAuthentication = true;
+    }
   }
   
   onCancel() {
     this.cancelled.emit(true);
+  }
+
+  onSuccess() {
+    this.completed.emit(true);
   }
 
   onSave() {
