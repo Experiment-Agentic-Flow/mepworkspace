@@ -16,12 +16,7 @@ export class UserConfig {
   static inputObjectName = UserConfig.stringEmpty;
   static resultBoundObjectName: string;
 
-  private static getParameterByName(name) {
-    const match = RegExp(`[#&]${name}=([^&]*)`).exec(window.location.hash);
-    return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
-  }
-
-  static setParameters(params: URL) {
+  static setBoundObject(params: URL): string {
     const inputObjectParameter = 'input_object_name';
     const accessTokenWPF = 'accessToken';
     const regionWPF = 'region';
@@ -61,5 +56,7 @@ export class UserConfig {
       this.trimbleId = undefined;
       this.systemTypes = undefined;
     }
+
+    return this.resultBoundObjectName;
   }
 }
