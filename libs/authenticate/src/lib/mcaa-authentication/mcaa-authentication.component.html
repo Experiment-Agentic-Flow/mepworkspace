@@ -6,7 +6,7 @@
     <div id="mcaaAuthenticationForm" class="form-group  dx-field-item-content formMcaaAuthentication">
 
       <label for="email">Authentication Code</label>
-      <dx-text-box id="authenticationCodeTextBox" valueChangeEvent="keyup" (onValueChanged)="valueChanged($event)">
+      <dx-text-box id="authenticationCodeTextBox" [(value)]="authenticationCode" valueChangeEvent="keyup" (onValueChanged)="valueChanged($event)">
       </dx-text-box>
     </div>
 
@@ -29,10 +29,10 @@
 </div>
 
 
-<div *ngIf="showAuthenticated" style="padding:0 58px 0 58px">
-  <div class="">
-    <i class="ticons ticons-check_circle_outline ticon" >
-     
+<div *ngIf="showAuthenticated">
+  <div style="padding:0 58px 0 58px">
+    <i class="ticons ticons-check_circle_outline ticon-check">
+
     </i>
 
   </div>
@@ -46,21 +46,23 @@
 
 </div>
 
-<div *ngIf="showAuthenticationFailed" style="padding:0 58px 0 58px">
-    <div class="">
-      <i class="ticons ticons-cross ticon" >
-       
-      </i>
-  
+<div *ngIf="showAuthenticationFailed">
+  <div style="padding:0 58px 0 58px">
+    <i class="ticons ticons-cancel_outline ticon-cancel"></i>
+    <div id="mcaaAuthenticationFailedTitle">Authentication failed.</div>
+    <div id="explanationText">
+      The key you have entered is not valid. Contact your MCAA administrator or try again.
     </div>
-    <div id="mcaaAuthenticatedTitle">Your MCAA account has been authenticated!</div>
-    <div class="create-item-buttons">
-      <dx-button class="primary-font" text="Cancel" (onClick)="onCancel()" id="buttonCancelMcaaAuthentication">
-      </dx-button>
-      <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save" type="default" (onClick)="onSave()"
-        id="buttonSaveMcaaAuthentication" [disabled]="!validMcaaTokenFormat"></dx-button>
-    </div>
-  
-  
-  
   </div>
+
+  <div class="create-item-buttons">
+    <dx-button class="primary-font" text="Continue without MCAA" (onClick)="onContinueWithout()"
+      id="buttonContinueWithoutMcaa">
+    </dx-button>
+    <dx-button class="primary-font" [useSubmitBehavior]="true" text="Try again" type="default" (onClick)="onTryAgain()"
+      id="buttonSaveMcaaAuthentication" ></dx-button>
+  </div>
+
+
+
+</div>
