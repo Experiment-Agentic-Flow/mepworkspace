@@ -64,7 +64,8 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
             '0000001',
             fileName,
             dataArray);
-
+        
+        await browser.waitForAngularEnabled(true);
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));

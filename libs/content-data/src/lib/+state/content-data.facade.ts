@@ -7,7 +7,7 @@ import { select, Store } from '@ngrx/store';
 import { ContentDataPartialState } from './content-data.reducer';
 import { contentDataQuery } from './content-data.selectors';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
-import { LoadContentData, RowItemSelected } from './content-data.actions';
+import { LoadContentData, RowItemSelected, ClearContentData } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 
 @Injectable()
@@ -32,5 +32,9 @@ export class ContentDataFacade {
 
   selectRowItem(item: string) {
     this.store.dispatch(new RowItemSelected(item));
+  }
+
+  clearContentData(){
+    this.store.dispatch(new ClearContentData());
   }
 }

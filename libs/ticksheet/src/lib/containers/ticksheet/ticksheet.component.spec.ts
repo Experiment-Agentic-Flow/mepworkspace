@@ -3,7 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TicksheetComponent } from './ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistConfigService, EstimatesFacade, ToolsService, TakeoffFacade, TakeoffDataModel } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, ToolsService, TakeoffFacade, TakeoffDataModel, PicklistsFacade } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
@@ -49,6 +49,7 @@ describe('TicksheetComponent', () => {
   let drawingFacadeStub: DrawingsFacade;
   let estimatesStub: EstimatesFacade;
   let ticksheetStub: TicksheetService;
+  let picklistsStub: PicklistsFacade;
 
   estimatesStub = <any>{
     selectedEstimates$: of(['123']),
@@ -82,6 +83,10 @@ describe('TicksheetComponent', () => {
     showScaleInstructions$(show: boolean) { }
   }
 
+  picklistsStub = <any> {
+    isCreatingJobItem$: of()
+  }
+
   beforeEach(async(() => {
     const routes: Routes = [
       { path: 'summary', component: FakeComponent }
@@ -107,6 +112,7 @@ describe('TicksheetComponent', () => {
         { provide: ToolsService, useClass: ToolsStub },
         { provide: DrawingsConfig, useValue: {} },
         { provide: TicksheetService, useFactory: () => ticksheetStub },
+        { provide: PicklistsFacade, useFactory: () => picklistsStub }
       ]
     })
       .compileComponents();
