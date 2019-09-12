@@ -1,4 +1,5 @@
 import { Component, Output, EventEmitter } from "@angular/core"
+import { Key } from 'wijmo/wijmo';
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import { BsBaseModal, BaseModalData } from "./bs-base-modal"
 
@@ -67,5 +68,11 @@ export class BsConfirmModalComponent extends BsBaseModal {
     this.cancelClicked.emit();
     this.hide();
     this.inputText = "";
+  }
+
+  onKeyUp(event: KeyboardEvent) {
+    if (event.keyCode == Key.Enter && !this.okDisabled) {
+      this.onOk();
+    }
   }
 }
