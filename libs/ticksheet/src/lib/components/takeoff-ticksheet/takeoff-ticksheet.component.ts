@@ -200,7 +200,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
         this.contentDataService.getItemDetailsAsCustomItem(id).pipe(take(1)).subscribe(item => {
           if(item != null && item != undefined){
-            this.contentDataService.setJobItemStatus(false);
             this.picklistFacade.createNewJobItem(item);
           }
         });
