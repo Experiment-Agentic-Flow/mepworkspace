@@ -3,9 +3,8 @@ import { SearchItemComponent } from './search-item.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TicksheetService, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { ItemDetailsComponent } from '../../components/item-details/item-details.component';
 import { DevExtremeModule } from 'devextreme-angular';
 
 describe('SearchItemComponent', () => {
@@ -38,7 +37,16 @@ describe('SearchItemComponent', () => {
   class SearchButtonsStubComponent {}
 
   @Component({ selector: 'mep-data-grid', template: '' })
-  class DataGridStubComponent {}
+  class DataGridStubComponent {
+    @Input() displayGridSpinner$;
+    @Input() noDataGridText$;
+  }
+
+  @Component({ selector: 'mep-item-details', template: '' })
+  class ItemDetailsStubComponent {
+    @Input() displayDetailsSpinner$;
+    @Input() noDataDetailsText$;
+  }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -48,7 +56,7 @@ describe('SearchItemComponent', () => {
         SearchStubComponent,
         SearchButtonsStubComponent,
         DataGridStubComponent,
-        ItemDetailsComponent
+        ItemDetailsStubComponent
       ],
 
       providers: [
@@ -84,5 +92,57 @@ describe('SearchItemComponent', () => {
 
     expect(itemDetailsComponent).toBeDefined();
     expect(itemDetailsComponent).not.toBe(null);
+  });
+
+  it('should set setNoDataTextGrid$', () => {
+    const noDataText = "spinner text";
+
+    component.getDataText(noDataText);
+
+    let emits = [];
+    component.setNoDataGridText$.subscribe(text =>
+      emits.push(text)
+    );
+    expect(emits.length).toBe(1);
+    expect(noDataText).toEqual(emits[0]);
+  });
+
+  it('should set setNoDataTextDetails$', () => {
+    const noDataText = "spinner text";
+
+    component.getDataTextDetails(noDataText);
+
+    let emits = [];
+    component.setNoDataDetailsText$.subscribe(text =>
+      emits.push(text)
+    );
+    expect(emits.length).toBe(1);
+    expect(noDataText).toEqual(emits[0]);
+  });
+
+  it('should set showSpinnerGrid$', () => {
+    const isDisplayed = true;
+
+    component.getSpinnerState(isDisplayed);
+
+    let emits = [];
+    component.showGridSpinner$.subscribe(state =>
+      emits.push(state)
+    );
+    expect(emits.length).toBe(1);
+    expect(isDisplayed).toEqual(emits[0]);
+  });
+
+  it('should set showSpinnerDetails$', () => {
+    const isDisplayed = true;
+
+    component.getDetailsSpinnerState(isDisplayed);
+
+    let emits = [];
+    component.showDetailsSpinner$.subscribe(state =>
+      emits.push(state)
+    );
+    expect(emits.length).toBe(1);
+    expect(isDisplayed).toEqual(emits[0]);
   });
 });

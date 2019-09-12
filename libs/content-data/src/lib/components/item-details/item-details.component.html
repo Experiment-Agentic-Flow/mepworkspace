@@ -1,7 +1,7 @@
 <dx-box height="100%">
   <dxi-item [ratio]="1">
-    <div class="details">
-      <p>Please select an item to show more details</p>
+    <div class="details" [mepBusy]="displayDetailsSpinner$ | async" mepBusySize="small">
+      <p>{{ noDataDetailsText$ | async }}</p>
     </div>
   </dxi-item>
 </dx-box>

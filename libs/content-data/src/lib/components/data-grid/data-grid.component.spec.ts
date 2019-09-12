@@ -4,8 +4,9 @@ import { DataGridComponent } from './data-grid.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TicksheetService } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 import { ContentDataFacade } from '../../+state/content-data.facade';
+import { BusyDirective } from 'libs/utils-common/src/lib/directives/busy.directive';
 
 describe('DataGridComponent', () => {
   let component: DataGridComponent;
@@ -26,7 +27,7 @@ describe('DataGridComponent', () => {
       return;
     },
     get allContentData$() {
-      return;
+      return of();
     },
     get selectedContentData$() {
       return;
@@ -47,7 +48,7 @@ describe('DataGridComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, DxDataGridModule],
-      declarations: [DataGridComponent],
+      declarations: [DataGridComponent, BusyDirective],
       providers: [
         { provide: TicksheetService, useFactory: () => ticksheetService },
         { provide: ContentDataFacade, useFactory: () => contentDataFacade }
@@ -69,8 +70,13 @@ describe('DataGridComponent', () => {
     const ID = '1234myId';
 
     spyOn(contentDataFacade, 'selectRowItem');
-    component.rowClicked({ data: { fittingEntryID: ID } });
+    spyOn(component.displayDetailsSpinner$, 'emit');
+    spyOn(component.noDataDetailsText$, 'emit');
+
+    component.rowClicked({ data: { fittingEntryID: ID, tsiItemCode: ID } });
 
     expect(contentDataFacade.selectRowItem).toHaveBeenCalledWith(ID);
+    expect(component.displayDetailsSpinner$.emit).toHaveBeenCalled();
+    expect(component.noDataDetailsText$.emit).toHaveBeenCalled();
   });
 });

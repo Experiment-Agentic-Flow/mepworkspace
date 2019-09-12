@@ -1,17 +1,18 @@
-<mep-search></mep-search>
+<mep-search (displayGridSpinner$)="getSpinnerState($event)" (noDataGridText$)="getDataText($event)"></mep-search>
 <feature-toggle-provider [features]="featureFlagData$ | async">
   <div *featureToggle="'TruEst_UKLicense'" class="row grid-row">
     <div class="col-sm-8 full-height">
-      <mep-data-grid></mep-data-grid>
+      <mep-data-grid [displayGridSpinner$]="showGridSpinner$ | async" [noDataGridText$]="setNoDataGridText$ | async" (displayDetailsSpinner$)="getDetailsSpinnerState($event)"
+      (noDataDetailsText$)="getDataTextDetails($event)"></mep-data-grid>
     </div>
     <div class="col-sm-4 full-height">
-      <mep-item-details></mep-item-details>
+      <mep-item-details [displayDetailsSpinner$]="showDetailsSpinner$ | async" [noDataDetailsText$]="setNoDataDetailsText$ | async"></mep-item-details>
     </div>
   </div>
 
   <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="row grid-row">
     <div class="col-sm-12">
-      <mep-data-grid></mep-data-grid>
+      <mep-data-grid [displayGridSpinner$]="showGridSpinner$ | async" [noDataGridText$]="setNoDataGridText$ | async"></mep-data-grid>
     </div>
   </div>
 </feature-toggle-provider>
