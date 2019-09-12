@@ -1,4 +1,4 @@
-import { catchError, flatMap } from 'rxjs/operators';
+import { catchError, flatMap, map } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -81,6 +81,12 @@ export class TicksheetService {
         return this.httpClient
           .post<SearchResultsViewModel[]>(this.env.estimateURI + '/consumer', searchTerm)
           .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
+      }),
+      map(data => {
+        data.forEach(x => {
+          x.base64Image = 'data:image/png;base64,' + x.base64Image;
+        });
+        return data;
       })
     );
   }
