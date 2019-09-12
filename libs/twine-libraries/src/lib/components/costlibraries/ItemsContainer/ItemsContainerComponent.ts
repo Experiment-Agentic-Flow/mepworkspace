@@ -98,6 +98,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //this.initializeForNewLibrary();
         const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
         this.contentWrapper = elems[0] as HTMLDivElement;
+
+        const holders: {[key: string]: string} = {};
+        holders['code'] = LocalizationManager.getElementText('IFIR_Code');
+        holders['description'] = LocalizationManager.getElementText('IFIR_Description');
+        holders['formulaId'] = LocalizationManager.getElementText('IFIR_Formula');
+        holders['takeoffUnit'] = LocalizationManager.getElementText('IFIR_Unit');
+        holders['costTypes'] = LocalizationManager.getElementText('IFIR_CostTypes');
+        ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
     }
 
     ngAfterViewChecked() {

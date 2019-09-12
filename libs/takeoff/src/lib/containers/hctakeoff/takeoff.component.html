@@ -1,4 +1,4 @@
-<div class="container-fluid takeoff-holder" [mepBusy]="loading || (loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (TakeoffDeleting$ | async)" mepBusySize="large" style="overflow:hidden;">
+<div class="container-fluid takeoff-holder" [mepBusy]="loading || (loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)" mepBusySize="large" style="overflow:hidden;">
   <div class="row flex-x1-nowrap h-100">
     <div class="col" style="padding-right: 0px;">
 
@@ -24,7 +24,8 @@
           (loadingEvent)="onTicksheetLoadingEvent($event)" style="height: calc(100% - 40px);"
           [showTakeoffInstructions]="showTakeoffInstructions$ | async"
           [showScaleInstructions]="showScaleInstructions$ | async"
-          >
+          [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async) || (isCreatingJobItem$ | async) "
+          mepBusySize="medium" mepBusyPosition="top">
         </mep-takeoff-ticksheet>
 
         <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px">
