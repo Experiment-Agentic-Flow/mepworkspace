@@ -28,6 +28,7 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { ItemDto  } from "apps/twineui/src/app/dto/item";
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -1037,10 +1038,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.data1.condition = new fc.NoneCondition();
       this.data1.isDataNullable = false;
       
-      // Just use library's cost types for now, may get those in use
+      // Use library's cost types that are in use or not deleted
+      // TODO: Update when a CT is deleted?
       this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_Blanks")});
+      const ctIds = this.library.getCostTypeIdsFromItems();
+
       this.library.systemCostTypes.forEach(ct => {
-        this.costTypesWithNone.push({id: ct.id, name: ct.name});
+        const index = ctIds.indexOf(ct.id);
+        if (index != -1 || ct.isDeleted !== true) {
+          this.costTypesWithNone.push({id: ct.id, name: ct.name});
+        }
       });
 
       const data2 = new FilterSource();

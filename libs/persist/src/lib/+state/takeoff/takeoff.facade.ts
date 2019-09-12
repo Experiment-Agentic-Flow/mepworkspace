@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff } from './takeoff.actions';
+import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, RunStarted, RunEnded, RunCancelled } from './takeoff.actions';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { CanvasCommand } from './models/canvasCommand';
 import { TakeoffViewModel } from './models/takeoff-model'
@@ -28,7 +28,10 @@ export class TakeoffFacade {
   footerLaborTotal$ = this.store.select(takeoffQuery.getFooterLaborTotal);
   takeoffSaving$ = this.store.select(takeoffQuery.getTakeoffSaving);
   takeoffDeleting$ = this.store.select(takeoffQuery.getTakeoffDeleting);
-  
+
+  runActive$ = this.store.select(takeoffQuery.getRunActive);
+  runValid$ = this.store.select(takeoffQuery.getRunValid);
+
   private _isTicksheetCollapsed$ = new BehaviorSubject(false);
   isTicksheetCollapsed$: Observable<boolean> = this._isTicksheetCollapsed$;
 
@@ -68,13 +71,13 @@ export class TakeoffFacade {
         takeoffModel.secondaryPayload.quantity = parseFloat(counts.countedLength === 0 ? this.roundTo(counts.countedCount, 2) : this.roundTo(counts.countedLength, 2));
         this.payloadCache.delete(takeoffModel.itemId);
       }
-      // send it 
+      // send it
       this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
     }
   }
 
   saveManualTakeoff(takeoffModel: TakeoffViewModel, counts: any) {
-    //devnote: we already checked for 
+    //devnote: we already checked for
     //(takeoffModel.secondaryPayload.quantity > 0 || this.compareDate(takeoffModel.secondaryPayload.sortOrder, this.sortDate) !== 0) {
     //in call to this method to avoid premature saves
     this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
@@ -122,6 +125,18 @@ export class TakeoffFacade {
 
   clearCanvasCommand(id: string) {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
+  }
+
+  runStarted(takeoffId: string){
+    this.store.dispatch(new RunStarted(takeoffId));
+  }
+
+  runEnded(takeoffId: string){
+    this.store.dispatch(new RunEnded(takeoffId));
+  }
+
+  runCancelled(takeoffId: string){
+    this.store.dispatch(new RunCancelled(takeoffId));
   }
 
   deleteTakeoff(drawingId: string, deleteId: any) {
