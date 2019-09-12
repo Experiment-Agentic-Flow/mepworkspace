@@ -123,6 +123,7 @@ describe('Grouped Priced Items - Renaming drawing and grouping by drawing Tests'
   ]
 
   beforeAll(async (done) => {
+    await browser.waitForAngularEnabled(false);
     await loginIfUserIsNotAlreadyLoggedIn();
     await seeder.login();
     estimate = await seeder.createEstimate(estimateName, '0000001');
@@ -136,7 +137,8 @@ describe('Grouped Priced Items - Renaming drawing and grouping by drawing Tests'
       estimate,
       fileName2,
       dataArray.slice(2, 4));
-
+    
+    await browser.waitForAngularEnabled(true);
     await browser.refresh();
     await browser.executeScript(deleteLocalStorageGridUserStateKey);
     await estimatesPage.clickOnEstimate(estimateName);
