@@ -30,11 +30,16 @@
 
 
 <div *ngIf="showAuthenticated" style="padding:0 58px 0 58px">
-  <div class="check"></div>
+  <div class="">
+    <i class="ticons ticons-check_circle ticon" >
+     
+    </i>
+
+  </div>
   <div id="mcaaAuthenticatedTitle">Your MCAA account has been authenticated!</div>
   <div class="create-item-buttons">
     <dx-button class="primary-font" [useSubmitBehavior]="true" text="Back to Estimating" type="default"
-      (onClick)="onSave()" id="backToEstimatingButton"></dx-button>
+      (onClick)="onCancel()" id="backToEstimatingButton"></dx-button>
   </div>
 
 
