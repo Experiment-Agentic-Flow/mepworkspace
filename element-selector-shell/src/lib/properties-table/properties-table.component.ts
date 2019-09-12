@@ -45,6 +45,8 @@ export class PropertiesTableComponent implements OnInit {
   loadingScreenSubscription: Subscription;
   noPlsMessage = 'No product line selected';
   noResultsMessage = 'No results';
+  diameterSign = 'Ø';
+  diameter = 'Diameter';
   dataLists: any[];
 
   selectedProperties: string[];
