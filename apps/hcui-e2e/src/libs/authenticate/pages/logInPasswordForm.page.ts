@@ -1,17 +1,17 @@
 import { browser, by, ExpectedConditions } from 'protractor';
 
-export class LoginPage {
-    username = browser.driver.findElement(by.id('user'));
+export class LogInPasswordFormPage {
     password = browser.driver.findElement(by.id('password'));
-    signInButton = browser.driver.findElement(by.id('signin'));
+    signInButton = browser.driver.findElement(by.css('input[value="Sign In"]'));
 
-    async login(name: string, password: string) {
-        await this.username.clear();
-        await this.username.sendKeys(name);
-
+    async enterPassword(password: string) {       
         await this.password.clear();
         await this.password.sendKeys(password);
 
+        await browser.driver.sleep(5000);
+    }
+
+    async login(){
         await this.signInButton.click();
 
         await browser.wait(ExpectedConditions.or(
