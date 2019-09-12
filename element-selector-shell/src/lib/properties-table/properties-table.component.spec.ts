@@ -156,8 +156,8 @@ describe('PropertiesTableComponent', () => {
       (selectableProps, propName, expectedResult) => {
         component.selectableProperties = selectableProps;
         spyOn(component, 'noSelectedProductLine').and.callThrough();
-        const result = component.noSelectedProductLine(propName);
-        expect(component.noSelectedProductLine).toHaveBeenCalled();
+        const result = component.noPropertiesContent(propName);
+        expect(component.noPropertiesContent).toHaveBeenCalled();
         expect(result).toEqual(expectedResult);
       }
     );
