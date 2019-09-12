@@ -46,6 +46,8 @@ export class PropertiesTableComponent implements OnInit {
   noPlsMessage = 'No product line selected';
   noResultsMessage = 'No results';
   noDataToDisplay = 'No data to display';
+  diameterSign = 'Ø';
+  diameter = 'Diameter';
   dataLists: any[];
   dataExist: boolean = true;
   selectedProperties: string[];

@@ -153,6 +153,27 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+
+  ::ng-deep.dx-item.dx-treeview-item:not(.dx-treeview-node-is-leaf) {
+    padding-left: 0 !important;
+  }
+
+  ::ng-deep.dx-treeview-node-is-leaf {
+    padding-left: 0 !important;
+    .dx-item.dx-treeview-item {
+      .dx-item-content.dx-treeview-item-content {
+        padding-left: 7px !important;
+      }
+    }
+  }
+
+  ::ng-deep.dx-treeview-toggle-item-visibility:before {
+    width: 18px !important;
+  }
+
+  ::ng-deep.dx-treeview-toggle-item-visibility {
+    width: 18px;
+  }
 }
 
 ::ng-deep .dx-treeview-with-search > .dx-scrollable {
