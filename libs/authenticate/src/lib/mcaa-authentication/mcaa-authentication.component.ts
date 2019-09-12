@@ -15,6 +15,7 @@ export class McaaAuthenticationComponent implements OnInit {
   showAuthenticating = false;
   showAuthenticationInput = true;
   showAuthenticated = false;
+  authenticationCode = "";
   showAuthenticationFailed = false;
   showBusy$: Observable<boolean>;
 
@@ -31,16 +32,17 @@ export class McaaAuthenticationComponent implements OnInit {
   
   valueChanged(e) {
     var lettersAndNumbers = /^[0-9a-zA-Z]+$/;
-    this.validMcaaTokenFormat = e.value.match(lettersAndNumbers) && e.value.length === 32;
+    this.validMcaaTokenFormat = this.authenticationCode.match(lettersAndNumbers) && this.authenticationCode.length === 32;
 
     //Temporary mock code
-    if (e.value.startsWith("FAIL")){
+    if (this.authenticationCode.startsWith("FAIL")){
       this.mockFailedAuthentication = true;
     }
   }
   
   onCancel() {
     this.showAuthenticated =  false;
+    this.validMcaaTokenFormat = false;
     this.showAuthenticationFailed = false;
     this.showAuthenticating = false;
     this.showAuthenticationInput = true;
@@ -53,9 +55,7 @@ export class McaaAuthenticationComponent implements OnInit {
 
   onSave() {
     this.showAuthenticating = true;
-    
     this.showAuthenticationInput = false;
-
 
     this.showBusy$ = of(true);
     setTimeout(() => {
@@ -64,6 +64,13 @@ export class McaaAuthenticationComponent implements OnInit {
       this.showAuthenticating = false;
       this.showBusy$ = of(false);
     },3000);
+  }
+
+  onTryAgain(){
+    this.showAuthenticated =  false;
+    this.showAuthenticationFailed = false;
+    this.showAuthenticating = false;
+    this.showAuthenticationInput = true;   
   }
 
    
