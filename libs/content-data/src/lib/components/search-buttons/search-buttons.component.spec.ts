@@ -25,7 +25,8 @@ describe('SearchButtonsComponent', () => {
     },
     loadAll(contentData) {},
     selectRowItem(item) {},
-    onAddNewBDItem(item) {}
+    onAddNewBDItem(item) {},
+    clearContentData() {}
   };
 
   contentDataServiceStub = <any>{
@@ -70,6 +71,15 @@ describe('SearchButtonsComponent', () => {
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isSearchItemVisible).toBeDefined();
     expect(component.isSearchItemVisible).toBeFalsy();
+  });
+
+  it('should clear the grid on cancel', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+
+    const clearContentDataSpy = spyOn(facade, 'clearContentData');
+    component.onCancel();
+
+    expect(clearContentDataSpy).toHaveBeenCalled();
   });
 
   it('should search and create new item', () => {
