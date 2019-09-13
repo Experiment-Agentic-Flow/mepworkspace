@@ -66,7 +66,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showProperties = false;
   editActiveScale = false;
   editRotation = false;
- 
+
   contextPosition = {
     position: 'absolute',
     top: '100px',
@@ -112,9 +112,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
   takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
-   
+
   collapseVisible = true;
-  
+
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
@@ -258,10 +258,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onDrawingSelected(event: any) {
     //devnote:when we change a drawing..we do this so default view is expanded/full view
     this.expandPanel();
-    // this.takeoffFacade.unloadTakeoff();
     this.activeAnnotations = null;
     this.activeAuditTrail = null;
-    //  this.takeoffFacade.loadAll(event.id);
     this.activeDrawing = event;
   }
 
@@ -274,10 +272,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
       switch (event.action) {
         case 'save':
+        let options = event.data.options;
           this.takeoffFacade.saveTakeoff(
             this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects, event),
             event.data.groupCount
           );
+
+          if(options.runEnded){
+            this.takeoffFacade.runEnded("");
+          }
 
           this.clearNotificationMessage();
           break;
@@ -287,10 +290,13 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           // deleteId is the id of the first item taken off
 
 
-          // this is redundant -- takeoff tickshee is firing the delete -- in redux we get 
+          // this is redundant -- takeoff tickshee is firing the delete -- in redux we get
           // double deleteTakeoff actions
-          // const deleteId = event.data.objects[0].groupId;
-          // this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
+          //not really redundant if delete action originates from the canvas
+          // added new property to delete callback to indicate a need to delete from facade.
+          if(event.data.hardDelete) {
+            const deleteId = event.data.objects[0].groupId;
+            this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId); }
           break;
         default:
           console.log('Invalid data action');
@@ -392,6 +398,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         }
         this.clearNotificationMessage();
         console.log('Run cancelled');
+        this.takeoffFacade.runCancelled('');
         //notify('Run cancelled', 'info', 2000);
         break;
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
@@ -519,12 +526,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     switch (request.command) {
       case COMMAND.startRun:
         command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
+        this.takeoffFacade.runStarted(request.commandArgs.takeoffId);
         break;
       case COMMAND.endRun:
         command = this.toolsService.buildEndTakeoffCommand();
+        this.takeoffFacade.runEnded("");
         break;
       case COMMAND.cancelRun:
         command = this.toolsService.buildCancelTakeoffCommand();
+        this.takeoffFacade.runCancelled("");
         break;
       case COMMAND.deleteByTakeoffId:
         command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
