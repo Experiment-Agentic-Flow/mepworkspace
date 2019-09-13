@@ -13,8 +13,8 @@ import { LicenseFacade } from '@hcworkspace/persist';
 })
 export class SearchComponent implements OnInit {
   @ViewChild('searchForm', { static: true }) searchForm: DxFormComponent;
-  @Output() displayGridSpinner$: EventEmitter<Observable<boolean>> = new EventEmitter(false);
-  @Output() noDataGridText$: EventEmitter<Observable<string>> = new EventEmitter();
+  @Output() displayGridSpinner$: EventEmitter<boolean> = new EventEmitter(false);
+  @Output() noDataGridText$: EventEmitter<string> = new EventEmitter();
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   createItemText: string;
   searchTermSubscription: Subscription;
@@ -52,8 +52,8 @@ export class SearchComponent implements OnInit {
     };
     this.facade.loadAll(catalogBody);
 
-    this.displayGridSpinner$.emit(of(true));
-    this.noDataGridText$.emit(of(""));
+    this.displayGridSpinner$.emit(true);
+    this.noDataGridText$.emit("");
   }
 
   resetForm() {

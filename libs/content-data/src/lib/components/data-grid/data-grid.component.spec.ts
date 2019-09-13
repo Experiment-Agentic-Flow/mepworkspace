@@ -27,7 +27,7 @@ describe('DataGridComponent', () => {
       return;
     },
     get allContentData$() {
-      return of();
+      return of({});
     },
     get selectedContentData$() {
       return;
@@ -76,7 +76,25 @@ describe('DataGridComponent', () => {
     component.rowClicked({ data: { fittingEntryID: ID, tsiItemCode: ID } });
 
     expect(contentDataFacade.selectRowItem).toHaveBeenCalledWith(ID);
-    expect(component.displayDetailsSpinner$.emit).toHaveBeenCalled();
-    expect(component.noDataDetailsText$.emit).toHaveBeenCalled();
+  });
+
+  it('should emit true on displayDetailsSpinner$ when tsiItemCode is defined', () => {
+    const ID = '1234myId';
+
+    spyOn(component.displayDetailsSpinner$, 'emit');
+
+    component.rowClicked({ data: { tsiItemCode: ID } });
+
+    expect(component.displayDetailsSpinner$.emit).toHaveBeenCalledWith(true);
+  });
+
+  it('should emit "" on noDataDetailsText$ when tsiItemCode is defined', () => {
+    const ID = '1234myId';
+
+    spyOn(component.noDataDetailsText$, 'emit');
+
+    component.rowClicked({ data: { tsiItemCode: ID } });
+
+    expect(component.noDataDetailsText$.emit).toHaveBeenCalledWith('');
   });
 });

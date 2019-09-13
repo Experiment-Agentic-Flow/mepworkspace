@@ -10,8 +10,8 @@ import { Observable, of } from 'rxjs';
   styleUrls: ['./data-grid.component.scss']
 })
 export class DataGridComponent implements OnInit {
-  @Output() displayDetailsSpinner$: EventEmitter<Observable<boolean>> = new EventEmitter(false);
-  @Output() noDataDetailsText$: EventEmitter<Observable<string>> = new EventEmitter();
+  @Output() displayDetailsSpinner$: EventEmitter<boolean> = new EventEmitter(false);
+  @Output() noDataDetailsText$: EventEmitter<string> = new EventEmitter();
   @Input() displayGridSpinner$: Observable<boolean>;
   @Input() noDataGridText$: Observable<string>;
   selectedItemId: string;
@@ -36,8 +36,8 @@ export class DataGridComponent implements OnInit {
     this.selectedItemId = event.data.fittingEntryID || event.data.tsiItemCode;
     this.contentDataFacade.selectRowItem(this.selectedItemId);
     if(event.data.tsiItemCode) {
-      this.displayDetailsSpinner$.emit(of(true));
-      this.noDataDetailsText$.emit(of(""));
+      this.displayDetailsSpinner$.emit(true);
+      this.noDataDetailsText$.emit("");
     }
   }
 }
