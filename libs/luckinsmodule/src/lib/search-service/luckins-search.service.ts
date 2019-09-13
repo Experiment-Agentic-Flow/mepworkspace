@@ -12,7 +12,7 @@ import { CreateJobItemModel, FittingDetail, FittingSizeViewModel } from '@hcwork
   providedIn: 'root'
 })
 export class LuckinsSearchService {
-  getItemDetailsAsCustomItem(id: string): any {
+  getItemDetailsAsCustomItem(id: string): Observable<CreateJobItemModel> {
     return this.httpClient.get<FittingDetail>(this.luckinsConfig.luckinsURI + '/consumer/itemdetail/' + id).pipe(map(result => {
       const customItem: CreateJobItemModel = <any>{
         itemName: result.longDescription,

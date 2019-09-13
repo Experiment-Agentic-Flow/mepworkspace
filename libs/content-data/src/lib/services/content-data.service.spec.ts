@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { FittingDataFilter } from '@hcworkspace/content-data';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 describe('ContentDataService', () => {
   let ticksheetServiceStub: TicksheetService;
@@ -50,19 +51,20 @@ describe('ContentDataService', () => {
       },
       getColumns() {
         return of();
+      },
+      getItemDetailsAsCustomItem(id){
+        return of();
       }
     };
 
-    
+
     TestBed.configureTestingModule({
       providers: [
         ContentDataService,
         { provide: LogsFacade, useValue: logsFacadeStub },
         { provide: TicksheetService, useValue: ticksheetServiceStub },
         { provide: LuckinsSearchService, useValue: luckinsSearchServiceStub },
-        { provide: StateService, useValue: contentDataStateServiceStub },
-        { provide: LogsFacade, useValue: logsFacadeStub},
-        { provide: StateService, useValue: contentDataStateServiceStub },
+        { provide: StateService, useValue: contentDataStateServiceStub }
       ]
     }).compileComponents();
   });
@@ -80,9 +82,9 @@ describe('ContentDataService', () => {
 
     const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
     const emits = [];
-    
+
     const service: ContentDataService = TestBed.get(ContentDataService);
-    
+
     service.getContentData(dataFilter).subscribe((value) => {
       emits.push(value);
       expect(ticksheetServiceSpy).toHaveBeenCalled();
@@ -147,5 +149,66 @@ describe('ContentDataService', () => {
     expect(ticksheetServiceSpy).toHaveBeenCalledTimes(1);
     expect(columns.length).toBe(1);
   });
-  
+
+  it('should getItemDetailsAsCustomItem() from LuckinsSearchService when using a UK license', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
+    const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetailsAsCustomItem').and.returnValue(of(true));
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const emits = [];
+
+    service.getItemDetailsAsCustomItem("1234").subscribe((value) => {
+      emits.push(value);
+      expect(luckinsServiceSpy).toHaveBeenCalled();
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits).toEqual([true]);
+  });
+
+  it('getItemDetailsAsCustomItem() should not call LuckinsSearchService for get item details when using a US license', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.isUkLicense$ = of(false);
+    const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetailsAsCustomItem');
+
+    service.getItemDetailsAsCustomItem("1234").subscribe(() => {
+      expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
+    });
+  });
+
+  it('should emit a new value for fittingIdSource when there is a US license', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.isUkLicense$ = of(false);
+    const id = "US123";
+
+    service.setItemEntryId(id);
+
+    expect(service.fittingId$).toBeDefined();
+    service.fittingId$.pipe(take(1)).subscribe(result => {
+      expect(result).toBe(id);
+    });
+  });
+
+  it('should emit a new value for tsiItemCodeSource when there is a UK license', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.isUkLicense$ = of(true);
+    const id = "UK123";
+
+    service.setItemEntryId(id);
+
+    expect(service.tsiItemCode$).toBeDefined();
+    service.tsiItemCode$.pipe(take(1)).subscribe(result => {
+      expect(result).toBe(id);
+    });
+  });
 });
