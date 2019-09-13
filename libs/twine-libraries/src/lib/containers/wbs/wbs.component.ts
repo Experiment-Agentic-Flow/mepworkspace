@@ -20,8 +20,9 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbsTypeData: any;
   wbses: WbsVM[];
   allWbses: WbsVM[] = [];
+  wbs: WbsVM;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
 
   ngOnInit() {
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
@@ -51,6 +52,10 @@ export class WbsComponent implements OnInit, OnDestroy {
     if (this.systemWbsSub) this.systemWbsSub.unsubscribe();
   }
 
+  get hasWbsError(): boolean {
+    return this.allWbses.any(wbs => wbs.wbsHasError);
+  }
+
   addLevel() {
     let wbs = new WbsVM();
     wbs.workBreakDownTypeId = this.hierarchies[0].id;
@@ -58,6 +63,16 @@ export class WbsComponent implements OnInit, OnDestroy {
     wbs.levelNo = 1;
     this.wbses.push(wbs);
     this.allWbses.push(wbs);
+    setTimeout(() => {
+      if (wbs.codeInput) {
+        wbs.codeInput.input.nativeElement.focus();
+      }
+    });
+  }
+
+  onWbsLevelDeleted(wbs: WbsVM) {
+    this.wbses.remove(wbs);
+    this.allWbses.remove(wbs);
   }
 
   get gridContainerHeight(): string {
