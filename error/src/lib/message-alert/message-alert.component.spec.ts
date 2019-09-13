@@ -1,6 +1,6 @@
-// /*!
-//  * Copyright (c) Trimble Inc. All rights reserved.
-//  */
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved.
+ */
 // import { ComponentFixture, TestBed } from '@angular/core/testing';
 // import { TranslateService } from '@ngx-translate/core';
 // import { MessageAlertComponent } from './message-alert.component';

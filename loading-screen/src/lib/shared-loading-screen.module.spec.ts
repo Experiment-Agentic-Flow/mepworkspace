@@ -1,6 +1,6 @@
-// /*
-//  * Copyright (c) Trimble Inc. All rights reserved
-//  */
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
 // import { TestBed } from '@angular/core/testing';
 // import { SharedLoadingScreenModule } from './shared-loading-screen.module';

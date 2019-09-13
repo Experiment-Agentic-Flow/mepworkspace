@@ -1,6 +1,6 @@
-// /*!
-//  * Copyright (c) Trimble Inc. All rights reserved
-//  */
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
 // import { TestBed } from '@angular/core/testing';
 // import { SharedUtilsErrorConfigModule } from './shared-utils-error-config.module';
