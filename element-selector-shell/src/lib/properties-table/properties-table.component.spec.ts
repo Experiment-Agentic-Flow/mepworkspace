@@ -50,6 +50,11 @@ describe('PropertiesTableComponent', () => {
     softSelected: false
   };
 
+  const emptyString='';
+  const noProductLineSelectedMessage='No product line selected';
+  const noResultMessage='No results';
+  const noDataToDisplayMesssage='No data to display';
+
   const mockGetManufacturersAndProductLines = jasmine.createSpyObj(
     'DataAccessMsdsService',
     ['getManufacturersAndProductLines']
@@ -155,7 +160,7 @@ describe('PropertiesTableComponent', () => {
       'test if no productline is selected',
       (selectableProps, propName, expectedResult) => {
         component.selectableProperties = selectableProps;
-        spyOn(component, 'noSelectedProductLine').and.callThrough();
+        spyOn(component, 'noPropertiesContent').and.callThrough();
         const result = component.noPropertiesContent(propName);
         expect(component.noPropertiesContent).toHaveBeenCalled();
         expect(result).toEqual(expectedResult);
@@ -176,6 +181,28 @@ describe('PropertiesTableComponent', () => {
 
       expect(component.isDeselection).toEqual(expectedIsDeselection);
     });
+
+
+    using
+    .cases(
+      [true,false,false,emptyString],
+      [false,false,false,noProductLineSelectedMessage],
+      [false,true,true,noResultMessage],
+      [false,true,false,noDataToDisplayMesssage]
+    )
+  .it('set placeholder' ,(showLoadingScreenOnSelectableProperties,selectedProductLineId,dataExist,expectedResult)=>{
+
+    component.showLoadingScreenOnSelectableProperties=showLoadingScreenOnSelectableProperties;
+    component.selectedProductLineId=selectedProductLineId;
+    component.dataExist=dataExist;
+    spyOn(component, 'setPlaceholder').and.callThrough();
+
+    const result = component.setPlaceholder();
+
+    expect(component.setPlaceholder).toHaveBeenCalled();
+    expect(result).toEqual(expectedResult);
+  });
+
 
   //   using
   //     .cases(
