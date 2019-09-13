@@ -10,12 +10,18 @@
     }"
     *ngFor="let prop of properties; let i = index"
   >
-    <label id="property{{ i }}" class="property-label">{{
-      prop.translationKey | translate
-    }}</label>
+    <label id="property{{ i }}" class="property-label"
+      >{{ prop.translationKey | translate
+      }}<span
+        *ngIf="prop.translationKey.includes(diameter)"
+        id="diameterSign{{ i }}"
+      >
+        {{ diameterSign }}</span
+      >
+    </label>
     <dx-text-box
       [ngClass]="{
-        'disable-search': noSelectedProductLine(prop.propertyName),
+        'disable-search': noPropertiesContent(prop.propertyName),
         'border-red': noResultsDisplayed(i),
         'dx-list-select': isPerfectMatch(prop.propertyName, i)
       }"
@@ -50,13 +56,7 @@
       [searchValue]="searchValuesMap[prop.propertyName]"
       displayExpr="displayValue"
       [searchExpr]="['value', 'displayValue']"
-      [noDataText]="
-        showLoadingScreenOnSelectableProperties
-          ? ' '
-          : noSelectedProductLine(prop.propertyName)
-          ? noPlsMessage
-          : noResultsMessage
-      "
+      [noDataText]="setPlaceholder()"
       pageLoadMode="scrollBottom"
       (onItemClick)="selectDeselectEvent($event, prop, i)"
       showScrollbar="always"
@@ -74,12 +74,12 @@
       </div>
     </dx-list>
     <dx-tooltip
-      target="#property{{ i }}"
+      target="#diameterSign{{ i }}"
       showEvent="dxhoverstart"
       hideEvent="dxhoverend"
     >
-      <div>
-        {{ prop.translationKey | translate }}
+      <div class="tooltip-style">
+        {{ 'diameter' | translate }}
       </div>
     </dx-tooltip>
     <contentselectorworkspacenew-loading-screen
