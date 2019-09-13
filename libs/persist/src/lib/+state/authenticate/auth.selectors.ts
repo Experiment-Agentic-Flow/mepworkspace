@@ -14,6 +14,11 @@ const getSessionToken = createSelector(
     (state: AuthState) => state ? state.token : null
 );
 
+const getMcaaAuthDetails = createSelector(
+    getAuthState,
+    (state: AuthState) => state ? state.mcaaAuthDetails : null
+);
+
 const getUserId = createSelector(
     getSessionToken,
     (token: SessionToken) => token ? token.uuid : undefined
@@ -80,5 +85,6 @@ export const authQuery = {
     expiration,
     validAuthentication,
     getUserName,
-    getUserEmail
+    getUserEmail,
+    getMcaaAuthDetails
 }

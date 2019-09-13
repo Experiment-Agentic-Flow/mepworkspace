@@ -6,6 +6,7 @@ export enum MeasurementSystem {
 export enum LaborUnits
 {
   TrimbleLabor = "Trimble Labor",
+  MCAALabor = "MCAA Labor"
 }
 
 export interface PhysicalDrawing {

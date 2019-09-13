@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NewestimateComponent } from './newestimate.component';
@@ -24,11 +24,16 @@ describe('NewestimateComponent', () => {
       editEstimate: () => {}
     };
 
+    const authFacadeStub = {
+      getMcaaAuthDetails$: of([])
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule],
       declarations: [ NewestimateComponent ],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: AuthFacade, useValue: authFacadeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: {} }
       ]
@@ -137,4 +142,22 @@ describe('NewestimateComponent', () => {
 
     expect(editstimateSpy).toHaveBeenCalled();
     });
+
+  describe('MCAA Labor Units', () => {
+
+    it('should show MCAA Labor Units as an option if the user has a valid MCAA token and has the MCAA Labor feature flag', () => {
+
+
+    });
+
+    it('should not show MCAA Labor Units as an option if the user has never entered an MCAA token', () => {
+    });
+
+    it('should not show the MCAA Labor Units if the user does not have the feature flag', () => {
+    });
+
+    it('should show the correct Labor Units option as selected when editing an existing estimate', () => {
+    });
+
+  });
  });

@@ -34,7 +34,7 @@
     </dxi-item>
 
     <dxi-item dataField="laborUnits" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Labor Units'}"
-      [editorOptions]="{ items: laborUnits }"></dxi-item>
+      [editorOptions]="{ items: allowedLaborUnits$ | async }"></dxi-item>
 
     <dxi-item dataField="measurementSystem" cssClass="form-row" editorType="dxRadioGroup"
       [editorOptions]="{ items: uoms, layout:'vertical'}" [label]="{text: 'Measurement Units'}">

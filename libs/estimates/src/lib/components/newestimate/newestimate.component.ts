@@ -1,9 +1,10 @@
 
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, McaaAuthDetails } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile,  map } from 'rxjs/operators';
+import { of, combineLatest } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 
 @Component({
@@ -16,6 +17,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   @ViewChild(DxFormComponent, { static: true }) estimateForm: DxFormComponent;
   authState: Observable<AuthState>;
 
+  mcaaAuthDetails$: Observable<McaaAuthDetails>;
+
   estimateIdIsUnique: false;
   estimateViewModelClone: EstimateViewModel;
 
@@ -23,18 +26,29 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   maxDate = new Date();
 
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
+  allowedLaborUnits$: Observable<LaborUnits[]>;
   uoms: string[] = [...Object.values(MeasurementSystem)];
   estimates: Estimate[];
   // estimates$ = this.estimateFacade.allEstimates$;
   buttonText: string;
+  
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
 
-  constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade) {
+  constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade, private authFacade: AuthFacade) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
+    this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
+
+    this.allowedLaborUnits$=combineLatest(this.mcaaAuthDetails$,of(this.laborUnits)).pipe(map(([mcaaAuthDetails, laborUnits])=> {
+      return laborUnits.filter(laborUnit=> {
+        if (laborUnit === LaborUnits.MCAALabor && ( (!mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaToken==='') || mcaaAuthDetails.mcaaTokenExpired)) return false;
+        return true;
+      });
+        
+    }));
   }
 
   ngOnInit() {

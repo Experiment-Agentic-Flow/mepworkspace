@@ -27,6 +27,7 @@ export class AuthFacade {
 
     expiration$ = this.store.select(authQuery.expiration);
     validAuthentication$ = this.store.select(authQuery.validAuthentication);
+    mcaaAuthDetails$ = this.store.select(authQuery.getMcaaAuthDetails);
 
     logout() {
         this.store.select(authQuery.getSessionToken).pipe(
