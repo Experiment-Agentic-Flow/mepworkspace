@@ -12,7 +12,7 @@ import {
 
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, switchMap } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom, switchMap, take } from 'rxjs/operators';
 import { combineLatest, Observable, of } from 'rxjs';
 
 import {
@@ -190,6 +190,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.contentDataService.fittingId$.pipe(takeWhile(() => this.alive)).subscribe(id => {
       if (id != null && id != undefined) {
         this.picklistFacade.createNewBDItem(id);
+        this.contentDataService.setSearchItemStatus(false);
+      }
+    });
+
+    this.contentDataService.tsiItemCode$.pipe(takeWhile(() => this.alive)).subscribe(id => {
+      if (id != null && id != undefined) {
+
+        this.contentDataService.getItemDetailsAsCustomItem(id).pipe(take(1)).subscribe(item => {
+          if(item != null && item != undefined){
+            this.picklistFacade.createNewJobItem(item);
+          }
+        });
+
         this.contentDataService.setSearchItemStatus(false);
       }
     });

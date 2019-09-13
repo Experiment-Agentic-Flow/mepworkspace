@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject, of } from 'rxjs';
-import { switchMap, catchError } from 'rxjs/operators';
+import { Observable, BehaviorSubject, of, pipe } from 'rxjs';
+import { switchMap, catchError, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TicksheetService } from '@hcworkspace/persist';
+import { TicksheetService, CreateJobItemModel } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
@@ -34,6 +34,9 @@ export class ContentDataService {
   private fittingIdSource: BehaviorSubject<string> = new BehaviorSubject(null);
   fittingId$ = this.fittingIdSource.asObservable();
 
+  private tsiItemCodeSource: BehaviorSubject<string> = new BehaviorSubject(null);
+  tsiItemCode$ = this.tsiItemCodeSource.asObservable();
+
   searchItemProvided(item: string) {
     this.itemToSearch.next(item);
   }
@@ -46,8 +49,17 @@ export class ContentDataService {
     this.searchItemSource.next(status);
   }
 
-  setFittingEntryId(id: string){
-    this.fittingIdSource.next(id);
+  setItemEntryId(id: string){
+    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(
+      isUkLicense => {
+        if (isUkLicense) {
+          this.tsiItemCodeSource.next(id);
+        } else {
+          this.fittingIdSource.next(id);
+        }
+      },
+      catchError(this.handleError('setItemEntryId', null))
+    );
   }
 
   getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]> {
@@ -73,6 +85,17 @@ export class ContentDataService {
         }
       }),
       catchError(this.handleError('getGridColumns', null))
+    );
+  }
+
+  getItemDetailsAsCustomItem(id: string): Observable<CreateJobItemModel> {
+    return this.contentDataStateService.isUkLicense$.pipe(
+      switchMap(isUkLicense => {
+        if (isUkLicense) {
+          return this.luckinsSearchService.getItemDetailsAsCustomItem(id);
+        }
+      }),
+      catchError(this.handleError('getItemDetailsAsCustomItem', null))
     );
   }
 
