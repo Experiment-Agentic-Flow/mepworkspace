@@ -110,8 +110,10 @@ export class LibraryDataVM {
           for (let key in item.costs) {
             const ctCode = ItemDto.removeCostCenterFromCostKey(key);
             if (!this.itemCostTypes.any(ict => ict.code === ctCode)) {
-              const ct = this.systemCostTypes.mustFind(sct => sct.code === ctCode);
-              this.itemCostTypes.push(ct);
+              const ct = this.systemCostTypes.firstOrDefault(sct => sct.code === ctCode);
+              if (ct) {
+                this.itemCostTypes.push(ct);
+              }
             }
           }
         }
