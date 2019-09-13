@@ -28,7 +28,7 @@
             [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true" [cssBorderBottom]="borderBottom"
             [title]="toolTipWbsCode" [isCssNoBorder]="true" [escapeKeyReverts]="true" (focus)="onFocus()"
             (focusout)="onFocusOut()" (editingComplete)="applyNameChanges()"
-            [inheritBackground]="!(isNewRow || selectedRow)" data-role="tagsinput">
+            [inheritBackground]="!(isNewRow || rowSelected)" data-role="tagsinput">
           </text-input>
         </div>
       </div>
@@ -40,7 +40,7 @@
             [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true" [cssBorderBottom]="borderBottom"
             [title]="toolTipWbsDescription" [isCssNoBorder]="true" [escapeKeyReverts]="true" (focus)="onFocus()"
             (focusout)="onFocusOut()" (editingComplete)="applyNameChanges()"
-            [inheritBackground]="!(isNewRow || selectedRow)" data-role="tagsinput">
+            [inheritBackground]="!(isNewRow || rowSelected)" data-role="tagsinput">
           </text-input>
         </div>
       </div>
