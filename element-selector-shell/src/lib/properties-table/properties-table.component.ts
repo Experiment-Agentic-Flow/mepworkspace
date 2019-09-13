@@ -113,6 +113,9 @@ export class PropertiesTableComponent implements OnInit {
     });
   }
 
+  /**
+   * Set placeholder for lists
+   */
   setPlaceholder(): string {
     return this.showLoadingScreenOnSelectableProperties
       ? this.emptyString
