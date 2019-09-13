@@ -11,7 +11,6 @@ import {
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
-import { Subscription } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -127,7 +126,6 @@ export class FiltersComponent implements OnInit {
     if (!event.itemData) {
       return;
     }
-    console.log(event.itemData);
 
     // event.itemData.forEach(element => {
     //   this.currentManufacturers.push(element.id);
@@ -147,7 +145,6 @@ export class FiltersComponent implements OnInit {
     if (!event.itemData) {
       return;
     }
-    console.log(event.itemData);
     if (
       !this.currentDiameter ||
       (this.currentDiameter && this.currentDiameter !== event.itemData)

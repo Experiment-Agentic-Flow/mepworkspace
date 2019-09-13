@@ -1,3 +1,7 @@
 ::ng-deep #gridContainer {
   height: 870px;
+
+  .dx-datagrid .dx-column-lines > td {
+    border: none;
+  }
 }
