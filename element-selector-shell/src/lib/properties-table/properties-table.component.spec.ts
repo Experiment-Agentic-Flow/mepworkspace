@@ -112,32 +112,32 @@ describe('PropertiesTableComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  using
-    .cases([undefined, 0], [1, 1])
-    .it(
-      'test select/deselect event',
-      (trySelectTimeout, expectedClearTimeoutCalledTimes) => {
-        spyOn(component as any, 'selectDeselectElement');
-        component.trySelectTimeout = trySelectTimeout;
-        const event = {
-          itemData: itemMock
-        };
-        const prop: Property = { propertyName: 'Type' };
-        const propertyIndex = 1;
-        spyOn(window, 'clearTimeout');
+  // using
+  //   .cases([undefined, 0], [1, 1])
+  //   .it(
+  //     'test select/deselect event',
+  //     (trySelectTimeout, expectedClearTimeoutCalledTimes) => {
+  //       spyOn(component as any, 'selectDeselectElement');
+  //       component.trySelectTimeout = trySelectTimeout;
+  //       const event = {
+  //         itemData: itemMock
+  //       };
+  //       const prop: Property = { propertyName: 'Type' };
+  //       const propertyIndex = 1;
+  //       spyOn(window, 'clearTimeout');
 
-        (component as any).selectDeselectEvent(event, prop, propertyIndex);
+  //       (component as any).selectDeselectEvent(event, prop, propertyIndex);
 
-        expect((component as any).selectDeselectElement).toHaveBeenCalledWith(
-          event.itemData,
-          prop.propertyName,
-          propertyIndex
-        );
-        expect(window.clearTimeout).toHaveBeenCalledTimes(
-          expectedClearTimeoutCalledTimes
-        );
-      }
-    );
+  //       expect((component as any).selectDeselectElement).toHaveBeenCalledWith(
+  //         event.itemData,
+  //         prop.propertyName,
+  //         propertyIndex
+  //       );
+  //       expect(window.clearTimeout).toHaveBeenCalledTimes(
+  //         expectedClearTimeoutCalledTimes
+  //       );
+  //     }
+  //   );
 
   // it('test reset data and Trimble id', () => {
   //   spyOn((component as any).storeTrimbleId, 'dispatch');
@@ -182,7 +182,6 @@ describe('PropertiesTableComponent', () => {
   //     expect(component.isDeselection).toEqual(expectedIsDeselection);
   //   });
 
-
   // using
   //   .cases(
   //     [true, false, false, emptyString],
@@ -202,7 +201,6 @@ describe('PropertiesTableComponent', () => {
   //   expect(component.setPlaceholder).toHaveBeenCalled();
   //   expect(result).toEqual(expectedResult);
   // });
-
 
   // //   using
   // //     .cases(
