@@ -9,6 +9,7 @@ import { contentDataQuery } from './content-data.selectors';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { LoadContentData, RowItemSelected, ClearContentData } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
+import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 
 @Injectable()
 export class ContentDataFacade {
@@ -17,6 +18,7 @@ export class ContentDataFacade {
   selectedContentData$ = this.store.select(contentDataQuery.getSelectedContentData);
   selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
+  itemDetails$: Observable<LuckinsFittingViewModel>;
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
     this.loadGridColumns();
@@ -30,11 +32,12 @@ export class ContentDataFacade {
     this.gridColumns$ = this.contentDataService.getGridColumns();
   }
 
-  selectRowItem(item: string) {
-    this.store.dispatch(new RowItemSelected(item));
+  selectRowItem(itemId: string) {
+    this.store.dispatch(new RowItemSelected(itemId));
+    this.itemDetails$ = this.contentDataService.getItemDetails(itemId);
   }
 
-  clearContentData(){
+  clearContentData() {
     this.store.dispatch(new ClearContentData());
   }
 }

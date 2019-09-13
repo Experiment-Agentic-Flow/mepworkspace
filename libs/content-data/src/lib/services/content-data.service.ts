@@ -7,8 +7,8 @@ import { StateService } from '../application-services/state.service';
 import { TicksheetService } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
-import { SearchResultsViewModel } from '../models/search-view.model';
-import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
+import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 
 @Injectable({
   providedIn: 'root'
@@ -18,9 +18,8 @@ export class ContentDataService {
     private ticksheetService: TicksheetService,
     private luckinsSearchService: LuckinsSearchService,
     private contentDataStateService: StateService,
-    private logsFacade: LogsFacade,
-  ) {
-  }
+    private logsFacade: LogsFacade
+  ) {}
 
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
   onItemToSearch = this.itemToSearch.asObservable();
@@ -46,11 +45,24 @@ export class ContentDataService {
     this.searchItemSource.next(status);
   }
 
-  setFittingEntryId(id: string){
+  setFittingEntryId(id: string) {
     this.fittingIdSource.next(id);
   }
 
-  getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]> {
+  getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
+    return this.contentDataStateService.isUkLicense$.pipe(
+      switchMap(isUkLicense => {
+        if (isUkLicense) {
+          return this.luckinsSearchService.getItemDetails(itemId);
+        }
+      }),
+      catchError(this.handleError('getItemDetails', null))
+    );
+  }
+
+  getContentData(
+    searchTerm: FittingDataFilter
+  ): Observable<SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]> {
     return this.contentDataStateService.isUkLicense$.pipe(
       switchMap(isUkLicense => {
         if (isUkLicense) {

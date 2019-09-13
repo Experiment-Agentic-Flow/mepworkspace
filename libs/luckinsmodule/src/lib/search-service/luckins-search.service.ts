@@ -6,16 +6,23 @@ import { LuckinsHttpClientService } from 'libs/luckinsmodule/src/lib/httpclient/
 import { LuckinsConfig } from '../config/luckins.config';
 import { FittingDataFilter, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
+import { LuckinsFittingViewModel } from 'libs/content-data/src/lib/models/luckins-fitting-view.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LuckinsSearchService {
+  getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
+    return this.httpClient
+      .get<LuckinsFittingViewModel>(this.luckinsConfig.luckinsURI + '/consumer/itemdetail/' + itemId)
+      .pipe(catchError(this.handleError('getItemDetails', null)));
+  }
+
   getContentData(searchTerm: FittingDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
     searchTerm.recordCount = 10; //TODO: change this when we have it optimised
     return this.httpClient
       .post<LuckinsSearchResultsViewModel[]>(this.luckinsConfig.luckinsURI + '/consumer', searchTerm)
-      .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
+      .pipe(catchError(this.handleError('getContentData', null)));
   }
 
   getColumns(): Observable<GridColumn[]> {
