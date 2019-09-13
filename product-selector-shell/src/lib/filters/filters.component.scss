@@ -8,6 +8,7 @@
       color: $col_trimble_gray;
       font-size: 12px;
       line-height: 16px;
+      margin-bottom: 4px;
     }
 
     ::ng-deep .dx-selectbox,
@@ -19,37 +20,57 @@
       background-color: $col_white;
       border-radius: 0;
 
+      &.dx-state-hover:not(.dx-dropdowneditor-active) {
+        border: 1px solid $col_trimble_blue_light;
+      }
+
+      &.dx-dropdowneditor-active {
+        border: 1px solid;
+        border-top-color: $col_trimble_blue_mid;
+        border-left-color: $col_trimble_blue_mid;
+        border-right-color: $col_trimble_blue_mid;
+        border-bottom: none;
+        padding-bottom: 1px;
+      }
+
       .dx-texteditor-container .dx-texteditor-input-container {
         .dx-texteditor-input {
-          min-height: 24px;
+          min-height: 22px;
           padding: 4px 8px 4px;
         }
 
         .dx-placeholder {
           &::before {
-            padding: 4px 8px 4px;
+            line-height: 16px;
+            color: $col_gray_3;
+            padding: 3px 8px 3px;
           }
         }
       }
+
       .dx-texteditor-buttons-container {
         .dx-clear-button-area {
           width: 22px;
           min-width: 22px;
           height: 22px;
+
           .dx-icon-clear {
             width: inherit;
             min-width: inherit;
             color: $col_trimble_gray;
             font-size: 12px;
+
             &::before {
               content: '\f00a';
             }
           }
         }
+
         .dx-dropdowneditor-button {
           width: 22px;
           min-width: 22px;
           padding: 0;
+
           .dx-button-content .dx-dropdowneditor-icon {
             width: inherit;
             background-color: transparent;
@@ -62,11 +83,17 @@
   }
 }
 
-::ng-deep .dx-overlay-wrapper .dx-overlay-content {
-  border: none;
+::ng-deep .dx-overlay-wrapper.dx-dropdowneditor-overlay .dx-overlay-content {
   border-radius: 0;
   box-shadow: none;
+  border: 1px solid;
 
+  border-bottom-color: $col_trimble_blue_mid;
+  border-left-color: $col_trimble_blue_mid;
+  border-right-color: $col_trimble_blue_mid;
+  border-top: none;
+  transition: none !important;
+  max-height: 400px !important;
   .dx-popup-content {
     padding: 0;
 
@@ -75,8 +102,27 @@
       line-height: 16px;
       min-height: 24px;
 
-      .dx-item-content {
-        padding: 4px 8px 4px;
+      .dx-item {
+        color: $col_trimble_gray;
+
+        &.dx-state-hover,
+        &.dx-list-item-selected,
+        &.dx-state-focused,
+        &.dx-state-active {
+          color: $col_white;
+        }
+
+        &.dx-state-hover {
+          background-color: $col_trimble_blue_light;
+        }
+
+        &.dx-list-item-selected {
+          background-color: $col_trimble_blue_mid;
+        }
+
+        .dx-item-content {
+          padding: 4px 8px 4px;
+        }
       }
     }
   }
