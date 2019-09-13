@@ -31,7 +31,15 @@
         [dataSource]="manufacturers"
         displayExpr="name"
         valueExpr="id"
-        placeholder="Search/select"
+        placeholder="{{ 'search/select' | translate }}"
+        showClearButton="true"
+        noDataText="No results"
+        [searchEnabled]="true"
+        [searchMode]="searchModeOption"
+        [searchExpr]="searchExprOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        (onItemClick)="selectManufacturers($event)"
       ></dx-select-box>
     </div>
   </div>
@@ -40,7 +48,15 @@
     <div>
       <dx-select-box
         [dataSource]="diameters"
-        placeholder="Search/select"
+        placeholder="{{ 'search/select' | translate }}"
+        showClearButton="true"
+        noDataText="No results"
+        [searchEnabled]="true"
+        [searchMode]="searchModeOption"
+        [searchExpr]="searchExprOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        (onItemClick)="selectDiameter($event)"
       ></dx-select-box>
     </div>
   </div>

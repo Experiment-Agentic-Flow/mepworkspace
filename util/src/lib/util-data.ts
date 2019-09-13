@@ -35,7 +35,7 @@ export const noImage = 'assets/no-image.png';
 export const valvesCategories: string[] = [
   'VALVE',
   // 'BALANCINGCONTROLVALVE',
-  // 'BALANCINGVALVE',
+  'BALANCINGVALVE',
   'BALLVALVE',
   'BUTTERFLYVALVE',
   // 'FOOTVALVE',

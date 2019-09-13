@@ -30,6 +30,8 @@ export class FiltersComponent implements OnInit {
   diameters = new Array<number>();
 
   currentCategory: FilterItem;
+  currentManufacturers: Array<string>;
+  currentDiameter: number;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -113,6 +115,47 @@ export class FiltersComponent implements OnInit {
       this.filtersStore.dispatch(
         fromPSShellAction.changeCategory({
           newCategory: event.itemData.id
+        })
+      );
+    }
+  }
+
+  /**
+   * Selects manufacturers
+   */
+  selectManufacturers(event: any) {
+    if (!event.itemData) {
+      return;
+    }
+    console.log(event.itemData);
+
+    // event.itemData.forEach(element => {
+    //   this.currentManufacturers.push(element.id);
+    // });
+
+    // this.filtersStore.dispatch(
+    //   fromPSShellAction.changeManufacturers({
+    //     newManufacturers: this.currentManufacturers
+    //   })
+    // );
+  }
+
+  /**
+   * Selects diameter
+   */
+  selectDiameter(event: any) {
+    if (!event.itemData) {
+      return;
+    }
+    console.log(event.itemData);
+    if (
+      !this.currentDiameter ||
+      (this.currentDiameter && this.currentDiameter !== event.itemData)
+    ) {
+      this.currentDiameter = event.itemData;
+      this.filtersStore.dispatch(
+        fromPSShellAction.changeDiameter({
+          newDiameter: event.itemData
         })
       );
     }
