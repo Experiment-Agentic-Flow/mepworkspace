@@ -30,7 +30,11 @@
     padding-left: 0px !important;
   }
 }
-
+.tooltip-style {
+  white-space: pre-line;
+  padding-left: 4px;
+  padding-right: 4px;
+}
 .property-container {
   height: inherit;
   align-items: stretch;
@@ -169,6 +173,7 @@
   border-radius: 0 !important;
   line-height: 18px;
   border: 1px solid $col_gray_1 !important;
+  margin-bottom: 4px;
 
   .dx-texteditor-input {
     padding: 0 6px;
@@ -194,8 +199,10 @@
   }
 }
 
-.dx-list-search.dx-state-hover:not(.border-red):not(.disable-search),
-.dx-list-search.dx-state-focused:not(.border-red):not(.disable-search) {
+.dx-list-search.dx-state-hover:not(.border-red) {
+  border: 1px solid $col_trimble_blue_light !important;
+}
+.dx-list-search.dx-state-focused:not(.border-red) {
   border: 1px solid $col_trimble_blue_mid !important;
 }
 
@@ -251,4 +258,8 @@
 .dx-scrollable-scrollbars-alwaysvisible.dx-scrollable-both
   .dx-scrollable-content {
   padding-right: 0px !important;
+}
+
+::ng-deep.dx-tooltip-wrapper .dx-overlay-content .wrap {
+  max-width: 100px;
 }

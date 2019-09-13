@@ -2,13 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  ViewChildren,
-  QueryList
-} from '@angular/core';
+import { Component, OnInit, ViewChildren, QueryList } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
 import * as fromESActions from '../+state/es-shell.actions';
@@ -39,7 +33,7 @@ import { NO_CONTENT } from 'http-status-codes';
   templateUrl: './properties-table.component.html',
   styleUrls: ['./properties-table.component.scss']
 })
-export class PropertiesTableComponent implements OnInit, OnDestroy {
+export class PropertiesTableComponent implements OnInit {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
   showLoadingScreenOnSelectableProperties = false;
   url: string;
@@ -51,13 +45,16 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   loadingScreenSubscription: Subscription;
   noPlsMessage = 'No product line selected';
   noResultsMessage = 'No results';
+  noDataToDisplay = 'No data to display';
+  diameterSign = 'Ø';
+  diameter = 'Diameter';
   dataLists: any[];
-
+  dataExist = true;
   selectedProperties: string[];
   unselectedProperties: string[];
   isDeselection: boolean;
+  selectedProductLineId: string;
   searchValuesMap: { [property: string]: string } = {};
-  noContentWarning: Subscription;
   noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
     status: NO_CONTENT
   });
@@ -71,13 +68,14 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     private storeSelectableProperties: Store<
       fromESState.SelectablePropertiesState
     >,
+    private readonly filterStore: Store<fromESState.FiltersState>,
     private storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly handlerService: ErrorHandlerService,
     private service: DataAccessMsdsService
   ) {}
 
   ngOnInit() {
-    this.selectablePropertiesSubscription = this.storeSelectableProperties
+    this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(data => {
         this.properties = data.selectablePropertiesHeader;
@@ -87,12 +85,19 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
+        this.dataExist = !data.noContent;
       });
 
-    this.loadingScreenSubscription = this.storeSelectableProperties
+    this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesLoadingScreen))
       .subscribe(showState => {
         this.showLoadingScreenOnSelectableProperties = showState;
+      });
+
+    this.filterStore
+      .pipe(select(fromESState.getFiltersState))
+      .subscribe(filter => {
+        this.selectedProductLineId = filter.selectedProductLine;
       });
   }
   resetDataAndTrimbleId() {
@@ -109,6 +114,19 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Set placeholder for lists
+   */
+  setPlaceholder(): string {
+    return this.showLoadingScreenOnSelectableProperties
+      ? this.emptyString
+      : !this.selectedProductLineId
+      ? this.noPlsMessage
+      : this.dataExist
+      ? this.noResultsMessage
+      : this.noDataToDisplay;
+  }
+
+  /**
    * Select/Deselect event
    * @param event any
    * @param property Property
@@ -116,6 +134,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   selectDeselectEvent(event: any, property: Property, propertyIndex: number) {
     if (this.trySelectTimeout) {
       clearTimeout(this.trySelectTimeout);
+      this.trySelectTimeout = undefined;
     }
     this.selectDeselectElement(
       event.itemData as SelectableItem,
@@ -126,6 +145,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   /**
    * Pass focus to TextBox after selection
+   * TODO: try to remove the setTimeout call
    * @param index number
    */
   passFocus(index: number) {
@@ -142,14 +162,13 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param propertyName string
    * @returns boolean
    */
-  noSelectedProductLine(propertyName: string): boolean {
+  noPropertiesContent(propertyName: string): boolean {
     return (
       !this.selectableProperties[propertyName] ||
       (this.selectableProperties[propertyName] &&
         this.selectableProperties[propertyName].length === 0)
     );
   }
-
   /**
    * Event that handles TextBox value change
    * @param event any
@@ -203,7 +222,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
         // first item is on position 1 in elements list
         const firstFocusedItem = 1;
         const elements = document.getElementsByClassName(util.stateFocused);
-        if (elements && elements.item && elements.item(firstFocusedItem)) {
+        if (elements && elements.item(firstFocusedItem)) {
           elements.item(firstFocusedItem).classList.remove(util.stateFocused);
         }
       }
@@ -244,21 +263,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     return this.dxListComponents && this.dxListComponents.length >= index
       ? this.dxListComponents.toArray()[index]
       : undefined;
-  }
-
-  /**
-   * On destroy event
-   */
-  ngOnDestroy() {
-    if (this.selectablePropertiesSubscription) {
-      this.selectablePropertiesSubscription.unsubscribe();
-    }
-    if (this.loadingScreenSubscription) {
-      this.loadingScreenSubscription.unsubscribe();
-    }
-    if (this.noContentWarning) {
-      this.noContentWarning.unsubscribe();
-    }
   }
 
   /**
@@ -349,35 +353,37 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * If a value in one column is selected, only the values that can be matched with the selected one will be displayed in other columns.
    */
   private filterUnselectedColumns() {
-    for (const unselectedProperty of this.unselectedProperties) {
-      this.selectableProperties[unselectedProperty].forEach(
-        selectableProperty => (selectableProperty.disabled = true)
-      );
-    }
-    for (const dataList of this.dataLists) {
-      const catalogArticle =
-        dataList[readAttributeSets][readCatalogArticle][readData];
-      let validDataList = true;
-      for (const selectedProperty of this.selectedProperties) {
-        if (
-          this.service.getJsonProperty(catalogArticle, selectedProperty) !==
-          this.selectedItems.find(
-            selectedItem => selectedItem.property === selectedProperty
-          ).selectedValue.value
-        ) {
-          validDataList = false;
-        }
+    if (this.unselectedProperties.length > 0) {
+      for (const unselectedProperty of this.unselectedProperties) {
+        this.selectableProperties[unselectedProperty].forEach(
+          selectableProperty => (selectableProperty.disabled = true)
+        );
       }
-      if (validDataList) {
-        for (const unselectedProperty of this.unselectedProperties) {
-          const toAddItem = this.service.getJsonProperty(
-            catalogArticle,
-            unselectedProperty
-          );
-          if (toAddItem !== this.noPropValue) {
-            this.selectableProperties[unselectedProperty].find(
-              selectableProperty => selectableProperty.value === toAddItem
-            ).disabled = false;
+      for (const dataList of this.dataLists) {
+        const catalogArticle =
+          dataList[readAttributeSets][readCatalogArticle][readData];
+        let validDataList = true;
+        for (const selectedProperty of this.selectedProperties) {
+          if (
+            this.service.getJsonProperty(catalogArticle, selectedProperty) !==
+            this.selectedItems.find(
+              selectedItem => selectedItem.property === selectedProperty
+            ).selectedValue.value
+          ) {
+            validDataList = false;
+          }
+        }
+        if (validDataList) {
+          for (const unselectedProperty of this.unselectedProperties) {
+            const toAddItem = this.service.getJsonProperty(
+              catalogArticle,
+              unselectedProperty
+            );
+            if (toAddItem !== this.noPropValue) {
+              this.selectableProperties[unselectedProperty].find(
+                selectableProperty => selectableProperty.value === toAddItem
+              ).disabled = false;
+            }
           }
         }
       }
@@ -464,10 +470,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (
-      this.unselectedProperties.length === 0 ||
-      allUnselectedColumnsAreSoftSelected
-    ) {
+    if (allUnselectedColumnsAreSoftSelected) {
       this.storeTrimbleId.dispatch(
         fromESActions.foundTrimbleId({
           trimbleId: this.findTrimbleIdBasedOnProperties(softSelectedItems)

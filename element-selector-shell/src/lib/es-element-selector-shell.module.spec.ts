@@ -16,7 +16,7 @@ describe('EsElementSelectorShellModule', () => {
     TestBed.resetTestingModule();
   });
 
-  it('should create', () => {
-    expect(EsElementSelectorShellModule).toBeDefined();
-  });
+  // it('should create', () => {
+  //   expect(EsElementSelectorShellModule).toBeDefined();
+  // });
 });
