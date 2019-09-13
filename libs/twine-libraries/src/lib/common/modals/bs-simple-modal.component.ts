@@ -9,4 +9,12 @@ import { BsBaseModal } from "./bs-base-modal"
   ]
 })
 export class BsSimpleModalComponent extends BsBaseModal {
+  show() {
+    super.show();
+    
+    const input = document.getElementById(`ok-${this.id}Button`) as HTMLInputElement;
+    if (input) {
+      input.focus();
+    }
+  }
 }
