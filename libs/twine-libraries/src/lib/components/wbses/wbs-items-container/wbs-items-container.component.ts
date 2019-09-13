@@ -30,9 +30,10 @@ export class WbsItemsContainerComponent implements OnInit {
   moreMenuItems: DropdownItem[] = [];
   deleteText: string = '';
   wbsCollection: WbsVM[] = [];
-  childContainerClass: string = "collapse";
+  childContainerClass: string = 'collapse';
+  deleteLevels: WbsVM[];
 
-  constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) { }
+  constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {}
 
   ngOnInit() {
     const moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -54,8 +55,7 @@ export class WbsItemsContainerComponent implements OnInit {
 
     if (!this.level.isExpanded) {
       this.onExpandOrCollapse(hierarchyInitalLevel);
-    }
-    else {
+    } else {
       setTimeout(() => {
         hierarchyInitalLevel.codeInput.input.nativeElement.focus();
       });
@@ -71,7 +71,7 @@ export class WbsItemsContainerComponent implements OnInit {
     this.wbsLevelDeleted.emit(wbs);
   }
 
-  onWbsLevelDeleted(wbs: WbsVM){
+  onWbsLevelDeleted(wbs: WbsVM) {
     this.level.childrenLevels.remove(wbs);
     this.allLevels.remove(wbs);
   }
@@ -119,15 +119,26 @@ export class WbsItemsContainerComponent implements OnInit {
         wbs.pendingDelete = false;
         wbs = this.allLevels[i];
         console.log(wbs);
+
         if (this.deleteText.toLowerCase() == 'delete') {
-          this.wbsItemsFacade.deleteWbsItem(wbs.id);
-          this.deleteText = '';
+          this.deleteLevels = [this.level];
+          this.getLevelsForDeletion(this.level);
+          this.deleteLevels.forEach(r => this.wbsItemsFacade.deleteWbsItem(r.id));
         }
         this.wbsDeleted(wbs);
       }
     }
     this.hideDeletePopup();
     this.showSnackbar('WbsItemsContainerComponent_WbsDeleted', [], SnackbarEntryActionType.None, undefined);
+  }
+
+  getLevelsForDeletion(level: WbsVM) {
+    if (level.childrenLevels != null && level.childrenLevels.length > 0) {
+      this.deleteLevels = [...level.childrenLevels, ...this.deleteLevels];
+      for (let childLevel of level.childrenLevels) {
+        this.getLevelsForDeletion(childLevel);
+      }
+    }
   }
 
   //Enable or disable delete button in the popup
@@ -162,7 +173,6 @@ export class WbsItemsContainerComponent implements OnInit {
     );
   }
 
-
   get gridContainerHeight(): string {
     return window.document.body.clientHeight - 280 + 'px';
   }
@@ -193,7 +203,7 @@ export class WbsItemsContainerComponent implements OnInit {
   }
 
   childrenHasError(level: WbsVM): boolean {
-    if(level.wbsHasError){
+    if (level.wbsHasError) {
       return true;
     }
 
