@@ -126,7 +126,6 @@ export class FiltersComponent implements OnInit {
     if (!event.itemData) {
       return;
     }
-    console.log(event.itemData);
 
     // event.itemData.forEach(element => {
     //   this.currentManufacturers.push(element.id);
@@ -146,7 +145,6 @@ export class FiltersComponent implements OnInit {
     if (!event.itemData) {
       return;
     }
-    console.log(event.itemData);
     if (
       !this.currentDiameter ||
       (this.currentDiameter && this.currentDiameter !== event.itemData)
