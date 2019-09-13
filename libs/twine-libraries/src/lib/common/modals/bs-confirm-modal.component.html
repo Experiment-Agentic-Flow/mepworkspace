@@ -14,7 +14,7 @@
                     
                     <text-input *ngIf="inputLogic" [id]="'logic-' + id" [textInput]="inputLogic" placeHolder="" #textInput
                         [maxLength]="inputLength" [escapeKeyReverts]="true" [title]="inputTooltip"
-                        (initialized)="textInput.autoFocus(false)">
+                        (editingComplete)="onOk()">
                     </text-input>
                 </div>
             </div>
