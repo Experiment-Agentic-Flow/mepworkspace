@@ -186,7 +186,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // the item a unique code, so that is handled in the ItemFormItemRowComponent
   addItem() {
     // Filtering and adding item are kind of exclusive: It makes no sense to filter the only expanded item, and new item added from expansion
-    // may be filtered out if filter condision isn't met. So for adding item, filtering must be turned off; but for filtering, collapsing expanded item
+    // may be filtered out if filter condition isn't met. So for adding item, filtering must be turned off; but for filtering, collapsing expanded item
     // may hide errors (like duplicate code) returned from server after collapsing. 
     if (this.showFilter) {
       this.filterButton.buttonClicked();
@@ -194,6 +194,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     const item = new ItemVM();
     item.libraryId = this.library.id;
+    item.library = this.library;
     item.id = undefined;
     item.code = undefined;
     item.takeoffUnit = "";
@@ -912,6 +913,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //first item
     var item = new ItemVM();
     library.items.push(item);
+    item.libraryId = library.id;
+    item.library = library;
     item.id = "1";
     item.code = "0010";
     item.description = "4 inch concrete slab";
@@ -956,6 +959,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       //second item
       item = new ItemVM();
       library.items.push(item);
+      item.libraryId = library.id;
+      item.library = library;
       item.id = "" + (ix + 2);
       item.code = "00" + ((ix + 2) * 10);
       item.description = "Concrete slab finishing with id=" + (ix + 2);
@@ -1049,11 +1054,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Use library's cost types that are in use or not deleted
       // TODO: Update when a CT is deleted?
       this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_Blanks")});
-      const ctIds = this.library.getCostTypeIdsFromItems();
+      this.library.updateItemCostTypes();
 
       this.library.systemCostTypes.forEach(ct => {
-        const index = ctIds.indexOf(ct.id);
-        if (index != -1 || ct.isDeleted !== true) {
+        if (this.library.itemUsesCostTypeById(ct.id)) {
           this.costTypesWithNone.push({id: ct.id, name: ct.name});
         }
       });
@@ -1153,7 +1157,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         }
       }
     }
-
     // End Filtering stuff
 
     private updateLastModified() {
