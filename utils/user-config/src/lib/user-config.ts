@@ -13,33 +13,50 @@ export class UserConfig {
   static systemTypes: Array<string> = new Array<string>();
   static accessToken = UserConfig.stringEmpty;
   static language = UserConfig.stringEmpty;
-  // consts for wpfClient
-  static accessTokenWPF = 'access_token';
-  static categoryWPF = 'category';
-  static regionWPF = 'region';
-  static languageWPF = 'language';
-  static trimbleIdWPF = 'trimble_id';
-  static systemTypesWPF = 'system_types';
+  static inputObjectName = UserConfig.stringEmpty;
+  static resultBoundObjectName: string;
 
-  private static getParameterByName(name) {
-    const match = RegExp(`[#&]${name}=([^&]*)`).exec(window.location.hash);
-    return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
-  }
-
-  static setParameters(params: URL) {
-    this.accessToken = this.getParameterByName(UserConfig.accessTokenWPF);
-    this.category = (params.searchParams.get(UserConfig.categoryWPF)
-      ? params.searchParams.get(UserConfig.categoryWPF)
-      : UserConfig.stringEmpty
-    );
-    this.region = params.searchParams.get(UserConfig.regionWPF) ? params.searchParams.get(UserConfig.regionWPF) : UserConfig.stringEmpty;
-    this.language = params.searchParams.get(UserConfig.languageWPF) ?
-      params.searchParams.get(UserConfig.languageWPF) : UserConfig.stringEmpty;
-    this.trimbleId = params.searchParams.get(UserConfig.trimbleIdWPF)
-      ? params.searchParams.get(UserConfig.trimbleIdWPF)
+  static setBoundObject(params: URL): string {
+    const inputObjectParameter = 'input_object_name';
+    const accessTokenWPF = 'accessToken';
+    const regionWPF = 'region';
+    const resultBoundObjectNameWPF = 'resultBoundObjectName';
+    const languageWPF = 'uILanguage';
+    const trimbleIdWPF = 'trimbleID';
+    const systemTypesWPF = 'systemTypes';
+    this.inputObjectName = params.searchParams.get(inputObjectParameter)
+      ? params.searchParams.get(inputObjectParameter)
       : UserConfig.stringEmpty;
-    this.systemTypes = params.searchParams.get(UserConfig.systemTypesWPF)
-      ? params.searchParams.get(UserConfig.categoryWPF).split(',')
-      : ['-'];
+    if (window[this.inputObjectName]) {
+      this.accessToken = window[this.inputObjectName][accessTokenWPF]
+        ? window[this.inputObjectName][accessTokenWPF]
+        : undefined;
+      this.region = window[this.inputObjectName][regionWPF]
+        ? window[this.inputObjectName][regionWPF]
+        : undefined;
+      this.resultBoundObjectName = window[this.inputObjectName][
+        resultBoundObjectNameWPF
+      ]
+        ? window[this.inputObjectName][resultBoundObjectNameWPF]
+        : undefined;
+      this.language = window[this.inputObjectName][languageWPF]
+        ? window[this.inputObjectName][languageWPF]
+        : undefined;
+      this.trimbleId = window[this.inputObjectName][trimbleIdWPF]
+        ? window[this.inputObjectName][trimbleIdWPF]
+        : undefined;
+      this.systemTypes = window[this.inputObjectName][systemTypesWPF]
+        ? window[this.inputObjectName][systemTypesWPF]
+        : undefined;
+    } else {
+      this.accessToken = undefined;
+      this.region = undefined;
+      this.resultBoundObjectName = undefined;
+      this.language = undefined;
+      this.trimbleId = undefined;
+      this.systemTypes = undefined;
+    }
+
+    return this.resultBoundObjectName;
   }
 }
