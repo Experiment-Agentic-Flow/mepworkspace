@@ -3,7 +3,8 @@
     <div id="preview-container" class="image-container">
       <i class="ticons ticons-cancel" (click)="imagePopupHidden()"></i>
       <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''"
-      (load)="imageLoaded()"/>
+      (load)="imageLoaded()" [ngStyle]="{ 'transform' : 'rotate(' + currentlyPreviewingDrawing.rotation + 'deg)' }"
+      [ngClass]="{ 'rotated-image' : currentlyPreviewingDrawing.rotation % 180 != 0 }" />
       
     </div>
   </div>
