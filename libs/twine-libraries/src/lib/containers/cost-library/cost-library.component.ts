@@ -1032,45 +1032,46 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.itemsContainerComponent.itemsFiltered(result);
     }
 
-    private data1: FilterSource;
+    private dataItemCode: FilterSource;
+    private dataCostCategory: FilterSource;
     // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
     private costTypesWithNone: {id: string, name: string}[] = [];
     private static readonly noneCtId = "0";
 
     private setFilterSource(){
       // Library is loaded already
-      this.data1 = new FilterSource();
+      this.dataItemCode = new FilterSource("code", LocalizationManager.getElementText("Filter_Item_Code"));
       // May just use item codes now that they're unique in a library
-      this.data1.source = this.library.items;
-      this.data1.displayName = LocalizationManager.getElementText("Filter_Item_Code");
-      this.data1.columnName = "code";
+      this.dataItemCode.source = this.library.items;
       // Use ItemVM.code as display
-      this.data1.textName = "code";
-      this.data1.filterFunc = CostLibraryComponent.filterByItemCode;
-      this.data1.useCondition = true;
-      this.data1.condition = new fc.NoneCondition();
-      this.data1.isDataNullable = false;
+      this.dataItemCode.textName = "code";
+      this.dataItemCode.filterFunc = CostLibraryComponent.filterByItemCode;
+      this.dataItemCode.useCondition = true;
+      this.dataItemCode.condition = new fc.NoneCondition();
+      this.dataItemCode.isDataNullable = false;
       
-      // Use library's cost types that are in use or not deleted
-      // TODO: Update when a CT is deleted?
-      this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_Blanks")});
+      this.updateItemCostTypesForFilter();
+
+      this.dataCostCategory = new FilterSource("costs", LocalizationManager.getElementText("Filter_Cost_Category"));
+      this.dataCostCategory.source = this.costTypesWithNone;
+      // Use CostType.name as display by default
+      this.dataCostCategory.filterFunc = CostLibraryComponent.filterByCostCategory;
+      // Enable condition in future
+
+      this.filterSource = [this.dataItemCode, this.dataCostCategory];
+    }
+
+    private updateItemCostTypesForFilter() {
       this.library.updateItemCostTypes();
 
+      // Use library's cost types that are used by its items (costs)
+      this.costTypesWithNone = [];
+      this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_Blanks")});
       this.library.systemCostTypes.forEach(ct => {
         if (this.library.itemUsesCostTypeById(ct.id)) {
           this.costTypesWithNone.push({id: ct.id, name: ct.name});
         }
       });
-
-      const data2 = new FilterSource();
-      data2.source = this.costTypesWithNone;
-      data2.displayName = LocalizationManager.getElementText("Filter_Cost_Category");
-      data2.columnName = "costs";
-      // Use CostType.name as display by default
-      data2.filterFunc = CostLibraryComponent.filterByCostCategory;
-      // Enable condition in future
-
-      this.filterSource = [this.data1, data2];
     }
 
     static filterByItemCode(item: any, columnName: string, filterColumnValues: any[], condition: fc.FilterCondition): boolean {
@@ -1125,17 +1126,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
       if (fieldName == "id"){
         const item = change["item"];
-        this.data1.addItem(item);
+        this.dataItemCode.addItem(item);
 
         // Since data1 uses library.items as its source, add the item to recordSrc backup
-        if (this.data1.filterComponent && this.data1.filterComponent.originalRecordSrc){
-          const target = this.data1.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
+        if (this.dataItemCode.filterComponent && this.dataItemCode.filterComponent.originalRecordSrc){
+          const target = this.dataItemCode.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
           if (!target)
-              this.data1.filterComponent.originalRecordSrc.push(item);
+              this.dataItemCode.filterComponent.originalRecordSrc.push(item);
         }
       }
       else if (fieldName == "code"){
-        const filter = this.data1.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
+        const filter = this.dataItemCode.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
         if (filter) {
             filter.text = values["code"];
         }
@@ -1144,16 +1145,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     onItemDeleted(item: ItemVM){
       this.updateLastModified();
-      const filter = this.data1.dispalySource.firstOrDefault(f => f.text === item.code);
+      this.updateItemCostTypesForFilter();
+
+      this.dataCostCategory.source = this.costTypesWithNone;
+      this.dataCostCategory.initDisplaySource();
+
+      const filter = this.dataItemCode.dispalySource.firstOrDefault(f => f.text === item.code);
       if (filter){
         // Remove its filter
-        this.data1.dispalySource.remove(filter);
+        this.dataItemCode.dispalySource.remove(filter);
 
         // Since data1 uses library.items as its source, remove the item from recordSrc backup
-        if (this.data1.filterComponent && this.data1.filterComponent.originalRecordSrc){
-          const target = this.data1.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
+        if (this.dataItemCode.filterComponent && this.dataItemCode.filterComponent.originalRecordSrc){
+          const target = this.dataItemCode.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
           if (target)
-              this.data1.filterComponent.originalRecordSrc.remove(target);
+              this.dataItemCode.filterComponent.originalRecordSrc.remove(target);
         }
       }
     }

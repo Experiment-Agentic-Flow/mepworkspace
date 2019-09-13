@@ -19,7 +19,6 @@ import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent"
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
-import { ItemDto } from "apps/twineui/src/app/dto/item";
 
 @Component({
     selector: "items-container",
