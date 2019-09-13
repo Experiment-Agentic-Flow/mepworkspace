@@ -28,10 +28,10 @@ export class McaaAuthenticationComponent implements OnInit {
   ngOnInit() {
   }
 
-  isValidMcaaTokenFormat(){
+  private isValidMcaaTokenFormat(){
     var lettersAndNumbers = /^[0-9a-zA-Z]+$/;
-    return this.authenticationCode.match(lettersAndNumbers) && this.authenticationCode.length === 32;
-}
+    return this.authenticationCode.match(lettersAndNumbers) !== null && this.authenticationCode.length === 32;
+  }
   
   valueChanged(e) {
     this.validMcaaTokenFormat = this.isValidMcaaTokenFormat();
