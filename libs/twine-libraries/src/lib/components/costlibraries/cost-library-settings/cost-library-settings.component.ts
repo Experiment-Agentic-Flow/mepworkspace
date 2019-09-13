@@ -204,6 +204,7 @@ export class CostLibrarySettingsComponent {
         data.title = LocalizationManager.getElementText('priceEnabled_title');
         data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1'), LocalizationManager.getElementText('priceEnabled_para2')];
 
+        this.centerNameInput.errorCode = '';
         data.inputLabel = LocalizationManager.getElementText('priceEnabled_label');
         data.inputLogic = this.centerNameInput;
         data.inputLength = this.consts.maxLengths.costLibraryName + 1;
@@ -238,6 +239,9 @@ export class CostLibrarySettingsComponent {
     }
 
     validateCenterNameBlur(): boolean {
+        if (!this.centerNameInput.hasChanges) {
+            return true;
+        }
         if (!TextInputValidator.validateRequired(this.centerNameInput)) {
             return false;
         }

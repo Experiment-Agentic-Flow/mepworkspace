@@ -191,7 +191,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             this.textInput.tabDown = true;
             this.validateBlurAndClearFocus();
 
-            if (this.textInput.hasError) {
+            if (this.textInput.hasError && this.restoreFocusOnError) {
                 // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
                 if (this.restoreFocusOnError) {
                     event.preventDefault();
