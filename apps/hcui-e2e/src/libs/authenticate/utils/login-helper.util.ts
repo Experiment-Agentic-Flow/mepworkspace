@@ -4,8 +4,8 @@ import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable } from '../..
 import { CustomersPage } from '../../../app/pages/customers.page';
 import { TermsOfServicePage } from '../../../app/pages/terms-of-service.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { LogInEmailFormPage } from '../pages/logIn-email-form.page';
-import { LogInPasswordFormPage } from '../pages/logIn-password-form.page';
+import { LogInEmailFormPage } from '../pages/login-email-form.page';
+import { LogInPasswordFormPage } from '../pages/login-password-form.page';
 
 export async function loginIfUserIsNotAlreadyLoggedIn() {
     const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
