@@ -64,7 +64,9 @@ export class WbsComponent implements OnInit, OnDestroy {
     this.wbses.push(wbs);
     this.allWbses.push(wbs);
     setTimeout(() => {
-      wbs.codeInput.input.nativeElement.focus();
+      if (wbs.codeInput) {
+        wbs.codeInput.input.nativeElement.focus();
+      }
     });
   }
 
