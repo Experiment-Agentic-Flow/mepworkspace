@@ -64,15 +64,15 @@ describe(WbsRowComponent.name, () => {
     comp.library.systemWbses = [];
     let wbs1 = new WbsVM();
     wbs1.id = "1";
-    wbs1.code = "007";
-    wbs1.name = "James Bond";
+    wbs1.code.setInitialValue("007");
+    wbs1.name.setInitialValue("James Bond");
     wbs1.wbsType = wt;
     comp.library.systemWbses.push(wbs1);
 
     let wbs2 = new WbsVM();
     wbs2.id = "2";
-    wbs2.code = "00Trump";
-    wbs2.name = "Agent Orange";
+    wbs2.code.setInitialValue("00Trump");
+    wbs2.name.setInitialValue("Agent Orange");
     wbs2.wbsType = wt;
     comp.library.systemWbses.push(wbs2);
 
@@ -123,7 +123,7 @@ describe(WbsRowComponent.name, () => {
     let wbsinput = document.getElementById(`wbs${comp.wbses[0].wbsType.id}`);
     expect(wbsinput).toBeTruthy();
     expect(wbsinput.innerText == "00Trump Agent Orange").toBeTruthy();
-    expect(comp.item.wbses["abc"].name == "Agent Orange").toBeTruthy();
+    expect(comp.item.wbses["abc"].name.value == "Agent Orange").toBeTruthy();
   });
 
   it('should unassign a wbs', () => {

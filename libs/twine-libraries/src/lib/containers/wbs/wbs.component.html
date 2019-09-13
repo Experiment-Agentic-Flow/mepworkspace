@@ -60,7 +60,8 @@
         *ngFor="let wbs of wbses"
         [wbsHierarchies]="hierarchies"
         [level]="wbs"
-        [allLevels]="allWbses">
+        [allLevels]="allWbses"
+        (wbsLevelDeleted)="onWbsLevelDeleted($event)">
       </wbs-items-container>
     </div>
     <!-- For TypeScript strings -->

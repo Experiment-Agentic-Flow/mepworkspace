@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Input, AfterViewChecked, Output, EventEmitter } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
@@ -20,20 +20,16 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   @Input() wbsHierarchies;
   @Input() level: WbsVM;
   @Input() allLevels: WbsVM[];
+  @Output() wbsLevelDeleted = new EventEmitter<WbsVM>();
 
   // Object to assign wbs children to collection
   public hierarchyLevelsGroupObj: WbsVM;
   public focusHelper = new FocusHelper();
-  public added: boolean = false;
 
   // wbs type table data
   wbsTypeData: any;
   moreMenuItems: DropdownItem[] = [];
-  // wbs items collections
-  levels: WbsVM[] = [];
-  levelGroup: WbsVM[] = [];
   deleteText: string = '';
-  wbsCollection: WbsVM[] = [];
 
   constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {}
 
@@ -75,37 +71,18 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     return indexLevelNo * 6;
   }
 
-  public deleteWbs(wbs: WbsVM) {
-    if (wbs.pendingDelete) {
-      console.log('skipped deleting wbs item: ' + wbs.name);
-      return;
-    }
-    if (wbs.isNewParentWbs) {
-      wbs.pendingDelete = true;
-      this.wbsDeleted(wbs);
-      return;
-    }
-    const id = Object.throwIfUndefined(wbs.id);
-    wbs.pendingDelete = true;
-    for (let i = 0; i < this.levels.length; i++) {
-      if (id === this.levels[i].id) {
-        wbs.pendingDelete = false;
-        wbs = this.levels[i];
-        console.log(wbs);
-        this.wbsItemsFacade.deleteWbsItem(id);
-        this.wbsDeleted(wbs);
-      }
-    }
+  private wbsDeleted(wbs: WbsVM) {
+    this.wbsLevelDeleted.emit(wbs);
   }
 
-  private wbsDeleted(wbs: WbsVM) {
-    wbs.pendingDelete = false;
-    this.levels.remove(wbs);
+  onWbsLevelDeleted(wbs: WbsVM){
+    this.level.childrenLevels.remove(wbs);
+    this.allLevels.remove(wbs);
   }
 
   moreClicked(key: string) {
     if (key == 'delete') {
-      if (this.added) {
+      if (this.level.isNewParentWbs) {
         this.deleteWbs(this.level);
       } else {
         this.showDeletePopup(this.level);
@@ -128,8 +105,8 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     this.value = '';
   }
 
-  //Deleting WbsType
-  deleteWbsTypes(wbs: WbsVM) {
+  //Deleting Wbs item
+  deleteWbs(wbs: WbsVM) {
     if (wbs.pendingDelete) {
       console.log('skipped deleting wbs item: ' + wbs.name);
       return;
@@ -141,18 +118,17 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     }
     const id = Object.throwIfUndefined(wbs.id);
     wbs.pendingDelete = true;
-    for (let i = 0; i < this.levels.length; i++) {
-      if (id === this.levels[i].id) {
+    for (let i = 0; i < this.allLevels.length; i++) {
+      if (id === this.allLevels[i].id) {
         wbs.pendingDelete = false;
-        wbs = this.levels[i];
+        wbs = this.allLevels[i];
         console.log(wbs);
-        this.wbsItemsFacade.deleteWbsItem(id);
+        if (this.deleteText.toLowerCase() == 'delete') {
+          this.wbsItemsFacade.deleteWbsItem(wbs.id);
+          this.deleteText = '';
+        }
         this.wbsDeleted(wbs);
       }
-    }
-    if (this.deleteText.toLowerCase() == 'delete') {
-      this.wbsItemsFacade.deleteWbsItem(wbs.id);
-      this.deleteText = '';
     }
     this.hideDeletePopup();
     this.showSnackbar('WbsItemsContainerComponent_WbsDeleted', [], SnackbarEntryActionType.None, undefined);
@@ -191,7 +167,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   get adding() {
-    return this.levels && this.levels.any(r => r.isNewParentWbs);
+    return this.allLevels && this.allLevels.any(r => r.isNewParentWbs);
   }
 
   get gridContainerHeight(): string {
