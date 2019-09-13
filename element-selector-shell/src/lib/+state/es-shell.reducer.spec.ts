@@ -103,32 +103,32 @@ describe('ESShell Reducer', () => {
 
   afterEach(() => {});
 
-  describe('Error', () => {
-    it('undefined error state', () => {
-      const result = reducerError(undefined, {} as any);
-      expect(result).toEqual(initialErrorState);
-    });
+  // describe('Error', () => {
+  //   it('undefined error state', () => {
+  //     const result = reducerError(undefined, {} as any);
+  //     expect(result).toEqual(initialErrorState);
+  //   });
 
-    using
-      .cases(
-        [
-          // unknown
-          {} as any,
-          initialErrorState.error
-        ],
-        [
-          // load fail
-          ESActions.LoadFail({
-            newError: newValue
-          }),
-          newValue
-        ]
-      )
-      .it('actions', (action, expectedError) => {
-        const result = reducerError(initialErrorState, action);
-        expect(result.error).toEqual(expectedError);
-      });
-  });
+  //   using
+  //     .cases(
+  //       [
+  //         // unknown
+  //         {} as any,
+  //         initialErrorState.error
+  //       ],
+  //       [
+  //         // load fail
+  //         ESActions.LoadFail({
+  //           newError: newValue
+  //         }),
+  //         newValue
+  //       ]
+  //     )
+  //     .it('actions', (action, expectedError) => {
+  //       const result = reducerError(initialErrorState, action);
+  //       expect(result.error).toEqual(expectedError);
+  //     });
+  // });
 
   // describe('Filters', () => {
   //   it('undefined filter state', () => {

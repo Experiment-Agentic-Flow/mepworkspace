@@ -75,46 +75,46 @@ describe('FiltersComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  using
-    .cases(
-      // undefined categories
-      [undefined, undefined, 0],
-      // empty categories
-      [[], undefined, 0],
-      // // valid categories
-      [testCategories, testCategories[0], testCategories.length]
-    )
-    .it(
-      'ngOnInit - categories',
-      (
-        expectedCategories,
-        expectedCurrentFitting,
-        expectedTranslationCalls
-      ) => {
-        // Because the component is created ngOnInit is called first by beforeEach.
-        // We need to reset the state for currentFitting.
-        (component as any).categories = undefined;
-        (component as any).currentFitting = undefined;
+  // using
+  //   .cases(
+  //     // undefined categories
+  //     [undefined, undefined, 0],
+  //     // empty categories
+  //     [[], undefined, 0],
+  //     // // valid categories
+  //     [testCategories, testCategories[0], testCategories.length]
+  //   )
+  //   .it(
+  //     'ngOnInit - categories',
+  //     (
+  //       expectedCategories,
+  //       expectedCurrentFitting,
+  //       expectedTranslationCalls
+  //     ) => {
+  //       // Because the component is created ngOnInit is called first by beforeEach.
+  //       // We need to reset the state for currentFitting.
+  //       (component as any).categories = undefined;
+  //       (component as any).currentFitting = undefined;
 
-        spyOn(
-          (component as any).utilsService,
-          'addFittingsCategories'
-        ).and.returnValue(expectedCategories);
-        spyOn((component as any).translateService, 'get').and.callThrough();
+  //       spyOn(
+  //         (component as any).utilsService,
+  //         'addFittingsCategories'
+  //       ).and.returnValue(expectedCategories);
+  //       spyOn((component as any).translateService, 'get').and.callThrough();
 
-        component.ngOnInit();
+  //       component.ngOnInit();
 
-        expect(component.categories).toBe(expectedCategories);
-        expect(component.currentFitting).toEqual(expectedCurrentFitting);
+  //       expect(component.categories).toBe(expectedCategories);
+  //       expect(component.currentFitting).toEqual(expectedCurrentFitting);
 
-        expect(
-          (component as any).utilsService.addFittingsCategories
-        ).toHaveBeenCalled();
-        expect((component as any).translateService.get).toHaveBeenCalledTimes(
-          expectedTranslationCalls
-        );
-      }
-    );
+  //       expect(
+  //         (component as any).utilsService.addFittingsCategories
+  //       ).toHaveBeenCalled();
+  //       expect((component as any).translateService.get).toHaveBeenCalledTimes(
+  //         expectedTranslationCalls
+  //       );
+  //     }
+  //   );
 
   // it('ngOnInit - disciplines', () => {
   //   // Because the component is created ngOnInit is called first by beforeEach.
