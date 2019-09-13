@@ -2,27 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-// import { ElementSelectorShellComponent } from './element-selector-shell.component';
+import { ElementSelectorShellComponent } from './element-selector-shell.component';
 
-// describe('ElementSelectorShellComponent', () => {
-//   let component: ElementSelectorShellComponent;
-//   let fixture: ComponentFixture<ElementSelectorShellComponent>;
+describe('ElementSelectorShellComponent', () => {
+  let component: ElementSelectorShellComponent;
+  let fixture: ComponentFixture<ElementSelectorShellComponent>;
 
-//   beforeEach(() => {
-//     TestBed.configureTestingModule({
-//       declarations: [ElementSelectorShellComponent]
-//     }).compileComponents();
-//   });
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      declarations: [ElementSelectorShellComponent]
+    }).compileComponents();
+  });
 
-//   beforeEach(() => {
-//     fixture = TestBed.createComponent(ElementSelectorShellComponent);
-//     component = fixture.componentInstance;
-//     fixture.detectChanges();
-//   });
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ElementSelectorShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-//   it('should create', () => {
-//     expect(component).toBeTruthy();
-//   });
-// });
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

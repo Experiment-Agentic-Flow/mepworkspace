@@ -1,6 +1,7 @@
 /*
  * Copyright (c) Trimble Inc. All rights reserved
  */
+
 // import { StoreModule, Action } from '@ngrx/store';
 // import { TestBed } from '@angular/core/testing';
 // import { Observable, of } from 'rxjs';
@@ -31,9 +32,9 @@
 //     of([])
 //   );
 
-//   //   beforeAll(() => {
-//   //     addMatchers();
-//   //   });
+//     beforeAll(() => {
+//       addMatchers();
+//     });
 
 //   beforeEach(() => {
 //     TestBed.configureTestingModule({
@@ -59,39 +60,39 @@
 //     effects = TestBed.get(ESEffects);
 //   });
 
-//   //   afterEach(() => {
-//   //     getTestScheduler().flush();
-//   //     resetTestScheduler();
-//   //   });
+//     afterEach(() => {
+//       getTestScheduler().flush();
+//       resetTestScheduler();
+//     });
 
-//   //describe('loadManufacturers', () => {
-//     // it('change fitting', () => {
-//     //   actions = hot('a', { a: changeFitting({ newFitting: 'bend' }) });
-//     //   expect(effects.loadManufacturers$).toBeObservable(
-//     //     hot('a', {
-//     //       a: loadManufacturersSuccess({ manufacturers: [] })
-//     //       //          b: LoadFail({ newError: '' })
-//     //     })
-//     //   );
+//   describe('loadManufacturers', () => {
+//     it('change fitting', () => {
+//       actions = hot('a', { a: changeFitting({ newFitting: 'bend' }) });
+//       expect(effects.loadManufacturers$).toBeObservable(
+//         hot('a', {
+//           a: loadManufacturersSuccess({ manufacturers: [] })
+//           //          b: LoadFail({ newError: '' })
+//         })
+//       );
 
-//       //   actions$ = hot('-a-|', { a: changeDiscipline });
-//       //   actions$ = of({
-//       //     type: '[Filters] ChangeDiscipline',
-//       //     newDiscipline: 'test'
-//       //   });
-//       //   expect(effects.loadManufacturers$).toHaveBeenCalled();
-//       //   actions$ = of({ type: '[Filters] ChangeFitting' });
-//       //   customersServiceSpy.getAllCustomers.and.returnValue(of([...]));
-//       //   effects.getAll$.subscribe(action => {
-//       //     expect(action).toEqual({
-//       //       type: 'GET CUSTOMERS SUCCESS',
-//       //       customers: [...],
-//       //     });
-//       //   });
-//       //   const result = TestBed.get(actions.loadSelectablePropertiesHeaderSuccess);
-//       //   const spy = spyOn(result, 'logout').and.callFake(() => of(true));
-//       //   const result = effects.authLogout$;
-//       //   // expect(spy).toHaveBeenCalled();
-//     //});
+//         actions$ = hot('-a-|', { a: changeDiscipline });
+//         actions$ = of({
+//           type: '[Filters] ChangeDiscipline',
+//           newDiscipline: 'test'
+//         });
+//         expect(effects.loadManufacturers$).toHaveBeenCalled();
+//         actions$ = of({ type: '[Filters] ChangeFitting' });
+//         customersServiceSpy.getAllCustomers.and.returnValue(of([...]));
+//         effects.getAll$.subscribe(action => {
+//           expect(action).toEqual({
+//             type: 'GET CUSTOMERS SUCCESS',
+//             customers: [...],
+//           });
+//         });
+//         const result = TestBed.get(actions.loadSelectablePropertiesHeaderSuccess);
+//         const spy = spyOn(result, 'logout').and.callFake(() => of(true));
+//         const result = effects.authLogout$;
+//         // expect(spy).toHaveBeenCalled();
+//     });
 //   });
 // });
