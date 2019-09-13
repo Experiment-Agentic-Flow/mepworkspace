@@ -36,7 +36,7 @@
       (onFocusOut)="trySelectOnTextBox(prop.propertyName, i)"
       (onKeyDown)="keyDownEvent($event)"
       placeholder="Search/select"
-      [focusStateEnabled]="!noSelectedProductLine(prop.propertyName)"
+      [focusStateEnabled]="!noPropertiesContent(prop.propertyName)"
     ></dx-text-box>
     <dx-text-box
       class="dx-list-select dx-list-search"
@@ -61,7 +61,7 @@
       (onItemClick)="selectDeselectEvent($event, prop, i)"
       showScrollbar="always"
       appListViewDirective
-      [focusStateEnabled]="!noSelectedProductLine(prop.propertyName)"
+      [focusStateEnabled]="!noPropertiesContent(prop.propertyName)"
     >
       <div
         *dxTemplate="let data of 'item'"
