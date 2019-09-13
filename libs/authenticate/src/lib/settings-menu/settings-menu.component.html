@@ -46,7 +46,9 @@
   [closeOnOutsideClick]="false" [(visible)]="mcaaPopupVisible" id="popupMcaaAuthentication" [showCloseButton]="false"
   [resizeEnabled]="false" >
   <div *dxTemplate="let data of 'content'">
-    <mep-mcaa-authentication (cancelled)="onMcaaAuthenticationSaveCancelled()"></mep-mcaa-authentication>
+    <mep-mcaa-authentication (cancelled)="onMcaaAuthenticationSaveCancelled()" 
+                  (completedSuccessfully)="onCompletedSuccesfully()"
+                  (failedAuthorisation)="onFailedAuthorisation()"></mep-mcaa-authentication>
     
   </div>
   
