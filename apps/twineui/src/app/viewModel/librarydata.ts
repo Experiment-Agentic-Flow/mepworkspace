@@ -108,12 +108,10 @@ export class LibraryDataVM {
       this.items.forEach(item => {
         if (item.costs) {
           for (let key in item.costs) {
-            let added = false;
             const ctCode = ItemDto.removeCostCenterFromCostKey(key);
             if (!this.itemCostTypes.any(ict => ict.code === ctCode)) {
               const ct = this.systemCostTypes.mustFind(sct => sct.code === ctCode);
               this.itemCostTypes.push(ct);
-              added = true;
             }
           }
         }
