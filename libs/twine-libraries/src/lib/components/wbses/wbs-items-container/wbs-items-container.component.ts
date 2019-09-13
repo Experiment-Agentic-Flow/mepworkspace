@@ -1,7 +1,6 @@
 import { Component, OnInit, Input, AfterViewChecked, Output, EventEmitter } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
-import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map';
@@ -16,7 +15,7 @@ import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
   templateUrl: './wbs-items-container.component.html',
   styleUrls: ['./wbs-items-container.component.scss']
 })
-export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
+export class WbsItemsContainerComponent implements OnInit {
   @Input() wbsHierarchies;
   @Input() level: WbsVM;
   @Input() allLevels: WbsVM[];
@@ -30,8 +29,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   wbsTypeData: any;
   moreMenuItems: DropdownItem[] = [];
   deleteText: string = '';
+  wbsCollection: WbsVM[] = [];
+  childContainerClass: string = "collapse";
 
-  constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {}
+  constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) { }
 
   ngOnInit() {
     const moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -50,20 +51,15 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     hierarchyInitalLevel.workBreakDownTypeId = hierarchy.id;
     this.level.childrenLevels.push(hierarchyInitalLevel);
     this.allLevels.push(hierarchyInitalLevel);
-    this.scrollToBottom();
-    setTimeout(() => {
-      hierarchyInitalLevel.codeInput.input.nativeElement.focus();
-    });
-  }
 
-  private scrollToBottom() {
-    // Scroll to div's bottom
-    const elem = document.getElementById('wbs-item-row-container') as HTMLElement;
-    elem.scrollTop = elem.scrollHeight;
-  }
-
-  ngAfterViewChecked() {
-    this.focusHelper.setFocusOnPendingId();
+    if (!this.level.isExpanded) {
+      this.onExpandOrCollapse(hierarchyInitalLevel);
+    }
+    else {
+      setTimeout(() => {
+        hierarchyInitalLevel.codeInput.input.nativeElement.focus();
+      });
+    }
   }
 
   getPaddingBasedOnLevels(levelNo: number): number {
@@ -166,9 +162,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     );
   }
 
-  get adding() {
-    return this.allLevels && this.allLevels.any(r => r.isNewParentWbs);
-  }
 
   get gridContainerHeight(): string {
     return window.document.body.clientHeight - 280 + 'px';
@@ -180,5 +173,38 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     } else {
       return this.allLevels.any(level => level.id !== this.level.id && level.wbsHasError);
     }
+  }
+
+  onExpandOrCollapse(focusLevel?: WbsVM) {
+    if (this.level.isExpanded) {
+      if (this.childrenHasError(this.level)) return;
+    }
+
+    this.level.isExpanded = !this.level.isExpanded;
+    this.childContainerClass = 'collapsing';
+
+    setTimeout(() => {
+      this.childContainerClass = `collapse ${this.level.isExpanded ? 'show' : ''}`;
+
+      if (focusLevel) {
+        focusLevel.codeInput.input.nativeElement.focus();
+      }
+    }, 100);
+  }
+
+  childrenHasError(level: WbsVM): boolean {
+    if(level.wbsHasError){
+      return true;
+    }
+
+    if (level.childrenLevels != null && level.childrenLevels.length > 0) {
+      for (let childLevel of level.childrenLevels) {
+        if (this.childrenHasError(childLevel)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 }
