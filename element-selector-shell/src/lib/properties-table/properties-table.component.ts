@@ -49,7 +49,7 @@ export class PropertiesTableComponent implements OnInit {
   diameterSign = 'Ø';
   diameter = 'Diameter';
   dataLists: any[];
-  dataExist: boolean = true;
+  dataExist = true;
   selectedProperties: string[];
   unselectedProperties: string[];
   isDeselection: boolean;
