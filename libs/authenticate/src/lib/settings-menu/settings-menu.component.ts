@@ -31,7 +31,6 @@ export class SettingsMenuComponent  {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
     this.mcaaExpired$ = new BehaviorSubject(false);
-    //this.getMCAAToken();  // Note: For AC testing only - remove once MCAA token is loaded & authenticated
   }
 
   onCompletedSuccesfully(){
