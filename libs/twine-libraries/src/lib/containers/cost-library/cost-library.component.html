@@ -40,7 +40,7 @@
               </primary-button>
             </section-header>
             <div class="row chip-panels" style="margin-top: 20px">
-              <div class="col-6 pr-3">
+              <div class="col-6 pr-3 limitHeight">
                 <chip-panel #panelWbsTypes id="panelWbsTypes" 
                   [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
@@ -58,7 +58,7 @@
                   </simple-text-input-with-auto-suggest-options>                
                 </chip-panel>
               </div>              
-              <div class="col-6 pl-3" *ngIf="hasCostCenters">
+              <div class="col-6 pl-3 limitHeight" *ngIf="hasCostCenters">
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
                 <chip-panel #panelCostCenters id="panelCostCenters" 
                   [config]="costCenterChipConfig" maxLength="128" [multiple]="true"

@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsMenuComponent } from './settings-menu.component';
-import { of } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -10,16 +10,16 @@ import { Component } from '@angular/core';
 import { LogsComponent } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
-import { FeatureToggleProviderComponent, FeatureToggleModule } from 'ngx-feature-toggle';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 @Component({ template: '' })
-class FakeComponent {}
+class FakeComponent { }
 
-describe('HeaderComponent', () => {
+describe('SettingsMenuComponent', () => {
   let component: SettingsMenuComponent;
   let fixture: ComponentFixture<SettingsMenuComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     const routes: Routes = [
       { path: 'takeoff', component: FakeComponent },
       { path: 'estimates', component: FakeComponent },
@@ -27,22 +27,14 @@ describe('HeaderComponent', () => {
     ];
 
     const authFacadeStub = {
-      get isAuthenticated$() { return of(null); },
+      isAuthenticated$: of(true),
       get userName$() { return of(null); },
-      logout() {}
+      logout() { }
     };
+
     const customerFacadeStub = {
       get selectedCustomer$() { return of(null); }
     };
-
-    const featureToggleData: any = {
-      enableFirstText: false,
-      enableSecondText: true,
-    };
-
-    const licenseFacadeStub = {
-      get featureFlagData$() {return of( featureToggleData );}
-    }
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule,
@@ -50,44 +42,101 @@ describe('HeaderComponent', () => {
         FeatureToggleModule,
         RouterTestingModule.withRoutes(routes)
       ],
-      declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent) ],
+      declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent)],
       providers: [
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub},
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub}
+        {
+          provide: LicenseFacade, useValue: {
+            featureFlagData$: of({ TruEst_MCAA_Labor: true })
+          }
+        }
       ]
     }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(SettingsMenuComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
   it('should log out', () => {
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     spyOn(dialog, 'custom').and.callThrough();
     const stub = TestBed.get(AuthFacade);
     spyOn(stub, 'logout');
 
     component.logout();
-  })
+  });
 
   it('should invert popupvisible', () => {
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     component.closePopover();
-    
+
     fixture.detectChanges();
     expect(component.popupVisible).toBeFalsy();
 
     component.openPopover();
     fixture.detectChanges();
 
-    
     fixture.detectChanges();
     expect(component.popupVisible).toBeTruthy();
+  });
+
+  describe('MCAA Settings', () => {
+    it('should display "Add MCAA Token" when no MCAA token is set', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+
+      component.mcaaToken$ = new BehaviorSubject<string>(undefined);
+      fixture.detectChanges();
+
+      const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
+      expect(mcaaTokenButton.innerHTML).toContain('Add MCAA Token');
+    });
+
+    it('should display "Update MCAA Token" when an MCAA token is set', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+
+      component.mcaaToken$ = new BehaviorSubject<string>("test-token");
+      fixture.detectChanges();
+
+      const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
+      expect(mcaaTokenButton.innerHTML).toContain('Update MCAA Token');
+    });
+
+    it('should display linked date when an MCAA token has not expired', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+
+      component.mcaaLinkDate$ = new BehaviorSubject<string>("01/01/19");
+      component.mcaaExpired$ = new BehaviorSubject<boolean>(false);
+      fixture.detectChanges();
+
+      const mcaaLinkDateLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-link-date']");
+      expect(mcaaLinkDateLabel.innerHTML).toContain('Linked 01/01/19');
+    });
+
+    it('should display linked date when an MCAA token has expired', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+
+      component.mcaaLinkDate$ = new BehaviorSubject<string>("01/01/19");
+      component.mcaaExpired$ = new BehaviorSubject<boolean>(true);
+      fixture.detectChanges();
+
+      const mcaaLinkDateLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-link-date']");
+      expect(mcaaLinkDateLabel.innerHTML).toContain('key expired');
+    });
   })
 });
