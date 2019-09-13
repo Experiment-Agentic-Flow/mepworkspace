@@ -181,8 +181,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                             } else {
                                 // Include deleted CT in an item's combo if its costs use it
                                 for (let key in this.item.costs) {
-                                    const tokens = key.split('@');
-                                    if (tokens[0] === ct.code) {
+                                    const ctCode = ItemDto.removeCostCenterFromCostKey(key);
+                                    if (ctCode === ct.code) {
                                         costTypes.push(ct);
                                         break;
                                     }
