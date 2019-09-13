@@ -1,4 +1,5 @@
 import { Component, Output, EventEmitter, ViewEncapsulation } from "@angular/core"
+import { Key } from 'wijmo/wijmo';
 import { ChipLiteComponent } from "./chip-lite.component";
 
 /**
@@ -25,5 +26,11 @@ export class ChipLiteDeleteComponent extends ChipLiteComponent{
      */
     executeDelete() {
         this.delete.emit();
+    }
+
+    onKeyUp(event: KeyboardEvent) {
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.executeDelete();
+        }
     }
 }
