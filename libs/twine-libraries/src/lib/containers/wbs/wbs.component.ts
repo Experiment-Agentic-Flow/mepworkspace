@@ -20,10 +20,9 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbsTypeData: any;
   wbses: WbsVM[];
   allWbses: WbsVM[] = [];
-  levelOneObj: WbsVM;
   wbs: WbsVM;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
 
   ngOnInit() {
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
@@ -58,30 +57,21 @@ export class WbsComponent implements OnInit, OnDestroy {
   }
 
   addLevel() {
-    //@Dinesh, I have done validation as per the below commented code, remove if not required.
-    // if(this.checkNewRowsOrPendingEditAvailable(this.wbses)) return;
     let wbs = new WbsVM();
     wbs.workBreakDownTypeId = this.hierarchies[0].id;
     wbs.wbsType = this.hierarchies[0];
     wbs.levelNo = 1;
     this.wbses.push(wbs);
     this.allWbses.push(wbs);
-    setTimeout(()=>{
+    setTimeout(() => {
       wbs.codeInput.input.nativeElement.focus();
     });
   }
 
-  // checkNewRowsOrPendingEditAvailable(childLevels: WbsVM[]): boolean {
-  //   for (let i = 0; i < childLevels.length; i++) {
-  //     let levelData = childLevels[i];
-  //     if (levelData.isNewParentWbs || levelData.pendingEdit) return true;
-  //     if (levelData.childrenLevels.length > 0) {
-  //       let isDataValid = this.checkNewRowsOrPendingEditAvailable(levelData.childrenLevels);
-  //       if (isDataValid) return true;
-  //     }
-  //   }
-  //   return false;
-  // }
+  onWbsLevelDeleted(wbs: WbsVM) {
+    this.wbses.remove(wbs);
+    this.allWbses.remove(wbs);
+  }
 
   get gridContainerHeight(): string {
     return window.document.body.clientHeight - 290 + 'px';

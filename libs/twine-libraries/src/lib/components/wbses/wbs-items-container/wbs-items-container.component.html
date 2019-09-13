@@ -21,7 +21,8 @@
     <wbs-items-container *ngFor="let childLevel of level.childrenLevels"
       [level]="childLevel"
       [wbsHierarchies]="wbsHierarchies"
-      [allLevels]="allLevels">
+      [allLevels]="allLevels"
+      (wbsLevelDeleted)="onWbsLevelDeleted($event)">
     </wbs-items-container>
   </div>
    <!-- Modal based on bootstrap's -->
@@ -45,7 +46,7 @@
         <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">
           <primary-button text="CANCEL" (onButton)="hideDeletePopup()" isButtonMedium="true" isColorChanged="true"
             width="112px" height="32px" borderRadius="2px"></primary-button>
-          <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteWbsTypes(level)"
+          <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteWbs(level)"
             isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
         </div>
       </div>
