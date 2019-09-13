@@ -50,10 +50,10 @@ describe('PropertiesTableComponent', () => {
     softSelected: false
   };
 
-  const emptyString='';
-  const noProductLineSelectedMessage='No product line selected';
-  const noResultMessage='No results';
-  const noDataToDisplayMesssage='No data to display';
+  const emptyString = '';
+  const noProductLineSelectedMessage = 'No product line selected';
+  const noResultMessage = 'No results';
+  const noDataToDisplayMesssage = 'No data to display';
 
   const mockGetManufacturersAndProductLines = jasmine.createSpyObj(
     'DataAccessMsdsService',
@@ -183,18 +183,18 @@ describe('PropertiesTableComponent', () => {
     });
 
 
-    using
+  using
     .cases(
-      [true,false,false,emptyString],
-      [false,false,false,noProductLineSelectedMessage],
-      [false,true,true,noResultMessage],
-      [false,true,false,noDataToDisplayMesssage]
+      [true, false, false, emptyString],
+      [false, false, false, noProductLineSelectedMessage],
+      [false, true, true, noResultMessage],
+      [false, true, false, noDataToDisplayMesssage]
     )
-  .it('set placeholder' ,(showLoadingScreenOnSelectableProperties,selectedProductLineId,dataExist,expectedResult)=>{
+  .it('set placeholder' , (showLoadingScreenOnSelectableProperties, selectedProductLineId, dataExist, expectedResult) => {
 
-    component.showLoadingScreenOnSelectableProperties=showLoadingScreenOnSelectableProperties;
-    component.selectedProductLineId=selectedProductLineId;
-    component.dataExist=dataExist;
+    component.showLoadingScreenOnSelectableProperties = showLoadingScreenOnSelectableProperties;
+    component.selectedProductLineId = selectedProductLineId;
+    component.dataExist = dataExist;
     spyOn(component, 'setPlaceholder').and.callThrough();
 
     const result = component.setPlaceholder();
