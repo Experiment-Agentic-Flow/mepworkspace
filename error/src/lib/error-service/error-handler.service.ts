@@ -23,7 +23,7 @@ export class ErrorHandlerService implements ErrorHandler {
   currentKeyError = this.keyError.asObservable();
   currentKeyWarning = this.keyWarning.asObservable();
 
-  constructor() { }
+  constructor() {}
 
   /**
    * Handles error
@@ -38,11 +38,9 @@ export class ErrorHandlerService implements ErrorHandler {
           case error.status === FORBIDDEN:
             this.keyError.next(util.logInNeeded);
             break;
-          case error.status === SERVICE_UNAVAILABLE || error.status === util.NO_INTERNET_STATUS_CODE:
-            this.keyError.next(util.noInternet);
-            break;
-          case error.status >= INTERNAL_SERVER_ERROR &&
-            error.status <= util.MAX_SERVER_ERROR_STATUS:
+          case (error.status >= INTERNAL_SERVER_ERROR &&
+            error.status <= util.MAX_SERVER_ERROR_STATUS) ||
+            error.status === util.NO_INTERNET_STATUS_CODE:
             this.keyError.next(util.serverError);
             break;
           case error.status >= NOT_FOUND &&
@@ -67,4 +65,3 @@ export class ErrorHandlerService implements ErrorHandler {
     this.keyWarning.next(null);
   }
 }
-
