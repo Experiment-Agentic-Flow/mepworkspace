@@ -97,7 +97,9 @@ describe('ESShell Reducer', () => {
     }
   };
 
-  beforeEach(() => {});
+  beforeEach(() => {
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = 300000;
+  });
 
   afterEach(() => {});
 
@@ -358,17 +360,17 @@ describe('ESShell Reducer', () => {
           }),
           initialSelectablePropertiesState.selectablePropertiesContent,
           initialSelectablePropertiesState.selectablePropertiesHeader
-        ] ,
+        ],
         [
           ESActions.showSelectablePropertiesLoadingScreen({
-            showSelectablePropertiesLoading : false
+            showSelectablePropertiesLoading: false
           }),
           initialSelectablePropertiesState.showSelectablePropertiesLoading,
           initialSelectablePropertiesState.selectablePropertiesHeader
         ],
         [
           ESActions.showSelectablePropertiesLoadingScreen({
-            showSelectablePropertiesLoading : true
+            showSelectablePropertiesLoading: true
           }),
           initialSelectablePropertiesState.showSelectablePropertiesLoading,
           initialSelectablePropertiesState.selectablePropertiesHeader
