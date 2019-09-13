@@ -28,7 +28,7 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { ItemDto  } from "apps/twineui/src/app/dto/item";
+import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -39,6 +39,7 @@ import { ItemDto  } from "apps/twineui/src/app/dto/item";
 export class CostLibraryComponent implements OnInit, OnDestroy {
 
   @ViewChild(ItemsContainerComponent, { static: true }) itemsContainerComponent: ItemsContainerComponent;
+  @ViewChild("filter", { static: true }) filterButton: IconButtonComponent;
 
   @Input() id: string;
 
@@ -184,9 +185,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
   // the item a unique code, so that is handled in the ItemFormItemRowComponent
   addItem() {
+    // Filtering and adding item are kind of exclusive: It makes no sense to filter the only expanded item, and new item added from expansion
+    // may be filtered out if filter condision isn't met. So for adding item, filtering must be turned off; but for filtering, collapsing expanded item
+    // may hide errors (like duplicate code) returned from server after collapsing. 
+    if (this.showFilter) {
+      this.filterButton.buttonClicked();
+    }
+
     const item = new ItemVM();
     item.libraryId = this.library.id;
-    item.id = undefined;//Guid.create().toString();
+    item.id = undefined;
     item.code = undefined;
     item.takeoffUnit = "";
     item.formulaId = "";
