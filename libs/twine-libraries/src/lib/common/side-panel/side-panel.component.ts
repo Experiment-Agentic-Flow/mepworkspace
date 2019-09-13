@@ -29,6 +29,13 @@ export class SidePanelComponent {
     show(): void {
         //console.log("show");
         this.isVisible = true;
+        // 300 = 250ms (for show anim) + 50 (extra)
+        setTimeout(() => {
+          const elem = document.getElementById("close");
+          if (elem) {
+            elem.focus();
+          }
+        }, 300);
     }
 
     /**

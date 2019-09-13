@@ -1,4 +1,4 @@
 <div class="chip-lite">
     <div id="chip-label" class="chip-lite-label">{{label}}</div>
-    <mat-icon id="chip-delete-icon" fontSet="twine" fontIcon="icon-cancel" (click)="executeDelete()" tabindex="0"></mat-icon>
+    <mat-icon id="chip-delete-icon" fontSet="twine" fontIcon="icon-cancel" (click)="executeDelete()" (keyup)="onKeyUp($event)" tabindex="0"></mat-icon>
 </div>

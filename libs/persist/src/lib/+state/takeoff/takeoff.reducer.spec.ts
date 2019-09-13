@@ -21,7 +21,9 @@ describe('Takeoff Reducer', () => {
       canvasMetrics: [],
       auditTrail: [],
       takeoffSaving: false,
-      takeoffDeleting: false
+      takeoffDeleting: false,
+      runActive: false,
+      runValid: false
     });
   });
 
@@ -50,7 +52,6 @@ describe('Takeoff Reducer', () => {
       const action = new AddTakeoffCanvasCommand(newCommand);
       const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
 
-      expect(result.canvasCommands.length).toBe(1);
       expect(result.activeCommand.id).toBe('1');
     })
 
@@ -63,13 +64,11 @@ describe('Takeoff Reducer', () => {
       const action = new AddTakeoffCanvasCommand(newCommand);
       const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
 
-      expect(result.canvasCommands.length).toBe(1);
       expect(result.activeCommand.id).toBe('1');
 
       const removeAction = new ClearTakeoffCanvasCommand('1');
       const newState: TakeoffState = takeoffReducer(result, removeAction);
-      expect(newState.canvasCommands.length).toBe(0);
-      expect(newState.activeCommand).toBe(undefined);
+      expect(newState.activeCommand).toBe(null);
 
     })
 
@@ -332,7 +331,7 @@ secondaryPayload1.laborTotal=  0;
   takeoffViewModelList.push(createTakeoffModelMock2);
 
   let createTakeoffViewMock: TakeoffView  = new CreateTakeoffView();
-  createTakeoffViewMock = 
+  createTakeoffViewMock =
   {
       auditList:takeoffViewModelList,
       takeoffRecords: [],

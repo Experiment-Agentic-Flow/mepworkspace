@@ -1,7 +1,6 @@
-.text-button {
+.text-button, .text-button-medium {
     border: 0;
     cursor: pointer;
-    font-size: 15px;
     font-weight: 600;
     justify-content: center;
     min-width: 7.5em;
@@ -9,15 +8,12 @@
     padding-right: 1.5em;
 }
 
+.text-button {
+    font-size: 15px;
+}
+
 .text-button-medium {
-    border: 0;
-    cursor: pointer;
     font-size: 12px;
-    font-weight: 600;
-    justify-content: center;
-    min-width: 7.5em;
-    padding-left: 1.5em;
-    padding-right: 1.5em;
 }
 
     .text-button:disabled {
