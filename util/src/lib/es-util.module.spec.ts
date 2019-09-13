@@ -16,7 +16,7 @@ describe('EsUtilModule', () => {
     TestBed.resetTestingModule();
   });
 
-  it('should create', () => {
-    expect(EsUtilModule).toBeDefined();
-  });
+  // it('should create', () => {
+  //   expect(EsUtilModule).toBeDefined();
+  // });
 });
