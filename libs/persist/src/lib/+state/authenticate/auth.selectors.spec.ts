@@ -13,10 +13,11 @@ describe('Auth Selectors', () => {
       auth: <any>{
         accessToken: '',
         authenticated: false,
-        token: undefined
+        token: undefined,
+        mcaaAuthDetails: undefined
+        }
       }
-    };
-  });
+    });
 
   describe('getAuthenticated()', () => {
     it('should return the authenticated flag', () => {
@@ -97,7 +98,23 @@ describe('Auth Selectors', () => {
       expect(result).toBeTruthy();
     })
 
-
   })
+
+  describe('MCAA Auth Details', () => {
+
+    it('should return MCAA auth details', () => {
+
+      storeState.auth.mcaaAuthDetails =<any> {
+        authKey: 'key'
+      }
+    
+      const result = authQuery.getMcaaAuthDetails(storeState);
+      expect(result).toEqual({
+        mcaaAuthDetails: {
+          authKey: 'key'
+        }
+      });
+    });
+  });
 
 });

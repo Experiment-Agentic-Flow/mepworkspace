@@ -1,20 +1,28 @@
 import * as AuthActions from '../actions/actions';
 import { SessionToken } from '../../../authenticate/model/sessionToken.model';
+import { McaaAuthDetails } from '../../../authenticate/model/mcaa-auth-details.model';
 
 export const AUTH_FEATURE_KEY = 'auth';
 
 export interface AuthState {
-    token: SessionToken | null;
-    accessToken: string;
-    authenticated: boolean;
-    sessionAcquired: boolean;
+  token: SessionToken | null;
+  accessToken: string;
+  authenticated: boolean;
+  sessionAcquired: boolean;
+  mcaaAuthDetails: McaaAuthDetails | null;
+  
   }
   
   export const initialState: AuthState = {
     accessToken: null,
     token: null,
     authenticated: false,
-    sessionAcquired: false
+    sessionAcquired: false,
+    mcaaAuthDetails: {
+      mcaaToken: 'ABCD',
+      mcaaLinkDate: new Date(),
+      mcaaTokenExpired: false
+    }
 
   };
   
@@ -52,6 +60,4 @@ export interface AuthState {
     }
   }
   
-  // a: not used and b: doesn't belong here
-  // export const getUser = (state: AuthState) => state;
   
