@@ -27,7 +27,7 @@ describe('DataGridComponent', () => {
       return;
     },
     get allContentData$() {
-      return of({});
+      return of([]);
     },
     get selectedContentData$() {
       return;
@@ -96,5 +96,23 @@ describe('DataGridComponent', () => {
     component.rowClicked({ data: { tsiItemCode: ID } });
 
     expect(component.noDataDetailsText$.emit).toHaveBeenCalledWith('');
+  });
+
+  it('should display text "No results found" when results.length = 0', () => {
+    let emits = [];
+    component.noDataGridText$.subscribe(text => emits.push(text));
+
+    expect(emits[0]).toEqual('No results found');
+  });
+
+  it('displayGridSpinner$ should be initially false', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+
+    spyOnProperty(facade, 'allContentData$').and.returnValue(of([<any>{}]));
+
+    let emits = [];
+    component.displayGridSpinner$.subscribe(state => emits.push(state));
+
+    expect(emits[0]).toEqual(false);
   });
 });
