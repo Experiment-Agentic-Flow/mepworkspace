@@ -6,6 +6,7 @@ import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
 import { LibraryDataDto } from "../dto/librarydata";
 import { ItemDto } from "../dto/item";
+import { CostTypeDto } from "../dto/costtype";
 
 export class LibraryDataVM {
     id: string;
@@ -84,7 +85,9 @@ export class LibraryDataVM {
         vm.items = [];
         if (dto.items){
             dto.items.forEach(itemdto => {
-                vm.items.push(ItemVM.fromDto(itemdto, systemWbsTypes, systemWbses, systemCostTypes, vm.costCenters));
+              const item = ItemVM.fromDto(itemdto, systemWbsTypes, systemWbses, systemCostTypes, vm.costCenters);
+              item.library = vm;
+              vm.items.push(item);
             });
         }
 
@@ -99,24 +102,31 @@ export class LibraryDataVM {
         return vm;
     }
 
-    getCostTypeIdsFromItems(): string[] {
-        let nameToId: {[name: string]: string} = {};
-        this.items.forEach(item => {
-          if (item.costs) {
-            for (let key in item.costs) {
-              const ctCode = ItemDto.removeCostCenterFromCostKey(key);
-              if (!(ctCode in nameToId)) {
-                for (let i = 0; i < this.systemCostTypes.length; i++) {
-                  const ct = this.systemCostTypes[i];
-                  if (ct.name === ctCode) {
-                    nameToId[ctCode] = ct.id;
-                    break;
-                  }
-                }
-              }
+    updateItemCostTypes() {
+      this.itemCostTypes = [];
+
+      this.items.forEach(item => {
+        if (item.costs) {
+          for (let key in item.costs) {
+            let added = false;
+            const ctCode = ItemDto.removeCostCenterFromCostKey(key);
+            if (!this.itemCostTypes.any(ict => ict.code === ctCode)) {
+              const ct = this.systemCostTypes.mustFind(sct => sct.code === ctCode);
+              this.itemCostTypes.push(ct);
+              added = true;
             }
           }
-        });
-        return Object.values(nameToId);
+        }
+      });
     }
+
+    itemUsesCostTypeById(id: string): boolean {
+      return this.itemCostTypes.any(ict => ict.id === id);
+    }
+
+    itemUsesCostTypeByCode(code: string): boolean {
+      return this.itemCostTypes.any(ict => ict.code === code);
+    }
+
+    private itemCostTypes: CostTypeDto[] = [];
 }
