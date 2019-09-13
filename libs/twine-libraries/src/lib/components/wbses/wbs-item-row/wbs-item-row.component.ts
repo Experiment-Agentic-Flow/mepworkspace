@@ -27,6 +27,7 @@ export class WbsItemRowComponent implements OnInit {
   @Output() onMoreMenu = new EventEmitter<string>();
   // childLevels to notify parent event (wbsItemsContainer)
   @Output() childLevels = new EventEmitter<any>();
+  @Output() onExpandOrCollapse = new EventEmitter();
 
   @ViewChild('textCode', { static: false })
   set setTextCode(value: TextInputComponent) {
@@ -53,10 +54,10 @@ export class WbsItemRowComponent implements OnInit {
 
   moreItems: DropdownItem[] = [];
   deleteText: string = '';
-  isExpanded: boolean = true;
   enableOrDisableLevel: boolean = false;
   lastModified: Date;
   lastModifiedBy: string;
+  rowSelected: boolean = false;
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
     // Mock units data
@@ -117,7 +118,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   //Deleting wbs
-  deleteWbsTypes() {}
+  deleteWbsTypes() { }
 
   //Enable or disable delete button in the popup
   get deleteButtonDisabled() {
@@ -143,7 +144,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   SaveOrUpdate() {
-    if (this.wbs.wbsHasError) {
+    if (!this.wbs.code.hasValue || !this.wbs.name.hasValue || this.wbs.wbsHasError) {
       return;
     }
 
@@ -240,31 +241,14 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   validateDescriptionBlur(): boolean {
-    if (!this.wbs.name.hasValue || this.wbs.name.value.trim() == '') {
-      this.wbs.name.errorCode = 'FieldDataError_FieldIsRequired';
-      return false;
-    }
-
-    if (this.wbs.name.dirty && this.wbs.name.value != null) {
-      let trim = this.wbs.name.value.trim();
-      if (this.wbs.name.value != trim) this.wbs.name.value = trim;
-
-      // better to check min length on Blur rather than Key
-      if (this.wbs.name.value.length < this.wbsDescriptionMinLength) {
-        this.wbs.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-        this.wbs.name.errorArgs = { minLength: this.wbsDescriptionMinLength };
-        return false;
-      }
-
-      if (this.wbs.name.value.length > this.wbsDescriptionMaxLength) {
-        this.wbs.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.wbs.name.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
+    if (!this.wbs.code.hasError) {
+      if (!this.wbs.name.hasValue || this.wbs.name.value.trim() == '') {
+        this.wbs.name.errorCode = 'FieldDataError_FieldIsRequired';
         return false;
       }
     }
-    if (this.wbs.name.hasError) return false;
-
-    return true;
+    
+    return this.wbs.name.hasError;
   }
 
   validateCodeKey(): boolean {
@@ -280,70 +264,34 @@ export class WbsItemRowComponent implements OnInit {
   validateCodeBlur(): boolean {
     if (!this.wbs.code.hasValue || this.wbs.code.value.trim() == '') {
       this.wbs.code.errorCode = 'FieldDataError_FieldIsRequired';
+      this.wbs.name.errorCode = '';
+      this.wbs.name.focused = false;
       return false;
     }
 
-    if (this.wbs.code.dirty && this.wbs.code.value != undefined) {
-      let trim = this.wbs.code.value.trim();
-      if (this.wbs.code.value != trim) this.wbs.code.value = trim;
-
-      if (this.wbs.code.value.length > this.wbsCodeMaxLength) {
-        this.wbs.code.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.wbs.code.errorArgs = { maxLength: this.wbsCodeMaxLength };
-        return false;
-      }
-
-      let codeInUse = this.allWbsLevels.any(
+    if (this.wbs.code.dirty) {
+      if (this.allWbsLevels.any(
         r =>
           r.id !== null &&
           r.id !== this.wbs.id &&
           r.code.value.trim().toLowerCase() === this.wbs.code.value.trim().toLowerCase()
-      );
-      if (codeInUse) {
-        this.wbs.code.errorCode = codeInUse ? 'FieldDataError_WbsItemCodeAlreadyExists' : '';
+      )) {
+        this.wbs.code.errorCode = 'FieldDataError_WbsItemCodeAlreadyExists';
+        this.wbs.name.errorCode = '';
+        this.wbs.name.focused = false;
+        return false;
       }
     }
-    if (this.wbs.code.hasError) return false;
 
-    return true;
-  }
-  selectedRow: WbsVM;
-  showRowStyle: boolean = false;
-  isRowHighlighted: boolean = false;
-
-  onFocus(row: any) {
-    this.selectedRow = row;
-    this.showRowStyle = true;
-    this.wbsLevel.pendingEdit = true;
-  }
-  onTextFocusout(wbsData: WbsVM) {
-    this.wbsLevel.pendingEdit = false;
-  }
-  onFocusOut(textBoxComponent: any) {
-    this.selectedRow = undefined;
-    this.showRowStyle = false;
-    this.getBackgroundColor(this.wbs.levelNo);
-    var textInputComponent = textBoxComponent as TextInputComponent;
-
-    if (this.wbs.code.hasValue && !this.wbs.name.hasValue) {
-      textInputComponent.textInput.focused = true;
-      textInputComponent.textInput.errorCode = 'FieldDataError_FieldIsRequired';
-    }
-  }
-  rowClick(row: WbsVM) {
-    this.selectedRow = row;
-    this.showRowStyle = true;
-  }
-  onChangeUnit(row: WbsVM) {
-    this.selectedRow = row;
-    this.isRowHighlighted = true;
-    this.showRowStyle = true;
+    return this.wbs.code.hasError;
   }
 
-  tabFocus(comboboxId: string, row: WbsVM) {
-    this.selectedRow = row;
-    this.showRowStyle = true;
-    this.wbsLevel.pendingEdit = true;
+  onFocus() {
+    this.rowSelected = true;
+  }
+
+  onFocusOut() {
+    this.rowSelected = false;
   }
 
   get toolTipWbsDescription() {
@@ -359,7 +307,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   getBackgroundColor(levelNo: number): string {
-    if (this.isNewRow || this.selectedRow || this.wbs.wbsHasError) {
+    if (this.isNewRow || this.rowSelected || this.wbs.wbsHasError) {
       return 'white';
     } else {
       switch (levelNo) {
@@ -378,14 +326,6 @@ export class WbsItemRowComponent implements OnInit {
         case 7:
           return '#FFFFFF';
       }
-    }
-  }
-
-  get getColor() {
-    if (this.isNewRow) {
-      return 'white';
-    } else {
-      return this.getBackgroundColor(this.wbsLevel.levelNo);
     }
   }
 
@@ -409,8 +349,8 @@ export class WbsItemRowComponent implements OnInit {
     }
   }
 
-  onExpandCollapseClick() {
-    this.isExpanded = !this.isExpanded;
+  onExpandOrCollapseClick() {
+    this.onExpandOrCollapse.emit();
   }
 
   getPaddingBasedOnLevels(levelNo: number): number {

@@ -25,6 +25,7 @@ export class WbsVM {
   lastModified: Date;
   lastModifiedBy: string;
   pendingEdit?: boolean = false;
+  isExpanded: boolean = false;
 
   get wbsHasError(): boolean {
     return (this.code != null && this.code.hasError) || (this.name != null && this.name.hasError);
