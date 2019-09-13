@@ -16,7 +16,9 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     //@Input() unitTextId: string;
     @Input() minimumValue: number;
     @Input() maximumValue: number;
-    @Input() disabled: boolean;
+    @Input() inputDisabled: boolean;
+    @Input() plusButtonDisabled: boolean;
+    @Input() minusButtonDisabled: boolean;
 
     @Output() onClickPlusEvent = new EventEmitter<any>();
     @Output() onClickMinusEvent = new EventEmitter<any>();
@@ -136,13 +138,13 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     }
 
     onKeyUpPlus(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        if ((event.keyCode === Key.Enter || event.keyCode === Key.Space) && !this.plusButtonDisabled) {
             this.onClickPlus(event);
         }
     }
 
     onKeyUpMinus(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        if ((event.keyCode === Key.Enter || event.keyCode === Key.Space) && !this.minusButtonDisabled) {
             this.onClickMinus(event);
         }
     }

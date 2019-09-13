@@ -48,7 +48,9 @@ describe('TakeoffFacade', () => {
       canvasMetrics: [],
       auditTrail: [],
       takeoffSaving: false,
-      takeoffDeleting: false
+      takeoffDeleting: false,
+      runActive: false,
+      runValid: false
     });
   });
 
@@ -62,7 +64,7 @@ describe('TakeoffFacade', () => {
         loadUserLogs() {},
         saveLog(op, msg) {}
       }
-  
+
       @NgModule({
         imports: [
           StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
@@ -119,7 +121,7 @@ describe('TakeoffFacade', () => {
         let footerPriceTotal = await readFirst(facade.footerPriceTotal$);
         let footerLaborTotal = await readFirst(facade.footerLaborTotal$);
         expect(takeOffViewMock).toBeFalsy;
-  
+
         expect(footerPriceTotal).toBe(0);
         expect(footerLaborTotal).toBe(0);
         facade.loadAll('123');
@@ -128,7 +130,7 @@ describe('TakeoffFacade', () => {
         footerPriceTotal = await readFirst(facade.footerPriceTotal$);
         footerLaborTotal = await readFirst(facade.footerLaborTotal$);
 
-        expect(takeOffViewMock).toBeDefined   
+        expect(takeOffViewMock).toBeDefined
 
         expect(footerPriceTotal).toBe(2);
         expect(footerLaborTotal).toBe(2);
@@ -391,7 +393,7 @@ secondaryPayload1.laborTotal=  0;
       canvasRecords: string[];
       totalPrice: number;
       totalLabor: number;
-      message: string;   
+      message: string;
   }
   class CreateTakeoffModel implements TakeoffDataModel  {
     groupId: string;
@@ -421,7 +423,7 @@ secondaryPayload1.laborTotal=  0;
   takeoffViewModelList.push(createTakeoffModelMock2);
 
   let createTakeoffViewMock: TakeoffView  = new CreateTakeoffView();
-  createTakeoffViewMock = 
+  createTakeoffViewMock =
   {
       auditList:takeoffViewModelList,
       takeoffRecords: [],

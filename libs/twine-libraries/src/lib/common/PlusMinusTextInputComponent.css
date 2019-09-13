@@ -54,11 +54,11 @@
     display: flex; /* NEW, Spec - Firefox, Chrome, Opera */
 }
 
-.plus-button {
+.plus-minus-button {
   background-color: transparent;
   border: none;
 }
-  .plus-button:disabled {
+  .plus-minus-button:disabled {
       pointer-events: none;
       cursor: not-allowed;
   }

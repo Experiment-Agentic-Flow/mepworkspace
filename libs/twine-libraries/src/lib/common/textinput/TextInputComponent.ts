@@ -14,7 +14,7 @@ import { TextInputLogic } from "./TextInputLogic"
 })
 export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
-    @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static:false }) input: ElementRef;
+    @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: false }) input: ElementRef;
 
     @Input() id: string;
     // TODO: Wrap A6's FormControl inside TIL
@@ -72,11 +72,11 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     get liveBackgroundColor() {
-        if (this.disabled){
+        if (this.disabled) {
             return "#F9F9FB";
         }
-        else if(this.inheritBackground){
-          return "inherit";
+        else if (this.inheritBackground) {
+            return "inherit";
         }
 
         return "white";
@@ -124,17 +124,17 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         // For ellipsis input to work on Edge
         // https://github.com/OfficeDev/office-ui-fabric-react/issues/831
         const input = document.getElementById(this.id) as HTMLInputElement;
-        input.readOnly = ! newFocusState || this.isReadOnly;
+        input.readOnly = !newFocusState || this.isReadOnly;
     }
 
     autoFocus(initValue: boolean) {
-        if (initValue){
+        if (initValue) {
             this.textInput.setInitialValue("");
         }
 
         setTimeout(() => {
             const input = document.getElementById(this.id) as HTMLInputElement;
-            if (input){
+            if (input) {
                 input.focus();
             }
         }, 250);
@@ -189,12 +189,11 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
             if (this.textInput.hasError) {
                 // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
-                // if (this.restoreFocusOnError) {
-                //     setTimeout(() => me.focus(), 100);
-                // }
-                event.preventDefault();
-                event.stopPropagation();
-                this.onFocus();
+                if (this.restoreFocusOnError) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    this.onFocus();
+                }
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted
