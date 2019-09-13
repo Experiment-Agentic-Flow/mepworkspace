@@ -64,7 +64,8 @@ export class CostLibrarySettingsComponent {
     constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService) {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
-        this.centerNameInput.validateKey = () => this.validateCenterNameKey();
+        this.centerNameInput.validatorKey = () => this.validateCenterNameKey();
+        this.centerNameInput.validatorBlur = () => this.validateCenterNameBlur();
         // TODO: Store sample lib in DB?
         this.idNameLibs[LibraryDataVM.sampleId] = "Sample Cost Library";
     }
@@ -95,12 +96,12 @@ export class CostLibrarySettingsComponent {
         this.focusHelper.requestFocusOnId('name-');
     }
 
-    onTabKeyEsc(event: KeyboardEvent) {
+    onKeyUpEdit(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
           this.beginEdit();
         }
     }
-
+    
     validateNameKey(): boolean {
         return CostLibraryNameValidator.validateKey(this.name);
     }
@@ -127,6 +128,11 @@ export class CostLibrarySettingsComponent {
                 }
             }
             this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
+        }
+
+        if (!nameInUse) {
+            // Set it back
+            this.name.value = value;
         }
         return !nameInUse;
     }
@@ -159,7 +165,23 @@ export class CostLibrarySettingsComponent {
         );
     }
 
+    onKeyUpOnline(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.toggleOnline();
+        }
+    }
+
+    onlineFocused: boolean = false;
+
     // Multi-pricing
+    onKeyUpPricing(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.togglePricing();
+        }
+    }
+
+    pricingFocused: boolean = false;
+
     togglePricing() {
         if (this.library.costCenters.length == 0) {
             // Enable
@@ -213,6 +235,23 @@ export class CostLibrarySettingsComponent {
             return false;
         }
         return TextInputValidator.clearErrorCode(this.centerNameInput);
+    }
+
+    validateCenterNameBlur(): boolean {
+        if (!TextInputValidator.validateRequired(this.centerNameInput)) {
+            return false;
+        }
+
+        // TODO: Revisit trimming in validateKey when adjusting validation order
+        const value = this.centerNameInput.value.trim();
+        if (value.length > CostCenterDto.constraints.name.maxLength) {
+            this.centerNameInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+            this.centerNameInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
+            return false;
+        }
+
+        this.centerNameInput.value = value;
+        return true;
     }
 
     private useCenterName() {

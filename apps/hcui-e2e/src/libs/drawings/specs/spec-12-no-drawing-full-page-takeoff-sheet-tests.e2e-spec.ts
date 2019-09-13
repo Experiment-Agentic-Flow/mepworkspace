@@ -20,6 +20,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
         await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
+        await browser.waitForAngularEnabled(true);
     });
 
     afterAll(async(done) => {
