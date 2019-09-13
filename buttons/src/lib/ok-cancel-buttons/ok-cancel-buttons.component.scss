@@ -3,7 +3,7 @@
 ::ng-deep.container-selector-buttons {
   display: flex;
   .ok_button {
-    height: 24px !important;
+    height: 24px;
     width: 70px;
     left: 14%;
     font-family: 'Segoe UI', sans-serif;
@@ -36,7 +36,7 @@
   }
 
   .cancel_button {
-    height: 24px !important;
+    height: 24px;
     width: 70px;
     left: 17%;
     background-color: $col_gray_2;
