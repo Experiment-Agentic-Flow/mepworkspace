@@ -1,4 +1,4 @@
-import { PersistConfigService, TakeoffDataModel, EstimatesFacade, CanvasCommandRequest } from '@hcworkspace/persist';
+import { PersistConfigService, TakeoffDataModel, EstimatesFacade, CanvasCommandRequest, PicklistsFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
@@ -94,6 +94,7 @@ describe('TakeoffComponent', () => {
   let estimatesFacadeStub: EstimatesFacade;
   let contentDataServiceStub: ContentDataService;
   let ticksheetStub: TicksheetService;
+  let picklistsStub: PicklistsFacade;
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -109,6 +110,11 @@ describe('TakeoffComponent', () => {
     message: 'mockCommand'
   };
 
+  picklistsStub = <any> {
+    isCreatingJobItem$: of()
+  }
+
+
   takeoffFacadeStub = <any>{
     loaded$: of([]),
     allTakeoff$: of([]),
@@ -123,7 +129,10 @@ describe('TakeoffComponent', () => {
     addCanvasCommand(command: any) {},
     changeScale(scale: any) {},
     clearCanvasCommand() {},
-    collapseTicksheetPanel() {}
+    collapseTicksheetPanel() {},
+    runEnded(id: string) {},
+    runCancelled(id: string) {},
+    runStarted(id: string) {}
   };
 
   drawingFacadeStub = <any>{
@@ -196,7 +205,8 @@ describe('TakeoffComponent', () => {
     cancelRun: (externalRequest: boolean) => null,
     clearAnnotations: () => null,
     rotateDrawing: (rotation: any) => null,
-    loadDrawing: (drawing: any) => null
+    loadDrawing: (drawing: any) => null,
+    endRun: (externalRequest: boolean) => null
   };
 
   mockDrawings = [
@@ -318,7 +328,8 @@ describe('TakeoffComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
-        { provide: TicksheetService, useFactory: () => ticksheetStub}
+        { provide: TicksheetService, useFactory: () => ticksheetStub},
+        { provide: PicklistsFacade, useFactory: () => picklistsStub }
       ]
     }).compileComponents();
   }));
@@ -378,7 +389,8 @@ describe('TakeoffComponent', () => {
           { id: 2, name: 'object2', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'},
           { id: 3, name: 'object3', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'}
         ],
-        groupCount: { countedLength: 1, countedCount: 1}
+        groupCount: { countedLength: 1, countedCount: 1},
+        options: {runEnded:true}
       },
     });
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
@@ -510,7 +522,7 @@ describe('TakeoffComponent', () => {
       spyOn(component, 'clearActiveCommand');
       spyOn(component, 'clearNotificationMessage');
       component.activeCommandId = 'activeCommandId';
-      const event = { name: CANVAS_CALLBACK.cancelRunCallBack, data: {} };
+      const event = { name: CANVAS_CALLBACK.cancelRunCallBack, data: {groupId:'id'} };
       component.onNotifyUser(event);
       expect(component.clearActiveCommand).toHaveBeenCalled();
       expect(component.clearNotificationMessage).toHaveBeenCalled();

@@ -3,12 +3,12 @@
   <div class="title-drawings">Project drawings</div>
 
   <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail"
-    [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetEvent)="onTicksheetEvent($event)"
+    [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
     (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencyCode]="currencyCode"
     [showTakeoffInstructions]="showTakeoffInstructions$ | async"
     [showScaleInstructions]="showScaleInstructions$ | async"
-    [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)"
-    mepBusySize="large" mepBusyPosition="center">
+    [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async) || (isCreatingJobItem$ | async)"
+    mepBusySize="large" mepBusyPosition="centre">
   </mep-takeoff-ticksheet>
 </div>
 

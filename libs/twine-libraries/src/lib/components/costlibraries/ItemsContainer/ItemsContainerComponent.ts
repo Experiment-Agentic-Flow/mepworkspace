@@ -98,6 +98,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //this.initializeForNewLibrary();
         const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
         this.contentWrapper = elems[0] as HTMLDivElement;
+
+        const holders: {[key: string]: string} = {};
+        holders['code'] = LocalizationManager.getElementText('IFIR_Code');
+        holders['description'] = LocalizationManager.getElementText('IFIR_Description');
+        holders['formulaId'] = LocalizationManager.getElementText('IFIR_Formula');
+        holders['takeoffUnit'] = LocalizationManager.getElementText('IFIR_Unit');
+        holders['costTypes'] = LocalizationManager.getElementText('IFIR_CostTypes');
+        ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
     }
 
     ngAfterViewChecked() {
@@ -645,8 +653,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     private contentWrapper: HTMLDivElement;
 
     private padContentWrapper() {
-        if (this.contentWrapper && this.library.items.length > 0) {
-            const n = this.library.items.length;
+        if (this.contentWrapper) {
+            const n = this.library.items.length > 0? this.library.items.length : 1;
             // 64 = row height
             const total = n * 64;
             if (total < this.contentWrapper.parentElement.clientHeight) 

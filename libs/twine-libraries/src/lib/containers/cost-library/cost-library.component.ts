@@ -28,6 +28,7 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { ItemDto  } from "apps/twineui/src/app/dto/item";
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -72,6 +73,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.library = new LibraryDataVM();
 
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
+    this.costCenterInput.validatorBlur = () => this.validateCostCenterInputBlur();
     this.costCenterInput.showError = false;
   }
 
@@ -153,6 +155,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               {
                 this.itemsContainerComponent.costCenterSwitched(ccVM, undefined);
               }
+              this.getLastModified();
             },
             error => {
               // TODO: Show error to user?
@@ -167,6 +170,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.library.lastModified = value.library.lastModified;
       this.library.lastModifiedBy = value.library.lastModifiedBy;
     }
+  }
+
+  private getLastModified() {
+    this.costLibraryService.getById(this.library.id).subscribe(
+      (data: LibraryDataDto) => {
+        this.library.lastModified = data.lastModified;
+        this.library.lastModifiedBy = data.lastModifiedBy;
+      }
+    );
   }
 
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
@@ -260,10 +272,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
       .update(this.library.id, patch)
       .subscribe(
-        () => {
+        (data: LibraryDataDto) => {
           library.addWbsType(addMe);
           this.chipPanelService.chipAdded.emit({panelId: "panelWbsTypes", vm: addMe});
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
@@ -291,9 +305,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
     .update(this.library.id, patch)
     .subscribe(
-        () => {
+        // TODO: Uncomment when removing WBS is ready
+        (/*data: LibraryDataDto*/) => {
           this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
           this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
+          //this.library.lastModified = data.lastModified;
+          //this.library.lastModifiedBy = data.lastModifiedBy;
         },
         err => console.log(err) // TODO: Handle error correctly.
     );
@@ -336,6 +353,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterService.add(dto).subscribe(
         data => {
           this.costCenterAdded(data);
+          this.getLastModified();
         },
         error => {
           // TODO: Show error to user?
@@ -388,6 +406,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.itemsContainerComponent.costCenterDeleted(cc.name);
           
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
+          this.getLastModified();
         },
         error => console.log("Error deleting cost center", error)
       );
@@ -398,6 +417,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.library.costCenters.remove(cc);
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
           this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
+          this.getLastModified();
         },
         error => console.log("Error deleting cost center", error)
       );
@@ -410,7 +430,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
+    this.costCenterInput.errorCode = '';
+    return true;
+  }
 
+  validateCostCenterInputBlur() {
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.trim().toLowerCase();
       if (this.library.costCenters.any(p => p.name.toLowerCase() === ln)) {
@@ -418,7 +442,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         return false;
       }
     }
-    this.costCenterInput.errorCode = '';
     return true;
   }
 
@@ -1015,10 +1038,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.data1.condition = new fc.NoneCondition();
       this.data1.isDataNullable = false;
       
-      // Just use library's cost types for now, may get those in use
+      // Use library's cost types that are in use or not deleted
+      // TODO: Update when a CT is deleted?
       this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_Blanks")});
+      const ctIds = this.library.getCostTypeIdsFromItems();
+
       this.library.systemCostTypes.forEach(ct => {
-        this.costTypesWithNone.push({id: ct.id, name: ct.name});
+        const index = ctIds.indexOf(ct.id);
+        if (index != -1 || ct.isDeleted !== true) {
+          this.costTypesWithNone.push({id: ct.id, name: ct.name});
+        }
       });
 
       const data2 = new FilterSource();

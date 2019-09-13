@@ -61,6 +61,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     private _updatedSubscription: Subscription;
     private itemKeyFieldName: string;
     private nameof = <T>(name: keyof T) => name;
+
+    static dataEntryPlaceHolders: {[key: string]: string};
     
     /*
     // this seems to be subsumed under isExpanded
@@ -159,6 +161,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.rules);
                 entry.required = column.required;
                 entries.push(entry);
+
+                if (ItemFormItemRowComponent.dataEntryPlaceHolders) {
+                    entry.fieldDisplayName = ItemFormItemRowComponent.dataEntryPlaceHolders[entry.fieldName];
+                }
             });
 
             entries.forEach(entry => {
@@ -175,8 +181,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                             } else {
                                 // Include deleted CT in an item's combo if its costs use it
                                 for (let key in this.item.costs) {
-                                    const tokens = key.split('@');
-                                    if (tokens[0] === ct.code) {
+                                    const ctCode = ItemDto.removeCostCenterFromCostKey(key);
+                                    if (ctCode === ct.code) {
                                         costTypes.push(ct);
                                         break;
                                     }
