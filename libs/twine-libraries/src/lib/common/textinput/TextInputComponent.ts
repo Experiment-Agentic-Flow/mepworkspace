@@ -140,9 +140,13 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         }, 250);
     }
 
+    isYetToGetFocusedForFirstTime: boolean = true;
     onFocus() {
         this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
+        if(this.isYetToGetFocusedForFirstTime){
+            this.isYetToGetFocusedForFirstTime = false;
+        this.textInput.errorCode= "";}
         this.focus.emit(this);
         // this.input.nativeElement.focus();
     }
