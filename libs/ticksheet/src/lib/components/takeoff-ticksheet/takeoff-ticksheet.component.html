@@ -177,7 +177,7 @@
                 <div *dxTemplate="let ekp of 'barEditTemplate'">
                   <div *ngIf="ekp.data.customItem === false">
                     <dx-select-box #sizesSelectBox [dataSource]="sizes$ | async"
-                      [value]="(sizes$ | async).length === 1  ? (sizes$ | async)[0] : ekp.data.sizeId"
+                      [value]="ekp.data.sizeId"
                       (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">
                     </dx-select-box>
                   </div>
