@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, AfterViewChecked, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ElementRef } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DropdownItem } from '../../../common/BaseDropdown';
@@ -20,6 +20,7 @@ export class WbsItemsContainerComponent implements OnInit {
   @Input() level: WbsVM;
   @Input() allLevels: WbsVM[];
   @Output() wbsLevelDeleted = new EventEmitter<WbsVM>();
+  @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
 
   // Object to assign wbs children to collection
   public hierarchyLevelsGroupObj: WbsVM;
@@ -32,6 +33,7 @@ export class WbsItemsContainerComponent implements OnInit {
   wbsCollection: WbsVM[] = [];
   childContainerClass: string = 'collapse';
   deleteLevels: WbsVM[];
+  isDeleteConfirmationOpen: boolean = false;
 
   constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {}
 
@@ -92,11 +94,18 @@ export class WbsItemsContainerComponent implements OnInit {
   showDeletePopup(wbs: WbsVM) {
     this._keyCantDeleteModal = '#cantDeleteModal';
     this._keyCantDeleteModal = this._keyCantDeleteModal + wbs.id;
+    this.isDeleteConfirmationOpen = true;
     $(this._keyCantDeleteModal).show();
+    setTimeout(() => {
+      if (this.deleteInput) {
+        this.deleteInput.nativeElement.focus();
+      }
+    });
   }
 
   //To hide delete popup
   hideDeletePopup() {
+    this.isDeleteConfirmationOpen = false;
     $(this._keyCantDeleteModal).hide();
     this.value = '';
   }
