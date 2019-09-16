@@ -13,7 +13,7 @@ import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { HttpErrorResponse } from '@angular/common/http';
-import { NO_CONTENT } from 'http-status-codes';
+import { TranslateService } from '@ngx-translate/core';
 import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
 import {
   keyCodes,
@@ -35,15 +35,18 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
-    private readonly filtersStore: Store<fromESState.FiltersState>
+    private readonly filtersStore: Store<fromESState.FiltersState>,
+    private translate: TranslateService
   ) {}
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
   manufacturersSubscription: Subscription;
   loadingScreenSubscription: Subscription;
+  productline: string = 'Filters.productline';
   readonly emptyString = '';
-  readonly unspecifiedManufacturerName = 'Unspecified';
-  readonly genericManufacturerName = 'Generic';
+  unspecifiedManufacturerName = 'Unspecified';
+  noManufacturers = 'noManufacturers';
+  genericManufacturerName = 'Generic';
   readonly emptyProductLine: ProductLine = {
     id: this.emptyString,
     manufacturerId: this.emptyString,
@@ -52,10 +55,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   selectedProductLine = this.emptyProductLine;
   searchValue = this.emptyString;
   noContentWarning: Subscription;
-  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
-    status: NO_CONTENT
-  });
-
   /**
    * on init
    */

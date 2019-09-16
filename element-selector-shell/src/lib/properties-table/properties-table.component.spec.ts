@@ -20,7 +20,7 @@ import {
   DxListComponent
 } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-
+import { TranslateService } from '@ngx-translate/core';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { SharedLoadingScreenModule } from 'libs/shared/loading-screen/src/lib/shared-loading-screen.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -35,6 +35,8 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
   let fixture: ComponentFixture<PropertiesTableComponent>;
+  let translate: TranslateService;
+  let spyUse: jasmine.Spy;
 
   const propertiesMock: Property[] = [
     { propertyName: 'Type' },
@@ -101,6 +103,8 @@ describe('PropertiesTableComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     component.properties = propertiesMock;
+    translate = TestBed.get(TranslateService);
+    spyUse = spyOn(translate, 'use').and.callThrough();
   });
 
   afterEach(() => {
@@ -182,7 +186,6 @@ describe('PropertiesTableComponent', () => {
   //     expect(component.isDeselection).toEqual(expectedIsDeselection);
   //   });
 
-
   // using
   //   .cases(
   //     [true, false, false, emptyString],
@@ -202,7 +205,6 @@ describe('PropertiesTableComponent', () => {
   //   expect(component.setPlaceholder).toHaveBeenCalled();
   //   expect(result).toEqual(expectedResult);
   // });
-
 
   // //   using
   // //     .cases(
