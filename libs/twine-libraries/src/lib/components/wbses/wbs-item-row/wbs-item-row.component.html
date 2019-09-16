@@ -58,7 +58,7 @@
   </div>
   <div class="col-auto wbs-row-level-button pl-2" style="width: 85px;">
     <div class="row align-items-center" *ngIf="wbs?.levelNo < hierarchies?.length"
-      [ngClass]="isNewRow? 'disableLevelButton': ''" (keyup)="onTabAddChildLevel($event)" (click)="addChildLevels()" style="cursor: pointer;">
+      [ngClass]="isNewRow? 'disableLevelButton': ''" (keyup)="onTabAddChildLevel($event)" (click)="addChildLevels()" style="cursor: pointer;" tabindex="0">
       <div class="col-auto" style="padding-top:6px;">
         <i class="ticons ticons-add_circle"></i>
       </div>
