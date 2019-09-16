@@ -29,6 +29,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   trimbleIdSub: Subscription;
   selPropsSub: Subscription;
   numberOfColumns: number;
+  currentError: string;
   readonly totalColumnsNumberRef = 4;
 
   constructor(
@@ -46,7 +47,16 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
    * on init
    */
   ngOnInit() {
+    const url = new URL(window.location.href);
+    this.boundObjectName = UserConfig.setBoundObject(url);
+
     this.storeError.pipe(select(fromESState.getError)).subscribe(data => {
+      this.serializeOutputData();
+      this.currentError = JSON.stringify(data);
+      const boundObjectSetErrorMethod = 'setErrorCode';
+      window[this.boundObjectName][boundObjectSetErrorMethod](
+        this.currentError
+      );
       this.handlerService.handleError(data);
     });
 
@@ -63,9 +73,6 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
       .subscribe(data => {
         this.numberOfColumns = data.selectablePropertiesHeader.length + 1;
       });
-
-    const url = new URL(window.location.href);
-    this.boundObjectName = UserConfig.setBoundObject(url);
   }
 
   /**
@@ -90,7 +97,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
     this.serializedOutput = JSON.stringify({
       trimble_id: this.foundTrimbleId,
       system_type: this.systemType,
-      error_code: ''
+      error_code: this.currentError
     });
   }
 }
