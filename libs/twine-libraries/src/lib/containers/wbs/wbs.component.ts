@@ -3,6 +3,11 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
 import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { Key } from 'wijmo/wijmo';
+import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+
+
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -20,6 +25,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbsTypeData: any;
   wbses: WbsVM[];
   allWbses: WbsVM[] = [];
+  isSidePanel: false;
   wbs: WbsVM;
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
@@ -118,4 +124,33 @@ export class WbsComponent implements OnInit, OnDestroy {
         this.formWbes(wbses, wbsVM);
       });
   }
+
+  onWbsUpdated(value: {wbs: WbsTypeDto, fieldName: string, extra?: any}){
+    console.log(value.wbs)
+    console.log(value.fieldName)
+    switch (value.fieldName) {
+      case this.nameof<WbsTypeDto>("name"):
+        this.wbsTypeData.name = this.breadcrumbItems[1][0] = value.wbs.name;
+        break;
+      case this.nameof<WbsTypeDto>("isOnline"):
+        this.wbsTypeData.isOnline = value.wbs.isOnline;
+        break;
+    }
+    
+    if (value.wbs){
+      this.wbsTypeData.lastModified = value.wbs.lastModified;
+      this.wbsTypeData.lastModifiedBy = value.wbs.lastModifiedBy;
+    }
+  }
+
+  // private getLastModified() {
+  //   this.systemWbsesFacade.getById(this.wbsTypeData.id).subscribe(
+  //     (data: WbsTypeDto) => {
+  //       this.wbsTypeData.lastModified = data.lastModified;
+  //       this.wbsTypeData.lastModifiedBy = data.lastModifiedBy;
+  //     }
+  //   );
+  // }
+
+  private nameof = <T>(name: keyof T) => name;
 }
