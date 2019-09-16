@@ -343,6 +343,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 
                 this.dataEntryLogics.forEach(logic => logic.isNewItem = false);
                 // Since focus may be given to other input when Description is still disabled, so give it time and then focus
+                /* DVR: Changed TextInputs to readOnly rather than disabled, removes the issue this code below solves
                 setTimeout(() => {
                     // Data entries are created when item's ID is unknown
                     const input = document.getElementById("item::description") as HTMLInputElement;
@@ -350,6 +351,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                         input.focus();
                     }
                 }, 250);
+                */
               },
             error => {
                 // TODO: show error state
