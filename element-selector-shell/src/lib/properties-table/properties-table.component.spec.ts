@@ -250,7 +250,7 @@ describe('PropertiesTableComponent', () => {
         const result = component.setPlaceholder();
 
         expect(component.setPlaceholder).toHaveBeenCalled();
-        expect(translatedResult).toEqual(expectedResult);
+        expect(result).toEqual(expectedResult);
       }
     );
 
