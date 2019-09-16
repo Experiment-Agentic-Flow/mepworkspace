@@ -1,4 +1,4 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved.
  */
 import { TestBed } from '@angular/core/testing';
