@@ -21,7 +21,7 @@
     </label>
     <dx-text-box
       [ngClass]="{
-        'disable-search': noSelectedProductLine(prop.propertyName),
+        'disable-search': noPropertiesContent(prop.propertyName),
         'border-red': noResultsDisplayed(i),
         'dx-list-select': isPerfectMatch(prop.propertyName, i)
       }"
@@ -36,6 +36,7 @@
       (onFocusOut)="trySelectOnTextBox(prop.propertyName, i)"
       (onKeyDown)="keyDownEvent($event)"
       placeholder="Search/select"
+      [focusStateEnabled]="!noPropertiesContent(prop.propertyName)"
     ></dx-text-box>
     <dx-text-box
       class="dx-list-select dx-list-search"
@@ -55,17 +56,12 @@
       [searchValue]="searchValuesMap[prop.propertyName]"
       displayExpr="displayValue"
       [searchExpr]="['value', 'displayValue']"
-      [noDataText]="
-        showLoadingScreenOnSelectableProperties
-          ? ' '
-          : noSelectedProductLine(prop.propertyName)
-          ? noPlsMessage
-          : noResultsMessage
-      "
+      [noDataText]="setPlaceholder() | translate"
       pageLoadMode="scrollBottom"
       (onItemClick)="selectDeselectEvent($event, prop, i)"
       showScrollbar="always"
       appListViewDirective
+      [focusStateEnabled]="!noPropertiesContent(prop.propertyName)"
     >
       <div
         *dxTemplate="let data of 'item'"
@@ -83,7 +79,7 @@
       hideEvent="dxhoverend"
     >
       <div class="tooltip-style">
-        {{ 'diameter' | translate }}
+        {{ diameter | translate }}
       </div>
     </dx-tooltip>
     <contentselectorworkspacenew-loading-screen
