@@ -10,10 +10,6 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
   title = 'elementselector';
-
-  constructor() {}
-
-  ngOnInit() {}
 }
