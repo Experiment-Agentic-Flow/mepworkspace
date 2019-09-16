@@ -8,6 +8,7 @@
     [showRowLines]="true"
     [showColumnHeaders]="false"
   >
+    >
     <dxi-column
       dataField="data.image"
       [allowFiltering]="false"
@@ -20,7 +21,7 @@
     <tbody class="dx-row" *dxTemplate="let product of 'rowTemplateName'">
       <tr>
         <td rowspan="5" scope="rowgroup">
-          <img height="60" width="60" [src]="product.data.image" />
+          <img [src]="product.data.image" />
         </td>
       </tr>
       <tr>
