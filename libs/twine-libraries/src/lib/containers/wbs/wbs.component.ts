@@ -126,6 +126,8 @@ export class WbsComponent implements OnInit, OnDestroy {
   }
 
   onWbsUpdated(value: {wbs: WbsTypeDto, fieldName: string, extra?: any}){
+    console.log(value.wbs)
+    console.log(value.fieldName)
     switch (value.fieldName) {
       case this.nameof<WbsTypeDto>("name"):
         this.wbsTypeData.name = this.breadcrumbItems[1][0] = value.wbs.name;
@@ -140,5 +142,15 @@ export class WbsComponent implements OnInit, OnDestroy {
       this.wbsTypeData.lastModifiedBy = value.wbs.lastModifiedBy;
     }
   }
+
+  // private getLastModified() {
+  //   this.systemWbsesFacade.getById(this.wbsTypeData.id).subscribe(
+  //     (data: WbsTypeDto) => {
+  //       this.wbsTypeData.lastModified = data.lastModified;
+  //       this.wbsTypeData.lastModifiedBy = data.lastModifiedBy;
+  //     }
+  //   );
+  // }
+
   private nameof = <T>(name: keyof T) => name;
 }
