@@ -480,7 +480,7 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [{ items: { length: 0 }, noDataText: 'No results' }, true],
+      [{ items: { length: 0 }, noDataText: 'No results' }, false],
       [{ items: { length: 1 }, noDataText: 'No results' }, false],
       [{ items: { length: 0 }, noDataText: 'No productline selected' }, false],
       [undefined, false]
