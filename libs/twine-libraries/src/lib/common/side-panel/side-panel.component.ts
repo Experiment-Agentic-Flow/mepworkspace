@@ -29,6 +29,15 @@ export class SidePanelComponent {
     show(): void {
         //console.log("show");
         this.isVisible = true;
+        // 300 = 250ms (for show anim) + 50 (extra)
+        setTimeout(() => {
+          const elem = document.getElementById("close");
+          // Must check elem; or for strange reason, UT on build server may fail below test of CosttypeRowComponent.spec.ts
+          // should not create cost category name with more than 35 characters
+          if (elem) {
+            elem.focus();
+          }
+        }, 300);
     }
 
     /**

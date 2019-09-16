@@ -64,7 +64,8 @@ export class CostLibrarySettingsComponent {
     constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService) {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
-        this.centerNameInput.validateKey = () => this.validateCenterNameKey();
+        this.centerNameInput.validatorKey = () => this.validateCenterNameKey();
+        this.centerNameInput.validatorBlur = () => this.validateCenterNameBlur();
         // TODO: Store sample lib in DB?
         this.idNameLibs[LibraryDataVM.sampleId] = "Sample Cost Library";
     }
@@ -112,6 +113,9 @@ export class CostLibrarySettingsComponent {
 
         // TODO: Revisit trimming in validateKey when adjusting validation order
         const value = this.name.value.trim();
+        // Set it back
+        this.name.value = value;
+
         if (value.length > 0 && value.length < CostLibraryCreationComponentConsts.minLengths.costLibraryName) {
             this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
             this.name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.costLibraryName };
@@ -129,10 +133,6 @@ export class CostLibrarySettingsComponent {
             this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
         }
 
-        if (!nameInUse) {
-            // Set it back
-            this.name.value = value;
-        }
         return !nameInUse;
     }
 
@@ -203,9 +203,10 @@ export class CostLibrarySettingsComponent {
         data.title = LocalizationManager.getElementText('priceEnabled_title');
         data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1'), LocalizationManager.getElementText('priceEnabled_para2')];
 
+        this.centerNameInput.errorCode = '';
         data.inputLabel = LocalizationManager.getElementText('priceEnabled_label');
         data.inputLogic = this.centerNameInput;
-        data.inputLength = this.consts.maxLengths.costLibraryName + 1;
+        data.inputLength = CostCenterDto.constraints.name.maxLength + 1;
   
         data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
         data.okText = LocalizationManager.getElementText('Generic_OK');
@@ -234,6 +235,26 @@ export class CostLibrarySettingsComponent {
             return false;
         }
         return TextInputValidator.clearErrorCode(this.centerNameInput);
+    }
+
+    validateCenterNameBlur(): boolean {
+        if (!this.centerNameInput.hasChanges) {
+            return true;
+        }
+        if (!TextInputValidator.validateRequired(this.centerNameInput)) {
+            return false;
+        }
+
+        // TODO: Revisit trimming in validateKey when adjusting validation order
+        const value = this.centerNameInput.value.trim();
+        if (value.length > CostCenterDto.constraints.name.maxLength) {
+            this.centerNameInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+            this.centerNameInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
+            return false;
+        }
+
+        this.centerNameInput.value = value;
+        return true;
     }
 
     private useCenterName() {
