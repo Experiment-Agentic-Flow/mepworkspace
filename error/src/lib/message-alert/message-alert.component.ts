@@ -10,11 +10,16 @@ import { ErrorHandlerService } from '../error-service/error-handler.service';
   styleUrls: ['./message-alert.component.scss']
 })
 export class MessageAlertComponent implements OnDestroy {
-  key: string;
+  errorName: any;
+  errorType: string;
   subError: Subscription;
   subWarning: Subscription;
   toRedirectUrl: string;
-  keyWarning: string;
+  warningName: any;
+  warningType: string;
+  emptyString = null;
+  keyError: any;
+  keyWarning: any;
 
   constructor(
     public translate: TranslateService,
@@ -29,10 +34,14 @@ export class MessageAlertComponent implements OnDestroy {
     );
     this.subWarning = this.service.currentKeyWarning.subscribe(warning => {
       this.keyWarning = warning;
+      this.warningName = warning ? warning.name : this.emptyString;
+      this.warningType = warning ? warning.type : this.emptyString;
     });
-    this.subError = this.service.currentKeyError.subscribe(
-      error => (this.key = error)
-    );
+    this.subError = this.service.currentKeyError.subscribe(error => {
+      this.keyError = error;
+      this.errorName = error ? error.name : this.emptyString;
+      this.errorType = error ? error.type : this.emptyString;
+    });
   }
 
   closeWarning() {
@@ -40,7 +49,7 @@ export class MessageAlertComponent implements OnDestroy {
   }
 
   closeWebAdressNotFoundWarning() {
-    this.key = null;
+    this.keyError = null;
   }
 
   /**
