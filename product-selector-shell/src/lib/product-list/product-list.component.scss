@@ -3,11 +3,11 @@
 ::ng-deep #gridContainer {
   height: 870px;
 
-  .dx-row {
+  .dx-row:not(.dx-freespace-row) {
     border-bottom: 1px solid $col_gray_1;
 
     &:hover {
-      background-color: $col_trimble_blue_mid;
+      background-color: $col_trimble_blue_light;
       color: $col_white;
     }
 
@@ -28,7 +28,7 @@
 
       &:first-child {
         & > td {
-          padding-top: 11px;
+          padding-top: 10px;
           padding-bottom: 10px;
         }
       }
@@ -45,5 +45,14 @@
         }
       }
     }
+
+    &.selected-item {
+      background-color: $col_trimble_blue_mid;
+      color: $col_white;
+    }
+  }
+
+  tbody.dx-freespace-row tr td {
+    border: none;
   }
 }

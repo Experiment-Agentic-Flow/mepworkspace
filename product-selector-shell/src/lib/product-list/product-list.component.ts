@@ -36,6 +36,8 @@ export class ProductListComponent implements OnInit, OnDestroy {
   manufacturersSubscription: Subscription;
   productsSubscription: Subscription;
 
+  selectedItem: any;
+
   ngOnInit() {
     this.categories = util.valvesCategories;
 
@@ -137,5 +139,19 @@ export class ProductListComponent implements OnInit, OnDestroy {
     if (this.productsSubscription) {
       this.productsSubscription.unsubscribe();
     }
+  }
+
+  selectItem(event: any) {
+    if (this.selectedItem && event.rowElement === this.selectedItem) {
+      this.selectedItem.classList.remove('selected-item');
+      this.selectedItem = undefined;
+    } else {
+      if (this.selectedItem) {
+        this.selectedItem.classList.remove('selected-item');
+      }
+      this.selectedItem = event.rowElement;
+      this.selectedItem.classList.add('selected-item');
+    }
+    console.log(event);
   }
 }
