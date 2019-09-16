@@ -4,7 +4,7 @@
 
   <div class="col h-100">
     <wbs-item-row class="w-100" [id]="'wbs-item-row-' + level.name" [wbsLevel]="level" [allWbsLevels]="allLevels"
-      [hierarchies]="wbsHierarchies" [moreMenuItems]="moreMenuItems" (onMoreMenu)="moreClicked($event)"
+      [hierarchies]="wbsHierarchies" [moreMenuItems]="moreMenuItems" [isDeleteConfirmationOpen]="isDeleteConfirmationOpen" (onMoreMenu)="moreClicked($event)"
       (childLevels)="childLevelsEventHander($event)" (onExpandOrCollapse)="onExpandOrCollapse()"
       [isDisabled]="isDisabled">
     </wbs-item-row>
@@ -30,7 +30,7 @@
       <div class="d-flex flex-row" style="height: 48px; margin-bottom: 1.6rem;">
         <div id="type-delete" class="flex-column align-self-center"
           style="color: #6A6976;	font-size: 12px; margin: 0px 18px 0px 20px;">Type "delete" to confirm </div>
-        <div id="delete-text" class="flex-column"><input type="text" class="delete-textinput" [(ngModel)]="deleteText">
+        <div id="delete-text" class="flex-column"><input type="text" #deleteInput class="delete-textinput" [(ngModel)]="deleteText">
         </div>
       </div>
 

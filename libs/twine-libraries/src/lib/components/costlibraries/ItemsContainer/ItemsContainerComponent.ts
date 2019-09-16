@@ -44,7 +44,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     @Output() itemDeleted = new EventEmitter<Item>();
 
     public itemRows: ItemRow[] = [];
-    public testItemUniqueItemCode: TestCollectionField<ItemRow>
+    public testItemUniqueItemCode: TestCollectionField<Item>
     public jobCostCategoryWbsItems: WbsItem[] = [];
     //public formulas: {id: string, name: string}[] = [];
     // Total width = 1300px; paddings include 40 (left) and 36 (right)
@@ -88,8 +88,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
 
         this.buildItemRows(this.library.items);
-
-        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
         this.padContentWrapper();
     }
 
@@ -167,7 +165,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
 
         // because itemsrows is replaced rather than cleared, we have to recreate this test
-        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+        // must use library's items or duplicate code check may fail for filtered items
+        this.testItemUniqueItemCode = new TestCollectionField<Item>(this.library.items, (item: Item, code: string) => item.code === code);
     }
 
     // return true if a new row was added
@@ -606,7 +605,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // ...so for the moment we are just replacing the whole list.  not ideal.
         const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
-        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+        this.testItemUniqueItemCode = new TestCollectionField<Item>(this.library.items, (item: Item, code: string) => item.code === code);
 
         this.padContentWrapper();
     }
