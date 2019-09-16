@@ -255,8 +255,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             if (selectedIds != undefined) {
                 this.changeSetOfCostsForItem(selectedIds);
             }
-            // Send it to CL for last modified
-            this.emitFieldChanged(fieldName);
                 
         } else {
             // regular fields
@@ -661,6 +659,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
 
         this.itemRow.loadItemRowCostItems();            
         this.itemRow.itemUpdated();
+        // Send it to CL for last modified
+        this.emitFieldChanged("costTypes");
     }
 
     costItemRemove(costType: CostType) {
@@ -695,7 +695,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             delete(this.item.costs[costKey]);
         });
         
-        this.itemRow.loadItemRowCostItems();            
+        this.itemRow.loadItemRowCostItems();
+        // Send it to CL for last modified
+        this.emitFieldChanged("costTypes");   
     }
 
     costCentersOrNotArray() {

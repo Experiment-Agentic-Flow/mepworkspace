@@ -594,8 +594,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
         this.updateItemRows(itemRow);
 
-        // Tell others that the item is restored in DB
-        this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id}});
+        // Tell others that the item is restored in DB. notice restored below
+        this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id, restored: true}});
     }
 
     private updateItemRows(itemRowAdded: ItemRow){
