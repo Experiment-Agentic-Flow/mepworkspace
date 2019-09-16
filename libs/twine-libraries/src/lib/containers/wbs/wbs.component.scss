@@ -29,7 +29,7 @@
   overflow-y: scroll;
 }
 .scroll-box::-webkit-scrollbar {
-  width: .5em; 
+  width: .5em;
 }
 .scroll-box::-webkit-scrollbar,
 .scroll-box::-webkit-scrollbar-thumb {
@@ -42,7 +42,7 @@
 .cover-bar {
   position: absolute;
   background: #ededf1;
-  height: 100%;  
+  height: 100%;
   top: 0;
   right: 0;
   width: .5em;
@@ -53,4 +53,19 @@
 .scroll-bar-wrap:hover .cover-bar {
    opacity: 0;
   -webkit-transition: all .5s;
+}
+
+.disableClickEvent{
+  pointer-events: none;
+}
+
+.enableClickEvent{
+  pointer-events: all;
+}
+
+.wbs-row-header{
+  background-color: #F9F9FB; 
+  margin-left: 15px; 
+  margin-right: 15px; 
+  height: 50px;
 }
