@@ -1,26 +1,26 @@
 <div
-  [hidden]="!key"
+  [hidden]="!keyError"
   class="alert alert-dismissible"
-  [ngClass]="[key + '.type' | translate]"
+  [ngClass]="errorType"
   role="alert"
 >
   <i
     [ngClass]="{
-      'fas fa-exclamation-circle': (key + '.type' | translate) == 'error',
-      'fa fa-exclamation-triangle': (key + '.type' | translate) == 'warning'
+      'fas fa-exclamation-circle': errorType === 'error',
+      'fa fa-exclamation-triangle': errorType == 'warning'
     }"
     aria-hidden="true"
   ></i>
 
   <div class="text-message">
-    <span>{{ key + '.message' | translate }}</span>
+    <span>{{ errorName + '.message' | translate }}</span>
     <a [attr.href]="toRedirectUrl | translate" class="alert-link">{{
-      key + '.linkMessage' | translate
+      errorName + '.linkMessage' | translate
     }}</a>
   </div>
   <button
     id="alertErrorButton"
-    *ngIf="(key + '.type' | translate) == 'warning'"
+    *ngIf="errorType == 'warning'"
     type="button"
     class="close"
     (click)="closeWebAdressNotFoundWarning()"
@@ -34,12 +34,12 @@
 <div
   [hidden]="!keyWarning"
   class="alert alert-dismissible"
-  [ngClass]="[keyWarning + '.type' | translate]"
+  [ngClass]="warningType"
   role="alert"
 >
   <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
   <div class="text-message">
-    <span>{{ keyWarning + '.message' | translate }}</span>
+    <span>{{ warningName + '.message' | translate }}</span>
   </div>
   <button
     id="alertWarningButton"

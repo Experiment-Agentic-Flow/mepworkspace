@@ -44,16 +44,13 @@ describe('ErrorHandlerService', () => {
 
   it('When rejection is null', () => {
     const spyError = spyOn(service.keyError, 'next').and.callThrough();
-    const spyWarning = spyOn(service.keyWarning, 'next').and.callThrough();
-    const generalError = new Error('General error');
+    const generalError = { name: 'General error', type: 'error' };
 
     service.handleError(generalError);
-    service.noDataError();
 
-    expect(service.keyError.value).toEqual('General error');
-    expect(spyError).toHaveBeenCalledWith(generalError.message);
+    expect(service.keyError.value).toEqual(generalError);
+    expect(spyError).toHaveBeenCalledWith(generalError);
     expect(spyError).toHaveBeenCalledTimes(1);
-    expect(spyWarning).toHaveBeenCalledTimes(1);
   });
 
   it('make warning disappear', () => {
@@ -66,13 +63,16 @@ describe('ErrorHandlerService', () => {
 
   using
     .cases(
-      [UNAUTHORIZED, 'Log in needed'],
-      [FORBIDDEN, 'Log in needed'],
-      [NETWORK_AUTHENTICATION_REQUIRED, 'Log in needed'],
-      [NO_INTERNET_STATUS_CODE, 'Server error'],
-      [INTERNAL_SERVER_ERROR, 'Server error'],
-      [NOT_FOUND, 'Web address not found'],
-      [null, 'General error']
+      [UNAUTHORIZED, { name: 'Log in needed', type: 'error' }],
+      [FORBIDDEN, { name: 'Log in needed', type: 'error' }],
+      [
+        NETWORK_AUTHENTICATION_REQUIRED,
+        { name: 'Log in needed', type: 'error' }
+      ],
+      [NO_INTERNET_STATUS_CODE, { name: 'Server error', type: 'error' }],
+      [INTERNAL_SERVER_ERROR, { name: 'Server error', type: 'error' }],
+      [NOT_FOUND, { name: 'Web address not found', type: 'warning' }],
+      [null, { name: 'General error', type: 'error' }]
     )
     .it('Error types', (statusError, errorName) => {
       const spyErrors = spyOn(service.keyError, 'next').and.callThrough();
