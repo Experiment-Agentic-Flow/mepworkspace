@@ -287,7 +287,7 @@ export class DataEntryLogic {
     }
 
     get isLocked(): boolean {
-        return this.dataEntryInfo.isReadOnly || this.dataEntryInfo.locked;
+        return this.dataEntryInfo.locked;
     }
 
     get hasValue(): boolean {
