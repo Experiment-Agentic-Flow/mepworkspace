@@ -143,14 +143,14 @@ export class ProductListComponent implements OnInit, OnDestroy {
 
   selectItem(event: any) {
     if (this.selectedItem && event.rowElement === this.selectedItem) {
-      this.selectedItem.classList.remove('selected-item');
+      this.selectedItem.classList.remove(util.selectedItemCss);
       this.selectedItem = undefined;
     } else {
       if (this.selectedItem) {
-        this.selectedItem.classList.remove('selected-item');
+        this.selectedItem.classList.remove(util.selectedItemCss);
       }
       this.selectedItem = event.rowElement;
-      this.selectedItem.classList.add('selected-item');
+      this.selectedItem.classList.add(util.selectedItemCss);
     }
     console.log(event);
   }
