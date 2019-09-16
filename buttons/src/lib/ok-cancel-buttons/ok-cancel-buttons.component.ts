@@ -26,14 +26,7 @@ export class OkCancelButtonsComponent implements OnInit {
   @Input() boundMethodNamePrimaryButton = '';
   @Input() boundMethodNameSecondaryButton = '';
 
-  constructor(private translate: TranslateService) {
-    translate.addLangs(['en']);
-    translate.setDefaultLang('en');
-    const browserLang = translate.getBrowserLang();
-    translate.use(
-      browserLang.match(/en/) ? browserLang : translate.getDefaultLang()
-    );
-  }
+  constructor(private translate: TranslateService) {}
   ngOnInit() {
     if (UserConfig.trimbleId) {
       this.primaryButtonTextName = 'edit';

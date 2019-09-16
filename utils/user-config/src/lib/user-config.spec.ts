@@ -1,11 +1,10 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { using } from 'jasmine-test-cases';
 import { TestBed } from '@angular/core/testing';
 import { UserConfig } from './user-config';
-import { Params } from '@angular/router';
-import { using } from 'jasmine-test-cases';
 
 let userConfig: any;
 

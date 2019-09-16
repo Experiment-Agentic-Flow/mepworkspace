@@ -1,4 +1,4 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -42,7 +42,7 @@ describe('ErrorHandlerComponent', () => {
   });
 
   it('closeWarning', () => {
-    component.keyWarning = 'No Data';
+    component.keyWarning = { name: 'No Data', type: 'error' };
     fixture.detectChanges();
     spyOn(component, 'closeWarning').and.callThrough();
 
@@ -53,14 +53,14 @@ describe('ErrorHandlerComponent', () => {
   });
 
   it('closeWebAddressNotFoundWarning', () => {
-    component.key = 'Web Address Not Found';
+    component.keyError = { name: 'Web Address Not Found', type: 'warning' };
     fixture.detectChanges();
     spyOn(component, 'closeWebAdressNotFoundWarning').and.callThrough();
 
     component.closeWebAdressNotFoundWarning();
 
     expect(component.closeWebAdressNotFoundWarning).toHaveBeenCalled();
-    expect(component.key).toEqual(null);
+    expect(component.keyError).toEqual(null);
   });
 
   it('unsubscribes when destroyed', () => {
