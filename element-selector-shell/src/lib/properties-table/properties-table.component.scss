@@ -49,7 +49,7 @@
 
 .property-label {
   line-height: 16px;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: 'Segoe UI', 'Open Sans';
   font-size: 12px;
   margin-bottom: 4px;
   text-overflow: ellipsis;
@@ -124,7 +124,7 @@
       padding: 0 0;
       line-height: 18px;
       font-size: 12px;
-      font-family: 'Segoe UI', sans-serif;
+      font-family: 'Segoe UI', 'Open Sans';
 
       .padding-left-6 {
         padding-left: 6px !important;
@@ -161,7 +161,7 @@
     width: 75%;
     white-space: normal;
     color: $col_gray_3;
-    font-family: Arial, sans-serif;
+    font-family: Arial, 'Segoe UI';
     font-size: 12px;
     line-height: 14px;
   }
@@ -183,7 +183,7 @@
   }
 
   .dx-placeholder::before {
-    font-family: 'Segoe UI';
+    font-family: 'Segoe UI', 'Open Sans';
     font-size: 12px;
     padding: 0 6px;
   }
