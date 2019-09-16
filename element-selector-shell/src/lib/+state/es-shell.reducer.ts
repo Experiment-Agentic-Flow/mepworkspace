@@ -196,7 +196,8 @@ const filtersReducer = createReducer(
     ESActions.changeFitting,
     (state, { newFitting }): FiltersState => ({
       ...state,
-      fitting: newFitting ? newFitting : state.fitting
+      fitting: newFitting ? newFitting : state.fitting,
+      selectedProductLine: undefined
     })
   ),
   on(

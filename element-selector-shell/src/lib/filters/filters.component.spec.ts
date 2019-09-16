@@ -15,7 +15,7 @@ import {
   tick
 } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-
+import { TranslateService } from '@ngx-translate/core';
 import * as util from '@contentselectorworkspacenew/es/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
@@ -26,6 +26,8 @@ describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let inputElement: any;
+  let translate: TranslateService;
+  let spyUse: jasmine.Spy;
 
   const testCategories: FilterItem[] = [
     { id: 'id_coupling', name: 'test_coupling' },
@@ -65,6 +67,8 @@ describe('FiltersComponent', () => {
     );
     component = fixture.componentInstance;
     fixture.detectChanges();
+    translate = TestBed.get(TranslateService);
+    spyUse = spyOn(translate, 'use').and.callThrough();
   });
 
   afterEach(() => {

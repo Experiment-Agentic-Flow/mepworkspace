@@ -27,6 +27,7 @@ import { DxListComponent } from 'devextreme-angular';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NO_CONTENT } from 'http-status-codes';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-properties-table',
@@ -43,15 +44,17 @@ export class PropertiesTableComponent implements OnInit {
   properties: Property[];
   selectablePropertiesSubscription: Subscription;
   loadingScreenSubscription: Subscription;
-  noPlsMessage = 'No product line selected';
-  noResultsMessage = 'No results';
+  noPlsMessage = 'noPlsMessage';
+  noResultsMessage = 'noResultsMessage';
+  noDataToDisplay = 'noDataToDisplay';
   diameterSign = 'Ø';
   diameter = 'Diameter';
   dataLists: any[];
-
+  dataExist = true;
   selectedProperties: string[];
   unselectedProperties: string[];
   isDeselection: boolean;
+  selectedProductLineId: string;
   searchValuesMap: { [property: string]: string } = {};
   noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
     status: NO_CONTENT
@@ -66,9 +69,11 @@ export class PropertiesTableComponent implements OnInit {
     private storeSelectableProperties: Store<
       fromESState.SelectablePropertiesState
     >,
+    private readonly filterStore: Store<fromESState.FiltersState>,
     private storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly handlerService: ErrorHandlerService,
-    private service: DataAccessMsdsService
+    private service: DataAccessMsdsService,
+    private translate: TranslateService
   ) {}
 
   ngOnInit() {
@@ -82,12 +87,19 @@ export class PropertiesTableComponent implements OnInit {
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
+        this.dataExist = !data.noContent;
       });
 
     this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesLoadingScreen))
       .subscribe(showState => {
         this.showLoadingScreenOnSelectableProperties = showState;
+      });
+
+    this.filterStore
+      .pipe(select(fromESState.getFiltersState))
+      .subscribe(filter => {
+        this.selectedProductLineId = filter.selectedProductLine;
       });
   }
   resetDataAndTrimbleId() {
@@ -101,6 +113,19 @@ export class PropertiesTableComponent implements OnInit {
     this.properties.forEach(prop => {
       this.searchValuesMap[prop.propertyName] = '';
     });
+  }
+
+  /**
+   * Set placeholder for lists
+   */
+  setPlaceholder(): string {
+    return this.showLoadingScreenOnSelectableProperties
+      ? this.emptyString
+      : !this.selectedProductLineId
+      ? this.noPlsMessage
+      : this.dataExist
+      ? this.noResultsMessage
+      : this.noDataToDisplay;
   }
 
   /**
@@ -139,14 +164,13 @@ export class PropertiesTableComponent implements OnInit {
    * @param propertyName string
    * @returns boolean
    */
-  noSelectedProductLine(propertyName: string): boolean {
+  noPropertiesContent(propertyName: string): boolean {
     return (
       !this.selectableProperties[propertyName] ||
       (this.selectableProperties[propertyName] &&
         this.selectableProperties[propertyName].length === 0)
     );
   }
-
   /**
    * Event that handles TextBox value change
    * @param event any
