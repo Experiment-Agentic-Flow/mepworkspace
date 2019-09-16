@@ -104,6 +104,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeRun: any;
   currentRotation = 0;
   auditTrail$ = this.takeoffFacade.auditTrail$;
+  allTakeoffs$ = this.takeoffFacade.allTakeoff$;
   canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
