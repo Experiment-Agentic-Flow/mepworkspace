@@ -41,50 +41,50 @@ describe('ErrorHandlerComponent', () => {
     expect((component as any).service).toBeTruthy();
   });
 
-  // it('closeWarning', () => {
-  //   component.keyWarning = 'No Data';
-  //   fixture.detectChanges();
-  //   spyOn(component, 'closeWarning').and.callThrough();
+  it('closeWarning', () => {
+    component.keyWarning = 'No Data';
+    fixture.detectChanges();
+    spyOn(component, 'closeWarning').and.callThrough();
 
-  //   component.closeWarning();
+    component.closeWarning();
 
-  //   expect(component.closeWarning).toHaveBeenCalled();
-  //   expect(component.keyWarning).toEqual(null);
-  // });
+    expect(component.closeWarning).toHaveBeenCalled();
+    expect(component.keyWarning).toEqual(null);
+  });
 
-  // it('closeWebAddressNotFoundWarning', () => {
-  //   component.key = 'Web Address Not Found';
-  //   fixture.detectChanges();
-  //   spyOn(component, 'closeWebAdressNotFoundWarning').and.callThrough();
+  it('closeWebAddressNotFoundWarning', () => {
+    component.key = 'Web Address Not Found';
+    fixture.detectChanges();
+    spyOn(component, 'closeWebAdressNotFoundWarning').and.callThrough();
 
-  //   component.closeWebAdressNotFoundWarning();
+    component.closeWebAdressNotFoundWarning();
 
-  //   expect(component.closeWebAdressNotFoundWarning).toHaveBeenCalled();
-  //   expect(component.key).toEqual(null);
-  // });
+    expect(component.closeWebAdressNotFoundWarning).toHaveBeenCalled();
+    expect(component.key).toEqual(null);
+  });
 
-  // it('unsubscribes when destroyed', () => {
-  //   const spy = spyOn(component.subError, 'unsubscribe');
-  //   const spyWarning = spyOn(component.subWarning, 'unsubscribe');
+  it('unsubscribes when destroyed', () => {
+    const spy = spyOn(component.subError, 'unsubscribe');
+    const spyWarning = spyOn(component.subWarning, 'unsubscribe');
 
-  //   component.ngOnDestroy();
+    component.ngOnDestroy();
 
-  //   expect(spy).toHaveBeenCalledTimes(1);
-  //   expect(spyWarning).toHaveBeenCalledTimes(1);
-  // });
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spyWarning).toHaveBeenCalledTimes(1);
+  });
 
-  // it('when subscribe is null', () => {
-  //   component.subError = null;
-  //   component.subWarning = null;
-  //   component.ngOnDestroy();
+  it('when subscribe is null', () => {
+    component.subError = null;
+    component.subWarning = null;
+    component.ngOnDestroy();
 
-  //   expect(component.subError).toBeNull();
-  //   expect(component.subWarning).toBeNull();
-  // });
+    expect(component.subError).toBeNull();
+    expect(component.subWarning).toBeNull();
+  });
 
-  // it('should use default language', () => {
-  //   spyOn(translateService, 'getBrowserLang').and.returnValue('fr');
-  //   component = new MessageAlertComponent(translateService, errorService);
-  //   expect(spyUse).toHaveBeenCalledWith(translateService.getDefaultLang());
-  // });
+  it('should use default language', () => {
+    spyOn(translateService, 'getBrowserLang').and.returnValue('fr');
+    component = new MessageAlertComponent(translateService, errorService);
+    expect(spyUse).toHaveBeenCalledWith(translateService.getDefaultLang());
+  });
 });
