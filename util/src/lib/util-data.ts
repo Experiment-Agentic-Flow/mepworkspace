@@ -46,3 +46,6 @@ export const valvesCategories: string[] = [
 ];
 
 export const pumpsCategories: string[] = ['DOUBLEPUMP', 'PUMP']; // FOUNDATIONPUMP
+
+// Css classes
+export const selectedItemCss = 'selected-item';
