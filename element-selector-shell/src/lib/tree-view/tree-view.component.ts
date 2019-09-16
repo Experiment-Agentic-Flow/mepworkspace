@@ -42,7 +42,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   manufacturers: Array<Manufacturer> = [];
   manufacturersSubscription: Subscription;
   loadingScreenSubscription: Subscription;
-  productline: string = 'Filters.productline';
+  productline = 'Filters.productline';
   readonly emptyString = '';
   unspecifiedManufacturerName = 'Unspecified';
   noManufacturers = 'noManufacturers';

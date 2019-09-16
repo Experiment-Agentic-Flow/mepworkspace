@@ -36,7 +36,6 @@ describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
   let fixture: ComponentFixture<PropertiesTableComponent>;
   let translate: TranslateService;
-  let spyUse: jasmine.Spy;
 
   const propertiesMock: Property[] = [
     { propertyName: 'Type' },
@@ -53,9 +52,9 @@ describe('PropertiesTableComponent', () => {
   };
 
   const emptyString = '';
-  const noProductLineSelectedMessage = 'No product line selected';
-  const noResultMessage = 'No results';
-  const noDataToDisplayMesssage = 'No data to display';
+  const noProductLineSelectedMessage = 'noPlsMessage';
+  const noResultMessage = 'noResultsMessage';
+  const noDataToDisplayMesssage = 'noDataToDisplay';
 
   const mockGetManufacturersAndProductLines = jasmine.createSpyObj(
     'DataAccessMsdsService',
@@ -104,7 +103,6 @@ describe('PropertiesTableComponent', () => {
     fixture.detectChanges();
     component.properties = propertiesMock;
     translate = TestBed.get(TranslateService);
-    spyUse = spyOn(translate, 'use').and.callThrough();
   });
 
   afterEach(() => {
@@ -147,14 +145,14 @@ describe('PropertiesTableComponent', () => {
     spyOn((component as any).storeTrimbleId, 'dispatch');
     component.resetDataAndTrimbleId();
 
-  // using
-  //   .cases(
-  //     [true, false, false, emptyString],
-  //     [false, false, false, noProductLineSelectedMessage],
-  //     [false, true, true, noResultMessage],
-  //     [false, true, false, noDataToDisplayMesssage]
-  //   )
-  // .it('set placeholder' , (showLoadingScreenOnSelectableProperties, selectedProductLineId, dataExist, expectedResult) => {
+    // using
+    //   .cases(
+    //     [true, false, false, emptyString],
+    //     [false, false, false, noProductLineSelectedMessage],
+    //     [false, true, true, noResultMessage],
+    //     [false, true, false, noDataToDisplayMesssage]
+    //   )
+    // .it('set placeholder' , (showLoadingScreenOnSelectableProperties, selectedProductLineId, dataExist, expectedResult) => {
     expect(component.selectedItems).toEqual([]);
     expect(component.selectedProperties).toEqual([]);
     expect(component.unselectedProperties).toEqual([]);
@@ -194,7 +192,6 @@ describe('PropertiesTableComponent', () => {
       expect(component.isDeselection).toEqual(expectedIsDeselection);
     });
 
-<<<<<<< HEAD
   // //   using
   // //     .cases(
   // //       [
@@ -229,7 +226,7 @@ describe('PropertiesTableComponent', () => {
   // //   const index = 0;
   // //   const propertyName = 'Diameter';
   // //   component.isDeselection = false;
-=======
+
   using
     .cases(
       [true, false, false, emptyString],
@@ -237,19 +234,25 @@ describe('PropertiesTableComponent', () => {
       [false, true, true, noResultMessage],
       [false, true, false, noDataToDisplayMesssage]
     )
-  .it('set placeholder' , (showLoadingScreenOnSelectableProperties, selectedProductLineId, dataExist, expectedResult) => {
+    .it(
+      'set placeholder',
+      (
+        showLoadingScreenOnSelectableProperties,
+        selectedProductLineId,
+        dataExist,
+        expectedResult
+      ) => {
+        component.showLoadingScreenOnSelectableProperties = showLoadingScreenOnSelectableProperties;
+        component.selectedProductLineId = selectedProductLineId;
+        component.dataExist = dataExist;
+        spyOn(component, 'setPlaceholder').and.callThrough();
 
-    component.showLoadingScreenOnSelectableProperties = showLoadingScreenOnSelectableProperties;
-    component.selectedProductLineId = selectedProductLineId;
-    component.dataExist = dataExist;
-    spyOn(component, 'setPlaceholder').and.callThrough();
->>>>>>> dev
+        const result = component.setPlaceholder();
 
-    const result = component.setPlaceholder();
-
-    expect(component.setPlaceholder).toHaveBeenCalled();
-    expect(result).toEqual(expectedResult);
-  });
+        expect(component.setPlaceholder).toHaveBeenCalled();
+        expect(translatedResult).toEqual(expectedResult);
+      }
+    );
 
   //   using
   //     .cases(
