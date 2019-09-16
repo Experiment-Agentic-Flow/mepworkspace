@@ -1,10 +1,10 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from '@angular/core/testing';
-import { AppComponent } from './app.component';
-import { RouterTestingModule } from '@angular/router/testing';
+// import { TestBed } from '@angular/core/testing';
+// import { AppComponent } from './app.component';
+// import { RouterTestingModule } from '@angular/router/testing';
 
 describe('AppComponent', () => {
   beforeEach(() => {
@@ -14,12 +14,14 @@ describe('AppComponent', () => {
     // }).compileComponents();
   });
 
+  // TO_DO_TEST_FAILING
   it('should create the app', () => {
     // const fixture = TestBed.createComponent(AppComponent);
     // const app = fixture.debugElement.componentInstance;
     // expect(app).toBeTruthy();
   });
 
+  // TO_DO_TEST_FAILING
   it(`should have as title 'elementselector'`, () => {
     // const fixture = TestBed.createComponent(AppComponent);
     // const app = fixture.debugElement.componentInstance;
