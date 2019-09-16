@@ -41,7 +41,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() itemRow: ItemRow;
     //@Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
-    @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
+    @Input() testItemUniqueItemCode: {isUnique: (item: Item, value: string) => boolean}; 
     @Input() updated$: Observable<ItemUpdate<Item>>;    
     @Input() isExpanded: boolean; // in case someone needs this someday
     @Input() active: boolean;
@@ -513,10 +513,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     errorArgs = { minLength: minLength };             
                 } else  if (this.testItemUniqueItemCode != undefined) {
                     // check if key field is in use by another
-                    const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
+                    const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow.item, itemKey);
                     if (! isUnique) {
-                        const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
-                        const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
+                        //const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
+                        //const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
                         errorCode = "FieldDataError_ItemCodeAlreadyExists"; 
                         //errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
