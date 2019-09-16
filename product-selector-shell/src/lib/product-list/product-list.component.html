@@ -3,12 +3,12 @@
     id="gridContainer"
     [dataSource]="cachedEntities"
     [columnAutoWidth]="true"
-    [showBorders]="true"
+    [showBorders]="false"
     rowTemplate="rowTemplateName"
     [showRowLines]="true"
     [showColumnHeaders]="false"
+    (onRowClick)="selectItem($event)"
   >
-    >
     <dxi-column
       dataField="data.image"
       [allowFiltering]="false"
