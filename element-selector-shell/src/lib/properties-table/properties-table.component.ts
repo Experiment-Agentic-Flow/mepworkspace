@@ -27,6 +27,7 @@ import { DxListComponent } from 'devextreme-angular';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NO_CONTENT } from 'http-status-codes';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-properties-table',
@@ -43,9 +44,9 @@ export class PropertiesTableComponent implements OnInit {
   properties: Property[];
   selectablePropertiesSubscription: Subscription;
   loadingScreenSubscription: Subscription;
-  noPlsMessage = 'No product line selected';
-  noResultsMessage = 'No results';
-  noDataToDisplay = 'No data to display';
+  noPlsMessage = 'noPlsMessage';
+  noResultsMessage = 'noResultsMessage';
+  noDataToDisplay = 'noDataToDisplay';
   diameterSign = 'Ø';
   diameter = 'Diameter';
   dataLists: any[];
@@ -71,7 +72,8 @@ export class PropertiesTableComponent implements OnInit {
     private readonly filterStore: Store<fromESState.FiltersState>,
     private storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly handlerService: ErrorHandlerService,
-    private service: DataAccessMsdsService
+    private service: DataAccessMsdsService,
+    private translate: TranslateService
   ) {}
 
   ngOnInit() {
