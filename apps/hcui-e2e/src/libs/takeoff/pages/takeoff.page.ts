@@ -13,6 +13,7 @@ export class TakeoffPage {
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     navigateSummaryButton = browser.element(by.id('btnNavigateSummary'));
+    beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
     
     async navigateTo() {
         await browser.get(browser.baseUrl + '/takeoff');
