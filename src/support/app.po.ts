@@ -8,6 +8,7 @@ export class AppPage {
   navigateTo() {
     return browser.get(browser.baseUrl) as Promise<any>;
   }
+
   // FILTERS
   getDisciplineFilter() {
     return element(by.id('disciplineClearButton'));
@@ -18,6 +19,7 @@ export class AppPage {
   getItems() {
     return element.all(by.className('dx-list-item'));
   }
+
   // TREE VIEW
   getTreeView() {
     return element(by.tagName('dx-tree-view'));
@@ -28,6 +30,7 @@ export class AppPage {
   getTreeViewInputField() {
     return element.all(by.className('dx-list-search'));
   }
+
   // SELECTABLE PROPERTIES
   getSelectableProperties() {
     return element.all(by.tagName('dx-list'));
@@ -35,6 +38,7 @@ export class AppPage {
   getSelectablePropertiesById(id: number) {
     return element(by.id('property-list' + id));
   }
+
   // OK CANCEL BUTTONS
   getOkCancelButtons() {
     return element(by.tagName('app-ok-cancel-buttons'));
@@ -45,10 +49,12 @@ export class AppPage {
   getCancelButton() {
     return element(by.className('cancel_button'));
   }
+
   // LOADING SCREEN
   getLoadingScreen() {
     return element(by.className('show-loading-tree'));
   }
+  
   // TOOLTIP
   getDiameterSign() {
     return element.all(by.id('diameterSign1'));

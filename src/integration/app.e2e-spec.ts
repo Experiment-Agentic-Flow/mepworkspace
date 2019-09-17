@@ -3,13 +3,11 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, protractor, By } from 'protractor';
-import { SSL_OP_SSLEAY_080_CLIENT_DH_BUG } from 'constants';
+import { browser, protractor, by } from 'protractor';
 
 describe('Element Selector', async () => {
   let page: AppPage;
   let index = 0;
-  const sleepTime = 3000;
   const localhost = 'http://localhost:4200/';
   const valueAttribute = 'ng-reflect-value';
   const disabledAttribute = 'ng-reflect-disabled';
@@ -19,20 +17,18 @@ describe('Element Selector', async () => {
   const selectedTreeItem = 'selected-tree-item';
   const dxListItem = 'dx-list-item';
 
-  beforeEach(async () => {
-    page = new AppPage();
-    browser.waitForAngular();
-    await page.navigateTo();
-  });
   beforeAll(async () => {
     page = new AppPage();
-    browser.waitForAngular();
+  });
+  beforeEach(async () => {
     await page.navigateTo();
+    browser.waitForAngular();
   });
-  it('Page is running', async () => {
+
+  it('Page is running', () => {
     expect(browser.baseUrl).toEqual(localhost);
-    await browser.driver.sleep(sleepTime);
   });
+
   it('Should check if the components are on page', async () => {
     const numberOfSelectableProperties = await page
       .getSelectableProperties()
@@ -45,9 +41,9 @@ describe('Element Selector', async () => {
         await browser.isElementPresent(page.getSelectablePropertiesById(index))
       );
     }
-
     expect(await browser.isElementPresent(page.getOkCancelButtons()));
   });
+
   // TREE VIEW
   it('Should select an item when you have a perfect match', async () => {
     await page
@@ -59,7 +55,7 @@ describe('Element Selector', async () => {
       .sendKeys(copper)
       .sendKeys(protractor.Key.ENTER)
       .perform();
-    await browser.driver.sleep(sleepTime + 1000);
+
     expect(
       await page
         .getTreeViewItem()
@@ -67,6 +63,7 @@ describe('Element Selector', async () => {
         .getAttribute(classAttribute)
     ).toContain(selectedTreeItem);
   });
+
   it('Should check if the value selected appears in the text box', async () => {
     await page
       .getTreeViewItem()
@@ -76,7 +73,7 @@ describe('Element Selector', async () => {
       .getTreeViewItem()
       .get(2)
       .click();
-    const selection = await page
+    const selectionText = await page
       .getTreeViewItem()
       .get(2)
       .getText();
@@ -86,8 +83,9 @@ describe('Element Selector', async () => {
         .getTreeViewInputField()
         .first()
         .getAttribute(valueAttribute)
-    ).toEqual(selection);
+    ).toEqual(selectionText);
   });
+
   // SELECTABLE PROPERTIES
   // OK CANCEL BUTTONS
   it('Should check if the button Place is disabled on start and Cancel is enabled', async () => {
@@ -98,6 +96,7 @@ describe('Element Selector', async () => {
       'false'
     );
   });
+
   it('Should check if place button is not disabled after selection', async () => {
     const numberOfSelectableProperties = await page
       .getSelectableProperties()
@@ -114,41 +113,49 @@ describe('Element Selector', async () => {
     for (index = 0; index < numberOfSelectableProperties; index++) {
       await page
         .getSelectablePropertiesById(index)
-        .element(By.className(dxListItem))
+        .all(by.className(dxListItem))
+        .first()
         .click();
     }
     expect(await page.getPlaceButton().getAttribute(disabledAttribute)).toBe(
       'false'
     );
   });
+
   // FILTERS
   it('Should check if the fitting is changed', async () => {
     await page.getFittingsFilter().click();
-    const selectedFitting = await page
+    let previousSelectedElement = await page
+      .getFittingsFilter()
+      .getAttribute(valueAttribute);
+    const secondFittingInList = await page
       .getItems()
       .get(1)
       .getText();
+
     await page
       .getItems()
       .get(1)
       .click();
-    await browser.driver.sleep(sleepTime);
-    expect(await page.getFittingsFilter().getAttribute(valueAttribute)).toBe(
-      selectedFitting
-    );
+    let currentSelectedElement = await page
+      .getFittingsFilter()
+      .getAttribute(valueAttribute);
+    expect(currentSelectedElement).toEqual(secondFittingInList);
+    expect(currentSelectedElement).not.toEqual(previousSelectedElement);
   });
+
   // TOOLTIP
   it('Should check if the tooltip is visible on hover', async () => {
     await browser
       .actions()
       .mouseMove(page.getDiameterSign().first())
       .perform();
-    await browser.driver.sleep(sleepTime);
+
     expect(
       await page
         .getTooltip()
         .first()
-        .getAttribute(classAttribute)
-    ).toContain(dxStateInvisible);
+        .isPresent()
+    ).toEqual(true);
   });
 });
