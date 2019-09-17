@@ -109,11 +109,10 @@ describe('Auth Selectors', () => {
       }
     
       const result = authQuery.getMcaaAuthDetails(storeState);
-      expect(result).toEqual({
-        mcaaAuthDetails: {
+      expect(result).toEqual(<any>{
           authKey: 'key'
         }
-      });
+      );
     });
   });
 

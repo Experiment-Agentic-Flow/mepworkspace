@@ -8,6 +8,7 @@ export interface IFeatureToggle {
   BreakdownFactor: boolean;
   TruEst_UKLicense:boolean;
   TruEst_Drawings_PhysicalDrawingList: boolean;
+  TruEst_MCAA_Labor: boolean;
 
 }
 
@@ -20,6 +21,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruestEventLog: boolean;
   TruEst_UKLicense: boolean;
   TruEst_Drawings_PhysicalDrawingList: boolean;
+  TruEst_MCAA_Labor: boolean;
 }
 
 export interface License {
