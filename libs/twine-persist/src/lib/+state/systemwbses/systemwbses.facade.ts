@@ -29,7 +29,6 @@ export class SystemwbsesFacade {
   selectWbsTypes(selectedId:string){
     this.store.dispatch(new SelectWbsTypes(selectedId));
   }
-
  
   updateWbsType(id: string, patch: JsonPatch){
     this.store.dispatch(new UpdateWbsType(id, patch));
