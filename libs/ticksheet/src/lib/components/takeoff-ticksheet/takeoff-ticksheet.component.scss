@@ -16,7 +16,7 @@
 
 ::ng-deep #ticksheetGridView dx-select-box {
   height: 40px;
-  
+
   & div.dx-dropdowneditor-input-wrapper.dx-selectbox-container {
     height: 40px;
 
@@ -32,7 +32,7 @@
 
 ::ng-deep #ticksheetGridView ng-select {
   height: 40px;
-  
+
   & div.ng-select-container {
     height: 40px;
     min-height: 40px;
@@ -140,6 +140,7 @@
 }
 
 .noOstTicksheet #btnSaveData,
+.noOstTicksheet #btnCancelEdit,
 .noOstTicksheet #btnAddItem {
   display: inline-block;
   width: 184px;
@@ -194,8 +195,8 @@
 }
 
 .noOstTicksheet ::ng-deep #ticksheetGridView .picklist-dropdown-arrow {
-  position: absolute; 
-  right: 8px; 
+  position: absolute;
+  right: 8px;
   top: 14px;
 }
 
@@ -221,6 +222,7 @@
 }
 
 .ostTicksheet #btnAddItem,
+.ostTicksheet #btnCancelEdit,
 .ostTicksheet #btnSaveData {
   margin: 0 15px;
   width: calc(100% - 30px);
@@ -362,7 +364,7 @@
 }
 
 ::ng-deep .ostTicksheet .quantity-save-cell dx-number-box {
-  
+
   & div.dx-texteditor-input-container {
     width: 48px;
     background-color: transparent;
