@@ -31,8 +31,8 @@ export class WbsItemRowComponent implements OnInit {
 
   @Input('isDeleteConfirmationOpen')
   set setIsDeleteConfirmationOpen(value: boolean) {
-    this.isDeleteConfirmationOpen = value;
-    if (!this.isDeleteConfirmationOpen && this.wbs) {
+    if (this.wbs && this.isDeleteConfirmationOpen && !value) {
+      this.isDeleteConfirmationOpen = value;
       this.validateCodeBlur();
       this.validateDescriptionBlur();
 
@@ -41,6 +41,8 @@ export class WbsItemRowComponent implements OnInit {
       } else if (this.wbs.name.hasError) {
         this.wbs.descriptionInput.input.nativeElement.focus();
       }
+    } else {
+      this.isDeleteConfirmationOpen = value;
     }
   }
 
@@ -242,6 +244,8 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   validateDescriptionBlur(): boolean {
+    if(this.isDisabled) return;
+
     if (this.isDeleteConfirmationOpen) {
       this.wbs.name.errorCode = '';
       return true;
@@ -268,6 +272,8 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   validateCodeBlur(): boolean {
+    if(this.isDisabled) return;
+
     if (this.isDeleteConfirmationOpen) {
       this.wbs.code.errorCode = '';
       return true;
@@ -279,21 +285,18 @@ export class WbsItemRowComponent implements OnInit {
       this.wbs.name.focused = false;
       return false;
     }
-
-    if (this.wbs.code.dirty) {
-      if (
-        this.allWbsLevels.any(
-          r =>
-            r.id !== null &&
-            r.id !== this.wbs.id &&
-            r.code.value.trim().toLowerCase() === this.wbs.code.value.trim().toLowerCase()
-        )
-      ) {
-        this.wbs.code.errorCode = 'FieldDataError_WbsItemCodeAlreadyExists';
-        this.wbs.name.errorCode = '';
-        this.wbs.name.focused = false;
-        return false;
-      }
+    if (
+      this.allWbsLevels.any(
+        r =>
+          r.id !== null &&
+          r.id !== this.wbs.id &&
+          r.code.value.trim().toLowerCase() === this.wbs.code.value.trim().toLowerCase()
+      )
+    ) {
+      this.wbs.code.errorCode = 'FieldDataError_WbsItemCodeAlreadyExists';
+      this.wbs.name.errorCode = '';
+      this.wbs.name.focused = false;
+      return false;
     }
 
     return this.wbs.code.hasError;

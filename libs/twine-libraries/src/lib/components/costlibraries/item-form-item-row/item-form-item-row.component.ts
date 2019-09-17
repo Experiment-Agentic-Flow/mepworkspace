@@ -41,7 +41,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() itemRow: ItemRow;
     //@Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
-    @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
+    @Input() testItemUniqueItemCode: {isUnique: (item: Item, value: string) => boolean}; 
     @Input() updated$: Observable<ItemUpdate<Item>>;    
     @Input() isExpanded: boolean; // in case someone needs this someday
     @Input() active: boolean;
@@ -255,8 +255,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             if (selectedIds != undefined) {
                 this.changeSetOfCostsForItem(selectedIds);
             }
-            // Send it to CL for last modified
-            this.emitFieldChanged(fieldName);
                 
         } else {
             // regular fields
@@ -343,6 +341,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 
                 this.dataEntryLogics.forEach(logic => logic.isNewItem = false);
                 // Since focus may be given to other input when Description is still disabled, so give it time and then focus
+                /* DVR: Changed TextInputs to readOnly rather than disabled, removes the issue this code below solves
                 setTimeout(() => {
                     // Data entries are created when item's ID is unknown
                     const input = document.getElementById("item::description") as HTMLInputElement;
@@ -350,6 +349,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                         input.focus();
                     }
                 }, 250);
+                */
               },
             error => {
                 // TODO: show error state
@@ -511,10 +511,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     errorArgs = { minLength: minLength };             
                 } else  if (this.testItemUniqueItemCode != undefined) {
                     // check if key field is in use by another
-                    const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
+                    const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow.item, itemKey);
                     if (! isUnique) {
-                        const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
-                        const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
+                        //const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
+                        //const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
                         errorCode = "FieldDataError_ItemCodeAlreadyExists"; 
                         //errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
@@ -659,6 +659,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
 
         this.itemRow.loadItemRowCostItems();            
         this.itemRow.itemUpdated();
+        // Send it to CL for last modified
+        this.emitFieldChanged("costTypes");
     }
 
     costItemRemove(costType: CostType) {
@@ -693,7 +695,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             delete(this.item.costs[costKey]);
         });
         
-        this.itemRow.loadItemRowCostItems();            
+        this.itemRow.loadItemRowCostItems();
+        // Send it to CL for last modified
+        this.emitFieldChanged("costTypes");   
     }
 
     costCentersOrNotArray() {
