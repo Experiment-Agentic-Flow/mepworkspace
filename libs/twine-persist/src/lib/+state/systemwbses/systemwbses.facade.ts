@@ -4,8 +4,10 @@ import { select, Store } from '@ngrx/store';
 
 import { systemwbsesQuery } from './systemwbses.selectors';
 import { SystemwbsesPartialState } from './systemwbses.reducer';
-import { LoadSystemwbses, CreateWbsType, SelectWbsTypes, ClearSelectedWbsTypes } from './systemwbses.actions';
+import { LoadSystemwbses, CreateWbsType, SelectWbsTypes, ClearSelectedWbsTypes, UpdateWbsType } from './systemwbses.actions';
 import { WbsTypeDto } from '../../../../../../apps/twineui/src/app/dto/wbstype';
+import { JsonPatch } from '../../CrudService';
+
 
 @Injectable({
   providedIn: 'root'
@@ -26,6 +28,10 @@ export class SystemwbsesFacade {
 
   selectWbsTypes(selectedId:string){
     this.store.dispatch(new SelectWbsTypes(selectedId));
+  }
+ 
+  updateWbsType(id: string, patch: JsonPatch){
+    this.store.dispatch(new UpdateWbsType(id, patch));
   }
 
   clearSelectedWbsTypes(){

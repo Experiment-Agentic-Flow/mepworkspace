@@ -41,4 +41,8 @@ export class DrawingListModel {
   get disabled() { 
     return this.isConverting;
   }
+
+  get rotation() {
+    return this.drawing.rotation;
+  }
 }
