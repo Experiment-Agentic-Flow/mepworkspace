@@ -206,6 +206,7 @@ export class DataAccessMsdsService {
       if (filters.endsWith('||')) {
         filters = filters.substring(0, filters.length - 2);
       }
+      filters += filters.includes('(') ? ')' : '';
       filters += '&&';
     }
 
