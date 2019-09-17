@@ -118,7 +118,7 @@
               background: none;
             }
 
-            &:after {
+            &::after {
               display: none;
             }
           }
@@ -138,6 +138,7 @@
             display: none;
           }
         }
+
         .dx-item-content.dx-list-item-content {
           padding-left: 0 !important;
           padding-right: 0 !important;
@@ -155,6 +156,9 @@
           }
 
           .dx-list-select-checkbox-container {
+            display: flex;
+            padding: 4px 0px 4px;
+
             .dx-checkbox {
               margin: 2px 0px 0px 8px;
 
@@ -175,13 +179,13 @@
     border-radius: 0;
     box-shadow: none;
     border: 1px solid;
-
     border-bottom-color: $col_trimble_blue_mid;
     border-left-color: $col_trimble_blue_mid;
     border-right-color: $col_trimble_blue_mid;
     border-top: none;
     transition: none !important;
     max-height: 400px !important;
+
     .dx-popup-content {
       padding: 0;
 
@@ -192,6 +196,7 @@
 
         .dx-item {
           color: $col_trimble_gray;
+          display: flex;
 
           &.dx-state-hover,
           &.dx-list-item-selected,
