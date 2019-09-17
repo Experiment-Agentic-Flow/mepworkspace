@@ -12,7 +12,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import {
   DxTextBoxModule,
   DxSelectBoxModule,
-  DxDataGridModule
+  DxDataGridModule,
+  DxTagBoxModule
 } from 'devextreme-angular';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -42,6 +43,7 @@ describe('ProductSelectorShellComponent', () => {
         SharedButtonsModule,
         TranslateModule.forRoot({}),
         DxTextBoxModule,
+        DxTagBoxModule,
         DxSelectBoxModule,
         DxDataGridModule
       ],
