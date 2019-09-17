@@ -30,13 +30,13 @@ export const WbsCreationComponentConsts = {
 
 @Component({
   selector: 'hcworkspace-wbssettings',
-  templateUrl: './wbssettings.component.html',
-  styleUrls: ['./wbssettings.component.scss']
+  templateUrl: './wbs-settings.component.html',
+  styleUrls: ['./wbs-settings.component.scss']
 })
 export class WbsSettingsComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @Input() wbsType: WbsTypeVM;
-  @Input() wbsHierarchies;
+  @Input() wbsHierarchies: WbsVM[];
   @Output() wbsUpdated = new EventEmitter<{ wbs: WbsTypeDto; fieldName: string; extra?: any }>();
   public name = new TextInputLogic();
   isSidePanel: boolean = false;
@@ -48,6 +48,7 @@ export class WbsSettingsComponent implements OnInit {
   public durationLogic: TextInputLogic;
   public allWbses: WbsVM[];
   hierarchyLevelsDto: HierarchyLevelDto[] = [];
+  onlineFocused: boolean = false;
 
   constructor(
     private router: Router,
@@ -110,12 +111,6 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.WbsName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
-      return false;
-    }
-
     if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
@@ -131,6 +126,13 @@ export class WbsSettingsComponent implements OnInit {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
+
+    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      return false;
+    }
+
     if (this.name.dirty && this.name.value != undefined) {
       const trim = this.name.value.trim();
       if (this.name.value != trim) this.name.value = trim;
@@ -180,7 +182,6 @@ export class WbsSettingsComponent implements OnInit {
       const self = this;
       this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
       this.wbsType.name = this.name.value;
-      // this.wbsUpdated.emit({ wbs: this.wbsType, fieldName: "name" });
     }
   }
 
@@ -195,8 +196,6 @@ export class WbsSettingsComponent implements OnInit {
       this.toggleOnline();
     }
   }
-
-  onlineFocused: boolean = false;
 }
 
 export class HierarchyLevel {
