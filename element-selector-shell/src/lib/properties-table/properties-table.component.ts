@@ -579,7 +579,7 @@ export class PropertiesTableComponent implements OnInit {
     const searchResult = this.getListComponent(index);
     return searchResult &&
       searchResult.items.length === 0 &&
-      searchResult.noDataText === this.noResultMessage
+      searchResult.noDataText === this.translate.instant(util.noResultsMessage)
       ? true
       : false;
   }
