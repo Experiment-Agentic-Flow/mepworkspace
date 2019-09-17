@@ -117,7 +117,16 @@
   }
 }
 
-.settings-logout i.ticons-power {
-  font-size: 24px;
-  margin-right: 8px;
+.settings-logout i.ticons-power{
+    font-size: 24px;
+    margin-right: 8px;
+}
+
+#mcaaAuthenticationTitle{
+    text-align: center;
+    font-style: normal;
+    font-size: 22px;
+    height: 35px;   
+    margin-top: 8px;
+    margin-bottom: 13px;
 }

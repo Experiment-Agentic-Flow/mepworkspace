@@ -6,7 +6,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { RouterTestingModule } from '@angular/router/testing';
 import { Routes } from '@angular/router';
 import * as dialog from 'devextreme/ui/dialog';
-import { Component } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { LogsComponent } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
@@ -14,6 +14,18 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 @Component({ template: '' })
 class FakeComponent { }
+
+@Component({
+  // tslint:disable-next-line:component-selector
+  selector: 'mep-mcaa-authentication',
+  template: ''
+})
+class MCAAAuthenticationStubComponent {
+  @Output() cancelled: EventEmitter<boolean>;
+  @Output() completedSuccessfully: EventEmitter<boolean>;
+  @Output() failedAuthorisation: EventEmitter<boolean>;
+}
+
 
 describe('SettingsMenuComponent', () => {
   let component: SettingsMenuComponent;
@@ -42,7 +54,7 @@ describe('SettingsMenuComponent', () => {
         FeatureToggleModule,
         RouterTestingModule.withRoutes(routes)
       ],
-      declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent)],
+      declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent),MCAAAuthenticationStubComponent],
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
