@@ -1,11 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { WbsSettingsComponent } from './wbssettings.component';
 import { TwineCommonModule } from 'libs/twine-libraries/src/lib/common/twine-common.module';
 import { RouterTestingModule } from "@angular/router/testing"
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
-
-
+import { WbsSettingsComponent } from './wbs-settings.component';
 
 xdescribe('WbssettingsComponent', () => {
   let component: WbsSettingsComponent;
