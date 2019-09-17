@@ -3,7 +3,6 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
   selector: 'app-root',
