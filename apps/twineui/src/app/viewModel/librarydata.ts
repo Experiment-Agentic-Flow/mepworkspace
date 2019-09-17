@@ -5,6 +5,7 @@ import { CostCenterVM } from "./costcenter";
 import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
 import { LibraryDataDto } from "../dto/librarydata";
+import { ItemDto } from "../dto/item";
 
 export class LibraryDataVM {
     id: string;
@@ -96,5 +97,26 @@ export class LibraryDataVM {
             : [];
 
         return vm;
+    }
+
+    getCostTypeIdsFromItems(): string[] {
+        let nameToId: {[name: string]: string} = {};
+        this.items.forEach(item => {
+          if (item.costs) {
+            for (let key in item.costs) {
+              const ctCode = ItemDto.removeCostCenterFromCostKey(key);
+              if (!(ctCode in nameToId)) {
+                for (let i = 0; i < this.systemCostTypes.length; i++) {
+                  const ct = this.systemCostTypes[i];
+                  if (ct.name === ctCode) {
+                    nameToId[ctCode] = ct.id;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        });
+        return Object.values(nameToId);
     }
 }

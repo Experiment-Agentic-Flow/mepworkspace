@@ -29697,7 +29697,7 @@ var MEPCanvas = (function(self) {
       }
     }
 
-    if (objectsToUpdate.length > 0) self.data.saveObjects(objectsToUpdate, false, false, false);
+    if (objectsToUpdate.length > 0) self.data.saveObjects(objectsToUpdate, {isNew: false, unCount: false, notify:false});
 
     function updateToCurrentVersion(object) {
       //Null to V1 change: counted property on any takeoffable object is counted by default (ignoring items that have been linked to estimating client)
@@ -30091,149 +30091,6 @@ var MEPCanvas = (function(self) {
     self.toolProperties.baseVertexStroke = self.toolProperties.vertexStroke = properties.vertexStroke;
   }
 
-  //TODO verify if this is still being called
-  // function updateAnnotation(object, properties, updateGroup, context) {
-  //   var objectsToSave = [];
-
-  //   if (object.groupId && updateGroup) {
-  //     var objects = self.canvas.getObjects();
-
-  //     for (var obj in objects) {
-  //       if (objects.hasOwnProperty(obj)) {
-  //         if (objects[obj].groupId === object.groupId) {
-  //           if (objects[obj].type === "amorphousVertex") {
-  //             // flip the line ending if it is an arrow and this is the start point
-  //             if (properties.lineEnding === "arrow") {
-  //               if (objects[obj].ordinal === 0) {
-  //                 properties.lineEnding = "reverseArrow";
-  //               } else {
-  //                 properties.lineEnding = "arrow";
-  //               }
-  //             }
-  //           }
-
-  //           var strokeColor = properties.getChangeOrDefault("stroke", objects[obj]);
-  //           if (objects[obj].groupType === "highlighter") {
-  //             strokeColor = self.utils.convertHexToRGBA(properties.stroke, 40);
-  //           }
-
-  //           var linePattern = properties.getChangeOrDefault("linePattern", objects[obj]);
-
-  //           objects[obj].set({
-  //             baseStroke: strokeColor,
-  //             baseVertexStroke: properties.getChangeOrDefault("vertexStroke", objects[obj], "baseVertexStroke"),
-  //             baseFill: properties.getChangeOrDefault("fill", objects[obj], "baseFill"),
-  //             strokeDashArray: linePattern.strokeDashArray,
-  //             baseStrokeDashArray: linePattern.strokeDashArray,
-  //             linePattern: linePattern,
-  //             strokeWidth: properties.getChangeOrDefault("strokeWidth", objects[obj]),
-  //             radius: properties.getChangeOrDefault("radius", objects[obj]),
-  //             label: properties.getChangeOrDefault("label", objects[obj]),
-  //             text: properties.getChangeOrDefault("label", objects[obj], "text"),
-  //             selectable: properties.getChangeOrDefault("selectable", objects[obj]),
-  //             fontSize: properties.getChangeOrDefault("fontSize", objects[obj]),
-  //             fontWeight: properties.getChangeOrDefault("fontWeight", objects[obj]),
-  //             fontFamily: properties.getChangeOrDefault("fontFamily", objects[obj]),
-  //             apprentice: properties.getChangeOrDefault("apprentice", objects[obj]),
-  //             //elevation: properties.getChangeOrDefault('elevation', objects[obj]),
-  //             detailScale: properties.getChangeOrDefault("detailScale", objects[obj]),
-  //             version: self.annotationVersion,
-  //             lineEnding: properties.getChangeOrDefault("lineEnding", objects[obj]),
-  //             layer: properties.getChangeOrDefault("layer", objects[obj]),
-  //             layerId: properties.getChangeOrDefault("layerId", objects[obj])
-  //           });
-
-  //           if (objects[obj].groupType === "stickyNote") {
-  //             objects[obj].set({
-  //               backgroundColor: properties.getChangeOrDefault("fill", objects[obj], "backgroundColor")
-  //             });
-  //           }
-
-  //           if (properties.lineEnding === "reverseArrow") {
-  //             properties.lineEnding = "arrow"; //reset arrow after setting first one
-  //           }
-
-  //           self.utils.setObjectSpecialStyle(objects[obj]);
-
-  //           objects[obj].dirty = true;
-
-  //           objectsToSave.push(objects[obj]);
-  //         }
-  //       }
-  //     }
-  //   } else {
-  //     // flip the line ending if it is an arrow and this is the start point
-  //     if (object.type === "amorphousVertex" && properties.lineEnding === "arrow") {
-  //       if (object.ordinal === 0) {
-  //         properties.lineEnding = "reverseArrow";
-  //       }
-  //     }
-
-  //     var strokeColor = properties.getChangeOrDefault("stroke", object);
-  //     if (object.groupType === "highlighter") {
-  //       strokeColor = self.utils.convertHexToRGBA(properties.stroke, 40);
-  //     }
-
-  //     var linePattern = properties.getChangeOrDefault("linePattern", object);
-
-  //     object.set({
-  //       baseStroke: strokeColor,
-  //       baseVertexStroke: properties.getChangeOrDefault("vertexStroke", object, "baseVertexStroke"),
-  //       baseFill: properties.getChangeOrDefault("fill", object, "baseFill"),
-  //       strokeDashArray: linePattern.strokeDashArray,
-  //       baseStrokeDashArray: linePattern.strokeDashArray,
-  //       linePattern: linePattern,
-  //       strokeWidth: properties.getChangeOrDefault("strokeWidth", object),
-  //       radius: properties.getChangeOrDefault("radius", object),
-  //       label: properties.getChangeOrDefault("label", object),
-  //       text: properties.getChangeOrDefault("label", object, "text"),
-  //       selectable: properties.getChangeOrDefault("selectable", object),
-  //       fontSize: properties.getChangeOrDefault("fontSize", object),
-  //       fontWeight: properties.getChangeOrDefault("fontWeight", object),
-  //       fontFamily: properties.getChangeOrDefault("fontFamily", object),
-  //       apprentice: properties.getChangeOrDefault("apprentice", object),
-  //       elevation: properties.getChangeOrDefault("elevation", object),
-  //       detailScale: properties.getChangeOrDefault("detailScale", object),
-  //       version: self.annotationVersion,
-  //       lineEnding: properties.getChangeOrDefault("lineEnding", object),
-  //       counted: properties.getChangeOrDefault("counted", object),
-  //       adder: properties.getChangeOrDefault("adder", object),
-  //       isoLength: properties.getChangeOrDefault("isoLength", object)
-  //     });
-
-  //     if (object.type.toLowerCase() === "stickynote") {
-  //       object.set({
-  //         backgroundColor: properties.getChangeOrDefault("fill", object, "baseFill") // the backgroundColor property is used in stickyNote control
-  //       });
-  //     }
-
-  //     self.utils.setObjectSpecialStyle(object);
-
-  //     if (object.decorations) {
-  //       object.updateDecorations();
-  //     }
-
-  //     object.dirty = true;
-  //     objectsToSave.push(object);
-  //   }
-
-  //   self.canvas.requestRenderAll();
-
-  //   if (updateGroup) {
-  //     self.data.saveObjects(objectsToSave, false, false, true, context);
-  //   } else {
-  //     self.data.saveGroupByObject(object, false, false, true, context);
-  //   }
-
-  //   self.bindObjectDecorations();
-
-  //   objectsToSave.length = 0;
-
-  //   selectObjectsByGroupId(object.groupId, false);
-
-  //   properties.clearChanges();
-  // }
-
   function updateAnnotationReview(object, properties) {
     if (object !== null && object !== undefined) {
       object.set({
@@ -30294,7 +30151,7 @@ var MEPCanvas = (function(self) {
       objectsToSave.push(object);
     }
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, false, false, true);
+    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true});
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30320,7 +30177,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, false, false, true);
+    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true});
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30345,7 +30202,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, false, false, true);
+    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true});
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30378,7 +30235,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, false, false, true, null);
+    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null});
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30406,7 +30263,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, false, false, true, null);
+    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null});
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30434,7 +30291,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, false, false, true, null);
+    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null});
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30509,7 +30366,7 @@ var MEPCanvas = (function(self) {
       objectsToSave.push(object);
     }
 
-    self.data.saveObjects(objectsToSave, false, false, false);
+    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:false, context: null});
 
     objectsToSave.length = 0;
   }
@@ -30543,7 +30400,7 @@ var MEPCanvas = (function(self) {
         }
       }
     }
-    self.data.saveObjects(resultsToSave, false, false, true);
+    self.data.saveObjects(resultsToSave, {isNew: false, unCount: false, notify:true, context: null});
     self.canvas.requestRenderAll();
   }
 
@@ -30559,7 +30416,7 @@ var MEPCanvas = (function(self) {
         }
       }
     }
-    self.data.saveObjects(resultsToSave, false, false, true);
+    self.data.saveObjects(resultsToSave, {isNew: false, unCount: false, notify:true, context: null});
     self.canvas.requestRenderAll();
   }
 
@@ -30786,7 +30643,7 @@ var MEPCanvas = (function(self) {
 
   function removeReviewAnnotations(reviewGroupId) {
     self.reviewOnDrawingInProgress = false;
-    self.data.deleteObjects(reviewGroupId);
+    self.data.deleteTemporaryObjects(reviewGroupId);
     self.canvas.requestRenderAll();
   }
 
@@ -30972,7 +30829,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.requestRenderAll();
 
-    if (resultsToSave.length > 0) self.data.saveObjects(resultsToSave, true, false, true);
+    if (resultsToSave.length > 0) self.data.saveObjects(resultsToSave, {isNew: true, unCount: false, notify:true, context: null});
 
     resultsToSave.length = 0;
 
@@ -31747,32 +31604,31 @@ var MEPCanvas = (function(self) {
     /**
      * Saves object to the database
      * @param {objectToSave} the object to serialize.
-     * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
-     * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
+     * @param {options} isNew, unCount, notify, context, recalcOrdinal, runEnded.
      * returns new object with rawShape in json format
      */
-    saveObject: function(objectToSave, isNew, unCount, notify, context, recalcOrdinal) {
+    //options: isNew, unCount, notify, context, recalcOrdinal, runEnded
+    saveObject: function(objectToSave, options) {
       var objectsToSave = [];
       objectsToSave.push(objectToSave);
-      self.data.saveObjects(objectsToSave, isNew, unCount, notify, context, recalcOrdinal);
+      self.data.saveObjects(objectsToSave, options);
     },
 
     /**
      * Saves objects to the database
      * @param {objectToSave} the object to serialize.
-     * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
-     * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
+     * @param {options} isNew, unCount, notify, context, recalcOrdinal, runEnded.
      * returns new object with rawShape in json format
      */
 
-    saveObjects: function(objectsToSave, isNew, unCount, notify, context, recalcOrdinal) {
+    saveObjects: function(objectsToSave, options) {
       var objects = [];
       var groupCount = self.utils.getObjectGroupCounts(objectsToSave);
       for (var obj in objectsToSave) {
         if (objectsToSave.hasOwnProperty(obj)) {
           //TODO rethink adding extra behavior to save functions, it could introduce unexpected results
           var hasShadow = false;
-          if (unCount) {
+          if (options.unCount) {
             objectsToSave[obj].counted = false;
             groupCount.countedCount--;
             self.utils.setObjectSpecialStyle(objectsToSave[obj]);
@@ -31785,7 +31641,7 @@ var MEPCanvas = (function(self) {
             objectsToSave[obj].groupId = self.utils.generateGuid();
           }
 
-          if(recalcOrdinal){
+          if(options.recalcOrdinal){
             objectsToSave[obj].ordinal = +obj+1;
           }
 
@@ -31814,27 +31670,26 @@ var MEPCanvas = (function(self) {
         }
       }
       // prevent null saves
-      if (objects.length > 0) self.callback({ name: self.CALLBACK.saveAnnotationsCallBack, type: "data", action: "save", data: { objects: objects, isNew: isNew, notify: notify, context: context, groupCount: groupCount } });
+      if (objects.length > 0) self.callback({ name: self.CALLBACK.saveAnnotationsCallBack, type: "data", action: "save", data: { objects: objects, options: options, groupCount: groupCount } });
     },
 
     /**
      * Save objects of a specific group to the database
      * @param {objectToSave} the object to determine the group to be saved.
-     * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
-     * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
+     * @param {options} isNew, unCount, notify, context, recalcOrdinal, runEnded.
      * returns new object with rawShape in json format
      */
-    saveGroupByObject: function(objectToSave, isNew, unCount, notify, context) {
+    saveGroupByObject: function(objectToSave, options) {
       var objectsToSave = self.selectors.getObjectGroup(objectToSave.groupId);
-      self.data.saveObjects(objectsToSave, isNew, unCount, notify, context);
+      self.data.saveObjects(objectsToSave, options);
       objectsToSave.length = 0;
     },
 
     /**
-     * Delete a group of objects by groupId.
+     * Delete a group of temporary (not persisted) objects by groupId.
      * @param {groupId} group id.
      */
-    deleteObjects: function(groupId) {
+    deleteTemporaryObjects: function(groupId) {
       var objectsToDelete = self.selectors.getObjectGroup(groupId);
       for (var obj in objectsToDelete) {
         if (objectsToDelete.hasOwnProperty(obj)) {
@@ -31851,9 +31706,9 @@ var MEPCanvas = (function(self) {
     /**
      * Deletes an object and optional object group.
      * @param {object} object to delete.
-     * @param {removeGroup} bool to indicate removing entire object group.
+     * @param {options} object with parameters removeGroup bool to indicate removing entire object group. hardDelete: bool passed to callback to flag object for full delete in db
      */
-    deleteObject: function(object, removeGroup) {
+    deleteObject: function(object, options) {
       //helper functions for deleteObject
       function deleteObjectLines(object) {
 
@@ -31895,7 +31750,7 @@ var MEPCanvas = (function(self) {
       var objectsToDelete = [];
       var objectsToSave = [];
 
-      if (removeGroup === false && object.type === "line") {
+      if (options.removeGroup === false && object.type === "line") {
         return false;
       }
 
@@ -31911,7 +31766,7 @@ var MEPCanvas = (function(self) {
         }
       }
 
-      if (removeGroup === true) {
+      if (options.removeGroup === true) {
         objectsToDelete = self.selectors.getObjectGroup(object.groupId);
         for (var obj in objectsToDelete) {
           if (objectsToDelete.hasOwnProperty(obj)) {
@@ -31943,7 +31798,7 @@ var MEPCanvas = (function(self) {
       self.canvas.requestRenderAll();
       self.callback({ name: self.CALLBACK.startLoadScreenCallBack, type: "notify", data: {} });
 
-      if(!removeGroup){
+      if(!options.removeGroup){
         objectsToSave = self.selectors.getObjectGroup(objectGroupId);
       }
 
@@ -31951,9 +31806,9 @@ var MEPCanvas = (function(self) {
         self.utils.selectObjectsByGroup(object.groupId);
         var updatedGroup = self.selectors.getObjectGroup(object.groupId);
         self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: updatedGroup, isExternal: false } });
-        self.data.saveObjects(updatedGroup, false, false, false, false, true);
+        self.data.saveObjects(updatedGroup, {isNew: false, unCount: false, notify:true, context: null, recalcOrdinal: true});
       } else {
-        self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: self.utils.isCanvasEmpty(), deletedAll: true } });
+        self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: self.utils.isCanvasEmpty(), deletedAll: true, hardDelete: options.hardDelete } });
         self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
       }
 
@@ -32230,6 +32085,7 @@ var MEPCanvas = (function(self) {
         groupType: "",
         takeoffId: self.tool.takeoffId,
         takeoffItem: self.tool.takeoffItem,
+        systemId: self.tool.takeoffItem ? self.tool.takeoffItem.configuredSystemId : '',
         ordinal: 0,
         drawingId: self.drawingId,
         jobId: self.jobId,
@@ -33583,7 +33439,7 @@ var MEPCanvas = (function(self) {
     self.canvas.on("selection:created", onObjectSelected);
 
     function onNewObjectAdded(object) {
-      self.data.saveObject(object, true, false, true);
+      self.data.saveObject(object, {isNew: true, unCount: false, notify:true, context: null});
       self.canvas.remove(self.rectangleAreaText);
       self.canvas.remove(self.rectangleLengthText);
       self.canvas.remove(self.circleAreaText);
@@ -33628,9 +33484,9 @@ var MEPCanvas = (function(self) {
       }
       if (event.target.groupType !== "calibrationLine") {
         if (event.target.groupType === "connectedPolygon" || event.target.groupType === "connectedLine" || event.target.groupType === "dimensionLine" || event.target.groupType === "pointGroup" || event.target.groupType === "arrow") {
-          self.data.saveGroupByObject(event.target, false, unCount, true);
+          self.data.saveGroupByObject(event.target, {isNew: false, unCount: unCount, notify:true, context: null, runEnded: false});
         } else {
-          self.data.saveObject(event.target, false, unCount, true);
+          self.data.saveObject(event.target, {isNew: false, unCount: unCount, notify:true, context: null});
         }
       }
       var objects = self.selectors.getObjectGroup(event.target.groupId);
@@ -33649,7 +33505,7 @@ var MEPCanvas = (function(self) {
             if (event.shiftKey) {
               delAll = true;
             }
-            self.data.deleteObject(object, delAll);
+            self.data.deleteObject(object, {removeGroup:delAll, hardDelete: true});
             break;
         }
       }
@@ -33726,7 +33582,7 @@ var MEPCanvas = (function(self) {
           if (toggleCount) {
             selObject.counted = !selObject.counted;
             self.utils.setObjectSpecialStyle(selObject);
-            self.data.saveGroupByObject(selObject, false, false, true);
+            self.data.saveGroupByObject(selObject, {isNew: false, unCount: false, notify:true, context: null, runEnded: false});
           }
           var group = null;
           if (self.groupMode === true) {
@@ -34198,7 +34054,7 @@ var MEPCanvas = (function (self) {
                 ['drawingId', 'searchId',  'id', 'userId', 'userName', 'groupId', 'groupType', 'takeoffId', 'workspaceId', 'ordinal',
                     'line1Id', 'line2Id',  'counted', 'elevation', 'rawLength', 'length', 'locked',
                     'area', 'isoLength', 'detailScale', 'detailScaleMultiplier', 'isIsometric', 'linePattern',
-                    'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 
+                    'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 'systemId',
                   'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath',  'supportHover', 'connectionIds'
               ]
             );
@@ -34541,7 +34397,7 @@ var MEPCanvas = (function (self) {
                     if (runStarted) {
                         runStarted = false;
                         options.groupId = '';
-                        self.data.saveObjects(objectsToSave, true, false, false);
+                        self.data.saveObjects(objectsToSave, {isNew: true, unCount: false, notify:false, context: null});
                         objectsToSave.length = 0;
                         self.utils.resetActiveTool();
                         return;
@@ -35354,19 +35210,6 @@ var MEPCanvas = (function(self) {
 
         
         redrawLine();
-        // if (polarActive) {
-        //   var points = self.calculate.calculatePolarAngle(line.x1, line.y1, pointer.x, pointer.y);
-        //   x2 = points.x2;
-        //   y2 = points.y2;
-        // } else {
-        //   x2 = pointer.x;
-        //   y2 = pointer.y;
-        // }
-
-        // line
-        //   .set({ x2: x2, y2: y2 })
-        //   .set("scaleX", self.scale)
-        //   .set("scaleY", self.scale);
 
         if (self.keys && self.keys.active && self.keys.active.toUpperCase() === self.keybindings["disconnect"].toUpperCase()) {
           line.counted = false;
@@ -35645,7 +35488,7 @@ var MEPCanvas = (function(self) {
         objectsToSave[objectsToSave.length - 1].line2 = null;
         objectsToSave[objectsToSave.length - 1].line2Id = -1;
         self.utils.setObjectsSelectionBehavior(objectsToSave);
-        self.data.saveObjects(objectsToSave, true, false, !continueRun);
+        self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null, runEnded: true});
 
         resetToolState();
         self.canvas.requestRenderAll();
@@ -35976,7 +35819,7 @@ var MEPCanvas = (function (self) {
                 self.calculate.polygonPerimeter(polygon);
                 self.calculate.polygonArea(polygon);
                 objectsToSave.push(polygon);
-                self.data.saveObjects(objectsToSave, true, false, false);
+                self.data.saveObjects(objectsToSave, {isNew: true, unCount: false, notify:false, context: null});
             }
 
             resetToolState();
@@ -36095,7 +35938,7 @@ var MEPCanvas = (function (self) {
                         runStarted = false;
                         options.groupId = '';
                         checkedDetailScale = false;
-                        self.data.saveObjects(objectsToSave, true, false, false);
+                        self.data.saveObjects(objectsToSave, {isNew: true, unCount: false, notify:false, context: null});
                         objectsToSave.length = 0;
                         self.utils.resetActiveTool();
                         return;
@@ -36322,7 +36165,7 @@ var MEPCanvas = (function (self) {
 
         function endRun() {
 
-            self.data.saveObjects(objectsToSave, true, false, false);
+            self.data.saveObjects(objectsToSave, {isNew: true, unCount: false, notify:false, context: null});
             resetToolState();
         }
 
@@ -36473,7 +36316,7 @@ var MEPCanvas = (function (self) {
 
         function endRun() {
             runStarted = false;
-            self.data.saveObjects(objectsToSave, true);
+            self.data.saveObjects(objectsToSave, {isNew: true, unCount: false, notify:true, context: null, runEnded: true});
             if (self.nextLinkedView) {
                // var view = self.linkedViewSecondaryPointPlaced(point);
                 var view = self.callback({ name: self.CALLBACK.linkedViewSecondaryPointPlaced, type: "notify", data: { point: point } });
@@ -36674,7 +36517,7 @@ var MEPCanvas = (function(self) {
     function endRun() {
       if (objectsToSave.length > 0) {
         runStarted = false;
-        self.data.saveObjects(objectsToSave, true, false, true);
+        self.data.saveObjects(objectsToSave, {isNew: true, unCount: false, notify:true, context: null, runEnded: true});
         resetToolState();
       }
       else{
@@ -37055,7 +36898,7 @@ var MEPCanvas = (function (self) {
 
         function endRun() {
             runStarted = false;
-            self.data.saveObjects(objectsToSave, true, false, true);
+            self.data.saveObjects(objectsToSave, {isNew: true, unCount: false, notify:true, context: null, runEnded: true});
             resetToolState();
         }
 

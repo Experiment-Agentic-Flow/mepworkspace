@@ -13,13 +13,13 @@
               </mep-drawing-select>
             </div>
 
-            <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
+            <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="(runActive$ | async)"
               (click)="$event.stopPropagation; endRun();">
               End Takeoff
             </button>
 
-            <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
-              (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async)">
+            <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!(runActive$ | async)"
+              (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async) || isEditing">
               Start Takeoff
             </button>
           </div>
@@ -42,24 +42,24 @@
         </div>
 
         <div class="takeoff-button-ost" *ngIf="enableOST">
-          <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
+          <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="(runActive$ | async)"
             (click)="$event.stopPropagation; endRun();">
             End Takeoff
           </button>
 
-          <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
-            (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async)">
+          <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!(runActive$ | async)"
+            (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async) || isEditing">
             Start Takeoff
           </button>
         </div>
 
 
         <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions) ||
-          (showTakeoffInstructions)) || ((auditTrail$ | async)?.length > 0) ),
+          (showTakeoffInstructions)) || (activeAuditTrail?.length > 0) ),
           'visible-overflow' : (ticksheetCollapsed$ | async) }">
           <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
            'grid-collapsed' : (ticksheetCollapsed$ | async), 'sidebar-grid' : enableOST }">
-            <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="activeAuditTrail" keyExpr="id"
+            <dx-data-grid #ticksheetGridView id="ticksheetGridView"  [dataSource]="activeAuditTrail" keyExpr="id"
               [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
               (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText"
               (onRowInserted)="onRowUpdating($event)" (onRowUpdating)="onRowUpdating($event)"
@@ -152,17 +152,15 @@
                   <ng-select class="ticksheetItemSelect" [disabled]="ekp.data.quantity > 0" #groupedItemsSelectBox
                     [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
                     groupBy="product" [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid"
-                    (change)="takeoffItemChanged($event, ekp, ekp.setValue)" placeholder="Enter Item" [addTag]="addTag"
-                    addTagText="Search and Create:" [searchFn]="itemCustomSearch">
+                    (change)="takeoffItemChanged($event, ekp, ekp.setValue)" placeholder="Enter Item" [searchFn]="itemCustomSearch">
 
                     <ng-template ng-option-tmp let-item="item">
                       {{item.itemName}}
                     </ng-template>
                     <ng-template ng-footer-tmp let-search="searchTerm">
                       <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
-                      <div class="ng-tag-label" (click)="createCustomItem('', ekp.data.picklistId)"
-                        *ngIf="search === null || (search != null && search.length === 0)">
-                        Search and Create Item
+                      <div class="ng-tag-label" (click)="createCustomItem((search || ''), ekp.data.picklistId)">
+                        Search and Create Item<span *ngIf="search != null && search.length > 0">: "{{search}}"</span>
                       </div>
                     </ng-template>
                   </ng-select>
@@ -185,11 +183,11 @@
                   </div>
                   <div *ngIf="ekp.data.customItem" style="width: 120px">
                     <ng-select class="ticksheetItemSelect" #sizesSelectBoxNg [items]="sizes$ | async"
-                      [addTag]="addTagSize" addTagText="Create New Size:" appendTo="dx-data-grid"
+                      [addTag]="false" addTagText="Create New Size" appendTo="dx-data-grid"
                       [(ngModel)]="ekp.data.sizeId" (change)="itemSizeChanged($event, ekp, ekp.setValue)">
 
                       <ng-template ng-footer-tmp let-search="searchTerm">
-                        <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
+                        <div class="ng-tag-label" (click)="showCreateNewSize()">
                           Create New Size
                         </div>
                       </ng-template>
