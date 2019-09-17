@@ -203,12 +203,12 @@ export class DataAccessMsdsService {
       manufacturers.forEach(manufacturer => {
         filters += `item.data.manufacturer="${manufacturer}"||`;
       });
+      if (filters.endsWith('||')) {
+        filters = filters.substring(0, filters.length - 2);
+      }
+      filters += '&&';
     }
 
-    if (filters.endsWith('||')) {
-      filters = filters.substring(0, filters.length - 2);
-    }
-    filters += '&&';
     if (categories && categories.length > 0) {
       filters += filters ? '(' : '';
       categories.forEach(category => {
