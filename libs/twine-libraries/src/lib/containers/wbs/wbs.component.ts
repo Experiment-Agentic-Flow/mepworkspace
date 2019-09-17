@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { nameof } from '../../utils/nameof';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { nameof } from '../../utils/nameof';

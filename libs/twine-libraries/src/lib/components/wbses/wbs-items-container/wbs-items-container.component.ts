@@ -35,7 +35,7 @@ export class WbsItemsContainerComponent implements OnInit {
     this.moreMenuItems.push(moreMenuItems);
   }
 
-  childLevelsEventHander($event) {
+  childLevelsEventHander() {
     if (this.isDisabled || this.level.wbsHasError) return;
 
     let hierarchy = this.wbsHierarchies[this.level.levelNo];
