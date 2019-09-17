@@ -11,7 +11,7 @@ import { TwineCommonModule } from "../../common/twine-common.module";
 import { TestHelper } from "../../../test/TestHelper"
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
-import { CostLibraryComponent } from './cost-library.component';
+import { CostLibraryComponent, LibraryMock } from './cost-library.component';
 import { ChipPanelComponent } from '../../components/costlibraries/chip-panel/chip-panel.component';
 import { ChipComponent } from '../../components/costlibraries/chip/ChipComponent';
 import { ItemsContainerComponent } from '../../components/costlibraries/ItemsContainer/ItemsContainerComponent';
@@ -38,7 +38,6 @@ describe(CostLibraryComponent.name, () => {
   let fixture: ComponentFixture<CostLibraryComponent>;
   // Cost center panel id
   const ccpId = "panelCostCenters";
-  const wtpId = "panelWbsTypes";
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -140,7 +139,7 @@ describe(CostLibraryComponent.name, () => {
 
     item.costs["code1"] = cost;
 
-    var mock = component.createMockLibrary("test");
+    var mock = LibraryMock.createMockLibrary("test");
     component.library = LibraryDataVM.fromDto(dto, mock.systemWbsTypes, mock.systemWbses, mock.systemCostTypes);
     component.setBreadcrumbs(dto.name);
     fixture.detectChanges();
@@ -161,7 +160,7 @@ describe(CostLibraryComponent.name, () => {
 
   // Just for code coverage since createMockLibrary introduces lots of code
   it("can display mock library", () => {
-    component.createMockLibrary(LibraryDataVM.sampleId);
+    LibraryMock.createMockLibrary(LibraryDataVM.sampleId);
     fixture.detectChanges();
     expect(component.showFilter).toBeFalsy();
   });

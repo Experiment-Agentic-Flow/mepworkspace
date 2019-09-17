@@ -30638,7 +30638,7 @@ var MEPCanvas = (function(self) {
   }
 
   function deleteAnnotation(deleteObject, removeGroup) {
-    self.data.deleteObject(deleteObject, removeGroup);
+    self.data.deleteObject(deleteObject, {removeGroup:removeGroup});
   }
 
   function removeReviewAnnotations(reviewGroupId) {
