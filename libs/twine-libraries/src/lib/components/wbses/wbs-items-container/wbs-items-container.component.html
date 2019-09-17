@@ -3,7 +3,7 @@
   <!-- <div class="col-auto h-100" [ngStyle]="{'padding-left': getPaddingBasedOnLevels(level.levelNo)+'px'}"></div> -->
 
   <div class="col h-100">
-    <wbs-item-row class="w-100" [id]="'wbs-item-row-' + level.name" [wbsLevel]="level" [allWbsLevels]="allLevels"
+    <wbs-item-row class="w-100" [wbs]="level" [allWbses]="allLevels"
       [hierarchies]="wbsHierarchies" [moreMenuItems]="moreMenuItems" [isDeleteConfirmationOpen]="isDeleteConfirmationOpen" (onMoreMenu)="moreClicked($event)"
       (childLevels)="childLevelsEventHander($event)" (onExpandOrCollapse)="onExpandOrCollapse()"
       [isDisabled]="isDisabled">
@@ -11,12 +11,12 @@
   </div>
 </div>
 <div [ngClass]="childContainerClass">
-  <wbs-items-container *ngFor="let childLevel of level.childrenLevels" [level]="childLevel"
+  <wbs-items-container *ngFor="let child of level.children" [level]="child"
     [wbsHierarchies]="wbsHierarchies" [allLevels]="allLevels" (wbsLevelDeleted)="onWbsLevelDeleted($event)">
   </wbs-items-container>
 </div>
 <!-- Modal based on bootstrap's -->
-<div class="modal" id="cantDeleteModal{{level.id}}">
+<div class="modal" id="cantDeleteModal{{level?.wbs?.id}}">
   <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
     <div id="dialog-box" class="modal-content flex-column" style="padding: 20px">
       <div id="confirm-delete" class="modal-title flex-column">Confirm Delete WBS Hierarchy</div>
@@ -37,7 +37,7 @@
       <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">
         <primary-button text="CANCEL" (onButton)="hideDeletePopup()" isButtonMedium="true" isColorChanged="true"
           width="112px" height="32px" borderRadius="2px"></primary-button>
-        <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteWbs(level)"
+        <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteWbs()"
           isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
       </div>
     </div>
