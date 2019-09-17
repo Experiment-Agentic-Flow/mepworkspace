@@ -37,6 +37,9 @@ describe('DataGridComponent', () => {
     get gridColumns$() {
       return;
     },
+    get itemDetails$() {
+      return;
+    },
     loadAll() {},
     selectRowItem: function() {},
     onAddNewBDItem() {},
@@ -65,12 +68,18 @@ describe('DataGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call contentDataFacade selectRowItem action with the selected row ID', () => {
+  it('should call contentDataFacade selectRowItem action with the selected row ID and emit an itemDetailsEvent event with itemDetails', () => {
     const ID = '1234myId';
+    const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
 
     spyOn(contentDataFacade, 'selectRowItem');
+    spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
+    spyOn(component.itemDetailsEvent, 'emit');
+    fixture.detectChanges();
+
     component.rowClicked({ data: { fittingEntryID: ID } });
 
+    expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);
     expect(contentDataFacade.selectRowItem).toHaveBeenCalledWith(ID);
   });
 });
