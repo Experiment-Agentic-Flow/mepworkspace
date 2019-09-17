@@ -78,4 +78,22 @@ describe('LuckinsSearchService', () => {
     expect(columns[5].dataField).toEqual('per');
     expect(columns[5].caption).toEqual('Per');
   });
+
+  it('should getItemDetails', () => {
+    const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+    const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+    config.luckinsURI = 'https://dev-serviceSTest/luckins/test';
+
+    const id = '1234';
+
+    const itemDetailsResult = service.getItemDetails(id);
+    expect(itemDetailsResult).toBeTruthy();
+
+    itemDetailsResult.subscribe();
+
+    const testRequest = httpTestingController.expectOne(config.luckinsURI + '/consumer/itemdetail/' + id);
+    expect(testRequest.request.method).toEqual('GET');
+    expect(testRequest.request.url).toEqual(config.luckinsURI + '/consumer/itemdetail/' + id);
+  });
 });
