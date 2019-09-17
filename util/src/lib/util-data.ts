@@ -12,7 +12,7 @@ export const readAttributeSets = 'attributeSets';
 export const readCatalogArticle = 'catalogArticle';
 export const readData = 'data';
 
-//translation key for placeholder labels
+// translation key for placeholder labels
 export const noPlsMessage = 'noPlsMessage';
 export const noResultsMessage = 'noResultsMessage';
 export const noDataToDisplay = 'noDataToDisplay';
