@@ -19,7 +19,8 @@ export class LuckinsSearchService {
         size: result.sizesString[0],
         shortDescription: result.shortDescription,
         laborHours: result.sizes[0] != null ? result.sizes[0].stdLaborHours : undefined,
-        unitPrice: result.sizes[0] != null ? result.sizes[0].harrisonPriceData : undefined
+        unitPrice: result.sizes[0] != null ? result.sizes[0].harrisonPriceData : undefined,
+        fittingEntryId: result != null ? result.fittingEntryID : null
       };
       return customItem;
     }))

@@ -15,7 +15,7 @@ import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionType
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
 import { LogsFacade } from '@hcworkspace/logger';
- 
+
 @Injectable()
 export class PicklistsEffects {
   @Effect()
@@ -131,6 +131,7 @@ export class PicklistsEffects {
           unitPrice: action.payload.unitPrice,
           size: action.payload.size,
           shortDescription: action.payload.shortDescription,
+          fittingEntryId: action.payload.fittingEntryId,
         };
 
         return this.tickSheetService.addCustomItem(payload, state.estimates.selectedId, state.picklists.takeoffPicklistId).pipe(
