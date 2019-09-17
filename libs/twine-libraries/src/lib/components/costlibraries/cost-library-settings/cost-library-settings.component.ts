@@ -12,7 +12,7 @@ import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/ser
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { Key } from 'wijmo/wijmo';
-import { BaseModalData as BaseModalData } from "../../../common/modals/bs-base-modal"
+import { BaseModalData } from "../../../common/modals/bs-base-modal"
 import { BsSimpleModalComponent } from "../../../common/modals/bs-simple-modal.component"
 import { BsConfirmModalComponent, ConfirmModalData } from "../../../common/modals/bs-confirm-modal.component"
 
