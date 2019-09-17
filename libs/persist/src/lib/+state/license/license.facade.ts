@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
 import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestFeatureFlags } from './license.actions';
-import { map } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -27,6 +27,8 @@ export class LicenseFacade {
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense));
   featurePhysicalDrawings$ = this.featureFlagData$.pipe(map(data => data.TruEst_Drawings_PhysicalDrawingList));
+  featureMCAALabor$ = this.featureFlagData$.pipe(tap(data => console.log('data' + data)),map(data => data.TruEst_MCAA_Labor));
+  
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 

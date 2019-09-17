@@ -1,11 +1,12 @@
 
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, McaaAuthDetails } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, McaaAuthDetails, LicenseFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
-import { takeWhile,  map } from 'rxjs/operators';
+import { takeWhile,  map, tap } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
+import { ConsoleLogger } from 'libs/twine-libraries/src/lib/common/ui-commands/services/TwineException';
 
 @Component({
   selector: 'mep-newestimate',
@@ -18,6 +19,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   authState: Observable<AuthState>;
 
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
+  mcaaLaborFeatureFlag$: Observable<boolean>;
 
   estimateIdIsUnique: false;
   estimateViewModelClone: EstimateViewModel;
@@ -36,15 +38,22 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
 
-  constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade, private authFacade: AuthFacade) {
+  constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade, private authFacade: AuthFacade, private licenseFacade: LicenseFacade) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
+    this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
 
-    this.allowedLaborUnits$=combineLatest(this.mcaaAuthDetails$,of(this.laborUnits)).pipe(map(([mcaaAuthDetails, laborUnits])=> {
-      return laborUnits.filter(laborUnit=> {
-        if (laborUnit === LaborUnits.MCAALabor && ( (!mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaToken==='') || mcaaAuthDetails.mcaaTokenExpired)) return false;
+    this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, of(this.laborUnits)).pipe(
+      tap((_) => console.log(this.estimateViewModel)),
+      map(([mcaaLaborFeatureFlag, mcaaAuthDetails, laborUnits]) => {
+      return laborUnits.filter(laborUnit => {
+        
+        if (laborUnit === LaborUnits.MCAALabor &&
+          (!mcaaLaborFeatureFlag ||
+            (!mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaToken === '')
+            || mcaaAuthDetails.mcaaTokenExpired)) return false;
         return true;
       });
         

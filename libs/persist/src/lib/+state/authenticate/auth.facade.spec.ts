@@ -22,7 +22,7 @@ describe('AuthFacade', () => {
     });
 
     describe('logout', () => {
-        it('should dispatch an action to logout with the current session toke id', () => {
+        it('should dispatch an action to logout with the current session token id', () => {
             const storeStub = TestBed.get(Store);
             const dispatchSpy = spyOn(storeStub, 'dispatch');
             spyOn(storeStub, 'select').and.callFake((selector) => {
@@ -44,12 +44,12 @@ describe('AuthFacade', () => {
 
             const storeStub = TestBed.get(Store);
             spyOn(storeStub, 'select').and.callFake((selector) => {
-                return selector === authQuery.getMcaaAuthDetails ? 
-                hot('a', { a: ',mcaaDetails'  }) : hot('-');
+                return selector === authQuery.getMcaaAuthDetails?
+                hot('a', { a: 'mcaaDetails'  }) : hot('-');
             });
 
             const component = <AuthFacade>TestBed.get(AuthFacade);
-            expect(component.userName$).toBeObservable(hot('a', { a: 'mcaaDetails' }));
+            expect(component.mcaaAuthDetails$).toBeObservable(hot('a', { a: 'mcaaDetails' }));
 
         });
     });
