@@ -88,110 +88,133 @@
     }
 
     ::ng-deep .dx-tagbox {
-      .dx-tag-content {
-        margin: 1px 0 0 3px;
-        padding: 1px 25px 1px 6px;
-        min-width: 20px;
-        background-color: #dddddd;
-        border-radius: 0px;
-        color: #333;
-        .dx-tag-remove-button {
-          font-size: 10px;
+      .dx-tag-container {
+        align-items: center;
 
-          &:hover:before,
-          &:hover:after,
-          &:active:before,
-          &:active:after {
-            background: $col_trimble_blue_light;
-            border-radius: 0.5px;
-          }
-          &:before {
-            width: 2px;
-            height: 10px;
-          }
-          &:after {
-            width: 10px;
-            height: 2px;
-          }
-        }
-      }
-    }
-  }
-}
-
-::ng-deep .dx-overlay-wrapper.dx-tagbox-popup-wrapper .dx-overlay-content {
-  .dx-popup-content {
-    .dx-scrollable {
-      .dx-list-select-all {
-        display: none;
-        .dx-list-select-all-checkbox .dx-checkbox .dx-widget {
-          display: none;
-        }
-      }
-      .dx-item-content.dx-list-item-content {
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-      }
-
-      .dx-list-select-checkbox-container {
-        .dx-checkbox {
-          margin: 2px 0px 0px 8px;
-
-          .dx-checkbox-icon {
-            width: 12px;
-            height: 12px;
-            border: 1px solid $col_gray_1;
-            border-radius: 0;
-          }
-        }
-      }
-    }
-  }
-}
-
-::ng-deep .dx-overlay-wrapper.dx-selectbox-popup-wrapper .dx-overlay-content {
-  border-radius: 0;
-  box-shadow: none;
-  border: 1px solid;
-
-  border-bottom-color: $col_trimble_blue_mid;
-  border-left-color: $col_trimble_blue_mid;
-  border-right-color: $col_trimble_blue_mid;
-  border-top: none;
-  transition: none !important;
-  max-height: 400px !important;
-  .dx-popup-content {
-    padding: 0;
-
-    .dx-scrollable {
-      font-size: 12px;
-      line-height: 16px;
-      min-height: 24px;
-
-      .dx-item {
-        color: $col_trimble_gray;
-
-        &.dx-state-hover,
-        &.dx-list-item-selected,
-        &.dx-state-active {
-          color: $col_white;
-        }
-
-        &.dx-state-hover {
-          background-color: $col_trimble_blue_light;
-        }
-
-        &.dx-list-item-selected {
+        .dx-tag-content {
+          margin: 0px 0px 0px 3px;
+          padding: 0px 18px 0px 5px;
+          min-width: 18px;
           background-color: $col_trimble_blue_mid;
+          border-radius: 0px;
+          color: $col_white;
+          height: 18px;
+
+          .dx-tag-remove-button {
+            font: 14px/1 DXIcons;
+            width: inherit;
+            min-width: inherit;
+            color: $col_white;
+            font-size: 9.5px;
+            opacity: 1;
+
+            &::before {
+              content: '\f00a';
+              width: 9.5px;
+              margin-top: -3px;
+              right: 4px;
+              -webkit-transform: none;
+              transform: none;
+              background: none;
+            }
+
+            &:after {
+              display: none;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+::ng-deep .dx-overlay-wrapper {
+  &.dx-tagbox-popup-wrapper .dx-overlay-content {
+    .dx-popup-content {
+      .dx-scrollable {
+        .dx-list-select-all {
+          display: none;
+          .dx-list-select-all-checkbox .dx-checkbox .dx-widget {
+            display: none;
+          }
+        }
+        .dx-item-content.dx-list-item-content {
+          padding-left: 0 !important;
+          padding-right: 0 !important;
         }
 
-        .dx-item-content {
-          padding: 4px 8px 4px;
-        }
+        .dx-item {
+          &.dx-list-item-selected:not(.dx-state-hover),
+          &.dx-state-active:not(.dx-state-hover) {
+            background-color: $col_white !important;
+            color: $col_trimble_gray !important;
+          }
 
-        .dx-checkbox-checked .dx-checkbox-icon {
-          font-size: 10px;
-          line-height: 16px;
+          &.dx-state-hover {
+            background-color: $col_trimble_blue_light !important;
+          }
+
+          .dx-list-select-checkbox-container {
+            .dx-checkbox {
+              margin: 2px 0px 0px 8px;
+
+              .dx-checkbox-icon {
+                width: 12px;
+                height: 12px;
+                border: 1px solid $col_gray_1;
+                border-radius: 0;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  &.dx-selectbox-popup-wrapper .dx-overlay-content {
+    border-radius: 0;
+    box-shadow: none;
+    border: 1px solid;
+
+    border-bottom-color: $col_trimble_blue_mid;
+    border-left-color: $col_trimble_blue_mid;
+    border-right-color: $col_trimble_blue_mid;
+    border-top: none;
+    transition: none !important;
+    max-height: 400px !important;
+    .dx-popup-content {
+      padding: 0;
+
+      .dx-scrollable {
+        font-size: 12px;
+        line-height: 16px;
+        min-height: 24px;
+
+        .dx-item {
+          color: $col_trimble_gray;
+
+          &.dx-state-hover,
+          &.dx-list-item-selected,
+          &.dx-state-active {
+            color: $col_white;
+          }
+
+          &.dx-state-hover {
+            background-color: $col_trimble_blue_light;
+          }
+
+          &.dx-list-item-selected {
+            background-color: $col_trimble_blue_mid;
+          }
+
+          .dx-item-content {
+            padding: 4px 8px 4px;
+          }
+
+          .dx-checkbox-checked .dx-checkbox-icon {
+            font-size: 10px;
+            line-height: 16px;
+          }
         }
       }
     }
