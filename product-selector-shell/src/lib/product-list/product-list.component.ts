@@ -36,7 +36,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   manufacturersSubscription: Subscription;
   productsSubscription: Subscription;
 
-  selectedItem: any;
+  selectedRowItem: any;
 
   ngOnInit() {
     this.categories = util.valvesCategories;
@@ -142,16 +142,20 @@ export class ProductListComponent implements OnInit, OnDestroy {
   }
 
   selectItem(event: any) {
-    if (this.selectedItem && event.rowElement === this.selectedItem) {
-      this.selectedItem.classList.remove(util.selectedItemCss);
-      this.selectedItem = undefined;
+    if (this.selectedRowItem && event.rowElement === this.selectedRowItem) {
+      this.selectedRowItem.classList.remove(util.selectedItemCss);
+      this.selectedRowItem = undefined;
     } else {
-      if (this.selectedItem) {
-        this.selectedItem.classList.remove(util.selectedItemCss);
+      if (this.selectedRowItem) {
+        this.selectedRowItem.classList.remove(util.selectedItemCss);
       }
-      this.selectedItem = event.rowElement;
-      this.selectedItem.classList.add(util.selectedItemCss);
+      this.selectedRowItem = event.rowElement;
+      this.selectedRowItem.classList.add(util.selectedItemCss);
     }
-    console.log(event);
+    this.productsStore.dispatch(
+      fromPSShellAction.selectProduct({
+        selectedProduct: this.selectedRowItem ? event.data : null
+      })
+    );
   }
 }
