@@ -10,8 +10,8 @@ import { WbsComponent } from './wbs.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { WbsItemsContainerComponent } from '../../components/wbses/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from '../../components/wbses/wbs-item-row/wbs-item-row.component';
-import { WbsSettingsComponent } from '../../components/wbses/wbs-item-row/wbssettings/wbssettings.component';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
+import { WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-settings.component';
 
 
 //TODO: Fix this

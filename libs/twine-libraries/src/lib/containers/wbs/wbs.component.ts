@@ -7,8 +7,6 @@ import { Key } from 'wijmo/wijmo';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
-
-
 @Component({
   selector: 'hcworkspace-wbs',
   templateUrl: './wbs.component.html',
@@ -125,32 +123,23 @@ export class WbsComponent implements OnInit, OnDestroy {
       });
   }
 
-  onWbsUpdated(value: {wbs: WbsTypeDto, fieldName: string, extra?: any}){
-    console.log(value.wbs)
-    console.log(value.fieldName)
+  onWbsUpdated(value: { wbs: WbsTypeDto; fieldName: string; extra?: any }) {
+    console.log(value.wbs);
+    console.log(value.fieldName);
     switch (value.fieldName) {
-      case this.nameof<WbsTypeDto>("name"):
+      case this.nameof<WbsTypeDto>('name'):
         this.wbsTypeData.name = this.breadcrumbItems[1][0] = value.wbs.name;
         break;
-      case this.nameof<WbsTypeDto>("isOnline"):
+      case this.nameof<WbsTypeDto>('isOnline'):
         this.wbsTypeData.isOnline = value.wbs.isOnline;
         break;
     }
-    
-    if (value.wbs){
+
+    if (value.wbs) {
       this.wbsTypeData.lastModified = value.wbs.lastModified;
       this.wbsTypeData.lastModifiedBy = value.wbs.lastModifiedBy;
     }
   }
-
-  // private getLastModified() {
-  //   this.systemWbsesFacade.getById(this.wbsTypeData.id).subscribe(
-  //     (data: WbsTypeDto) => {
-  //       this.wbsTypeData.lastModified = data.lastModified;
-  //       this.wbsTypeData.lastModifiedBy = data.lastModifiedBy;
-  //     }
-  //   );
-  // }
 
   private nameof = <T>(name: keyof T) => name;
 }
