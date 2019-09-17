@@ -1,0 +1,57 @@
+
+.wbs-settings-edit {
+  font-size: 24px;
+  height: 24px;
+  width: 24px;
+  color: #005F9E;
+  cursor: pointer;
+}
+
+:host h1 {
+  font-family: "Open Sans";
+  font-size: 20px;
+  line-height: 20px;
+  padding: 0;
+  margin: 0;
+}
+
+.attribute-list-panel {
+  margin: 1.5em;
+}
+
+.card {
+  border-width: 0;
+}
+
+/* Remove left/right padding from all card components and a small padding to top and bottom. */
+.card, [class*="card-"] {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+h1.card-title {
+  color: #363545;
+  font-family: "Open Sans";
+  font-size: 14px;
+  margin-bottom: .75rem;
+}
+
+p.card-text {
+  color: #8C8B96;
+  font-family: "Open Sans";
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.custom-control-input:checked ~ .custom-control-label::before {
+  border-color: #005F9E;
+  background-color: #005F9E;
+}
+
+.custom-control-input:focus:not(:checked) ~ .custom-control-label::before {
+  border-color: #8C8B96;
+}
+
+.custom-control-input:focus ~ .custom-control-label::before {
+  box-shadow: none;
+}

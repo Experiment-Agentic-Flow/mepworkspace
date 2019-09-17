@@ -8,7 +8,6 @@
   [style.height]="height"
   [style.border-radius]="borderRadius"
   (click)="buttonClicked()"
-  (keyup)="onKeyUp($event)"
 >
   <div *ngIf="(svgIcon || charIcon) && !rightIcon" style="padding-right: 0.5em">
     <div *ngIf="svgIcon" class="svg-size">

@@ -90,7 +90,8 @@ i.thumbnail-expand{
     transition: opacity .3s linear;
 }
 
-.drawing-preview-thumbnail:hover i.thumbnail-expand{
+.drawing-preview-thumbnail:hover i.thumbnail-expand,
+.drawing-preview-thumbnail-rotated:hover i.thumbnail-expand{
     opacity: 1;
     transition: opacity .3s linear;
 }
@@ -98,6 +99,11 @@ i.thumbnail-expand{
 .drawing-preview-thumbnail {
     cursor: pointer;
     max-height: 100px;
+}
+
+.drawing-preview-thumbnail-rotated {
+    cursor: pointer;
+    //max-width: 100px;
 }
 
 .drawing-converting-indicator {
