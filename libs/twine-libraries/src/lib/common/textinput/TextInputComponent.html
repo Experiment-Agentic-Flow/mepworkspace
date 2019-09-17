@@ -8,7 +8,7 @@
     <div *ngIf="!icon" style="width: 6px; height: 100%;">&nbsp;</div>
     <!-- focusout is better than blur since it can bubble up -->
     <input #input [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'']"
-           [id]="id" [(ngModel)]="textInput.value" [maxlength]="maxLength" [placeholder]="placeHolder" [disabled]="disabled" [title]="title"
+           [id]="id" [(ngModel)]="textInput.value" [maxlength]="maxLength" [placeholder]="placeHolder" [disabled]="disabled" [title]="title" [readonly]="isReadOnly"
            (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (click)="onFocus()" (focus)="onFocus()" (focusout)="onFocusOut()" autocomplete="off"
            [style.background-color]="liveBackgroundColor"
            [style.color]="liveColor"/>
