@@ -429,13 +429,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     itemsFiltered(items: Item[]){
-        // TODO: Remember filtering for add, delete and change items
         this.buildItemRows(items);
     }
 
     public costCenterAdded(costCenter: CostCenter) {
         this.itemRows.forEach( itemRow => {
-            this.costCenterAddToItem(itemRow, costCenter);
+            if (!itemRow.item.isNewRow)
+                this.costCenterAddToItem(itemRow, costCenter);    
         });
     }
 
