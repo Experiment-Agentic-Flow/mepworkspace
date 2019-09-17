@@ -15,4 +15,8 @@ export class WbsTypeDto {
     order: number;
     parentWorkBreakDownTypeId: string;
     isJobCostCategory: boolean;
+    isOnline: boolean;
+    lastModified: Date;
+    lastModifiedBy: string;
+    created: Date;
 }

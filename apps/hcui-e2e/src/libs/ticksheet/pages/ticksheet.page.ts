@@ -4,14 +4,21 @@ import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-he
 
 export class TicksheetPage {
     drawingSelectBox = browser.element(by.id('drawingSelect'));
-    manageDrawingsOption = this.drawingSelectBox.element(by.css('[data-test="manage-drawings-option"]'));
+    manageDrawingsListOption = this.drawingSelectBox.element(by.css('[data-test="manage-drawings-option"]'));
     cancelChangesButton = browser.element(by.css('[data-test="cancel-changes"]'));
     saveChangesButton = browser.element(by.css('[data-test="save-changes"]'));
     manageDrawingsPopUp = browser.element(by.css('div[class^="dx-overlay-content dx-popup-normal dx-resizable"]'))
-    dropDowList = this.drawingSelectBox.element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ng-select-bottom"]'))
+    dropDowList = this.drawingSelectBox.element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ng-select-bottom"]'));
+    drawingDropDown = browser.element(by.className('ng-arrow-wrapper'));
 
-    async clickManageDrawingsOption() {
-      await this.manageDrawingsOption.click();
+    async clickDrawingDropDown(){
+      await browserWaitUntilVisibilityOf(this.drawingDropDown, 12000);
+      await this.drawingDropDown.click();
+      await browserWaitUntilVisibilityOf(this.manageDrawingsListOption, 12000);
+    }
+    
+    async clickManageDrawingsListOption() {
+      await this.manageDrawingsListOption.click();
       await browserWaitUntilVisibilityOf(this.saveChangesButton, 12000);
     }
 
@@ -23,7 +30,5 @@ export class TicksheetPage {
       await this.drawingSelectBox.click();
       await browserWaitUntilVisibilityOf(this.dropDowList, 10000);
     }
-    
- 
 }
 
