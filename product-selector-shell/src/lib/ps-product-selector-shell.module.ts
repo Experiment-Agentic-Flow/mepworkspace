@@ -21,7 +21,8 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import {
   DxSelectBoxModule,
   DxTextBoxModule,
-  DxDataGridModule
+  DxDataGridModule,
+  DxTagBoxModule
 } from 'devextreme-angular';
 import { PsUtilModule } from '@contentselectorworkspacenew/ps/util';
 import { StoreModule } from '@ngrx/store';
@@ -55,6 +56,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     DxSelectBoxModule,
     DxTextBoxModule,
     DxDataGridModule,
+    DxTagBoxModule,
     StoreModule.forFeature('Filters', reducerFilters),
     StoreModule.forFeature('Products', reduceProducts),
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),

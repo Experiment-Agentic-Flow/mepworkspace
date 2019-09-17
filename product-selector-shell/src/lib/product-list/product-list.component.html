@@ -3,10 +3,11 @@
     id="gridContainer"
     [dataSource]="cachedEntities"
     [columnAutoWidth]="true"
-    [showBorders]="true"
+    [showBorders]="false"
     rowTemplate="rowTemplateName"
     [showRowLines]="true"
     [showColumnHeaders]="false"
+    (onRowClick)="selectItem($event)"
   >
     <dxi-column
       dataField="data.image"
@@ -20,7 +21,7 @@
     <tbody class="dx-row" *dxTemplate="let product of 'rowTemplateName'">
       <tr>
         <td rowspan="5" scope="rowgroup">
-          <img height="60" width="60" [src]="product.data.image" />
+          <img [src]="product.data.image" />
         </td>
       </tr>
       <tr>
