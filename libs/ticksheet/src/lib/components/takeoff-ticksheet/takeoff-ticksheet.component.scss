@@ -165,6 +165,40 @@
   padding: 0 5px;
 }
 
+.noOstTicksheet ::ng-deep #ticksheetGridView #groupedSystemsSelectBox {
+  width: 100% !important;
+
+  & .dx-dropdowneditor-input-wrapper.dx-selectbox-container {
+    width: 100%;
+
+    & .dx-template-wrapper {
+      width: 100%;
+
+      & > div {
+        display: inline-block;
+        width: calc(100% - 26px);
+        overflow-x: hidden;
+      }
+
+      & i.fas.fa-caret-down {
+        position: absolute;
+        right: 16px;
+        top: 14px;
+      }
+    }
+  }
+}
+
+.ostTicksheet ::ng-deep #ticksheetGridView .picklist-dropdown-arrow {
+  display: none;
+}
+
+.noOstTicksheet ::ng-deep #ticksheetGridView .picklist-dropdown-arrow {
+  position: absolute; 
+  right: 8px; 
+  top: 14px;
+}
+
 // Sidebar ticksheet
 .ostTicksheet {
   padding: 20px 0px 0px 0px;
