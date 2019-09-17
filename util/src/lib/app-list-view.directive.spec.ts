@@ -9,7 +9,7 @@ describe('ListViewDirective', () => {
   let listDirective: ListViewDirective;
   beforeEach(() => {
     TestBed.configureTestingModule({
-      
+
       providers: [ListViewDirective]
     });
 
