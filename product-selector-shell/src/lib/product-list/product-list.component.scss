@@ -52,7 +52,8 @@
     }
   }
 
-  tbody.dx-freespace-row tr td {
+  //tbody.dx-freespace-row tr td {
+  .dx-datagrid .dx-column-lines > td {
     border: none;
   }
 }

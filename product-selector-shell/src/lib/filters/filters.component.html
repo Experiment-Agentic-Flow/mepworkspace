@@ -27,20 +27,23 @@
   <div class="dx-field">
     <div class="filter-label">{{ 'manufacturers' | translate }}</div>
     <div>
-      <dx-select-box
+      <dx-tag-box
         [dataSource]="manufacturers"
         displayExpr="name"
         valueExpr="id"
         placeholder="{{ 'search/select' | translate }}"
-        showClearButton="true"
         noDataText="No results"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
         [searchTimeout]="searchTimeoutOption"
         [minSearchLength]="minSearchLengthOption"
+        [multiline]="false"
+        [showSelectionControls]="true"
+        [showDropDownButton]="true"
+        [showClearButton]="true"
         (onItemClick)="selectManufacturers($event)"
-      ></dx-select-box>
+      ></dx-tag-box>
     </div>
   </div>
   <div class="dx-field">
