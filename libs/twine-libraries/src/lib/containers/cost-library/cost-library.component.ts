@@ -928,31 +928,31 @@ export class LibraryMock {
     var div = new WbsVM();
     div.id = "1";
     div.wbsType = library.systemWbsTypes[1];
-    div.code.value = "03";
-    div.name.value = "Concrete";
+    div.code = "03";
+    div.name = "Concrete";
     library.systemWbses.push(div);
 
     var maj = new WbsVM();
     maj.id = "2";
     maj.wbsType = library.systemWbsTypes[2];
-    maj.code.value = "0301";
-    maj.name.value = "Concrete Cast In Place";
+    maj.code = "0301";
+    maj.name = "Concrete Cast In Place";
     maj.parent = div;
     library.systemWbses.push(maj);
 
     var min1 = new WbsVM();
     min1.id = "3";
     min1.wbsType = library.systemWbsTypes[3];
-    min1.code.value = "030101";
-    min1.name.value = "Concrete Material";
+    min1.code = "030101";
+    min1.name = "Concrete Material";
     min1.parent = maj;
     library.systemWbses.push(min1);
 
     var min2 = new WbsVM();
     min2.id = "4";
     min2.wbsType = library.systemWbsTypes[3];
-    min2.code.value = "030102";
-    min2.name.value = "Concrete Finishing";
+    min2.code = "030102";
+    min2.name = "Concrete Finishing";
     min2.parent = maj;
     library.systemWbses.push(min2);
 
@@ -961,55 +961,55 @@ export class LibraryMock {
     var div2 = new WbsVM();
     div2.id = "5";
     div2.wbsType = library.systemWbsTypes[1];
-    div2.code.value = "02";
-    div2.name.value = "Site Work";
+    div2.code = "02";
+    div2.name = "Site Work";
     library.systemWbses.push(div2);
 
     var maj21 = new WbsVM();
     maj21.id = "6";
     maj21.wbsType = library.systemWbsTypes[2];
-    maj21.code.value = "0201";
-    maj21.name.value = "Grading";
+    maj21.code = "0201";
+    maj21.name = "Grading";
     maj21.parent = div2;
     library.systemWbses.push(maj21);
 
     var maj22 = new WbsVM();
     maj22.id = "7";
     maj22.wbsType = library.systemWbsTypes[2];
-    maj22.code.value = "0202";
-    maj22.name.value = "Excavating";
+    maj22.code = "0202";
+    maj22.name = "Excavating";
     maj22.parent = div2;
     library.systemWbses.push(maj22);
 
     var min211 = new WbsVM();
     min211.id = "8";
     min211.wbsType = library.systemWbsTypes[3];
-    min211.code.value = "020101";
-    min211.name.value = "Site Clearing";
+    min211.code = "020101";
+    min211.name = "Site Clearing";
     min211.parent = maj21;
     library.systemWbses.push(min211);
 
     var min212 = new WbsVM();
     min211.id = "9";
     min212.wbsType = library.systemWbsTypes[3];
-    min212.code.value = "020102";
-    min212.name.value = "Grading for Slab";
+    min212.code = "020102";
+    min212.name = "Grading for Slab";
     min212.parent = maj21;
     library.systemWbses.push(min212);
 
     var min221 = new WbsVM();
     min221.id = "10";
     min221.wbsType = library.systemWbsTypes[3];
-    min221.code.value = "020201";
-    min221.name.value = "Footing Excavation";
+    min221.code = "020201";
+    min221.name = "Footing Excavation";
     min221.parent = maj22;
     library.systemWbses.push(min221);
 
     var min222 = new WbsVM();
     min222.id = "11";
     min222.wbsType = library.systemWbsTypes[3];
-    min222.code.value = "020202";
-    min222.name.value = "Column Excavation";
+    min222.code = "020202";
+    min222.name = "Column Excavation";
     min222.parent = maj22;
     library.systemWbses.push(min222);
     //////////////////////////
@@ -1017,52 +1017,52 @@ export class LibraryMock {
     var jc = new WbsVM();
     jc.id = "12";
     jc.wbsType = library.systemWbsTypes[5];
-    jc.code.value = "03.100";
-    jc.name.value = "Concrete Flatwork";
+    jc.code = "03.100";
+    jc.name = "Concrete Flatwork";
     library.systemWbses.push(jc);
 
     var acct1 = new WbsVM();
     acct1.id = "13";
     acct1.wbsType = library.systemWbsTypes[6];
-    acct1.code.value = "111222";
-    acct1.name.value = "Self Perform Concrete Work";
+    acct1.code = "111222";
+    acct1.name = "Self Perform Concrete Work";
     library.systemWbses.push(acct1);
 
     var acct2 = new WbsVM();
     acct2.id = "14";
     acct2.wbsType = library.systemWbsTypes[6];
-    acct2.code.value = "111333";
-    acct2.name.value = "Self Perform Coordinated Concrete Work";
+    acct2.code = "111333";
+    acct2.name = "Self Perform Coordinated Concrete Work";
     library.systemWbses.push(acct2);
 
     var wbs8 = new WbsVM();
     wbs8.id = "15";
     wbs8.wbsType = library.systemWbsTypes[7];
-    wbs8.code.value = "10";
-    wbs8.name.value = "Subcontracted work";
+    wbs8.code = "10";
+    wbs8.name = "Subcontracted work";
     library.systemWbses.push(wbs8);
 
     var wbs9 = new WbsVM();
     wbs9.id = "16";
     wbs9.wbsType = library.systemWbsTypes[8];
-    wbs9.code.value = "AA";
-    wbs9.name.value = "Insured";
+    wbs9.code = "AA";
+    wbs9.name = "Insured";
     library.systemWbses.push(wbs9);
 
     // add some mock JCCs so QA can test presence of JCC in cost tab
     let jcc = new WbsVM();
     jcc.id = "1";
     jcc.wbsType = wbsJccWbsType;
-    jcc.code.value = "17";
-    jcc.name.value = "JCC1";
+    jcc.code = "17";
+    jcc.name = "JCC1";
     wbsJccWbsType.wbses.push(jcc);
     library.systemWbses.push(jcc);
 
     jcc = new WbsVM();
     jcc.id = "18";
     jcc.wbsType = wbsJccWbsType;
-    jcc.code.value = "02";
-    jcc.name.value = "JCC2";
+    jcc.code = "02";
+    jcc.name = "JCC2";
     wbsJccWbsType.wbses.push(jcc);
     library.systemWbses.push(jcc);
 

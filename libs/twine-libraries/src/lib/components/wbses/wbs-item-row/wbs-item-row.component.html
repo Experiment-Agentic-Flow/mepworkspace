@@ -1,5 +1,5 @@
 <div [ngStyle]="{ 'backgroundColor': getBackgroundColor(wbs?.levelNo) }"
-  class="wbs-row row align-items-center pl-2 pr-2">
+  class="wbs-row row align-items-center pl-2 pr-2" (focusout)='rowFocusOut()'>
   <div class="col">
     <div class="row align-items-center">
       <div class="col-2">
@@ -7,7 +7,7 @@
           <div class="col-auto"
             [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px', 'padding-top': '6px' }">
             <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"
-              *ngIf="wbs?.childrenLevels.length > 0; else noExpandIcon;" (click)="onExpandOrCollapseClick()"
+              *ngIf="wbs?.children?.length > 0; else noExpandIcon;" (click)="onExpandOrCollapseClick()"
               style="color: #7B7A86; font-size:24px; cursor:pointer;"></i>
             <ng-template #noExpandIcon> <div style="width: 24px;"></div> </ng-template>
           </div>
@@ -15,14 +15,14 @@
             <span class="wbs-text-medium"
               style="align-items: center; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
               [title]="wbs?.name">
-              {{ wbs?.wbsType?.name }}
+              {{ wbs?.wbs?.wbsType?.name }}
             </span>
           </div>
         </div>
       </div>
-      <div class="col-3 pl-2" [ngClass]="(wbs?.name.hasError || isDisabled)?'disableClickEvent':'enableClickEvent'">
+      <div class="col-3 pl-2" [ngClass]="(wbs?.nameLogic?.hasError || isDisabled)?'disableClickEvent':'enableClickEvent'">
         <div class="wbs-row-input">
-          <text-input #textCode [id]="'wbs-code-' + wbs?.id" [textInput]="wbs?.code"
+          <text-input #textCode [textInput]="wbs?.codeLogic" [id]="'wbs-code-' + wbs?.wbs?.id"
             bind-placeHolder="'Specify code...'"
             i18n-bind-placeHolder="Placeholder for wbs code@@WbsItemRowComponent_wbsCodePlaceholder"
             [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true" [cssBorderBottom]="borderBottom"
@@ -32,9 +32,9 @@
           </text-input>
         </div>
       </div>
-      <div class="col-4 pl-2" [ngClass]="[(wbs?.code.hasError || isDisabled)?'disableClickEvent':'enableClickEvent']">
+      <div class="col-4 pl-2" [ngClass]="[(wbs?.codeLogic?.hasError || isDisabled)?'disableClickEvent':'enableClickEvent']">
         <div class="wbs-row-input">
-          <text-input #textDescription [id]="'wbs-desc-' + wbs?.id" [textInput]="wbs?.name"
+          <text-input #textDescription [textInput]="wbs?.nameLogic" [id]="'wbs-desc-' + wbs?.wbs?.id"
             bind-placeHolder="'Add description...'"
             i18n-bind-placeHolder="Placeholder for wbs description@@WbsItemRowComponent_wbsDescriptionPlaceholder"
             [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true" [cssBorderBottom]="borderBottom"
@@ -44,9 +44,9 @@
           </text-input>
         </div>
       </div>
-      <div class="col-3 pl-2" [ngClass]="[(wbs?.code.hasError || isDisabled)?'disableClickEvent':'enableClickEvent']">
+      <div class="col-3 pl-2" [ngClass]="[(wbs?.wbsHasError || isDisabled)?'disableClickEvent':'enableClickEvent']">
         <div class="wbs-row-input" style="height: 38px;">
-          <combo-box #comboBoxUnit [id]="'wbs-unit-' + wbs?.id" [userOption]="false" [isSelected]="true"
+          <combo-box #comboBoxUnit [id]="'wbs-unit-' + wbs?.wbs?.id" [userOption]="false" [isSelected]="true"
             [includeMagicLabel]="false" bind-placeHolder="'Select a unit...'" icon="wizard:chevrondown" [source]="units"
             [itemListWidth]="'590px'" [changeStyle]="true" [cssBorderBottom]="borderBottom" [isErrorchangeStyle]="true"
             (onSelected)="onFocus()" (click)="onFocus()" (onFocusVisible)="onFocus()" (OnFocusOutEvent)="onFocusOut()"

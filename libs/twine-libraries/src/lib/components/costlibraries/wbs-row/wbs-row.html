@@ -11,7 +11,7 @@
                     (focus)="initDropDown(wbs.wbsType.id)"
                     (blur)="loseFocus(wbs.wbsType.id)"
                     (keydown)="onkeydown($event)"
-                    >{{wbs?.code?.value + " " + wbs?.name?.value}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
+                    >{{wbs?.code + " " + wbs?.name}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
                 <!--
                 <input type="text" [id]="'wbs' + wbs.wbsType.id" class="wbs-cell-input" [style.width]="'300px'" 
                     (input)="filterWbs(wbs.wbsType.id)"
