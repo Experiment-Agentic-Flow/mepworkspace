@@ -52,11 +52,10 @@ describe('ContentDataService', () => {
       getColumns() {
         return of();
       },
-      getItemDetailsAsCustomItem(id){
+      getItemDetailsAsCustomItem(id) {
         return of();
       }
     };
-
 
     TestBed.configureTestingModule({
       providers: [
@@ -85,7 +84,7 @@ describe('ContentDataService', () => {
 
     const service: ContentDataService = TestBed.get(ContentDataService);
 
-    service.getContentData(dataFilter).subscribe((value) => {
+    service.getContentData(dataFilter).subscribe(value => {
       emits.push(value);
       expect(ticksheetServiceSpy).toHaveBeenCalled();
     });
@@ -102,7 +101,7 @@ describe('ContentDataService', () => {
     const emits = [];
 
     const service: ContentDataService = TestBed.get(ContentDataService);
-    service.getContentData(dataFilter).subscribe((value) => {
+    service.getContentData(dataFilter).subscribe(value => {
       emits.push(value);
       expect(luckinsSearchSpy).toHaveBeenCalled();
     });
@@ -160,7 +159,7 @@ describe('ContentDataService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const emits = [];
 
-    service.getItemDetailsAsCustomItem("1234").subscribe((value) => {
+    service.getItemDetailsAsCustomItem('1234').subscribe(value => {
       emits.push(value);
       expect(luckinsServiceSpy).toHaveBeenCalled();
     });
@@ -177,9 +176,9 @@ describe('ContentDataService', () => {
     stateService.isUkLicense$ = of(false);
     const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetailsAsCustomItem');
 
-    service.getItemDetailsAsCustomItem("1234").subscribe(() => {
-      expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
-    });
+    service.getItemDetailsAsCustomItem('1234');
+
+    expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should emit a new value for fittingIdSource when there is a US license', () => {
@@ -187,7 +186,7 @@ describe('ContentDataService', () => {
     const stateService: StateService = TestBed.get(StateService);
 
     stateService.isUkLicense$ = of(false);
-    const id = "US123";
+    const id = 'US123';
 
     service.setItemEntryId(id);
 
@@ -202,7 +201,7 @@ describe('ContentDataService', () => {
     const stateService: StateService = TestBed.get(StateService);
 
     stateService.isUkLicense$ = of(true);
-    const id = "UK123";
+    const id = 'UK123';
 
     service.setItemEntryId(id);
 
