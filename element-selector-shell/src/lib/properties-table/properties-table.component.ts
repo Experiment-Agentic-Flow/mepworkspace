@@ -44,11 +44,6 @@ export class PropertiesTableComponent implements OnInit {
   properties: Property[];
   selectablePropertiesSubscription: Subscription;
   loadingScreenSubscription: Subscription;
-  noPlsMessage = 'noPlsMessage';
-  noResultsMessage = 'noResultsMessage';
-  noDataToDisplay = 'noDataToDisplay';
-  diameterSign = 'Ø';
-  diameter = 'Diameter';
   dataLists: any[];
   dataExist = true;
   selectedProperties: string[];
@@ -61,9 +56,8 @@ export class PropertiesTableComponent implements OnInit {
   });
   trySelectTimeout: any;
   readonly totalColumnsNumberRef = 3;
-
-  readonly noPropValue = '-';
-  readonly emptyString = '';
+  readonly diameterSign = 'Ø';
+  readonly diameter = 'Diameter';
 
   constructor(
     private storeSelectableProperties: Store<
@@ -104,7 +98,7 @@ export class PropertiesTableComponent implements OnInit {
   }
   resetDataAndTrimbleId() {
     this.storeTrimbleId.dispatch(
-      fromESActions.foundTrimbleId({ trimbleId: this.emptyString })
+      fromESActions.foundTrimbleId({ trimbleId: util.emptyString })
     );
 
     this.selectedItems = [];
@@ -120,12 +114,12 @@ export class PropertiesTableComponent implements OnInit {
    */
   setPlaceholder(): string {
     return this.showLoadingScreenOnSelectableProperties
-      ? this.emptyString
+      ? util.emptyString
       : !this.selectedProductLineId
-      ? this.noPlsMessage
+      ? util.noPlsMessage
       : this.dataExist
-      ? this.noResultsMessage
-      : this.noDataToDisplay;
+      ? util.noResultsMessage
+      : util.noDataToDisplay;
   }
 
   /**
@@ -197,7 +191,7 @@ export class PropertiesTableComponent implements OnInit {
 
         if (
           this.hasOneItemLeft(index) &&
-          this.searchValuesMap[propertyName] !== this.emptyString
+          this.searchValuesMap[propertyName] !== util.emptyString
         ) {
           const selectionItems = this.getAvailableItems(itemsFromAProp);
           itemsFromAProp.selectedItems = [selectionItems[0]];
@@ -281,7 +275,7 @@ export class PropertiesTableComponent implements OnInit {
     if (
       selectedItem &&
       selectedItem.value &&
-      selectedItem.value !== this.noPropValue
+      selectedItem.value !== util.noPropValue
     ) {
       this.selectedItem = {
         selectedValue: selectedItem,
@@ -293,7 +287,7 @@ export class PropertiesTableComponent implements OnInit {
       this.filterSelectedColumns();
       this.makeSoftSelection();
 
-      this.searchValuesMap[propertyName] = this.emptyString;
+      this.searchValuesMap[propertyName] = util.emptyString;
     }
   }
 
@@ -381,7 +375,7 @@ export class PropertiesTableComponent implements OnInit {
               catalogArticle,
               unselectedProperty
             );
-            if (toAddItem !== this.noPropValue) {
+            if (toAddItem !== util.noPropValue) {
               this.selectableProperties[unselectedProperty].find(
                 selectableProperty => selectableProperty.value === toAddItem
               ).disabled = false;
@@ -434,7 +428,7 @@ export class PropertiesTableComponent implements OnInit {
               catalogArticle,
               selectedProperty
             );
-            if (toAddItem !== this.noPropValue) {
+            if (toAddItem !== util.noPropValue) {
               this.selectableProperties[selectedProperty].find(
                 selectableProperty => selectableProperty.value === toAddItem
               ).disabled = false;
@@ -457,7 +451,7 @@ export class PropertiesTableComponent implements OnInit {
           selectableProperty => selectableProperty.disabled === false
         ).length === 1 &&
         this.selectableProperties[unselectedProperty][0].value !==
-          this.noPropValue
+          util.noPropValue
       ) {
         const softSelectedItem = this.selectableProperties[
           unselectedProperty
@@ -480,7 +474,7 @@ export class PropertiesTableComponent implements OnInit {
       );
     } else {
       this.storeTrimbleId.dispatch(
-        fromESActions.foundTrimbleId({ trimbleId: this.emptyString })
+        fromESActions.foundTrimbleId({ trimbleId: util.emptyString })
       );
     }
   }
@@ -493,7 +487,7 @@ export class PropertiesTableComponent implements OnInit {
   private findTrimbleIdBasedOnProperties(
     softSelectedItems: SelectedItem[]
   ): string {
-    let validTrimbleId = this.emptyString;
+    let validTrimbleId = util.emptyString;
     let validDataListCount = 0;
     for (const dataList of this.dataLists) {
       const catalogArticle =
@@ -527,9 +521,9 @@ export class PropertiesTableComponent implements OnInit {
         validDataListCount++;
         const foundTrimbleId = this.service.getJsonProperty(dataList, readId);
         validTrimbleId =
-          foundTrimbleId !== this.noPropValue
+          foundTrimbleId !== util.noPropValue
             ? foundTrimbleId
-            : this.emptyString;
+            : util.emptyString;
       }
     }
     return validTrimbleId;
@@ -587,7 +581,7 @@ export class PropertiesTableComponent implements OnInit {
     const searchResult = this.getListComponent(index);
     return searchResult &&
       searchResult.items.length === 0 &&
-      searchResult.noDataText === this.noResultsMessage
+      searchResult.noDataText === util.noResultsMessage
       ? true
       : false;
   }
