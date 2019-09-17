@@ -63,8 +63,10 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     get liveBorderBottom() {
         if (this.textInput.hasError)
             return "2px solid #E72B2D";
-        else if (this.textInput.focused)
+        else if (this.textInput.focused && ! this.isReadOnly)
             return "2px solid #009AD9";
+        else if (this.textInput.focused && this.isReadOnly)
+            return "2px solid #C0D9D9";
         else if (!this.isCssNoBorder)
             return "1px solid #EAEAEF";
 
@@ -72,7 +74,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     get liveBackgroundColor() {
-        if (this.disabled) {
+        if (this.disabled){
             return "#F9F9FB";
         }
         else if (this.inheritBackground) {
@@ -187,13 +189,11 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             this.textInput.tabDown = true;
             this.validateBlurAndClearFocus();
 
-            if (this.textInput.hasError) {
+            if (this.textInput.hasError && this.restoreFocusOnError) {
                 // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
-                if (this.restoreFocusOnError) {
                     event.preventDefault();
                     event.stopPropagation();
                     this.onFocus();
-                }
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted
