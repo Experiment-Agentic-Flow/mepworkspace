@@ -2,13 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  ViewChild,
-  AfterViewInit
-} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 
 import {
   Manufacturer,
@@ -18,7 +12,6 @@ import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import { TranslateService } from '@ngx-translate/core';
-import { DxTagBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'app-filters',
