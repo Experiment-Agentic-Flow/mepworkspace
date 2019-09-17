@@ -38,7 +38,6 @@ describe(CostLibraryComponent.name, () => {
   let fixture: ComponentFixture<CostLibraryComponent>;
   // Cost center panel id
   const ccpId = "panelCostCenters";
-  const wtpId = "panelWbsTypes";
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({

@@ -4,12 +4,14 @@ import { ItemDto } from "../dto/item";
 import { WbsTypeVM } from "./wbstype";
 import { CostTypeVM } from "./costtype";
 import { CostCenterVM } from "./costcenter";
+import { LibraryDataVM } from "./librarydata"
 
 export class ItemVM {
     static readonly KeyCostCenterId = "costs.costCenterId";
     
     id: string;
     libraryId: string;
+    library: LibraryDataVM;
     code: string;
     description: string;
     takeoffUnit: string;

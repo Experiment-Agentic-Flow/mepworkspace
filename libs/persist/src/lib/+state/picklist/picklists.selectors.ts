@@ -1,7 +1,6 @@
 import { FlatSystemsView } from './../../ticksheet/models/flatSystem.model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PICKLISTS_FEATURE_KEY, PicklistsState } from './picklists.reducer';
-import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 
 // Lookup the 'Picklists' feature state managed by NgRx
 const getPicklistsState = createFeatureSelector<PicklistsState>(PICKLISTS_FEATURE_KEY);
@@ -92,6 +91,10 @@ const getAutoAssignedSize = createSelector(
       const allItemSizesIndex = allItemSizes.indexOf(selecetedItemSize);
       if (allItemSizesIndex !== -1) {
         return allItemSizes[allItemSizesIndex];
+      }
+      //if there is only one size in the list, make it the selected value
+      else if(allItemSizes.length === 1){   
+        return allItemSizes[0];
       }
     }
     return 'sizeNotFound';
