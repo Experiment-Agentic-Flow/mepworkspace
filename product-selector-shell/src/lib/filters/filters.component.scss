@@ -86,10 +86,70 @@
         }
       }
     }
+
+    ::ng-deep .dx-tagbox {
+      .dx-tag-content {
+        margin: 1px 0 0 3px;
+        padding: 1px 25px 1px 6px;
+        min-width: 20px;
+        background-color: #dddddd;
+        border-radius: 0px;
+        color: #333;
+        .dx-tag-remove-button {
+          font-size: 10px;
+
+          &:hover:before,
+          &:hover:after,
+          &:active:before,
+          &:active:after {
+            background: $col_trimble_blue_light;
+            border-radius: 0.5px;
+          }
+          &:before {
+            width: 2px;
+            height: 10px;
+          }
+          &:after {
+            width: 10px;
+            height: 2px;
+          }
+        }
+      }
+    }
   }
 }
 
-::ng-deep .dx-overlay-wrapper.dx-dropdowneditor-overlay .dx-overlay-content {
+::ng-deep .dx-overlay-wrapper.dx-tagbox-popup-wrapper .dx-overlay-content {
+  .dx-popup-content {
+    .dx-scrollable {
+      .dx-list-select-all {
+        display: none;
+        .dx-list-select-all-checkbox .dx-checkbox .dx-widget {
+          display: none;
+        }
+      }
+      .dx-item-content.dx-list-item-content {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+
+      .dx-list-select-checkbox-container {
+        .dx-checkbox {
+          margin: 2px 0px 0px 8px;
+
+          .dx-checkbox-icon {
+            width: 12px;
+            height: 12px;
+            border: 1px solid $col_gray_1;
+            border-radius: 0;
+          }
+        }
+      }
+    }
+  }
+}
+
+::ng-deep .dx-overlay-wrapper.dx-selectbox-popup-wrapper .dx-overlay-content {
   border-radius: 0;
   box-shadow: none;
   border: 1px solid;
@@ -113,7 +173,6 @@
 
         &.dx-state-hover,
         &.dx-list-item-selected,
-        &.dx-state-focused,
         &.dx-state-active {
           color: $col_white;
         }
@@ -128,6 +187,11 @@
 
         .dx-item-content {
           padding: 4px 8px 4px;
+        }
+
+        .dx-checkbox-checked .dx-checkbox-icon {
+          font-size: 10px;
+          line-height: 16px;
         }
       }
     }
