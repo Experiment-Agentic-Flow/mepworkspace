@@ -190,7 +190,7 @@ export class WbsItemsContainerComponent implements OnInit {
     if (this.level.isNewParentWbs) {
       return false;
     } else {
-      return this.allLevels.any(level => level.id !== this.level.id && level.wbsHasError);
+      return this.allLevels.any(level => level.id !== this.level.id && (level.isNewParentWbs || level.wbsHasError));
     }
   }
 

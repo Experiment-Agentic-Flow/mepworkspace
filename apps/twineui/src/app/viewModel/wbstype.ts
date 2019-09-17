@@ -13,6 +13,8 @@ export class WbsTypeVM {
     isJobCostCategory: boolean;
     lastModifiedBy: string;
     lastModified: Date;
+    created: Date;
+    isOnline: Boolean;
 
   static fromDto(dto: WbsTypeDto | WbsTypeEntity): WbsTypeVM {
     const vm = new WbsTypeVM();
@@ -23,6 +25,10 @@ export class WbsTypeVM {
     vm.name = dto.name;
     vm.order = dto.order;
     vm.parentId = dto.parentWorkBreakDownTypeId;
+    vm.created = dto.created;
+    vm.isOnline = dto.isOnline;
+    vm.lastModified = dto.lastModified;
+    vm.lastModifiedBy = dto.lastModifiedBy;
 
     //vm.wbses = ???
 
