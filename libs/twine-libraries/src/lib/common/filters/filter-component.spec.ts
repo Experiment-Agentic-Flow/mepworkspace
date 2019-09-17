@@ -42,9 +42,8 @@ describe(FilterComponent.name, () => {
     it("should have required UI", ()=>{
       fixture.detectChanges();
 
-      const data1 = new FilterSource();
+      const data1 = new FilterSource("role", "Role");
       data1.source = [];
-      data1.displayName = "Role";
 
       component.source = [data1];
       fixture.detectChanges();
@@ -68,10 +67,10 @@ describe(FilterComponent.name, () => {
       component.recordSrc = entities;
 
       // Can search by first name
-      let data1 = new FilterSource();
+      let data1 = new FilterSource("firstname", "First Name");
       data1.filterFunc = filterUsingInclude;
       // valueName must be firstname
-      data1.valueName = data1.textName = data1.columnName = "firstname";
+      data1.valueName = data1.textName = data1.columnName;
       data1.displayName = "First Name";
       // Can use first names instead
       data1.source = entities;

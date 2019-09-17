@@ -117,8 +117,8 @@ export class TextInputLogic extends BaseInputLogic {
         }
     }
 
-    get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
-    get hasOptionFieldValue(): boolean { return this.value != undefined && this.value.length >= 0; }
+    get hasValue(): boolean { return this.value != null && this.value.trim().length > 0; }
+    get hasOptionFieldValue(): boolean { return this.value != null && this.value.trim().length >= 0; }
 
 
     validateKey(): boolean {
