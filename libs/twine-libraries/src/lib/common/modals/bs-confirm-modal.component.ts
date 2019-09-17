@@ -50,13 +50,17 @@ export class BsConfirmModalComponent extends BsBaseModal {
     this.inputLogic = data.inputLogic;
     this.inputLength = data.inputLength
     this.cancelText = data.cancelText;
+  }
 
-    if (!this.inputLogic) {
+  show() {
+    super.show();
+
+    setTimeout(() => {
       const input = document.getElementById(`logic-${this.id}`) as HTMLInputElement;
       if (input) {
-        setTimeout(() => input.focus(), 250);
+        input.focus() 
       }
-    }
+    }, 250);
   }
 
   onOk() {
