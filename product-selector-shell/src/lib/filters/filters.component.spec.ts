@@ -5,7 +5,11 @@
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
-import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import {
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxTagBoxModule
+} from 'devextreme-angular';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FiltersComponent } from './filters.component';
@@ -29,7 +33,8 @@ describe('FiltersComponent', () => {
         TranslateModule.forRoot(),
         DxSelectBoxModule,
         HttpClientTestingModule,
-        DxTextBoxModule
+        DxTextBoxModule,
+        DxTagBoxModule
       ],
       declarations: [FiltersComponent],
       providers: [
