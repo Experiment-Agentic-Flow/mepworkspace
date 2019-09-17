@@ -35,12 +35,18 @@
   padding-left: 4px;
   padding-right: 4px;
 }
-.property-container {
+::ng-deep.property-container {
   height: inherit;
   align-items: stretch;
   display: flex;
   flex-direction: column;
   position: relative;
+
+  .dx-list.dx-state-focused {
+    .dx-scrollable-wrapper {
+      border: 1px solid $col_trimble_blue_mid;
+    }
+  }
 }
 
 .property-flex {
