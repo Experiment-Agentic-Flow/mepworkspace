@@ -30,7 +30,19 @@
   border-radius: 50%;
   display: inline-block;
 }
-
+.white-icon {
+   top: 9px;
+  right: 6px;
+  // color: white;
+  font-size: 14px;
+}
+.offline-indicator {
+  height: 15px;
+  width: 15px;
+  background-color: gray;
+  border-radius: 50%;
+  display: inline-block;
+}
 // on hover scroll bar styles
 .scroll-bar-wrap {
   position: relative;

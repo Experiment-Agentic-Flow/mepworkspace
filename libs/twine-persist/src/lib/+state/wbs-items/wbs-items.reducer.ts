@@ -23,6 +23,7 @@ export interface WbsItem {
   workBreakDownTypeId: string;
   lastModified: Date;
   lastModifiedBy: string;
+  isOnline: boolean;
 }
 
 export interface WbsItemsState {
