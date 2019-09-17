@@ -30,7 +30,7 @@ export class FiltersComponent implements OnInit {
 
   currentCategory: FilterItem;
   currentManufacturers = new Array<string>();
-  currentDiameter: number;
+  currentDiameter = -1;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -126,7 +126,6 @@ export class FiltersComponent implements OnInit {
     if (!event.itemData) {
       return;
     }
-    console.log(event.itemData);
 
     this.currentManufacturers.push(event.itemData.id);
 
@@ -146,6 +145,7 @@ export class FiltersComponent implements OnInit {
     }
     if (
       !this.currentDiameter ||
+      this.currentDiameter < 0 ||
       (this.currentDiameter && this.currentDiameter !== event.itemData)
     ) {
       this.currentDiameter = event.itemData;
