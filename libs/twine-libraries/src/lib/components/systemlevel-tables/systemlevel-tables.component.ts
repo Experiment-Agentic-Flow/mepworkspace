@@ -17,7 +17,6 @@ import * as _ from 'lodash';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 @Component({
@@ -131,11 +130,11 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     this.menuItems.push(item);
     
     let onlineItem = new DropdownItem(LocalizationManager.getElementText("Enable WBS Table Sharing"));
-    onlineItem.key = VclMoreKeys.statusOnline;
+    onlineItem.key = WbsMoreKeys.statusOnline;
     this.moreMenuItems.push(onlineItem);
 
     let offlineItem = new DropdownItem(LocalizationManager.getElementText("Disable WBS Table Sharing"));
-    offlineItem.key = VclMoreKeys.statusOffline;
+    offlineItem.key = WbsMoreKeys.statusOffline;
     this.moreMenuItems.push(offlineItem);
 
     let deleteItem = new DropdownItem(LocalizationManager.getElementText("Generic_Delete"));
@@ -172,10 +171,10 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   getMoreItems(wbsT: WbsTypeDto): DropdownItem[] {
     const available: DropdownItem[] = [];
     if (wbsT.isOnline) {
-      const offline = this.moreMenuItems.firstOrDefault(mmi => mmi.key === VclMoreKeys.statusOffline);
+      const offline = this.moreMenuItems.firstOrDefault(mmi => mmi.key === WbsMoreKeys.statusOffline);
       available.push(offline)
     } else {
-      const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === VclMoreKeys.statusOnline);
+      const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === WbsMoreKeys.statusOnline);
       available.push(online)
     }
 
@@ -186,19 +185,13 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   }
    moreClicked(key: string, wbsType: WbsTypeDto) 
    {
-    if (key == VclMoreKeys.statusOnline || key == VclMoreKeys.statusOffline) {
+    if (key == WbsMoreKeys.statusOnline || key == WbsMoreKeys.statusOffline) {
       wbsType.isOnline = !wbsType.isOnline;
       var wdto = { "id": wbsType.id, "IsOnline": wbsType.isOnline };
       const patch = new JsonPatch();
       patch.replace("isOnline", wdto.IsOnline);
       this.systemWbsesFacade.updateWbsType(wdto.id, patch);
 
-      if (wbsType.isOnline) {
-        this.showSnackbar("SystemlevelTablesComponent_WbsIsOnline", [], SnackbarEntryActionType.None, undefined);
-      }
-      if (!wbsType.isOnline) {
-        this.showSnackbar("SystemlevelTablesComponent_WbsIsOffline", [], SnackbarEntryActionType.None, undefined);
-      }
     }
   }
 
@@ -210,10 +203,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   
   // Also used as snackbar id
   static readonly constRouter = "Wbs";
-  // Snackbar stuff
-  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
-    this._snackbarService.show(SystemlevelTablesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
-  }
+
 
   navigateToTable(table: any, type: string) {
     if (type === 'wbs') {
@@ -237,7 +227,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   }
 }
 
-enum VclMoreKeys {
+enum WbsMoreKeys {
   statusOnline = "Enable WBS Table Sharing",
   statusOffline = "Disable WBS Table Sharing"
 }
