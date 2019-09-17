@@ -133,6 +133,12 @@
       line-height: 14px;
     }
   }
+
+  &.dx-state-focused {
+    ::ng-deep.dx-scrollable {
+      border: 1px solid $col_trimble_blue_mid;
+    }
+  }
 }
 
 ::ng-deep .dx-scrollview-scrollbottom-indicator {
