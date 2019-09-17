@@ -37,10 +37,14 @@ export class FiltersComponent implements OnInit {
   dropdownContentDiscipline: any;
   dropdownContentFitting: any;
   errorData: HttpErrorResponse;
+  noResults = 'noResults';
+  disciplineLabel = 'Filters.discipline';
+  fittings = 'Filters.fittings';
 
   constructor(
     private filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly utilsService: UtilsService,
+    private translate: TranslateService,
     private readonly translateService: TranslateService
   ) {}
 
