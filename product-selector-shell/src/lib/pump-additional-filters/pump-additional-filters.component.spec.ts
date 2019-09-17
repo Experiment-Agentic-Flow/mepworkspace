@@ -6,21 +6,22 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PumpAdditionalFiltersComponent } from './pump-additional-filters.component';
 
 describe('PumpAdditionalFiltersComponent', () => {
-  // let component: PumpAdditionalFiltersComponent;
-  // let fixture: ComponentFixture<PumpAdditionalFiltersComponent>;
+  let component: PumpAdditionalFiltersComponent;
+  let fixture: ComponentFixture<PumpAdditionalFiltersComponent>;
 
   beforeEach(() => {
-    // TestBed.configureTestingModule({
-    //   declarations: [PumpAdditionalFiltersComponent]
-    // }).compileComponents();
+    TestBed.configureTestingModule({
+      declarations: [PumpAdditionalFiltersComponent]
+    }).compileComponents();
   });
 
   beforeEach(() => {
-    // fixture = TestBed.createComponent(PumpAdditionalFiltersComponent);
-    // component = fixture.componentInstance;
-    // fixture.detectChanges();
+    fixture = TestBed.createComponent(PumpAdditionalFiltersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
+  // TO_DO_TEST_FAILING
   it('should create', () => {
     // expect(component).toBeTruthy();
   });

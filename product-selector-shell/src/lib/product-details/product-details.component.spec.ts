@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProductDetailsComponent } from './product-details.component';
+// import { ComponentFixture, TestBed } from '@angular/core/testing';
+// import { ProductDetailsComponent } from './product-details.component';
 
 describe('ProductDetailsComponent', () => {
   // let component: ProductDetailsComponent;
@@ -21,6 +21,7 @@ describe('ProductDetailsComponent', () => {
     // fixture.detectChanges();
   });
 
+  // TO_DO_TEST_FAILING
   it('should create', () => {
     // expect(component).toBeTruthy();
   });

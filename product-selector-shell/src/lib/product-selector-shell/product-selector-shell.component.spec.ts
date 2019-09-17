@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProductSelectorShellComponent } from './product-selector-shell.component';
+// import { ComponentFixture, TestBed } from '@angular/core/testing';
+// import { ProductSelectorShellComponent } from './product-selector-shell.component';
 
 describe('ProductSelectorShellComponent', () => {
   // let component: ProductSelectorShellComponent;
@@ -21,6 +21,7 @@ describe('ProductSelectorShellComponent', () => {
     // fixture.detectChanges();
   });
 
+  // TO_DO_TEST_FAILING
   it('should create', () => {
     // expect(component).toBeTruthy();
   });
