@@ -1,4 +1,4 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
@@ -8,7 +8,8 @@ import {
   fakeAsync,
   tick
 } from '@angular/core/testing';
-
+import { TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
 import {
@@ -33,6 +34,8 @@ describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
   let service: ErrorHandlerService;
+  let spyUse: jasmine.Spy;
+  let translate: TranslateService;
 
   const storeMock = {
     pipe() {
@@ -68,7 +71,8 @@ describe('TreeViewComponent', () => {
         SharedLoadingScreenModule,
         HttpClientTestingModule,
         DxTooltipModule,
-        DxTextBoxModule
+        DxTextBoxModule,
+        TranslateModule.forRoot()
       ],
       providers: [
         { provide: Store, useValue: storeMock },
@@ -83,6 +87,8 @@ describe('TreeViewComponent', () => {
     component = fixture.componentInstance;
     service = TestBed.get(ErrorHandlerService);
     fixture.detectChanges();
+    translate = TestBed.get(TranslateService);
+    spyUse = spyOn(translate, 'use');
   });
 
   afterEach(() => {
