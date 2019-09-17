@@ -26,33 +26,32 @@
   "pressureStage": "Pressure stage",
   "diameter": "Diameter",
   "Server error": {
-    "type": "error",
     "title": "Server error",
     "message": "There seems to be a problem connecting to the server.",
     "linkMessage": "Try again"
   },
   "Web address not found": {
-    "type": "warning",
     "title": "Web address not found",
     "message": "The content you’re trying to access is no longer available.",
     "linkMessage": ""
   },
   "General error": {
-    "type": "error",
     "title": "General error",
     "message": "An unknown error has occurred.",
     "linkMessage": "Try again"
   },
   "Log in needed": {
-    "type": "error",
     "title": "Log in needed",
     "message": "There seems to be an authorization problem. Please",
     "linkMessage": "log in"
   },
   "No Data": {
-    "type": "warning",
     "title": "No Data",
     "message": "The selected content isn’t available. Please try a different selection",
     "linkMessage": ""
-  }
+  },
+  "noManufacturers": "No Manufacturers",
+  "noPlsMessage": "No product line selected",
+  "noResultsMessage": "No results",
+  "noDataToDisplay": "No data to display"
 }
