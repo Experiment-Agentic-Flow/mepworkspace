@@ -51,9 +51,7 @@ export class PropertiesTableComponent implements OnInit {
   isDeselection: boolean;
   selectedProductLineId: string;
   searchValuesMap: { [property: string]: string } = {};
-  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
-    status: NO_CONTENT
-  });
+  noResultMessage = 'No results';
   trySelectTimeout: any;
   readonly totalColumnsNumberRef = 3;
   readonly diameterSign = 'Ø';
@@ -581,7 +579,7 @@ export class PropertiesTableComponent implements OnInit {
     const searchResult = this.getListComponent(index);
     return searchResult &&
       searchResult.items.length === 0 &&
-      searchResult.noDataText === util.noResultsMessage
+      searchResult.noDataText === this.translate.instant(util.noResultsMessage)
       ? true
       : false;
   }
