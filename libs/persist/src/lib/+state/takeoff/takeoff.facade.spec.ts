@@ -166,8 +166,8 @@ describe('TakeoffFacade', () => {
 
 
         expect(takeoffViewMock).toBeDefined;
-        expect(Number(footerPriceTotal)).toEqual(0.00);
-        expect(Number(footerLaborTotal)).toEqual(0.000);
+        expect(Number(footerPriceTotal)).toEqual(2.00);
+        expect(Number(footerLaborTotal)).toEqual(2.000);
         done();
       } catch (err) {
         done.fail(err);
