@@ -12,6 +12,14 @@ export const readAttributeSets = 'attributeSets';
 export const readCatalogArticle = 'catalogArticle';
 export const readData = 'data';
 
+//translation key for placeholder labels
+export const noPlsMessage = 'noPlsMessage';
+export const noResultsMessage = 'noResultsMessage';
+export const noDataToDisplay = 'noDataToDisplay';
+
+export const noPropValue = '-';
+export const emptyString = '';
+
 // translation keys are needed in categoriesMap
 export const incomingDiameterTranslateKey = 'incomingDiameter';
 export const outgoingDiameterTranslateKey = 'outgoingDiameter';
@@ -43,7 +51,7 @@ export const categories: Map<string, Property[]> = new Map([
       }
     ]
   ],
-   [
+  [
     'bend_to_test_error',
     [
       {
