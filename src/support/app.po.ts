@@ -54,7 +54,7 @@ export class AppPage {
   getLoadingScreen() {
     return element(by.className('show-loading-tree'));
   }
-  
+
   // TOOLTIP
   getDiameterSign() {
     return element.all(by.id('diameterSign1'));

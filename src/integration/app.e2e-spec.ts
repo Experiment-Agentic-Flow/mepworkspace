@@ -125,7 +125,7 @@ describe('Element Selector', async () => {
   // FILTERS
   it('Should check if the fitting is changed', async () => {
     await page.getFittingsFilter().click();
-    let previousSelectedElement = await page
+    const previousSelectedElement = await page
       .getFittingsFilter()
       .getAttribute(valueAttribute);
     const secondFittingInList = await page
@@ -137,7 +137,7 @@ describe('Element Selector', async () => {
       .getItems()
       .get(1)
       .click();
-    let currentSelectedElement = await page
+    const currentSelectedElement = await page
       .getFittingsFilter()
       .getAttribute(valueAttribute);
     expect(currentSelectedElement).toEqual(secondFittingInList);
