@@ -429,7 +429,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     itemsFiltered(items: Item[]){
-        // TODO: Remember filtering for add, delete and change items
         this.buildItemRows(items);
     }
 
