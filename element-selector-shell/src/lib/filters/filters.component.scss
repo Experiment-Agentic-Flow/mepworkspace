@@ -188,8 +188,15 @@
 
 ::ng-deep.red-margins {
   border: 1px solid $col_trimble_red !important;
+
   ::ng-deep.dx-dropdowneditor-icon {
     line-height: 18px !important;
+  }
+}
+
+::ng-deep.dx-field-value {
+  .dx-selectbox.red-margins.dx-dropdowneditor-active {
+    border-bottom: 1px solid transparent !important;
   }
 }
 

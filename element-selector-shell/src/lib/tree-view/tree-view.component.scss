@@ -167,12 +167,17 @@
     }
   }
 
-  ::ng-deep.dx-treeview-toggle-item-visibility:before {
-    width: 18px !important;
-  }
-
   ::ng-deep.dx-treeview-toggle-item-visibility {
     width: 18px;
+    font-size: 19px;
+    line-height: 25px;
+    &:before {
+      width: 18px !important;
+      font-size: 19px;
+      line-height: 25px;
+      margin-left: -9px !important;
+      color: $col_trimble_gray;
+    }
   }
 }
 
