@@ -113,9 +113,11 @@ export class BsConfirmModalComponent extends BsBaseModal {
   onKeyDown(event: KeyboardEvent) {
     if (this.validatorBlur) {
       if (event.keyCode == Key.Enter) {
-        this.validatorBlur(this);
-        if (!this.hasError) {
-          this.onOk();
+        if (this.hasChanges) {
+          this.validatorBlur(this);
+          if (!this.hasError) {
+            this.onOk();
+          }
         }
       } else if (event.keyCode == Key.Tab) {
         this.validatorBlur(this);
