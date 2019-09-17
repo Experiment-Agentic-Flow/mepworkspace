@@ -75,7 +75,7 @@ export class ChipWbsBoxComponent {
 
   ngOnInit(): void {
     this.placeHolderCache = this.placeHolder;
-    this.inputId = this.id + "-input";
+    this.inputId = this.id + '-input';
   }
 
   ngAfterViewInit() {
@@ -102,19 +102,17 @@ export class ChipWbsBoxComponent {
   }
 
   private addChips() {
-    this.itemsSource
-      .sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name)))
-      .forEach(i => {
-        this.addChip(i);
+    this.itemsSource.forEach(i => {
+      this.addChip(i);
 
-        // Apply selection (esp. after coming back from step 2)
-        if (this.isReadOnly === true) {
-          if (this.selectedWbsIds.length > 0) {
-            let id = this.selectedWbsIds.firstOrDefault(wid => wid == i.id);
-            if (id) this.chipSelector.chipClicked(id, false, this.items);
-          }
+      // Apply selection (esp. after coming back from step 2)
+      if (this.isReadOnly === true) {
+        if (this.selectedWbsIds.length > 0) {
+          let id = this.selectedWbsIds.firstOrDefault(wid => wid == i.id);
+          if (id) this.chipSelector.chipClicked(id, false, this.items);
         }
-      });
+      }
+    });
   }
 
   private costCenterExists(updatedChipItem: ChipItem): boolean {
@@ -123,7 +121,7 @@ export class ChipWbsBoxComponent {
   }
 
   updateChipItem(updatedChipItem: ChipItem) {
-    if (this.costCenterExists(updatedChipItem)){
+    if (this.costCenterExists(updatedChipItem)) {
       this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
       this.onErrorValidator.emit(this.textInput.hasError);
       return;
@@ -166,14 +164,14 @@ export class ChipWbsBoxComponent {
       if (this.items.length > 1) {
         const first = this.items[0];
         const ln = first.text.toLocaleLowerCase();
-  
-        for (let i = 1; i < this.items.length; i++){
+
+        for (let i = 1; i < this.items.length; i++) {
           if (ln === this.items[i].text.toLocaleLowerCase()) {
             return;
           }
         }
       }
-      
+
       // Clear error
       this.textInput.errorCode = '';
       this.onErrorValidator.emit(false);
@@ -186,7 +184,7 @@ export class ChipWbsBoxComponent {
     this.placeHolderText();
     this.calculateWidth();
     this.checkClearDuplicateError();
-    
+
     this.onEditCostCenterRemove.emit(item.id);
   }
 
@@ -213,7 +211,7 @@ export class ChipWbsBoxComponent {
     } else {
       elem.style.width = 'auto';
     }
-    
+
     if (this.items.length === 0 && elem.value.length === 0) {
       elem.style.width = '100%';
     }
@@ -291,8 +289,7 @@ export class ChipWbsBoxComponent {
     // For ellipsis input to work on Edge
     // https://github.com/OfficeDev/office-ui-fabric-react/issues/831
     const input = document.getElementById(this.inputId) as HTMLInputElement;
-    if (input)
-      input.readOnly = !newFocusState || this.isReadOnly;
+    if (input) input.readOnly = !newFocusState || this.isReadOnly;
   }
 
   onFocus() {
@@ -517,19 +514,18 @@ export class ChipWbsBoxComponent {
     if (error.code.length > 0) {
       this._costCenterErrorCode = error.code;
       this._costCenterErrorArgs = error.args;
-    }
-    else {
+    } else {
       this._costCenterErrorCode = undefined;
     }
-    
+
     this.onErrorValidator.emit(error.code.length > 0);
   }
 
-  get costCenterErrorCode(){
-    return this.textInput.hasError? this.textInput.errorCode : this._costCenterErrorCode;
+  get costCenterErrorCode() {
+    return this.textInput.hasError ? this.textInput.errorCode : this._costCenterErrorCode;
   }
   get costCenterErrorArgs() {
-    return this.textInput.hasError? this.textInput.errorArgs : this._costCenterErrorArgs;
+    return this.textInput.hasError ? this.textInput.errorArgs : this._costCenterErrorArgs;
   }
 
   private _costCenterErrorCode: string;
