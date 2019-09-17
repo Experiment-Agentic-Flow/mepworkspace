@@ -218,6 +218,9 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     }
 
     const value = this.name.value.trim();
+    // Set it back
+    this.name.value = value;
+    
     if (value.length > 0 && value.length < CostLibraryCreationComponentConsts.minLengths.costLibraryName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.costLibraryName };
@@ -230,9 +233,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
         return false;
       }
     }
-
-    // Set it back
-    this.name.value = value;
 
     return true;
   }

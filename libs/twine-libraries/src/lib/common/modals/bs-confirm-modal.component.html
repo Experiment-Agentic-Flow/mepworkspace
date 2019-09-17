@@ -10,12 +10,10 @@
           <div class="centerVertical modal-input-outer-div" style="margin: auto; height: 70px">
                 <div id="label-{{id}}" class="modal-input-div">{{inputLabel}}</div>
                 <div id="name-text-{{id}}" style="margin-right: 5px">
-                    <input type="text" *ngIf="!inputLogic" id="logic-{{id}}" class="delete-textinput" [(ngModel)]="inputText" (keyup)="onKeyUp($event)">
-                    
-                    <text-input *ngIf="inputLogic" [id]="'logic-' + id" [textInput]="inputLogic" placeHolder="" #textInput
-                        [maxLength]="inputLength" [escapeKeyReverts]="true" [title]="inputTooltip"
-                        (initialized)="textInput.autoFocus(false)">
-                    </text-input>
+                    <input type="text" id="logic-{{id}}" 
+                        class="delete-textinput" [style.border-bottom]="borderBottom" [(ngModel)]="value" [title]="inputTooltip" [maxlength]="inputLength"
+                        (keydown)="onKeyDown($event)" (focus)="focused=true" (focusout)="onFocusOut()">
+                    <text-input-error id="{{id}}Error" [code]="errorCode" [args]="errorArgs"></text-input-error>
                 </div>
             </div>
 

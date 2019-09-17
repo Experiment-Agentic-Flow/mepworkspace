@@ -90,8 +90,12 @@ export class DataEntryComponent implements OnInit, OnChanges {
         return this.logic.dataEntryInfo.fieldName == "";
     }
 
+    get isReadOnly(): boolean {
+      return  (this.logic.isNewItem  && ! this.logic.required);
+    }
+
     get disabled(): boolean {
-        if (this.logic.isNewItem === true) {
+        if (this.logic.isNewItem === true && ! this.isTextInput) {
             return this.logic.required !== true;
         }
         return this.isLocked;

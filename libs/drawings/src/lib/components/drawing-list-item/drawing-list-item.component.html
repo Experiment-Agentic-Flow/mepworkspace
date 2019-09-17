@@ -1,8 +1,9 @@
 <form #drawingEditForm="ngForm" data-save="false" [attr.id]="'drawing_' + index">
   <div class="row row-holder" [ngClass]="{'editing' : isEditing}">
-    <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container"
-      *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing)">
-      <img data-test="drawing-thumbnail" class="w-100 img-fluid" src="{{drawing.thumbnailPath}}" />
+    <div class="col-3 image-container" [ngClass]="drawing.rotation % 180 == 0 ? 'drawing-preview-thumbnail':'drawing-preview-thumbnail-rotated'" 
+    data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing)">
+      <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" [ngStyle]="{ 'transform' : 'rotate(' + drawing.rotation + 'deg)' }"
+      [ngClass]="drawing.rotation % 180 == 0 ? 'w-100 img-fluid':'h-100'" /> 
 
       <i class="ticons ticons-expand_content thumbnail-expand"></i>
     </div>

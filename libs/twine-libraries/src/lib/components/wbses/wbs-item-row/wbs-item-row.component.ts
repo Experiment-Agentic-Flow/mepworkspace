@@ -29,6 +29,23 @@ export class WbsItemRowComponent implements OnInit {
   @Output() childLevels = new EventEmitter<any>();
   @Output() onExpandOrCollapse = new EventEmitter();
 
+  @Input('isDeleteConfirmationOpen')
+  set setIsDeleteConfirmationOpen(value: boolean) {
+    if (this.wbs && this.isDeleteConfirmationOpen && !value) {
+      this.isDeleteConfirmationOpen = value;
+      this.validateCodeBlur();
+      this.validateDescriptionBlur();
+
+      if (this.wbs.code.hasError) {
+        this.wbs.codeInput.input.nativeElement.focus();
+      } else if (this.wbs.name.hasError) {
+        this.wbs.descriptionInput.input.nativeElement.focus();
+      }
+    } else {
+      this.isDeleteConfirmationOpen = value;
+    }
+  }
+
   @ViewChild('textCode', { static: false })
   set setTextCode(value: TextInputComponent) {
     if (this.wbs) {
@@ -58,6 +75,7 @@ export class WbsItemRowComponent implements OnInit {
   lastModified: Date;
   lastModifiedBy: string;
   rowSelected: boolean = false;
+  isDeleteConfirmationOpen: boolean;
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
     // Mock units data
@@ -102,23 +120,8 @@ export class WbsItemRowComponent implements OnInit {
     this.onMoreMenu.emit(key);
   }
 
-  private _keyCantDeleteModal: string = '#cantDeleteModal';
-
-  //To display popup
-  showDeletePopup() {
-    this._keyCantDeleteModal = '#cantDeleteModal';
-    this._keyCantDeleteModal = this._keyCantDeleteModal + this.wbs.id;
-    $(this._keyCantDeleteModal).show();
-  }
-
-  //To hide delete popup
-  hideDeletePopup() {
-    $(this._keyCantDeleteModal).hide();
-    this.value = '';
-  }
-
   //Deleting wbs
-  deleteWbsTypes() { }
+  deleteWbsTypes() {}
 
   //Enable or disable delete button in the popup
   get deleteButtonDisabled() {
@@ -241,13 +244,20 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   validateDescriptionBlur(): boolean {
+    if(this.isDisabled) return;
+
+    if (this.isDeleteConfirmationOpen) {
+      this.wbs.name.errorCode = '';
+      return true;
+    }
+
     if (!this.wbs.code.hasError) {
       if (!this.wbs.name.hasValue || this.wbs.name.value.trim() == '') {
         this.wbs.name.errorCode = 'FieldDataError_FieldIsRequired';
         return false;
       }
     }
-    
+
     return this.wbs.name.hasError;
   }
 
@@ -262,25 +272,31 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   validateCodeBlur(): boolean {
+    if(this.isDisabled) return;
+
+    if (this.isDeleteConfirmationOpen) {
+      this.wbs.code.errorCode = '';
+      return true;
+    }
+
     if (!this.wbs.code.hasValue || this.wbs.code.value.trim() == '') {
       this.wbs.code.errorCode = 'FieldDataError_FieldIsRequired';
       this.wbs.name.errorCode = '';
       this.wbs.name.focused = false;
       return false;
     }
-
-    if (this.wbs.code.dirty) {
-      if (this.allWbsLevels.any(
+    if (
+      this.allWbsLevels.any(
         r =>
           r.id !== null &&
           r.id !== this.wbs.id &&
           r.code.value.trim().toLowerCase() === this.wbs.code.value.trim().toLowerCase()
-      )) {
-        this.wbs.code.errorCode = 'FieldDataError_WbsItemCodeAlreadyExists';
-        this.wbs.name.errorCode = '';
-        this.wbs.name.focused = false;
-        return false;
-      }
+      )
+    ) {
+      this.wbs.code.errorCode = 'FieldDataError_WbsItemCodeAlreadyExists';
+      this.wbs.name.errorCode = '';
+      this.wbs.name.focused = false;
+      return false;
     }
 
     return this.wbs.code.hasError;

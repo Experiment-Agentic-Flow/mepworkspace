@@ -4,13 +4,11 @@ import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { TicksheetPage } from '../pages/ticksheet.page';
-import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 
 describe('Manage drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const ticksheetPage = new TicksheetPage();
     const estimateName = generateUniqueName('ManageDrawingsTests');
-    const drawingName = 'E4.05 Roof Level Power Plan';
     const secondaryNavigationPage = new SecondaryNavigationPage();
 
     beforeAll(async () => {
@@ -26,15 +24,15 @@ describe('Manage drawings tests', () => {
 
     it('Test01 - ensure that "Manage Drawings" option is displayed on ticksheet page', async () => {
         await ticksheetPage.clickSelectDrawingBox();
-        await expect(ticksheetPage.manageDrawingsOption.isDisplayed()).toBeTruthy();
+        await expect(ticksheetPage.manageDrawingsListOption.isDisplayed()).toBeTruthy();
     });   
 
     it('Test02 - ensure that correct text is displayed for "Manage Drawings" option in the drop down list', async () => {
-        await expect(ticksheetPage.manageDrawingsOption.getText()).toEqual('Manage Drawing List');
+        await expect(ticksheetPage.manageDrawingsListOption.getText()).toEqual('Manage Drawing List');
     });
 
     it('Test03 - ensure that when "Manage Drawings" option is clicked, manage drawing list pop up is displayed', async () => {
-        await ticksheetPage.clickManageDrawingsOption();
+        await ticksheetPage.clickManageDrawingsListOption();
         await expect(ticksheetPage.manageDrawingsPopUp.isDisplayed()).toBeTruthy();
     });
 
@@ -47,5 +45,4 @@ describe('Manage drawings tests', () => {
         await ticksheetPage.cancelChangesButton.click();
         await expect(ticksheetPage.manageDrawingsPopUp.isDisplayed()).toBeFalsy();
     });
-
 })
