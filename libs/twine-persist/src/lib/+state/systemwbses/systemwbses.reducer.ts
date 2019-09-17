@@ -1,5 +1,4 @@
 import { SystemwbsesAction, SystemwbsesActionTypes } from './systemwbses.actions';
-import { WbsTypeDto } from '../../wbses/models/wbstype.model';
 
 export const SYSTEMWBSES_FEATURE_KEY = 'systemwbses';
 
@@ -38,6 +37,7 @@ export interface WbsEntity {
   workBreakDownTypeId: string; 
   lastModified: Date;
   lastModifiedBy: string;
+  isOnline: boolean;
   created: Date;
 }
 

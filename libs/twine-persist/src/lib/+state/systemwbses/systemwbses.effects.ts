@@ -10,13 +10,13 @@ import {
   SystemwbsesActionTypes,
   CreateWbsType,
   WbsTypeCreateError,
-  UpdateWbsType,
   WbsTypeUpdated,
   WbsTypeUpdateError,
   SelectWbsTypes,
+  UpdateWbsType,
   WbsTypesSelected
 } from './systemwbses.actions';
-import { map, mergeMap } from 'rxjs/operators';
+import { map, mergeMap,mapTo } from 'rxjs/operators';
 import { WbsTypeService } from '../../wbses/services/wbstype.service';
 
 @Injectable()
