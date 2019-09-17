@@ -7,6 +7,7 @@ import { Component } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { ItemDetailsComponent } from '../../components/item-details/item-details.component';
 import { DevExtremeModule } from 'devextreme-angular';
+import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
@@ -84,5 +85,15 @@ describe('SearchItemComponent', () => {
 
     expect(itemDetailsComponent).toBeDefined();
     expect(itemDetailsComponent).not.toBe(null);
+  });
+
+  it('should set selectedItemDetails when showItemDetailsis called ', () => {
+    expect(component.selectedItemDetails).toBeUndefined;
+
+    const intialItem: LuckinsFittingViewModel = <any>{tSIItemCode:"code123"};
+    component.showItemDetails(intialItem);
+
+    expect(component.selectedItemDetails).toBeDefined();
+    expect(component.selectedItemDetails).toEqual(intialItem);
   });
 });
