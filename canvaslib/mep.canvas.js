@@ -36544,9 +36544,8 @@ var MEPCanvas = (function(self) {
           }
         }
       }
+      self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external, groupId: options.groupId } });
       resetToolState();
-      // self.cancelRunCallBack(external);
-      self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
     }
 
     function resetToolState() {
