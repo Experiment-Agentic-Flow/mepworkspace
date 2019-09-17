@@ -30,11 +30,12 @@
   border-radius: 50%;
   display: inline-block;
 }
-.white-icon {
+.status-text {
    top: 9px;
   right: 6px;
-  // color: white;
   font-size: 14px;
+  margin-left: 30px;
+  font-style: normal;
 }
 .offline-indicator {
   height: 15px;

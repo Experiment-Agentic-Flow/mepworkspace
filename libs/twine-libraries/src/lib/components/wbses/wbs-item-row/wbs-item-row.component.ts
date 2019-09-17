@@ -76,7 +76,6 @@ export class WbsItemRowComponent implements OnInit {
   lastModifiedBy: string;
   rowSelected: boolean = false;
   isDeleteConfirmationOpen: boolean;
-  isOnline: boolean;
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
     // Mock units data

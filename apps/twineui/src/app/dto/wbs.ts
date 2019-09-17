@@ -14,5 +14,4 @@ export class WbsDto {
     workBreakDownTypeId: string;
     lastModified: Date;
     lastModifiedBy: string;
-    isOnline: boolean;
 }

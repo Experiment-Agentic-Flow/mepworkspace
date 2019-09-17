@@ -66,10 +66,11 @@
               </div>
               <div class="col-2 status" (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)"
                 tabindex="0">
-                <div *ngIf="x.type === 'wbs'" id="status-indicator" [ngClass]="(y.isOnline)? 'online-indicator' : 'offline-indicator'">
+                <div *ngIf="x.type === 'wbs'" id="status-indicator"
+                  [ngClass]="(y.isOnline)? 'online-indicator' : 'offline-indicator'">
+                  <span><i id="online-icon" *ngIf="y.isOnline" class="ticons ticons status-text"> Online</i></span>
+                  <span><i id="offline-icon" *ngIf="!y.isOnline" class="ticons ticons status-text"> Offline</i></span>
                 </div>
-                <i id="online-icon" *ngIf="y.isOnline" class="ticons ticons white-icon">  Online</i>
-                <i id="offline-icon" *ngIf="!y.isOnline" class="ticons ticons white-icon">  Offline</i>
               </div>
               <div *ngIf="x.type === 'wbs'" class="col-auto more-menu"
                 style="background-color:#F9F9FB; float: right; cursor: pointer; text-align: right;margin-left:80px;">
