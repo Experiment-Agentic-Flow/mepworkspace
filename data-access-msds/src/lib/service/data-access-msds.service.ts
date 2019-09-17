@@ -46,29 +46,19 @@ export class DataAccessMsdsService {
   /**
    * Manufacturer url of msds service
    */
-  private readonly manufacturerUrl = `${
-    this.baseUrl
-  }ManufacturerCollections/list?CurrentPage=
-                                      ${this.firstPage}&ItemsOnPage=${
-    this.maxStep
-  }`;
+  private readonly manufacturerUrl = `${this.baseUrl}ManufacturerCollections/list?CurrentPage=
+                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Product line url of msds service
    */
-  private readonly productLineUrl = `${
-    this.baseUrl
-  }ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
-    this.maxStep
-  }`;
+  private readonly productLineUrl = `${this.baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Sheet url of msds service
    */
   private readonly sheetUrl = (discipline: string, categories: string[]) => {
-    let newUrl = `${this.baseUrl}SheetCollections/list?CurrentPage=${
-      this.firstPage
-    }&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer`;
+    let newUrl = `${this.baseUrl}SheetCollections/list?CurrentPage=${this.firstPage}&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer`;
 
     if (categories.length > 0) {
       let filterUrl = this.stringEmpty;
@@ -185,9 +175,7 @@ export class DataAccessMsdsService {
   getCollectionList(fitting: string, productLine: string): Observable<any> {
     if (fitting && productLine) {
       const url =
-        `${this.baseUrl}ComponentCollections/list?CurrentPage=${
-          this.firstPage
-        }&ItemsOnPage=${this.maxStep}&Filters=` +
+        `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}&Filters=` +
         encodeURIComponent(
           `item.data.category="${fitting.toUpperCase()}"&&item.data.productLine="${productLine}"`
         );
@@ -215,6 +203,11 @@ export class DataAccessMsdsService {
       manufacturers.forEach(manufacturer => {
         filters += `item.data.manufacturer="${manufacturer}"||`;
       });
+      if (filters.endsWith('||')) {
+        filters = filters.substring(0, filters.length - 2);
+      }
+      filters += filters.includes('(') ? ')' : '';
+      filters += '&&';
     }
 
     if (categories && categories.length > 0) {
@@ -231,9 +224,7 @@ export class DataAccessMsdsService {
 
     if (filters) {
       return (
-        `${
-          this.baseUrl
-        }ComponentCollections/list?CurrentPage=${currentPage}&&ItemsOnPage=${itemsOnPage}&&Filters=` +
+        `${this.baseUrl}ComponentCollections/list?CurrentPage=${currentPage}&&ItemsOnPage=${itemsOnPage}&&Filters=` +
         encodeURIComponent(filters)
       );
     }
@@ -259,9 +250,7 @@ export class DataAccessMsdsService {
     categories: string[],
     manufacturers: string[]
   ): Observable<Array<any>> {
-    let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${
-      this.firstPage
-    }&ItemsOnPage=${this.maxStep}
+    let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}
     &Fields=attributeSets.catalogArticle.data.Diameter1,item.data.category,item.data.manufacturer,item.data.productLine&Filters=`;
 
     let filters = '';
