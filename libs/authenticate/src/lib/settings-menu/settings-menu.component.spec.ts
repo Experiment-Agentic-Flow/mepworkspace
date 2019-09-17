@@ -136,7 +136,7 @@ describe('SettingsMenuComponent', () => {
       fixture.detectChanges();
 
       const mcaaLinkDateLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-link-date']");
-      expect(mcaaLinkDateLabel.innerHTML).toContain('key expired');
+      expect(mcaaLinkDateLabel.innerHTML).toContain('Key expired');
     });
   })
 });
