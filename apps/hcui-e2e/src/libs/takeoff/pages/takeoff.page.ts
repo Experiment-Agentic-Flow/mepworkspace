@@ -1,4 +1,4 @@
-import{ browser, by, promise } from 'protractor';
+import { browser, by, promise } from 'protractor';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 
@@ -13,21 +13,25 @@ export class TakeoffPage {
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     navigateSummaryButton = browser.element(by.id('btnNavigateSummary'));
-    
-    async navigateTo() {
-        await browser.get(browser.baseUrl + '/takeoff');
-        await this.hasPageLoaded();
-     }
+    beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
 
-     async hasPageLoaded() {
+    async clickBeginTakeoffButton(): Promise<void> {
+        await this.beginTakeoffButton.click();
+        const ec = browser.ExpectedConditions;
+        await browser.wait(ec.or(
+            ec.urlIs(browser.baseUrl + '/ticksheet'),
+            ec.urlIs(browser.baseUrl + '/takeoff')), 120000);
+    }
+
+    async hasPageLoaded() {
         const ec = browser.ExpectedConditions;
         await <any>browser.wait(ec.or(ec.urlIs(TakeoffPage.pageUrl), ec.urlContains('ticksheet')), 120000);
-     }
+    }
 
-    isMenuButtonDisplayed() : any {
-        this.menuButton.isDisplayed().then(()=>{
+    isMenuButtonDisplayed(): any {
+        this.menuButton.isDisplayed().then(() => {
             return true;
-        },()=>{
+        }, () => {
             return false
         })
     }
@@ -40,12 +44,12 @@ export class TakeoffPage {
         await browser.actions().mouseMove(this.drawingsDropDownLink).perform();
         await this.drawingsDropDownLink.click();
 
-        if(waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings',120000);
+        if (waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
     }
 
     async clickSummaryLink() {
         await this.summaryDropDownLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/summary',20000);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 20000);
     }
 
     async clickSystmesLink() {
