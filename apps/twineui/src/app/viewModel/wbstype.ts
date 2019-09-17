@@ -14,7 +14,7 @@ export class WbsTypeVM {
     lastModifiedBy: string;
     lastModified: Date;
     created: Date;
-    isOnline: Boolean;
+    isOnline: boolean;
 
   static fromDto(dto: WbsTypeDto | WbsTypeEntity): WbsTypeVM {
     const vm = new WbsTypeVM();
