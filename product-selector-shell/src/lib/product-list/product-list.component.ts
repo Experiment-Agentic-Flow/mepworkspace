@@ -130,6 +130,20 @@ export class ProductListComponent implements OnInit, OnDestroy {
           };
           this.cachedEntities.push(entity);
         });
+        this.cachedEntities.sort((e1, e2) => {
+          return e1.manufacturerName.toLocaleLowerCase() >
+            e2.manufacturerName.toLocaleLowerCase()
+            ? 1
+            : e1.manufacturerName.toLocaleLowerCase() ===
+              e2.manufacturerName.toLocaleLowerCase()
+            ? e1.category.toLocaleLowerCase() > e2.category.toLocaleLowerCase()
+              ? 1
+              : e1.category.toLocaleLowerCase() ===
+                e2.category.toLocaleLowerCase()
+              ? 0
+              : -1
+            : -1;
+        });
       });
   }
   ngOnDestroy(): void {
