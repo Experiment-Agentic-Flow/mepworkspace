@@ -1,7 +1,7 @@
 import { GridColumn } from './../models/grid-column.model';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
-import { TicksheetService, TakeoffFacade } from '@hcworkspace/persist';
+import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { of } from 'rxjs';
 import { FittingDataFilter } from '@hcworkspace/content-data';
@@ -179,4 +179,94 @@ describe('ContentDataService', () => {
 
     expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
   });
+
+  it('should set value to onItemToSearch when searchItemProvided is called', inject(
+    [ContentDataService],
+    (service: ContentDataService) => {
+      service.searchItemProvided('test');
+      service.onItemToSearch.subscribe(message => {
+        expect(message).toBe('test');
+      });
+    }
+  ));
+
+  it('should set value to jobItemStatus$ when setJobItemStatus is called', inject(
+    [ContentDataService],
+    (service: ContentDataService) => {
+      service.setJobItemStatus(true);
+      service.jobItemStatus$.subscribe(message => {
+        expect(message).toBe(true);
+      });
+    }
+  ));
+
+  it('should set value to searchItemStatus$ when setSearchItemStatus is called', inject(
+    [ContentDataService],
+    (service: ContentDataService) => {
+      service.setSearchItemStatus(true);
+      service.searchItemStatus$.subscribe(message => {
+        expect(message).toBe(true);
+      });
+    }
+  ));
+
+  it('should set value to fittingId$ when setFittingEntryId is called', inject(
+    [ContentDataService],
+    (service: ContentDataService) => {
+      service.setFittingEntryId('test');
+      service.fittingId$.subscribe(message => {
+        expect(message).toBe('test');
+      });
+    }
+  ));
+
+  it('should set value to showItemDetails$ when showItemDetails is called', inject(
+    [ContentDataService],
+    (service: ContentDataService) => {
+      service.showItemDetails(true);
+      service.showItemDetails$.subscribe(message => {
+        expect(message).toBe(true);
+      });
+    }
+  ));
+
+  it('should set value to showDetailsSpinner$ when showDetailsSpinner is called', inject(
+    [ContentDataService],
+    (service: ContentDataService) => {
+      service.showDetailsSpinner(true);
+      service.showDetailsSpinner$.subscribe(message => {
+        expect(message).toBe(true);
+      });
+    }
+  ));
+
+  it('should set value to noDataDetailsText$ when setNoDataDetailsText is called', inject(
+    [ContentDataService],
+    (service: ContentDataService) => {
+      service.setNoDataDetailsText('test');
+      service.noDataDetailsText$.subscribe(message => {
+        expect(message).toBe('test');
+      });
+    }
+  ));
+
+  it('should set value to showGridSpinner$ when showGridSpinner is called', inject(
+    [ContentDataService],
+    (service: ContentDataService) => {
+      service.showGridSpinner(true);
+      service.showGridSpinner$.subscribe(message => {
+        expect(message).toBe(true);
+      });
+    }
+  ));
+
+  it('should set value to noDataGridText$ when setNoDataGridText is called', inject(
+    [ContentDataService],
+    (service: ContentDataService) => {
+      service.setNoDataGridText('test');
+      service.noDataGridText$.subscribe(message => {
+        expect(message).toBe('test');
+      });
+    }
+  ));
 });

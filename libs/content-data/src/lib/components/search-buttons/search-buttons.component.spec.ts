@@ -38,6 +38,14 @@ describe('SearchButtonsComponent', () => {
     },
     get jobItemStatus$() {
       return of(true);
+    },
+    showItemDetails: () => {},
+    get showItemDetails$() {
+      return of(true);
+    },
+    setNoDataDetailsText: () => {},
+    get noDataDetailsText$() {
+      return of(true);
     }
   };
 
@@ -80,6 +88,24 @@ describe('SearchButtonsComponent', () => {
     component.onCancel();
 
     expect(clearContentDataSpy).toHaveBeenCalled();
+  });
+
+  it('should clear itemDetails on cancel', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+    component.onCancel();
+
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should setNoDataDetailsText on cancel', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const detailsTextSpy = spyOn(service, 'setNoDataDetailsText');
+    component.onCancel();
+
+    expect(detailsTextSpy).toHaveBeenCalledWith('Please select an item to show more details');
   });
 
   it('should search and create new item', () => {
