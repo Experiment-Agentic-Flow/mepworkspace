@@ -19,13 +19,13 @@
           </div>
 
           <div *featureToggle="'TruEst_MCAA_Labor'">
-            <div data-test="mcaa-token-button" id="mcaaTokenButton" class="mcaa-token" (click)="getMCAAToken()">
+            <button data-test="mcaa-token-button" id="mcaaTokenButton" type="button" class="btn btn-special" (click)="getMCAAToken()">
               <div *ngIf="(mcaaToken$ | async) === undefined">Add MCAA Token</div>
               <div *ngIf="(mcaaToken$ | async) !== undefined">Update MCAA Token</div>
-            </div>
+            </button>
             <div data-test="mcaa-link-date" id="mcaaLinkDate" class="mcaa-link-date" *ngIf="(mcaaLinkDate$ | async) !== undefined">
               <div *ngIf="!(mcaaExpired$ | async)">Linked {{mcaaLinkDate$ | async}}</div>
-              <div *ngIf="(mcaaExpired$ | async)">key expired</div>
+              <div *ngIf="(mcaaExpired$ | async)" class="key-expired">Key expired</div>
             </div>
           </div>
         </div>
@@ -41,4 +41,19 @@
       </div>
     </div>
   </div>
+
+  <dx-popup [width]="437" [height]="218" [showTitle]="false" titleTemplate="mcaaAuthenticationTitle" [dragEnabled]="true"
+  [closeOnOutsideClick]="false" [(visible)]="mcaaPopupVisible" id="popupMcaaAuthentication" [showCloseButton]="false"
+  [resizeEnabled]="false" >
+  <div *dxTemplate="let data of 'content'">
+    <mep-mcaa-authentication (cancelled)="onMcaaAuthenticationSaveCancelled()" 
+                  (completedSuccessfully)="onCompletedSuccesfully()"
+                  (failedAuthorisation)="onFailedAuthorisation()"></mep-mcaa-authentication>
+    
+  </div>
+  
+</dx-popup>
+
 </feature-toggle-provider>
+
+

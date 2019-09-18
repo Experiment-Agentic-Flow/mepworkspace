@@ -27,8 +27,7 @@ import {
   AuditTrailRecord,
   CreateJobItemModel,
   CustomSizeData,
-  TakeoffFacade,
-  TakeoffViewModel
+  TakeoffFacade
 } from '@hcworkspace/persist';
 import { ContentDataService } from '@hcworkspace/content-data';
 
@@ -253,12 +252,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         const changedProp = changes[propName];
         if (propName === 'activeCommand') {
           if (!changedProp.currentValue) {
+            this.isEditing = false;
             this.clearPendingRunValues();
           }
           else if (changedProp.currentValue.command === 'changeTool') {
             this.isEditing = true;
           }
           else if (changedProp.currentValue.command === 'cancelRun' && changedProp.currentValue.command === 'endRun') {
+            this.isEditing = false;
             this.clearPendingRunValues();
           }
         }
@@ -478,7 +479,7 @@ endRun() {
       this.tickSheetDataGrid.instance.cancelEditData();
       command = COMMAND.cancelRun;
     }
-
+    this.isEditing = false;
     this.clearPendingRunValues();
 
     if (command) {
@@ -489,7 +490,7 @@ endRun() {
   }
 
   private clearPendingRunValues() {
-    this.isEditing = false;
+   // this.isEditing = false;
     this.runPending = false;
     this.pendingRunTakeoffId = null;
     this.pendingRunId = null;
@@ -516,6 +517,9 @@ endRun() {
   }
 
   checkRowIsValid(idx) {
+    if(!idx){
+      idx = 0;
+    }
     let rows = this.tickSheetDataGrid.instance.getVisibleRows();
     let row = rows[idx];
     if (!row.data.quantity) {//devnote: quantity less than 0/negative is allowed
@@ -544,9 +548,7 @@ endRun() {
     if (command) {
       this.takeoffTicksheetCanvasEvent.emit({ command: command, commandArgs: commandArgs, message: null });
     }
-    //note: delete of row is handled in takeoffComponent onDataChanged for case 'Delete'
-    //this call might still be necessary if the canvas object doesn't exist
-    //todo move canvas command generation to the facade so the delete command is created there
+    this.isEditing = false;
     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
   }
 
@@ -560,6 +562,7 @@ endRun() {
         }
       }
       this.clearPendingRunValues();
+      this.isEditing = false;
     }
   }
 
