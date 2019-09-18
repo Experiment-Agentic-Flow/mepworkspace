@@ -1,26 +1,23 @@
-import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DataGridComponent } from './data-grid.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TicksheetService } from '@hcworkspace/persist';
-import { of, Observable } from 'rxjs';
+import { of } from 'rxjs';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { BusyDirective } from 'libs/utils-common/src/lib/directives/busy.directive';
+import { ContentDataService } from '../../services/content-data.service';
 
 describe('DataGridComponent', () => {
   let component: DataGridComponent;
   let fixture: ComponentFixture<DataGridComponent>;
 
-  const ticksheetService: TicksheetService = <any>{
-    get onItemToSearch() {
-      return of();
-    },
-    searchBuildingData() {
-      return of();
-    }
+  const contentDataServiceStub: ContentDataService = <any>{
+    showItemDetails: () => {},
+    showDetailsSpinner: () => {},
+    setNoDataDetailsText: () => {},
+    showGridSpinner: () => {},
+    setNoDataGridText: () => {}
   };
-
   let contentDataFacade: ContentDataFacade;
   contentDataFacade = <any>{
     get loaded$() {
@@ -53,7 +50,7 @@ describe('DataGridComponent', () => {
       imports: [HttpClientTestingModule, DxDataGridModule],
       declarations: [DataGridComponent, BusyDirective],
       providers: [
-        { provide: TicksheetService, useFactory: () => ticksheetService },
+        { provide: ContentDataService, useFactory: () => contentDataServiceStub },
         { provide: ContentDataFacade, useFactory: () => contentDataFacade }
       ]
     }).compileComponents();
@@ -69,59 +66,69 @@ describe('DataGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call contentDataFacade selectRowItem action with the selected row ID and emit an itemDetailsEvent event with itemDetails', () => {
+  it('should call contentDataFacade selectRowItem and emit itemDetails in itemDetailsEvent', () => {
     const ID = '1234myId';
     const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
 
     spyOn(contentDataFacade, 'selectRowItem');
     spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
     spyOn(component.itemDetailsEvent, 'emit');
-    spyOn(component.displayDetailsSpinner$, 'emit');
-    spyOn(component.noDataDetailsText$, 'emit');
 
+    const service = TestBed.get(ContentDataService);
+    const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+    
     fixture.detectChanges();   
   
     component.rowClicked({ data: { fittingEntryID: ID } });
 
-    expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);
     expect(contentDataFacade.selectRowItem).toHaveBeenCalledWith(ID);
+    expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);  
+
+    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);   
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should emit true on displayDetailsSpinner$ when tsiItemCode is defined', () => {
+  it('should showDetailsSpinner, hide item details and details text when tsiItemCode is defined', () => {
     const ID = '1234myId';
 
-    spyOn(component.displayDetailsSpinner$, 'emit');
+    const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };   
+    spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
+
+    const service = TestBed.get(ContentDataService);
+    const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+    const noDataDetailsTextSpy = spyOn(service, 'setNoDataDetailsText');
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
 
     component.rowClicked({ data: { tsiItemCode: ID } });
-
-    expect(component.displayDetailsSpinner$.emit).toHaveBeenCalledWith(true);
-  });
-
-  it('should emit "" on noDataDetailsText$ when tsiItemCode is defined', () => {
-    const ID = '1234myId';
-
-    spyOn(component.noDataDetailsText$, 'emit');
-
-    component.rowClicked({ data: { tsiItemCode: ID } });
-
-    expect(component.noDataDetailsText$.emit).toHaveBeenCalledWith('');
+    
+    expect(detailsSpinnerSpy).toHaveBeenCalledWith(true);
+    expect(noDataDetailsTextSpy).toHaveBeenCalledWith('');
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
   });
 
   it('should display text "No results found" when results.length = 0', () => {
-    let emits = [];
-    component.noDataGridText$.subscribe(text => emits.push(text));
+    const service = TestBed.get(ContentDataService);
+    const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
+    
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-    expect(emits[0]).toEqual('No results found');
+    expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
   });
 
-  it('displayGridSpinner$ should be initially false', () => {
+  it('showGridSpinner$ should be initially false', () => {
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
-
     spyOnProperty(facade, 'allContentData$').and.returnValue(of([<any>{}]));
 
-    let emits = [];
-    component.displayGridSpinner$.subscribe(state => emits.push(state));
+    const service = TestBed.get(ContentDataService);
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
-    expect(emits[0]).toEqual(false);
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
   });
 });
