@@ -213,11 +213,13 @@ export class PropertiesTableComponent implements OnInit {
 
         const firstFocusedItem = 0;
         const selectebaleList = document.getElementById(util.listId + index);
-        const elements = selectebaleList.getElementsByClassName(
-          util.focusedListItem
-        );
-        if (elements && elements.item(firstFocusedItem)) {
-          elements.item(firstFocusedItem).classList.remove(util.stateFocused);
+        if (selectebaleList) {
+          const elements = selectebaleList.getElementsByClassName(
+            util.focusedListItem
+          );
+          if (elements && elements.item(firstFocusedItem)) {
+            elements.item(firstFocusedItem).classList.remove(util.stateFocused);
+          }
         }
       }
     }

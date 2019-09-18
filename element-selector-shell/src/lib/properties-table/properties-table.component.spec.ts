@@ -498,18 +498,14 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [true, undefined, 1, undefined, 0, undefined],
-      [false, undefined, 0, undefined, 0, undefined],
-      [true, { selectedItems: [{ test: 'test' }] }, 1, undefined, 0, undefined],
+      [true, undefined, 1, undefined, undefined, 0, undefined],
+      [false, undefined, 0, undefined, undefined, 0, undefined],
       [
         true,
         { selectedItems: [{ test: 'test' }] },
         1,
-        {
-          item(index: number) {
-            return index;
-          }
-        },
+        undefined,
+        undefined,
         0,
         undefined
       ],
@@ -522,9 +518,29 @@ describe('PropertiesTableComponent', () => {
             return index;
           }
         },
+        {
+          getElementsByClassName(name: string) {
+            return name;
+          }
+        },
+        0,
+        undefined
+      ]
+      /*     [
+        true,
+        { selectedItems: [{ test: 'test' }] },
+        1,
+        {
+          item(index: number) {
+            return index;
+          }
+        },
+        {
+          getElementsByClassName(name: string) {}
+        },
         1,
         document.createElement('div')
-      ]
+      ]*/
     )
     .it(
       'test Visual Deselect',
@@ -533,6 +549,7 @@ describe('PropertiesTableComponent', () => {
         itemsFromAprop,
         getListComponentCalledTimes,
         elementsReturned: HTMLCollectionOf<Element>,
+        elementReturned: HTMLElement,
         removeClassCalledTimes,
         element
       ) => {
@@ -544,11 +561,19 @@ describe('PropertiesTableComponent', () => {
         spyOn(document, 'getElementsByClassName').and.returnValue(
           elementsReturned
         );
+
+        spyOn(document, 'getElementById').and.returnValue(elementReturned);
+
         if (elementsReturned) {
           spyOn(elementsReturned, 'item').and.callFake(index => element);
           if (element) {
             spyOn(element.classList, 'remove').and.callFake(() => {});
           }
+        }
+        if (elementReturned) {
+          spyOn(elementReturned, 'getElementsByClassName').and.callFake(
+            index => element
+          );
         }
 
         component.visualDeselect(0);
@@ -556,9 +581,9 @@ describe('PropertiesTableComponent', () => {
         expect((component as any).getListComponent).toHaveBeenCalledTimes(
           getListComponentCalledTimes
         );
-        if (elementsReturned && element) {
+        if (elementsReturned && element && elementReturned) {
           expect(
-            elementsReturned.item(1).classList.remove
+            elementsReturned.item(0).classList.remove
           ).toHaveBeenCalledTimes(removeClassCalledTimes);
         }
       }
