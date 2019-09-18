@@ -125,7 +125,7 @@ export class PicklistsEffects {
       run: (action: CreateNewJobItem, state: any) => {
         const payload : CreateJobItemModel = {
           estimateId: action.payload.estimateId,
-          picklistId: state.picklists.takeoffPicklistId,
+          picklistId: action.payload.picklistId,
           itemName: action.payload.itemName,
           laborHours: action.payload.laborHours,
           unitPrice: action.payload.unitPrice,
@@ -134,7 +134,7 @@ export class PicklistsEffects {
           fittingEntryId: action.payload.fittingEntryId,
         };
 
-        return this.tickSheetService.addCustomItem(payload, state.estimates.selectedId, state.picklists.takeoffPicklistId).pipe(
+        return this.tickSheetService.addCustomItem(payload).pipe(
           map( customId => {
             this.logsFacade.saveLog('New item ' + action.payload.itemName + ' created', 'success');
             return new CustomItemAdded(customId);

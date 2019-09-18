@@ -8,12 +8,15 @@ import { BehaviorSubject } from 'rxjs';
   templateUrl: './settings-menu.component.html',
   styleUrls: ['./settings-menu.component.scss']
 })
-export class SettingsMenuComponent {
-  popupVisible = false;
+export class SettingsMenuComponent  {
+
+  popupVisible  = false;
+  mcaaPopupVisible = false;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
   clickedInside = false;
+  showMcaaAuthenticationPopup = true;
   featureToggleData$ = this.licenseService.featureFlagData$;
 
   mcaaAC = 0;  // Note: For AC testing only - remove once MCAA token is loaded & authenticated
@@ -28,35 +31,35 @@ export class SettingsMenuComponent {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
     this.mcaaExpired$ = new BehaviorSubject(false);
-    this.getMCAAToken();  // Note: For AC testing only - remove once MCAA token is loaded & authenticated
+  }
+
+  onCompletedSuccesfully(){
+
+    //mock code to test success
+    this.mcaaToken$.next('sample-token');
+    this.mcaaLinkDate$.next('01/01/19');
+    this.mcaaExpired$.next(false);
+    this.mcaaPopupVisible = false;
+
+    //Mock code to test expire
+    setTimeout(() => {
+      this.mcaaToken$.next('sample-token');
+      this.mcaaLinkDate$.next('01/01/19');
+      this.mcaaExpired$.next(true);
+    },30000);
+
+
+  }
+
+  onFailedAuthorisation(){
+    this.mcaaToken$.next(undefined);
+    this.mcaaLinkDate$.next(undefined);
+    this.mcaaExpired$.next(false);
+    this.mcaaPopupVisible = false;
   }
 
   getMCAAToken() {
-    // Note: For AC testing only - remove once MCAA token is loaded & authenticated
-    this.mcaaAC++;
-    switch (this.mcaaAC) {
-      case 1: {
-          this.mcaaToken$.next(undefined);
-          this.mcaaLinkDate$.next(undefined);
-          this.mcaaExpired$.next(false);
-          break;
-      }
-
-      case 2: {
-        this.mcaaToken$.next('sample-token');
-        this.mcaaLinkDate$.next('01/01/19');
-        this.mcaaExpired$.next(false);
-        break;
-      }
-
-      case 3: {
-        this.mcaaToken$.next('sample-token');
-        this.mcaaLinkDate$.next('01/01/19');
-        this.mcaaExpired$.next(true);
-        this.mcaaAC = 0;
-        break;
-      }
-    }
+    this.mcaaPopupVisible = true;
   }
 
   logout() {
@@ -105,4 +108,9 @@ export class SettingsMenuComponent {
     }
     this.clickedInside = false;
   }
+
+  onMcaaAuthenticationSaveCancelled() {
+    this.mcaaPopupVisible = false;
+  }
 }
+

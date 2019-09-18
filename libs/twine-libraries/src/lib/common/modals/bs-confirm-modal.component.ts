@@ -81,33 +81,26 @@ export class BsConfirmModalComponent extends BsBaseModal {
     this.inputLabel = data.inputLabel;
     this.validatorKey = data.validatorKey;
     this.validatorBlur = data.validatorBlur;
-    this.errorCode = '';
     this.inputLength = data.inputLength
     this.cancelText = data.cancelText;
+
+    this.errorCode = '';
+    this.focused = false;
+    this._value = "";
+    this._hasChanges = false;
   }
 
   show() {
     super.show();
-
-    setTimeout(() => {
-      const input = document.getElementById(`logic-${this.id}`) as HTMLInputElement;
-      if (input) {
-        input.focus() 
-      }
-    }, 250);
-  }
-
-  onOk() {
-    super.onOk();
-    this._value = "";
-    this._hasChanges = false;
+    const input = document.getElementById(`logic-${this.id}`) as HTMLInputElement;
+    if (input) {
+      input.focus() 
+    }
   }
 
   onCancel() {
     this.cancelClicked.emit();
     this.hide();
-    this._value = "";
-    this._hasChanges = false;
   }
 
   onKeyDown(event: KeyboardEvent) {
@@ -122,7 +115,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
       } else if (event.keyCode == Key.Tab) {
         this.validatorBlur(this);
       }
-    } else if (!this.okDisabled) {
+    } else if (event.keyCode == Key.Enter && !this.okDisabled) {
       this.onOk();
     }
   }
