@@ -3,7 +3,7 @@ import { SearchItemComponent } from './search-item.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TicksheetService, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
-import { Component, Input } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DevExtremeModule } from 'devextreme-angular';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
@@ -38,16 +38,10 @@ describe('SearchItemComponent', () => {
   class SearchButtonsStubComponent {}
 
   @Component({ selector: 'mep-data-grid', template: '' })
-  class DataGridStubComponent {
-    @Input() displayGridSpinner$;
-    @Input() noDataGridText$;
-  }
+  class DataGridStubComponent {}
 
   @Component({ selector: 'mep-item-details', template: '' })
-  class ItemDetailsStubComponent {
-    @Input() displayDetailsSpinner$;
-    @Input() noDataDetailsText$;
-  }
+  class ItemDetailsStubComponent {}
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -59,11 +53,11 @@ describe('SearchItemComponent', () => {
         DataGridStubComponent,
         ItemDetailsStubComponent
       ],
-
       providers: [
         { provide: TicksheetService, useFactory: () => ticksheetService },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
-      ]
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
   }));
 
@@ -98,62 +92,10 @@ describe('SearchItemComponent', () => {
   it('should set selectedItemDetails when showItemDetailsis called ', () => {
     expect(component.selectedItemDetails).toBeUndefined;
 
-    const intialItem: LuckinsFittingViewModel = <any>{tSIItemCode:"code123"};
+    const intialItem: LuckinsFittingViewModel = <any>{ tSIItemCode: 'code123' };
     component.showItemDetails(intialItem);
 
     expect(component.selectedItemDetails).toBeDefined();
     expect(component.selectedItemDetails).toEqual(intialItem);
-  });
-  
-  it('should set setNoDataTextGrid$', () => {
-    const noDataText = "spinner text";
-
-    component.getDataText(noDataText);
-
-    let emits = [];
-    component.setNoDataGridText$.subscribe(text =>
-      emits.push(text)
-    );
-    expect(emits.length).toBe(1);
-    expect(noDataText).toEqual(emits[0]);
-  });
-
-  it('should set setNoDataTextDetails$', () => {
-    const noDataText = "spinner text";
-
-    component.getDataTextDetails(noDataText);
-
-    let emits = [];
-    component.setNoDataDetailsText$.subscribe(text =>
-      emits.push(text)
-    );
-    expect(emits.length).toBe(1);
-    expect(noDataText).toEqual(emits[0]);
-  });
-
-  it('should set showSpinnerGrid$', () => {
-    const isDisplayed = true;
-
-    component.getSpinnerState(isDisplayed);
-
-    let emits = [];
-    component.showGridSpinner$.subscribe(state =>
-      emits.push(state)
-    );
-    expect(emits.length).toBe(1);
-    expect(isDisplayed).toEqual(emits[0]);
-  });
-
-  it('should set showSpinnerDetails$', () => {
-    const isDisplayed = true;
-
-    component.getDetailsSpinnerState(isDisplayed);
-
-    let emits = [];
-    component.showDetailsSpinner$.subscribe(state =>
-      emits.push(state)
-    );
-    expect(emits.length).toBe(1);
-    expect(isDisplayed).toEqual(emits[0]);
   });
 });
