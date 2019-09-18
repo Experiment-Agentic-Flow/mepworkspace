@@ -83,10 +83,8 @@ export type SystemwbsesAction =
   | WbsTypesSelected
   | UpdateWbsType
   | WbsTypeUpdateError
-  | WbsTypeUpdated
   | SelectWbsTypes
-  | ClearSelectedWbsTypes
-  | UpdateWbsType;
+  | ClearSelectedWbsTypes;
 
 
 export const fromSystemwbsesActions = {
@@ -97,7 +95,6 @@ export const fromSystemwbsesActions = {
   WbsTypeCreateError,
   WbsTypesSelected,
   SelectWbsTypes,
-  WbsTypeUpdated,
   WbsTypeUpdateError,
   UpdateWbsType,
   ClearSelectedWbsTypes
