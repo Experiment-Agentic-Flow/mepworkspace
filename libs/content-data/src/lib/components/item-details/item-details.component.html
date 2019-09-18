@@ -1,8 +1,8 @@
 <dx-box height="100%">
   <dxi-item [ratio]="1">
-    <div class="details" [mepBusy]="displayDetailsSpinner$ | async" mepBusySize="small">
+    <div class="details" [mepBusy]="showDetailsSpinner$ | async" mepBusySize="small">
       <p>{{ noDataDetailsText$ | async }}</p>
-      <div *ngIf="selectedItemDetails">
+      <div *ngIf="isItemDetailsVisible$ | async">
         <div>
           <p><strong>General info</strong></p>
           <h5>

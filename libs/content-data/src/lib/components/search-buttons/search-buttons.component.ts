@@ -15,6 +15,7 @@ export class SearchButtonsComponent implements OnInit {
   selectedContentId$: Observable<boolean>;
   isSearchItemVisible: boolean;
   isJobItemVisible: boolean;
+  isItemDetailsVisible: boolean;
 
   constructor(private facade: ContentDataFacade, private contentDataService: ContentDataService) {}
 
@@ -32,9 +33,10 @@ export class SearchButtonsComponent implements OnInit {
   onCancel() {
     this.contentDataService.setSearchItemStatus(false);
     this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
-    this.facade.clearContentData();
 
-    //TODO: clear item details after search dialog is closed
+    this.facade.clearContentData();
+    this.contentDataService.showItemDetails(false);
+    this.contentDataService.setNoDataDetailsText('Please select an item to show more details');
   }
 
   onSelectItem() {
