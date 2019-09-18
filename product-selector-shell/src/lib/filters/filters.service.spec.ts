@@ -5,11 +5,14 @@
 import { TestBed } from '@angular/core/testing';
 import { FiltersService } from './filters.service';
 import { StoreModule } from '@ngrx/store';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('FiltersService', () => {
   let service: FiltersService;
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [StoreModule.forRoot({})] });
+    TestBed.configureTestingModule({
+      imports: [StoreModule.forRoot({}), TranslateModule.forRoot()]
+    });
     service = TestBed.get(FiltersService);
   });
 
