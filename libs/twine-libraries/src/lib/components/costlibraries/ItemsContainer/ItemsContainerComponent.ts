@@ -19,6 +19,7 @@ import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent"
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
+import { nameof } from "../../../utils/nameof";
 
 @Component({
     selector: "items-container",
@@ -60,8 +61,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public focusHelper = new FocusHelper();
 
     public expanded : Expanded = new Expanded();
-
-    private nameof = <T>(name: keyof T) => name;
   
     constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService,
         private readonly snackbarService: SnackbarService) {
@@ -171,7 +170,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     // return true if a new row was added
     public addItemRow(item: Item): boolean {
-        const fieldNameToSetFocusOnNew = this.nameof<Item>("code");
+        const fieldNameToSetFocusOnNew = nameof<Item>("code");
         let itemRowNew: ItemRow;
         let itemRowError: ItemRow;
         let elementIdFocus: string;
@@ -267,7 +266,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             
             if (itemRowFocus) {
                 // set the focus to the description input elelment on the appropriate item
-                const fieldNameToSetFocusOn = this.nameof<Item>("description");
+                const fieldNameToSetFocusOn = nameof<Item>("description");
                 this.focusHelper.requestFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
             }
         }
@@ -429,13 +428,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     itemsFiltered(items: Item[]){
-        // TODO: Remember filtering for add, delete and change items
         this.buildItemRows(items);
     }
 
     public costCenterAdded(costCenter: CostCenter) {
         this.itemRows.forEach( itemRow => {
-            this.costCenterAddToItem(itemRow, costCenter);
+            if (!itemRow.item.isNewRow)
+                this.costCenterAddToItem(itemRow, costCenter);    
         });
     }
 
@@ -454,8 +453,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         costTypesInUse.forEach(costType => {
             const costPath = FieldUtils.composeCostPath(costType, costCenter);
             const costDto = {};
-            costDto[this.nameof<CostDto>("costTypeId")] = costType.id;
-            costDto[this.nameof<CostDto>("costCenterId")] = costCenter.id;
+            costDto[nameof<CostDto>("costTypeId")] = costType.id;
+            costDto[nameof<CostDto>("costCenterId")] = costCenter.id;
 
             patch.add(costPath, costDto);
         });

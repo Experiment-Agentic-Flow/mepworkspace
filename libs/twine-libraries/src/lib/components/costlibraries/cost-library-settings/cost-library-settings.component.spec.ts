@@ -2,7 +2,6 @@ import { FormsModule } from '@angular/forms';
 import { async, ComponentFixture, TestBed } from "@angular/core/testing";
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from "@angular/router/testing"
-
 import { TestHelper } from "../../../../test/TestHelper"
 
 import { TwineCommonModule } from "../../../common/twine-common.module";
@@ -52,5 +51,21 @@ describe(CostLibrarySettingsComponent.name, () => {
 
     expect(document.activeElement).toBeDefined();
     expect(document.activeElement.id).toBe('name-')
+  });
+
+  it("can't remane a library to Sample Cost Library", () => {
+    component.beginEdit();
+    fixture.detectChanges();
+    expect(component.name.focused).toBeTruthy();
+
+    component.name.value = "Sample Cost Library";
+    expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.name.errorCode).toBe("FieldDataError_CostLibraryAlreadyExists");
+  });
+
+  it("trims spaces from name", () => {
+    component.name.value = "  Sample  ";
+    expect(component.validateNameBlur()).toBeTruthy();
+    expect(component.name.value).toBe("Sample");
   });
 });

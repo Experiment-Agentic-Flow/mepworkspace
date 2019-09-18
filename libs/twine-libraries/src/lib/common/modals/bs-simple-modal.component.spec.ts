@@ -39,8 +39,7 @@ describe(BsSimpleModalComponent.name, () => {
       data.okText = "OK";
 
       component.init(data);
-      // Can't call show due to ReferenceError: $ is not defined
-      //component.show();
+      component.show();
 
       fixture.detectChanges();
       expect(document.activeElement).toBeDefined();
