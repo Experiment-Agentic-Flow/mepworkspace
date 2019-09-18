@@ -214,8 +214,8 @@ export class PropertiesTableComponent implements OnInit {
         itemsFromAProp.selectedItems = [];
 
         // first item is on position 1 in elements list
-        const firstFocusedItem = 1;
-        const elements = document.getElementsByClassName(util.stateFocused);
+        const firstFocusedItem = 0;
+        const elements = document.getElementsByClassName(util.focusedListItem);
         if (elements && elements.item(firstFocusedItem)) {
           elements.item(firstFocusedItem).classList.remove(util.stateFocused);
         }
