@@ -242,6 +242,7 @@ export const selectedClassName = 'selected-tree-item';
 export const treeViewNodeLeaf = 'dx-treeview-node-is-leaf';
 export const stateFocused = 'dx-state-focused';
 export const focusedListItem = 'dx-list-item dx-state-focused';
+export const focusedTreeNode = 'dx-treeview-node dx-state-focused';
 export const stateDisabled = 'dx-state-disabled';
 export const keyCodes = {
   BackSpace: 8,
