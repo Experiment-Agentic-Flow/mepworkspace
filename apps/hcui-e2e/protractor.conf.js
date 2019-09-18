@@ -15,8 +15,6 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
     //  './src/**/spec1-select-group-box-tests.e2e-spec.ts'
-    //'./src/**/spec-02-delete-multiple-drawings-tests.e2e-spec.ts'
-    //'./src/**/spec-14-redirect-to-ticksheet-with-drawing-url-tests.e2e-spec.ts'
   ],
 
   suites: {
