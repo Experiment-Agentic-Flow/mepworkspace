@@ -10,54 +10,49 @@ export interface AuthState {
   authenticated: boolean;
   sessionAcquired: boolean;
   mcaaAuthDetails: McaaAuthDetails | null;
-  
+}
+
+export const initialState: AuthState = {
+  accessToken: null,
+  token: null,
+  authenticated: false,
+  sessionAcquired: false,
+  mcaaAuthDetails: {
+    mcaaToken: 'ABCD',
+    mcaaLinkDate: new Date(),
+    mcaaTokenExpired: false
   }
-  
-  export const initialState: AuthState = {
-    accessToken: null,
-    token: null,
-    authenticated: false,
-    sessionAcquired: false,
-    mcaaAuthDetails: {
-      mcaaToken: 'ABCD',
-      mcaaLinkDate: new Date(),
-      mcaaTokenExpired: false
+};
+
+export function authreducer(
+  state = initialState,
+  action: AuthActions.AuthActionsUnion
+): AuthState {
+  switch (action.type) {
+    case AuthActions.AuthActionTypes.SetToken: {
+      return {
+        ...state, token: action.payload, authenticated: true, accessToken: action.payload.accessToken
+      }
+    };
+
+    case AuthActions.AuthActionTypes.CLEAR_TOKEN: {
+      return initialState;
+    };
+
+    case AuthActions.AuthActionTypes.SessionAcquired: {
+      return {
+        ...state, sessionAcquired: true
+      }
     }
 
-  };
-  
-  export function authreducer(
-    state = initialState,
-    action: AuthActions.AuthActionsUnion
-  ): AuthState {
-    switch (action.type) {
-
-        case AuthActions.AuthActionTypes.SetToken: {
-            return {
-                ...state, token: action.payload, authenticated: true, accessToken: action.payload.accessToken
-            }
-        };
-
-      case AuthActions.AuthActionTypes.CLEAR_TOKEN: {
-        return initialState;
-      };
-
-      case AuthActions.AuthActionTypes.SessionAcquired: {
-        return {
-          ...state, sessionAcquired: true
-        }
-      }
-
-      case AuthActions.AuthActionTypes.ClearSession: {
-        return {
-          ...state, sessionAcquired: false
-        }
-      }
-  
-      default: {
-        return state;
+    case AuthActions.AuthActionTypes.ClearSession: {
+      return {
+        ...state, sessionAcquired: false
       }
     }
+
+    default: {
+      return state;
+    }
   }
-  
-  
+}
