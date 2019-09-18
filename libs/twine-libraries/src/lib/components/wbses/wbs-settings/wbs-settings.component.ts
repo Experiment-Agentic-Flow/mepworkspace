@@ -39,26 +39,21 @@ export class WbsSettingsComponent implements OnInit {
   @Input() wbsHierarchies: WbsTypeVM[];
   @Output() wbsUpdated = new EventEmitter<{ wbs: WbsTypeDto; fieldName: string; extra?: any }>();
   public name = new TextInputLogic();
-  isSidePanel: boolean = false;
-  focusHelper = new FocusHelper();
-  enableOrDisableButtons: boolean = false;
+  public durationLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
+  public levels: HierarchyLevel[] = [];
   private idNameWbs: { [id: string]: string } = {};
-  consts = WbsCreationComponentConsts;
-  wbs: WbsTypeDto[];
-  public durationLogic: TextInputLogic;
-  public allWbses: WbsVM[];
-  hierarchyLevelsDto: HierarchyLevelDto[] = [];
+
+  focusHelper = new FocusHelper();
   onlineFocused: boolean = false;
   lastModified: Date;
   lastModifiedBy: string;
 
+  consts = WbsCreationComponentConsts;
+
   constructor(
     public readonly dateTimeFormats: DateTimeFormats,
-    public systemWbsesFacade: SystemwbsesFacade,
-    private wbsItemsFacade: WbsItemsFacade
+    public systemWbsesFacade: SystemwbsesFacade
   ) {
-    this.name = new TextInputLogic();
-    this.durationLogic = new TextInputLogic(TextInputLogicMode.Integer);
   }
 
   ngOnInit() {
@@ -73,15 +68,6 @@ export class WbsSettingsComponent implements OnInit {
 
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
-
-    this.wbsItemsFacade.loadAll();
-    this.wbsItemsFacade.allWbsItems$.subscribe(results => {
-      this.allWbses = results.map(dto => {
-        const wbs = new WbsVM();
-        wbs.loadFromDto(dto);
-        return wbs;
-      });
-    });
   }
 
   ngAfterViewChecked() {
@@ -96,6 +82,13 @@ export class WbsSettingsComponent implements OnInit {
 
     if (changes.wbsHierarchies && changes.wbsHierarchies.currentValue && changes.wbsHierarchies.currentValue.length > 0) {
       this.durationLogic.setInitialValue(changes.wbsHierarchies.currentValue.length);
+      this.levels = (changes.wbsHierarchies.currentValue as WbsTypeVM[]).map((wt, index) => {
+        let hierarchyLevel = new HierarchyLevel();
+        hierarchyLevel.id = wt.id;
+        hierarchyLevel.nameLogic.setInitialValue(wt.name);
+        hierarchyLevel.levelNo = index + 1;
+        return hierarchyLevel;
+      });
     }
 
     let levels: WbsTypeVM[] = [changes.wbsType.currentValue, ...changes.wbsHierarchies.currentValue];
@@ -117,8 +110,10 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   beginEdit() {
-    this.name.focused = true;
-    this.focusHelper.requestFocusOnId('name-');
+    if (this.getErrorLevel == null) {
+      this.name.focused = true;
+      this.focusHelper.requestFocusOnId('name-');
+    }
   }
 
   onTabKeyEsc(event: KeyboardEvent) {
@@ -128,13 +123,12 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+    if (this.name.hasValue && this.name.value.length > this.consts.maxLengths.WbsName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
       return false;
     }
-
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+    if (this.name.hasValue && this.name.value.length < this.consts.minLengths.WbsName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
       return false;
@@ -145,11 +139,12 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   validateNameBlur(): boolean {
-    if (!this.name.hasValue || this.name.value.trim() == '') {
+    if (!this.name.hasValue) {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
-    if (this.name.dirty && this.name.value != undefined) {
+
+    if (this.name.dirty) {
       const trim = this.name.value.trim();
       if (this.name.value != trim) this.name.value = trim;
 
@@ -159,13 +154,11 @@ export class WbsSettingsComponent implements OnInit {
         return false;
       }
 
-      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+      if (this.name.value.length < this.consts.minLengths.WbsName) {
         this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
         this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
         return false;
       }
-
-      if (this.name.hasError) return false;
     }
 
     let nameInUse1 = false;
@@ -213,18 +206,31 @@ export class WbsSettingsComponent implements OnInit {
       this.toggleOnline();
     }
   }
+
+  get getErrorLevel(): HierarchyLevel {
+    return this.levels.find(level => level.nameLogic.hasError)
+  }
+
+  isLevelDisabled(levelNo: number): boolean {
+    let level = this.getErrorLevel;
+
+    if (level != null) {
+      return level.levelNo != levelNo;
+    }
+
+    return false;
+  }
 }
 
 export class HierarchyLevel {
-  name: TextInputLogic;
-  id: number;
-  label: string;
-  code: string;
-}
+  nameLogic: TextInputLogic = new TextInputLogic();
+  id: string;
+  levelNo: number;
+  get label(): string {
+    return "Hierarchy Level " + this.levelNo;
+  }
 
-export class HierarchyLevelDto {
-  name: string;
-  id: number;
-  label: number;
-  code: string;
+  get name() {
+    return this.nameLogic.hasValue ? this.nameLogic.value.trim() : undefined;
+  }
 }
