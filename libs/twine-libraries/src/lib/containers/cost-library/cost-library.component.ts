@@ -29,6 +29,7 @@ import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
+import { nameof } from "../../utils/nameof";
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -131,13 +132,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // May not needed if receiving SignalR for ME
   onLibraryUpdated(value: {library: LibraryDataDto, fieldName: string, extra?: any}){
     switch (value.fieldName) {
-      case this.nameof<LibraryDataDto>("name"):
+      case nameof<LibraryDataDto>("name"):
         this.library.name = this.breadcrumbItems[1][0] = value.library.name;
         break;
-      case this.nameof<LibraryDataDto>("isOnline"):
+      case nameof<LibraryDataDto>("isOnline"):
         this.library.isOnline = value.library.isOnline;
         break;
-      case this.nameof<LibraryDataDto>("costCenters"):
+      case nameof<LibraryDataDto>("costCenters"):
         if (!this.library.isSampleLib && value.extra) {
           let ccDto = new CostCenterDto();
           ccDto.name = value.extra as string;
@@ -602,7 +603,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   private updateItemCostTypesForFilter(initSource: boolean = true) {
-    // TODO: UT for this and others
     this.library.updateItemCostTypes();
 
     // Use library's cost types that are used by its items (costs)
@@ -671,7 +671,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   onItemFieldChanged(change: object)
   {
-    this.updateLastModified();
+    this.getLastModified();
     const values = change["values"];
     const fieldName = values["fieldName"];
 
@@ -701,7 +701,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onItemDeleted(item: ItemVM){
-    this.updateLastModified();
+    this.getLastModified();
     this.updateItemCostTypesForFilter();
 
     const filter = this.dataItemCode.dispalySource.firstOrDefault(f => f.text === item.code);
@@ -719,18 +719,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
   // End Filtering stuff
-
-  private updateLastModified() {
-    this.costLibraryService.getById(this.library.id).subscribe(
-      (data: LibraryDataDto) => {
-        this.library.lastModified = data.lastModified;
-        this.library.lastModifiedBy = data.lastModifiedBy;
-      },
-      error => console.log("Error getting library", error)
-    );
-  }
-
-  private nameof = <T>(name: keyof T) => name;
 }
 
 export class LibraryMock {
