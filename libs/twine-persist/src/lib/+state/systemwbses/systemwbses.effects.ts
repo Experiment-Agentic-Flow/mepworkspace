@@ -10,10 +10,10 @@ import {
   SystemwbsesActionTypes,
   CreateWbsType,
   WbsTypeCreateError,
-  UpdateWbsType,
   WbsTypeUpdated,
   WbsTypeUpdateError,
   SelectWbsTypes,
+  UpdateWbsType,
   WbsTypesSelected
 } from './systemwbses.actions';
 import { map, mergeMap } from 'rxjs/operators';

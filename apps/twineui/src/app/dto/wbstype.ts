@@ -16,4 +16,5 @@ export class WbsTypeDto {
     lastModified: Date;
     isOnline: boolean;
     wbses: WbsDto;
+    created: Date;
 }
