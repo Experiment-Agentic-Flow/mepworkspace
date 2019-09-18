@@ -2,7 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  Manufacturer,
+  FilterItem
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import {
   createFeatureSelector,
   createSelector,
@@ -51,7 +54,7 @@ export function reducerTrimbleId(
 export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
 
 export interface FiltersState {
-  categories: string[];
+  categories: FilterItem[];
   manufacturers: Manufacturer[];
   diameters: number[];
 
@@ -101,7 +104,7 @@ const filtersReducer = createReducer(
     PSActions.changeCategory,
     (state, { newCategory }): FiltersState => ({
       ...state,
-      selectedCategory: newCategory ? newCategory : state.selectedCategory
+      selectedCategory: newCategory
     })
   ),
   on(
@@ -109,15 +112,13 @@ const filtersReducer = createReducer(
     (state, { newManufacturers }): FiltersState => ({
       ...state,
       selectedManufacturers: newManufacturers
-        ? newManufacturers
-        : state.selectedManufacturers
     })
   ),
   on(
     PSActions.changeDiameter,
     (state, { newDiameter }): FiltersState => ({
       ...state,
-      selectedDiameter: newDiameter ? newDiameter : state.selectedDiameter
+      selectedDiameter: newDiameter
     })
   )
 );

@@ -45,7 +45,11 @@ export const valvesCategories: string[] = [
   // 'SAFETYVALVE'
 ];
 
-export const pumpsCategories: string[] = ['DOUBLEPUMP', 'PUMP']; // FOUNDATIONPUMP
+export const pumpsCategories: string[] = [
+  'DOUBLEPUMP',
+  'PUMP',
+  'FOUNDATIONPUMP'
+];
 
 // Css classes
 export const selectedItemCss = 'selected-item';

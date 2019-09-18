@@ -40,7 +40,11 @@ export class FiltersComponent implements OnInit {
   ngOnInit() {
     this.filtersStore.dispatch(fromPSShellAction.initiliazeFilters());
 
-    this.categories = this.getCategories();
+    this.filtersStore
+      .pipe(select(fromPSState.getCategories))
+      .subscribe(data => {
+        this.categories = data;
+      });
 
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
@@ -61,59 +65,13 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
-   * Gets categories
-   */
-  getCategories(): Array<FilterItem> {
-    const categories = new Array<FilterItem>();
-
-    this.filtersStore
-      .pipe(select(fromPSState.getCategories))
-      .subscribe(data => {
-        data.forEach(key => {
-          const category: FilterItem = {
-            id: key,
-            name: key
-          };
-          categories.push(category);
-        });
-      });
-
-    // translate the categories
-    categories.forEach(category => {
-      this.translateService
-        .get(category.name)
-        .subscribe((res: string) => (category.name = res));
-    });
-
-    // sort the categories
-    if (categories.length > 1) {
-      categories.sort((x, y) => {
-        return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-          ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : 0;
-      });
-    }
-    return categories;
-  }
-
-  /**
    * Selects category
    */
   selectCategory(event: any) {
-    if (!event.itemData) {
-      return;
-    }
-
-    if (
-      !this.currentCategory ||
-      (this.currentCategory && this.currentCategory.id !== event.itemData.id)
-    ) {
-      this.currentCategory = event.itemData;
+    if (event.value !== event.previousValue) {
       this.filtersStore.dispatch(
         fromPSShellAction.changeCategory({
-          newCategory: event.itemData.id
+          newCategory: event.value
         })
       );
     }
@@ -123,35 +81,23 @@ export class FiltersComponent implements OnInit {
    * Selects manufacturers
    */
   selectManufacturers(event: any) {
-    if (!event.itemData) {
-      return;
+    if (event.value !== event.previousValue) {
+      this.filtersStore.dispatch(
+        fromPSShellAction.changeManufacturers({
+          newManufacturers: event.value
+        })
+      );
     }
-
-    this.currentManufacturers.push(event.itemData.id);
-
-    this.filtersStore.dispatch(
-      fromPSShellAction.changeManufacturers({
-        newManufacturers: this.currentManufacturers
-      })
-    );
   }
 
   /**
    * Selects diameter
    */
   selectDiameter(event: any) {
-    if (!event.itemData) {
-      return;
-    }
-    if (
-      !this.currentDiameter ||
-      this.currentDiameter < 0 ||
-      (this.currentDiameter && this.currentDiameter !== event.itemData)
-    ) {
-      this.currentDiameter = event.itemData;
+    if (event.value !== event.previousValue) {
       this.filtersStore.dispatch(
         fromPSShellAction.changeDiameter({
-          newDiameter: event.itemData
+          newDiameter: event.value
         })
       );
     }

@@ -3,7 +3,10 @@
  */
 
 import { createAction, props } from '@ngrx/store';
-import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  Manufacturer,
+  FilterItem
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Product } from 'libs/ps/util/src/lib/models/product';
 
 export const initiliazeFilters = createAction('[Filters] Init filters');
@@ -13,7 +16,7 @@ export const loadFail = createAction('Errors', props<{ newError: any }>());
 
 export const loadCategoriesSuccess = createAction(
   '[Filters] Load categories Success',
-  props<{ categories: string[] }>()
+  props<{ categories: FilterItem[] }>()
 );
 
 export const loadManufacturersSuccess = createAction(

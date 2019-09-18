@@ -10,25 +10,29 @@ import { switchMap, map, withLatestFrom, tap } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as util from 'libs/ps/util/src/lib/util-data';
+import { FiltersService } from '../filters/filters.service';
 
 @Injectable()
 export class PSEffects {
   constructor(
-    private actions$: Actions,
-    private store$: Store<any>,
-    private dataService: DataAccessMsdsService
+    private readonly actions$: Actions,
+    private readonly store$: Store<any>,
+    private readonly dataService: DataAccessMsdsService,
+    private readonly filtersService: FiltersService
   ) {}
 
   loadCategories$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        actions.initiliazeFilters
-        // actions.changeManufacturers,
-        // actions.changeDiameter
-      ),
+      ofType(actions.initiliazeFilters),
       withLatestFrom(this.store$.select(store => store.Filters)),
-      map(([action, store]) =>
-        actions.loadCategoriesSuccess({ categories: util.valvesCategories })
+      switchMap(([action, store]) =>
+        this.filtersService.loadCategories().pipe(
+          map(categoriesQueryResult =>
+            actions.loadCategoriesSuccess({
+              categories: categoriesQueryResult
+            })
+          )
+        )
       )
     )
   );
@@ -37,8 +41,8 @@ export class PSEffects {
     this.actions$.pipe(
       ofType(
         actions.initiliazeFilters,
-        actions.changeCategory
-        // actions.changeDiameter
+        actions.changeCategory,
+        actions.changeDiameter
       ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
@@ -64,8 +68,8 @@ export class PSEffects {
     this.actions$.pipe(
       ofType(
         actions.initiliazeFilters,
-        actions.changeCategory
-        // actions.changeManufacturers
+        actions.changeCategory,
+        actions.changeManufacturers
       ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>

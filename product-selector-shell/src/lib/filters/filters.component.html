@@ -2,7 +2,7 @@
   <div class="dx-field">
     <div class="filter-label">{{ 'search' | translate }}</div>
     <div>
-      <dx-text-box placeholder="Search"></dx-text-box>
+      <dx-text-box placeholder="Search" [disabled]="true"></dx-text-box>
     </div>
   </div>
   <div class="dx-field">
@@ -20,7 +20,7 @@
         [searchExpr]="searchExprOption"
         [searchTimeout]="searchTimeoutOption"
         [minSearchLength]="minSearchLengthOption"
-        (onItemClick)="selectCategory($event)"
+        (onValueChanged)="selectCategory($event)"
       ></dx-select-box>
     </div>
   </div>
@@ -42,7 +42,7 @@
         [showSelectionControls]="true"
         [showDropDownButton]="true"
         [showClearButton]="true"
-        (onItemClick)="selectManufacturers($event)"
+        (onValueChanged)="selectManufacturers($event)"
       ></dx-tag-box>
     </div>
   </div>
@@ -59,7 +59,7 @@
         [searchExpr]="searchExprOption"
         [searchTimeout]="searchTimeoutOption"
         [minSearchLength]="minSearchLengthOption"
-        (onItemClick)="selectDiameter($event)"
+        (onValueChanged)="selectDiameter($event)"
       ></dx-select-box>
     </div>
   </div>
