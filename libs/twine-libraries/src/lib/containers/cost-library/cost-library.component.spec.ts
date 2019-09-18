@@ -197,5 +197,34 @@ describe(CostLibraryComponent.name, () => {
     expect(result).toBeTruthy();
   });
 
+  it("can update cost types in items", () => {
+    const library = new LibraryDataVM();
+    library.systemCostTypes = [];
+    library.items = [];
+
+    let ctVm = new CostTypeVM();
+    ctVm.id = "1";
+    ctVm.code = "Labor";
+    library.systemCostTypes.push(ctVm);
+
+    ctVm = new CostTypeVM();
+    ctVm.id = "2";
+    ctVm.code = "Other";
+    ctVm.isDeleted = true;
+    library.systemCostTypes.push(ctVm);
+
+    let item = new ItemVM();
+    item.costs = {};
+    library.items.push(item);
+
+    item.costs["Labor"] = new CostVM();
+    item.costs["Other"] = new CostVM();
+
+    library.updateItemCostTypes();
+
+    expect(library.itemUsesCostTypeByCode("Labor")).toBeTruthy();
+    expect(library.itemUsesCostTypeById("2")).toBeTruthy();
+  });
+
   // Auto test will cover filtering w/ user interaction
 });

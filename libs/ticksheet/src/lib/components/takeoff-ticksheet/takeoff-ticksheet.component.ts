@@ -27,8 +27,7 @@ import {
   AuditTrailRecord,
   CreateJobItemModel,
   CustomSizeData,
-  TakeoffFacade,
-  TakeoffViewModel
+  TakeoffFacade
 } from '@hcworkspace/persist';
 import { ContentDataService } from '@hcworkspace/content-data';
 
