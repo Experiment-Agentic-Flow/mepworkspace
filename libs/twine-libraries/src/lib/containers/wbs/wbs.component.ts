@@ -1,11 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { SystemwbsesFacade, WbsEntities } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { Key } from 'wijmo/wijmo';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { nameof } from '../../utils/nameof';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -121,5 +122,23 @@ export class WbsComponent implements OnInit, OnDestroy {
         this.allWbses.push(wbsVM);
         this.formWbes(wbses, wbsVM);
       });
+  }
+
+  onWbsUpdated(value: {wbs: WbsTypeDto, fieldName: string, extra?: any}){
+    console.log(value.wbs)
+    console.log(value.fieldName)
+    switch (value.fieldName) {
+      case nameof<WbsTypeDto>("name"):
+        this.setBreadcrumbs(this.wbsTypeData.name);
+        break;
+      case nameof<WbsTypeDto>("isOnline"):
+        this.wbsTypeData.isOnline = value.wbs.isOnline;
+        break;
+    }
+
+    if (value.wbs){
+      this.wbsTypeData.lastModified = value.wbs.lastModified;
+      this.wbsTypeData.lastModifiedBy = value.wbs.lastModifiedBy;
+    }
   }
 }
