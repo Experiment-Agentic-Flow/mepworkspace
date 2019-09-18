@@ -1,7 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { Observable } from 'rxjs';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
-import { take } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
 
 @Component({
   selector: 'mep-item-details',
@@ -9,9 +8,12 @@ import { take } from 'rxjs/operators';
   styleUrls: ['./item-details.component.scss']
 })
 export class ItemDetailsComponent implements OnInit {
-
   @Input() selectedItemDetails: LuckinsFittingViewModel;
 
+  @Input() displayDetailsSpinner$: Observable<boolean>;
+  @Input() noDataDetailsText$: Observable<string>;
+
   ngOnInit() {
+    this.noDataDetailsText$ = of('Please select an item to show more details');
   }
 }

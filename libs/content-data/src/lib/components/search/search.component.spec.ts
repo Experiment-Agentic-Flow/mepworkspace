@@ -98,7 +98,7 @@ describe('SearchComponent', () => {
 
     expect(clearContentDataSpy).toHaveBeenCalled();
   });
-  
+
   it('should hide imperial checkbox when isUkLicenseFlag$ is true', () => {
     expect(component.isUkLicenseFlag$).toBeDefined;
 
@@ -112,5 +112,21 @@ describe('SearchComponent', () => {
 
     const unitsIDCheckbox = fixture.debugElement.nativeElement.querySelector("[dataField='unitsOriginID']");
     expect(unitsIDCheckbox).toBeNull();
+  });
+
+  it('should emit true on displayGridSpinner$', () => {
+    spyOn(component.displayGridSpinner$, 'emit');
+
+    component.onSearch();
+
+    expect(component.displayGridSpinner$.emit).toHaveBeenCalledWith(true);
+  });
+
+  it('should emit "" on noDataGridText$', () => {
+    spyOn(component.noDataGridText$, 'emit');
+
+    component.onSearch();
+
+    expect(component.noDataGridText$.emit).toHaveBeenCalledWith("");
   });
 });

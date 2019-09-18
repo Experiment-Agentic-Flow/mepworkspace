@@ -33,6 +33,8 @@ export class SearchButtonsComponent implements OnInit {
     this.contentDataService.setSearchItemStatus(false);
     this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
     this.facade.clearContentData();
+
+    //TODO: clear item details after search dialog is closed
   }
 
   onSelectItem() {
