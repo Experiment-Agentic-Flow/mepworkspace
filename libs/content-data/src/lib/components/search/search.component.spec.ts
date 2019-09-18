@@ -17,6 +17,18 @@ describe('SearchComponent', () => {
     },
     searchBuildingData() {
       return of();
+    },
+    setNoDataGridText() {
+      return of();
+    },
+    showGridSpinner() {
+      return of();
+    },
+    showItemDetails() {
+      return of();
+    },
+    setNoDataDetailsText() {
+      return of();
     }
   };
 
@@ -114,19 +126,39 @@ describe('SearchComponent', () => {
     expect(unitsIDCheckbox).toBeNull();
   });
 
-  it('should emit true on displayGridSpinner$', () => {
-   // spyOn(component.displayGridSpinner$, 'emit');
+  it('should emit "" for noDataGridText', () => {
+    const service = TestBed.get(ContentDataService);
+    const noDataGridTextSpy = spyOn(service, 'setNoDataGridText');
 
     component.onSearch();
 
-   // expect(component.displayGridSpinner$.emit).toHaveBeenCalledWith(true);
+    expect(noDataGridTextSpy).toHaveBeenCalledWith('');
   });
 
-  it('should emit "" on noDataGridText$', () => {
-   // spyOn(component.noDataGridText$, 'emit');
+  it('should call showGridSpinner with true', () => {
+    const service = TestBed.get(ContentDataService);
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
     component.onSearch();
 
-  //  expect(component.noDataGridText$.emit).toHaveBeenCalledWith("");
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call showItemDetails with false', () => {
+    const service = TestBed.get(ContentDataService);
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+
+    component.onSearch();
+
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should call setNoDataDetailsText with a message', () => {
+    const service = TestBed.get(ContentDataService);
+    const setNoDataDetailsTextSpy = spyOn(service, 'setNoDataDetailsText');
+
+    component.onSearch();
+
+    expect(setNoDataDetailsTextSpy).toHaveBeenCalledWith('Please select an item to show more details');
   });
 });
