@@ -32,7 +32,7 @@ export const searchModeContains = 'contains';
 
 export const categories: Map<string, Property[]> = new Map([
   [
-    'flowpath',
+    'flowpath', // TO_DO_DELETE_IT
     [
       {
         propertyName: 'Type',
