@@ -346,7 +346,11 @@ export class CostTypeTemplates {
             let match = true;
             Object.keys(costTypeTemplate).forEach(key => {
                 if (! dontMatch.includes(key)) {
-                    if (costType[key] != costTypeTemplate[key]) {
+                    // treat undefined and "" as being the same
+                    let value1 = costType[key] || "";
+                    let value2 = costTypeTemplate[key] || "";
+                  
+                    if (value1 != value2) {
                         match = false;
                     }
                 }
