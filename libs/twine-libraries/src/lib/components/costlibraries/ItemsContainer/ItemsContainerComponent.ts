@@ -439,12 +439,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public costCenterAdded(costCenter: CostCenter) {
-      if (this.currentCostCentersSelected)
-          this.currentCostCentersSelected.push(costCenter);
-      else
-          this.currentCostCentersSelected = [costCenter];
+        if (this.currentCostCentersSelected)
+            this.currentCostCentersSelected.push(costCenter);
+        else
+            this.currentCostCentersSelected = [costCenter];
         
-      this.itemRows.forEach( itemRow => {
+        this.itemRows.forEach( itemRow => {
             this.costCenterAddToItem(itemRow, costCenter);
         });
     }
@@ -554,7 +554,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 this.currentCostCentersSelected.remove(costCenter);
         }
 
-          this.itemRows.forEach( itemRow => {
+        this.itemRows.forEach( itemRow => {
             this.costCenterDeleteFromItem(itemRow, name);
         });
     }
