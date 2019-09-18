@@ -101,9 +101,7 @@ export class TicksheetService {
     );
   }
 
-  addCustomItem(customItem: CreateJobItemModel, estimateId: string, takeoffPicklistId: string): Observable<string> {
-    customItem.estimateId = estimateId;
-    customItem.picklistId = takeoffPicklistId;
+  addCustomItem(customItem: CreateJobItemModel): Observable<string> {
     return this.httpClient.post<string>(this.env.estimateURI + '/picklist/addjobitem/', customItem, {
       responseType: 'text' as 'json'
     });

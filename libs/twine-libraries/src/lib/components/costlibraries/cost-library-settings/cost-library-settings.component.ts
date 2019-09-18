@@ -242,15 +242,7 @@ export class CostLibrarySettingsComponent {
             return false;
         }
 
-        // TODO: Revisit trimming in validateKey when adjusting validation order
-        const value = logic.value.trim();
-        if (value.length > CostCenterDto.constraints.name.maxLength) {
-            logic.errorCode = 'FieldDataError_ChipNameMaxLength';
-            logic.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
-            return false;
-        }
-
-        logic.value = value;
+        logic.value = logic.value.trim();
         return true;
     }
 
