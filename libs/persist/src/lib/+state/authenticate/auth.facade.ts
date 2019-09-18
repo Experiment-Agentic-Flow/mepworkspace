@@ -19,7 +19,7 @@ export class AuthFacade {
     userEmail$ = this.store.select(authQuery.getUserEmail);
     userId$ = this.store.select(authQuery.getUserId);
     token$ = this.store.select(authQuery.getAccessToken);
-    sessionToken$  = this.store.select(authQuery.getSessionToken); 
+    sessionToken$ = this.store.select(authQuery.getSessionToken);
     sessionAcquired$ = this.store.select(authQuery.sessionAcquired);
     // this role -- theron-admin -- is used to control access to the Items menu so that only users with this role can
     // manage the New User's Database of systems, materials, and items.
@@ -43,8 +43,6 @@ export class AuthFacade {
     clearSession() {
         this.store.dispatch(new ClearSession());
     }
-    
-    
 
     constructor(private store: Store<{ auth: AuthState }>) { }
 }

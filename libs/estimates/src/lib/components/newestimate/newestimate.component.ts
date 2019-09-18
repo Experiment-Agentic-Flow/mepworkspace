@@ -1,12 +1,10 @@
-
 import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, McaaAuthDetails, LicenseFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
-import { takeWhile,  map, tap } from 'rxjs/operators';
+import { takeWhile, map, tap, take } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { ConsoleLogger } from 'libs/twine-libraries/src/lib/common/ui-commands/services/TwineException';
 
 @Component({
   selector: 'mep-newestimate',
@@ -23,6 +21,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   estimateIdIsUnique: false;
   estimateViewModelClone: EstimateViewModel;
+  isNewEstimate = true;
 
   minDate = new Date(); // today!
   maxDate = new Date();
@@ -31,46 +30,47 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   allowedLaborUnits$: Observable<LaborUnits[]>;
   uoms: string[] = [...Object.values(MeasurementSystem)];
   estimates: Estimate[];
-  // estimates$ = this.estimateFacade.allEstimates$;
   buttonText: string;
-  
+
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade, private authFacade: AuthFacade, private licenseFacade: LicenseFacade) {
-    //devnote: neeeded so devextreme callback method can see the component properties
+    //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, of(this.laborUnits)).pipe(
-      tap((_) => console.log(this.estimateViewModel)),
+      // Default to "MCAA Labor" if it's available
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails, laborUnits]) => {
-      return laborUnits.filter(laborUnit => {
-        
-        if (laborUnit === LaborUnits.MCAALabor &&
-          (!mcaaLaborFeatureFlag ||
-            (!mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaToken === '')
-            || mcaaAuthDetails.mcaaTokenExpired)) return false;
-        return true;
-      });
-        
-    }));
+        if (this.isNewEstimate && mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !mcaaAuthDetails.mcaaTokenExpired) {
+          this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+        }
+
+        return laborUnits.filter(laborUnit => {
+          if (laborUnit === LaborUnits.MCAALabor &&
+            (!mcaaLaborFeatureFlag ||
+              (!mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaToken === '')
+              || mcaaAuthDetails.mcaaTokenExpired)) return false;
+          return true;
+        });
+      }));
   }
 
   ngOnInit() {
     this.maxDate = this.addDays(this.maxDate, 365);
     this.estimateViewModelClone = { ...this.estimateViewModel };
-    this.estimateViewModelClone.id ? this.buttonText = "Save estimate" : this.buttonText = "Create estimate";
+    this.isNewEstimate = !this.estimateViewModelClone.id;
+    this.isNewEstimate ? this.buttonText = "Save estimate" : this.buttonText = "Create estimate";
 
     this.estimateFacade.allEstimates$.pipe(
       takeWhile(() => this.alive)
     ).subscribe(data => {
       this.estimates = data;
     });
-
   }
 
   addDays(date, daysToAdd) {
@@ -101,7 +101,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit(e) {
-
     const result = this.estimateForm.instance.validate().isValid;
     // UPDATE
     if (result) {
@@ -119,7 +118,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }
       this.saved.emit(true);
     }
-
   }
 
   onCancel() {

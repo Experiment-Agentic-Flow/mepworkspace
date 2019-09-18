@@ -3,10 +3,9 @@ export enum MeasurementSystem {
   MetricScale = "Metric (centimeters, meters)"
 }
 
-export enum LaborUnits
-{
-  TrimbleLabor = "Trimble Labor",
-  MCAALabor = "MCAA Labor"
+export enum LaborUnits {
+  MCAALabor = "MCAA Labor",
+  TrimbleLabor = "Trimble Labor"
 }
 
 export interface PhysicalDrawing {
@@ -34,7 +33,6 @@ export interface Estimate {
 
 // this model is used to bind the data to the edit and create estimate form
 export class EstimateViewModel implements Estimate {
-
   constructor(user: string) {
     this.name = '';
     this.estimatorName = user;

@@ -11,7 +11,6 @@ import { map, tap } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class LicenseFacade {
-  
   loaded$ = this.store.select(licenseQuery.getLoaded);
   allLicense$ = this.store.select(licenseQuery.getAllLicense);
   selectedLicense$ = this.store.select(licenseQuery.getSelectedLicense);
@@ -27,17 +26,15 @@ export class LicenseFacade {
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense));
   featurePhysicalDrawings$ = this.featureFlagData$.pipe(map(data => data.TruEst_Drawings_PhysicalDrawingList));
-  featureMCAALabor$ = this.featureFlagData$.pipe(tap(data => console.log('data' + data)),map(data => data.TruEst_MCAA_Labor));
-  
+  featureMCAALabor$ = this.featureFlagData$.pipe(tap(data => console.log('data' + data)), map(data => data.TruEst_MCAA_Labor));
 
-  constructor(private store: Store<{ license: LicenseState }>) {}
+  constructor(private store: Store<{ license: LicenseState }>) { }
 
   loadAll() {
     this.store.dispatch(new LoadLicense());
   }
 
-  loadSingle(customerId : string, sku: string)
-  {
+  loadSingle(customerId: string, sku: string) {
     this.store.dispatch(new LoadSingleLicense(customerId, sku));
   }
 
@@ -60,5 +57,4 @@ export class LicenseFacade {
   fetchFeatureFlags() {
     this.store.dispatch(new RequestFeatureFlags());
   }
-  
 }

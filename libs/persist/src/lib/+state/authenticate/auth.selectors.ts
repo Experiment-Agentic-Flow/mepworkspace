@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { AuthState } from "./reducers/auth.reducer";
+import { AuthState, initialState } from "./reducers/auth.reducer";
 import { SessionToken } from "../../authenticate/model/sessionToken.model";
 
 const getAuthState = createFeatureSelector<AuthState>('auth');
@@ -16,13 +16,14 @@ const getSessionToken = createSelector(
 
 const getMcaaAuthDetails = createSelector(
     getAuthState,
-    (state: AuthState) => state ? state.mcaaAuthDetails : null
-);
+    (state: AuthState) => state ? (state.mcaaAuthDetails ? state.mcaaAuthDetails : initialState.mcaaAuthDetails ) : null
+ );
 
 const getUserId = createSelector(
     getSessionToken,
     (token: SessionToken) => token ? token.uuid : undefined
 );
+
 const sessionAcquired = createSelector(
     getAuthState,
     (state: AuthState) => state.sessionAcquired
