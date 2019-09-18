@@ -175,8 +175,8 @@ describe('ContentDataService', () => {
     stateService.isUkLicense$ = of(false);
     const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails');
 
-    service.getItemDetails('1234').subscribe(() => {
-      expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
-    });
+    service.getItemDetails('1234');
+
+    expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
   });
 });
