@@ -1,8 +1,24 @@
 @import '../../../../../shared/styles/colors.scss';
 
-::ng-deep #gridContainer {
-  height: 870px;
+.dx-fieldset {
+  margin-top: 23px;
+  height: 100%;
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  position: relative;
 
+  .filter-label {
+    height: 16px;
+    color: $col_trimble_gray;
+    font-size: 12px;
+    line-height: 16px;
+    margin-bottom: 4px;
+  }
+}
+
+::ng-deep #gridContainer {
+  height: 100%;
   .dx-row:not(.dx-freespace-row) {
     border-bottom: 1px solid $col_gray_1;
 
