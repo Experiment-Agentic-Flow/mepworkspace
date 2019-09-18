@@ -241,6 +241,8 @@ export const textBoxId = 'treeview-text-box';
 export const selectedClassName = 'selected-tree-item';
 export const treeViewNodeLeaf = 'dx-treeview-node-is-leaf';
 export const stateFocused = 'dx-state-focused';
+export const focusedListItem = 'dx-item dx-list-item dx-state-focused';
+export const listId = 'property-list';
 export const stateDisabled = 'dx-state-disabled';
 export const keyCodes = {
   BackSpace: 8,
