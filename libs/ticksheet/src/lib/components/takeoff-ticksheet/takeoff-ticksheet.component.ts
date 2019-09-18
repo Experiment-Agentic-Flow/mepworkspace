@@ -613,6 +613,7 @@ endRun() {
     this.takeoffTicksheetDataEvent.emit(newRecord);
 
     this.userQuantityEdit = false;
+    this.isEditing = false;
     //devnote: endrun is a canvas command instruction
     //so this does not prevent the ticksheet quantity manual
     //entry of a 0 or negative value

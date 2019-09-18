@@ -4,7 +4,7 @@ import { DropdownItem } from '../../../common/BaseDropdown';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { Key } from 'wijmo/wijmo';
@@ -21,26 +21,28 @@ export class WbsItemRowComponent implements OnInit {
   @Input() hierarchies: any;
   @Input() isDisabled: boolean;
   // wbs type
-  @Input() wbsLevel: WbsVM;
-  @Input() allWbsLevels: WbsVM[];
+  wbs: EditingWbsRow;
+  @Input('wbs') set setWbs(value: EditingWbsRow) {
+    if (value != null) {
+      this.wbs = value;
+      this.wbs.codeLogic.validateKey = () => this.validateCodeKey();
+      this.wbs.codeLogic.validateBlur = () => this.validateCodeBlur();
+      this.wbs.nameLogic.validateKey = () => this.validateDescriptionKey();
+      this.wbs.nameLogic.validateBlur = () => this.validateDescriptionBlur();
+    }
+  }
+  @Input() allWbses: EditingWbsRow[];
 
   @Output() onMoreMenu = new EventEmitter<string>();
   // childLevels to notify parent event (wbsItemsContainer)
-  @Output() childLevels = new EventEmitter<any>();
+  @Output() childLevels = new EventEmitter();
   @Output() onExpandOrCollapse = new EventEmitter();
 
   @Input('isDeleteConfirmationOpen')
   set setIsDeleteConfirmationOpen(value: boolean) {
     if (this.wbs && this.isDeleteConfirmationOpen && !value) {
       this.isDeleteConfirmationOpen = value;
-      this.validateCodeBlur();
-      this.validateDescriptionBlur();
-
-      if (this.wbs.code.hasError) {
-        this.wbs.codeInput.input.nativeElement.focus();
-      } else if (this.wbs.name.hasError) {
-        this.wbs.descriptionInput.input.nativeElement.focus();
-      }
+      this.rowFocusOut();
     } else {
       this.isDeleteConfirmationOpen = value;
     }
@@ -55,14 +57,11 @@ export class WbsItemRowComponent implements OnInit {
   @ViewChild('textDescription', { static: false })
   set setTextDescription(value: TextInputComponent) {
     if (this.wbs) {
-      this.wbs.descriptionInput = value;
+      this.wbs.nameInput = value;
     }
   }
 
-  // wbs items collection
-  public allWbses: WbsVM[];
   // wbs item object
-  public wbs: WbsVM;
   public units: MockUnits[] = [];
   public wbsDescriptionMaxLength = WbsDto.constraints.name.maxLength;
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
@@ -85,26 +84,12 @@ export class WbsItemRowComponent implements OnInit {
     sampleUnits = new MockUnits();
     sampleUnits.name = 'Unit 2';
     this.units.push(sampleUnits);
-
-    this.wbsItemsFacade.loadAll();
-    this.wbsItemsFacade.allWbsItems$.subscribe(results => {
-      this.allWbses = results.map(dto => {
-        const wbs = new WbsVM();
-        wbs.loadFromDto(dto);
-        return wbs;
-      });
-    });
   }
 
   ngOnInit() {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
-    this.wbs = this.wbsLevel || new WbsVM();
-    this.wbs.code.validateKey = () => this.validateCodeKey();
-    this.wbs.code.validateBlur = () => this.validateCodeBlur();
-    this.wbs.name.validateKey = () => this.validateDescriptionKey();
-    this.wbs.name.validateBlur = () => this.validateDescriptionBlur();
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
@@ -147,36 +132,35 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   SaveOrUpdate() {
-    if (!this.wbs.code.hasValue || !this.wbs.name.hasValue || this.wbs.wbsHasError) {
+    if (!this.wbs.codeLogic.hasValue || !this.wbs.nameLogic.hasValue || this.wbs.wbsHasError) {
       return;
     }
 
     if (this.isNewRow) {
-      this.wbsItemsFacade.createWbsItem(this.wbs.toDto());
+      this.wbsItemsFacade.createWbsItem(this.wbs.toWbsVM().toDto());
       let subscription = new Subscription();
 
       let createdObservable = this.wbsItemsFacade.getCreated$;
       subscription.add(
         createdObservable.subscribe(createdRecord => {
-          if (createdRecord && createdRecord.code === this.wbs.code.value) {
+          if (createdRecord && createdRecord.code === this.wbs.code) {
             console.log('created id' + createdRecord.id);
-            this.wbs.id = createdRecord.id.toString();
-            this.wbsLevel.code.value = createdRecord.code;
-            this.wbsLevel.name.value = createdRecord.name;
+            this.wbs.wbs.id = createdRecord.id.toString();
+            this.wbs.codeLogic.setInitialValue(createdRecord.code);
+            this.wbs.nameLogic.setInitialValue(createdRecord.name);
             subscription.unsubscribe();
           }
         })
       );
     } else {
       const nameof = <T>(name: keyof T) => name;
-      if (this.wbs.name.hasChanges) {
-        this.applyChanges(nameof<WbsDto>('name'), this.wbs.code, this.wbs.name);
+      if (this.wbs.nameLogic.hasChanges) {
+        this.applyChanges(nameof<WbsDto>('name'), this.wbs.codeLogic, this.wbs.nameLogic);
       }
-      if (this.wbs.code.hasChanges) {
-        this.applyChanges(nameof<WbsDto>('code'), this.wbs.code, this.wbs.name);
+      if (this.wbs.codeLogic.hasChanges) {
+        this.applyChanges(nameof<WbsDto>('code'), this.wbs.codeLogic, this.wbs.nameLogic);
       }
     }
-    this.wbsLevel.pendingEdit = false;
   }
 
   applyChanges(fieldName: string, codeText: TextInputLogic, descriptionText: TextInputLogic) {
@@ -218,88 +202,77 @@ export class WbsItemRowComponent implements OnInit {
       patch.replace(fieldName, codeTrim);
     }
 
-    let wbsDto = this.wbs.toDto();
-    this.wbsItemsFacade.editWbsItem(wbsDto, patch);
+    this.wbsItemsFacade.editWbsItem(this.wbs.toWbsVM().toDto(), patch);
   }
 
   validateDescriptionKey(): boolean {
-    if (this.wbs.name.value != null && this.wbs.name.value.length > this.wbsDescriptionMaxLength) {
-      this.wbs.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.wbs.name.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
+    if (this.wbs.nameLogic.hasValue && this.wbs.name.length > this.wbsDescriptionMaxLength) {
+      this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.wbs.nameLogic.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
       return false;
     }
 
-    if (
-      this.wbs.name.value != null &&
-      this.wbs.name.value.length > 0 &&
-      this.wbs.name.value.length < this.wbsDescriptionMinLength
-    ) {
-      this.wbs.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.wbs.name.errorArgs = { minLength: this.wbsDescriptionMinLength };
+    if (this.wbs.nameLogic.hasValue && this.wbs.name.length < this.wbsDescriptionMinLength) {
+      this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.wbs.nameLogic.errorArgs = { minLength: this.wbsDescriptionMinLength };
       return false;
     }
 
-    this.wbs.name.errorCode = '';
+    this.wbs.nameLogic.errorCode = '';
     return true;
   }
 
   validateDescriptionBlur(): boolean {
-    if(this.isDisabled) return;
+    if (this.isDisabled) return;
 
     if (this.isDeleteConfirmationOpen) {
-      this.wbs.name.errorCode = '';
+      this.wbs.nameLogic.errorCode = '';
       return true;
     }
 
-    if (!this.wbs.code.hasError) {
-      if (!this.wbs.name.hasValue || this.wbs.name.value.trim() == '') {
-        this.wbs.name.errorCode = 'FieldDataError_FieldIsRequired';
+    if (!this.wbs.codeLogic.hasError) {
+      if (!this.wbs.nameLogic.hasValue) {
+        this.wbs.nameLogic.errorCode = 'FieldDataError_FieldIsRequired';
         return false;
       }
     }
 
-    return this.wbs.name.hasError;
+    return this.wbs.nameLogic.hasError;
   }
 
   validateCodeKey(): boolean {
-    if (this.wbs.code.value.length > this.wbsCodeMaxLength) {
-      this.wbs.code.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.wbs.code.errorArgs = { maxLength: this.wbsCodeMaxLength };
+    if (this.wbs.codeLogic.hasValue && this.wbs.code.length > this.wbsCodeMaxLength) {
+      this.wbs.codeLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.wbs.codeLogic.errorArgs = { maxLength: this.wbsCodeMaxLength };
       return false;
     }
-    this.wbs.code.errorCode = '';
+
+    this.wbs.codeLogic.errorCode = '';
     return true;
   }
 
   validateCodeBlur(): boolean {
-    if(this.isDisabled) return;
+    if (this.isDisabled) return;
 
     if (this.isDeleteConfirmationOpen) {
-      this.wbs.code.errorCode = '';
+      this.wbs.codeLogic.errorCode = '';
       return true;
     }
 
-    if (!this.wbs.code.hasValue || this.wbs.code.value.trim() == '') {
-      this.wbs.code.errorCode = 'FieldDataError_FieldIsRequired';
-      this.wbs.name.errorCode = '';
-      this.wbs.name.focused = false;
+    if (!this.wbs.codeLogic.hasValue) {
+      this.wbs.codeLogic.errorCode = 'FieldDataError_FieldIsRequired';
+      this.wbs.nameLogic.errorCode = '';
+      this.wbs.nameLogic.focused = false;
       return false;
     }
-    if (
-      this.allWbsLevels.any(
-        r =>
-          r.id !== null &&
-          r.id !== this.wbs.id &&
-          r.code.value.trim().toLowerCase() === this.wbs.code.value.trim().toLowerCase()
-      )
-    ) {
-      this.wbs.code.errorCode = 'FieldDataError_WbsItemCodeAlreadyExists';
-      this.wbs.name.errorCode = '';
-      this.wbs.name.focused = false;
+    if (this.hasDuplicate) {
+      this.wbs.codeLogic.errorCode = 'FieldDataError_WbsItemCodeAlreadyExists';
+      this.wbs.nameLogic.errorCode = '';
+      this.wbs.nameLogic.focused = false;
       return false;
     }
 
-    return this.wbs.code.hasError;
+    return this.wbs.codeLogic.hasError;
   }
 
   onFocus() {
@@ -311,15 +284,19 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   get toolTipWbsDescription() {
-    return this.wbs.name.hasValue ? this.wbs.name.value : '';
+    return  this.wbs.name || '';
   }
 
   get toolTipWbsCode() {
-    return this.wbs.code.hasValue ? this.wbs.code.value : '';
+    return this.wbs.code || '';
   }
 
   get isNewRow(): boolean {
     return this.wbs == null || this.wbs.isNewParentWbs;
+  }
+
+  get hasDuplicate():boolean{
+    return  this.allWbses.any(r => r.wbs.id !== null && r.wbs.id !== this.wbs.wbs.id && r.code.toLowerCase() === this.wbs.code.toLowerCase());
   }
 
   getBackgroundColor(levelNo: number): string {
@@ -354,9 +331,9 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   addChildLevels() {
-    if (this.wbs.code.hasError || this.wbs.name.hasError) return;
+    if (this.wbs.wbsHasError) return;
 
-    this.childLevels.emit(this.wbsLevel);
+    this.childLevels.emit();
   }
 
   onTabAddChildLevel(event: KeyboardEvent) {
@@ -372,6 +349,17 @@ export class WbsItemRowComponent implements OnInit {
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo + 1;
     return indexLevelNo * 6;
+  }
+
+  rowFocusOut(){
+    this.validateCodeBlur();
+    this.validateDescriptionBlur();
+
+    if (this.wbs.codeLogic.hasError) {
+      this.wbs.codeInput.input.nativeElement.focus();
+    } else if (this.wbs.nameLogic.hasError) {
+      this.wbs.nameInput.input.nativeElement.focus();
+    }
   }
 }
 
