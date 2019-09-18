@@ -16,7 +16,6 @@ import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import * as _ from 'lodash';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
-import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 @Component({
@@ -83,7 +82,6 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
-    private readonly _snackbarService: SnackbarService
 
   ) {}
   ngOnInit() {
