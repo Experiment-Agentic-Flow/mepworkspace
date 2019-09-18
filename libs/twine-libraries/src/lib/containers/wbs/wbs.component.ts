@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsEntities } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
