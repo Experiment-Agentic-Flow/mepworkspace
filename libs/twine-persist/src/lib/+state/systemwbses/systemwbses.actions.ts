@@ -51,8 +51,7 @@ export class WbsTypesSelected implements Action {
 
 export class UpdateWbsType implements Action {
   readonly type = SystemwbsesActionTypes.UpdateWbsType;
-  constructor (public id: string, public patch: JsonPatch){
-  }
+  constructor(public id: string, public patch: JsonPatch) {}
 }
 
 export class WbsTypeUpdateError implements Action {
@@ -83,9 +82,9 @@ export type SystemwbsesAction =
   | WbsTypesSelected
   | UpdateWbsType
   | WbsTypeUpdateError
-  | WbsTypeUpdated
   | SelectWbsTypes
   | ClearSelectedWbsTypes;
+
 
 export const fromSystemwbsesActions = {
   LoadSystemwbses,
@@ -95,7 +94,6 @@ export const fromSystemwbsesActions = {
   WbsTypeCreateError,
   WbsTypesSelected,
   SelectWbsTypes,
-  WbsTypeUpdated,
   WbsTypeUpdateError,
   UpdateWbsType,
   ClearSelectedWbsTypes
