@@ -43,6 +43,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemDeleted = new EventEmitter<Item>();
 
+    public currentCostCentersSelected: CostCenter[];
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode: TestCollectionField<Item>
     public jobCostCategoryWbsItems: WbsItem[] = [];
@@ -212,6 +213,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             //this.expanded.itemRow.isExpanded = true;
             //this.itemRowService.expandedItemRow = this.expanded.itemRow;
 
+            itemRowNew.showTheseCostCenters(this.currentCostCentersSelected);
+            
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
        }
@@ -417,6 +420,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public filterCostCenters(costCenters?: CostCenter[]) {
+        this.currentCostCentersSelected = costCenters;
+
         this.itemRows.forEach( itemRow => {
             itemRow.showTheseCostCenters(costCenters);
         });
@@ -434,7 +439,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public costCenterAdded(costCenter: CostCenter) {
-        this.itemRows.forEach( itemRow => {
+      if (this.currentCostCentersSelected)
+          this.currentCostCentersSelected.push(costCenter);
+      else
+          this.currentCostCentersSelected = [costCenter];
+        
+      this.itemRows.forEach( itemRow => {
             this.costCenterAddToItem(itemRow, costCenter);
         });
     }
@@ -538,7 +548,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public costCenterDeleted(name: string) {
-        this.itemRows.forEach( itemRow => {
+        if (this.currentCostCentersSelected && name) {
+            let costCenter = this.currentCostCentersSelected.firstOrDefault(ct => ct.name == name);
+            if (costCenter)
+                this.currentCostCentersSelected.remove(costCenter);
+        }
+
+          this.itemRows.forEach( itemRow => {
             this.costCenterDeleteFromItem(itemRow, name);
         });
     }
