@@ -24,11 +24,11 @@
 <div class="row m-0 p-0">
   <div *ngIf="wbsType" class="col">
       <attribute-list-panel id="{{wbsType.id}}-attribute-list" class="attribute-list-panel">
-          <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="wbsType.lastModified | date: dateTimeFormats.mediumDateAndTime" 
+          <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="lastModified | date: dateTimeFormats.mediumDateAndTime"
               i18n-attribute-name="Last Modified@@WbsSettingsComponent_Attributes_LastModified"/>
-          <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="wbsType.lastModifiedBy" 
+          <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="lastModifiedBy"
               i18n-attribute-name="Last Modified By@@WbsSettingsComponent_Attributes_LastModifiedBy"/>
-          <input type="hidden" attribute attribute-name="Created On" [attribute-value]="wbsType.created | date: dateTimeFormats.mediumDateAndTime" 
+          <input type="hidden" attribute attribute-name="Created On" [attribute-value]="wbsType.created | date: dateTimeFormats.mediumDateAndTime"
               i18n-attribute-name="CreatedOn@@WbsSettingsComponent_Attributes_CreatedOn"/>
       </attribute-list-panel>
   </div>
@@ -44,15 +44,15 @@
                   <div class="d-flex flex-row justify-content-between">
                       <div>Allow sharing of Wbs Table</div>
                       <div class="custom-control custom-switch align-self-end" [ngClass]="{ 'toggle-focused' : onlineFocused }">
-                          <input id="toggleOnlineSwitch" 
-                              type="checkbox" 
-                              class="custom-control-input" 
+                          <input id="toggleOnlineSwitch"
+                              type="checkbox"
+                              class="custom-control-input"
                               tabindex="0"
-                              [disabled]="!wbsType" 
+                              [disabled]="!wbsType"
                               [ngModel]="wbsType.isOnline"
                               (change)="toggleOnline()"
                               (keyup)="onKeyUpOnline($event)"
-                              (focus)="onlineFocused=true" 
+                              (focus)="onlineFocused=true"
                               (focusout)="onlineFocused=false"/>
                           <label class="custom-control-label" for="toggleOnlineSwitch">
                               <!-- No label here.  It always goes on the right and we want a left lable. -->
@@ -66,7 +66,7 @@
                   </div>
               </div>
           </div>
-      </div>   
+      </div>
   </div>
 </div>
 <div>
@@ -79,7 +79,7 @@
           <label id="wbs-hierarchy-field-label" class="field-name" i18n="WBS Hierarchy Levels Label@@WbsSettingsComponent_WBS Hierarchy Levels">WBS
             Hierarchy Levels</label>
             <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="durationLogic" [minimumValue]="1"
-           
+
             style="cursor:pointer;width:70%;">
           </plusminus-text-input>
         </div>

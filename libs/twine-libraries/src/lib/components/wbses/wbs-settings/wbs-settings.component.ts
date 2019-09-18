@@ -36,7 +36,7 @@ export const WbsCreationComponentConsts = {
 export class WbsSettingsComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @Input() wbsType: WbsTypeVM;
-  @Input() wbsHierarchies: any;
+  @Input() wbsHierarchies: WbsTypeVM[];
   public name = new TextInputLogic();
   isSidePanel: boolean = false;
   focusHelper = new FocusHelper();
@@ -48,6 +48,8 @@ export class WbsSettingsComponent implements OnInit {
   public allWbses: WbsVM[];
   hierarchyLevelsDto: HierarchyLevelDto[] = [];
   onlineFocused: boolean = false;
+  lastModified: Date;
+  lastModifiedBy: string;
 
   constructor(
     private router: Router,
@@ -92,6 +94,19 @@ export class WbsSettingsComponent implements OnInit {
     if (changes.wbsType && changes.wbsType.currentValue && changes.wbsType.currentValue.name) {
       this.name.setInitialValue(changes.wbsType.currentValue.name);
     }
+
+    let levels: WbsTypeVM[] = [changes.wbsType.currentValue, ...changes.wbsHierarchies.currentValue];
+    let level =  levels.max((level1, level2) => {
+      if (level1.lastModified > level2.lastModified) {
+        return 1;
+      } else if (level1.lastModified < level2.lastModified) {
+        return -1;
+      }
+      return 0;
+    });
+
+    this.lastModified = level.lastModified;
+    this.lastModifiedBy = level.lastModifiedBy;
   }
 
   get toolTipWbsName() {
