@@ -1,9 +1,9 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, Output, EventEmitter } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
 import { FittingDataFilter } from '../../models/fitting-data-filter.model';
-import { Subscription } from 'rxjs';
+import { Subscription, Observable, of } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
@@ -13,6 +13,8 @@ import { LicenseFacade } from '@hcworkspace/persist';
 })
 export class SearchComponent implements OnInit {
   @ViewChild('searchForm', { static: true }) searchForm: DxFormComponent;
+  @Output() displayGridSpinner$: EventEmitter<boolean> = new EventEmitter(false);
+  @Output() noDataGridText$: EventEmitter<string> = new EventEmitter();
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   createItemText: string;
   searchTermSubscription: Subscription;
@@ -49,6 +51,9 @@ export class SearchComponent implements OnInit {
       productDisciplineID: 2
     };
     this.facade.loadAll(catalogBody);
+
+    this.displayGridSpinner$.emit(true);
+    this.noDataGridText$.emit("");
   }
 
   resetForm() {

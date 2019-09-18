@@ -18,7 +18,7 @@ export class ContentDataFacade {
   selectedContentData$ = this.store.select(contentDataQuery.getSelectedContentData);
   selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
-  itemDetails$: Observable<LuckinsFittingViewModel>;
+  itemDetails$: Observable<LuckinsFittingViewModel> = new Observable<LuckinsFittingViewModel>();
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
     this.loadGridColumns();
