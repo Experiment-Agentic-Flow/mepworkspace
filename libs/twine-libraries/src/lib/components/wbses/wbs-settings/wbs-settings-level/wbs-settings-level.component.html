@@ -1,7 +1,14 @@
 <div style="margin-top: 15px; width: 99%;">
-  {{'Hierarchy Level ' + (index+1)}}
-  <text-input [id]="hierarchyLevel.id" [textInput]="hierarchyName" [includeMagicLabel]="true"
-    [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true"
-    [restoreFocusOnError]="false">
+  {{ 'Hierarchy Level ' + (index + 1) }}
+  <text-input
+    [id]="hierarchyLevel.id"
+    [textInput]="hierarchyName"
+    [includeMagicLabel]="true"
+    [label]="hierarchyLevel.label"
+    [placeHolder]="hierarchyLevel.label"
+    [isCssTextInput]="true"
+    [restoreFocusOnError]="false"
+    (editingComplete)="changeHierarchyName()"
+  >
   </text-input>
 </div>

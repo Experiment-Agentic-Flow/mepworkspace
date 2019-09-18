@@ -36,8 +36,7 @@ export const WbsCreationComponentConsts = {
 export class WbsSettingsComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @Input() wbsType: WbsTypeVM;
-  @Input() wbsHierarchies: WbsVM[];
-  @Output() wbsUpdated = new EventEmitter<{ wbs: WbsTypeDto; fieldName: string; extra?: any }>();
+  @Input() wbsHierarchies: any;
   public name = new TextInputLogic();
   isSidePanel: boolean = false;
   focusHelper = new FocusHelper();
