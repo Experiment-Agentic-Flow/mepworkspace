@@ -37,6 +37,7 @@ export class WbsSettingsComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @Input() wbsType: WbsTypeVM;
   @Input() wbsHierarchies: WbsTypeVM[];
+  @Output() wbsUpdated = new EventEmitter<{ wbs: WbsTypeDto; fieldName: string; extra?: any }>();
   public name = new TextInputLogic();
   isSidePanel: boolean = false;
   focusHelper = new FocusHelper();
@@ -52,15 +53,13 @@ export class WbsSettingsComponent implements OnInit {
   lastModifiedBy: string;
 
   constructor(
-    private router: Router,
     public readonly dateTimeFormats: DateTimeFormats,
     public systemWbsesFacade: SystemwbsesFacade,
     private wbsItemsFacade: WbsItemsFacade
   ) {
     this.name = new TextInputLogic();
     this.durationLogic = new TextInputLogic(TextInputLogicMode.Integer);
-    let duration = 1;
-    this.durationLogic.value = duration.toString();
+    this.durationLogic.value = this.wbsHierarchies.length.toString();
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
   }
@@ -96,7 +95,7 @@ export class WbsSettingsComponent implements OnInit {
     }
 
     let levels: WbsTypeVM[] = [changes.wbsType.currentValue, ...changes.wbsHierarchies.currentValue];
-    let level =  levels.max((level1, level2) => {
+    let level = levels.max((level1, level2) => {
       if (level1.lastModified > level2.lastModified) {
         return 1;
       } else if (level1.lastModified < level2.lastModified) {
@@ -125,6 +124,12 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
+    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      return false;
+    }
+
     if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
@@ -140,13 +145,6 @@ export class WbsSettingsComponent implements OnInit {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
-
-    if (this.name.value.length > this.consts.maxLengths.WbsName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
-      return false;
-    }
-
     if (this.name.dirty && this.name.value != undefined) {
       const trim = this.name.value.trim();
       if (this.name.value != trim) this.name.value = trim;
@@ -196,6 +194,7 @@ export class WbsSettingsComponent implements OnInit {
       const self = this;
       this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
       this.wbsType.name = this.name.value;
+      this.wbsUpdated.emit({ wbs: null, fieldName: 'name' });
     }
   }
 
