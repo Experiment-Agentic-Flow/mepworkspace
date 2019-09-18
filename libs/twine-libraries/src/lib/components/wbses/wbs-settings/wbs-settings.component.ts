@@ -59,9 +59,6 @@ export class WbsSettingsComponent implements OnInit {
   ) {
     this.name = new TextInputLogic();
     this.durationLogic = new TextInputLogic(TextInputLogicMode.Integer);
-    this.durationLogic.value = this.wbsHierarchies.length.toString();
-    this.name.validateKey = () => this.validateNameKey();
-    this.name.validateBlur = () => this.validateNameBlur();
   }
 
   ngOnInit() {
@@ -73,6 +70,9 @@ export class WbsSettingsComponent implements OnInit {
       },
       error => console.log('Error grtting Wbs Types', error)
     );
+
+    this.name.validateKey = () => this.validateNameKey();
+    this.name.validateBlur = () => this.validateNameBlur();
 
     this.wbsItemsFacade.loadAll();
     this.wbsItemsFacade.allWbsItems$.subscribe(results => {
@@ -92,6 +92,10 @@ export class WbsSettingsComponent implements OnInit {
     console.log(changes);
     if (changes.wbsType && changes.wbsType.currentValue && changes.wbsType.currentValue.name) {
       this.name.setInitialValue(changes.wbsType.currentValue.name);
+    }
+
+    if (changes.wbsHierarchies && changes.wbsHierarchies.currentValue && changes.wbsHierarchies.currentValue.length > 0) {
+      this.durationLogic.setInitialValue(changes.wbsHierarchies.currentValue.length);
     }
 
     let levels: WbsTypeVM[] = [changes.wbsType.currentValue, ...changes.wbsHierarchies.currentValue];
