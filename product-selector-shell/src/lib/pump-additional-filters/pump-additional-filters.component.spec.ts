@@ -13,16 +13,15 @@ describe('PumpAdditionalFiltersComponent', () => {
     TestBed.configureTestingModule({
       declarations: [PumpAdditionalFiltersComponent]
     }).compileComponents();
-  });
-
-  beforeEach(() => {
     fixture = TestBed.createComponent(PumpAdditionalFiltersComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
 
-  // TO_DO_TEST_FAILING
   it('should create', () => {
-    // expect(component).toBeTruthy();
+    expect(component).toBeTruthy();
   });
 });
