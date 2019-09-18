@@ -276,6 +276,7 @@
                       #sizesSelectBox
                       [dataSource]="sizes$ | async"
                       [value]="ekp.data.sizeId"
+                      [searchEnabled]="true"
                       (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)"
                     >
                     </dx-select-box>
