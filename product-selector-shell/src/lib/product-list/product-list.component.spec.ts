@@ -9,6 +9,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EffectsModule } from '@ngrx/effects';
+import { TranslateModule } from '@ngx-translate/core';
 const storeMock = {
   pipe() {
     return of({
@@ -30,7 +31,8 @@ describe('ProductListComponent', () => {
         DxDataGridModule,
         HttpClientTestingModule,
         EffectsModule.forRoot([]),
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
+        TranslateModule.forRoot({})
       ],
       providers: [
         {
