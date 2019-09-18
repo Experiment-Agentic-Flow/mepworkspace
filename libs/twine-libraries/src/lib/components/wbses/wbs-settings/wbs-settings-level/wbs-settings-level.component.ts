@@ -67,4 +67,12 @@ export class WbsSettingsLevelComponent {
       }
     }
   }
+
+  changeHierarchyName() {
+    if (this.hierarchyName.hasChanges) {
+      const patch = new JsonPatch();
+      patch.replace('/name', this.hierarchyName.value.trim());
+      this.systemWbsesFacade.updateWbsType(this.hierarchyLevel.id, patch);
+    }
+  }
 }
