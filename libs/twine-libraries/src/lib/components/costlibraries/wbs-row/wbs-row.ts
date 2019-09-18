@@ -123,13 +123,13 @@ export class WbsRowComponent {
     }
 
     compareWbs (wbs1: WbsVM, wbs2: WbsVM) {
-        if (wbs1.code.value > wbs2.code.value)
+        if (wbs1.code > wbs2.code)
             return 1;
-        if (wbs1.code.value < wbs2.code.value)
+        if (wbs1.code < wbs2.code)
             return -1;
-        if (wbs1.name.value > wbs2.name.value)
+        if (wbs1.name > wbs2.name)
             return 1;
-        if (wbs1.name.value < wbs2.name.value)
+        if (wbs1.name < wbs2.name)
             return -1;
         return 0;
     }
@@ -167,8 +167,8 @@ export class WbsRowComponent {
         let iddix = 0;
         this.list.forEach( w => {
             ++iddix;
-            this.droplists[level].push(w.code.value + " " + w.name.value);
-            if (this._wbses[level].code.value == w.code.value && this._wbses[level].name.value == w.name.value) {
+            this.droplists[level].push(w.code + " " + w.name);
+            if (this._wbses[level].code == w.code && this._wbses[level].name == w.name) {
                 this.droplistselectedindex = iddix;
             }
         });
@@ -179,7 +179,7 @@ export class WbsRowComponent {
         let elm = document.getElementById("wbs" + wbsTypeId);
         //let text = elm.innerText;
         const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId);
-        elm.innerText = this._wbses[level].code.value + " " + this._wbses[level].name.value;
+        elm.innerText = this._wbses[level].code + " " + this._wbses[level].name;
     }
 
     // create a placeholder wbs that has the given wbsType
@@ -188,8 +188,8 @@ export class WbsRowComponent {
         let wbs = new WbsVM();
         wbs.wbsType = wbsType;
         wbs.id = "";
-        wbs.code.setValueDirect('');
-        wbs.name.setValueDirect('');
+        wbs.code = "";
+        wbs.name = "";
 
         return wbs;
     }
@@ -210,7 +210,7 @@ export class WbsRowComponent {
         if (codeandname == this.unassignText) {
             wbs = this.createPlaceHolder(wbsType);
         } else {
-            wbs = this.library.systemWbses.find( w => w.code.value + " " + w.name.value == codeandname && w.wbsType.id == wbsTypeId );
+            wbs = this.library.systemWbses.find( w => w.code + " " + w.name == codeandname && w.wbsType.id == wbsTypeId );
         }
 
         //if no change, we're done
@@ -294,8 +294,8 @@ export class WbsRowComponent {
                     popwbs = new WbsVM();
                     popwbs.wbsType = wt;
                     popwbs.id = "";
-                    popwbs.code.setValueDirect('');
-                    popwbs.name.setValueDirect('');
+                    popwbs.code = "";
+                    popwbs.name = "";
                 }
 
                 this.item.wbses[popwbs.wbsType.code] = popwbs;
@@ -345,8 +345,8 @@ export class WbsRowComponent {
             this.droplistselectedindex = 0;
             this.droplists[level].push(this.unassignText);
             this.list.forEach( w => {
-                if (w.code.value.startsWith(text) || (w.code.value + " " + w.name.value).startsWith(text) || w.name.value.toLocaleLowerCase().indexOf(text) >= 0) {
-                    this.droplists[level].push(w.code.value + " " + w.name.value);
+                if (w.code.startsWith(text) || (w.code + " " + w.name).startsWith(text) || w.name.toLocaleLowerCase().indexOf(text) >= 0) {
+                    this.droplists[level].push(w.code + " " + w.name);
                     this.droplistselectedindex = 1;  //select the first match
                 }
             });
