@@ -1,9 +1,10 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
 import { map } from 'rxjs/operators';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
+import { ContentDataService } from '../../services/content-data.service';
 
 @Component({
   selector: 'mep-data-grid',
@@ -11,28 +12,31 @@ import { Observable, of } from 'rxjs';
   styleUrls: ['./data-grid.component.scss']
 })
 export class DataGridComponent implements OnInit {
-  @Input() displayGridSpinner$: Observable<boolean>;
-  @Input() noDataGridText$: Observable<string>;
   @Output() itemDetailsEvent = new EventEmitter<LuckinsFittingViewModel>();
-  @Output() displayDetailsSpinner$: EventEmitter<boolean> = new EventEmitter(false);
-  @Output() noDataDetailsText$: EventEmitter<string> = new EventEmitter();
-
+  showGridSpinner$: Observable<boolean>;
+  noDataGridText$: Observable<string>;
   selectedItemId: string;
   searchResults$ = this.contentDataFacade.allContentData$;
   gridColumns$ = this.contentDataFacade.gridColumns$;
   itemDetails: LuckinsFittingViewModel;
 
-  constructor(public sanitizer: DomSanitizer, private contentDataFacade: ContentDataFacade) {}
+  constructor(
+    public sanitizer: DomSanitizer,
+    private contentDataFacade: ContentDataFacade,
+    private contentDataService: ContentDataService
+  ) {}
 
   ngOnInit() {
+    this.noDataGridText$ = this.contentDataService.noDataGridText$;
+    this.showGridSpinner$ = this.contentDataService.showGridSpinner$;
     this.searchResults$
       .pipe(
         map(results => {
           if (results) {
-            this.displayGridSpinner$ = of(false);
+            this.contentDataService.showGridSpinner(false);
           }
           if (results.length == 0) {
-            this.noDataGridText$ = of('No results found');
+            this.contentDataService.setNoDataGridText('No results found');
           }
         })
       )
@@ -43,9 +47,9 @@ export class DataGridComponent implements OnInit {
     this.selectedItemId = event.data.fittingEntryID || event.data.tsiItemCode;
     this.contentDataFacade.selectRowItem(this.selectedItemId);
     if (event.data.tsiItemCode) {
-      this.displayDetailsSpinner$.emit(true);
-      this.noDataDetailsText$.emit('');
-      this.itemDetailsEvent.emit(null);
+      this.contentDataService.showDetailsSpinner(true);
+      this.contentDataService.setNoDataDetailsText('');
+      this.contentDataService.showItemDetails(false);
     }
 
     this.contentDataFacade.itemDetails$
@@ -53,7 +57,8 @@ export class DataGridComponent implements OnInit {
         map(result => {
           this.itemDetails = result;
           this.itemDetailsEvent.emit(this.itemDetails);
-          this.displayDetailsSpinner$.emit(false);
+          this.contentDataService.showItemDetails(true);
+          this.contentDataService.showDetailsSpinner(false);
         })
       )
       .subscribe();

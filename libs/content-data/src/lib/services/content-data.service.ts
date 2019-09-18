@@ -33,6 +33,23 @@ export class ContentDataService {
   private fittingIdSource: BehaviorSubject<string> = new BehaviorSubject(null);
   fittingId$ = this.fittingIdSource.asObservable();
 
+  private showItemDetailsSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showItemDetails$ = this.showItemDetailsSource.asObservable();
+
+  private showDetailsSpinnerSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showDetailsSpinner$ = this.showDetailsSpinnerSource.asObservable();
+
+  private noDataDetailsTextSource: BehaviorSubject<string> = new BehaviorSubject(
+    'Please select an item to show more details'
+  );
+  noDataDetailsText$ = this.noDataDetailsTextSource.asObservable();
+
+  private showGridSpinnerSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showGridSpinner$ = this.showGridSpinnerSource.asObservable();
+
+  private noDataGridTextSource: BehaviorSubject<string> = new BehaviorSubject('');
+  noDataGridText$ = this.noDataGridTextSource.asObservable();
+
   searchItemProvided(item: string) {
     this.itemToSearch.next(item);
   }
@@ -47,6 +64,26 @@ export class ContentDataService {
 
   setFittingEntryId(id: string) {
     this.fittingIdSource.next(id);
+  }
+
+  showItemDetails(status: boolean) {
+    this.showItemDetailsSource.next(status);
+  }
+
+  showDetailsSpinner(status: boolean) {
+    this.showDetailsSpinnerSource.next(status);
+  }
+
+  setNoDataDetailsText(text: string) {
+    this.noDataDetailsTextSource.next(text);
+  }
+
+  showGridSpinner(status: boolean) {
+    this.showGridSpinnerSource.next(status);
+  }
+
+  setNoDataGridText(text: string) {
+    this.noDataGridTextSource.next(text);
   }
 
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {

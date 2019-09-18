@@ -13,15 +13,17 @@ import { LicenseFacade } from '@hcworkspace/persist';
 })
 export class SearchComponent implements OnInit {
   @ViewChild('searchForm', { static: true }) searchForm: DxFormComponent;
-  @Output() displayGridSpinner$: EventEmitter<boolean> = new EventEmitter(false);
-  @Output() noDataGridText$: EventEmitter<string> = new EventEmitter();
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   createItemText: string;
   searchTermSubscription: Subscription;
-  manufacturers:[];
+  manufacturers: [];
   isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
 
-  constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade, private licenseFacade: LicenseFacade) {}
+  constructor(
+    private contentDataService: ContentDataService,
+    private facade: ContentDataFacade,
+    private licenseFacade: LicenseFacade
+  ) {}
 
   ngOnInit() {
     this.initSearchTerm();
@@ -42,6 +44,11 @@ export class SearchComponent implements OnInit {
 
   onSearch() {
     this.facade.clearContentData();
+    this.contentDataService.setNoDataGridText('');
+    this.contentDataService.showGridSpinner(true);
+    this.contentDataService.showItemDetails(false);
+    this.contentDataService.setNoDataDetailsText('Please select an item to show more details');
+
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
       startRecordIndex: 0,
@@ -51,9 +58,6 @@ export class SearchComponent implements OnInit {
       productDisciplineID: 2
     };
     this.facade.loadAll(catalogBody);
-
-    this.displayGridSpinner$.emit(true);
-    this.noDataGridText$.emit("");
   }
 
   resetForm() {
