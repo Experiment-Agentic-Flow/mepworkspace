@@ -32,6 +32,21 @@ export const searchModeContains = 'contains';
 
 export const categories: Map<string, Property[]> = new Map([
   [
+    'flowpath',
+    [
+      {
+        propertyName: 'Type',
+        translationKey: typeTranslateKey,
+        searchMode: searchModeContains
+      },
+      {
+        propertyName: 'Diameter1Description',
+        translationKey: diameterTranslateKey,
+        sortingPropertyName: 'Diameter1'
+      }
+    ]
+  ],
+  [
     'bend',
     [
       {
@@ -71,6 +86,7 @@ export const categories: Map<string, Property[]> = new Map([
       }
     ]
   ],
+
   [
     'coupling',
     [
