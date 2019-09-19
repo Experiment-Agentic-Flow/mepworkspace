@@ -24,6 +24,7 @@ export interface WbsTypeEntity {
   createdBy: string;
   created: Date;
   isOnline: boolean;
+  lastModifiedBy: string;
 }
 
 export interface WbsEntity {
@@ -34,7 +35,7 @@ export interface WbsEntity {
   quantity: string;
   unit: string;
   parentWorkBreakDownId: string;
-  workBreakDownTypeId: string; 
+  workBreakDownTypeId: string;
   lastModified: Date;
   cretaedBy: string;
   created: Date;
