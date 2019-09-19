@@ -14,9 +14,11 @@
 
     ::ng-deep .dx-selectbox,
     ::ng-deep .dx-textbox {
+      min-height: 24px;
+      height: auto;
       font-size: 12px;
       line-height: 16px;
-      height: 24px;
+
       border: 1px solid $col_gray_1;
       background-color: $col_white;
       border-radius: 0;
@@ -35,21 +37,27 @@
       }
 
       .dx-texteditor-container .dx-texteditor-input-container {
+        padding-right: 0;
         .dx-texteditor-input {
           min-height: 22px;
-          padding: 4px 8px 4px;
+          padding: 2px 2px 2px;
+          margin-left: 0;
         }
 
         .dx-placeholder {
           &::before {
             line-height: 16px;
             color: $col_gray_3;
-            padding: 3px 8px 3px;
+            padding: 1px 8px 1px;
           }
         }
       }
 
       .dx-texteditor-buttons-container {
+        .dx-dropdowneditor-icon::before {
+          margin-top: -8px;
+        }
+
         .dx-clear-button-area {
           width: 22px;
           min-width: 22px;
@@ -93,7 +101,7 @@
         align-items: center;
 
         .dx-tag-content {
-          margin: 0px 0px 0px 3px;
+          margin: 1px 0px 1px 3px;
           padding: 0px 18px 0px 5px;
           min-width: 18px;
           background-color: $col_trimble_blue_mid;
@@ -106,14 +114,14 @@
             width: inherit;
             min-width: inherit;
             color: $col_white;
-            font-size: 9.5px;
+            font-size: 8px;
             opacity: 1;
 
             &::before {
               content: '\f00a';
-              width: 9.5px;
+              width: 8px;
               margin-top: -3px;
-              right: 4px;
+              right: 5px;
               -webkit-transform: none;
               transform: none;
               background: none;
