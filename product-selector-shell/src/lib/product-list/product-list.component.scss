@@ -19,12 +19,19 @@
 
 ::ng-deep #gridContainer {
   height: 100%;
+  border: 1px solid $col_gray_1;
   .dx-row:not(.dx-freespace-row) {
     border-bottom: 1px solid $col_gray_1;
-
     &:hover {
       background-color: $col_trimble_blue_light;
-      color: $col_white;
+      & > tr {
+        & > td {
+          &:first-child {
+            color: $col_gray_alpha;
+          }
+          color: $col_white;
+        }
+      }
     }
 
     & > tr {
@@ -34,6 +41,10 @@
         font-size: 12px;
         line-height: 16px;
         font-family: 'Segoe UI';
+        color: $col_gray_dark_4;
+        &:first-child {
+          color: $col_gray_7;
+        }
         & > img {
           height: 60px;
           width: 91px;
@@ -64,7 +75,14 @@
 
     &.selected-item {
       background-color: $col_trimble_blue_mid;
-      color: $col_white;
+      & > tr {
+        & > td {
+          color: $col_white;
+          &:first-child {
+            color: $col_gray_alpha;
+          }
+        }
+      }
     }
   }
 
