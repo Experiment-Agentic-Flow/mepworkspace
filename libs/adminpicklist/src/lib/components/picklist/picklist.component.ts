@@ -131,7 +131,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   onDiscarWIP() {
-    //todo: delete the WIP/SEED records and revert back to PUBLISHED/SEED records
+    //devnote: Revert Change button functionality: dirty picklists are discarded: delete the work in progress ContextSetting.Seed records 
+    //and revert back to ContextSetting.Seed_Publish records
     this.discardDirtyPicklists.emit();
   }
 
@@ -141,7 +142,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // const systemMissingPickllist = this.allpicklists.find(x => x.systems.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish));
     const systemMissingPickllist = this.allpicklists.find(x => x.systemOrder.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish));
 
     if (systemMissingPickllist) {
@@ -149,7 +149,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
       return;
     }
 
-    //todo: the WIP/SEED will be cloned to PUBLISHED/SEED
+    //devnote: Publish to users button functionality: We are publishing the New Users Database/NUD.  
+    //The work in progress ContextSetting.Seed records will be cloned to ContextSetting.Seed_Publish records
     this.publishPicklists.emit();
   }
 

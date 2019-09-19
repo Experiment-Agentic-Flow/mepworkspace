@@ -2,6 +2,7 @@ import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetP
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
+import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 
 describe('Summary Reducer', () => {
 
@@ -377,7 +378,7 @@ describe('Summary Reducer', () => {
   
       const action = new ApplyPricingUpdate();
       const currentState = summaryReducer(state, action);
-      expect(currentState.summary).toEqual(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
+      expect(currentState.priceUpdateStatus).toEqual(PriceUpdateStatus.Pending);
     });
 
     it('ApplyPricingUpdateSuccess- should mark summary has having successfully updated prices', () => {
@@ -387,7 +388,7 @@ describe('Summary Reducer', () => {
   
       const action = new ApplyPricingUpdateSuccess('estimate-id');
       const currentState = summaryReducer(state, action);
-      expect(currentState.summary).toEqual(<any>{ priceUpdateStatus: PriceUpdateStatus.Success });
+      expect(currentState.priceUpdateStatus).toEqual(PriceUpdateStatus.Success);
     });
 
     it('ApplyPricingUpdateError - should mark summary as having failed price updates', () => {
@@ -397,7 +398,26 @@ describe('Summary Reducer', () => {
   
       const action = new ApplyPricingUpdateError('error');
       const currentState = summaryReducer(state, action);
-      expect(currentState.summary).toEqual(<any>{ priceUpdateStatus: PriceUpdateStatus.Failed });
+      expect(currentState.priceUpdateStatus).toEqual(PriceUpdateStatus.Failed);
     });
   })
+
+  it('ROUTER_NAVIGATED - should set priceUpdateStatus to PriceUpdateStatus.Undefined after navigation', () => {
+    const state = <any>{
+      priceUpdateStatus: PriceUpdateStatus.Success
+    };
+
+    const currentState = summaryReducer(state, { type: ROUTER_NAVIGATED, payload: undefined });
+    expect(currentState.priceUpdateStatus).toEqual(PriceUpdateStatus.Undefined);
+  });
+
+  it('ROUTER_NAVIGATED - should not modify state if PriceUpdateStatus is already undefined', () => {
+    const state = <any>{
+      priceUpdateStatus: PriceUpdateStatus.Undefined
+    };
+  
+    const currentState = summaryReducer(state, { type: ROUTER_NAVIGATED, payload: undefined });
+    expect(currentState).toBe(state);
+
+  });
 });

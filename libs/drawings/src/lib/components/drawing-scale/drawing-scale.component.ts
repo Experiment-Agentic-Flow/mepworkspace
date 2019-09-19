@@ -13,7 +13,8 @@ import {
 import { Observable } from 'rxjs';
 import { Scale } from '../../models/scale-model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import { ToolsService } from '@hcworkspace/persist';
+import { ToolsService, EstimatesFacade } from '@hcworkspace/persist';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-drawing-scale',
@@ -25,12 +26,13 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
   scales$: Observable<Scale[]>;
-  allDrawingScales$: Observable<any>;
+  //allDrawingScales$: Observable<any>;
 
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
   @Output() calibrateScaleEvent = new EventEmitter<any>();
   @Output() cancelCalibrateScaleEvent = new EventEmitter<any>();
   @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
+  @Output() cancelEditActiveScale = new EventEmitter<any>();
   suggestedScale$: Observable<Scale>;
   suggestedScale: Scale;
   customScale = false;
@@ -43,6 +45,8 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   calibrationStarted = false;
   @ViewChild('scaleSelectBox', { static: true }) scaleSelectBox;
   @ViewChild('unitOfMeasureSelectBox', { static: true }) unitOfMeasureSelectBox;
+  knownLengthId: string;
+  alive = true;
 
   knownLength = {
     value: 0,
@@ -54,13 +58,15 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
     }
   };
 
-  constructor(private drawingsFacade: DrawingsFacade, private toolsService: ToolsService) {
+  constructor(private drawingsFacade: DrawingsFacade, private toolsService: ToolsService, private estimatesFacade: EstimatesFacade) {
     this.scales$ = drawingsFacade.allScales$;
-    this.allDrawingScales$ = drawingsFacade.allDrawingScales$;
+    //devnote: not used at moment, could come back
+    //this.allDrawingScales$ = drawingsFacade.allDrawingScales$;
     this.suggestedScale$ = drawingsFacade.suggestedScale$;
   }
 
   ngOnInit() {
+    this.streamSelectedEstimateMeasurementSystem();
     this.drawingsFacade.loadAllScales();
 
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(selectedScale => {
@@ -89,6 +95,17 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
         isMetric: true
       }
     ];
+  }
+
+  streamSelectedEstimateMeasurementSystem() {
+    this.estimatesFacade.isSelectedEstimateImperial$.pipe(takeWhile(()=>this.alive)).subscribe(x => {
+      if (x) {
+       this.knownLengthId = '57868145abcf3357ba547073';
+      }
+      else {
+        this.knownLengthId ='5786afa0abcf3357ba547074';
+      }
+    });
   }
 
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
@@ -132,16 +149,20 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   calibrateScale() {
-    if (this.knownLength.value > 0) {
+    //if (this.knownLength.value > 0) {
       this.calibrateScaleEvent.emit(this.knownLength);
       this.calibrationStarted = true;
-    }
+    //}
   }
 
   cancelCalibrate() {
     this.cancelCalibrateScaleEvent.emit();
     this.calibrationStarted = false;
     this.calculatedScale = null;
+  }
+
+  cancelEditScale() {
+    this.cancelEditActiveScale.emit();
   }
 
   calibrationValuesChanged() {
@@ -151,7 +172,13 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   setCalibratedScale() {
     if (this.calculatedScale) {
-      this.calculatedScale.name = 'Custom: ' + this.activeDrawing.name;
+      if(this.calculatedScale.drawingUoM.isMetric){
+        this.calculatedScale.name = (this.calculatedScale.drawingLength / 1.00).toFixed(2) + " cm = 1 m";
+      }
+      else if(!this.calculatedScale.drawingUoM.isMetric){
+        this.calculatedScale.name = (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + "\" = 1'";
+      }
+
       this.calculatedScale.id = this.toolsService.newGuid();
       this.calculatedScale.drawingId = this.activeDrawing.id;
       this.drawingsFacade.saveCalibratedDrawingScale(this.calculatedScale);
@@ -182,6 +209,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnDestroy() {
+    this.alive = false;
     if (this.scaleSub) {
       this.scaleSub.unsubscribe();
     }

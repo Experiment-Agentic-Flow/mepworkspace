@@ -12,7 +12,7 @@ import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/ser
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { Key } from 'wijmo/wijmo';
-import { BaseModalData as BaseModalData } from "../../../common/modals/bs-base-modal"
+import { BaseModalData } from "../../../common/modals/bs-base-modal"
 import { BsSimpleModalComponent } from "../../../common/modals/bs-simple-modal.component"
 import { BsConfirmModalComponent, ConfirmModalData } from "../../../common/modals/bs-confirm-modal.component"
 
@@ -64,7 +64,6 @@ export class CostLibrarySettingsComponent {
     constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService) {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
-        this.centerNameInput.validateKey = () => this.validateCenterNameKey();
         // TODO: Store sample lib in DB?
         this.idNameLibs[LibraryDataVM.sampleId] = "Sample Cost Library";
     }
@@ -95,12 +94,12 @@ export class CostLibrarySettingsComponent {
         this.focusHelper.requestFocusOnId('name-');
     }
 
-    onTabKeyEsc(event: KeyboardEvent) {
+    onKeyUpEdit(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
           this.beginEdit();
         }
     }
-
+    
     validateNameKey(): boolean {
         return CostLibraryNameValidator.validateKey(this.name);
     }
@@ -109,16 +108,29 @@ export class CostLibrarySettingsComponent {
         if (!TextInputValidator.validateRequired(this.name)) {
             return false;
         }
+
+        // TODO: Revisit trimming in validateKey when adjusting validation order
+        const value = this.name.value.trim();
+        // Set it back
+        this.name.value = value;
+
+        if (value.length > 0 && value.length < CostLibraryCreationComponentConsts.minLengths.costLibraryName) {
+            this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+            this.name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.costLibraryName };
+            return false;
+        }
+
         let nameInUse = false;
         if (this.idNameLibs && this.name.dirty) {
             for (let id in this.idNameLibs){
-                if (id !== this.library.id && this.idNameLibs[id].toLowerCase() === this.name.value.toLowerCase()) {
+                if (id !== this.library.id && this.idNameLibs[id].trim().toLowerCase() === value.toLowerCase()) {
                     nameInUse = true;
                     break;
                 }
             }
             this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
         }
+
         return !nameInUse;
     }
 
@@ -150,7 +162,23 @@ export class CostLibrarySettingsComponent {
         );
     }
 
+    onKeyUpOnline(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.toggleOnline();
+        }
+    }
+
+    onlineFocused: boolean = false;
+
     // Multi-pricing
+    onKeyUpPricing(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.togglePricing();
+        }
+    }
+
+    pricingFocused: boolean = false;
+
     togglePricing() {
         if (this.library.costCenters.length == 0) {
             // Enable
@@ -174,8 +202,9 @@ export class CostLibrarySettingsComponent {
         data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1'), LocalizationManager.getElementText('priceEnabled_para2')];
 
         data.inputLabel = LocalizationManager.getElementText('priceEnabled_label');
-        data.inputLogic = this.centerNameInput;
-        data.inputLength = this.consts.maxLengths.costLibraryName + 1;
+        data.validatorKey = (logic: any) => this.validateCenterNameKey(logic);
+        data.validatorBlur = (logic: any) => this.validateCenterNameBlur(logic);
+        data.inputLength = CostCenterDto.constraints.name.maxLength + 1;
   
         data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
         data.okText = LocalizationManager.getElementText('Generic_OK');
@@ -192,22 +221,33 @@ export class CostLibrarySettingsComponent {
                 input.checked = false;
             }
         }
-
-        this.centerNameInput.setInitialValue('');
-        this.centerNameInput.errorCode = '';
     }
 
-    private centerNameInput = new TextInputLogic();
-
-    validateCenterNameKey() {
-        if (!TextInputValidator.validateMaxLength(this.centerNameInput, CostCenterDto.constraints.name.maxLength)) {
+    validateCenterNameKey(logic: any) {
+        if (logic.value.length > CostCenterDto.constraints.name.maxLength) {
+            logic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+            logic.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
             return false;
         }
-        return TextInputValidator.clearErrorCode(this.centerNameInput);
+        logic.errorCode = "";
+        return true;
+    }
+
+    validateCenterNameBlur(logic: any): boolean {
+        if (!logic.hasChanges) {
+            return true;
+        }
+        if (!logic.hasValue) {
+            logic.errorCode = 'FieldDataError_FieldIsRequired';
+            return false;
+        }
+
+        logic.value = logic.value.trim();
+        return true;
     }
 
     private useCenterName() {
-        this.libraryUpdated.emit({library: undefined, fieldName: "costCenters", extra: this.centerNameInput.value});
+        this.libraryUpdated.emit({library: undefined, fieldName: "costCenters", extra: this.confirmModal.value});
         this.centerNameUsed(false);
     }
 

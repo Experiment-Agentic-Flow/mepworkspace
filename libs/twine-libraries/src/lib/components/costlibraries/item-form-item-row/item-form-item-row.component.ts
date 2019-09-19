@@ -41,7 +41,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() itemRow: ItemRow;
     //@Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
-    @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
+    @Input() testItemUniqueItemCode: {isUnique: (item: Item, value: string) => boolean}; 
     @Input() updated$: Observable<ItemUpdate<Item>>;    
     @Input() isExpanded: boolean; // in case someone needs this someday
     @Input() active: boolean;
@@ -61,6 +61,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     private _updatedSubscription: Subscription;
     private itemKeyFieldName: string;
     private nameof = <T>(name: keyof T) => name;
+
+    static dataEntryPlaceHolders: {[key: string]: string};
     
     /*
     // this seems to be subsumed under isExpanded
@@ -157,7 +159,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
 
             this.columnInfos.forEach(column => {
                 const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.rules);
+                entry.required = column.required;
                 entries.push(entry);
+
+                if (ItemFormItemRowComponent.dataEntryPlaceHolders) {
+                    entry.fieldDisplayName = ItemFormItemRowComponent.dataEntryPlaceHolders[entry.fieldName];
+                }
             });
 
             entries.forEach(entry => {
@@ -172,13 +179,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                             {
                                 costTypes.push(ct);
                             } else {
-                                // Include deleted CT in an item's combo if its costs use it
-                                for (let key in this.item.costs) {
-                                    const tokens = key.split('@');
-                                    if (tokens[0] === ct.code) {
-                                        costTypes.push(ct);
-                                        break;
-                                    }
+                                // Include deleted CT in CT combo if it's used by item's library
+                                if (this.item.library.itemUsesCostTypeByCode(ct.code)) {
+                                    costTypes.push(ct);
                                 }
                             }
                         });
@@ -217,7 +220,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     // there will be a header row that has the labels for these fields
                     logic.includeMagicLabel = false;
                     logic.alwaysShowLabel = false;
-                    logic.noBorder = true;                   
+                    logic.noBorder = true;
+                    logic.isNewItem = this.item.isNewRow;
+                    logic.required = entry.required;
                     this.dataEntryLogics.push(logic);
                 }
             });
@@ -250,8 +255,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             if (selectedIds != undefined) {
                 this.changeSetOfCostsForItem(selectedIds);
             }
-            // Send it to CL for last modified
-            this.emitFieldChanged(fieldName);
                 
         } else {
             // regular fields
@@ -334,7 +337,19 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 // Tell the other (collapsed) row about it
                 //this.itemRowService.rowCreated.emit(this.item);
                 this.itemRow.itemUpdated(itemKeyFieldName);                
-                this.itemRow.itemUpdated(idFieldName);                
+                this.itemRow.itemUpdated(idFieldName);
+                
+                this.dataEntryLogics.forEach(logic => logic.isNewItem = false);
+                // Since focus may be given to other input when Description is still disabled, so give it time and then focus
+                /* DVR: Changed TextInputs to readOnly rather than disabled, removes the issue this code below solves
+                setTimeout(() => {
+                    // Data entries are created when item's ID is unknown
+                    const input = document.getElementById("item::description") as HTMLInputElement;
+                    if (input){
+                        input.focus();
+                    }
+                }, 250);
+                */
               },
             error => {
                 // TODO: show error state
@@ -496,10 +511,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     errorArgs = { minLength: minLength };             
                 } else  if (this.testItemUniqueItemCode != undefined) {
                     // check if key field is in use by another
-                    const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
+                    const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow.item, itemKey);
                     if (! isUnique) {
-                        const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
-                        const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
+                        //const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
+                        //const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
                         errorCode = "FieldDataError_ItemCodeAlreadyExists"; 
                         //errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
@@ -644,6 +659,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
 
         this.itemRow.loadItemRowCostItems();            
         this.itemRow.itemUpdated();
+        // Send it to CL for last modified
+        this.emitFieldChanged("costTypes");
     }
 
     costItemRemove(costType: CostType) {
@@ -678,7 +695,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             delete(this.item.costs[costKey]);
         });
         
-        this.itemRow.loadItemRowCostItems();            
+        this.itemRow.loadItemRowCostItems();
+        // Send it to CL for last modified
+        this.emitFieldChanged("costTypes");   
     }
 
     costCentersOrNotArray() {
@@ -734,13 +753,14 @@ interface ColumnInfo {
     format: string;
     dataEntryMode: DataEntryMode;
     rules?: TextInputRules;
+    required?: boolean;
 }
 
 class ItemFormRowColumns {
     // Must match ItemsContainerComponent's column widths!
     static columnInfosDefaults: ColumnInfo[] = [
         //{ fieldDisplayName: "id", fieldName: "id", dataType: DataType.String, format: "", align: "left", width: "150", dataEntryMode: DataEntryMode.TextInput },
-        { fieldDisplayName: "Code", fieldName: "code", "dataType": DataType.String, format: "", align: "left", width: "12%", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength) },//150
+        { fieldDisplayName: "Code", fieldName: "code", "dataType": DataType.String, format: "", align: "left", width: "12%", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength), required: true },//150
         { fieldDisplayName: "Description", fieldName: "description", dataType: DataType.String, format: "", align: "left", width: "38%", dataEntryMode: DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength) }, //500
         { fieldDisplayName: "Formula", fieldName: "formulaId", dataType: DataType.Number, format: "", align: "left", width: "19%", "dataEntryMode": DataEntryMode.ComboBox },//250
         { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "12%", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },

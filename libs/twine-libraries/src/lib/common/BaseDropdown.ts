@@ -66,7 +66,6 @@ export class BaseDropdown {
     // Optional
     @Input() id: string;
     @Input() fontIcon = false;
-    // TODO: disabled style
     @Input() disabled: boolean;
     @Input() itemTextAlign: string;
     @Input() itemFontSize = "14px";

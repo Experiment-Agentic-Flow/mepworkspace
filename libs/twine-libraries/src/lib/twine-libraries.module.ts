@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
-import { TwineCommonModule } from "./common/twine-common.module";
+import { TwineCommonModule } from './common/twine-common.module';
 
 import './components/extensions/ExtensionsModule';
 import { AuthguardService } from '@hcworkspace/authenticate';
@@ -11,12 +11,12 @@ import { ChipPanelComponent } from './components/costlibraries/chip-panel/chip-p
 import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
 import { CostLibrariesComponent } from './components/costlibraries/costlibraries.component';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
-import { CostLibrarySettingsComponent } from "./components/costlibraries/cost-library-settings/cost-library-settings.component";
+import { CostLibrarySettingsComponent } from './components/costlibraries/cost-library-settings/cost-library-settings.component';
 import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
 import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
 import { CosttypesettingsComponent } from './components/costtypesettings/costtypesettings.component';
 import { CreateComponent } from './components/costlibraries/create/create.component';
-import { DragDropModule } from "@angular/cdk/drag-drop";
+import { DragDropModule } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
 import { ItemFormGrandRowComponent } from './components/costlibraries/item-form-grand-row/item-form-grand-row.component';
@@ -26,7 +26,7 @@ import { ItemsContainerComponent } from './components/costlibraries/ItemsContain
 import { LibrariesComponent } from './containers/libraries.component';
 import { MatIconModule } from '@angular/material/icon';
 import { Route } from '@angular/router';
-import { ScrollDispatchModule } from "@angular/cdk/scrolling";
+import { ScrollDispatchModule } from '@angular/cdk/scrolling';
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { WbsCreateComponent } from './components/costlibraries/wbs-create/wbs-create.component';
@@ -34,16 +34,18 @@ import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 import { WbsComponent } from './containers/wbs/wbs.component';
 import { WbsItemsContainerComponent } from './components/wbses/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from './components/wbses/wbs-item-row/wbs-item-row.component';
+import { WbsSettingsComponent } from './components/wbses/wbs-settings/wbs-settings.component';
+import { WbsSettingsLevelComponent } from './components/wbses/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'cost', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]},
-  { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]},
-  { path: 'wbs/create', component: WbsCreateComponent, canActivate:[AuthguardService]},
-  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService]},  
-  { path: 'wbs', component: LibrariesComponent, canActivate: [AuthguardService]}
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService] },
+  { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService] },
+  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [AuthguardService] },
+  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService] },
+  { path: 'wbs', component: LibrariesComponent, canActivate: [AuthguardService] }
 ];
 
 @NgModule({
@@ -54,7 +56,7 @@ export const librariesRoutes: Route[] = [
     MatIconModule,
     TwineCommonModule,
     ScrollDispatchModule,
-    DragDropModule,
+    DragDropModule
   ],
   declarations: [
     ChipComponent,
@@ -79,13 +81,12 @@ export const librariesRoutes: Route[] = [
     WbsRowComponent,
     WbsComponent,
     WbsItemsContainerComponent,
-    WbsItemRowComponent
+    WbsItemRowComponent,
+    WbsSettingsComponent,
+    WbsSettingsLevelComponent
   ],
-  providers: [
-    CreateComponent
-  ]
+  providers: [CreateComponent]
 })
-
 export class TwineLibrariesModule {
   constructor() {}
 }

@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale } from './takeoff.actions'; //WriteAuditRecord 
+import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, RunStarted, RunEnded, RunCancelled } from './takeoff.actions';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { CanvasCommand } from './models/canvasCommand';
 import { TakeoffViewModel } from './models/takeoff-model'
@@ -14,7 +14,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class TakeoffFacade {
-  sortDate = new Date(1970, 0, 1, 0, 0, 0, 0);
+  sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   payloadCache = new Map();
 
   loaded$ = this.store.select(takeoffQuery.getLoaded);
@@ -26,6 +26,11 @@ export class TakeoffFacade {
   activeCommand$ = this.store.select(takeoffQuery.getActiveCanvasCommand);
   footerPriceTotal$ = this.store.select(takeoffQuery.getFooterPriceTotal);
   footerLaborTotal$ = this.store.select(takeoffQuery.getFooterLaborTotal);
+  takeoffSaving$ = this.store.select(takeoffQuery.getTakeoffSaving);
+  takeoffDeleting$ = this.store.select(takeoffQuery.getTakeoffDeleting);
+
+  runActive$ = this.store.select(takeoffQuery.getRunActive);
+  runValid$ = this.store.select(takeoffQuery.getRunValid);
 
   private _isTicksheetCollapsed$ = new BehaviorSubject(false);
   isTicksheetCollapsed$: Observable<boolean> = this._isTicksheetCollapsed$;
@@ -48,7 +53,6 @@ export class TakeoffFacade {
 
     //devnote: means we have ticksheet record with canvas takeoff
     if (takeoffModel.primaryPayload && takeoffModel.secondaryPayload) {
-      console.log('saveTakeoff facade dispatch called');
       this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
     }
     //devnote: means we have an annotation vs count or length like an arrow
@@ -63,20 +67,17 @@ export class TakeoffFacade {
       // see if there's a secondary payload cached
       const target = this.payloadCache.get(takeoffModel.itemId);
       if (target) {
-
         takeoffModel.secondaryPayload = target.secondaryPayload;
-
         takeoffModel.secondaryPayload.quantity = parseFloat(counts.countedLength === 0 ? this.roundTo(counts.countedCount, 2) : this.roundTo(counts.countedLength, 2));
-        //this.payloadCache.delete(takeoffModel.itemId);
+        this.payloadCache.delete(takeoffModel.itemId);
       }
-      // send it 
-      console.log('saveTakeoff facade dispatch called');
+      // send it
       this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
     }
   }
 
   saveManualTakeoff(takeoffModel: TakeoffViewModel, counts: any) {
-    //devnote: we already checked for 
+    //devnote: we already checked for
     //(takeoffModel.secondaryPayload.quantity > 0 || this.compareDate(takeoffModel.secondaryPayload.sortOrder, this.sortDate) !== 0) {
     //in call to this method to avoid premature saves
     this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
@@ -126,6 +127,18 @@ export class TakeoffFacade {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
   }
 
+  runStarted(takeoffId: string){
+    this.store.dispatch(new RunStarted(takeoffId));
+  }
+
+  runEnded(takeoffId: string){
+    this.store.dispatch(new RunEnded(takeoffId));
+  }
+
+  runCancelled(takeoffId: string){
+    this.store.dispatch(new RunCancelled(takeoffId));
+  }
+
   deleteTakeoff(drawingId: string, deleteId: any) {
     const data: TakeoffDeleteRequest = {
       drawingId: drawingId,
@@ -139,7 +152,9 @@ export class TakeoffFacade {
     this.store.dispatch(new ChangeTakeoffScale(drawingId, scale));
   }
 
-  // writeAuditRecord(write: boolean){
-  //   this.store.dispatch(new WriteAuditRecord(write));
-  // }
+  //used by all takeoff effects when api call fails
+  raiseApiError(errorMessage: any) {
+    this.store.dispatch(new ApiErrorTakeoff(errorMessage));
+  }
+
 }

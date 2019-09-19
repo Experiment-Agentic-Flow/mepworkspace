@@ -4,6 +4,7 @@ import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { CanvasCommand } from './models/canvasCommand';
 
 export enum TakeoffActionTypes {
+  ApiErrorTakeoff = 'API Error Takeoff',
   LoadTakeoff = "[Takeoff] Load Takeoff",
   TakeoffLoaded = "[Takeoff] Takeoff Loaded",
   TakeoffRecordsLoaded = "[Takeoff] Takeoff Records Loaded",
@@ -19,7 +20,15 @@ export enum TakeoffActionTypes {
   UnloadTakeoff = "[Takeoff]  UnloadTakeoff",
   AddTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Added",
   ClearTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Cleared",
-  ChangeTakeoffScale = "[Takeoff] Change Takeoff Scale" 
+  ChangeTakeoffScale = "[Takeoff] Change Takeoff Scale",
+  RunStarted = "[Takeoff] Run Started",
+  RunEnded = "[Takeoff] Run Ended",
+  RunCancelled = "[Takeoff] Run Cancelled"
+}
+
+export class ApiErrorTakeoff implements Action {
+  readonly type = TakeoffActionTypes.ApiErrorTakeoff;
+  constructor(public payload: any) {}
 }
 
 export class LoadTakeoff implements Action {
@@ -50,7 +59,7 @@ export class TakeoffRecordsLoaded implements Action {
   readonly type = TakeoffActionTypes.TakeoffRecordsLoaded;
   constructor(public payload: TakeoffView) { }
  }
- 
+
 export class SaveTakeoff implements Action {
   readonly type = TakeoffActionTypes.SaveTakeoff;
   constructor( public payload: TakeoffViewModel, public counts: any) {}
@@ -96,9 +105,31 @@ export class ChangeTakeoffScale implements Action {
   constructor(public payload: string, public scale: any) { }
  }
 
-export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |TakeoffDeleted | AddTakeoffCanvasCommand | ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale;
+ export class RunStarted implements Action {
+  readonly type = TakeoffActionTypes.RunStarted;
+  constructor( public payload: string ) {}
+}
+
+export class RunEnded implements Action {
+  readonly type = TakeoffActionTypes.RunEnded;
+  constructor( public payload: string ) {}
+}
+
+export class RunCancelled implements Action {
+  readonly type = TakeoffActionTypes.RunCancelled;
+  constructor( public payload: string ) {}
+}
+
+
+export type TakeoffAction = ApiErrorTakeoff |
+LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded |
+TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |
+DeleteTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand |
+ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale |
+RunStarted | RunEnded | RunCancelled;
 
 export const fromTakeoffActions = {
+  ApiErrorTakeoff,
   LoadTakeoff,
   UnloadTakeoff,
   TakeoffLoaded,
@@ -110,5 +141,9 @@ export const fromTakeoffActions = {
   ClearTakeoffCanvasCommand,
   TakeoffUpdated,
   ChangeTakeoffScale,
-  TakeoffDeleted
+  DeleteTakeoff,
+  TakeoffDeleted,
+  RunStarted,
+  RunEnded,
+  RunCancelled
 };

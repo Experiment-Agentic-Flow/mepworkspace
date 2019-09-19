@@ -27,12 +27,11 @@ export const environment = {
     loggerURI : "",
 
     // local
-    //closeoutURI: "http://localhost:49792/closeouts",
+    // closeoutURI: "http://localhost:49792/closeouts",
     //authenicationURI : "http://localhost:5000/authentications",
     //licenseURI : "http://localhost:5000/licenses",
-    //estimateURI : "http://localhost:49791/estimates",
+    // estimateURI : "http://localhost:49791/estimates",
     //takeoffURI : "http://localhost:49792/takeoffs",
-    //summaryURI : "http://localhost:5000/summaries/summary",
 
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
@@ -44,7 +43,8 @@ export const environment = {
     authenticationURIv2 : "https://dev-services.trimbleplatform.ninja/authentications/v2",
     featureFlagURI : "https://dev-services.trimbleplatform.ninja/featureflags",
 
-    luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice"
+    luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
+    trimbleEcom: "https://ecom-dev.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart"
 };
 
 

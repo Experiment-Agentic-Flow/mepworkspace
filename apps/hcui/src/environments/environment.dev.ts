@@ -1,6 +1,6 @@
 export const environment = {
     isUnitTestEnvironment : false,
-    production : true,
+    production : false,
     showToasts: true,
     tpassUrl : "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl : "https://dev-hcui.trimbleplatform.ninja/login",
@@ -32,7 +32,8 @@ export const environment = {
     productSKU : "SUB-TRUEST-12M",
     trialproductSKU : "SOF-TRUEST-TRIAL",
 
-    luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice"
+    luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
+    trimbleEcom: "https://ecom-dev.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart"
 
 };
 

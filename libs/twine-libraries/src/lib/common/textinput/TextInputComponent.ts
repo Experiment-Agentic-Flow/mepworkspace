@@ -1,9 +1,9 @@
 import {
     AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input,
-    OnChanges, OnInit, Output, QueryList, SimpleChanges, ViewChild,
+    OnChanges, OnInit, Output, SimpleChanges, ViewChild,
 } from "@angular/core"
 import { Key } from "wijmo/wijmo"
-import { TextInputLogic, TextInputLogicMode } from "./TextInputLogic"
+import { TextInputLogic } from "./TextInputLogic"
 
 @Component({
     selector: "text-input",
@@ -14,7 +14,7 @@ import { TextInputLogic, TextInputLogicMode } from "./TextInputLogic"
 })
 export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
-    @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static:false }) input: ElementRef;
+    @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: false }) input: ElementRef;
 
     @Input() id: string;
     // TODO: Wrap A6's FormControl inside TIL
@@ -24,7 +24,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() maxLength: number;
     @Input() disabled: boolean;
     @Input() isReadOnly: boolean = false;
-    
+
     // Event
     @Input() escapeKeyReverts: boolean = false;
     @Input() restoreFocusOnError: boolean = true;
@@ -47,7 +47,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() cssBorderBottom: string;
     @Input() isCssMedium: boolean = false;
     @Input() isCssNoBorder: boolean = false;
-    @Input() isFlatBorder: boolean = false;
+    @Input() isFlatBorder: boolean = true;
     @Input() isCssTextInput: boolean = false;
 
     // Keep this in order to bump out class's
@@ -59,6 +59,37 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Output() editingComplete = new EventEmitter<boolean>();
     @Output() rightIconClick = new EventEmitter<any>();
     @Output() initialized = new EventEmitter();
+
+    get liveBorderBottom() {
+        if (this.textInput.hasError)
+            return "2px solid #E72B2D";
+        else if (this.textInput.focused && ! this.isReadOnly)
+            return "2px solid #009AD9";
+        else if (this.textInput.focused && this.isReadOnly)
+            return "2px solid #C0D9D9";
+        else if (!this.isCssNoBorder)
+            return "1px solid #EAEAEF";
+
+        return "none";
+    }
+
+    get liveBackgroundColor() {
+        if (this.disabled){
+            return "#F9F9FB";
+        }
+        else if (this.inheritBackground) {
+            return "inherit";
+        }
+
+        return "white";
+    }
+
+    get liveColor() {
+        if (this.disabled)
+            return "#9D9DA6";
+
+        return "#363545";
+    }
 
     constructor(private changeDetectionRef: ChangeDetectorRef) {
     }
@@ -95,17 +126,17 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         // For ellipsis input to work on Edge
         // https://github.com/OfficeDev/office-ui-fabric-react/issues/831
         const input = document.getElementById(this.id) as HTMLInputElement;
-        input.readOnly = ! newFocusState || this.isReadOnly;
+        input.readOnly = !newFocusState || this.isReadOnly;
     }
 
     autoFocus(initValue: boolean) {
-        if (initValue){
+        if (initValue) {
             this.textInput.setInitialValue("");
         }
 
         setTimeout(() => {
             const input = document.getElementById(this.id) as HTMLInputElement;
-            if (input){
+            if (input) {
                 input.focus();
             }
         }, 250);
@@ -121,16 +152,10 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     onFocusOut() {
         //if (!this.textInput.tabDown)
         {
-            const wasDirty = this.textInput.dirty;
-
-            //if (wasDirty) {
-                this.validateBlurAndClearFocus();
-            //} else {
-            //    this.textInput.focused = false;
-            //}
+            this.validateBlurAndClearFocus();
 
             if (!this.textInput.hasError) {
-                if (wasDirty) {
+                if (this.textInput.hasChanges) {
                     this.editCompleted();
                     if (this.escapeKeyReverts) {
                         this.textInput.commitChanges();
@@ -164,14 +189,11 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             this.textInput.tabDown = true;
             this.validateBlurAndClearFocus();
 
-            if (this.textInput.hasError) {
+            if (this.textInput.hasError && this.restoreFocusOnError) {
                 // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
-                // if (this.restoreFocusOnError) {
-                //     setTimeout(() => me.focus(), 100);
-                // }
-                event.preventDefault();
-                event.stopPropagation();
-                this.onFocus();
+                    event.preventDefault();
+                    event.stopPropagation();
+                    this.onFocus();
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted
@@ -181,10 +203,10 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
                 let me = document.activeElement as HTMLInputElement;
                 if (!this.getNextInputControl(me, reverseDirection)) */
                 {
-                    this.editCompleted();
+                    // this.editCompleted();
 
-                    if (this.escapeKeyReverts)
-                        this.textInput.commitChanges();
+                    //if (this.escapeKeyReverts)
+                    //    this.textInput.commitChanges();
                 }
             }
         } else {
@@ -203,9 +225,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             if (!this.textInput.hasError) {
                 // Complete edit first
                 this.editCompleted();
-                if (this.escapeKeyReverts){
-                    this.textInput.commitChanges();
-                }
+                // Then commit changes (can't revert after Enter)
+                this.textInput.commitChanges();
 
                 this.setReadOnlyOnFocusIEFix(false);
                 this.focusout.emit();
@@ -267,7 +288,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             }
         } catch (ex) {
             // TODO: what to do?
-            console.log("Exeption in getNextInputControl");
+            console.log("Exception in getNextInputControl");
         }
 
         return nextInput;
@@ -292,7 +313,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         if (!(this.cssBorderBottom && !this.textInput.focused)) {
             this.cssBorderBottom = this.textInput.borderBottom;
         } else {
-            this.cssBorderBottom = 'white';
+            //this.cssBorderBottom = 'white';
         }
     }
 
