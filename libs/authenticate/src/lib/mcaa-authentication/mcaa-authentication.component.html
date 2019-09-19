@@ -1,4 +1,5 @@
-<div id="mcaaAuthenticationContainer" class="flex-container">
+<feature-toggle-provider [features]="featureToggleData$ | async">
+<div id="mcaaAuthenticationContainer" class="flex-container" *featureToggle="'TruEst_MCAA_Labor'">
 
 
   <div *ngIf="showAuthenticationInput" id="mcaaAuthenticationCard" class="card card-small">
@@ -23,7 +24,7 @@
           </div>
 
           <div class="create-item-buttons">
-            <dx-button class="primary-font" text="Cancel" (onClick)="onCancel()" id="buttonCancelMcaaAuthentication">
+            <dx-button class="primary-font" text="Cancel" id="buttonCancelMcaaAuthentication" [routerLink]="['']">
             </dx-button>
             <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save" type="default" (onClick)="onSave()"
               id="buttonSaveMcaaAuthentication" [disabled]="!validMcaaTokenFormat"></dx-button>
@@ -59,7 +60,7 @@
         <div id="mcaaAuthenticatedTitle">Your MCAA account has been authenticated!</div>
         <div class="create-item-buttons">
           <dx-button class="primary-font" [useSubmitBehavior]="true" text="Back to Estimating" type="default"
-            (onClick)="onCompletedSuccesfully()" id="backToEstimatingButton"></dx-button>
+            id="backToEstimatingButton" [routerLink]="['']"></dx-button>
         </div>
       </div>
 
@@ -79,7 +80,7 @@
         </div>
 
         <div class="create-item-buttons">
-          <dx-button class="primary-font" text="Continue without MCAA" (onClick)="onContinueWithout()"
+          <dx-button class="primary-font" text="Continue without MCAA" [routerLink]="['']"
             id="buttonContinueWithoutMcaa">
           </dx-button>
           <dx-button class="primary-font" [useSubmitBehavior]="true" text="Try again" type="default"
@@ -96,6 +97,8 @@
 
   </div>
 
+</div>  
 
 
-</div>
+
+</feature-toggle-provider>
