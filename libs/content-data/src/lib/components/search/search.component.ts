@@ -47,7 +47,6 @@ export class SearchComponent implements OnInit {
     this.contentDataService.setNoDataGridText('');
     this.contentDataService.showGridSpinner(true);
     this.contentDataService.showItemDetails(false);
-    this.contentDataService.setNoDataDetailsText('Please select an item to show more details');
 
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,

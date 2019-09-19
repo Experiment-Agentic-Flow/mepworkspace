@@ -262,19 +262,6 @@ describe('ContentDataService', () => {
     expect(emits[0]).toEqual(ITEM);
   });
 
-  it('should set value to noDataDetailsText$ when setNoDataDetailsText is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const ITEM = 'testValue';
-
-    service.setNoDataDetailsText(ITEM);
-
-    const emits = [];
-    service.noDataDetailsText$.subscribe(message => {
-      emits.push(message);
-    });
-    expect(emits[0]).toEqual(ITEM);
-  });
-
   it('should set value to showGridSpinner$ when showGridSpinner is called', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const ITEM = true;

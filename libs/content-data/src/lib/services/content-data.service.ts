@@ -39,11 +39,6 @@ export class ContentDataService {
   private showDetailsSpinnerSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   showDetailsSpinner$ = this.showDetailsSpinnerSource.asObservable();
 
-  private noDataDetailsTextSource: BehaviorSubject<string> = new BehaviorSubject(
-    'Please select an item to show more details'
-  );
-  noDataDetailsText$ = this.noDataDetailsTextSource.asObservable();
-
   private showGridSpinnerSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   showGridSpinner$ = this.showGridSpinnerSource.asObservable();
 
@@ -72,10 +67,6 @@ export class ContentDataService {
 
   showDetailsSpinner(status: boolean) {
     this.showDetailsSpinnerSource.next(status);
-  }
-
-  setNoDataDetailsText(text: string) {
-    this.noDataDetailsTextSource.next(text);
   }
 
   showGridSpinner(status: boolean) {

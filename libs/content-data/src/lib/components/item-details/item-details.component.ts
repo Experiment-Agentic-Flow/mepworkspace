@@ -13,13 +13,11 @@ export class ItemDetailsComponent implements OnInit {
   @Input() selectedItemDetails: LuckinsFittingViewModel;
 
   showDetailsSpinner$: Observable<boolean>;
-  noDataDetailsText$: Observable<string>;
   isItemDetailsVisible$: Observable<boolean>;
 
   constructor(private contentDataService: ContentDataService) {}
 
   ngOnInit() {
-    this.noDataDetailsText$ = this.contentDataService.noDataDetailsText$;
     this.isItemDetailsVisible$ = this.contentDataService.showItemDetails$;
     this.showDetailsSpinner$ = this.contentDataService.showDetailsSpinner$;
   }
