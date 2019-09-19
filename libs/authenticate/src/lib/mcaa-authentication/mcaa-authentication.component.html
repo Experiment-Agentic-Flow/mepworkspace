@@ -51,11 +51,11 @@
 
     <div id="mcaaAuthenticationCardBody" class="card-body">
 
-      <div id="authenticatedDiv" >
-      
-          <img  class="text-center green-tick" src="assets/images/green-tick.svg" />
+      <div id="authenticatedDiv">
 
-       
+        <img class="text-center green-tick" src="assets/images/green-tick.svg" />
+
+
         <div id="mcaaAuthenticatedTitle">Your MCAA account has been authenticated!</div>
         <div class="create-item-buttons">
           <dx-button class="primary-font" [useSubmitBehavior]="true" text="Back to Estimating" type="default"
@@ -65,27 +65,31 @@
 
     </div>
   </div>
+  <div *ngIf="showAuthenticationFailed" id="mcaaAuthenticationCard" class="card card-large">
 
-  <div *ngIf="showAuthenticationFailed">
-    <div style="padding:0 58px 0 58px">
-      <i class="ticons ticons-cancel_outline ticon-cancel"></i>
-      <div id="mcaaAuthenticationFailedTitle">Authentication failed.</div>
-      <div id="explanationText">
-        The key you have entered is not valid. Contact your MCAA administrator or try again.
+    <div id="mcaaAuthenticationCardBody" class="card-body">
+      <div id="authenticationFailedDiv">
+          <img class="text-center red-cross" src="assets/images/red-cross.svg" />
+        <div id="authenticationFailedInfoDiv" >
+    
+          <div id="mcaaAuthenticationFailedTitle">Authentication failed.</div>
+          <div id="explanationText">
+            The key you have entered is not valid. Contact your MCAA administrator or try again.
+          </div>
+        </div>
+
+        <div class="create-item-buttons">
+          <dx-button class="primary-font" text="Continue without MCAA" (onClick)="onContinueWithout()"
+            id="buttonContinueWithoutMcaa">
+          </dx-button>
+          <dx-button class="primary-font" [useSubmitBehavior]="true" text="Try again" type="default"
+            (onClick)="onTryAgain()" id="buttonTryAgain"></dx-button>
+        </div>
+
+
+
       </div>
     </div>
-
-    <div class="create-item-buttons">
-      <dx-button class="primary-font" text="Continue without MCAA" (onClick)="onContinueWithout()"
-        id="buttonContinueWithoutMcaa">
-      </dx-button>
-      <dx-button class="primary-font" [useSubmitBehavior]="true" text="Try again" type="default"
-        (onClick)="onTryAgain()" id="buttonTryAgain"></dx-button>
-    </div>
-
-
-
-
 
 
 

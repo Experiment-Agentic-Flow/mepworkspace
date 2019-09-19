@@ -5,6 +5,10 @@
   font-family: 'Open Sans', sans-serif;
 }
 
+#authenticationFailedInfoDiv{
+  padding:0 58px 21px 58px;
+}
+
 .card-small{
   height: 218px;
   width: 437px;
@@ -19,6 +23,25 @@
   display: inline-block;
 }
 
+.card-large{
+  height: 243px;
+  width: 437px;
+  margin-top: 66px;
+  display: inline-block;
+}
+
+::ng-deep #buttonContinueWithoutMcaa .dx-button-content{
+    color: #363545;
+    font-family: "Open Sans";
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 19px;
+    text-align: center;
+    padding:0;
+}
+
+
+
 #authenticationInputDiv{
   padding:24px;
 }
@@ -26,6 +49,10 @@
 #authenticatedDiv{
   padding-left:88px;
   padding-right: 82px;
+}
+
+#authenticationFailedDiv{
+  padding:24px;
 }
 
 #mcaaAuthenticationCardBody{
@@ -60,6 +87,12 @@
     width: 50px;
     margin-top: 23px;
     margin-bottom: 14px;
+}
+
+.red-cross{
+  height: 50px;
+  width: 50px;
+  margin-bottom: 13px;
 }
 
 #backToEstimatingButton{
@@ -153,9 +186,7 @@
   padding: 0px 24px 0px 24px;
 }
 
-::ng-deep form #mcaaAuthenticationForm .dx-item .dx-item-content .dx-first-col {
-  padding: 8px 55px  30px 55px;
-}
+
 
 #mcaaAuthenticationTitle{
     height: 35.01px;
@@ -203,17 +234,26 @@
 }
 
 #mcaaAuthenticationFailedTitle{
-  color:  #C81922;
-  text-align: center;
-  font-style: normal;
-  font-size: 22px;
-  font-weight: 600;  
-  margin-bottom: 5px;
+    height: 30px;
+    width: 267px;
+    color: #C81922;
+    font-family: "Open Sans";
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 30px;
+    text-align: center;
+    margin-bottom: 5px;
+  
 }
 
 #explanationText{
-  font-size: 12px;
-  margin-bottom: 17px
-}
+     height: 36px;
+    width: 265px;
+    color: #363545;
+    font-family: "Open Sans";
+    font-size: 12px;
+    line-height: 18px;
+    text-align: left;
+ }
 
 
