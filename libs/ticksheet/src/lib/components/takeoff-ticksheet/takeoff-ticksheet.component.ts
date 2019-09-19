@@ -138,6 +138,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
     this.spyCustomItemAvailable();
+    this.spySearchPopupVisible();
 
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.isDigitalDrawing$]).pipe(
@@ -308,6 +309,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(0, 'customItem', true);
         this.picklistFacade.selectTakeoffItem(customItem.fittingEntryId);
       }
+    })
+  }
+
+  spySearchPopupVisible(){
+    this.contentDataService.searchItemStatus$.pipe(
+      watch('Search Item Popup Visible', 500),
+      takeWhile( () => this.alive)
+    ).subscribe( searchPopupVisible => {
+       this.searchItemStatus = searchPopupVisible;
     })
   }
 
@@ -619,6 +629,7 @@ endRun() {
     this.takeoffTicksheetDataEvent.emit(newRecord);
 
     this.userQuantityEdit = false;
+    this.isEditing = false;
     //devnote: endrun is a canvas command instruction
     //so this does not prevent the ticksheet quantity manual
     //entry of a 0 or negative value

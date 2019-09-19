@@ -5,7 +5,7 @@ import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 // Chip style guide: https://sites.google.com/trimble.com/twine-styleguide/components/chips?pli=1&authuser=1
 export enum ChipTypes {
-  Input, 
+  Input,
   Filter, // Can apply to others
   Action  // Exclusive w/ Input
 }
@@ -17,7 +17,7 @@ export class BaseChipConfig {
   readonly isReadOnly: boolean;
   // For Action only
   readonly useBsDropdown: boolean;
-  
+
   protected constructor(chipType: ChipTypes, isReadOnly: boolean, useBsDropdown: boolean, canFilter: boolean) {
     this.chipType = chipType;
     this.canFilter = canFilter;
@@ -119,7 +119,7 @@ export class InputChipItem extends ChipItem {
   itemExists: ((item: ChipItem) => boolean) = undefined;
   // Temporary solution for bug MEPTW-363
   // Values: true for input length > 30, false for length = 30 (correction for true case), undefined for no error
-  chipItemError: {code: string, args?: object | string[]} = undefined;
+  chipItemError: { code: string, args?: object | string[] } = undefined;
 
   constructor(id: string, text: string, config: BaseChipConfig) {
     super(id, text, config);
@@ -148,12 +148,12 @@ export class InputChipItem extends ChipItem {
       this.textInput.errorCode = 'FieldDataError_ChipNameMaxLength';
       this.textInput.errorArgs = { maxLength: ml };
       // Raise
-      this.chipItemError = { code: this.textInput.errorCode, args: this.textInput.errorArgs};
+      this.chipItemError = { code: this.textInput.errorCode, args: this.textInput.errorArgs };
       return false;
     }
     else if (this.chipItemError !== undefined && this.chipItemError.code.length > 0) {
       // Clear
-      this.chipItemError = {code: ''};
+      this.chipItemError = { code: '' };
     }
     else if (this.chipItemError !== undefined && this.chipItemError.code.length == 0) {
       // Don't emit
@@ -296,7 +296,7 @@ export class ChipComponent implements AfterViewChecked {
 
   ngAfterViewChecked() {
     if (!this.isEditing) return;
-    
+
     const input = this.item as InputChipItem;
     if (input && input.chipItemError != undefined) {
       this.onErrorWhileEditing.emit(input.chipItemError);
@@ -309,7 +309,7 @@ export class ChipComponent implements AfterViewChecked {
         return chipColors.focused;
       }
       else if (this.item.isSelected) {
-        return this._hasMouse? chipColors.focused : chipColors.selected;
+        return this._hasMouse ? chipColors.focused : chipColors.selected;
       }
       else return chipColors.background;
     }
@@ -397,7 +397,7 @@ export class ChipComponent implements AfterViewChecked {
     setTimeout(() => {
       const input = document.getElementById(this.item.id + '-editor') as HTMLInputElement;
       if (input) input.focus();
-    }, 250);
+    });
   }
 
   remove() {
