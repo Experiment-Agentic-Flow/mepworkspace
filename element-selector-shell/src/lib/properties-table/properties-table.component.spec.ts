@@ -27,7 +27,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   MeasureUnit,
   SelectableItem,
-  keyCodes
+  keyCodes,
+  SelectableProperties
 } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
@@ -36,13 +37,13 @@ describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
   let fixture: ComponentFixture<PropertiesTableComponent>;
   let translate: TranslateService;
+  let errorService: ErrorHandlerService;
 
   const propertiesMock: Property[] = [
     { propertyName: 'Type' },
     { propertyName: 'Diameter1' },
     { propertyName: 'Diameter2' }
   ];
-
   const itemMock: SelectableItem = {
     displayValue: 'DN 10',
     value: 'DN10',
@@ -93,8 +94,8 @@ describe('PropertiesTableComponent', () => {
       ]
     }).compileComponents();
 
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+      jasmine.clock().uninstall();
+     jasmine.clock().install();
   });
 
   beforeEach(() => {
@@ -103,6 +104,7 @@ describe('PropertiesTableComponent', () => {
     fixture.detectChanges();
     component.properties = propertiesMock;
     translate = TestBed.get(TranslateService);
+    errorService = TestBed.get(ErrorHandlerService);
   });
 
   afterEach(() => {
@@ -113,6 +115,44 @@ describe('PropertiesTableComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  using
+    .cases(['test', 1, 0,true],
+    ['test',0,1,false],
+    [null,0,0,true],
+    [null,0,0,false])
+    .it(
+      'check if there is content or not',
+      (
+        selectedProductLineId,
+        nrOfCallsForNoDataError,
+        nrOfCallsForNoDisplayDataWarning,
+        noDataContent
+      ) => {
+        const state = {
+          selectablePropertiesContent: null,
+          selectablePropertiesHeader: null,
+          components: [],
+          showSelectablePropertiesLoading: false,
+          noContent: noDataContent 
+        };
+
+        spyOn((component as any).storeSelectableProperties, "pipe").and.returnValue(of(state));
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(()=>{
+
+        });
+        component.selectedProductLineId = selectedProductLineId;
+        let spyWarning = spyOn(errorService, 'noDataError');
+        let spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
+
+        component.ngOnInit();
+
+        expect(spyWarning).toHaveBeenCalledTimes(nrOfCallsForNoDataError);
+        expect(spyNoWarning).toHaveBeenCalledTimes(
+          nrOfCallsForNoDisplayDataWarning
+        );
+      }
+    );
 
   using
     .cases([undefined, 0], [1, 1])

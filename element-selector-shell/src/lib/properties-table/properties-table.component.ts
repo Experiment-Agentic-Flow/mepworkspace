@@ -76,9 +76,11 @@ export class PropertiesTableComponent implements OnInit {
         this.selectableProperties = data.selectablePropertiesContent;
         this.dataLists = data.components;
         this.resetDataAndTrimbleId();
-        data.noContent
-          ? this.handlerService.noDataError()
-          : this.handlerService.noDisplayDataWarning();
+        if (this.selectedProductLineId) {
+          data.noContent
+            ? this.handlerService.noDataError()
+            : this.handlerService.noDisplayDataWarning();
+        }
         this.dataExist = !data.noContent;
       });
 
