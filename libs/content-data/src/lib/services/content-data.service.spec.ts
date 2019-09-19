@@ -180,93 +180,120 @@ describe('ContentDataService', () => {
     expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
   });
 
-  it('should set value to onItemToSearch when searchItemProvided is called', inject(
-    [ContentDataService],
-    (service: ContentDataService) => {
-      service.searchItemProvided('test');
-      service.onItemToSearch.subscribe(message => {
-        expect(message).toBe('test');
-      });
-    }
-  ));
+  it('should set value to onItemToSearch when searchItemProvided is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = 'testValue';
 
-  it('should set value to jobItemStatus$ when setJobItemStatus is called', inject(
-    [ContentDataService],
-    (service: ContentDataService) => {
-      service.setJobItemStatus(true);
-      service.jobItemStatus$.subscribe(message => {
-        expect(message).toBe(true);
-      });
-    }
-  ));
+    service.searchItemProvided(ITEM);
 
-  it('should set value to searchItemStatus$ when setSearchItemStatus is called', inject(
-    [ContentDataService],
-    (service: ContentDataService) => {
-      service.setSearchItemStatus(true);
-      service.searchItemStatus$.subscribe(message => {
-        expect(message).toBe(true);
-      });
-    }
-  ));
+    const emits = [];
+    service.onItemToSearch.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
 
-  it('should set value to fittingId$ when setFittingEntryId is called', inject(
-    [ContentDataService],
-    (service: ContentDataService) => {
-      service.setFittingEntryId('test');
-      service.fittingId$.subscribe(message => {
-        expect(message).toBe('test');
-      });
-    }
-  ));
+  it('should set value to jobItemStatus$ when setJobItemStatus is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
 
-  it('should set value to showItemDetails$ when showItemDetails is called', inject(
-    [ContentDataService],
-    (service: ContentDataService) => {
-      service.showItemDetails(true);
-      service.showItemDetails$.subscribe(message => {
-        expect(message).toBe(true);
-      });
-    }
-  ));
+    service.setJobItemStatus(ITEM);
 
-  it('should set value to showDetailsSpinner$ when showDetailsSpinner is called', inject(
-    [ContentDataService],
-    (service: ContentDataService) => {
-      service.showDetailsSpinner(true);
-      service.showDetailsSpinner$.subscribe(message => {
-        expect(message).toBe(true);
-      });
-    }
-  ));
+    const emits = [];
+    service.jobItemStatus$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
 
-  it('should set value to noDataDetailsText$ when setNoDataDetailsText is called', inject(
-    [ContentDataService],
-    (service: ContentDataService) => {
-      service.setNoDataDetailsText('test');
-      service.noDataDetailsText$.subscribe(message => {
-        expect(message).toBe('test');
-      });
-    }
-  ));
+  it('should set value to searchItemStatus$ when setSearchItemStatus is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
 
-  it('should set value to showGridSpinner$ when showGridSpinner is called', inject(
-    [ContentDataService],
-    (service: ContentDataService) => {
-      service.showGridSpinner(true);
-      service.showGridSpinner$.subscribe(message => {
-        expect(message).toBe(true);
-      });
-    }
-  ));
+    service.setSearchItemStatus(ITEM);
 
-  it('should set value to noDataGridText$ when setNoDataGridText is called', inject(
-    [ContentDataService],
-    (service: ContentDataService) => {
-      service.setNoDataGridText('test');
-      service.noDataGridText$.subscribe(message => {
-        expect(message).toBe('test');
-      });
-    }
-  ));
+    const emits = [];
+    service.searchItemStatus$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to fittingId$ when setFittingEntryId is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = 'testValue';
+
+    service.setFittingEntryId(ITEM);
+
+    const emits = [];
+    service.fittingId$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to showItemDetails$ when showItemDetails is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
+
+    service.showItemDetails(ITEM);
+
+    const emits = [];
+    service.showItemDetails$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to showDetailsSpinner$ when showDetailsSpinner is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
+
+    service.showDetailsSpinner(ITEM);
+
+    const emits = [];
+    service.showDetailsSpinner$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to noDataDetailsText$ when setNoDataDetailsText is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = 'testValue';
+
+    service.setNoDataDetailsText(ITEM);
+
+    const emits = [];
+    service.noDataDetailsText$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to showGridSpinner$ when showGridSpinner is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
+
+    service.showGridSpinner(ITEM);
+
+    const emits = [];
+    service.showGridSpinner$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to noDataGridText$ when setNoDataGridText is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = 'testValue';
+
+    service.setNoDataGridText(ITEM);
+
+    const emits = [];
+    service.noDataGridText$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
 });

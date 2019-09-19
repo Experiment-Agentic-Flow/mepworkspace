@@ -3,7 +3,7 @@ export interface BasicDetailsViewModel {
   product: string;
   otherDesc: string;
   dimensions: string;
-  luckinSliveDescription: string;
+  luckinsLiveDescription: string;
   shortDescription: string;
   installationTime: number;
   sortkey: string;
