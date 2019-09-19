@@ -4,7 +4,7 @@ import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LuckinsSearchService } from './luckins-search.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { FittingDataFilter, GridColumn } from '@hcworkspace/content-data';
+import { FittingDataFilter, GridColumn, LuckinsFittingViewModel } from '@hcworkspace/content-data';
 import { LuckinsConfig } from '../config/luckins.config';
 import { take } from 'rxjs/operators';
 
@@ -90,9 +90,23 @@ describe('LuckinsSearchService', () => {
     const itemDetailsResult = service.getItemDetails(id);
     expect(itemDetailsResult).toBeTruthy();
 
-    itemDetailsResult.subscribe();
+    let item: LuckinsFittingViewModel;
+    itemDetailsResult.subscribe(result => {
+      item = result;
+    });
 
     const testRequest = httpTestingController.expectOne(config.luckinsURI + '/consumer/itemdetail/' + id);
+
+    const toReturnFittingVM = <any>{
+      basicDetails: <any>{
+        brandName: ' brandName'
+      },
+      tSIItemCode: 'tsiCode'
+    };
+
+    testRequest.flush(toReturnFittingVM);
+    expect(item).toEqual(toReturnFittingVM);
+
     expect(testRequest.request.method).toEqual('GET');
     expect(testRequest.request.url).toEqual(config.luckinsURI + '/consumer/itemdetail/' + id);
   });

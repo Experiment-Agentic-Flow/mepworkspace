@@ -1,12 +1,11 @@
+import { LuckinsHttpClientService } from './../httpclient/luckins-http-client.service';
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { LuckinsHttpClientService } from 'libs/luckinsmodule/src/lib/httpclient/luckins-http-client.service';
 import { LuckinsConfig } from '../config/luckins.config';
-import { FittingDataFilter, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
+import { FittingDataFilter, LuckinsSearchResultsViewModel, LuckinsFittingViewModel } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
-import { LuckinsFittingViewModel } from 'libs/content-data/src/lib/models/luckins-fitting-view.model';
 
 @Injectable({
   providedIn: 'root'
