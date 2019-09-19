@@ -18,9 +18,9 @@ export const initialState: AuthState = {
   authenticated: false,
   sessionAcquired: false,
   mcaaAuthDetails: {
-    mcaaToken: 'ABCD',
-    mcaaLinkDate: new Date(),
-    mcaaTokenExpired: false
+    mcaaToken: undefined,
+    mcaaLinkDate: undefined,
+    mcaaTokenExpired: undefined
   }
 };
 
@@ -31,7 +31,10 @@ export function authreducer(
   switch (action.type) {
     case AuthActions.AuthActionTypes.SetToken: {
       return {
-        ...state, token: action.payload, authenticated: true, accessToken: action.payload.accessToken
+        ...state,
+        token: action.payload,
+        authenticated: true,
+        accessToken: action.payload.accessToken
       }
     };
 
@@ -48,6 +51,13 @@ export function authreducer(
     case AuthActions.AuthActionTypes.ClearSession: {
       return {
         ...state, sessionAcquired: false
+      }
+    }
+
+    case AuthActions.AuthActionTypes.SaveMcaaDetails: {
+      state = {
+        ...state,
+        mcaaAuthDetails: action.payload
       }
     }
 

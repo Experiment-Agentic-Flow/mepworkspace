@@ -2,7 +2,7 @@ import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, Labor
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
-import { takeWhile, map, tap, take } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 
@@ -44,10 +44,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, of(this.laborUnits)).pipe(
-      // Default to "MCAA Labor" if it's available
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails, laborUnits]) => {
-        if (this.isNewEstimate && mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !mcaaAuthDetails.mcaaTokenExpired) {
-          this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+        // Default to "Trimble Labor" if "MCCA Labour" is unavailable
+        if (!mcaaLaborFeatureFlag || !mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaTokenExpired) {
+          this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
         }
 
         return laborUnits.filter(laborUnit => {
@@ -64,13 +64,15 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.maxDate = this.addDays(this.maxDate, 365);
     this.estimateViewModelClone = { ...this.estimateViewModel };
     this.isNewEstimate = !this.estimateViewModelClone.id;
-    this.isNewEstimate ? this.buttonText = "Save estimate" : this.buttonText = "Create estimate";
+    this.isNewEstimate ? this.buttonText = 'Save estimate' : this.buttonText = 'Create estimate';
 
     this.estimateFacade.allEstimates$.pipe(
       takeWhile(() => this.alive)
     ).subscribe(data => {
       this.estimates = data;
     });
+
+    this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
   }
 
   addDays(date, daysToAdd) {
@@ -112,7 +114,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       else {
         //devnote: keep this console log as we're using it to determine why
         //multiple estimates can sometimes get created on a single create estimate
-        console.log("Form Submit New Estimate created temp log:" + this.estimateViewModel.name);
+        console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
         this.estimateFacade.createEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate created', 'success');
       }

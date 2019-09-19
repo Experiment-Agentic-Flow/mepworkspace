@@ -37,7 +37,6 @@ const getAccessToken = createSelector(
 const isTrimbleAdmin = createSelector(
     getSessionToken,
     (token: SessionToken) => token  && token.roles.findIndex( x => x === 'theron-admin') !== -1 ? true : false
-
 )
 
 const expiration = createSelector(
