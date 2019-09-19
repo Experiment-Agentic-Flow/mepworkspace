@@ -82,7 +82,7 @@ describe('WbssettingsComponent', () => {
   it("should not create Wbs with less than 3 char length", () => {
     
     component.name.value = "AB";
-    component.validateNameKey();
+    component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
   });
 
