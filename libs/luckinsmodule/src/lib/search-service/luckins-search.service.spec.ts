@@ -62,10 +62,7 @@ describe('LuckinsSearchService', () => {
 
       config.luckinsURI = 'https://dev-serviceSTest/luckins/test';
 
-      const result = service.getContentData(<any>{});
-      expect(result).toBeTruthy();
-
-      result.subscribe();
+      service.getContentData(<any>{}).subscribe();
 
       const testRequest = httpTestingController.expectOne(config.luckinsURI + '/consumer');
       expect(testRequest.request.method).toEqual('POST');
