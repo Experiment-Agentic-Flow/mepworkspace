@@ -1,5 +1,5 @@
 .row-header {
-  background-color: #EAEAEF;
+  background-color: #eaeaef;
 }
 .row-header-new {
   background-color: white;
@@ -12,25 +12,50 @@
   outline: 0;
   width: 100%;
   color: #363545;
-  font-family: "Open Sans";
+  font-family: 'Open Sans';
   font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
-	line-height: 19px;
+  line-height: 19px;
 }
 .last-child {
   padding-left: 35px;
 }
 
-.disableClickEvent{
+.disableClickEvent {
   pointer-events: none;
 }
 
-.enableClickEvent{
+.enableClickEvent {
   pointer-events: all;
 }
 
-.disableLevelButton{
+.disableLevelButton {
   opacity: 0.5;
+}
+
+.background-Selected {
+  background-color: #ffffff;
+}
+
+.wbs-row {
+  height: 56px;
+  font-size: 14px;
+  border-bottom: 1px solid rgb(210, 210, 212);
+  border-left: 1px solid #f1f1f7;
+  border-right: 1px solid #e3e3e5;
+  box-shadow: -1px 0px 0px 0px rgba(196, 194, 194, 0.75);
+}
+
+.wbs-row-input {
+  border: 1px solid rgb(213, 213, 218);
+}
+
+.wbs-row-level-button {
+  color: #176aaf;
+}
+
+.wbs-row-level-button i {
+  font-size: 21px;
 }

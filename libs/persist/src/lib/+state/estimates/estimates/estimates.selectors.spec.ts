@@ -1,4 +1,3 @@
-
 import { estimatesQuery } from './estimates.selectors';
 import { MeasurementSystem, Estimate, PhysicalDrawing } from './models/estimate';
 
@@ -33,12 +32,13 @@ describe('Estimates Selectors', () => {
       estimates: {
         estimateList: [
           createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), <any>[ 'drawing1', 'drawing2']),
+          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), <any>['drawing1', 'drawing2']),
           createEstimates('PRODUCT-CCC', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
-        loaded: true
+        loaded: true,
+        selectedEstimateLoaded: true
       }
     };
   });
@@ -67,11 +67,25 @@ describe('Estimates Selectors', () => {
     it('getSelectedEstimatePhysicalDrawings should return empty array if no physical drawings', () => {
       storeState.estimates.selectedId = "PRODUCT-AAA";
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
+
       expect(result).toEqual([]);
     });
 
+    it('getSelectedEstimatePhysicalDrawings should return empty array if selected estimate is not defined', () => {
+      storeState.estimates.selectedId = undefined;
+      const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
+
+      expect(result).toEqual([]);
+    });
+      
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = estimatesQuery.getLoaded(storeState);
+
+      expect(result).toBe(true);
+    });
+
+    it("getSelectedEstimateLoaded() should return the current 'selectedEstimateLoaded' status", () => {
+      const result = estimatesQuery.getSelectedEstimateLoaded(storeState);
 
       expect(result).toBe(true);
     });

@@ -19,18 +19,37 @@ export interface WbsTypeEntity {
   parentWorkBreakDownTypeId: string;
   rootWorkBreakDownTypeId: string;
   isJobCostCategory: boolean;
+  wbses: WbsEntities;
+  lastModified: Date;
+  lastModifiedBy: string;
+  created: Date;
+  isOnline: boolean;
+}
+
+export interface WbsEntity {
+  id: string;
+  libraryId: string;
+  code: string;
+  name: string;
+  quantity: string;
+  unit: string;
+  parentWorkBreakDownId: string;
+  workBreakDownTypeId: string; 
+  lastModified: Date;
+  lastModifiedBy: string;
+  created: Date;
 }
 
 export interface WbsTypeEntities extends Array<WbsTypeEntity> {}
 
+export interface WbsEntities extends Array<WbsEntity> {}
+
 export interface SystemwbsesState {
-  wbsTypeList: WbsTypeEntities[]; // list of Systemwbses; analogous to a sql normalized table
-  selectedId?: string | number; // which Systemwbses record has been selected
+  wbsTypeList: WbsTypeEntities; // list of Systemwbses; analogous to a sql normalized table
   loaded: boolean; // has the Systemwbses list been loaded
   error?: any; // last none error (if any)
   // Which wbs is just created? It's different than selectedId
-  createdId?: string[] | number | string;
-  createdWbsType?: WbsTypeEntities;
+  selectedWbsTypes?: WbsTypeEntities;
 }
 
 export interface SystemwbsesPartialState {
@@ -51,25 +70,33 @@ export function systemwbsesReducer(
       state = {
         ...state,
         wbsTypeList: action.payload,
-        loaded: true
-      };
-      break;
-    }
-    case SystemwbsesActionTypes.WbsTypeCreated: {
-      state = {
-        ...state,
-        wbsTypeList: [...state.wbsTypeList, action.payload],
-        createdId: action.payload.map(i => i.rootWorkBreakDownTypeId)[0],
-        createdWbsType: action.payload
+        loaded: true,
+        selectedWbsTypes: null,
+        error: null
       };
       break;
     }
     case SystemwbsesActionTypes.WbsTypeCreateError: {
       state = {
         ...state,
-        //wbsTypeList: [...state.wbsTypeList, action.payload],
-        //createdId: action.payload.map(i => i.rootWorkBreakDownTypeId)[0],
-        error: action.payload
+        error: action.payload,
+        selectedWbsTypes: null
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.WbsTypesSelected: {
+      state = {
+        ...state,
+        selectedWbsTypes: action.payload,
+        error: null
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.ClearSelectedWbsTypes: {
+      state = {
+        ...state,
+        selectedWbsTypes: null,
+        error: null
       };
       break;
     }

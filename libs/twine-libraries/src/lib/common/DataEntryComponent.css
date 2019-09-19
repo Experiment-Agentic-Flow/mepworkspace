@@ -14,6 +14,12 @@
     /*box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);*/
 }
 
+.combo-box-no-border {
+    background-color: white;
+    height: 37px;
+    border: none;
+}
+
 .data-ctrl {
     padding: 0 5px;
 }
@@ -24,8 +30,8 @@
 }
 
 .data-combo {
-    padding-left: 12px;
-    font-size: 16px;
+    padding-left: 6px;
+    font-size: 14px;
 }
 
 .data-holder {

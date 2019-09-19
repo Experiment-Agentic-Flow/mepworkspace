@@ -107,6 +107,10 @@ mep-takeoff-ticksheet {
 
 .edit-scale-card {
   width: 350px;
+  bottom: 72px;
+  border-left-width: 0px;
+  border-radius: 0px;
+  box-shadow: none!important;
 }
 
 .edit-scale-close {
@@ -114,4 +118,10 @@ mep-takeoff-ticksheet {
   padding-bottom: 8px;
   width: 12px;
   float:right;
+}
+
+.takeoff-holder {
+  margin-bottom: -40px;
+  height: calc(100% + 40px);
+  margin-right: -24px;
 }

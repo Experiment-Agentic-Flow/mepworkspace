@@ -19,8 +19,7 @@ export class FilterSource {
     filterComponent: IFilterComponent;
 
     // These two apply to FilterComponent.recordSrc
-    columnName: string;
-    displayName: string;
+    constructor(public columnName: string, public displayName: string) {}
 
     // It may be different than recordSrc
     source: any[];

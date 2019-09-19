@@ -8,9 +8,13 @@ import {
   SystemwbsesLoaded,
   SystemwbsesLoadError,
   SystemwbsesActionTypes,
-  WbsTypeCreated,
   CreateWbsType,
-  WbsTypeCreateError
+  WbsTypeCreateError,
+  WbsTypeUpdated,
+  WbsTypeUpdateError,
+  SelectWbsTypes,
+  UpdateWbsType,
+  WbsTypesSelected
 } from './systemwbses.actions';
 import { map, mergeMap } from 'rxjs/operators';
 import { WbsTypeService } from '../../wbses/services/wbstype.service';
@@ -22,8 +26,7 @@ export class SystemwbsesEffects {
     run: (action: LoadSystemwbses, state: SystemwbsesPartialState) => {
       return this.wbsTypesService.getWbsTypes().pipe(
         map(data => {
-          let wbsTypeParent = data.filter(p => p.parentWorkBreakDownTypeId == null);
-          return new SystemwbsesLoaded(wbsTypeParent);
+          return new SystemwbsesLoaded(data.filter(d => d.parentWorkBreakDownTypeId == null));
         })
       );
     },
@@ -37,9 +40,32 @@ export class SystemwbsesEffects {
   @Effect()
   createWbsTypes$ = this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.CreateWbsType, {
     run: (action: CreateWbsType) => {
-      return this.wbsTypesService.addHierarchy(action.payload).pipe(mergeMap(data => [new WbsTypeCreated(data)]));
+      return this.wbsTypesService.addHierarchy(action.payload).pipe(mergeMap(data => [new WbsTypesSelected(data)]));
     },
     onError: (action: CreateWbsType, error) => {
+      console.error('Error', error);
+      return new WbsTypeCreateError(error);
+    }
+  });
+
+  @Effect()
+  updateWbsType$ = this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.UpdateWbsType, {
+    run: (action: UpdateWbsType) => {
+      return this.wbsTypesService.update(action.id, action.patch).pipe(mergeMap(data => [new WbsTypeUpdated()])
+      );
+    },
+    onError: (action: UpdateWbsType, error) => {
+      console.error('Error', error);
+      return new WbsTypeUpdateError(error);
+    }
+  });
+
+  @Effect()
+  selectWbsTypes$ = this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.SelectWbsTypes, {
+    run: (action: SelectWbsTypes) => {
+      return this.wbsTypesService.getWbsTypesByRootWorkBreakDownTypeId(action.payload).pipe(map(data => new WbsTypesSelected(data)));
+    },
+    onError: (action: SelectWbsTypes, error) => {
       console.error('Error', error);
       return new WbsTypeCreateError(error);
     }
@@ -49,5 +75,5 @@ export class SystemwbsesEffects {
     private actions$: Actions,
     private wbsTypesService: WbsTypeService,
     private dataPersistence: DataPersistence<SystemwbsesPartialState>
-  ) {}
+  ) { }
 }

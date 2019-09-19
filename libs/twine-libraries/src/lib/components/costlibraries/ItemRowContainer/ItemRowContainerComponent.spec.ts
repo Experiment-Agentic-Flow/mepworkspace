@@ -62,7 +62,6 @@ describe(ItemRowContainerComponent.name, () => {
  
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
-    comp.emergencyShutOffValveForTests = true;
  
     comp.library = new LibraryDataVM();
     comp.expanded = new Expanded();
@@ -109,9 +108,9 @@ describe(ItemRowContainerComponent.name, () => {
     
     // Must have these
     helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
-    // Right tab states
-    expect(comp.tabsComp.tabs[0].active).toBeTruthy();
-    expect(comp.tabsComp.tabs[1].active).toBeFalsy();
+    // Right tab states: Disabled since item is new
+    expect(comp.tabsComp.tabs[0].disabled).toBeTruthy()
+    expect(comp.tabsComp.tabs[1].disabled).toBeTruthy()
 
     // Must have More
     // TODO: Finish
@@ -121,14 +120,17 @@ describe(ItemRowContainerComponent.name, () => {
   it("can go to 2nd tab", () => {
     // Select and expand the row
     //comp.itemRow.isExpanded = true;
+    comp.item.code = "ABC";
     comp.expanded.itemRow = comp.itemRow;
     fixture.detectChanges();
 
     comp.tabsComp.selectTab(comp.tabsComp.tabs[1]);
-      fixture.detectChanges();
+    fixture.detectChanges();
 
-      expect(comp.tabsComp.tabs[0].active).toBeFalsy();
-      expect(comp.tabsComp.tabs[1].active).toBeTruthy();
+    expect(comp.tabsComp.tabs[0].active).toBeFalsy();
+    expect(comp.tabsComp.tabs[1].active).toBeTruthy();
+    expect(comp.tabsComp.tabs[0].disabled).toBeFalsy()
+    expect(comp.tabsComp.tabs[1].disabled).toBeFalsy()
   });
 
   it("should reflect cost type and center selection", () => {
@@ -199,7 +201,7 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   it("should have right background colors", () => {
-    expect(comp.bgColor).toBe(RowHelperColors.newState);
+    expect(comp.bgColor).toBe(RowHelperColors.default);
 
     comp.item.code = "ABC";
     expect(comp.bgColor).toBe(RowHelperColors.default);
@@ -208,7 +210,7 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.bgColor).toBe(RowHelperColors.hover);
 
     comp.onExpandCollapseClick();
-    expect(comp.bgColor).toBe(RowHelperColors.hilite);
+    expect(comp.bgColor).toBe(RowHelperColors.default);
   });
 
   /* TODO: Finish

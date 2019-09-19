@@ -34,7 +34,9 @@ describe('WbsItemsFacade', () => {
       parentWorkBreakDownId: string,
       quantity: string,
       unit: string,
-      workBreakDownTypeId: string
+      workBreakDownTypeId: string,
+      lastModified: Date,
+      lastModifiedBy: string,
     ): WbsItem => ({
       id,
       code,
@@ -43,7 +45,10 @@ describe('WbsItemsFacade', () => {
       parentWorkBreakDownId,
       quantity,
       unit,
-      workBreakDownTypeId
+      workBreakDownTypeId,
+      lastModified,
+      lastModifiedBy
+
     });
   });
 

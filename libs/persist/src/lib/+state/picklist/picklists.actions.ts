@@ -160,6 +160,7 @@ export class CreateNewJobItem implements Action {
 
 export class CustomItemAdded implements Action {
   readonly type = PicklistsActionTypes.CustomItemAdded;
+  constructor(public payload: string) {}
 }
 
 export class CreateNewItemError implements Action {

@@ -14,18 +14,16 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    
+    //  './src/**/spec1-select-group-box-tests.e2e-spec.ts'
   ],
 
   suites: {
-    Common : './src/**/common/specs/*.e2e-spec.ts',
-    Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
-    //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
-    //UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
-    //GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts'
-    //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
-    Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
-    
+    Common: './src/**/common/specs/*.e2e-spec.ts',
+    Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
+    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+
 
     // Rich
     // testSuiteHCUI: [

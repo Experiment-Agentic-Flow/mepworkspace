@@ -53,7 +53,7 @@ export class EstimateViewModel implements Estimate {
   laborUnits: LaborUnits;
   datePriceUpdateAvailable: Date;
   priceUpdateAvailable: Boolean;
-  physicalDrawings: PhysicalDrawing[];
+  physicalDrawings: PhysicalDrawing[] = [];
 }
 
 export class DuplicateEstimateViewModel {

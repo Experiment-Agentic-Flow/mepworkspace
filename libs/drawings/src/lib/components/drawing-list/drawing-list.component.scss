@@ -53,6 +53,10 @@
         max-height: 100%;
         max-width: 100%;
         pointer-events: none;
+        &.rotated-image {
+            max-width: 70vh;
+            max-height: 70vw;
+        }
     }
 
     & i.ticons-cancel{

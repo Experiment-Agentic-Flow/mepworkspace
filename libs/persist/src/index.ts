@@ -14,6 +14,7 @@ export * from './lib/config/models/PersistConfig';
 export * from './lib/+state/takeoff/services/tools.service';
 export * from './lib/+state/takeoff/models/canvasCommand';
 export * from './lib/+state/takeoff/models/canvasHelpMessage';
+export * from './lib/+state/takeoff/takeoff.actions';
 export * from './lib/+state/takeoff/takeoff.reducer';
 export * from './lib/+state/takeoff/takeoff.effects';
 export * from './lib/+state/takeoff/takeoff.facade';

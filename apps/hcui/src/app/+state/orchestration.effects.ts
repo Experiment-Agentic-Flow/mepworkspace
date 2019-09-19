@@ -2,9 +2,12 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map } from 'rxjs/operators';
-import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes, LoadEstimate, CloseoutActionTypes } from '@hcworkspace/persist';
+import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes, LoadEstimate, 
+         CloseoutActionTypes, TakeoffActionTypes } from '@hcworkspace/persist';
 import { Action } from '@ngrx/store';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
+import { environment } from '../../environments/environment';
+
 
 @Injectable()
 export class OrchestrationEffects {
@@ -62,26 +65,21 @@ export class OrchestrationEffects {
     ofType(LicenseActionTypes.TrialRequestError),
     tap(() => {
       this.router.navigate(['licenseError']),
-        window.open('https://ecom-prd.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart', '_blank');
+      window.open(environment.trimbleEcom, '_blank');
     })
   )
 
 
-   //please keep
-  // @Effect(  {dispatch: false})
-  // createTrialError$ = this.actions$.pipe(
-  //   ofType(LicenseActionTypes.TrialRequestError),
-  //   tap(() => this.router.navigate(['licenseError']))
-  // )
 
   @Effect({ dispatch: false })
   apiError$ = this.actions$.pipe(
-    //ofType(CloseoutActionTypes.CreateEquipmentPayloadModelSaveError),
-   ofType(CloseoutActionTypes.ApiError),
+   ofType(CloseoutActionTypes.ApiErrorCloseout,EstimatesActionTypes.ApiErrorEstimates,TakeoffActionTypes.ApiErrorTakeoff),
     tap((errorString: any) => {
       this.navigateApiError(errorString);
     })
   )
+
+
 
   @Effect()
   priceUpdateApplied$ = this.actions$.pipe(
@@ -94,7 +92,6 @@ export class OrchestrationEffects {
 
    navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
-    //   console.log("errorInEffect: "+JSON.stringify(x));
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
   }
 }

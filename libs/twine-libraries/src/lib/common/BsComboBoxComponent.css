@@ -2,18 +2,25 @@
     background-color: white;
 }
 
+.bs-combo-border {
+    border: 1px solid #EAEAEF;
+}
+
+.bs-combo-no-border {
+    border: none;
+}
+
 .bs-combo {
-    border: 0;
+    background-color: transparent;
     outline: none;
 }
 .bs-combo:focus {
-    background: #e2e2e7 !important;
-    border-bottom: 3px solid #009ad9;
+    background-color: transparent;
+    border-bottom: 2px solid #009ad9;
 }
 /* To use it, set data-error-message="XXX" in elem applying this class; and it others if multiple */
 .bs-combo[data-error-message] {
-    background: #e2e2e7 !important;
-    border-bottom: 3px solid #e72b2d;
+    border-bottom: 2px solid #e72b2d;
 }
 
 .combo-icon {
@@ -24,13 +31,20 @@
     border: 1px solid black;*/
 }
 
+.disabled {
+    color: gray;
+}
+
 .placeholder-text {
     font-style: italic;
     color: #9D9DA6;
+    padding-left: 6px;
 }
 
 .selected-text {
     font-style: inherit;
+    white-space: nowrap;
+    padding-left: 6px;
 }
 
 .dropdown-Row {
