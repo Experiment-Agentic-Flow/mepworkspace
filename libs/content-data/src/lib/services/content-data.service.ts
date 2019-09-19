@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject, of } from 'rxjs';
+import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
 import { switchMap, catchError } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -91,6 +91,8 @@ export class ContentDataService {
       switchMap(isUkLicense => {
         if (isUkLicense) {
           return this.luckinsSearchService.getItemDetails(itemId);
+        } else {
+          return EMPTY;
         }
       }),
       catchError(this.handleError('getItemDetails', null))
