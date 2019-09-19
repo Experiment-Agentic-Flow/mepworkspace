@@ -21,7 +21,7 @@ export interface WbsTypeEntity {
   isJobCostCategory: boolean;
   wbses: WbsEntities;
   lastModified: Date;
-  lastModifiedBy: string;
+  createdBy: string;
   created: Date;
   isOnline: boolean;
 }
@@ -36,7 +36,7 @@ export interface WbsEntity {
   parentWorkBreakDownId: string;
   workBreakDownTypeId: string; 
   lastModified: Date;
-  lastModifiedBy: string;
+  cretaedBy: string;
   created: Date;
 }
 
