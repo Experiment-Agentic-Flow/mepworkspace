@@ -94,8 +94,8 @@ describe('PropertiesTableComponent', () => {
       ]
     }).compileComponents();
 
-      jasmine.clock().uninstall();
-     jasmine.clock().install();
+    jasmine.clock().uninstall();
+    jasmine.clock().install();
   });
 
   beforeEach(() => {
@@ -117,10 +117,10 @@ describe('PropertiesTableComponent', () => {
   });
 
   using
-    .cases(['test', 1, 0,true],
-    ['test',0,1,false],
-    [null,0,0,true],
-    [null,0,0,false])
+    .cases(['test', 1, 0, true],
+    ['test', 0, 1, false],
+    [null, 0, 0, true],
+    [null, 0, 0, false])
     .it(
       'check if there is content or not',
       (
@@ -134,16 +134,16 @@ describe('PropertiesTableComponent', () => {
           selectablePropertiesHeader: null,
           components: [],
           showSelectablePropertiesLoading: false,
-          noContent: noDataContent 
+          noContent: noDataContent
         };
 
-        spyOn((component as any).storeSelectableProperties, "pipe").and.returnValue(of(state));
-        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(()=>{
+        spyOn((component as any).storeSelectableProperties, 'pipe').and.returnValue(of(state));
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {
 
         });
         component.selectedProductLineId = selectedProductLineId;
-        let spyWarning = spyOn(errorService, 'noDataError');
-        let spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
+        const spyWarning = spyOn(errorService, 'noDataError');
+        const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
 
         component.ngOnInit();
 
