@@ -19,12 +19,12 @@ xdescribe('Systemwbses Selectors', () => {
       parentWorkBreakDownTypeId: string,
       rootWorkBreakDownTypeId: string,
       lastModified: Date,
-      lastModifiedBy: string,
+      createdBy: string,
       created: Date,
       isOnline: boolean,
       wbses: WbsEntities
     ): WbsTypeEntities => [
-      { id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses,lastModified,lastModifiedBy,created,isOnline }
+      { id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses,lastModified,createdBy,created,isOnline }
     ];
 
     storeState = {
