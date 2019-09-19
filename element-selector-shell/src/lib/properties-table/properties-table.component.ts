@@ -25,8 +25,6 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { DxListComponent } from 'devextreme-angular';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { HttpErrorResponse } from '@angular/common/http';
-import { NO_CONTENT } from 'http-status-codes';
 import { TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -215,11 +213,15 @@ export class PropertiesTableComponent implements OnInit {
       if (itemsFromAProp) {
         itemsFromAProp.selectedItems = [];
 
-        // first item is on position 1 in elements list
-        const firstFocusedItem = 1;
-        const elements = document.getElementsByClassName(util.stateFocused);
-        if (elements && elements.item(firstFocusedItem)) {
-          elements.item(firstFocusedItem).classList.remove(util.stateFocused);
+        const firstFocusedItem = 0;
+        const selectebaleList = document.getElementById(util.listId + index);
+        if (selectebaleList) {
+          const elements = selectebaleList.getElementsByClassName(
+            util.focusedListItem
+          );
+          if (elements && elements.item(firstFocusedItem)) {
+            elements.item(firstFocusedItem).classList.remove(util.stateFocused);
+          }
         }
       }
     }
