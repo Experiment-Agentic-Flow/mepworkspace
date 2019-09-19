@@ -7,22 +7,59 @@
         "costCategoryColumn": "Cost Category",
         "deleteText": "Delete",
         "duplicateText": "Duplicate",
-        "costCenterLabel": "COST CENTERS:",
-        "costFieldPlaceholder1": "No Cost Fields",
-        "costFieldPlaceholder2": "Try adding a cost category for this item by selecting from the Cost Types list above.",
-        "costTypeEquipment": "Equipment",
-        "onHoverScrollBar": "auto"
+        "costFieldPlaceholder1" : "No Cost Fields",
+        "costFieldPlaceholder2" : "Try adding a cost category for this item by selecting from the Cost Types list above."
+    },
+    "settingsPanel": {
+        "lastModifiedText": "Last Modified:",
+        "lastModifiedByText": "Last Modified By:",
+        "createdOnText": "Created On:",
+        "costLibrarySharingHeader": "Cost Library Sharing",
+        "costLibrarySharingPlaceholder": "Allow sharing of cost library",
+        "manageWBSHeader": "Manage Associated WBS",
+        "manageWBSPlaceholder": "Removing previously associated WBS will result in any defined WBS hierarchies also being removed",
+        "multiDimesionalPricingHeader": "Multi-Dimensional Pricing",
+        "multiDimesionalPricingPlaceholder": "Allow items to support multiple prices",
+        "costLibrarySharingToggleOnline": "Online",
+        "costLibrarySharingToggleOffline": "Offline",
+        "multiDimesionalPricingToggleEnable": "Enabled",
+        "multiDimesionalPricingToggleDisable": "Disabled",
+        "defaultCostLibraryName": "Sample Cost Library",
+        "clNameFieldDuplicateError": "Duplicate Cost Library names not permitted"
+    },
+    "confirmationBox": {
+        "multiDimesionalPricingEnableTitle": "Multi-Dimensional Pricing Enabled",
+        "multiDimesionalPricingEnableTextboxLabel": "Cost center or location:",
+        "multiDimesionalPricingDisableTitle": "Unable to Disable Multi-Dimensional Pricing",
+        "removeWBSTitle": "Confirm Remove WBS",
+        "removeTextboxLabel": "Type \"remove\" to confirm",
+        "removeCostCenterTitle": "Confirm Remove Cost Center / Location",
+        "removeLastCostCenterTitle": "Confirm Reassignment of Cost Type Information",
+        "cancelButton": "CANCEL",
+        "removeButton": "REMOVE",
+        "okButton": "OK",
+        "removeTextSmallLetter": "remove",
+        "removeTextCapLetter": "REMOVE",
+        "okTextSmallLetter": "ok",
+        "okTextCapLetter": "OK"
     },
     "colorCodeRgb": {
-        "itemsTabBorderBottomColor": "3px solid rgb(54, 53, 69)"
+        "itemsTabBorderBottomColor": "3px solid rgb(54, 53, 69)",
+        "listItemColorOnHover": "rgb(226, 226, 231)",
+        "confirmationBoxRemoveOkButtonDefault" : "rgb(23, 125, 182)",
+        "confirmationBoxRemoveOkButtonEnabled" : "rgb(0, 67, 123)"
     },
     "colorCodeRgba": {
-        "itemsTabBorderBottomColor": "3px solid rgba(54, 53, 69, 1)"
+        "itemsTabBorderBottomColor": "3px solid rgba(54, 53, 69, 1)",
+        "listItemColorOnHover": "rgba(226, 226, 231, 1)",
+        "confirmationBoxRemoveOkButtonDefault" : "rgb(23, 125, 182, 1)",
+        "confirmationBoxRemoveOkButtonEnabled" : "rgb(0, 67, 123, 1)"
     },
     "snackBar": {
         "snackBarDuplicateItem": "Item successfully duplicated",
         "snackBarDeleteItem": "Item successfully deleted"
     },
+
     "dropDownListItems": {
         "moreButtonDropDownListItems": [
             "Duplicate",
@@ -35,11 +72,8 @@
     "tooltip": {
         "gearIcon": "Settings",
         "tileIcon": "Grid View",
-        "filterIcon": "Filter",
-        "settingsPanelCloseIcon": "Close",
-        "costCenterAddIcon": "Add Cost Center",
-        "ccValidInput1": "East",
-        "costCenterChip": "East"
+        "filterIcon" : "Filter",
+        "settingsPanelCloseIcon" : "Close"
     },
     "breadcrumb": {
         "costLibrary": "COST LIBRARIES"

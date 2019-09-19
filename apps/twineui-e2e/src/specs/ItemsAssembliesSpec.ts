@@ -74,8 +74,8 @@ describe("Verify Items & Assemblies page", () => {
     });
 
     it("Verify that the settings panel is closed upon clicking on the close icon", () => {
-        common.mouseMove(itemsAssemblies.settingsPanelClose);
-        itemsAssemblies.settingsPanelClose.click();
+        common.mouseMove(itemsAssemblies.settingsPanelCloseIcon);
+        itemsAssemblies.settingsPanelCloseIcon.click();
         browserWaitHelper.waitForInvisibilityOfElement(itemsAssemblies.settingsPanel);
     });
 
