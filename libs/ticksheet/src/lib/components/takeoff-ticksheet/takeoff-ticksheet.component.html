@@ -522,6 +522,7 @@
   [shading]="true"
   [dragEnabled]="true"
   [visible]="isSearchVisible$ | async"
+  (onInitialized)="onInitialized($event)"
 >
   <div *dxTemplate="let data of 'content'">
     <mep-search-item></mep-search-item>
