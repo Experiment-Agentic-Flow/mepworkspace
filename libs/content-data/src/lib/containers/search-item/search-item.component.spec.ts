@@ -3,7 +3,7 @@ import { SearchItemComponent } from './search-item.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TicksheetService, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DevExtremeModule } from 'devextreme-angular';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
@@ -41,7 +41,9 @@ describe('SearchItemComponent', () => {
   class DataGridStubComponent {}
 
   @Component({ selector: 'mep-item-details', template: '' })
-  class ItemDetailsStubComponent {}
+  class ItemDetailsStubComponent {
+    @Input() selectedItemDetails;
+  }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -56,8 +58,7 @@ describe('SearchItemComponent', () => {
       providers: [
         { provide: TicksheetService, useFactory: () => ticksheetService },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
-      ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      ]
     }).compileComponents();
   }));
 
