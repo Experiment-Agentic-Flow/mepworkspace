@@ -32,7 +32,7 @@ export const searchModeContains = 'contains';
 
 export const categories: Map<string, Property[]> = new Map([
   [
-    'bend',
+    'flowpath', // TO_DO_DELETE_IT
     [
       {
         propertyName: 'Type',
@@ -41,18 +41,13 @@ export const categories: Map<string, Property[]> = new Map([
       },
       {
         propertyName: 'Diameter1Description',
-        translationKey: incomingDiameterTranslateKey,
+        translationKey: diameterTranslateKey,
         sortingPropertyName: 'Diameter1'
-      },
-      {
-        propertyName: 'Diameter2Description',
-        translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
       }
     ]
   ],
   [
-    'bend_to_test_error',
+    'bend',
     [
       {
         propertyName: 'Type',
@@ -91,6 +86,7 @@ export const categories: Map<string, Property[]> = new Map([
       }
     ]
   ],
+
   [
     'coupling',
     [
@@ -241,6 +237,9 @@ export const textBoxId = 'treeview-text-box';
 export const selectedClassName = 'selected-tree-item';
 export const treeViewNodeLeaf = 'dx-treeview-node-is-leaf';
 export const stateFocused = 'dx-state-focused';
+export const focusedTreeNode = 'dx-treeview-node dx-state-focused';
+export const focusedListItem = 'dx-item dx-list-item dx-state-focused';
+export const listId = 'property-list';
 export const stateDisabled = 'dx-state-disabled';
 export const keyCodes = {
   BackSpace: 8,
