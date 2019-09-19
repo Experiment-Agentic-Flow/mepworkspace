@@ -26,7 +26,7 @@ export class ItemsAssemblies {
     toolTipGridFormViewIcon = element(by.id("gridon"));
     filterIcon = element(by.css("i[class='ticons ticons-filter']"));
     toolTipFilterIcon = element(by.id("filterButton"));
-    addButton = element(by.css("primary-button[id='add-item']"));s
+    addButton = element(by.css("primary-button[id='add-item']")); s
     costCenterAddIcon = element(by.css("mat-icon[id='panel2-add-button']"));
     moreButton = element.all(by.css("button[class='dropdown-toggle d-flex flex-row more-button']"));
     moreButtonDropDownList = element.all(by.css("ul[id='List']"));
@@ -35,7 +35,7 @@ export class ItemsAssemblies {
     deleteOption = element.all(by.css("a[title='Delete']"));
     itemRows = element.all(by.css("div[class='item-row-container']"));
     itemCodeBorderBottom = element.all(by.css("div[id*='codeBar']"));
-    itemCodeInputText = element.all(by.css("input[placeholder='Code']"));
+    itemCodeInputText = element.all(by.css("input[placeholder='Specify a code...']"));
     itemsPageSnackbar = element(by.css("tr td[class='snacktext']"));
     snackBarUndo = element(by.css("#snackbar-btn-txt"));
     settingsPanel = element(by.id("panel"));
@@ -45,6 +45,11 @@ export class ItemsAssemblies {
     itemCodeError = element(by.id("item--codeError"));
     expandCollapseIcon = element(by.css("i[class = 'ticons ticons-chevron_down']"));
     itemDescriptionInputText = element(by.css("input[id*=':description']"));
+    costCategoryDropDown = element.all(by.css("bs-check-box-combo-box div[class='dropdown']"));
+    // costCategoryDropDown = element.all(by.css("button[id='item::costTypesButton']"));
+    costCategoryDropDownField = element.all(by.css("span[class='selected-text']"));
+    costCategoryDropDownCheckBox = element.all(by.css("div[class='cb-div centerVertical'] span[class='checkmark']"));
+    costCategoryDropDownList = element.all(by.css("a[class='dropdown-item dropdown-item-padding useEllipses centerVertical'] span[title]"));
 
     //Method to verify whether only duplicate option is visible while clicking more button when the row count is 1
     MakeSureMoreButtonHasOnlyDuplicateOptionWhenRowCountIsOne(): any {

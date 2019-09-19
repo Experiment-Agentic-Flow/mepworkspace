@@ -16,7 +16,7 @@ export class SystemLevelTables {
     statusColumn = element(by.id("status"));
     systemLevelTableRows = element.all(by.css("div[class='scroll-box'] div[class='align-items-center'] div[class='col-4']"));
     costTypesRowHeader = element(by.id("Cost Types"));
-    costTypeTableSubmenu = element.all(by.css("div[class='col-4 name']")).first();
+    costTypeTableSubmenu = element.all(by.css("div[class='col-3 name']")).first();
     wbsTableSubmenu = element.all(by.id("table-name-wbs"));
     wBSRowHeader = element(by.id("Work Breakdown Structures (WBS)"));
     unitsRowHeader = element(by.id("Units"));
