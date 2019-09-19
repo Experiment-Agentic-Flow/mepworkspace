@@ -23,7 +23,9 @@ export class McaaAuthenticationComponent implements OnInit {
   @Output() completedSuccessfully: EventEmitter<boolean> = new EventEmitter();
   @Output() failedAuthorisation: EventEmitter<boolean> = new EventEmitter();
 
-  constructor() { }
+  constructor() { 
+    console.log("mcaa called");
+  }
 
   ngOnInit() {
   }
