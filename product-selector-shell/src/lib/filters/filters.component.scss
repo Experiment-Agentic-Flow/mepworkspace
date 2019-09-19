@@ -159,13 +159,14 @@
         }
 
         .dx-item {
-          &.dx-list-item-selected:not(.dx-state-hover),
+          &.dx-list-item-selected:not(.dx-state-hover):not(.dx-state-focused),
           &.dx-state-active:not(.dx-state-hover) {
             background-color: $col_white !important;
             color: $col_trimble_gray !important;
           }
 
-          &.dx-state-hover {
+          &.dx-state-hover,
+          &.dx-state-focused {
             background-color: $col_trimble_blue_light !important;
           }
 
@@ -203,6 +204,13 @@
     .dx-popup-content {
       padding: 0;
 
+      .dx-empty-collection {
+        font-weight: lighter;
+        padding-top: 0px;
+        font-size: 12px !important;
+        font-style: italic;
+      }
+
       .dx-scrollable {
         font-size: 12px;
         line-height: 16px;
@@ -214,11 +222,13 @@
 
           &.dx-state-hover,
           &.dx-list-item-selected,
-          &.dx-state-active {
+          &.dx-state-active,
+          &.dx-state-focused {
             color: $col_white;
           }
 
-          &.dx-state-hover {
+          &.dx-state-hover,
+          &.dx-state-focused {
             background-color: $col_trimble_blue_light;
           }
 
