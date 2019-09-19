@@ -45,7 +45,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       elements: [
         {
           name: 'Cost Type Table',
-          lastModifiedBy: '',
+          createdBy: '',
           lastModified: '',
           action: 'newPage',
           route: '/libraries/cost/costtypetable'
@@ -56,14 +56,14 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       type: 'wbs',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
-      elements: [{ id: '', name: 'WBS', lastModifiedBy: '', lastModified: '', action: 'newPage', route: '/libraries/wbs' }]
+      elements: [{ id: '', name: 'WBS', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/wbs', isOnline: false }]
     },
     {
       type: 'units',
       status: true,
       name: 'Units',
       elements: [
-        { name: 'Units Table', lastModifiedBy: '', lastModified: '', action: 'newPage', route: '/libraries/units' }
+        { name: 'Units Table', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/units' }
       ]
     }
   ];
@@ -95,9 +95,10 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
             element.elements.push({
               id: wbs['id'],
               name: wbs['name'],
-              lastModifiedBy: wbs['lastModifiedBy'],
+              createdBy: wbs['createdBy'],
               lastModified: wbs['lastModified'],
               action: 'newPage',
+              isOnline: wbs['isOnline'],
               route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
             });
           });
@@ -198,7 +199,6 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
   }
 
-  
   // Also used as snackbar id
   static readonly constRouter = "Wbs";
 
