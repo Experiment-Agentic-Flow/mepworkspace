@@ -120,6 +120,7 @@
             &::before {
               content: '\f00a';
               width: 8px;
+              height: 8px;
               margin-top: -3px;
               right: 5px;
               -webkit-transform: none;
@@ -129,6 +130,10 @@
 
             &::after {
               display: none;
+            }
+
+            &:hover {
+              color: $col_trimble_blue_light;
             }
           }
         }
