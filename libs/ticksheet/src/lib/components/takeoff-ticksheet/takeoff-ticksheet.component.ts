@@ -358,7 +358,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onEditingStart(e) {
+    if(this.pendingRunId && this.pendingRunId !== e.key){
+     e.cancel = true;
+     e.isEditing = false;
+    }
+
     this.editIndex = e.component.getRowIndexByKey(e.key);
+
 
     this.picklistFacade.selectTakeoffPicklist(e.data.picklistId);
     const target = e.data.itemId;
