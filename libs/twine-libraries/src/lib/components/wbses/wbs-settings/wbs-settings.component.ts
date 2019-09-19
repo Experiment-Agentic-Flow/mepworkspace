@@ -111,12 +111,6 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
-      return false;
-    }
-   
     if (this.name.value.length > this.consts.maxLengths.WbsName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
@@ -133,6 +127,11 @@ export class WbsSettingsComponent implements OnInit {
       return false;
     }
 
+    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
+      return false;
+    }
 
     if (this.name.dirty && this.name.value != undefined) {
       const trim = this.name.value.trim();
