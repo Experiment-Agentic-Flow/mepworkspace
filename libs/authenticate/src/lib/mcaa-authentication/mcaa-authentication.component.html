@@ -41,8 +41,11 @@
     <div id="mcaaAuthenticationCardBody" class="card-body">
 
       <div>
-        <div id="mcaaAuthenticatingTitle">Authenticating...</div>
-        <div style="margin-top: 12px" [mepBusy]="showBusy$ | async" mepBusySize="medium" class="h-100"></div>
+        <div id="mcaaAuthenticatingTitle">
+          Authenticating...
+            <img  id="authenticatingSpinner" src="assets/images/yellowSpinner.gif" />
+        </div>
+      
       </div>
 
     </div>
