@@ -15,10 +15,11 @@ xdescribe('Systemwbses Reducer', () => {
       parentWorkBreakDownTypeId: string,
       rootWorkBreakDownTypeId: string,
       lastModified: Date,
-      lastModifiedBy: string,
+      createdBy: string,
       created: Date,
-      isOnline: boolean, 
-      wbses: WbsEntities
+      isOnline: boolean,
+      wbses: WbsEntities,
+      lastModifiedBy: string
     ): WbsTypeEntity => ({
       id,
       name: name || `name-${id}`,
@@ -29,9 +30,10 @@ xdescribe('Systemwbses Reducer', () => {
       rootWorkBreakDownTypeId,
       wbses,
       lastModified,
-      lastModifiedBy,
+      createdBy,
       created,
-      isOnline
+      isOnline,
+      lastModifiedBy
     });
   });
 

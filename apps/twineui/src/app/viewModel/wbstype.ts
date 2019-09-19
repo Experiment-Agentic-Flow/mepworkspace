@@ -11,10 +11,11 @@ export class WbsTypeVM {
     parent: WbsTypeVM;
     wbses: WbsVM[];
     isJobCostCategory: boolean;
-    lastModifiedBy: string;
+    createdBy: string;
     lastModified: Date;
     created: Date;
     isOnline: boolean;
+    lastModifiedBy: string;
 
   static fromDto(dto: WbsTypeDto | WbsTypeEntity): WbsTypeVM {
     const vm = new WbsTypeVM();
@@ -28,6 +29,7 @@ export class WbsTypeVM {
     vm.created = dto.created;
     vm.isOnline = dto.isOnline;
     vm.lastModified = dto.lastModified;
+    vm.createdBy = dto.createdBy;
     vm.lastModifiedBy = dto.lastModifiedBy;
 
     //vm.wbses = ???
