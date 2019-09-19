@@ -84,15 +84,11 @@ describe('LuckinsSearchService', () => {
     const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
     config.luckinsURI = 'https://dev-serviceSTest/luckins/test';
-
     const id = '1234';
 
-    const itemDetailsResult = service.getItemDetails(id);
-    expect(itemDetailsResult).toBeTruthy();
-
-    let item: LuckinsFittingViewModel;
-    itemDetailsResult.subscribe(result => {
-      item = result;
+    const items = [];
+    service.getItemDetails(id).subscribe(result => {    
+      items.push(result);
     });
 
     const testRequest = httpTestingController.expectOne(config.luckinsURI + '/consumer/itemdetail/' + id);
@@ -105,7 +101,9 @@ describe('LuckinsSearchService', () => {
     };
 
     testRequest.flush(toReturnFittingVM);
-    expect(item).toEqual(toReturnFittingVM);
+    
+    expect(items.length).toEqual(1);
+    expect(items[0]).toEqual(toReturnFittingVM);
 
     expect(testRequest.request.method).toEqual('GET');
     expect(testRequest.request.url).toEqual(config.luckinsURI + '/consumer/itemdetail/' + id);
