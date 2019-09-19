@@ -118,7 +118,7 @@ describe('System Level Table', () => {
   it('Verify whether icon changes from collapsed state to expanded state while clicking', () => {
     expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
     systemLevelTables.expandCollapseIcon.first().click();
-    expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+    expect(systemLevelTables.expandCollapseIcon.first().("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
   });
 
   it('Verify that except cost types, work breakdown structures and units rest all grouping rows are disabled ', () => {
