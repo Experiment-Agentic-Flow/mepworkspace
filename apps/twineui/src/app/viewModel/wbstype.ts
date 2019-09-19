@@ -11,7 +11,7 @@ export class WbsTypeVM {
     parent: WbsTypeVM;
     wbses: WbsVM[];
     isJobCostCategory: boolean;
-    lastModifiedBy: string;
+    createdBy: string;
     lastModified: Date;
     created: Date;
     isOnline: boolean;
@@ -28,7 +28,7 @@ export class WbsTypeVM {
     vm.created = dto.created;
     vm.isOnline = dto.isOnline;
     vm.lastModified = dto.lastModified;
-    vm.lastModifiedBy = dto.lastModifiedBy;
+    vm.createdBy = dto.createdBy;
 
     //vm.wbses = ???
 
