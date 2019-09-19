@@ -167,7 +167,7 @@ describe('ContentDataService', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('getItemDetails() should not call LuckinsSearchService for get item details when using a US license', () => {
+  it('getItemDetails() should return EMPTY when using a US license ', () => {
     const luckinsService = TestBed.get(LuckinsSearchService);
     const service: ContentDataService = TestBed.get(ContentDataService);
     const stateService: StateService = TestBed.get(StateService);
@@ -175,8 +175,12 @@ describe('ContentDataService', () => {
     stateService.isUkLicense$ = of(false);
     const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails');
 
-    service.getItemDetails('1234');
+    const emits = [];
+    service.getItemDetails('1234').subscribe(item => {
+      emits.push(item);
+    });
 
+    expect(emits.length).toBe(0);
     expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
   });
 
