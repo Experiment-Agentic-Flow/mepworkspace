@@ -17,4 +17,5 @@ export class WbsTypeDto {
     isOnline: boolean;
     wbses: WbsDto;
     created: Date;
+    createdBy: string;
 }

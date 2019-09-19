@@ -56,7 +56,7 @@
 
               <div class="col-3 owner" [id]="'owner-name-' + x.type" style="margin-left: 26px;margin-top: 14px;"
                 (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)" tabindex="0">
-                <span>{{ y.lastModifiedBy }}</span>
+                <span>{{ y.createdBy }}</span>
 
               </div>
               <div class="col-2 date" [id]="'last-modified-' + x.type" style="margin-left: 7px;margin-top: 14px;"
@@ -67,7 +67,7 @@
               <div class="col-2 status" (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)"
                 tabindex="0">
                 <div *ngIf="x.type === 'wbs'" id="status-indicator"
-                  [ngClass]="(y.isOnline)? 'online-indicator' : 'offline-indicator'">
+                  [ngClass]="y.isOnline ? 'online-indicator' : 'offline-indicator'">
                   <span><i id="online-icon" *ngIf="y.isOnline" class="ticons ticons status-text"> Online</i></span>
                   <span><i id="offline-icon" *ngIf="!y.isOnline" class="ticons ticons status-text"> Offline</i></span>
                 </div>
