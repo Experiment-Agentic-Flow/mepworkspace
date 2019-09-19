@@ -5,7 +5,7 @@
   <div class="col h-100">
     <wbs-item-row class="w-100" [wbs]="level" [allWbses]="allLevels"
       [hierarchies]="wbsHierarchies" [moreMenuItems]="moreMenuItems" [isDeleteConfirmationOpen]="isDeleteConfirmationOpen" (onMoreMenu)="moreClicked($event)"
-      (childLevels)="childLevelsEventHander($event)" (onExpandOrCollapse)="onExpandOrCollapse()"
+      (childLevels)="childLevelsEventHander()" (onExpandOrCollapse)="onExpandOrCollapse()"
       [isDisabled]="isDisabled">
     </wbs-item-row>
   </div>
