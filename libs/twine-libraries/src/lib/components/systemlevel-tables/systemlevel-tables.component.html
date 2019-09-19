@@ -54,12 +54,12 @@
                 (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)" tabindex="0">{{ y.name }}
               </div>
 
-              <div class="col-3 owner" [id]="'owner-name-' + x.type" style="margin-left: 26px;margin-top: 14px;"
+              <div class="col-3 owner" [id]="'owner-name-' + x.type" style="margin-left: 26px;margin-top: 0px;"
                 (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)" tabindex="0">
                 <span>{{ y.createdBy }}</span>
 
               </div>
-              <div class="col-2 date" [id]="'last-modified-' + x.type" style="margin-left: 7px;margin-top: 14px;"
+              <div class="col-2 date" [id]="'last-modified-' + x.type" style="margin-left: 7px;margin-top: 0px;"
                 (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)" tabindex="0">
                 <span>{{ y.lastModified | date: 'MMM dd y hh:mm a' }}</span>
 
