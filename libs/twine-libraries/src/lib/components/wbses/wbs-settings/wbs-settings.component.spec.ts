@@ -15,7 +15,7 @@ import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 
-xdescribe('WbssettingsComponent', () => {
+describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
   let fixture: ComponentFixture<WbsSettingsComponent>;
 
