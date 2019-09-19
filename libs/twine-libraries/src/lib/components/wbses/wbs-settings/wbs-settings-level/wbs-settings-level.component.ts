@@ -50,7 +50,7 @@ export class WbsSettingsLevelComponent {
 
   validateHierarchyLevelBlur(): boolean {
     this.hierarchyLevel.nameLogic.setValueDirect(this.hierarchyLevel.name || '');
-    
+
     if (!this.disabled && this.hierarchyLevel.nameLogic.hasValue && this.hierarchyLevels.any(level => level.id !== this.hierarchyLevel.id && level.name.toLowerCase() === this.hierarchyLevel.name.toLowerCase())) {
       this.hierarchyLevel.nameLogic.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
     }
@@ -65,14 +65,6 @@ export class WbsSettingsLevelComponent {
       if (this.hierarchyLevel.nameLogic.hasError) {
         this.textInput.input.nativeElement.focus();
       }
-    }
-  }
-
-  changeHierarchyName() {
-    if (this.hierarchyName.hasChanges) {
-      const patch = new JsonPatch();
-      patch.replace('/name', this.hierarchyName.value.trim());
-      this.systemWbsesFacade.updateWbsType(this.hierarchyLevel.id, patch);
     }
   }
 }

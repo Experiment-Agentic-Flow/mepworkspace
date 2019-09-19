@@ -7,8 +7,6 @@ import { SidePanelComponent } from '../../common/side-panel/side-panel.component
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { nameof } from '../../utils/nameof';
-import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
-import { nameof } from '../../utils/nameof';
 
 @Component({
   selector: 'hcworkspace-wbs',
