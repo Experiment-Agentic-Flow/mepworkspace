@@ -1,5 +1,5 @@
 <div [ngStyle]="{ 'backgroundColor': getBackgroundColor(wbs?.levelNo) }"
-  class="wbs-row row align-items-center pl-2 pr-2" (focusout)='rowFocusOut()'>
+  class="wbs-row row align-items-center pl-2 pr-2" (blur)='rowFocusOut()'>
   <div class="col">
     <div class="row align-items-center">
       <div class="col-2">
