@@ -124,8 +124,8 @@ export class PicklistsEffects {
     {
       run: (action: CreateNewJobItem, state: any) => {
         const payload : CreateJobItemModel = {
-          estimateId: action.payload.estimateId,
-          picklistId: action.payload.picklistId,
+          estimateId: state.estimates.selectedId,
+          picklistId: state.picklists.takeoffPicklistId,
           itemName: action.payload.itemName,
           laborHours: action.payload.laborHours,
           unitPrice: action.payload.unitPrice,
