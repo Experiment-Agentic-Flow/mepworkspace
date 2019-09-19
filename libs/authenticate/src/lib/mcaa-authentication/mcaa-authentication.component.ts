@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild, EventEmitter, Output } from '@angular/cor
 import { DxFormComponent } from 'devextreme-angular';
 import { Observable, of, merge, timer } from 'rxjs';
 import { mapTo, delay, map, tap } from 'rxjs/operators';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-mcaa-authentication',
@@ -18,13 +19,13 @@ export class McaaAuthenticationComponent implements OnInit {
   authenticationCode = "";
   showAuthenticationFailed = false;
   showBusy$: Observable<boolean>;
+  featureToggleData$ = this.licenseService.featureFlagData$;
 
   @Output() cancelled: EventEmitter<boolean> = new EventEmitter();
   @Output() completedSuccessfully: EventEmitter<boolean> = new EventEmitter();
   @Output() failedAuthorisation: EventEmitter<boolean> = new EventEmitter();
 
-  constructor() { 
-    console.log("mcaa called");
+  constructor(private licenseService: LicenseFacade) {     
   }
 
   ngOnInit() {
