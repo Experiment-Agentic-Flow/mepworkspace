@@ -29,6 +29,7 @@ export class MyGlobals {
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
     static costCategoryListItems = new Array();
+    static costCategoryDropDownList = new Array();
     static ccCountAfterAdditionDeletion: number;
     static ItemRowCountAfterAdditionDeletionDuplication: number;
     static ItemRowCountBeforeAdditionDeletionDuplication: number;
