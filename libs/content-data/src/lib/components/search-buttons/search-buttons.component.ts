@@ -36,7 +36,6 @@ export class SearchButtonsComponent implements OnInit {
 
     this.facade.clearContentData();
     this.contentDataService.showItemDetails(false);
-    this.contentDataService.setNoDataDetailsText('Please select an item to show more details');
   }
 
   onSelectItem() {

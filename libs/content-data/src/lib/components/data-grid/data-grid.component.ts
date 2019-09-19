@@ -48,7 +48,6 @@ export class DataGridComponent implements OnInit {
     this.contentDataFacade.selectRowItem(this.selectedItemId);
     if (event.data.tsiItemCode) {
       this.contentDataService.showDetailsSpinner(true);
-      this.contentDataService.setNoDataDetailsText('');
       this.contentDataService.showItemDetails(false);
     }
 

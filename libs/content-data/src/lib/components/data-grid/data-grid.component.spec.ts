@@ -14,7 +14,6 @@ describe('DataGridComponent', () => {
   const contentDataServiceStub: ContentDataService = <any>{
     showItemDetails: () => {},
     showDetailsSpinner: () => {},
-    setNoDataDetailsText: () => {},
     showGridSpinner: () => {},
     setNoDataGridText: () => {}
   };
@@ -77,40 +76,38 @@ describe('DataGridComponent', () => {
     const service = TestBed.get(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
-    
-    fixture.detectChanges();   
-  
+
+    fixture.detectChanges();
+
     component.rowClicked({ data: { fittingEntryID: ID } });
 
     expect(contentDataFacade.selectRowItem).toHaveBeenCalledWith(ID);
-    expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);  
+    expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);
 
-    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);   
+    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
     expect(showItemDetailsSpy).toHaveBeenCalledWith(true);
   });
 
   it('should showDetailsSpinner, hide item details and details text when tsiItemCode is defined', () => {
     const ID = '1234myId';
 
-    const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };   
+    const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
     spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
 
     const service = TestBed.get(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
-    const noDataDetailsTextSpy = spyOn(service, 'setNoDataDetailsText');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
 
     component.rowClicked({ data: { tsiItemCode: ID } });
-    
+
     expect(detailsSpinnerSpy).toHaveBeenCalledWith(true);
-    expect(noDataDetailsTextSpy).toHaveBeenCalledWith('');
     expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
   });
 
   it('should display text "No results found" when results.length = 0', () => {
     const service = TestBed.get(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
-    
+
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -128,7 +125,7 @@ describe('DataGridComponent', () => {
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    
+
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
   });
 });

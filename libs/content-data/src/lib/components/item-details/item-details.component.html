@@ -1,7 +1,7 @@
 <dx-box height="100%">
   <dxi-item [ratio]="1">
     <div class="details" [mepBusy]="showDetailsSpinner$ | async" mepBusySize="small">
-      <p>{{ noDataDetailsText$ | async }}</p>
+      <p><span *ngIf="!((showDetailsSpinner$ | async) || (isItemDetailsVisible$ | async))">Please select an item to show more details</span></p>
       <div *ngIf="isItemDetailsVisible$ | async">
         <div>
           <p><strong>General info</strong></p>
@@ -78,7 +78,7 @@
         <div>
           <p><strong>Basic details</strong></p>
           <h5>
-            Description: <strong>{{ selectedItemDetails?.basicDetails?.luckinSliveDescription }}</strong>
+            Description: <strong>{{ selectedItemDetails?.basicDetails?.luckinsLiveDescription }}</strong>
           </h5>
           <h5>
             Product: <strong>{{ selectedItemDetails?.basicDetails?.product }}</strong>

@@ -26,9 +26,6 @@ describe('SearchComponent', () => {
     },
     showItemDetails() {
       return of();
-    },
-    setNoDataDetailsText() {
-      return of();
     }
   };
 
@@ -151,14 +148,5 @@ describe('SearchComponent', () => {
     component.onSearch();
 
     expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
-  });
-
-  it('should call setNoDataDetailsText with a message', () => {
-    const service = TestBed.get(ContentDataService);
-    const setNoDataDetailsTextSpy = spyOn(service, 'setNoDataDetailsText');
-
-    component.onSearch();
-
-    expect(setNoDataDetailsTextSpy).toHaveBeenCalledWith('Please select an item to show more details');
   });
 });

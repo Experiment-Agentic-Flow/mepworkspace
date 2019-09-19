@@ -9,9 +9,6 @@ describe('ItemDetailsComponent', () => {
   let component: ItemDetailsComponent;
   let fixture: ComponentFixture<ItemDetailsComponent>;
   const contentDataServiceStub: ContentDataService = <any>{
-    get noDataDetailsText$() {
-      return;
-    },
     get showItemDetails$() {
       return;
     },
@@ -41,7 +38,6 @@ describe('ItemDetailsComponent', () => {
   it('should set itemDetails Panel properties from contentDataService on init', () => {
     const service = TestBed.get(ContentDataService);
 
-    spyOnProperty(service, 'noDataDetailsText$').and.returnValue(of('Please select an item'));
     spyOnProperty(service, 'showItemDetails$').and.returnValue(of(false));
     spyOnProperty(service, 'showDetailsSpinner$').and.returnValue(of(false));
 
@@ -49,7 +45,6 @@ describe('ItemDetailsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.noDataDetailsText$).toBeDefined();
     expect(component.isItemDetailsVisible$).toBeDefined();
     expect(component.showDetailsSpinner$).toBeDefined();
   });
