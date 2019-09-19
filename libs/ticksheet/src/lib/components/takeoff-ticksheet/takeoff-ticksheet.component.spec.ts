@@ -138,7 +138,8 @@ describe('TakeoffTicksheetComponent', () => {
     setSearchItemStatus: () => {},
     setItemEntryId: () => {},
     fittingId$: of("123"),
-    tsiItemCode$: of()
+    tsiItemCode$: of(),
+    get searchItemStatus$() {return of (false);},
   };
 
   const mockAuditTrail = [
