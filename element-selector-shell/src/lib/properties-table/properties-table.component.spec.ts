@@ -117,10 +117,12 @@ describe('PropertiesTableComponent', () => {
   });
 
   using
-    .cases(['test', 1, 0, true],
-    ['test', 0, 1, false],
-    [null, 0, 0, true],
-    [null, 0, 0, false])
+    .cases(
+      ['test', 1, 0, true],
+      ['test', 0, 1, false],
+      [null, 0, 0, true],
+      [null, 0, 0, false]
+    )
     .it(
       'check if there is content or not',
       (
@@ -137,10 +139,11 @@ describe('PropertiesTableComponent', () => {
           noContent: noDataContent
         };
 
-        spyOn((component as any).storeSelectableProperties, 'pipe').and.returnValue(of(state));
-        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {
-
-        });
+        spyOn(
+          (component as any).storeSelectableProperties,
+          'pipe'
+        ).and.returnValue(of(state));
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
         component.selectedProductLineId = selectedProductLineId;
         const spyWarning = spyOn(errorService, 'noDataError');
         const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
@@ -185,14 +188,6 @@ describe('PropertiesTableComponent', () => {
     spyOn((component as any).storeTrimbleId, 'dispatch');
     component.resetDataAndTrimbleId();
 
-    // using
-    //   .cases(
-    //     [true, false, false, emptyString],
-    //     [false, false, false, noProductLineSelectedMessage],
-    //     [false, true, true, noResultMessage],
-    //     [false, true, false, noDataToDisplayMesssage]
-    //   )
-    // .it('set placeholder' , (showLoadingScreenOnSelectableProperties, selectedProductLineId, dataExist, expectedResult) => {
     expect(component.selectedItems).toEqual([]);
     expect(component.selectedProperties).toEqual([]);
     expect(component.unselectedProperties).toEqual([]);
@@ -520,7 +515,7 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [{ items: { length: 0 }, noDataText: 'No results' }, false],
+      [{ items: { length: 0 }, noDataText: 'No results' }, true],
       [{ items: { length: 1 }, noDataText: 'No results' }, false],
       [{ items: { length: 0 }, noDataText: 'No productline selected' }, false],
       [undefined, false]
@@ -530,6 +525,9 @@ describe('PropertiesTableComponent', () => {
         listComponent
       );
       spyOn(component, 'noResultsDisplayed').and.callThrough();
+      spyOn((component as any).translate, 'instant').and.returnValue(
+        'No results'
+      );
 
       const result = component.noResultsDisplayed(0);
 
@@ -555,7 +553,7 @@ describe('PropertiesTableComponent', () => {
         1,
         {
           item(index: number) {
-            return index;
+            return 1;
           }
         },
         {
@@ -565,22 +563,22 @@ describe('PropertiesTableComponent', () => {
         },
         0,
         undefined
-      ]
-      /*     [
+      ],
+      [
         true,
         { selectedItems: [{ test: 'test' }] },
         1,
         {
-          item(index: number) {
-            return index;
-          }
+           item(index: number) {
+             return 1;
+           }
         },
         {
           getElementsByClassName(name: string) {}
         },
         1,
         document.createElement('div')
-      ]*/
+      ]
     )
     .it(
       'test Visual Deselect',
@@ -598,22 +596,19 @@ describe('PropertiesTableComponent', () => {
           itemsFromAprop
         );
 
-        spyOn(document, 'getElementsByClassName').and.returnValue(
-          elementsReturned
-        );
-
         spyOn(document, 'getElementById').and.returnValue(elementReturned);
 
+        if (elementReturned) {
+          spyOn(elementReturned, 'getElementsByClassName').and.returnValue(
+            elementsReturned
+          );
+        }
+
         if (elementsReturned) {
-          spyOn(elementsReturned, 'item').and.callFake(index => element);
+          spyOn(elementsReturned, 'item').and.returnValue(element);
           if (element) {
             spyOn(element.classList, 'remove').and.callFake(() => {});
           }
-        }
-        if (elementReturned) {
-          spyOn(elementReturned, 'getElementsByClassName').and.callFake(
-            index => element
-          );
         }
 
         component.visualDeselect(0);
@@ -621,9 +616,9 @@ describe('PropertiesTableComponent', () => {
         expect((component as any).getListComponent).toHaveBeenCalledTimes(
           getListComponentCalledTimes
         );
-        if (elementsReturned && element && elementReturned) {
+        if (elementsReturned && element) {
           expect(
-            elementsReturned.item(0).classList.remove
+            element.classList.remove
           ).toHaveBeenCalledTimes(removeClassCalledTimes);
         }
       }
