@@ -76,7 +76,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
           });
         });
         this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
-        //this.manufacturers = [];
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
