@@ -138,7 +138,7 @@ describe('LuckinsSearchService', () => {
 
       expect(data[0]).toEqual(<any>{
         tsiItemCode: '1234',
-        catalogueNumber: '123catalogueNumber',
+        catalogueNumber: '12catalogueNumber',
         description: 'itemDescription'
       });
     });
