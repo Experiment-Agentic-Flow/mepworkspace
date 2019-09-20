@@ -8,6 +8,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
 import { By } from '@angular/platform-browser';
+import * as util from '@contentselectorworkspacenew/shared/utils/error-config';
 
 describe('ErrorHandlerComponent', () => {
   let component: MessageAlertComponent;
@@ -61,6 +62,22 @@ describe('ErrorHandlerComponent', () => {
 
     expect(component.closeWebAdressNotFoundWarning).toHaveBeenCalled();
     expect(component.keyError).toEqual(null);
+  });
+
+  it('Sending warning', () => {
+    ((component as any).service as ErrorHandlerService).noDataError();
+
+    expect(component.warningName).toEqual(util.noData.name);
+    expect(component.warningType).toEqual(util.noData.type);
+  });
+
+  it('Sending errors', () => {
+    ((component as any).service as ErrorHandlerService).handleError(
+      util.generalError
+    );
+
+    expect(component.errorName).toEqual(util.generalError.name);
+    expect(component.errorType).toEqual(util.generalError.type);
   });
 
   it('unsubscribes when destroyed', () => {
