@@ -53,8 +53,8 @@ describe('PropertiesTableComponent', () => {
   };
 
   const emptyString = '';
-  const noProductLineSelectedMessage = 'noPlsMessage';
-  const noResultMessage = 'noResultsMessage';
+  const noProductLineSelectedMessage = 'noProductLineSelected';
+  const noResultMessage = 'noResults';
   const noDataToDisplayMesssage = 'noDataToDisplay';
 
   const mockGetManufacturersAndProductLines = jasmine.createSpyObj(
@@ -117,10 +117,12 @@ describe('PropertiesTableComponent', () => {
   });
 
   using
-    .cases(['test', 1, 0, true],
-    ['test', 0, 1, false],
-    [null, 0, 0, true],
-    [null, 0, 0, false])
+    .cases(
+      ['test', 1, 0, true],
+      ['test', 0, 1, false],
+      [null, 0, 0, true],
+      [null, 0, 0, false]
+    )
     .it(
       'check if there is content or not',
       (
@@ -137,10 +139,11 @@ describe('PropertiesTableComponent', () => {
           noContent: noDataContent
         };
 
-        spyOn((component as any).storeSelectableProperties, 'pipe').and.returnValue(of(state));
-        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {
-
-        });
+        spyOn(
+          (component as any).storeSelectableProperties,
+          'pipe'
+        ).and.returnValue(of(state));
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
         component.selectedProductLineId = selectedProductLineId;
         const spyWarning = spyOn(errorService, 'noDataError');
         const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');

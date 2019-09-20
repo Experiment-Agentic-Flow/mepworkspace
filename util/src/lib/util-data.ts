@@ -13,8 +13,8 @@ export const readCatalogArticle = 'catalogArticle';
 export const readData = 'data';
 
 // translation key for placeholder labels
-export const noPlsMessage = 'noPlsMessage';
-export const noResultsMessage = 'noResultsMessage';
+export const noProductLinesMessage = 'noProductLineSelected';
+export const noResults = 'noResults';
 export const noDataToDisplay = 'noDataToDisplay';
 
 export const noPropValue = '-';

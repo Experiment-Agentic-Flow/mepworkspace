@@ -41,7 +41,7 @@
     [searchExpr]="['name', 'tags']"
     (onItemClick)="selectItem($event)"
     [noDataText]="
-      showLoadingScreenOnTreeView ? ' ' : (noManufacturers | translate)
+      showLoadingScreenOnTreeView ? ' ' : (noProductLinesAvailable | translate)
     "
     (itemsChange)="resetList()"
     [focusStateEnabled]="!noProductLinesDisplayed()"
