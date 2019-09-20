@@ -50,7 +50,7 @@ export class SearchButtonsComponent implements OnInit {
     this.contentDataService.setJobItemStatus(true);
     this.contentDataService.setSearchItemStatus(false);
 
-    this.contentDataService.searchItemStatus$.subscribe(data => (this.isSearchItemVisible = data));
-    this.contentDataService.jobItemStatus$.subscribe(data => (this.isJobItemVisible = data));
+    this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
+    this.contentDataService.jobItemStatus$.pipe(take(1)).subscribe(data => (this.isJobItemVisible = data));
   }
 }
