@@ -6,6 +6,7 @@ import { Key } from 'wijmo/wijmo';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
+import { nameof } from '../../utils/nameof';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -124,23 +125,21 @@ export class WbsComponent implements OnInit {
       });
   }
 
-  onWbsUpdated(value: { wbs: WbsTypeDto; fieldName: string; extra?: any }) {
-    console.log(value.wbs);
-    console.log(value.fieldName);
+  onWbsUpdated(value: {wbs: WbsTypeDto, fieldName: string, extra?: any}){
+    console.log(value.wbs)
+    console.log(value.fieldName)
     switch (value.fieldName) {
-      case this.nameof<WbsTypeDto>('name'):
-        this.wbsTypeData.name = this.breadcrumbItems[1][0] = value.wbs.name;
+      case nameof<WbsTypeDto>("name"):
+        this.setBreadcrumbs(this.wbsTypeData.name);
         break;
-      case this.nameof<WbsTypeDto>('isOnline'):
+      case nameof<WbsTypeDto>("isOnline"):
         this.wbsTypeData.isOnline = value.wbs.isOnline;
         break;
     }
 
-    if (value.wbs) {
+    if (value.wbs){
       this.wbsTypeData.lastModified = value.wbs.lastModified;
       this.wbsTypeData.lastModifiedBy = value.wbs.lastModifiedBy;
     }
   }
-
-  private nameof = <T>(name: keyof T) => name;
 }
