@@ -34,7 +34,9 @@
     </dxi-item>
 
     <dxi-item dataField="laborUnits" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Labor Units'}"
-      [editorOptions]="{ items: laborUnits }"></dxi-item>
+      [editorOptions]="{ items: allowedLaborUnits$ | async }"
+      [disabled]="!isNewEstimate">
+    </dxi-item>
 
     <dxi-item dataField="measurementSystem" cssClass="form-row" editorType="dxRadioGroup"
       [editorOptions]="{ items: uoms, layout:'vertical'}" [label]="{text: 'Measurement Units'}">
@@ -42,7 +44,6 @@
     </dxi-item>
     <dx-validation-summary id="summary" validationGroup="estimateData"></dx-validation-summary>
   </dx-form>
-
 
   <div class="create-estimate-buttons">
     <div>
@@ -56,5 +57,4 @@
       </dx-button>
     </div>
   </div>
-
 </form>

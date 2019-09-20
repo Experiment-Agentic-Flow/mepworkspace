@@ -1,14 +1,14 @@
-import { Component, OnInit, ViewChild, EventEmitter, Output } from '@angular/core';
+import { Component, ViewChild, EventEmitter, Output } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
-import { Observable, of, merge, timer } from 'rxjs';
-import { mapTo, delay, map, tap } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { AuthFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-mcaa-authentication',
   templateUrl: './mcaa-authentication.component.html',
   styleUrls: ['./mcaa-authentication.component.scss']
 })
-export class McaaAuthenticationComponent implements OnInit {
+export class McaaAuthenticationComponent {
   @ViewChild(DxFormComponent, { static: true }) mcaaAuthenticationForm: DxFormComponent;
 
   validMcaaTokenFormat = false;
@@ -23,66 +23,63 @@ export class McaaAuthenticationComponent implements OnInit {
   @Output() completedSuccessfully: EventEmitter<boolean> = new EventEmitter();
   @Output() failedAuthorisation: EventEmitter<boolean> = new EventEmitter();
 
-  constructor() { }
+  constructor(private authFacade: AuthFacade) { }
 
-  ngOnInit() {
-  }
-
-  private isValidMcaaTokenFormat(){
+  private isValidMcaaTokenFormat() {
     var lettersAndNumbers = /^[0-9a-zA-Z]+$/;
     return this.authenticationCode.match(lettersAndNumbers) !== null && this.authenticationCode.length === 32;
   }
-  
+
   valueChanged(e) {
     this.validMcaaTokenFormat = this.isValidMcaaTokenFormat();
   }
 
-  resetWizard(){
-    this.showAuthenticated =  false;
+  resetWizard() {
+    this.showAuthenticated = false;
     this.showAuthenticationFailed = false;
     this.showAuthenticating = false;
     this.showAuthenticationInput = true;
   }
 
-  onCompletedSuccesfully(){
+  onCompletedSuccesfully() {
     this.resetWizard();
     this.completedSuccessfully.emit(true);
   }
 
-  onContinueWithout(){
+  onContinueWithout() {
     this.resetWizard();
     this.failedAuthorisation.emit(true);
   }
-  
+
   onCancel() {
     this.resetWizard();
     this.cancelled.emit(true);
   }
 
- 
   onSave() {
     this.showAuthenticating = true;
     this.showAuthenticationInput = false;
 
     //mock code
     let mockFailedAuthentication = false;
-    if (this.authenticationCode.startsWith("FAIL")){
+    if (this.authenticationCode.startsWith("FAIL")) {
       mockFailedAuthentication = true;
     }
 
     //mock code
     this.showBusy$ = of(true);
     setTimeout(() => {
-      this.showAuthenticated =  !mockFailedAuthentication;
+      this.showAuthenticated = !mockFailedAuthentication;
       this.showAuthenticationFailed = mockFailedAuthentication;
       this.showAuthenticating = false;
+
+      this.authFacade.saveMcaaAuthDetails(this.authenticationCode);
+
       this.showBusy$ = of(false);
-    },3000);
+    }, 3000);
   }
 
-  onTryAgain(){
+  onTryAgain() {
     this.resetWizard();
   }
-
-   
 }

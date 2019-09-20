@@ -1,11 +1,9 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { async, TestBed } from '@angular/core/testing';
 import { McaaAuthenticationComponent } from './mcaa-authentication.component';
 import { Component, Input, Directive } from '@angular/core';
-import { take } from 'rxjs/operators';
+import { Store } from '@ngrx/store';
 
-describe('McaaAuthenticationComponent', () => { 
-
+describe('McaaAuthenticationComponent', () => {
 
   @Component({
     // tslint:disable-next-line:component-selector
@@ -15,7 +13,6 @@ describe('McaaAuthenticationComponent', () => {
   class DxButtonStubComponent {
     @Input() disabled: boolean;
     @Input() useSubmitBehavior: boolean;
-    
   }
 
   @Component({
@@ -27,7 +24,6 @@ describe('McaaAuthenticationComponent', () => {
     @Input() value: string;
   }
 
-
   @Directive({ selector: '[mepBusy]' })
   class NgBusyStubDirective {
     @Input() mepBusy;
@@ -35,18 +31,24 @@ describe('McaaAuthenticationComponent', () => {
   }
 
   beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ McaaAuthenticationComponent, DxButtonStubComponent, NgBusyStubDirective, DxTextBoxStubComponent ]
-    })
-    .compileComponents();
-  }));
+    const store: Store<any> = <any>{
+      select: () => { }
+    };
 
+    TestBed.configureTestingModule({
+      declarations: [McaaAuthenticationComponent, DxButtonStubComponent, NgBusyStubDirective, DxTextBoxStubComponent],
+      providers: [
+        { provide: Store, useFactory: () => store }
+      ]
+    })
+      .compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    
+
     expect(component).toBeTruthy();
   });
 
@@ -55,7 +57,7 @@ describe('McaaAuthenticationComponent', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       component.authenticationCode = "abcdefghijklmnopqrstuvwxyzabcdef";
       component.validMcaaTokenFormat = false;
       component.valueChanged({});
@@ -133,7 +135,6 @@ describe('McaaAuthenticationComponent', () => {
 
       expect(component.validMcaaTokenFormat).toEqual(false);
     });
-
   });
 
   describe('resetWizard', () => {
@@ -162,8 +163,8 @@ describe('McaaAuthenticationComponent', () => {
 
       expect(component.showAuthenticationInput).toEqual(true);
     });
-
   });
+
   describe('resetWizard', () => {
     it('should set showAuthenticated,showAuthenticationFailed,showAuthenticating to false', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
@@ -191,7 +192,6 @@ describe('McaaAuthenticationComponent', () => {
 
       expect(component.showAuthenticationInput).toEqual(true);
     });
-
   });
 
   describe('onCompletedSuccessfully', () => {
@@ -203,7 +203,7 @@ describe('McaaAuthenticationComponent', () => {
       const resetWizardSpy = spyOn(component, 'resetWizard');
       component.onCompletedSuccesfully();
 
-      expect(resetWizardSpy).toHaveBeenCalled(); 
+      expect(resetWizardSpy).toHaveBeenCalled();
     });
 
     it('should emit event completedSuccessfully', () => {
@@ -216,7 +216,6 @@ describe('McaaAuthenticationComponent', () => {
 
       expect(completedSuccessfullySpy).toHaveBeenCalled();
     });
-
   });
 
   describe('onContinueWithout', () => {
@@ -228,7 +227,7 @@ describe('McaaAuthenticationComponent', () => {
       const resetWizardSpy = spyOn(component, 'resetWizard');
       component.onContinueWithout();
 
-      expect(resetWizardSpy).toHaveBeenCalled(); 
+      expect(resetWizardSpy).toHaveBeenCalled();
     });
 
     it('should emit event failedAuthorisation', () => {
@@ -241,7 +240,6 @@ describe('McaaAuthenticationComponent', () => {
 
       expect(failedAuthorisationSpy).toHaveBeenCalled();
     });
-
   });
 
   describe('onCancel', () => {
@@ -252,8 +250,8 @@ describe('McaaAuthenticationComponent', () => {
 
       const resetWizardSpy = spyOn(component, 'resetWizard');
       component.onContinueWithout();
- 
-      expect(resetWizardSpy).toHaveBeenCalled(); 
+
+      expect(resetWizardSpy).toHaveBeenCalled();
     });
 
     it('should emit event cancelled', () => {
@@ -266,7 +264,6 @@ describe('McaaAuthenticationComponent', () => {
 
       expect(cancelledSpy).toHaveBeenCalled();
     });
-
   });
 
   describe('onSave', () => {
@@ -274,10 +271,10 @@ describe('McaaAuthenticationComponent', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
       fixture.detectChanges();
-     
+
       component.showAuthenticating = false
       component.onSave();
-      
+
       expect(component.showAuthenticating).toEqual(true);
     });
 
@@ -285,13 +282,12 @@ describe('McaaAuthenticationComponent', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       component.showAuthenticationInput = true;
       component.onSave();
 
       expect(component.showAuthenticationInput).toEqual(false);
     });
-
   });
 
   describe('onTryAgain', () => {
@@ -303,9 +299,7 @@ describe('McaaAuthenticationComponent', () => {
       const resetWizardSpy = spyOn(component, 'resetWizard');
       component.onTryAgain();
 
-      expect(resetWizardSpy).toHaveBeenCalled(); 
+      expect(resetWizardSpy).toHaveBeenCalled();
     });
-
   });
-
 });

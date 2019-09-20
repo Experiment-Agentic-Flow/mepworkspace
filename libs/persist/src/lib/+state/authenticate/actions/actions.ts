@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { SessionToken } from '../../../authenticate/model/sessionToken.model';
+import { McaaAuthDetails } from '@hcworkspace/persist';
 
 export enum AuthActionTypes {
   LOG_OUT = '[Auth] Logout',
@@ -9,7 +10,8 @@ export enum AuthActionTypes {
   GetSession = "[Auth] GetSession",
   SessionAcquired = "[Auth] SessionAcquired",
   GetSessionError = "[Auth] GetSessionError",
-  ClearSession = "[Auth] ClearSession"
+  ClearSession = "[Auth] ClearSession",
+  SaveMcaaDetails = "[Auth] SaveMcaaDetails"
 }
 
 export class SetToken implements Action {
@@ -39,7 +41,6 @@ export class ClearSession implements Action {
   readonly type = AuthActionTypes.ClearSession;
 }
 
-
 export class SessionAcquired implements Action {
   readonly type = AuthActionTypes.SessionAcquired;
 }
@@ -47,6 +48,11 @@ export class SessionAcquired implements Action {
 export class GetSessionError implements Action {
   readonly type = AuthActionTypes.GetSessionError;
   constructor(public payload: any) {}
+}
+
+export class SaveMcaaDetails implements Action {
+  readonly type = AuthActionTypes.SaveMcaaDetails;
+  constructor(public payload: McaaAuthDetails) {}
 }
 
 export type AuthActionsUnion =
@@ -57,4 +63,5 @@ export type AuthActionsUnion =
   | SessionAcquired
   | GetSessionError
   | ClearSession
+  | SaveMcaaDetails
   ;
