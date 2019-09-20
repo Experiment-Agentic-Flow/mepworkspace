@@ -22,14 +22,14 @@ describe('EsElementSelectorShellModule', () => {
   });
 
   it('test HTTPLoadFactory method', () => {
-    let httpClient: HttpClient;
-    let expectedResult = new TranslateHttpLoader(
+    const httpClient: HttpClient;
+    const expectedResult = new TranslateHttpLoader(
       httpClient,
       './assets/i18n/',
       '.json'
     );
 
-    let spy = shellModule.HttpLoaderFactory(httpClient);
+    const spy = shellModule.HttpLoaderFactory(httpClient);
 
     expect(spy).toEqual(expectedResult);
   });

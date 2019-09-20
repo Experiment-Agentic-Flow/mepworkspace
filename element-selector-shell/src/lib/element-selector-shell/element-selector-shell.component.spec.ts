@@ -83,11 +83,11 @@ describe('ElementSelectorShellComponent', () => {
   });
 
   it('unsubscribes when destroyed', () => {
-    let spyTrimbleId = spyOn(
+    const spyTrimbleId = spyOn(
       component.trimbleIdSub,
       'unsubscribe'
     ).and.callThrough();
-    let spySelPropSub = spyOn(
+    const spySelPropSub = spyOn(
       component.selPropsSub,
       'unsubscribe'
     ).and.callThrough();
