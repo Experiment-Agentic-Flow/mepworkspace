@@ -343,53 +343,6 @@ describe('TreeViewComponent', () => {
 
   using
     .cases(
-      // search value has a perfect match
-      [
-        {
-          searchValue: 'mock',
-          manufacturers: [
-            {
-              ...filterItemMock,
-              productLineList: [
-                productLineMock,
-                { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-              ]
-            }
-          ]
-        },
-        true
-      ],
-      // no perfect match
-      [
-        {
-          searchValue: 'notfound',
-          manufacturers: [
-            {
-              ...filterItemMock,
-              productLineList: [
-                productLineMock,
-                { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-              ]
-            }
-          ]
-        },
-        false
-      ]
-    )
-    .it(
-      'test if selected ProductLine is emptied when list values change',
-      (input, expectedResult) => {
-        component.manufacturers = input.manufacturers;
-        component.searchValue = input.searchValue;
-
-        const result = component.isPerfectMatch();
-
-        expect(result).toEqual(expectedResult);
-      }
-    );
-
-  using
-    .cases(
       [
         {
           manufacturersSubscription: new Subscription(),
