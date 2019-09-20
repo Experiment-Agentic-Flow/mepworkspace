@@ -3,10 +3,11 @@
  */
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import * as shellModule from './es-element-selector-shell.module';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHandler } from '@angular/common/http';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 
 describe('EsElementSelectorShellModule', () => {
+  let httpHandler: HttpHandler;
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [shellModule.EsElementSelectorShellModule]
@@ -22,7 +23,7 @@ describe('EsElementSelectorShellModule', () => {
   });
 
   it('test HTTPLoadFactory method', () => {
-    const httpClient: HttpClient;
+    const httpClient: HttpClient = new HttpClient(httpHandler);
     const expectedResult = new TranslateHttpLoader(
       httpClient,
       './assets/i18n/',
