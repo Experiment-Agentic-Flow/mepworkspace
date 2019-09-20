@@ -6,7 +6,7 @@ import { LuckinsAttributeViewModel } from './luckins-attribute-view-model';
 export interface LuckinsFittingViewModel {
   basicDetails: BasicDetailsViewModel;
   componentGroup: string;
-  tSIItemCode: string;
+  tsiItemCode: string;
   fittingUnitsName: string;
   installType: string;
   manufacturerName: string;

@@ -29,7 +29,7 @@ import {
   CustomSizeData,
   TakeoffFacade
 } from '@hcworkspace/persist';
-import { ContentDataService } from '@hcworkspace/content-data';
+import { ContentDataService, LuckinsFittingViewModel } from '@hcworkspace/content-data';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -193,8 +193,27 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.contentDataService.setSearchItemStatus(false);
       }
     });
-  }
 
+    this.contentDataService.tsiItemCode$.pipe(takeWhile(() => this.alive), switchMap(id => {
+      if (!(id == null)) {              
+        return this.contentDataService.getItemDetails(id);
+      }
+      return of(null);
+    })).subscribe((luckinsFitting: LuckinsFittingViewModel) => {
+      if (!(luckinsFitting == null)) {
+        const customItem: CreateJobItemModel = <any>{
+          itemName: luckinsFitting.basicDetails.shortDescription,
+          size: luckinsFitting.sizesString[0],
+          shortDescription: luckinsFitting.basicDetails.shortDescription,
+          laborHours: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].stdLaborHours : undefined,
+          unitPrice: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].harrisonPriceData : undefined,
+          fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null
+        };
+        this.picklistFacade.createNewJobItem(customItem);
+      }
+      this.contentDataService.setSearchItemStatus(false);
+    });
+  }
 
   bindHotkeys() {
     this.hotkeysService.add(

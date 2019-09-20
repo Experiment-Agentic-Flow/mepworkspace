@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { FittingDataFilter } from '@hcworkspace/content-data';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 describe('ContentDataService', () => {
   let ticksheetServiceStub: TicksheetService;
@@ -223,19 +224,6 @@ describe('ContentDataService', () => {
     expect(emits[0]).toEqual(ITEM);
   });
 
-  it('should set value to fittingId$ when setFittingEntryId is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const ITEM = 'testValue';
-
-    service.setFittingEntryId(ITEM);
-
-    const emits = [];
-    service.fittingId$.subscribe(message => {
-      emits.push(message);
-    });
-    expect(emits[0]).toEqual(ITEM);
-  });
-
   it('should set value to showItemDetails$ when showItemDetails is called', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const ITEM = true;
@@ -286,5 +274,35 @@ describe('ContentDataService', () => {
       emits.push(message);
     });
     expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should emit a new value for fittingIdSource when there is a US license', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.isUkLicense$ = of(false);
+    const id = 'US123';
+
+    service.setItemEntryId(id);
+
+    expect(service.fittingId$).toBeDefined();
+    service.fittingId$.pipe(take(1)).subscribe(result => {
+      expect(result).toBe(id);
+    });
+  });
+
+  it('should emit a new value for tsiItemCodeSource when there is a UK license', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.isUkLicense$ = of(true);
+    const id = 'UK123';
+
+    service.setItemEntryId(id);
+
+    expect(service.tsiItemCode$).toBeDefined();
+    service.tsiItemCode$.pipe(take(1)).subscribe(result => {
+      expect(result).toBe(id);
+    });
   });
 });
