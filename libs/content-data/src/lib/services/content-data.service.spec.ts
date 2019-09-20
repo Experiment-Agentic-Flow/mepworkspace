@@ -1,3 +1,4 @@
+import { LuckinsDataFilter } from './../models/luckins-data-filter.model';
 import { GridColumn } from './../models/grid-column.model';
 import { TestBed, inject } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
@@ -15,14 +16,6 @@ describe('ContentDataService', () => {
   let logsFacadeStub: LogsFacade;
   let contentDataStateServiceStub: StateService;
 
-  const dataFilter: FittingDataFilter = {
-    searchWords: 'test',
-    startRecordIndex: 0,
-    productDisciplineID: 3,
-    recordCount: 100,
-    unitsOriginID: 8,
-    manufacturerID: 888
-  };
 
   beforeEach(() => {
     logsFacadeStub = <any>{
@@ -84,7 +77,7 @@ describe('ContentDataService', () => {
 
     const service: ContentDataService = TestBed.get(ContentDataService);
 
-    service.getContentData(dataFilter).subscribe(value => {
+    service.getContentData(<any>{} as FittingDataFilter).subscribe((value) => {
       emits.push(value);
       expect(ticksheetServiceSpy).toHaveBeenCalled();
     });
@@ -101,7 +94,7 @@ describe('ContentDataService', () => {
     const emits = [];
 
     const service: ContentDataService = TestBed.get(ContentDataService);
-    service.getContentData(dataFilter).subscribe(value => {
+    service.getContentData(<any>{} as LuckinsDataFilter).subscribe((value) => {
       emits.push(value);
       expect(luckinsSearchSpy).toHaveBeenCalled();
     });
