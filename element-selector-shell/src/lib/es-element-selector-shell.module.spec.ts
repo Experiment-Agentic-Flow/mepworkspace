@@ -3,7 +3,7 @@
  */
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import * as shellModule from './es-element-selector-shell.module';
-import { HttpClient, HttpHandler } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 
 describe('EsElementSelectorShellModule', () => {
