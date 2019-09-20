@@ -34,6 +34,9 @@
   white-space: pre-line;
   padding-left: 4px;
   padding-right: 4px;
+  color: $col_trimble_gray;
+  font-size: 12px;
+  font-family: 'Segoe UI', sans-serif;
 }
 ::ng-deep.property-container {
   height: inherit;
