@@ -553,9 +553,9 @@ endRun() {
 
   deleteRow(event, data) {
 
-    if(this.pendingRunId && this.pendingRunId !== data.key){
-      return;
-     }
+    // if(this.pendingRunId && this.pendingRunId !== data.key){
+    //   return;
+    //  }
 
     this.tickSheetDataGrid.instance.deleteRow(data.row.rowIndex);
     let command = null;
