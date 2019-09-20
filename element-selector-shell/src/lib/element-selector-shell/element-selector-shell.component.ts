@@ -25,7 +25,6 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   boundObjectName: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
-  errorSub: Subscription;
   trimbleIdSub: Subscription;
   selPropsSub: Subscription;
   numberOfColumns: number;
@@ -78,9 +77,6 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.trimbleIdSub) {
       this.trimbleIdSub.unsubscribe();
-    }
-    if (this.errorSub) {
-      this.errorSub.unsubscribe();
     }
     if (this.selPropsSub) {
       this.selPropsSub.unsubscribe();
