@@ -2,10 +2,11 @@ import { LuckinsHttpClientService } from './../httpclient/luckins-http-client.se
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { LuckinsConfig } from '../config/luckins.config';
 import { FittingDataFilter, LuckinsSearchResultsViewModel, LuckinsFittingViewModel } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
+import { CreateJobItemModel, FittingDetail } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
@@ -16,7 +17,7 @@ export class LuckinsSearchService {
       .get<LuckinsFittingViewModel>(this.luckinsConfig.luckinsURI + '/consumer/itemdetail/' + itemId)
       .pipe(catchError(this.handleError('getItemDetails', null)));
   }
-
+  
   getContentData(searchTerm: FittingDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
     searchTerm.recordCount = 10; //TODO: change this when we have it optimised
     return this.httpClient
