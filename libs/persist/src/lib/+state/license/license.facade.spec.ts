@@ -52,10 +52,6 @@ describe('LicenseFacade', () => {
       sku: sku
     });
 
-    // store= <any>{
-    //   select(selector: any) { return EMPTY; },
-    //   dispatch(action: any) { }
-    // }
   });
 
   describe('used in NgModule', () => {
