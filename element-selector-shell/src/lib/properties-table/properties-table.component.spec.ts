@@ -1922,58 +1922,6 @@ describe('PropertiesTableComponent', () => {
       [
         [
           {
-            displayValue: 'DN 10',
-            value: 'DN10',
-            measureUnit: MeasureUnit.DN
-          },
-          {
-            displayValue: 'DN 12',
-            value: 'DN11',
-            measureUnit: MeasureUnit.DN
-          }
-        ],
-        false
-      ],
-      [
-        [
-          {
-            displayValue: 'DN 11',
-            value: 'DN11',
-            measureUnit: MeasureUnit.DN
-          }
-        ],
-        true
-      ],
-      [
-        [
-          {
-            displayValue: 'DN11',
-            value: 'DN 11',
-            measureUnit: MeasureUnit.DN
-          }
-        ],
-        true
-      ],
-      [undefined, false]
-    )
-    .it('test isPerfectmatch', (listItems, expectedResult) => {
-      const index = 0;
-      component.searchValuesMap = { ['Type']: 'DN 11' };
-      spyOn(component as any, 'getListComponent').and.returnValue({
-        selectedItems: undefined,
-        items: listItems
-      });
-
-      const result = (component as any).isPerfectMatch('Type', index);
-
-      expect(result).toEqual(expectedResult);
-    });
-
-  using
-    .cases(
-      [
-        [
-          {
             property: 'Type',
             selectedValue: {
               value: 'Cross Distributor F/F/F/F',
