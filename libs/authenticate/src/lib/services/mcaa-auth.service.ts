@@ -6,19 +6,13 @@ import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
 export class McaaAuthService {
-  private webLemUrl = 'http://localhost:49792/v1/members/';  // TODO!!!: URL & endpoints TBC, then move into environment.ts
+  private webLemUrl = 'https://dev-services.trimbleplatform.ninja/mcaaweblem/v1/';  // TODO!!!: URL & endpoints TBC, then move into environment.ts
 
   constructor(private httpClient: HttpClient, private logsFacade: LogsFacade) { }
 
   isTokenValid(token: string): Observable<boolean> {
-    return this.httpClient.get<boolean>(this.webLemUrl + 'ValidateToken/' + token).pipe(
+    return this.httpClient.post<boolean>(this.webLemUrl + 'members/member/' + token, null).pipe(
       catchError(this.handleError('McaaAuthService.isTokenValid', false)
-      ));
-  }
-
-  hasTokenExpired(token: string): Observable<boolean> {
-    return this.httpClient.get<boolean>(this.webLemUrl + 'HasTokenExpired/' + token).pipe(
-      catchError(this.handleError('McaaAuthService.hasTokenExpired', true)
       ));
   }
 

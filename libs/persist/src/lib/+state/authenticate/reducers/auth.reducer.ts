@@ -1,6 +1,7 @@
 import * as AuthActions from '../actions/actions';
 import { SessionToken } from '../../../authenticate/model/sessionToken.model';
 import { McaaAuthDetails } from '../../../authenticate/model/mcaa-auth-details.model';
+import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 
 export const AUTH_FEATURE_KEY = 'auth';
 
@@ -54,11 +55,32 @@ export function authreducer(
       }
     }
 
+    case AuthActions.AuthActionTypes.AuthenticateMcaaToken: {
+      return state;
+    }
+
     case AuthActions.AuthActionTypes.SaveMcaaDetails: {
       state = {
         ...state,
-        mcaaAuthDetails: action.payload
+        mcaaAuthDetails: {
+          mcaaToken: action.mcaaToken,
+          mcaaLinkDate: new Date(),
+          mcaaTokenExpired: false
+        }
       }
+      break;
+    }
+
+    case AuthActions.AuthActionTypes.ExpireMcaaToken: {
+      state = {
+        ...state,
+        mcaaAuthDetails: {
+          mcaaToken: state.mcaaAuthDetails.mcaaToken,
+          mcaaLinkDate: state.mcaaAuthDetails.mcaaLinkDate,
+          mcaaTokenExpired: true
+        }
+      }
+      break;
     }
 
     default: {

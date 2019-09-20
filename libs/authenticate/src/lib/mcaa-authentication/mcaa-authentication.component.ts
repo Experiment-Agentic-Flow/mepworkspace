@@ -1,14 +1,14 @@
-import { Component, ViewChild, EventEmitter, Output } from '@angular/core';
+import { Component, ViewChild, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
-import { Observable, of } from 'rxjs';
-import { AuthFacade } from '@hcworkspace/persist';
+import { Observable, of, Subscription } from 'rxjs';
+import { AuthFacade, McaaAuthDetails } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-mcaa-authentication',
   templateUrl: './mcaa-authentication.component.html',
   styleUrls: ['./mcaa-authentication.component.scss']
 })
-export class McaaAuthenticationComponent {
+export class McaaAuthenticationComponent implements OnDestroy {
   @ViewChild(DxFormComponent, { static: true }) mcaaAuthenticationForm: DxFormComponent;
 
   validMcaaTokenFormat = false;
@@ -18,12 +18,27 @@ export class McaaAuthenticationComponent {
   authenticationCode = "";
   showAuthenticationFailed = false;
   showBusy$: Observable<boolean>;
+  mcaaAuthDetailsSub: Subscription;
 
   @Output() cancelled: EventEmitter<boolean> = new EventEmitter();
   @Output() completedSuccessfully: EventEmitter<boolean> = new EventEmitter();
   @Output() failedAuthorisation: EventEmitter<boolean> = new EventEmitter();
 
-  constructor(private authFacade: AuthFacade) { }
+  constructor(private authFacade: AuthFacade) {
+    this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
+    ).subscribe(mcaaDetails => {
+      if (this.showAuthenticating) {
+          this.showAuthenticating = false;
+          this.showAuthenticated = mcaaDetails.mcaaTokenExpired;
+          this.showAuthenticationFailed = !this.showAuthenticated;
+          this.showBusy$ = of(false);
+        }
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.mcaaAuthDetailsSub.unsubscribe();
+  }
 
   private isValidMcaaTokenFormat() {
     var lettersAndNumbers = /^[0-9a-zA-Z]+$/;
@@ -59,24 +74,8 @@ export class McaaAuthenticationComponent {
   onSave() {
     this.showAuthenticating = true;
     this.showAuthenticationInput = false;
-
-    //mock code
-    let mockFailedAuthentication = false;
-    if (this.authenticationCode.startsWith("FAIL")) {
-      mockFailedAuthentication = true;
-    }
-
-    //mock code
     this.showBusy$ = of(true);
-    setTimeout(() => {
-      this.showAuthenticated = !mockFailedAuthentication;
-      this.showAuthenticationFailed = mockFailedAuthentication;
-      this.showAuthenticating = false;
-
-      this.authFacade.saveMcaaAuthDetails(this.authenticationCode);
-
-      this.showBusy$ = of(false);
-    }, 3000);
+    this.authFacade.authenticateMcaaToken(this.authenticationCode);
   }
 
   onTryAgain() {

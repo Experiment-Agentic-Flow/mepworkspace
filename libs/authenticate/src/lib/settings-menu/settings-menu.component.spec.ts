@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SettingsMenuComponent } from './settings-menu.component';
+import { SettingsMenuComponent } from "./SettingsMenuComponent";
 import { of, BehaviorSubject } from 'rxjs';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
