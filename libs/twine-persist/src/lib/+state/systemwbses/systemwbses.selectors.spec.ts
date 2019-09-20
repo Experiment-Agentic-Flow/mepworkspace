@@ -19,17 +19,18 @@ xdescribe('Systemwbses Selectors', () => {
       parentWorkBreakDownTypeId: string,
       rootWorkBreakDownTypeId: string,
       lastModified: Date,
-      lastModifiedBy: string,
+      createdBy: string,
       created: Date,
       isOnline: boolean,
-      wbses: WbsEntities
+      wbses: WbsEntities,
+      lastModifiedBy: string
     ): WbsTypeEntities => [
-      { id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses,lastModified,lastModifiedBy,created,isOnline }
+      { id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses,lastModified,createdBy,created,isOnline, lastModifiedBy }
     ];
 
     storeState = {
       systemwbses: {
-        wbsTypeList: createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null, new Date(),'',new Date(),false, sampleWbses),
+        wbsTypeList: createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null, new Date(),'x',new Date(),false, sampleWbses, 'y'),
         error: ERROR_MSG,
         loaded: true,
       }

@@ -359,11 +359,7 @@ export class WbsCreateComponent implements OnInit {
     }
     return true;
   }
-
-  onSelect(text: TextInputComponent) {
-
-  }
-
+  
   validateHierarchyLevel(id: number): boolean {
     this.hierarchyLevels
       .filter(hl => !hl.name.hasError || hl.name.errorCode == 'FieldDataError_FieldMustBeFewerChars')

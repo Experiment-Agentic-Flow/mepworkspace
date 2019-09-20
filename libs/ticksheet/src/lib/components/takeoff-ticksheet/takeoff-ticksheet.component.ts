@@ -8,7 +8,8 @@ import {
   Input,
   OnDestroy,
   OnChanges,
-  SimpleChange
+  SimpleChange,
+  ChangeDetectorRef
 
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
@@ -127,7 +128,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
-    private hotkeysService: HotkeysService
+    private hotkeysService: HotkeysService,
+    private ref: ChangeDetectorRef
   ) {
   }
 
@@ -569,6 +571,11 @@ endRun() {
   }
 
   deleteRow(event, data) {
+
+    if(this.pendingRunId && this.pendingRunId !== data.key){
+      return;
+     }
+
     this.tickSheetDataGrid.instance.deleteRow(data.row.rowIndex);
     let command = null;
     let commandArgs = null;
@@ -598,6 +605,7 @@ endRun() {
       }
       this.clearPendingRunValues();
       this.isEditing = false;
+      this.ref.detectChanges();
     }
   }
 
