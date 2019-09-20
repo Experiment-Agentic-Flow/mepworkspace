@@ -185,6 +185,11 @@
       color: $col_trimble_gray;
     }
   }
+
+  .dx-list-search.disable-search {
+    pointer-events: none !important;
+    opacity: 0.5;
+  }
 }
 
 ::ng-deep .dx-treeview-with-search > .dx-scrollable {

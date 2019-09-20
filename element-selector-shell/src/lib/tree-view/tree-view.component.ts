@@ -76,6 +76,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
           });
         });
         this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
+        //this.manufacturers = [];
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
@@ -247,31 +248,22 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Checks if search box value matches a value from the list and applies a bold font in that case.
-   */
-  isPerfectMatch(): boolean {
-    for (const manufacturer of this.manufacturers) {
-      if (
-        manufacturer.productLineList.find(productLine => {
-          return (
-            productLine.name.toLocaleLowerCase() ===
-            this.searchValue.toLocaleLowerCase()
-          );
-        })
-      ) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /**
    * Checks if there are no items displayed.
    */
   noResultsDisplayed(): boolean {
     return (
       document.getElementsByClassName(treeViewItem).length === 0 &&
       this.searchValue !== this.emptyString
+    );
+  }
+
+  /**
+   * Checks if there are no product lines available.
+   */
+  noProductLinesDisplayed(): boolean {
+    return (
+      document.getElementsByClassName(treeViewItem).length === 0 &&
+      this.searchValue === this.emptyString
     );
   }
 }
