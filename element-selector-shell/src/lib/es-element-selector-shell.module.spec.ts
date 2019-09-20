@@ -7,7 +7,6 @@ import { HttpClient, HttpHandler } from '@angular/common/http';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 
 describe('EsElementSelectorShellModule', () => {
-  let httpHandler: HttpHandler;
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [shellModule.EsElementSelectorShellModule]
@@ -23,7 +22,7 @@ describe('EsElementSelectorShellModule', () => {
   });
 
   it('test HTTPLoadFactory method', () => {
-    const httpClient: HttpClient = new HttpClient(httpHandler);
+    const httpClient: HttpClient = new HttpClient(null);
     const expectedResult = new TranslateHttpLoader(
       httpClient,
       './assets/i18n/',
