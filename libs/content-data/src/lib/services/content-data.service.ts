@@ -9,6 +9,8 @@ import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
 import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
+import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
+import { DataFilter } from '../models/data-filter.model';
 
 @Injectable({
   providedIn: 'root'
@@ -99,15 +101,26 @@ export class ContentDataService {
     );
   }
 
-  getContentData(
-    searchTerm: FittingDataFilter
-  ): Observable<SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]> {
+  setFittingEntryId(id: string) {
+    this.fittingIdSource.next(id);
+  }
+
+  getContentData(searchTerm: DataFilter): Observable<SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]> {
     return this.contentDataStateService.isUkLicense$.pipe(
       switchMap(isUkLicense => {
         if (isUkLicense) {
-          return this.luckinsSearchService.getContentData(searchTerm);
+          const luckinsDataFilter: LuckinsDataFilter = searchTerm;
+          return this.luckinsSearchService.getContentData(luckinsDataFilter);
         } else {
-          return this.ticksheetService.getContentData(searchTerm);
+          const fittingDataFilter: FittingDataFilter = {
+            searchWords: searchTerm.searchWords,
+            startRecordIndex: 0,
+            recordCount: 1000,
+            unitsOriginID: searchTerm.unitsOriginID,
+            manufacturerID: searchTerm.manufacturerID,
+            productDisciplineID: 2
+          };
+          return this.ticksheetService.getContentData(fittingDataFilter);
         }
       }),
       catchError(this.handleError('getContentData', null))

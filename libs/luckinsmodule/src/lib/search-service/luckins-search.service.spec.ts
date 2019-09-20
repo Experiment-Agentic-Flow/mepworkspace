@@ -1,11 +1,10 @@
-import { CreateJobItemModel } from '@hcworkspace/persist';
 import { TestBed } from '@angular/core/testing';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LuckinsSearchService } from './luckins-search.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { GridColumn, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
+import { GridColumn, LuckinsSearchResultsViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
 import { LuckinsConfig } from '../config/luckins.config';
 import { take } from 'rxjs/operators';
 
@@ -60,15 +59,13 @@ describe('LuckinsSearchService', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      config.luckinsURI = 'https://dev-serviceSTest/luckins/itemDetails';
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
       const id = '1234';
 
       const items = [];
       service.getItemDetails(id).subscribe(result => {
         items.push(result);
       });
-
-      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/consumer/itemdetail/' + id);
 
       const toReturnFittingVM = <any>{
         basicDetails: <any>{
@@ -77,55 +74,59 @@ describe('LuckinsSearchService', () => {
         tSIItemCode: 'tsiCode'
       };
 
+      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins/itemdetail/' + id);
       testRequest.flush(toReturnFittingVM);
 
       expect(items.length).toEqual(1);
       expect(items[0]).toEqual(toReturnFittingVM);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.luckinsURI + '/consumer/itemdetail/' + id);
+      expect(testRequest.request.url).toEqual(config.luckinsURI + '/luckins/itemdetail/' + id);
     });
 
     it('should call httpClient get with correct URL.', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      config.luckinsURI = 'https://dev-serviceSTest/luckins/test';
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
 
       const id = '1234';
 
       service.getItemDetails(id).subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/consumer/itemdetail/' + id);
+      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins/itemdetail/' + id);
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.luckinsURI + '/consumer/itemdetail/' + id);
+      expect(testRequest.request.url).toEqual(config.luckinsURI + '/luckins/itemdetail/' + id);
     });
   });
 
   describe('getContentData()', () => {
-    it('should call httpClient post with correct URL.', () => {
+    it('should call getContentData() and httpClient post with correct URL.', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      config.luckinsURI = 'https://dev-serviceSTest/luckins/test';
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
 
-      service.getContentData(<any>{}).subscribe();
+      const result = service.getContentData((<any>{}) as LuckinsDataFilter);
+      expect(result).toBeTruthy();
 
-      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/consumer');
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins');
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.luckinsURI + '/consumer');
+      expect(testRequest.request.url).toEqual(config.luckinsURI + '/luckins');
     });
 
     it('should return an observable that emits the result.', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      config.luckinsURI = 'https://dev-serviceSTest/luckins/test';
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
 
       let data: LuckinsSearchResultsViewModel[];
       service.getContentData(<any>{ searchWords: 'keywordSearch' }).subscribe(result => (data = result));
 
-      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/consumer');
+      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins');
 
       testRequest.flush(<any>[
         {

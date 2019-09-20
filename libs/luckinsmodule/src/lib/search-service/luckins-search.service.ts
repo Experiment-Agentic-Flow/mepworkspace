@@ -2,11 +2,10 @@ import { LuckinsHttpClientService } from './../httpclient/luckins-http-client.se
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 import { LuckinsConfig } from '../config/luckins.config';
-import { FittingDataFilter, LuckinsSearchResultsViewModel, LuckinsFittingViewModel } from '@hcworkspace/content-data';
+import { LuckinsSearchResultsViewModel, LuckinsFittingViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
-import { CreateJobItemModel, FittingDetail } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
@@ -14,15 +13,14 @@ import { CreateJobItemModel, FittingDetail } from '@hcworkspace/persist';
 export class LuckinsSearchService {
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
     return this.httpClient
-      .get<LuckinsFittingViewModel>(this.luckinsConfig.luckinsURI + '/consumer/itemdetail/' + itemId)
-      .pipe(catchError(this.handleError('getItemDetails', null)));
+      .get<LuckinsFittingViewModel>(this.luckinsConfig.luckinsURI + '/luckins/itemdetail/' + itemId)
+      .pipe(catchError(this.handleError('get Luckins ItemDetails', null)));
   }
-  
-  getContentData(searchTerm: FittingDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
-    searchTerm.recordCount = 10; //TODO: change this when we have it optimised
+
+  getContentData(searchTerm: LuckinsDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
     return this.httpClient
-      .post<LuckinsSearchResultsViewModel[]>(this.luckinsConfig.luckinsURI + '/consumer', searchTerm)
-      .pipe(catchError(this.handleError('getContentData', null)));
+      .post<LuckinsSearchResultsViewModel[]>(this.luckinsConfig.luckinsURI + '/luckins', searchTerm)
+      .pipe(catchError(this.handleError('get Luckins ContentData', null)));
   }
 
   getColumns(): Observable<GridColumn[]> {

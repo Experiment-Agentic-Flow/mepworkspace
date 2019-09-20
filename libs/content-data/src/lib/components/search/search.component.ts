@@ -1,9 +1,9 @@
-import { Component, OnInit, ViewChild, Output, EventEmitter } from '@angular/core';
+import { DataFilter } from '../../models/data-filter.model';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { FittingDataFilter } from '../../models/fitting-data-filter.model';
-import { Subscription, Observable, of } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
@@ -48,13 +48,10 @@ export class SearchComponent implements OnInit {
     this.contentDataService.showGridSpinner(true);
     this.contentDataService.showItemDetails(false);
 
-    const catalogBody: FittingDataFilter = {
+    const catalogBody: DataFilter = {
       searchWords: this.searchItem.searchTerm,
-      startRecordIndex: 0,
-      recordCount: 1000,
       unitsOriginID: this.searchItem.unitsOriginID ? 1 : null,
-      manufacturerID: this.searchItem.manufacturerID,
-      productDisciplineID: 2
+      manufacturerID: this.searchItem.manufacturerID
     };
     this.facade.loadAll(catalogBody);
   }
