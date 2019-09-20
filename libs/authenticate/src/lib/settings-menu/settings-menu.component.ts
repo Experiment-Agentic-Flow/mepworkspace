@@ -1,14 +1,14 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnDestroy } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 
 @Component({
   selector: 'mep-settings-menu',
   templateUrl: './settings-menu.component.html',
   styleUrls: ['./settings-menu.component.scss']
 })
-export class SettingsMenuComponent {
+export class SettingsMenuComponent implements OnDestroy {
   popupVisible = false;
   mcaaPopupVisible = false;
   selectedCustomer$ = this.customerService.selectedCustomer$
@@ -18,10 +18,10 @@ export class SettingsMenuComponent {
   showMcaaAuthenticationPopup = true;
   featureToggleData$ = this.licenseService.featureFlagData$;
 
-  mcaaAC = 0;  // Note: For AC testing only - remove once MCAA token is loaded & authenticated
   mcaaToken$: BehaviorSubject<string>;
   mcaaLinkDate$: BehaviorSubject<string>;
   mcaaExpired$: BehaviorSubject<boolean>;
+  mcaaAuthDetailsSub: Subscription;
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
@@ -30,29 +30,28 @@ export class SettingsMenuComponent {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
     this.mcaaExpired$ = new BehaviorSubject(false);
+    this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
+      ).subscribe(mcaaDetails => {
+        if (mcaaDetails) {  //!!! - mcaaDetails is null after authenticating MCAA token
+          this.mcaaToken$.next(mcaaDetails.mcaaToken);
+          this.mcaaLinkDate$.next(<any>mcaaDetails.mcaaLinkDate);
+          this.mcaaExpired$.next(mcaaDetails.mcaaTokenExpired);
+          }
+        });
+  }
+
+  ngOnDestroy(): void {
+    this.mcaaAuthDetailsSub.unsubscribe();
   }
 
   onCompletedSuccesfully() {
-    //mock code to test success
-    this.mcaaToken$.next('sample-token');
-    this.mcaaLinkDate$.next('01/01/19');
-    this.mcaaExpired$.next(false);
     this.mcaaPopupVisible = false;
-
-    //Mock code to test expire
-    setTimeout(() => {
-      this.mcaaToken$.next('sample-token');
-      this.mcaaLinkDate$.next('01/01/19');
-      this.mcaaExpired$.next(true);
-
-      this.authFacade.expireMcaaAuthToken();
-    }, 30000);
   }
 
   onFailedAuthorisation() {
-    this.mcaaToken$.next(undefined);
-    this.mcaaLinkDate$.next(undefined);
-    this.mcaaExpired$.next(false);
+    // this.mcaaToken$.next(undefined);
+    // this.mcaaLinkDate$.next(undefined);
+    // this.mcaaExpired$.next(false);
     this.mcaaPopupVisible = false;
   }
 

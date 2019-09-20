@@ -3,9 +3,8 @@ import { Store } from "@ngrx/store";
 import { SessionToken } from "../../authenticate/model/sessionToken.model";
 import { AuthState } from "./reducers/auth.reducer";
 import { tap, take } from "rxjs/operators";
-import { Logout, GetSession, ClearSession, SaveMcaaDetails } from "./actions/actions";
+import { Logout, GetSession, ClearSession, AuthenticateMcaaToken } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
-import { McaaAuthDetails } from "@hcworkspace/persist";
 
 @Injectable({
   providedIn: 'root'
@@ -45,23 +44,8 @@ export class AuthFacade {
     this.store.dispatch(new ClearSession());
   }
 
-  saveMcaaAuthDetails(mcaaToken: string) {
-    let mcaaAuthDetails: McaaAuthDetails = {
-      mcaaToken: mcaaToken,
-      mcaaLinkDate: new Date(),
-      mcaaTokenExpired: false
-    }
-    this.store.dispatch(new SaveMcaaDetails(mcaaAuthDetails));
-  }
-
-  expireMcaaAuthToken() {
-    this.mcaaAuthDetails$.pipe(
-      take(1)
-      ).subscribe(mcaaDetails => {
-        mcaaDetails = { ...mcaaDetails };
-        mcaaDetails.mcaaTokenExpired = true;
-        this.store.dispatch(new SaveMcaaDetails(mcaaDetails));
-      });
+  authenticateMcaaToken(mcaaToken: string) {
+    this.store.dispatch(new AuthenticateMcaaToken(mcaaToken));
   }
 
   constructor(private store: Store<{ auth: AuthState }>) { }
