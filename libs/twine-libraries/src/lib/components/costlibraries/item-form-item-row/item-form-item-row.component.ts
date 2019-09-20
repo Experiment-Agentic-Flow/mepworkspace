@@ -703,7 +703,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     costCentersOrNotArray() {
         let costCenters = this.itemRow.collections.costCenters;
 
-        if (this.itemRow.collections.costCenters.length === 0)
+        if ( ! this.itemRow.collections.costCenters || this.itemRow.collections.costCenters.length === 0)
             costCenters = [undefined];
 
         return costCenters;
