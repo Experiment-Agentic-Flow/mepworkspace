@@ -45,7 +45,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   productline = 'Filters.productline';
   readonly emptyString = '';
   unspecifiedManufacturerName = 'Unspecified';
-  noManufacturers = 'noManufacturers';
+  noProductLinesAvailable = 'noProductLinesAvailable';
   genericManufacturerName = 'Generic';
   readonly emptyProductLine: ProductLine = {
     id: this.emptyString,

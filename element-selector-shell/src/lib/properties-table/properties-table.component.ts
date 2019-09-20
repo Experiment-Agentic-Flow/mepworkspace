@@ -114,9 +114,9 @@ export class PropertiesTableComponent implements OnInit {
     return this.showLoadingScreenOnSelectableProperties
       ? util.emptyString
       : !this.selectedProductLineId
-      ? util.noPlsMessage
+      ? util.noProductLinesMessage
       : this.dataExist
-      ? util.noResultsMessage
+      ? util.noResults
       : util.noDataToDisplay;
   }
 
@@ -583,7 +583,7 @@ export class PropertiesTableComponent implements OnInit {
     const searchResult = this.getListComponent(index);
     return searchResult &&
       searchResult.items.length === 0 &&
-      searchResult.noDataText === this.translate.instant(util.noResultsMessage)
+      searchResult.noDataText === this.translate.instant(util.noResults)
       ? true
       : false;
   }
