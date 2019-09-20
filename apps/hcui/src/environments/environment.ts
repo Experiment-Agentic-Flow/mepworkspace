@@ -43,7 +43,8 @@ export const environment = {
     authenticationURIv2 : "https://dev-services.trimbleplatform.ninja/authentications/v2",
     featureFlagURI : "https://dev-services.trimbleplatform.ninja/featureflags",
 
-    luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice"
+    luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
+    trimbleEcom: "https://ecom-dev.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart"
 };
 
 

@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { JsonPatch } from '../../CrudService';
 
 export enum SystemwbsesActionTypes {
   LoadSystemwbses = '[Systemwbses] Load Systemwbses',
@@ -10,7 +11,11 @@ export enum SystemwbsesActionTypes {
   WbsTypeCreateError = '[Wbses] Wbses Create Error',
   WbsTypesSelected = '[Wbs]WbsTypes Selected',
   SelectWbsTypes ='[Wbs]Select WbsTypes',
-  ClearSelectedWbsTypes = '[Wbs] Clear Selected WbsTypes'
+  ClearSelectedWbsTypes = '[Wbs] Clear Selected WbsTypes',
+
+  UpdateWbsType = '[Wbs] Update WbsType',
+  WbsTypeUpdated = '[Wbs] Wbstype Updated',
+  WbsTypeUpdateError = '[Wbs] WbsType Update Error'
 }
 
 export class LoadSystemwbses implements Action {
@@ -44,6 +49,20 @@ export class WbsTypesSelected implements Action {
   }
 }
 
+export class UpdateWbsType implements Action {
+  readonly type = SystemwbsesActionTypes.UpdateWbsType;
+  constructor(public id: string, public patch: JsonPatch) {}
+}
+
+export class WbsTypeUpdateError implements Action {
+  readonly type = SystemwbsesActionTypes.WbsTypeUpdateError;
+  constructor(public payload: any) {}
+}
+
+export class WbsTypeUpdated implements Action {
+  readonly type = SystemwbsesActionTypes.WbsTypeUpdated;
+}
+
 export class SelectWbsTypes implements Action{
   readonly type = SystemwbsesActionTypes.SelectWbsTypes;
   constructor(public payload: string) {}
@@ -61,8 +80,11 @@ export type SystemwbsesAction =
   | CreateWbsType
   | WbsTypeCreateError
   | WbsTypesSelected
+  | UpdateWbsType
+  | WbsTypeUpdateError
   | SelectWbsTypes
   | ClearSelectedWbsTypes;
+
 
 export const fromSystemwbsesActions = {
   LoadSystemwbses,
@@ -72,5 +94,7 @@ export const fromSystemwbsesActions = {
   WbsTypeCreateError,
   WbsTypesSelected,
   SelectWbsTypes,
+  WbsTypeUpdateError,
+  UpdateWbsType,
   ClearSelectedWbsTypes
 };

@@ -1,0 +1,6 @@
+<div style="margin-top: 15px; width: 99%;">
+  <text-input [id]="hierarchyLevel.id" #textInput [textInput]="hierarchyLevel.nameLogic" [includeMagicLabel]="true"
+    [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true"
+    (editingComplete)="changeHierarchyName()" [disabled]="disabled" (focusout)="hierarchyLevelFocusOut($event)">
+  </text-input>
+</div>

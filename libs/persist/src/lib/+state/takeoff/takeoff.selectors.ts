@@ -99,6 +99,22 @@ const getFooterLaborTotal = createSelector(
   }
 );
 
+const getRunActive = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.runActive : false;
+  }
+);
+
+const getRunValid = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.runValid : false;
+  }
+);
+
 export const takeoffQuery = {
   getLoaded,
   getError,
@@ -111,5 +127,7 @@ export const takeoffQuery = {
   getCanvasMetrics,
   getAuditTrail,
   getTakeoffSaving,
-  getTakeoffDeleting
+  getTakeoffDeleting,
+  getRunActive,
+  getRunValid
 };

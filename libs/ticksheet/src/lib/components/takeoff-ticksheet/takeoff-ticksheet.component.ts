@@ -8,7 +8,8 @@ import {
   Input,
   OnDestroy,
   OnChanges,
-  SimpleChange
+  SimpleChange,
+  ChangeDetectorRef
 
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
@@ -27,8 +28,7 @@ import {
   AuditTrailRecord,
   CreateJobItemModel,
   CustomSizeData,
-  TakeoffFacade,
-  TakeoffViewModel
+  TakeoffFacade
 } from '@hcworkspace/persist';
 import { ContentDataService } from '@hcworkspace/content-data';
 
@@ -107,11 +107,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   isManageDrawingsAllowed$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
-  allTakeoff$: Observable<TakeoffViewModel[]>;
+ // allTakeoff$: Observable<TakeoffViewModel[]>;
   takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-  auditTrail$ = this.takeoffFacade.auditTrail$;
   ticksheetCollapsed$ = this.takeoffFacade.isTicksheetCollapsed$;
+  runActive$ = this.takeoffFacade.runActive$;
 
   sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   autoAssignedSize: string;
@@ -119,7 +119,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   currentRowIndexOnEdit = 0;
   showUploadDrawing$: Observable<boolean>;
   searchItemStatus: boolean = false;
- 
+
   constructor(
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
@@ -128,7 +128,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
-    private hotkeysService: HotkeysService
+    private hotkeysService: HotkeysService,
+    private ref: ChangeDetectorRef
   ) {
   }
 
@@ -139,8 +140,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
     this.spyCustomItemAvailable();
+    this.spySearchPopupVisible();
 
-    this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.isDigitalDrawing$]).pipe(
       map(([scale, isDigitalDrawing]) => {
@@ -254,12 +255,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         const changedProp = changes[propName];
         if (propName === 'activeCommand') {
           if (!changedProp.currentValue) {
+            this.isEditing = false;
             this.clearPendingRunValues();
           }
           else if (changedProp.currentValue.command === 'changeTool') {
             this.isEditing = true;
           }
           else if (changedProp.currentValue.command === 'cancelRun' && changedProp.currentValue.command === 'endRun') {
+            this.isEditing = false;
             this.clearPendingRunValues();
           }
         }
@@ -311,10 +314,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     })
   }
 
+  spySearchPopupVisible(){
+    this.contentDataService.searchItemStatus$.pipe(
+      watch('Search Item Popup Visible', 500),
+      takeWhile( () => this.alive)
+    ).subscribe( searchPopupVisible => {
+       this.searchItemStatus = searchPopupVisible;
+    })
+  }
+
   onloadPriceAndLabor() {
     this.picklistFacade.takeoffItemPricing$.pipe(takeWhile(() => this.alive)).subscribe(pricing => {
       if (pricing) {
-        this.cancelRunOnSizeChange();
+        this.cancelRun();
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
         if (this.initNewRun) {
@@ -358,7 +370,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onEditingStart(e) {
+    if(this.pendingRunId && this.pendingRunId !== e.key){
+     e.cancel = true;
+     e.isEditing = false;
+    }
+
     this.editIndex = e.component.getRowIndexByKey(e.key);
+
 
     this.picklistFacade.selectTakeoffPicklist(e.data.picklistId);
     const target = e.data.itemId;
@@ -400,9 +418,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.data.sortOrder = this.sortDate;
     //to save keystrokes/speed of ticksheet, we're settting values in the next row to
     //previous row
-  
+
     if (this.activeAuditTrail.length > 0) {
-      //devnote: copy values from last row taken off which will always be 
+      //devnote: copy values from last row taken off which will always be
       //the last record in the list
       const activeAuditTrialLength = this.activeAuditTrail.length - 1;
       event.data.systemColor = this.activeAuditTrail[activeAuditTrialLength].systemColor;
@@ -438,22 +456,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   startRun(data) {
-    const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
-    if (validateResult) {
+    const valid = this.tickSheetDataGrid.instance.getController('validating').validate(true);
+    if (valid) {
       if (this.appendExistingTakeoff && data.data.quantity !== 0) {
         data.data.isAddition = true;
       } else {
         data.data.isAddition = false;
       }
-      //  const command = this.toolsService.buildAddTakeoffCommand(data.data);
-      // data.data.takeoffId = data.data.takeoffId ? data.data.takeoffId : command.commandArgs.takeoffId;
-
-      // if (!this.activeCommand) {
-      //   this.activeCommand = command;
-      //   //devnote: repaint the widget without reloading data. Call it to update the widget's markup.
-      //   this.tickSheetDataGrid.instance.repaint();
-      // }
-
       this.saveData();
       this.takeoffTicksheetCanvasEvent.emit({
         command: COMMAND.startRun,
@@ -483,12 +492,12 @@ endRun() {
         this.tickSheetDataGrid.instance.saveEditData();
         command = COMMAND.endRun;
       }
-      this.tickSheetDataGrid.instance.cancelEditData();
+    //  this.tickSheetDataGrid.instance.cancelEditData();
     } else {
       this.tickSheetDataGrid.instance.cancelEditData();
       command = COMMAND.cancelRun;
     }
-
+    this.isEditing = false;
     this.clearPendingRunValues();
 
     if (command) {
@@ -499,7 +508,7 @@ endRun() {
   }
 
   private clearPendingRunValues() {
-    this.isEditing = false;
+   // this.isEditing = false;
     this.runPending = false;
     this.pendingRunTakeoffId = null;
     this.pendingRunId = null;
@@ -517,7 +526,7 @@ endRun() {
     }
   }
 
-  cancelRunOnSizeChange() {
+  cancelRun() {
     const command = COMMAND.cancelRun;
     this.clearPendingRunValues();
     this.takeoffTicksheetCanvasEvent.emit({
@@ -526,6 +535,9 @@ endRun() {
   }
 
   checkRowIsValid(idx) {
+    if(!idx){
+      idx = 0;
+    }
     let rows = this.tickSheetDataGrid.instance.getVisibleRows();
     let row = rows[idx];
     if (!row.data.quantity) {//devnote: quantity less than 0/negative is allowed
@@ -536,9 +548,15 @@ endRun() {
 
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
+    this.isEditing = false;
   }
 
   deleteRow(event, data) {
+
+    if(this.pendingRunId && this.pendingRunId !== data.key){
+      return;
+     }
+
     this.tickSheetDataGrid.instance.deleteRow(data.row.rowIndex);
     let command = null;
     let commandArgs = null;
@@ -553,9 +571,7 @@ endRun() {
     if (command) {
       this.takeoffTicksheetCanvasEvent.emit({ command: command, commandArgs: commandArgs, message: null });
     }
-    //note: delete of row is handled in takeoffComponent onDataChanged for case 'Delete'
-    //this call might still be necessary if the canvas object doesn't exist
-    //todo move canvas command generation to the facade so the delete command is created there
+    this.isEditing = false;
     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
   }
 
@@ -569,6 +585,8 @@ endRun() {
         }
       }
       this.clearPendingRunValues();
+      this.isEditing = false;
+      this.ref.detectChanges();
     }
   }
 
@@ -580,16 +598,16 @@ endRun() {
     //don't count it as a bonafinde change if it's changing value during a new row create
     //which is handled in parent by evaluating event.sortDate != to our dummy 5/1/1970
     if (event.oldData && event.newData) {
-      this.userQuantityEdit = true;///this is a hijack to assign to secondaryPayload userQuantityEdit 
+      this.userQuantityEdit = true;///this is a hijack to assign to secondaryPayload userQuantityEdit
       //attribute but will tell takeoff and ticksheet component
       //to call the facade for save takeoff, renaming this attribute to dirtyFlag would be better
       const newRecord = this.consolidateChanges(event.oldData, event.newData);
       this.updateRecord(newRecord);//update
       //console.log('record was Updated');
-    } else {      
+    } else {
       this.updateRecord(event.data);//insert
       //console.log('record Inserted');
-    } 
+    }
 
   }
 
@@ -619,11 +637,12 @@ endRun() {
     this.takeoffTicksheetDataEvent.emit(newRecord);
 
     this.userQuantityEdit = false;
+    this.isEditing = false;
     //devnote: endrun is a canvas command instruction
     //so this does not prevent the ticksheet quantity manual
     //entry of a 0 or negative value
     if (newRecord.quantity > 0) {
-      // this is here for when the grid submits the record via checkbox click or delete 
+      // this is here for when the grid submits the record via checkbox click or delete
       this.endRunSkipSave();
     }
   }
@@ -686,6 +705,7 @@ endRun() {
 
   takeoffItemChanged(event, ekp, setValueMethod) {
     if (event.fittingEntryId) {
+      this.cancelRun();
       const itemType = event.type;
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
@@ -721,7 +741,7 @@ endRun() {
     this.currentRowIndexOnEdit = ekp.row.rowIndex;
     if (event.tag) {
       this.customSizeItem = new CustomSizeViewModel();
-      this.customSizeItem.size = event.name;
+      //this.customSizeItem.size = event.name;
       this.addCustomSizeVisible = true;
     } else {
       let value;
@@ -739,6 +759,11 @@ endRun() {
       this.newRunInfo = ekp;
       this.loadingEvent.emit(true);
     }
+  }
+
+  showCreateNewSize() {
+    this.customSizeItem = new CustomSizeViewModel();
+    this.addCustomSizeVisible = true;
   }
 
   onCreateCustomSize(customSize: CustomSizeData) {
@@ -841,6 +866,6 @@ endRun() {
 
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
-    this.alive = false;  
+    this.alive = false;
   }
 }

@@ -10,7 +10,10 @@ import {
   SystemwbsesActionTypes,
   CreateWbsType,
   WbsTypeCreateError,
+  WbsTypeUpdated,
+  WbsTypeUpdateError,
   SelectWbsTypes,
+  UpdateWbsType,
   WbsTypesSelected
 } from './systemwbses.actions';
 import { map, mergeMap } from 'rxjs/operators';
@@ -42,6 +45,18 @@ export class SystemwbsesEffects {
     onError: (action: CreateWbsType, error) => {
       console.error('Error', error);
       return new WbsTypeCreateError(error);
+    }
+  });
+
+  @Effect()
+  updateWbsType$ = this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.UpdateWbsType, {
+    run: (action: UpdateWbsType) => {
+      return this.wbsTypesService.update(action.id, action.patch).pipe(mergeMap(data => [new WbsTypeUpdated()])
+      );
+    },
+    onError: (action: UpdateWbsType, error) => {
+      console.error('Error', error);
+      return new WbsTypeUpdateError(error);
     }
   });
 

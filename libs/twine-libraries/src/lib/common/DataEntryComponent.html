@@ -2,10 +2,12 @@
     <span *ngIf="useOptimize && !active" class="data-span" [ngClass]="{'data-holder': !logic.textInputLogic.value}">
         {{logic.textInputLogic.hasValue? logic.textInputLogic.value : logic.label}}
     </span>
+    <!-- Text inputs no longer retain focus upon error to avoid "fighting" for focus -->
     <text-input id="{{id}}" *ngIf="!useOptimize || active"
                 [textInput]="logic.textInputLogic"
                 [alwaysShowLabel]="logic.alwaysShowLabel"
                 [disabled]="disabled"
+                [isReadOnly]="isReadOnly"
                 [maxLength]="logic.maxLength ? logic.maxLength + 1 : undefined"
                 [includeMagicLabel]="logic.includeMagicLabel"
                 [placeHolder]="logic.showPlaceholders ? logic.label : ''"
@@ -13,7 +15,7 @@
                 [isCssMedium]="true"
                 [isCssNoBorder]="logic.noBorder"
                 [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
-                [restoreFocusOnError]="logic.textInputRestoreFocusOnError"
+                [restoreFocusOnError]="false"
                 (editingComplete)="logic.onEditCompleted(id, $event)"
                 (onFocusEvent)="onFocusEvent.next()">
     </text-input>

@@ -188,7 +188,8 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
     case PicklistsActionTypes.CustomItemAdded: {
       state = {
         ...state,
-        customItemId: action.payload
+        customItemId: action.payload,
+        isCreatingJobItem: false
       };
       break;
     };

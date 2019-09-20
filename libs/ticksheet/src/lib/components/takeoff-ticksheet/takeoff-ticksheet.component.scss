@@ -16,7 +16,7 @@
 
 ::ng-deep #ticksheetGridView dx-select-box {
   height: 40px;
-  
+
   & div.dx-dropdowneditor-input-wrapper.dx-selectbox-container {
     height: 40px;
 
@@ -32,7 +32,7 @@
 
 ::ng-deep #ticksheetGridView ng-select {
   height: 40px;
-  
+
   & div.ng-select-container {
     height: 40px;
     min-height: 40px;
@@ -140,6 +140,7 @@
 }
 
 .noOstTicksheet #btnSaveData,
+.noOstTicksheet #btnCancelEdit,
 .noOstTicksheet #btnAddItem {
   display: inline-block;
   width: 184px;
@@ -165,6 +166,40 @@
   padding: 0 5px;
 }
 
+.noOstTicksheet ::ng-deep #ticksheetGridView #groupedSystemsSelectBox {
+  width: 100% !important;
+
+  & .dx-dropdowneditor-input-wrapper.dx-selectbox-container {
+    width: 100%;
+
+    & .dx-template-wrapper {
+      width: 100%;
+
+      & > div {
+        display: inline-block;
+        width: calc(100% - 26px);
+        overflow-x: hidden;
+      }
+
+      & i.fas.fa-caret-down {
+        position: absolute;
+        right: 16px;
+        top: 14px;
+      }
+    }
+  }
+}
+
+.ostTicksheet ::ng-deep #ticksheetGridView .picklist-dropdown-arrow {
+  display: none;
+}
+
+.noOstTicksheet ::ng-deep #ticksheetGridView .picklist-dropdown-arrow {
+  position: absolute;
+  right: 8px;
+  top: 14px;
+}
+
 // Sidebar ticksheet
 .ostTicksheet {
   padding: 20px 0px 0px 0px;
@@ -174,6 +209,14 @@
 .drawing-scale-row {
   max-height: calc(100% - 212px);
   overflow-y: auto;
+}
+
+#drawingScalePanel {
+  width: 397px; 
+  margin-left:7px; 
+  padding-top:36px; 
+  padding-bottom: 24px; 
+  overflow-x:hidden;
 }
 
 .ostTicksheet .drawing-select-holder-ost {
@@ -187,6 +230,7 @@
 }
 
 .ostTicksheet #btnAddItem,
+.ostTicksheet #btnCancelEdit,
 .ostTicksheet #btnSaveData {
   margin: 0 15px;
   width: calc(100% - 30px);
@@ -300,7 +344,8 @@
   //position: relative;
   border-radius: 0 4px 4px 0;
   overflow: visible;
-  text-align: left;
+  text-align: right;
+  padding-right:3px;
 }
 
 .quantity-save-cell .btn {
@@ -328,7 +373,7 @@
 }
 
 ::ng-deep .ostTicksheet .quantity-save-cell dx-number-box {
-  
+
   & div.dx-texteditor-input-container {
     width: 48px;
     background-color: transparent;

@@ -14,5 +14,8 @@ export class WbsTypeDto {
     isJobCostCategory: boolean;
     lastModifiedBy: string;
     lastModified: Date;
+    isOnline: boolean;
     wbses: WbsDto;
+    created: Date;
+    createdBy: string;
 }

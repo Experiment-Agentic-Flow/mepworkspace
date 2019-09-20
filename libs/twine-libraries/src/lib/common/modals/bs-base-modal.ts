@@ -1,4 +1,6 @@
 import { Input, Output, EventEmitter } from "@angular/core"
+// See JQueryEventToDomEventDirective for importing $
+import * as $ from "jquery";
 
 export class BaseModalData {
   // Modal classes like modal-sm/lg

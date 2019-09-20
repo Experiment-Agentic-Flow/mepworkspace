@@ -5,6 +5,8 @@ import { CostCenterVM } from "./costcenter";
 import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
 import { LibraryDataDto } from "../dto/librarydata";
+import { ItemDto } from "../dto/item";
+import { CostTypeDto } from "../dto/costtype";
 
 export class LibraryDataVM {
     id: string;
@@ -83,7 +85,9 @@ export class LibraryDataVM {
         vm.items = [];
         if (dto.items){
             dto.items.forEach(itemdto => {
-                vm.items.push(ItemVM.fromDto(itemdto, systemWbsTypes, systemWbses, systemCostTypes, vm.costCenters));
+              const item = ItemVM.fromDto(itemdto, systemWbsTypes, systemWbses, systemCostTypes, vm.costCenters);
+              item.library = vm;
+              vm.items.push(item);
             });
         }
 
@@ -97,4 +101,32 @@ export class LibraryDataVM {
 
         return vm;
     }
+
+    updateItemCostTypes() {
+      this.itemCostTypes = [];
+
+      this.items.forEach(item => {
+        if (item.costs) {
+          for (let key in item.costs) {
+            const ctCode = ItemDto.removeCostCenterFromCostKey(key);
+            if (!this.itemCostTypes.any(ict => ict.code === ctCode)) {
+              const ct = this.systemCostTypes.firstOrDefault(sct => sct.code === ctCode);
+              if (ct) {
+                this.itemCostTypes.push(ct);
+              }
+            }
+          }
+        }
+      });
+    }
+
+    itemUsesCostTypeById(id: string): boolean {
+      return this.itemCostTypes.any(ict => ict.id === id);
+    }
+
+    itemUsesCostTypeByCode(code: string): boolean {
+      return this.itemCostTypes.any(ict => ict.code === code);
+    }
+
+    private itemCostTypes: CostTypeDto[] = [];
 }
