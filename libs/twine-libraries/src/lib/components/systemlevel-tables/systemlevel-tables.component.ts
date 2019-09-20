@@ -14,6 +14,9 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import * as _ from 'lodash';
+import { MoreKeys } from '../../common/MoreMenuComponent';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -29,7 +32,10 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
 
   @Input() NomenTitle: string;
   menuItems: DropdownItem[] = [];
+  wbsType: WbsTypeDto;
+  moreMenuItems: DropdownItem[] = [];
   getElementText = LocalizationManager.getElementText;
+  deleteText: string = '';
 
   libraryTypes = [
     {
@@ -39,7 +45,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       elements: [
         {
           name: 'Cost Type Table',
-          lastModifiedBy: '',
+          createdBy: '',
           lastModified: '',
           action: 'newPage',
           route: '/libraries/cost/costtypetable'
@@ -50,14 +56,14 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       type: 'wbs',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
-      elements: [{ name: 'WBS', lastModifiedBy: '', lastModified: '', action: 'newPage', route: '/libraries/wbs' }]
+      elements: [{ id: '', name: 'WBS', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/wbs', isOnline: false }]
     },
     {
       type: 'units',
       status: true,
       name: 'Units',
       elements: [
-        { name: 'Units Table', lastModifiedBy: '', lastModified: '', action: 'newPage', route: '/libraries/units' }
+        { name: 'Units Table', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/units' }
       ]
     }
   ];
@@ -75,7 +81,8 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade
+    private systemWbsesFacade: SystemwbsesFacade,
+
   ) {}
   ngOnInit() {
     this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
@@ -86,10 +93,12 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
           element.elements.clear();
           data.forEach(wbs => {
             element.elements.push({
+              id: wbs['id'],
               name: wbs['name'],
-              lastModifiedBy: wbs['lastModifiedBy'],
+              createdBy: wbs['createdBy'],
               lastModified: wbs['lastModified'],
               action: 'newPage',
+              isOnline: wbs['isOnline'],
               route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
             });
           });
@@ -118,7 +127,19 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
+    
+    let onlineItem = new DropdownItem(LocalizationManager.getElementText("Enable WBS Table Sharing"));
+    onlineItem.key = WbsMoreKeys.statusOnline;
+    this.moreMenuItems.push(onlineItem);
 
+    let offlineItem = new DropdownItem(LocalizationManager.getElementText("Disable WBS Table Sharing"));
+    offlineItem.key = WbsMoreKeys.statusOffline;
+    this.moreMenuItems.push(offlineItem);
+
+    let deleteItem = new DropdownItem(LocalizationManager.getElementText("Generic_Delete"));
+    deleteItem.key = MoreKeys.Delete;
+    this.moreMenuItems.push(deleteItem);
+   
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
@@ -146,15 +167,42 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       }
     }
   }
+  getMoreItems(wbsT: WbsTypeDto): DropdownItem[] {
+    const available: DropdownItem[] = [];
+    if (wbsT.isOnline) {
+      const offline = this.moreMenuItems.firstOrDefault(mmi => mmi.key === WbsMoreKeys.statusOffline);
+      available.push(offline)
+    } else {
+      const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === WbsMoreKeys.statusOnline);
+      available.push(online)
+    }
+
+    const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+    available.push(deleteItem)
+
+    return available;
+  }
+   moreClicked(key: string, wbsType: WbsTypeDto) 
+   {
+    if (key == WbsMoreKeys.statusOnline || key == WbsMoreKeys.statusOffline) {
+      wbsType.isOnline = !wbsType.isOnline;
+      var wdto = { "id": wbsType.id, "IsOnline": wbsType.isOnline };
+      const patch = new JsonPatch();
+      patch.replace("isOnline", wdto.IsOnline);
+      this.systemWbsesFacade.updateWbsType(wdto.id, patch);
+
+    }
+  }
 
   private scrollToBottom() {
     // Scroll to div's bottom
     this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
   }
 
-  get wbsType(): any {
-    return this.libraryTypes && this.libraryTypes.any(i => i.elements['name']);
-  }
+  // Also used as snackbar id
+  static readonly constRouter = "Wbs";
+
+
   navigateToTable(table: any, type: string) {
     if (type === 'wbs') {
       let splitRoute = table.route.split('/');
@@ -175,4 +223,9 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       this.navigateToTable(table.route, type);
     }
   }
+}
+
+enum WbsMoreKeys {
+  statusOnline = "Enable WBS Table Sharing",
+  statusOffline = "Disable WBS Table Sharing"
 }

@@ -2,37 +2,38 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
-import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { Key } from 'wijmo/wijmo';
+import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
+import { nameof } from '../../utils/nameof';
 
 @Component({
   selector: 'hcworkspace-wbs',
   templateUrl: './wbs.component.html',
   styleUrls: ['./wbs.component.scss']
 })
-export class WbsComponent implements OnInit, OnDestroy {
+export class WbsComponent implements OnInit {
   // Tuple of [text, value]
   readonly breadcrumbItems: [string, string][] = [];
-  systemWbsSub: any;
-  isNewLevel: Boolean;
-  wbsTableName: string;
-  hierarchyLevelsApplied: number;
   hierarchies: any;
   wbsTypeData: any;
-  wbses: WbsVM[];
-  allWbses: WbsVM[] = [];
+  wbses: EditingWbsRow[];
+  allWbses: EditingWbsRow[] = [];
+  wbs: EditingWbsRow;
+  isSidePanel: false;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
 
   ngOnInit() {
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
       if (selectedWbsTypes) {
         this.hierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
         this.wbsTypeData = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
-        this.hierarchyLevelsApplied = this.hierarchies.length;
         this.setBreadcrumbs(this.wbsTypeData.name);
 
         let wbses: WbsEntities = [];
-        selectedWbsTypes
+        this.hierarchies
           .filter(t => t.wbses != null && t.wbses.length > 0)
           .forEach(t => {
             wbses.push(...t.wbses);
@@ -47,17 +48,30 @@ export class WbsComponent implements OnInit, OnDestroy {
     this.systemWbsesFacade.loadAllSystemWbses();
   }
 
-  ngOnDestroy() {
-    if (this.systemWbsSub) this.systemWbsSub.unsubscribe();
+  get hasWbsError(): boolean {
+    return this.allWbses.any(wbs => wbs.wbsHasError);
   }
 
   addLevel() {
     let wbs = new WbsVM();
     wbs.workBreakDownTypeId = this.hierarchies[0].id;
     wbs.wbsType = this.hierarchies[0];
-    wbs.levelNo = 1;
-    this.wbses.push(wbs);
-    this.allWbses.push(wbs);
+
+    let wbsRow = EditingWbsRow.fromWbsVM(wbs);
+    wbsRow.levelNo = 1;
+    this.wbses.push(wbsRow);
+    this.allWbses.push(wbsRow);
+
+    setTimeout(() => {
+      if (wbsRow.codeInput) {
+        wbsRow.codeInput.input.nativeElement.focus();
+      }
+    });
+  }
+
+  onWbsLevelDeleted(wbs: EditingWbsRow) {
+    this.wbses.remove(wbs);
+    this.allWbses.remove(wbs);
   }
 
   get gridContainerHeight(): string {
@@ -71,36 +85,61 @@ export class WbsComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([libName, '']);
   }
 
-  formWbses(wbses: WbsEntities): WbsVM[] {
-    let result: WbsVM[] = [];
+  formWbses(wbses: WbsEntities): EditingWbsRow[] {
+    let result: EditingWbsRow[] = [];
 
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId == null)
       .forEach(wbs => {
         let wbsVM = new WbsVM();
-        wbsVM.levelNo = 1;
-        wbsVM.wbsType = this.hierarchies[wbsVM.levelNo - 1];
         wbsVM.loadFromDto(wbs);
-        result.push(wbsVM);
-        this.allWbses.push(wbsVM);
-        this.formWbes(wbses, wbsVM);
+        wbsVM.wbsType = this.hierarchies[0];
+
+        let wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+        wbsRow.levelNo = 1;
+        result.push(wbsRow);
+        this.allWbses.push(wbsRow);
+
+        this.formWbes(wbses, wbsRow);
       });
 
     return result;
   }
 
-  formWbes(wbses: WbsEntities, parentWbs: WbsVM) {
+  formWbes(wbses: WbsEntities, parentWbs: EditingWbsRow) {
     wbses
-      .filter(wbs => wbs.parentWorkBreakDownId == parentWbs.id)
+      .filter(wbs => wbs.parentWorkBreakDownId == parentWbs.wbs.id)
       .forEach(wbs => {
         let wbsVM = new WbsVM();
         wbsVM.loadFromDto(wbs);
-        wbsVM.parent = parentWbs;
-        wbsVM.levelNo = parentWbs.levelNo + 1;
-        wbsVM.wbsType = this.hierarchies[wbsVM.levelNo - 1];
-        parentWbs.childrenLevels.push(wbsVM);
-        this.allWbses.push(wbsVM);
-        this.formWbes(wbses, wbsVM);
+        wbsVM.parent = parentWbs.wbs;
+        wbsVM.wbsType = this.hierarchies[parentWbs.levelNo];
+
+        let wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+        wbsRow.levelNo = parentWbs.levelNo + 1;
+        wbsRow.editingWbsRowParent = parentWbs;
+        parentWbs.children.push(wbsRow);
+        this.allWbses.push(wbsRow);
+
+        this.formWbes(wbses, wbsRow);
       });
+  }
+
+  onWbsUpdated(value: {wbs: WbsTypeDto, fieldName: string, extra?: any}){
+    console.log(value.wbs)
+    console.log(value.fieldName)
+    switch (value.fieldName) {
+      case nameof<WbsTypeDto>("name"):
+        this.setBreadcrumbs(this.wbsTypeData.name);
+        break;
+      case nameof<WbsTypeDto>("isOnline"):
+        this.wbsTypeData.isOnline = value.wbs.isOnline;
+        break;
+    }
+
+    if (value.wbs){
+      this.wbsTypeData.lastModified = value.wbs.lastModified;
+      this.wbsTypeData.lastModifiedBy = value.wbs.lastModifiedBy;
+    }
   }
 }

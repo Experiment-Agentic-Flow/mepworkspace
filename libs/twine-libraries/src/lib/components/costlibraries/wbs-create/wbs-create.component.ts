@@ -7,7 +7,6 @@ import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
-import { hasLifecycleHook } from '@angular/compiler/src/lifecycle_reflector';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
@@ -360,11 +359,7 @@ export class WbsCreateComponent implements OnInit {
     }
     return true;
   }
-
-  onSelect(text: TextInputComponent) {
-
-  }
-
+  
   validateHierarchyLevel(id: number): boolean {
     this.hierarchyLevels
       .filter(hl => !hl.name.hasError || hl.name.errorCode == 'FieldDataError_FieldMustBeFewerChars')

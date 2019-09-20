@@ -1,5 +1,4 @@
 import { SystemwbsesAction, SystemwbsesActionTypes } from './systemwbses.actions';
-import { WbsTypeDto } from '../../wbses/models/wbstype.model';
 
 export const SYSTEMWBSES_FEATURE_KEY = 'systemwbses';
 
@@ -21,6 +20,11 @@ export interface WbsTypeEntity {
   rootWorkBreakDownTypeId: string;
   isJobCostCategory: boolean;
   wbses: WbsEntities;
+  lastModified: Date;
+  createdBy: string;
+  created: Date;
+  isOnline: boolean;
+  lastModifiedBy: string;
 }
 
 export interface WbsEntity {
@@ -31,9 +35,10 @@ export interface WbsEntity {
   quantity: string;
   unit: string;
   parentWorkBreakDownId: string;
-  workBreakDownTypeId: string; 
+  workBreakDownTypeId: string;
   lastModified: Date;
-  lastModifiedBy: string;
+  cretaedBy: string;
+  created: Date;
 }
 
 export interface WbsTypeEntities extends Array<WbsTypeEntity> {}

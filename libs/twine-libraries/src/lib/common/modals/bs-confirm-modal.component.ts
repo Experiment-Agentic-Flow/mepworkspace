@@ -1,10 +1,12 @@
 import { Component, Output, EventEmitter } from "@angular/core"
-import { TextInputLogic } from '../../common/textinput/TextInputLogic';
+import { Key } from 'wijmo/wijmo';
 import { BsBaseModal, BaseModalData } from "./bs-base-modal"
 
 export class ConfirmModalData extends BaseModalData 
 {
-  inputLogic: TextInputLogic;
+  // May switch back to TI when it supports not firing editComplete when clicking out
+  validatorKey: (logic: any) => boolean;
+  validatorBlur: (logic: any) => boolean;
   inputLength: number;
 
   inputLabel: string;
@@ -21,24 +23,55 @@ export class ConfirmModalData extends BaseModalData
   ]
 })
 export class BsConfirmModalComponent extends BsBaseModal {
-  inputLogic: TextInputLogic;
+  validatorKey: (logic: any) => boolean;
+  validatorBlur: (logic: any) => boolean;
   inputLength: number;
 
   inputLabel: string;
   confirmText: string = "";
-  inputText: string = "";
+
+  private _value: string = "";
+  get value() { return this._value; }
+  set value(value: string) {
+    this._hasChanges = true;
+    this._value = value;
+
+    if (this.validatorKey) {
+      this.validatorKey(this);
+    }
+  }
+  get hasValue(): boolean { return this._value.trim().length > 0; }
+
+  private _hasChanges: boolean = false;
+  get hasChanges() { return this._hasChanges; }
+
+  focused: boolean = false;
 
   cancelText: string;
   @Output() cancelClicked = new EventEmitter();
 
+  // Error message
+  errorCode: string = "";
+  errorArgs: object | string[];
+  get hasError() { return this.errorCode.length > 0; }
+
   get inputTooltip() {
-    return (this.inputLogic && this.inputLogic.hasValue)? this.inputLogic.value : '';
-}
+    return this.hasValue? this.value : '';
+  }
 
   get okDisabled() {
-    return this.inputLogic? 
-      (this.inputLogic.hasError || !this.inputLogic.hasValue)
-      :(this.inputText.trim().toLocaleLowerCase() !== this.confirmText.toLocaleLowerCase());
+    return this.validatorKey? 
+      (this.hasError || !this.hasValue)
+      :(this.value.trim().toLocaleLowerCase() !== this.confirmText.toLocaleLowerCase());
+  }
+
+  get borderBottom() {
+    if (this.hasError)
+      return "2px solid #E72B2D";
+    else if (this.focused)
+      return "2px solid #009AD9";
+    else
+      return "none";
   }
 
   init(data: ConfirmModalData) {
@@ -46,26 +79,51 @@ export class BsConfirmModalComponent extends BsBaseModal {
 
     this.confirmText = data.confirmText;
     this.inputLabel = data.inputLabel;
-    this.inputLogic = data.inputLogic;
+    this.validatorKey = data.validatorKey;
+    this.validatorBlur = data.validatorBlur;
     this.inputLength = data.inputLength
     this.cancelText = data.cancelText;
 
-    if (!this.inputLogic) {
-      const input = document.getElementById(`logic-${this.id}`) as HTMLInputElement;
-      if (input) {
-        setTimeout(() => input.focus(), 250);
-      }
-    }
+    this.errorCode = '';
+    this.focused = false;
+    this._value = "";
+    this._hasChanges = false;
   }
 
-  onOk() {
-    super.onOk();
-    this.inputText = "";
+  show() {
+    super.show();
+    const input = document.getElementById(`logic-${this.id}`) as HTMLInputElement;
+    if (input) {
+      input.focus() 
+    }
   }
 
   onCancel() {
     this.cancelClicked.emit();
     this.hide();
-    this.inputText = "";
+  }
+
+  onKeyDown(event: KeyboardEvent) {
+    if (this.validatorBlur) {
+      if (event.keyCode == Key.Enter) {
+        if (this.hasChanges) {
+          this.validatorBlur(this);
+          if (!this.hasError) {
+            this.onOk();
+          }
+        }
+      } else if (event.keyCode == Key.Tab) {
+        this.validatorBlur(this);
+      }
+    } else if (event.keyCode == Key.Enter && !this.okDisabled) {
+      this.onOk();
+    }
+  }
+
+  onFocusOut() {
+    this.focused = false;
+    if (this.validatorBlur) {
+      this.validatorBlur(this);
+    }
   }
 }

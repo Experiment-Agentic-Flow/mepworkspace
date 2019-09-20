@@ -19,7 +19,7 @@ import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent"
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
-import { ItemDto } from "apps/twineui/src/app/dto/item";
+import { nameof } from "../../../utils/nameof";
 
 @Component({
     selector: "items-container",
@@ -45,7 +45,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     @Output() itemDeleted = new EventEmitter<Item>();
 
     public itemRows: ItemRow[] = [];
-    public testItemUniqueItemCode: TestCollectionField<ItemRow>
+    public testItemUniqueItemCode: TestCollectionField<Item>
     public jobCostCategoryWbsItems: WbsItem[] = [];
     //public formulas: {id: string, name: string}[] = [];
     // Total width = 1300px; paddings include 40 (left) and 36 (right)
@@ -61,8 +61,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public focusHelper = new FocusHelper();
 
     public expanded : Expanded = new Expanded();
-
-    private nameof = <T>(name: keyof T) => name;
   
     constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService,
         private readonly snackbarService: SnackbarService) {
@@ -89,8 +87,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
 
         this.buildItemRows(this.library.items);
-
-        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
         this.padContentWrapper();
     }
 
@@ -168,12 +164,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
 
         // because itemsrows is replaced rather than cleared, we have to recreate this test
-        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+        // must use library's items or duplicate code check may fail for filtered items
+        this.testItemUniqueItemCode = new TestCollectionField<Item>(this.library.items, (item: Item, code: string) => item.code === code);
     }
 
     // return true if a new row was added
     public addItemRow(item: Item): boolean {
-        const fieldNameToSetFocusOnNew = this.nameof<Item>("code");
+        const fieldNameToSetFocusOnNew = nameof<Item>("code");
         let itemRowNew: ItemRow;
         let itemRowError: ItemRow;
         let elementIdFocus: string;
@@ -269,7 +266,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             
             if (itemRowFocus) {
                 // set the focus to the description input elelment on the appropriate item
-                const fieldNameToSetFocusOn = this.nameof<Item>("description");
+                const fieldNameToSetFocusOn = nameof<Item>("description");
                 this.focusHelper.requestFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
             }
         }
@@ -431,13 +428,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     itemsFiltered(items: Item[]){
-        // TODO: Remember filtering for add, delete and change items
         this.buildItemRows(items);
     }
 
     public costCenterAdded(costCenter: CostCenter) {
         this.itemRows.forEach( itemRow => {
-            this.costCenterAddToItem(itemRow, costCenter);
+            if (!itemRow.item.isNewRow)
+                this.costCenterAddToItem(itemRow, costCenter);    
         });
     }
 
@@ -456,8 +453,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         costTypesInUse.forEach(costType => {
             const costPath = FieldUtils.composeCostPath(costType, costCenter);
             const costDto = {};
-            costDto[this.nameof<CostDto>("costTypeId")] = costType.id;
-            costDto[this.nameof<CostDto>("costCenterId")] = costCenter.id;
+            costDto[nameof<CostDto>("costTypeId")] = costType.id;
+            costDto[nameof<CostDto>("costCenterId")] = costCenter.id;
 
             patch.add(costPath, costDto);
         });
@@ -596,8 +593,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
         this.updateItemRows(itemRow);
 
-        // Tell others that the item is restored in DB
-        this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id}});
+        // Tell others that the item is restored in DB. notice restored below
+        this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id, restored: true}});
     }
 
     private updateItemRows(itemRowAdded: ItemRow){
@@ -607,7 +604,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // ...so for the moment we are just replacing the whole list.  not ideal.
         const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
-        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+        this.testItemUniqueItemCode = new TestCollectionField<Item>(this.library.items, (item: Item, code: string) => item.code === code);
 
         this.padContentWrapper();
     }
@@ -653,8 +650,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     private contentWrapper: HTMLDivElement;
 
     private padContentWrapper() {
-        if (this.contentWrapper && this.library.items.length > 0) {
-            const n = this.library.items.length;
+        if (this.contentWrapper) {
+            const n = this.library.items.length > 0? this.library.items.length : 1;
             // 64 = row height
             const total = n * 64;
             if (total < this.contentWrapper.parentElement.clientHeight) 

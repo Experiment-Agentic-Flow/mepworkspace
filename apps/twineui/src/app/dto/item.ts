@@ -20,4 +20,9 @@ export class ItemDto {
     formulaId: string;
     costs: { [costTypeCode: string] : CostDto; };
     workBreakDownIds: { [wbsTypeCode: string] : string; };
+
+    static removeCostCenterFromCostKey(key: string): string {
+        const tokens = key.split('@');
+        return tokens[0];
+    }
 }

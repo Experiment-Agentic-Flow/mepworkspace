@@ -1,6 +1,8 @@
 import { WbsTypeVM } from './wbstype';
 import { WbsDto } from '../dto/wbs';
 import { WbsEntity } from '@hcworkspace/twine-persist';
+import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
+import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 
 export class WbsVM {
   id: string;
@@ -12,15 +14,8 @@ export class WbsVM {
   parentWorkBreakDownId: string;
   parent: WbsVM;
   wbsType: WbsTypeVM;
-  isLocked?: boolean;
-  pendingDelete?: boolean = false;
-  pendingDuplicate?: boolean = false;
-  levelNo: number;
-  childrenLevels: WbsVM[] = [];
   workBreakDownTypeId: string;
   lastModified: Date;
-  lastModifiedBy: string;
-  pendingEdit?: boolean = false;
 
   loadFromDto(dto: WbsDto | WbsEntity) {
     this.id = dto.id;
@@ -32,21 +27,19 @@ export class WbsVM {
     this.parentWorkBreakDownId = dto.parentWorkBreakDownId;
     this.workBreakDownTypeId = dto.workBreakDownTypeId;
     this.lastModified = dto.lastModified;
-    this.lastModifiedBy = dto.lastModifiedBy;
   }
 
   toDto(): WbsDto {
     const dto = new WbsDto();
     dto.id = this.id;
     dto.libraryId = this.libraryId;
-    dto.code = this.code;
-    dto.name = this.name;
+    dto.code = this.code != null ? this.code.trim() : undefined;
+    dto.name = this.name != null ? this.name.trim() : undefined;
     dto.quantity = this.quantity;
     dto.unit = this.unit;
     dto.parentWorkBreakDownId = this.parentWorkBreakDownId;
     dto.workBreakDownTypeId = this.workBreakDownTypeId;
     dto.lastModified = this.lastModified;
-    dto.lastModifiedBy = this.lastModifiedBy;
     return dto;
   }
 
@@ -69,8 +62,67 @@ export class WbsVM {
       }
     });
   }
+}
+
+export class EditingWbsRow {
+  wbs: WbsVM;
+  editingWbsRowParent: EditingWbsRow;
+  codeLogic: TextInputLogic = new TextInputLogic();
+  nameLogic: TextInputLogic = new TextInputLogic();
+  codeInput: TextInputComponent;
+  nameInput: TextInputComponent;
+  levelNo: number;
+  isExpanded: boolean;
+  children: EditingWbsRow[] = [];
+
+  get code(): string {
+    if (this.codeLogic.hasValue) {
+      return this.codeLogic.value.trim();
+    }
+
+    return undefined;
+  }
+
+  get name(): string {
+    if (this.nameLogic.hasValue) {
+      return this.nameLogic.value.trim();
+    }
+
+    return undefined;
+  }
 
   get isNewParentWbs(): boolean {
-    return this.id == null;
+    return this.wbs.id == null;
+  }
+
+  get wbsHasError(): boolean {
+    return (this.codeLogic != null && this.codeLogic.hasError) || (this.nameLogic != null && this.nameLogic.hasError);
+  }
+
+  static fromWbsVM(wbs: WbsVM): EditingWbsRow {
+    let editingWbsRow: EditingWbsRow;
+
+    if (wbs) {
+      editingWbsRow = new EditingWbsRow();
+      editingWbsRow.wbs = wbs;
+      editingWbsRow.codeLogic.setInitialValue(wbs.code);
+      editingWbsRow.nameLogic.setInitialValue(wbs.name);
+    }
+
+    return editingWbsRow;
+  }
+
+  toWbsVM(): WbsVM {
+    let wbs = new WbsVM();
+
+    wbs = this.wbs;
+    wbs.code = this.code;
+    wbs.name = this.name;
+    
+    if (this.editingWbsRowParent) {
+      wbs.parent = this.editingWbsRowParent.toWbsVM();
+    }
+
+    return wbs;
   }
 }

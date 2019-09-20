@@ -32,10 +32,8 @@ describe(FilterComboBoxComponent.name, () => {
         fixture = TestBed.createComponent(FilterComboBoxComponent);
         component = fixture.componentInstance;
         component.id = "fcb";
-        component.filterSource = new FilterSource();
+        component.filterSource = new FilterSource("role", "Role");
         component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
-        component.filterSource.displayName = "Role";
-        component.filterSource.columnName = "role";
 
         component.filterSource.initDisplaySource();
         fixture.detectChanges();

@@ -18,21 +18,25 @@
   </div>
 
   <div class="row ml-0 d-flex align-items-center" style="background-color: #F9F9FB; height: 50px;">
-    <div id="name" class="col-3" style="padding-left: 55px; font-size: 14px; font-weight: 600;" data-toggle="tooltip" data-placement="top" title="Name">Name</div>
-    <div id="owner" class="col-3" style="font-size: 14px; font-weight: 600; margin-left: 47px" data-toggle="tooltip" data-placement="top" title="Owner">Owner</div>
-    <div id="last modified" class="col-2" style="font-size: 14px; font-weight: 600;" data-toggle="tooltip" data-placement="top" title="Last Modified">Last Modified</div>
-    <div id="status" class="col-2" style="font-size: 14px; font-weight: 600;" data-toggle="tooltip" data-placement="top" title="Status">Status</div>
+    <div id="name" class="col-3" style="padding-left: 55px; font-size: 14px; font-weight: 600;" data-toggle="tooltip"
+      data-placement="top" title="Name">Name</div>
+    <div id="owner" class="col-3" style="font-size: 14px; font-weight: 600; margin-left: 47px" data-toggle="tooltip"
+      data-placement="top" title="Owner">Owner</div>
+    <div id="last modified" class="col-2" style="font-size: 14px; font-weight: 600;" data-toggle="tooltip"
+      data-placement="top" title="Last Modified">Last Modified</div>
+    <div id="status" class="col-2" style="font-size: 14px; font-weight: 600;" data-toggle="tooltip" data-placement="top"
+      title="Status">Status</div>
     <div class="col-1"></div>
   </div>
 
   <div class="scroll-bar-wrap" tabindex="-1">
     <div #scroll class="scroll-box">
       <div class="align-items-center" *ngFor="let x of libraryTypes">
-        <div class="row d-flex align-items-center ml-0 mr-0 "[id]="'name + x.type'" (click)="status(x)"
+        <div class="row d-flex align-items-center ml-0 mr-0 " [id]="'name + x.type'" (click)="status(x)"
           style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; cursor: pointer; ">
           <span class="centerVertical" style="padding: 10px; float: right">
-            <icon-button fontIcon="true" id="grid-icon-button" icon="chevron_right"
-              [pressed]="!x.status" pressedIcon="chevron_down" [shouldShowCircle]="true" style="position: relative">
+            <icon-button fontIcon="true" id="grid-icon-button" icon="chevron_right" [pressed]="!x.status"
+              pressedIcon="chevron_down" [shouldShowCircle]="true" style="position: relative">
             </icon-button>
           </span>
           <div id="{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
@@ -45,24 +49,35 @@
         <div *ngIf="!x.status">
           <div *ngFor="let y of x.elements">
             <div class="row menuItems d-flex align-items-center" style="background-color:#F9F9FB; cursor:pointer; margin-left: 19px;margin-right: 0px;height: 48px;
-                 font-size:14px;border-bottom: 1px solid #E2E2E7; display:-webkit-box;" (click)="navigateToTable(y, x.type)"
-            (keyup)="onTabKey($event, y, x.type)" tabindex="0">
-            <div class="col-4 name" [id]="'table-name-' + x.type" style="margin-left:10px;">{{ y.name }}</div>
+                 font-size:14px;border-bottom: 1px solid #E2E2E7; display:-webkit-box;">
+              <div class="col-3 name" [id]="'table-name-' + x.type" style="margin-left:10px;"
+                (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)" tabindex="0">{{ y.name }}
+              </div>
 
-            <div class="col-3 owner"[id]="'owner-name-' + x.type" style="margin-left: 26px;margin-top: 14px;">  
-              <span>{{ y.lastModifiedBy }}</span>
-         
-            </div>
-            <div class="col-2 date" [id]="'last-modified-' + x.type"style="margin-left: 11px;margin-top: 14px;">
-              <span>{{ y.lastModified | date: 'MMM dd y hh:mm a' }}</span>
+              <div class="col-3 owner" [id]="'owner-name-' + x.type" style="margin-left: 26px;margin-top: 0px;"
+                (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)" tabindex="0">
+                <span>{{ y.createdBy }}</span>
 
+              </div>
+              <div class="col-2 date" [id]="'last-modified-' + x.type" style="margin-left: 7px;margin-top: 0px;"
+                (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)" tabindex="0">
+                <span>{{ y.lastModified | date: 'MMM dd y hh:mm a' }}</span>
+
+              </div>
+              <div class="col-2 status" (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)"
+                tabindex="0">
+                <div *ngIf="x.type === 'wbs'" id="status-indicator"
+                  [ngClass]="y.isOnline ? 'online-indicator' : 'offline-indicator'">
+                  <span><i id="online-icon" *ngIf="y.isOnline" class="ticons ticons status-text"> Online</i></span>
+                  <span><i id="offline-icon" *ngIf="!y.isOnline" class="ticons ticons status-text"> Offline</i></span>
+                </div>
+              </div>
+              <div *ngIf="x.type === 'wbs'" class="col-auto more-menu"
+                style="background-color:#F9F9FB; float: right; cursor: pointer; text-align: right;margin-left:80px;">
+                <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y)"></more-menu>
+              </div>
             </div>
-            <span class="online-indicator" style="margin-top: 17px;margin-right: 10px;"></span>
-            <div class="col-2 status" style="margin-top: 14px;">Online</div>
-            <div *ngIf= "x.type === 'wbs'" class="col-auto more-menu" style=" float: right; cursor: pointer; text-align: right;">
-              <more-menu></more-menu>
-            </div>
-            </div>
+
           </div>
         </div>
       </div>
@@ -70,17 +85,17 @@
       <!-- TODO: Modify this when these libraries are in scope -->
       <div class="align-items-center" *ngFor="let x of notInScopeLibraryTypes">
         <div class="row d-flex align-items-center ml-0 mr-0"
-             style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; opacity: .5; ">
-            <span class="centerVertical" style="padding: 10px; float: right">
-              <icon-button fontIcon="true" id="not-in-scope-grid-icon-button" icon="chevron_right"
-                           [shouldShowCircle]="false" style="position: relative">
-              </icon-button>
-            </span>
-            <div id="not-in-scope-{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
-            <div class="col-2" style="margin-left:5px;"></div>
-            <div class="col-3">Jan 28 2019 11:45 AM</div>
-            <div class="col-2"></div>
-            <div class="col-1"></div>
+          style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; opacity: .5; ">
+          <span class="centerVertical" style="padding: 10px; float: right">
+            <icon-button fontIcon="true" id="not-in-scope-grid-icon-button" icon="chevron_right"
+              [shouldShowCircle]="false" style="position: relative">
+            </icon-button>
+          </span>
+          <div id="not-in-scope-{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
+          <div class="col-2" style="margin-left:5px;"></div>
+          <div class="col-3">Jan 28 2019 11:45 AM</div>
+          <div class="col-2"></div>
+          <div class="col-1"></div>
         </div>
       </div>
     </div>

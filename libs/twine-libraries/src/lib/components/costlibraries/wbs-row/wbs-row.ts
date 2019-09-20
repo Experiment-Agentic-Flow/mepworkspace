@@ -96,9 +96,9 @@ export class WbsRowComponent {
         }
         else if (key.indexOf("enter") >= 0) {
             e.preventDefault();
-            if (this.droplistselectedindex >= 0 && 
+            if (this.droplistselectedindex >= 0 &&
                 this.droplistselectedindex < nitems) {
-                
+
                 this.selectWbs(wbsTypeId, this.droplists[level][this.droplistselectedindex]);
             }
         }
@@ -151,7 +151,7 @@ export class WbsRowComponent {
             if (parentId)
                 this.list = this.library.systemWbses.filter( w => w.wbsType.id == wbsTypeId && w.parent.id == parentId );
         }
-        
+
         if (!this.list) {
             //get all wbs items for this type
             this.list = this.library.systemWbses.filter( w => w.wbsType.id == wbsTypeId );
