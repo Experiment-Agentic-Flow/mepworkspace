@@ -42,10 +42,15 @@
 
       .dx-texteditor-container .dx-texteditor-input-container {
         padding-right: 0;
+
         .dx-texteditor-input {
           min-height: 22px;
-          padding: 2px 2px 2px;
+          padding: 2px 8px 2px;
           margin-left: 0;
+        }
+
+        .dx-tag + .dx-texteditor-input {
+          padding: 2px 2px 2px;
         }
 
         .dx-placeholder {
