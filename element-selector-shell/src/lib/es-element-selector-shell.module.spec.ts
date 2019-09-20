@@ -22,7 +22,7 @@ describe('EsElementSelectorShellModule', () => {
   });
 
   it('test HTTPLoadFactory method', () => {
-    const httpClient: HttpClient;
+    const httpClient: HttpClient = new HttpClient(null);
     const expectedResult = new TranslateHttpLoader(
       httpClient,
       './assets/i18n/',
