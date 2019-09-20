@@ -187,6 +187,11 @@
     }
   }
 
+  .dx-list-search.disable-search {
+    pointer-events: none !important;
+    opacity: 0.5;
+  }
+
   ::ng-deep.dx-item.dx-treeview-item {
     color: $col_trimble_gray;
   }

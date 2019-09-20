@@ -114,9 +114,9 @@ export class PropertiesTableComponent implements OnInit {
     return this.showLoadingScreenOnSelectableProperties
       ? util.emptyString
       : !this.selectedProductLineId
-      ? util.noPlsMessage
+      ? util.noProductLinesMessage
       : this.dataExist
-      ? util.noResultsMessage
+      ? util.noResults
       : util.noDataToDisplay;
   }
 
@@ -583,7 +583,7 @@ export class PropertiesTableComponent implements OnInit {
     const searchResult = this.getListComponent(index);
     return searchResult &&
       searchResult.items.length === 0 &&
-      searchResult.noDataText === this.translate.instant(util.noResultsMessage)
+      searchResult.noDataText === this.translate.instant(util.noResults)
       ? true
       : false;
   }
@@ -628,27 +628,5 @@ export class PropertiesTableComponent implements OnInit {
         : foundSelectedItem.selectedValue.displayValue;
     }
     return undefined;
-  }
-
-  /**
-   * Check if searchbox for property has a perfect match with an available item
-   * @param index number
-   * @param propertyName string
-   * @returns boolean
-   */
-  isPerfectMatch(propertyName: string, index: number): boolean {
-    const itemsFromAProp = this.getListComponent(index);
-    const filteredItems = this.getAvailableItems(itemsFromAProp);
-
-    const matchingItems = filteredItems.filter(item => {
-      return (
-        item.value.toLocaleLowerCase() ===
-          this.searchValuesMap[propertyName].toLocaleLowerCase() ||
-        item.displayValue.toLocaleLowerCase() ===
-          this.searchValuesMap[propertyName].toLocaleLowerCase()
-      );
-    });
-
-    return matchingItems.length === 1;
   }
 }
