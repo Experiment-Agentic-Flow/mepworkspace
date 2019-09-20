@@ -8,9 +8,8 @@ import { BehaviorSubject } from 'rxjs';
   templateUrl: './settings-menu.component.html',
   styleUrls: ['./settings-menu.component.scss']
 })
-export class SettingsMenuComponent  {
-
-  popupVisible  = false;
+export class SettingsMenuComponent {
+  popupVisible = false;
   mcaaPopupVisible = false;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
@@ -33,8 +32,7 @@ export class SettingsMenuComponent  {
     this.mcaaExpired$ = new BehaviorSubject(false);
   }
 
-  onCompletedSuccesfully(){
-
+  onCompletedSuccesfully() {
     //mock code to test success
     this.mcaaToken$.next('sample-token');
     this.mcaaLinkDate$.next('01/01/19');
@@ -46,12 +44,12 @@ export class SettingsMenuComponent  {
       this.mcaaToken$.next('sample-token');
       this.mcaaLinkDate$.next('01/01/19');
       this.mcaaExpired$.next(true);
-    },30000);
 
-
+      this.authFacade.expireMcaaAuthToken();
+    }, 30000);
   }
 
-  onFailedAuthorisation(){
+  onFailedAuthorisation() {
     this.mcaaToken$.next(undefined);
     this.mcaaLinkDate$.next(undefined);
     this.mcaaExpired$.next(false);

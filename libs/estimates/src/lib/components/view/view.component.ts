@@ -37,10 +37,10 @@ export class ViewComponent implements OnInit {
   estimateViewModel: EstimateViewModel;
   dupEstimateViewModel: DuplicateEstimateViewModel;
 
-  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute) {}
+  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute) { }
 
   ngOnInit() {
-    this.user  = this.route.snapshot.data['user'];
+    this.user = this.route.snapshot.data['user'];
     // estimates being loaded via resolver service, page should not render if load fails therefore show message
     this.logsFacade.saveLog('Estimates Loaded', 'success');
   }
@@ -50,28 +50,26 @@ export class ViewComponent implements OnInit {
   }
 
   createEstimate() {
-    //console.log("user b = " + this.user);
     this.estimateViewModel = new EstimateViewModel(this.user);
     this.popupVisible = true;
   }
 
   deleteEstimate(estimate: Estimate) {
-
     const result = custom({
-      title: "Delete estimate",
-      message: "Are you sure you want to delete the estimate <strong>" + estimate.name + "</strong>? This cannot be undone.",
+      title: 'Delete Estimate',
+      message: 'Are you sure you want to delete the estimate <strong>' + estimate.name + '</strong>? This cannot be undone.',
       buttons: [{
-        text: "Cancel",
+        text: 'Cancel',
         onClick: (e) => {
           return false;
         }
       }, {
-        text: "Delete",
+        text: 'Delete',
         elementAttr: { class: 'modal-delete-button' },
         onClick: (e) => {
           return true;
         }
-      } ],
+      }],
       showTitle: true
     }).show();
 
@@ -85,7 +83,6 @@ export class ViewComponent implements OnInit {
   editEstimate(estimate: Estimate) {
     this.estimateViewModel = { ...estimate };
     this.popupVisibleEdit = true;
-
     return false;
   }
 
@@ -107,12 +104,11 @@ export class ViewComponent implements OnInit {
     this.popupVisibleDuplicate = true;
   }
 
-  onEstimateDuplicate(estimate : DuplicateEstimateViewModel) {
+  onEstimateDuplicate(estimate: DuplicateEstimateViewModel) {
     if (estimate.duplicate) {
       this.estimatesFacade.duplicateEstimate(estimate);
     }
     this.popupVisibleDuplicate = false;
-
   }
 
   onFilterChanged(searchTerm: string) {
