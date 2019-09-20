@@ -47,7 +47,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails, laborUnits]) => {
         // Default to "Trimble Labor" if "MCCA Labour" is unavailable
         if (!mcaaLaborFeatureFlag || !mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaTokenExpired) {
-          this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+          if (this.estimateViewModel) {
+            this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+          }
         }
 
         return laborUnits.filter(laborUnit => {
@@ -72,7 +74,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.estimates = data;
     });
 
-    this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+    if (this.estimateViewModel) {
+      this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+    }
   }
 
   addDays(date, daysToAdd) {
