@@ -59,6 +59,7 @@
   font-size: 12px;
   margin-bottom: 4px;
   text-overflow: ellipsis;
+  color: $col_trimble_gray;
 }
 
 ::ng-deep.dx-clear-button-area {
@@ -132,13 +133,14 @@
       font-size: 12px;
       font-family: 'Segoe UI', sans-serif;
       display: flex;
+      color: $col_trimble_gray;
 
       .padding-left-6 {
         padding-left: 6px !important;
       }
       .soft-selection:not(.dx-state-focused) {
         background-color: $col_gray_light;
-        color: $col_black;
+        color: $col_trimble_gray;
       }
       .soft-selection:hover {
         background: $col_trimble_blue_light;
@@ -187,6 +189,7 @@
     min-height: 0 !important;
     width: 100% !important;
     font-size: 12px;
+    color: $col_trimble_gray;
   }
 
   .dx-placeholder::before {
