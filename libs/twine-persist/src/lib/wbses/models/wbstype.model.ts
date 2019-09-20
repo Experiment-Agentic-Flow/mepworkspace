@@ -19,4 +19,5 @@ export class WbsTypeDto {
     lastModified: Date;
     lastModifiedBy: string;
     created: Date;
+    createdBy: string;
 }
