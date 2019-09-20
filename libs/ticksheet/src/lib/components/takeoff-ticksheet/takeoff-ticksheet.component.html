@@ -2,7 +2,7 @@
   <div class="container" style="max-width: 100%; position: relative;">
     <div
       [ngClass]="
-        showScaleInstructions || showTakeoffInstructions
+        showTakeoffInstructions
           ? 'row align-items-start instructions-shown'
           : 'row align-items-start sidebar-inner-container'
       "
@@ -104,38 +104,20 @@
             </button>
         </div>
 
-        <div
-          class="grid-scroll-helper"
-          [ngClass]="{
-            'hide-scroll-helper': showScaleInstructions || showTakeoffInstructions || activeAuditTrail?.length > 0,
-            'visible-overflow': ticksheetCollapsed$ | async
-          }"
-        >
-          <div
-            [ngClass]="{
-              'hide-data-grid': !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
-              'grid-collapsed': ticksheetCollapsed$ | async,
-              'sidebar-grid': enableOST
-            }"
-          >
-            <dx-data-grid
-              #ticksheetGridView
-              id="ticksheetGridView"
-              [dataSource]="activeAuditTrail"
-              keyExpr="id"
-              [columnAutoWidth]="true"
-              [showBorders]="true"
-              [hoverStateEnabled]="true"
-              (onCellPrepared)="onCellPrepared($event)"
-              [noDataText]="noDataText"
-              (onRowInserted)="onRowUpdating($event)"
-              (onRowUpdating)="onRowUpdating($event)"
-              (onInitNewRow)="onInitNewRow($event)"
-              (onEditingStart)="onEditingStart($event)"
-              [allowColumnResizing]="false"
-              (onRowClick)="rowClicked($event)"
-            >
-              <dxo-sorting mode="none"> </dxo-sorting>
+
+        <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions) ||
+          (showTakeoffInstructions)) || (activeAuditTrail?.length > 0) ),
+          'visible-overflow' : (ticksheetCollapsed$ | async) }">
+          <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
+           'grid-collapsed' : (ticksheetCollapsed$ | async), 'sidebar-grid' : enableOST }">
+            <dx-data-grid #ticksheetGridView id="ticksheetGridView"  [dataSource]="activeAuditTrail" keyExpr="id"
+              [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
+              (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText"
+              (onRowInserted)="onRowUpdating($event)" (onRowUpdating)="onRowUpdating($event)"
+              (onInitNewRow)="onInitNewRow($event)" (onEditingStart)="onEditingStart($event)"
+              [allowColumnResizing]="false" (onRowClick)="rowClicked($event)">
+              <dxo-sorting mode="none">
+              </dxo-sorting>
               <!-- <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling> -->
               <dxo-scrolling mode="virtual"></dxo-scrolling>
               <dxo-paging [enabled]="false"></dxo-paging>
@@ -176,13 +158,12 @@
                 [width]="enableOST ? '140' : null"
               >
                 <dxi-validation-rule type="required" message=""></dxi-validation-rule>
-                <div
-                  style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
-                  *dxTemplate="let sys of 'systemsTemplate'"
-                >
-                  <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
-                  <div style="display:inline-block" title="{{ sys.data.picklistName + '-' + sys.data.systemName }}">
-                    {{ sys.data.picklistName }}
+                <div style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
+                  *dxTemplate="let sys of 'systemsTemplate'">
+
+                  <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp;
+                  <div style="display:inline-block" title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">
+                    {{sys.data.picklistName}}
                   </div>
                 </div>
 
@@ -295,6 +276,7 @@
                       #sizesSelectBox
                       [dataSource]="sizes$ | async"
                       [value]="ekp.data.sizeId"
+                      [searchEnabled]="true"
                       (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)"
                     >
                     </dx-select-box>
@@ -487,24 +469,17 @@
                 {{ cell.text }}
               </div>
             </dx-data-grid>
+
+            <div *ngIf="showScaleInstructions" id="drawingScalePanel">
+              <div class=text-center><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
+              <mep-drawing-scale [showInstructions]="true" [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
+                (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
+                (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
+                (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
+              </mep-drawing-scale>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div class="row drawing-scale-row">
-      <div *ngIf="showScaleInstructions" style="max-width: 90%; margin:auto; padding-top:36px;" id="drawingScalePanel">
-        <div class="text-center"><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
-        <mep-drawing-scale
-          [showInstructions]="true"
-          [activeDrawing]="activeDrawing"
-          [calculatedScale]="calculatedScale"
-          (scaleChangedEvent)="onScaleChangedEvent($event)"
-          (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
-          (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
-          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
-        >
-        </mep-drawing-scale>
       </div>
     </div>
 
@@ -547,6 +522,7 @@
   [shading]="true"
   [dragEnabled]="true"
   [visible]="isSearchVisible$ | async"
+  (onInitialized)="onInitialized($event)"
 >
   <div *dxTemplate="let data of 'content'">
     <mep-search-item></mep-search-item>

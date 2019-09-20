@@ -8,7 +8,8 @@ import {
   Input,
   OnDestroy,
   OnChanges,
-  SimpleChange
+  SimpleChange,
+  ChangeDetectorRef
 
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
@@ -127,7 +128,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
-    private hotkeysService: HotkeysService
+    private hotkeysService: HotkeysService,
+    private ref: ChangeDetectorRef
   ) {
   }
 
@@ -138,6 +140,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
     this.spyCustomItemAvailable();
+    this.spySearchPopupVisible();
 
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.isDigitalDrawing$]).pipe(
@@ -311,6 +314,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     })
   }
 
+  spySearchPopupVisible(){
+    this.contentDataService.searchItemStatus$.pipe(
+      watch('Search Item Popup Visible', 500),
+      takeWhile( () => this.alive)
+    ).subscribe( searchPopupVisible => {
+       this.searchItemStatus = searchPopupVisible;
+    })
+  }
+
   onloadPriceAndLabor() {
     this.picklistFacade.takeoffItemPricing$.pipe(takeWhile(() => this.alive)).subscribe(pricing => {
       if (pricing) {
@@ -358,7 +370,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onEditingStart(e) {
+    if(this.pendingRunId && this.pendingRunId !== e.key){
+     e.cancel = true;
+     e.isEditing = false;
+    }
+
     this.editIndex = e.component.getRowIndexByKey(e.key);
+
 
     this.picklistFacade.selectTakeoffPicklist(e.data.picklistId);
     const target = e.data.itemId;
@@ -534,6 +552,11 @@ endRun() {
   }
 
   deleteRow(event, data) {
+
+    if(this.pendingRunId && this.pendingRunId !== data.key){
+      return;
+     }
+
     this.tickSheetDataGrid.instance.deleteRow(data.row.rowIndex);
     let command = null;
     let commandArgs = null;
@@ -563,6 +586,7 @@ endRun() {
       }
       this.clearPendingRunValues();
       this.isEditing = false;
+      this.ref.detectChanges();
     }
   }
 
