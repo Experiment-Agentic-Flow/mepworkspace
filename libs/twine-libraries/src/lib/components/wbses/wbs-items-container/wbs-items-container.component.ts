@@ -36,8 +36,6 @@ export class WbsItemsContainerComponent implements OnInit {
   }
 
   childLevelsEventHander() {
-    if (this.isDisabled || this.level.wbsHasError) return;
-
     let hierarchy = this.wbsHierarchies[this.level.levelNo];
     let wbsVM = new WbsVM();
     wbsVM.wbsType = hierarchy;
