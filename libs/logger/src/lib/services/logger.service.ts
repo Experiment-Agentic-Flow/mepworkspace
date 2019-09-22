@@ -48,7 +48,9 @@ export class LoggerService {
       occured: new Date()
     }
 
-    this.toastService.createToast(log.message, type);
+    if(message != null) { // Don't pop up a toast with "null" message
+      this.toastService.createToast(log.message, type);
+    }
     return of(log);
   }
 

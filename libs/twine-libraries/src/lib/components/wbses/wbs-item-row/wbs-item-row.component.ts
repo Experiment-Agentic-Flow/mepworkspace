@@ -331,7 +331,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   addChildLevels() {
-    if (this.wbs.wbsHasError) return;
+    if (this.isNewRow || this.wbs.wbsHasError || this.isDisabled) return;
 
     this.childLevels.emit();
   }

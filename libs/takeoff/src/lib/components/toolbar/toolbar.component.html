@@ -2,16 +2,16 @@
   <span *ngFor="let tool of tools">
 
     <button id="toolbar-activate-{{tool.id}}" type="button" [ngClass]="{'active': tool.id == localActiveToolId, 'disabled': tool.enabled == false,'btn-primary' : tool.category == 'singleUseCommand', 'btn-light' : tool.category != 'singleUseCommand'  }"
-      class="btn" [disabled]="!tool.enabled || readOnly" (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="activateTool(tool, $event);">
+      class="btn" title="{{tool.name}}" [disabled]="!tool.enabled || readOnly" (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="activateTool(tool, $event);">
       <i *ngIf="tool.cssIcon !== null" class="lcc-sm" [ngClass]="tool.cssIcon"></i>
 
       <!-- <svg-image *ngIf="tool.svgIcon !== null" class="icon-svg" src="tool.svgIcon" active-class="tool.isToolActive"></svg-image> -->
     </button>
-    <dx-tooltip showEvent="mouseenter" hideEvent="mouseleave" position="{{tooltipPosition}}" target="#toolbar-activate-{{tool.id}}">
+    <!-- <dx-tooltip showEvent="mouseenter" hideEvent="mouseleave" position="{{tooltipPosition}}" target="#toolbar-activate-{{tool.id}}">
       <div *dxTemplate="let data = data of 'content'">
         {{tool.name}}
       </div>
-    </dx-tooltip>
+    </dx-tooltip> -->
   </span>
   <!-- BELOW HTML IS FOR SVG ICON NEED TO PORT TO ANGULAR 6 AND USE A DIFFERENT POPOVER -->
   <!--<button class="btn btn-secondary" style="margin-left: -15px; width: 15px;" uib-tooltip="Select Count Shape" *ngIf="tool.type === 'annotationList'" [disabled]="!tool.enabled" uib-popover-template="popoverInfo.template" popover-title="Select Shape" popover-append-to-body="true" popover-placement="bottom" popover-is-open="popoverInfo.isOpen" (click)="openPopover(tool, $index)"  [ngClass]="{'active': tool.active, 'disabled': tool.enabled == false }">
