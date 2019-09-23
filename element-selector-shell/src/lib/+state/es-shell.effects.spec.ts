@@ -5,18 +5,19 @@
 import { ESEffects } from './es-shell.effects';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { StoreModule, Store } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
-import { of, Observable, empty } from 'rxjs';
+import { Observable } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/nx/testing';
 import * as actions from '../+state/es-shell.actions';
 import { categories, MeasureUnit } from '@contentselectorworkspacenew/es/util';
 import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/nx';
+import { using } from 'jasmine-test-cases';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 
-describe('ESEfects', () => {
+fdescribe('ESEfects', () => {
   let esEffects: ESEffects;
   let actions$: Observable<any>;
   const noDataWarning = false;
@@ -65,18 +66,6 @@ describe('ESEfects', () => {
     TestBed.resetTestingModule();
   });
 
-  // fit('loadSelectablePropertiesHeader', () => {
-  //   actions$ = of(actions.changeFitting({ newFitting: 'coupling' }));
-
-  //   const result: any[] = [];
-  //   esEffects.loadSelectablePropertiesHeader$.subscribe(s => {
-  //     result.push(s);
-  //   });
-
-  //   expect(esEffects.loadSelectablePropertiesHeader$).toBeDefined();
-  //   expect(result.length).toEqual(1);
-  // });
-
   it('loadSelectablePropertiesHeader', () => {
     actions$ = hot('a', {
       a: actions.changeFitting({ newFitting: 'coupling' })
@@ -98,47 +87,25 @@ describe('ESEfects', () => {
 
     const service = TestBed.get(UtilsService);
     spyOn(service, 'getSelectableProperties').and.returnValue(
-      of({ components: [], selectableItems: {} })
+      cold('#', {}, 'error!')
     );
 
     expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
       hot('-a', {
-        a: actions.loadSelectablePropertiesContentSuccess({
-          selectablePropertiesContent: {},
-          components: [],
-          noContent: true
+        a: actions.LoadFail({
+          newError: 'error!'
         })
       })
     );
   });
 
-  it('loadSelectablePropertiesContent', () => {
-    actions$ = hot('-a', {
-      a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
-    });
-
-    const service = TestBed.get(UtilsService);
-    spyOn(service, 'getSelectableProperties').and.returnValue(
-      of({
-        components: [{ id: 'test_id', name: 'test_name' }],
-        selectableItems: {
-          ['Type']: [
-            {
-              disabled: false,
-              displayValue: 'TypeTest1',
-              measureUnit: MeasureUnit.none,
-              softSelected: true,
-              value: 'test'
-            }
-          ]
-        }
-      })
-    );
-
-    expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
-      hot('-a', {
-        a: actions.loadSelectablePropertiesContentSuccess({
-          selectablePropertiesContent: {
+  // with marbles
+  using
+    .cases(
+      [
+        {
+          components: [{ id: 'test_id', name: 'test_name' }],
+          selectableItems: {
             ['Type']: [
               {
                 disabled: false,
@@ -148,25 +115,166 @@ describe('ESEfects', () => {
                 value: 'test'
               }
             ]
-          },
-          components: [{ id: 'test_id', name: 'test_name' }],
-          noContent: false
+          }
+        },
+        {
+          a: actions.loadSelectablePropertiesContentSuccess({
+            selectablePropertiesContent: {
+              ['Type']: [
+                {
+                  disabled: false,
+                  displayValue: 'TypeTest1',
+                  measureUnit: MeasureUnit.none,
+                  softSelected: true,
+                  value: 'test'
+                }
+              ]
+            },
+            components: [{ id: 'test_id', name: 'test_name' }],
+            noContent: false
+          })
+        }
+      ],
+      [
+        { components: [], selectableItems: {} },
+        {
+          a: actions.loadSelectablePropertiesContentSuccess({
+            selectablePropertiesContent: {},
+            components: [],
+            noContent: true
+          })
+        }
+      ]
+    )
+    .it(
+      'loadSelectablePropertiesContent',
+      (getSelectablePropertiesResult, expectedEffectResult) => {
+        actions$ = hot('-a', {
+          a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
+        });
+
+        const service = TestBed.get(UtilsService);
+        spyOn(service, 'getSelectableProperties').and.returnValue(
+          cold('b|', { b: getSelectablePropertiesResult })
+        );
+
+        expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
+          hot('-a', expectedEffectResult)
+        );
+      }
+    );
+
+  it('selectablePropertiesHideLoading', () => {
+    actions$ = hot('-a', {
+      a: actions.loadSelectablePropertiesContentSuccess({
+        selectablePropertiesContent: {},
+        components: [],
+        noContent: true
+      })
+    });
+
+    expect(esEffects.selectablePropertiesHideLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showSelectablePropertiesLoadingScreen({
+          showSelectablePropertiesLoading: false
         })
       })
     );
   });
 
-  it('loadSelectablePropertiesContent', () => {
+  it('selectablePropertiesShowLoading', () => {
     actions$ = hot('-a', {
-      a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
+      a: actions.changeProductLine({
+        newSelectedProductLine: 'test'
+      })
     });
 
-    const service = TestBed.get(UtilsService);
-    spyOn(service, 'getSelectableProperties').and.returnValue(
-      cold('#', {}, 'error!')
+    expect(esEffects.selectablePropertiesShowLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showSelectablePropertiesLoadingScreen({
+          showSelectablePropertiesLoading: true
+        })
+      })
+    );
+  });
+
+  it('treeViewHideLoading', () => {
+    actions$ = hot('-a', {
+      a: actions.loadManufacturersSuccess({
+        manufacturers: [],
+        noContent: true
+      })
+    });
+
+    expect(esEffects.treeViewHideLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showTreeViewLoadingScreen({
+          showTreeViewLoading: false
+        })
+      })
+    );
+  });
+
+  it('treeViewShowLoading', () => {
+    actions$ = hot('-a', {
+      a: actions.InitiliazeTreeView()
+    });
+
+    expect(esEffects.treeViewShowLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showTreeViewLoadingScreen({
+          showTreeViewLoading: true
+        })
+      })
+    );
+  });
+
+  using
+    .cases(
+      [
+        [],
+        actions.loadManufacturersSuccess({
+          manufacturers: [],
+          noContent: true
+        })
+      ],
+      [
+        [{ id: 'id_test', name: 'test', productLineList: [] }],
+        actions.loadManufacturersSuccess({
+          manufacturers: [{ id: 'id_test', name: 'test', productLineList: [] }],
+          noContent: false
+        })
+      ]
+    )
+    .it(
+      'loadManufacturers$',
+      (getManufacturersAndProductLinesResult, expectedAction) => {
+        actions$ = hot('-a', {
+          a: actions.changeDiscipline({ newDiscipline: 'test' })
+        });
+        const service = TestBed.get(DataAccessMsdsService);
+
+        spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
+          cold('b|', { b: getManufacturersAndProductLinesResult })
+        );
+        expect(esEffects.loadManufacturers$).toBeObservable(
+          hot('-a', {
+            a: expectedAction
+          })
+        );
+      }
     );
 
-    expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
+  it('loadManufacturers$ - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.changeFitting({ newFitting: 'test' })
+    });
+
+    const service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
+      cold('#', {}, 'error!')
+    );
+    expect(esEffects.loadManufacturers$).toBeObservable(
       hot('-a', {
         a: actions.LoadFail({
           newError: 'error!'
