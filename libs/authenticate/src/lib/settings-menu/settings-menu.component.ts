@@ -2,6 +2,7 @@ import { Component, HostListener } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { BehaviorSubject } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-settings-menu',
@@ -11,7 +12,6 @@ import { BehaviorSubject } from 'rxjs';
 export class SettingsMenuComponent  {
 
   popupVisible  = false;
-  mcaaPopupVisible = false;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
@@ -26,7 +26,8 @@ export class SettingsMenuComponent  {
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
-    private licenseService: LicenseFacade
+    private licenseService: LicenseFacade,
+    private router: Router
   ) {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
@@ -39,7 +40,6 @@ export class SettingsMenuComponent  {
     this.mcaaToken$.next('sample-token');
     this.mcaaLinkDate$.next('01/01/19');
     this.mcaaExpired$.next(false);
-    this.mcaaPopupVisible = false;
 
     //Mock code to test expire
     setTimeout(() => {
@@ -47,21 +47,19 @@ export class SettingsMenuComponent  {
       this.mcaaLinkDate$.next('01/01/19');
       this.mcaaExpired$.next(true);
     },30000);
+  }
 
-
+  addMcaaToken() {
+    this.router.navigate(['/mcaaauthentication']);
+    this.popupVisible = false;
   }
 
   onFailedAuthorisation(){
     this.mcaaToken$.next(undefined);
     this.mcaaLinkDate$.next(undefined);
     this.mcaaExpired$.next(false);
-    this.mcaaPopupVisible = false;
   }
-
-  getMCAAToken() {
-    this.mcaaPopupVisible = true;
-  }
-
+ 
   logout() {
     const confirmLogOut = custom({
       title: "Sign Out",
@@ -108,9 +106,6 @@ export class SettingsMenuComponent  {
     }
     this.clickedInside = false;
   }
-
-  onMcaaAuthenticationSaveCancelled() {
-    this.mcaaPopupVisible = false;
-  }
+  
 }
 
