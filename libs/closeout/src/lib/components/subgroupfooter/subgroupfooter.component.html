@@ -7,18 +7,22 @@
     </div>
   </div>
   <div class="footer-percentages">
-    <div class="footer-percentage">
-      <div class="overhead-label">Tax</div>
-      <dx-number-box id="tax" [(value)]="subContractorGroup.tax" format="#0.##%" (change)="onDataChange($event)"
-        [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-      </dx-number-box>
-    </div>
-    <div class="footer-percentage">
-      <div class="overhead-label">Overhead</div>
-      <dx-number-box id="overhead" [(value)]="subContractorGroup.overhead" format="#0.##%"
-        (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign"> 
-      </dx-number-box>
-    </div>
+    <feature-toggle-provider [features]="featureFlagData$ | async">
+        <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="footer-percentages">
+          <div class="footer-percentage">
+            <div class="overhead-label">Tax</div>
+            <dx-number-box id="tax" [(value)]="subContractorGroup.tax" format="#0.##%" (change)="onDataChange($event)"
+              [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+            </dx-number-box>
+          </div>
+          <div class="footer-percentage">
+            <div class="overhead-label">Overhead</div>
+            <dx-number-box id="overhead" [(value)]="subContractorGroup.overhead" format="#0.##%"
+              (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+            </dx-number-box>
+          </div>
+        </div>
+    </feature-toggle-provider>
     <div class="footer-percentage">
       <div class="overhead-label">Markup</div>
       <dx-number-box id="markup" [(value)]="subContractorGroup.markup" format="#0.##%" (change)="onDataChange($event)"
