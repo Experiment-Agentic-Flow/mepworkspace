@@ -26,7 +26,7 @@ export class LicenseFacade {
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense));
   featurePhysicalDrawings$ = this.featureFlagData$.pipe(map(data => data.TruEst_Drawings_PhysicalDrawingList));
-  featureMCAALabor$ = this.featureFlagData$.pipe(tap(data => console.log('data' + data)), map(data => data.TruEst_MCAA_Labor));
+  featureMCAALabor$ = this.featureFlagData$.pipe(map(data => data.TruEst_MCAA_Labor));
 
   constructor(private store: Store<{ license: LicenseState }>) { }
 

@@ -59,6 +59,6 @@
 <dx-popup [width]="400" [height]="580" [showTitle]="true" title="Duplicate estimate" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [(visible)]="popupVisibleDuplicate" id="popupDuplicateEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
-    <mep-dupestimate *ngIf="popupVisibleDuplicate" [model]="dupEstimateViewModel" (duplcateComplete)="onEstimateDuplicate($event)"></mep-dupestimate>
+    <mep-dupestimate [model]="dupEstimateViewModel" (duplcateComplete)="onEstimateDuplicate($event)"></mep-dupestimate>
   </div>
 </dx-popup>
