@@ -1,7 +1,15 @@
 import { CostTypeDto } from "../dto/costtype"
-import { CostVM } from "./cost";
 
 export class CostTypeVM {
+    // Must match server's
+    static iconNames = {
+        Labor: "user",
+        Equipment: "equipment_cost",
+		Material: "material_cost",
+		Subcontractor: "hard_hat",
+		Other: "other_cost"
+    };
+
     id: string;
     code: string;
     name: string;
@@ -28,6 +36,7 @@ export class CostTypeVM {
     displayNameTotalAdjusted: string;
     displayNameGrossUnitCost: string;
     displayNameGrossTotal: string;
+    isDeleted?: boolean;
 
     isLocked?: boolean;
     pendingDelete?: boolean = false;
@@ -50,6 +59,7 @@ export class CostTypeVM {
              if (key.startsWith("displayName")) 
                 this[key] = dto[key];
         });
+        this.isDeleted = dto.isDeleted;
     }
 
     toDto(): CostTypeDto {

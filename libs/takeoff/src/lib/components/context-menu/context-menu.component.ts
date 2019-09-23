@@ -14,7 +14,8 @@ import {
   COMMAND,
   KEY_BINDING_ACTION,
   TOOL_CATEGORY,
-  ToolsService
+  ToolsService,
+  CanvasCommandRequest
 } from '@hcworkspace/persist';
 
 @Component({
@@ -28,7 +29,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   @Input() selection: any;
   @Input() tools: any;
 
-  @Output() contextMenuEvent = new EventEmitter<CanvasCommand>();
+  @Output() contextMenuEvent = new EventEmitter<CanvasCommandRequest>();
 
   @ViewChild('runActiveTemplate', { static: true })
   runActiveTemplate: TemplateRef<any>;
@@ -96,104 +97,82 @@ export class ContextMenuComponent implements OnInit, OnChanges {
     this.display = false;
   }
 
-  addToRun(contextInfo) {
-    if (contextInfo.objects && contextInfo.objects.length > 0) {
-      const existingRun = contextInfo.objects[0];
-      const runInfo = {
-        id: existingRun.groupId,
-        takeoffId: existingRun.takeoffId,
-        name: existingRun.type,
-        isAddition: true,
-        takeoffItem: existingRun.takeoffItem,
-        systemColor: existingRun.baseFill
-      }
-      const command = this.toolsService.buildAddTakeoffCommand(runInfo);
+  //disabled per request
+  // addToRun(contextInfo) {
+  //   if (contextInfo.objects && contextInfo.objects.length > 0) {
+  //     const existingRun = contextInfo.objects[0];
+  //     const runInfo = {
+  //       id: existingRun.groupId,
+  //       takeoffId: existingRun.takeoffId,
+  //       name: existingRun.type,
+  //       isAddition: true,
+  //       takeoffItem: existingRun.takeoffItem,
+  //       systemColor: existingRun.baseFill
+  //     }
+  //     const command = this.toolsService.buildAddTakeoffCommand(runInfo);
 
-      this.contextMenuEvent.emit(command);
-      this.display = false;
-    }
-  }
+  //     this.contextMenuEvent.emit(command);
+  //     this.display = false;
+  //   }
+  // }
 
   endRun() {
-    const event: CanvasCommand = {
-      // Select Mode (default)
-      id: '0',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.commands,
-      command: COMMAND.endRun,
-      executeImmediately: true,
-      commandArgs: false,
-      name: 'End Run',
-      tool: {},
-      cssIcon: 'lcc lcc-select',
-      svgIcon: null,
-      enabled: true,
-      default: true,
-      active: true,
-      allowAnnotations: true,
-      hotkey: KEY_BINDING_ACTION.endRun,
-      order: 0
-    };
 
-    this.contextMenuEvent.emit(event);
+    let command = COMMAND.endRun;
+
+    this.contextMenuEvent.emit({
+      command: command, commandArgs: null, message: null
+      });
     this.display = false;
   }
 
   cancelRun() {
-    const event: CanvasCommand = {
-      id: '1',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.commands,
-      command: COMMAND.cancelRun,
-      commandArgs: false,
-      name: 'Cancel Run',
-      enabled: true,
-      hotkey: KEY_BINDING_ACTION.cancelRun,
-      order: 0
-    };
-    this.contextMenuEvent.emit(event);
+    let command = COMMAND.cancelRun;
+    this.contextMenuEvent.emit({
+      command: command, commandArgs: null, message: null
+      });
     this.display = false;
   }
 
-  setElevation(elevation) {
-    const event: CanvasCommand = {
-      id: '1',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.commands,
-      command: COMMAND.setElevation,
-      commandArgs: elevation,
-      name: 'Cancel Run',
-      enabled: true,
-      hotkey: KEY_BINDING_ACTION.setElevation,
-      order: 0
-    };
-    this.contextMenuEvent.emit(event);
-    this.display = false;
-  }
+  // setElevation(elevation) {
+  //   const event: CanvasCommand = {
+  //     id: '1',
+  //     type: TOOL_TYPE.simple,
+  //     category: TOOL_CATEGORY.commands,
+  //     command: COMMAND.setElevation,
+  //     commandArgs: elevation,
+  //     name: 'Cancel Run',
+  //     enabled: true,
+  //     hotkey: KEY_BINDING_ACTION.setElevation,
+  //     order: 0
+  //   };
+  //   this.contextMenuEvent.emit(event);
+  //   this.display = false;
+  // }
 
-  multiPageRun() {
-    const event: CanvasCommand = {
-      // Select Mode (default)
-      id: '0',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.commands,
-      command: COMMAND.endRun,
-      commandArgs: {continueRun: true},
-      name: 'End Run',
-      tool: {},
-      cssIcon: 'lcc lcc-select',
-      svgIcon: null,
-      enabled: true,
-      default: true,
-      active: true,
-      allowAnnotations: true,
-      hotkey: KEY_BINDING_ACTION.endRun,
-      order: 0
-    };
+  // multiPageRun() {
+  //   const event: CanvasCommand = {
+  //     // Select Mode (default)
+  //     id: '0',
+  //     type: TOOL_TYPE.simple,
+  //     category: TOOL_CATEGORY.commands,
+  //     command: COMMAND.endRun,
+  //     commandArgs: {continueRun: true},
+  //     name: 'End Run',
+  //     tool: {},
+  //     cssIcon: 'lcc lcc-select',
+  //     svgIcon: null,
+  //     enabled: true,
+  //     default: true,
+  //     active: true,
+  //     allowAnnotations: true,
+  //     hotkey: KEY_BINDING_ACTION.endRun,
+  //     order: 0
+  //   };
 
-    this.contextMenuEvent.emit(event);
-    this.display = false;
-  }
+  //   this.contextMenuEvent.emit(event);
+  //   this.display = false;
+  // }
 
   checkForMultipageLinks(objects) {
     let hasLink = false;

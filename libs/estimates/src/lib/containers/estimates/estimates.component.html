@@ -1,6 +1,13 @@
 <div class="row">
   <div class="col">
-    <mep-create *ngIf="!(estimatesExist$ | async)"></mep-create>
-    <mep-view *ngIf="estimatesExist$ | async"></mep-view>
+    <mep-create *ngIf="!(estimatesExist$ | async) && (loggingOut$ | async)"></mep-create>
+    <mep-view *ngIf="(estimatesExist$ | async) && (loggingOut$ | async)"></mep-view>
+    <div class="logout-container" *ngIf="!(loggingOut$ | async)">
+      <div class="logout-message">
+          Logging Out...
+          <img id="logoutSpinner" src="assets/images/yellowSpinner.gif" />
+      </div>
+
+    </div>
   </div>
 </div>

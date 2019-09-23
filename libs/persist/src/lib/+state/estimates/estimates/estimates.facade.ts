@@ -2,18 +2,18 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate } from './estimates.actions';
-import { skipUntil, filter, tap } from 'rxjs/operators';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
-
 
 @Injectable({
   providedIn: 'root'
 })
 export class EstimatesFacade {
-
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
+
   allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
+
+  selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
 
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
 
@@ -21,17 +21,25 @@ export class EstimatesFacade {
 
   selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));
 
+  isSelectedEstimateImperial$ = this.store.pipe(select(estimatesQuery.getIsSelectedEstimateImperial));
+
+  selectedEstimatePhysicalDrawings$ = this.store.select(estimatesQuery.getSelectedEstimatePhysicalDrawings);
+
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
   loadAll() {
     this.store.dispatch(new LoadEstimates());
   }
 
+  loadEstimate(id: string) {
+    this.store.dispatch(new LoadEstimate(id));
+  }
+
   createEstimate(estimate: Estimate) {
     this.store.dispatch(new CreateEstimate(estimate));
   }
 
-  editEstimate(estimate: Estimate){
+  editEstimate(estimate: Estimate) {
     this.store.dispatch(new EditEstimate(estimate));
   }
 
@@ -39,11 +47,16 @@ export class EstimatesFacade {
     this.store.dispatch(new EstimateSelected(id));
   }
 
-  deleteEstimate(id: string){
+  deleteEstimate(id: string) {
     this.store.dispatch(new EstimateDelete(id));
   }
 
   duplicateEstimate(model: DuplicateEstimateViewModel) {
     this.store.dispatch(new DuplicateEstimate(model));
+  }
+
+   //used by all estimate effects when api call fails
+   raiseApiError(errorMessage: any) {
+    this.store.dispatch(new ApiErrorEstimates(errorMessage));
   }
 }

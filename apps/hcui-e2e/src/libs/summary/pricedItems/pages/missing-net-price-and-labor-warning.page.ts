@@ -16,7 +16,7 @@ export class WarningsPage {
     showAllItemsLink = this.warningBox.element(by.css('[data-test="show-all-items-link"]'));
     showTheseItemsLink = this.warningBox.element(by.css('[data-test="show-items-link"]'))
     
-    isNetPriceWarningDisplayed(): promise.Promise<boolean> {
+    isNetPriceWarningDisplayed() {
         browser.executeScript('window.scrollTo(0,0);');
         return this.netPriceWarning.isDisplayed().then(() => {
             return true;
@@ -25,7 +25,7 @@ export class WarningsPage {
         })
     }
 
-    async isLaborWarningDisplayed(): promise.Promise<boolean> {
+    async isLaborWarningDisplayed() {
         await browser.executeScript('window.scrollTo(0,0);');
         return await this.laborWarning.isDisplayed().then(()=>{
             return true;
@@ -34,7 +34,7 @@ export class WarningsPage {
         })
     }
 
-    async isGridCellHighlighted(row, column: PricedItemsGridColumns): promise.Promise<boolean> {
+    async isGridCellHighlighted(row, column: PricedItemsGridColumns) {
         const pricedItemsPage = new PricedItemsPage();
         if (column === PricedItemsGridColumns.NetPrice) {
             browser.executeScript('arguments[0].scrollIntoView()', await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.NetPrice));
@@ -50,7 +50,7 @@ export class WarningsPage {
         }
     }
 
-    async getRowNumbersWithMissingNetPrice(): promise.Promise<number[]> {
+    async getRowNumbersWithMissingNetPrice() {
         const pricedItemsPage = new PricedItemsPage();
         const rowsWithMissingNetPrice = [];
 
@@ -65,7 +65,7 @@ export class WarningsPage {
         return rowsWithMissingNetPrice;
     }
 
-    async getRowsWithMissingNetPrice(): promise.Promise<number[]> {
+    async getRowsWithMissingNetPrice() {
         const pricedItemsPage = new PricedItemsPage();
         const rowsWithMissingNetPrice = [];
 
@@ -80,7 +80,7 @@ export class WarningsPage {
         return rowsWithMissingNetPrice;
     }
 
-    async getRowNumbersWithMissingLabor(): promise.Promise<number[]> {
+    async getRowNumbersWithMissingLabor() {
         const pricedItemsPage = new PricedItemsPage();
         const rowsWithMissingLabor = [];
 
@@ -96,7 +96,7 @@ export class WarningsPage {
         return rowsWithMissingLabor;
     }
 
-    async getNumberOfRowsWithMissingNetPrice(): promise.Promise<number> {
+    async getNumberOfRowsWithMissingNetPrice() {
         const pricedItemsPage = new PricedItemsPage();
         let noOfRowsWithMissingNetPrice = 0;
 
@@ -110,7 +110,7 @@ export class WarningsPage {
         return noOfRowsWithMissingNetPrice;
     }
 
-    async getNumberOfRowsWithMissingLabor(): promise.Promise<number> {
+    async getNumberOfRowsWithMissingLabor() {
         const pricedItemsPage = new PricedItemsPage();
         let noOfRowsWithMissingLabor = 0;
 
@@ -125,7 +125,7 @@ export class WarningsPage {
         return noOfRowsWithMissingLabor;
     }
 
-    async getTotalNumberOfRowsWithMissingInformation(): promise.Promise<number> {
+    async getTotalNumberOfRowsWithMissingInformation() {
         const pricedItemsPage = new PricedItemsPage();
         let noOfRowsWithMissingInformation = 0;
 

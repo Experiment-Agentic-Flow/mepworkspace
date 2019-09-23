@@ -1,15 +1,17 @@
 <input-label *ngIf="includeMagicLabel" [inputId]="id" [hasValue]="textInput.hasValue" [label]="label" [isCssMedium]="isCssMedium" [alwaysShowLabel]="alwaysShowLabel"></input-label>
 <div id="{{id}}Bar"
-     [ngClass]="[isCssMedium?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-border', isFlatBorder? 'text-input-div-flat-border': '']"
-     [style.border-bottom]="cssBorderBottom" [style.backgroundColor]="backgroundColor">
+     [ngClass]="[isCssMedium?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-flat-border']"
+     [style.border-bottom]="liveBorderBottom" [style.background-color]="liveBackgroundColor" [style.color]="liveColor">
     <div *ngIf="icon" [ngClass]="[(isSvgIcon)?'svgsize-small':'svg-size', (isSvgAlign)?'svg-align': '']">
         <mat-icon inline="true" [svgIcon]="iconIsMaterial ? null : icon" attr.aria-label="Icon">{{iconIsMaterial ? icon : ''}}</mat-icon>
     </div>
     <div *ngIf="!icon" style="width: 6px; height: 100%;">&nbsp;</div>
     <!-- focusout is better than blur since it can bubble up -->
-    <input #input [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'']" [style.backgroundColor]="backgroundColor"
-           [id]="id" [(ngModel)]="textInput.value" [maxlength]="maxLength" [placeholder]="placeHolder" [disabled]="disabled" [title]="title"
-           (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (focus)="onFocus()" (focusout)="onFocusOut()" autocomplete="off"/>
+    <input #input [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'']"
+           [id]="id" [(ngModel)]="textInput.value" [maxlength]="maxLength" [placeholder]="placeHolder" [disabled]="disabled" [title]="title" [readonly]="isReadOnly"
+           (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (click)="onFocus()" (focus)="onFocus()" (focusout)="onFocusOut()" autocomplete="off"
+           [style.background-color]="liveBackgroundColor"
+           [style.color]="liveColor"/>
     <div *ngIf="rightIcon" (click)="clickRightIcon()" style="cursor: pointer;" class="svg-size">
         <mat-icon inline="true" [svgIcon]="rightIconIsMaterial ? null : rightIcon" [ngClass]="(isCssMedium)?'svg-size-medium':''" attr.aria-label="Icon">{{rightIconIsMaterial ? rightIcon : ''}}</mat-icon>
     </div>

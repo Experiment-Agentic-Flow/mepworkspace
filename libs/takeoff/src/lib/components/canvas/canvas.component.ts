@@ -35,6 +35,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() activeAnnotations: any;
   @Input() activeDrawing: any;
   @Input() rotationChange: any;
+  @Input() tempAnnotations: any;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -45,7 +46,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   currentRotation = 0;
   resizeId = null;
   options = null;
-  @ViewChild('canvasContainer', { static: true }) canvasContainerElement: ElementRef;
+  @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
     const viewport = { height: 1000, width: 1680 };
@@ -214,8 +215,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
 
   processDrawingChange(drawing) {
-    if (drawing.rotation !== this.currentRotation && this.activeAnnotations.objects.length ===0) {
+    if (drawing.rotation !== this.currentRotation && this.tempAnnotations.length ===0) {
       this.currentRotation = drawing.rotation;
+      this.activeAnnotations = [];
       this.clearAnnotations();
     }
   }

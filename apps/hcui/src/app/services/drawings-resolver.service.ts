@@ -14,6 +14,8 @@ export class DrawingsResolverService implements Resolve<boolean> {
   }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+
+    
     this.drawingsFacade.loadAll();
     this.drawingsFacade.loadAllScales();
 

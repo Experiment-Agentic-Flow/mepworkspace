@@ -7,28 +7,21 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from "../../../common/twine-common.module";
 import { FormsModule } from "@angular/forms";
-import { MatIconModule, MatIcon } from "@angular/material/icon";
-import { DataEntryComponent } from "../../../common/DataEntryComponent";
-import { InputLabelComponent } from "../../../common/inputlabel/InputLabelComponent"
-import { TextInputLogic, TextInputLogicMode } from "../../../common/textinput/TextInputLogic";
-import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent"
-import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent"
+import { MatIconModule } from "@angular/material/icon";
+import { TextInputLogicMode } from "../../../common/textinput/TextInputLogic";
 //import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
 //import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
-import { MockMatIconComponent } from "../../../../test/TestHelper"
 import { Store } from '@ngrx/store';
 
 import { ItemFormItemRowComponent } from './item-form-item-row.component';
 import { TestHelper } from '../../../../test/TestHelper';
 
-import { ItemRow,  ItemRowCollections } from "../ItemRowContainer/item-row";
+import { ItemRow } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
-import { DxAutocompleteComponent } from "devextreme-angular";
 import { DataEntryMode } from "../../../common/DataEntryLogic";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
@@ -73,7 +66,6 @@ describe(ItemFormItemRowComponent.name, () => {
 
     const wbsTypes = [];
     const costCenters = [];
-    const jcWbsItems = [];
     const formulas = [];
     const collections: {
         wbsTypes: WbsType[];

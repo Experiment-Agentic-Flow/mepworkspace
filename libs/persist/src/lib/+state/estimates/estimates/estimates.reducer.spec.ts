@@ -1,11 +1,5 @@
 import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess } from './estimates.actions';
-import {
-  EstimatesState,
-
-  initialStateEst,
-  estimatesReducer
-
-} from './estimates.reducer';
+import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate } from './models/estimate';
 
 describe('Estimates Reducer', () => {
@@ -13,32 +7,33 @@ describe('Estimates Reducer', () => {
   let createEstimates;
 
   beforeEach(() => {
-     createEstimates = (id: string, //uniqueid
+    createEstimates = (id: string, //uniqueid
       name: string,
       isDeleted: boolean,
       measurementSystem: MeasurementSystem,
       projectId: string,
       estimateid: string,
       estimatorName: string,
-      dueDate: Date ): Estimate => ({
-      id,
-      name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
-      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
-      dueDate: dueDate,
-      createdDate: new Date(),
-      laborUnits: null,
-      priceUpdateAvailable: null,
-      datePriceUpdateAvailable: new Date()
-    });
+      dueDate: Date): Estimate => ({
+        id,
+        name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
+        projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
+        dueDate: dueDate,
+        createdDate: new Date(),
+        laborUnits: null,
+        priceUpdateAvailable: null,
+        datePriceUpdateAvailable: new Date(),
+        physicalDrawings: []
+      });
   });
 
   describe('valid Estimates actions ', () => {
     it('should return set the list of known Estimates', () => {
-      const estimatess = [
-        createEstimates('PRODUCT-AAA', 'name', false,MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+      const estimates = [
+        createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
         createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date())
       ];
-      const action = new EstimatesLoaded(estimatess);
+      const action = new EstimatesLoaded(estimates);
       const result: EstimatesState = estimatesReducer(initialStateEst, action);
       const selId: string = getEstimatesId(result.estimateList[1]);
 
@@ -50,12 +45,14 @@ describe('Estimates Reducer', () => {
 
   describe('EstimateFirstDrawingLoaded', () => {
     it('should set the firstDrawingThumbUri on the correct estimate', () => {
-      const state: EstimatesState = <any>{ estimateList: [
-        { id: 'estimate-1' },
-        { id: 'estimate-2' },
-        { id: 'estimate-3' },
-        { id: 'estimate-4' }
-      ] };
+      const state: EstimatesState = <any>{
+        estimateList: [
+          { id: 'estimate-1' },
+          { id: 'estimate-2' },
+          { id: 'estimate-3' },
+          { id: 'estimate-4' }
+        ]
+      };
 
       const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: 'http://www.example.com/image.jpg' }))
 
@@ -69,12 +66,14 @@ describe('Estimates Reducer', () => {
     });
 
     it('should set the firstDrawingThumbUri to null if payload has thumbnailPath == null', () => {
-      const state: EstimatesState = <any>{ estimateList: [
-        { id: 'estimate-1' },
-        { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg' },
-        { id: 'estimate-3' },
-        { id: 'estimate-4' }
-      ] };
+      const state: EstimatesState = <any>{
+        estimateList: [
+          { id: 'estimate-1' },
+          { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg' },
+          { id: 'estimate-3' },
+          { id: 'estimate-4' }
+        ]
+      };
 
       const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: null }));
 
@@ -98,15 +97,30 @@ describe('Estimates Reducer', () => {
   });
 
   describe('LoadEstimateSuccess', () => {
-    it('should replace the existing estimate', ()=> {
-      const state = { estimateList: [
-        { id: 'estimate-id-1', name: 'existing-estimate-1' },
-        { id: 'estimate-id-2', name: 'existing-estimate-2' }
-      ] }
-      const result = estimatesReducer(<any>state, new LoadEstimateSuccess(<any>{ id: 'estimate-id-1', name: 'latest-estimate-1' }));
+    it('should replace the existing estimate', () => {
+      const state = {
+        estimateList: [
+          { id: 'estimate-id-1', name: 'existing-estimate-1' },
+          { id: 'estimate-id-2', name: 'existing-estimate-2' }
+        ]
+      }
+      const result = estimatesReducer(<any>state, new LoadEstimateSuccess(<any>{
+        id: 'estimate-id-1', name: 'latest-estimate-1',
+        physicalDrawings: [
+          { id: '1', name: 'Test Drawing 1', code: '1234' },
+          { id: '2', name: 'Test Drawing 2', code: '456' },
+          { id: '3', name: 'Test Drawing 3', code: '678' },
+        ]
+      }));
 
       expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
-        <any>{ id: 'estimate-id-1', name: 'latest-estimate-1' },
+        <any>{
+          id: 'estimate-id-1', name: 'latest-estimate-1', physicalDrawings: [
+            { id: '1', name: 'Test Drawing 1', code: '1234' },
+            { id: '2', name: 'Test Drawing 2', code: '456' },
+            { id: '3', name: 'Test Drawing 3', code: '678' },
+          ]
+        },
         <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }
       ]));
     });

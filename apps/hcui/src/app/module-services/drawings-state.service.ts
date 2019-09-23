@@ -1,27 +1,33 @@
 import { Injectable } from "@angular/core";
-
 import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
-
-import { EstimatesFacade, AuthFacade, TakeoffService, LicenseFacade } from "@hcworkspace/persist";
+import { EstimatesFacade, AuthFacade, TakeoffService, LicenseFacade, PhysicalDrawing, Estimate } from "@hcworkspace/persist";
 import { StateService } from "@hcworkspace/drawings";
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
+  physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
   selectedEstimateId$: Observable<string>;
+  selectedEstimate$: Observable<Estimate>;
+  selectedEstimateLoaded$: Observable<boolean>;
   accessToken$: Observable<string>;
+  isSelectedEstimateImperial$: Observable<boolean>;
 
   constructor(
     licenseFacade: LicenseFacade,
-    estimatesFacade: EstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
     private authFacade: AuthFacade,
     private takeoffService: TakeoffService) {
 
     super();
-    this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
+    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = this.estimatesFacade.selectedEstimates$;
+    this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.accessToken$ = authFacade.token$;
     this.featureFlags$ = licenseFacade.featureFlagData$;
+    this.physicalDrawings$ = estimatesFacade.selectedEstimatePhysicalDrawings$;
+    this.isSelectedEstimateImperial$ = estimatesFacade.isSelectedEstimateImperial$;
   }
 
   clearSession() {
@@ -32,5 +38,13 @@ export class DrawingsStateService extends StateService {
     return this.takeoffService.getAllTakeoffByDrawingId(id).pipe(
       map(takeoff => takeoff.length < 1)
     );
+  }
+
+  saveEstimate(estimate: Estimate) {
+    this.estimatesFacade.editEstimate(estimate);
+  }
+
+  loadEstimate(id: string) {
+    this.estimatesFacade.loadEstimate(id);
   }
 }

@@ -11,7 +11,7 @@ import { TwineCommonModule } from "../../common/twine-common.module";
 import { TestHelper } from "../../../test/TestHelper"
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
-import { CostLibraryComponent } from './cost-library.component';
+import { CostLibraryComponent, LibraryMock } from './cost-library.component';
 import { ChipPanelComponent } from '../../components/costlibraries/chip-panel/chip-panel.component';
 import { ChipComponent } from '../../components/costlibraries/chip/ChipComponent';
 import { ItemsContainerComponent } from '../../components/costlibraries/ItemsContainer/ItemsContainerComponent';
@@ -38,7 +38,6 @@ describe(CostLibraryComponent.name, () => {
   let fixture: ComponentFixture<CostLibraryComponent>;
   // Cost center panel id
   const ccpId = "panelCostCenters";
-  const wtpId = "panelWbsTypes";
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -140,7 +139,7 @@ describe(CostLibraryComponent.name, () => {
 
     item.costs["code1"] = cost;
 
-    var mock = component.createMockLibrary("test");
+    var mock = LibraryMock.createMockLibrary("test");
     component.library = LibraryDataVM.fromDto(dto, mock.systemWbsTypes, mock.systemWbses, mock.systemCostTypes);
     component.setBreadcrumbs(dto.name);
     fixture.detectChanges();
@@ -161,7 +160,7 @@ describe(CostLibraryComponent.name, () => {
 
   // Just for code coverage since createMockLibrary introduces lots of code
   it("can display mock library", () => {
-    component.createMockLibrary(LibraryDataVM.sampleId);
+    LibraryMock.createMockLibrary(LibraryDataVM.sampleId);
     fixture.detectChanges();
     expect(component.showFilter).toBeFalsy();
   });
@@ -196,6 +195,35 @@ describe(CostLibraryComponent.name, () => {
     item.costs["code1"] = {code: "code1", costType: {id: "2"} as CostTypeVM} as CostVM;
     result = CostLibraryComponent.filterByCostCategory(item, "costs", filterColumnValues);
     expect(result).toBeTruthy();
+  });
+
+  it("can update cost types in items", () => {
+    const library = new LibraryDataVM();
+    library.systemCostTypes = [];
+    library.items = [];
+
+    let ctVm = new CostTypeVM();
+    ctVm.id = "1";
+    ctVm.code = "Labor";
+    library.systemCostTypes.push(ctVm);
+
+    ctVm = new CostTypeVM();
+    ctVm.id = "2";
+    ctVm.code = "Other";
+    ctVm.isDeleted = true;
+    library.systemCostTypes.push(ctVm);
+
+    let item = new ItemVM();
+    item.costs = {};
+    library.items.push(item);
+
+    item.costs["Labor"] = new CostVM();
+    item.costs["Other"] = new CostVM();
+
+    library.updateItemCostTypes();
+
+    expect(library.itemUsesCostTypeByCode("Labor")).toBeTruthy();
+    expect(library.itemUsesCostTypeById("2")).toBeTruthy();
   });
 
   // Auto test will cover filtering w/ user interaction

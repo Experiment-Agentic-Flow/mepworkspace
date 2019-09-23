@@ -6,7 +6,7 @@ import { CommandRouter } from "../../common/ui-commands/services/CommandRouter"
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
 import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, RibbonColorPickerCommand } from "../../common/ribbonbar/RibbonCommands"
 
-import { EstimateDataVM } from "apps/twineui/src/app/viewModel/estimatedata";
+import { EstimateVM } from "apps/twineui/src/app/viewModel/estimate-vm";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -17,7 +17,7 @@ import { EstimateDataVM } from "apps/twineui/src/app/viewModel/estimatedata";
   ]
 })
 export class EstimateComponent{
-  estimate: EstimateDataVM;
+  estimate: EstimateVM;
 
   // The only menu item since TWINE just needs toolbar (for now)
   menuItem: RibbonMenuCommand;
@@ -30,10 +30,10 @@ export class EstimateComponent{
 
   ngOnInit() {
     this.sub = this.route.params.subscribe(params => {
-        this.estimate = new EstimateDataVM();
+        this.estimate = new EstimateVM();
         const estimateId = params['estimateId'];
         this.estimate.id = estimateId;
-        this.estimate.name = estimateId != EstimateDataVM.sampleId? `Estimate ${estimateId}` : "Sample Estimate";
+        this.estimate.name = estimateId != EstimateVM.sampleId? `Estimate ${estimateId}` : "Sample Estimate";
     
         // TypeScript strings of MockData can be set here (or in SpreadsheetComponent's)
         if (!this._commandInfo.entries){

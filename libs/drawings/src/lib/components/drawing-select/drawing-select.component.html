@@ -8,14 +8,13 @@
     </ng-template>
 
     <ng-template ng-footer-tmp data-test="footer-template">
-
       <div *ngIf="showUploadDrawing$ | async" style="text-align: left" data-test="upload-drawing" id="upload-drawing">
         <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
       </div>
 
       <div *featureToggle="'TruEst_Drawings_PhysicalDrawingList'">
         <div *ngIf="manageDrawings" style="text-align: left">
-          <a [routerLink]="" (click)="showManageDrawings$.next(true)" data-test="manage-drawings-option">Manage Drawing List</a>
+          <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-drawings-option">Manage Drawing List</a>
         </div>
       </div>
     </ng-template>
@@ -23,48 +22,47 @@
 
   <dx-popup [width]="670" [height]="600" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true" [(visible)]="popupVisible">
 
-    <div *dxTemplate="let data of 'content'" class="allowScrolling fill-modal-space">
-
-      <div class="card upload-card">
-        <div class="card-body">
-        <div class="row">
-          <div class="col text-center upload-title">Upload your drawings</div>
-        </div>
-        <div class="uploader-holder">
-          <mep-file-upload
-            [uploadUrl]="uploadUrl"
-            [httpHeaders]="headers$ | async"
-            (uploaded)="fileUploadComplete($event)"
-            (uploadError)="fileUploadError($event)" >
-          </mep-file-upload>
-        </div>
-        <div class="row search-list-holder">
-          <div class="col">
-            <mep-drawings-list
-              [drawings]="sortedDigitalDrawings$ | async"
-              [mepBusy]="loadDrawingsBusy$ | async"
-              mepBusySize="large"
-              mepBusyPosition="top">
-            </mep-drawings-list>
+    <div *dxTemplate="let data of 'content'" class="fill-modal-space">
+      <dx-scroll-view [useNative]='true'>
+        <div class="card upload-card">
+          <div class="card-body">
+          <div class="row">
+            <div class="col text-center upload-title">Upload your drawings</div>
+          </div>
+          <div class="uploader-holder">
+            <mep-file-upload
+              [uploadUrl]="uploadUrl"
+              [httpHeaders]="headers$ | async"
+              (uploaded)="fileUploadComplete($event)"
+              (uploadError)="fileUploadError($event)" >
+            </mep-file-upload>
+          </div>
+          <div class="row search-list-holder">
+            <div class="col">
+              <mep-drawings-list
+                [drawings]="sortedDigitalDrawings$ | async"
+                [mepBusy]="loadDrawingsBusy$ | async"
+                mepBusySize="large"
+                mepBusyPosition="top">
+              </mep-drawings-list>
+            </div>
+          </div>
           </div>
         </div>
-        </div>
-      </div>
+      </dx-scroll-view>
     </div>
   </dx-popup>
 
-  <dx-popup [width]="550" [height]="420" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="true"
-    [showCloseButton]="false" [visible]="showManageDrawings$ | async" (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup" >
-      <div *dxTemplate="let data of 'content'" class="popup-content">
-
-        <div class="popup-content-body">
-          <mep-manage-drawings></mep-manage-drawings>
-        </div>
-
-        <div class="popup-content-footer">
-            <dx-button class="btn btn-secondary --small" data-test="cancel-changes" text="Cancel" (onClick)="showManageDrawings$.next(false)"></dx-button>
-            <dx-button class="btn btn-primary --small" data-test="save-changes" text="Save"></dx-button>
-        </div>
-      </div>
+  <dx-popup [width]="550" [height]="440" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [showCloseButton]="false" [visible]="showManageDrawings$ | async" (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
+    <div *dxTemplate="let data of 'content'">
+  
+      <mep-manage-drawings *ngIf="showManageDrawings$ | async"
+        (onSave)="savePhysicalDrawings($event)"
+        (onCancel)="cancelPhysicalDrawings()"
+      >
+      </mep-manage-drawings>
+  
+    </div>
   </dx-popup>
 </feature-toggle-provider>

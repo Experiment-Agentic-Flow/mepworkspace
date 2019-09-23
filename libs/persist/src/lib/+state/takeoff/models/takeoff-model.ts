@@ -15,3 +15,14 @@ export interface TakeoffViewModel {
   primaryPayload: CanvasObject[];
   secondaryPayload?: AuditTrailRecord;
 }
+
+export interface TakeoffView
+{
+    auditList: TakeoffDataModel[];
+    takeoffRecords: string[];
+    canvasRecords: string[];
+    totalPrice: number;
+    totalLabor: number;
+    message: string;
+}
+

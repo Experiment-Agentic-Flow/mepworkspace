@@ -74,7 +74,7 @@ export class SearchItemComponent implements OnInit {
       results.forEach(x=>{
         x.base64Image = 'data:image/png;base64,'+x.base64Image;
       });
-      this.searchResults = results;
+      this.searchResults = results as SearchResultsViewModel[];
     });
 
     this.showSearchResults = true;

@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { CosttypesPartialState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
-import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType } from './costtypes.actions';
+import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType } from './costtypes.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 //import { CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
@@ -40,5 +40,9 @@ export class CosttypesFacade {
 
   duplicateCostType(costType: CostTypeDto) {
     this.store.dispatch(new DuplicateCostType(costType));
+  }
+
+  restoreCostType(costType: CostTypeDto) {
+    this.store.dispatch(new RestoreCostType(costType));
   }
 }

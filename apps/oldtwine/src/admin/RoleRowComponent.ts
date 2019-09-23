@@ -4,7 +4,7 @@ import { DropdownItem } from "../common/components/BaseDropdown";
 import { ErrorMessagesComponent } from "../common/components/ErrorMessagesComponent";
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { TextInputLogic } from "../common/components/TextInputLogic";
-import { WaitingTextLogic } from "../common/components/WaitingTextLogic";
+import { WaitingTextLogic } from "../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 import { RoleDto } from "../common/dto/Role";
 import { NomenclatureItems, NomenclatureManager } from "../common/localization/NomenclatureManager";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";

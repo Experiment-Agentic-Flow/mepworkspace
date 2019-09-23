@@ -73,34 +73,43 @@ describe('DrawingListItemComponent', () => {
     expect(rootElement.attributes.getNamedItem('id').value).toBe('drawing_23');
   });
 
-  describe('Preview drawing', () => { 
-    it('should emit the drawing model on the preview event when the drawing thumbnail has been selected', () => {
+  describe('Preview drawing',async () => { 
+    it('should emit the drawing model on the preview event when the drawing thumbnail has been selected', async () => {
       
-      component.drawing = <any>{ name: 'drawing-name' };
-    
-      const thumbnail = fixture.nativeElement.querySelector("[data-test='preview-container']");
-      thumbnail.dispatchEvent(new Event('click'));
+      component.drawing = <any>{ name: 'drawing-name', createdDate: '01-01-1971', isConverting:false };
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const emits=[];    
+      const thumbnail = fixture.debugElement.query(By.css("[data-test='preview-container']")).nativeElement;
+      await fixture.whenStable();
+
       component.previewDrawing.subscribe((model: DrawingListModel) => {
-        expect(model.name).toEqual('drawing-name');
+        emits.push(model.name);
       });
 
-      fixture.detectChanges();
+      thumbnail.dispatchEvent(new Event('click'));
+      expect(emits[0]).toEqual('drawing-name');
     });
 
   });
 
   describe('Delete drawing', () => {
 
-    it('should emit deleteDrawing when the delete icon is clicked', () => {
+    it('should emit deleteDrawing when the delete icon is clicked', async () => {
 
-      component.drawing = <any>{ id: 'drawing-id' };
-      const deleteButton = fixture.nativeElement.querySelector("[data-test='drawing-delete-button']");
-      component.deleteDrawing.subscribe(drawingId => {
-        expect(drawingId).toEqual(component.drawing.id);
-        fixture.detectChanges();
-        deleteButton.dispatchEvent(new Event('click'));
-
+      component.drawing = <any>{ id: 'drawing-id', createdDate: '01-01-1971' };
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const emits=[];
+      const deleteButton = fixture.debugElement.query(By.css("[data-test='drawing-delete-button']")).nativeElement;
+      component.deleteDrawing.subscribe(drawing => {
+        emits.push(drawing.id);
       });
+      
+      deleteButton.dispatchEvent(new Event('click'));
+
+      expect(emits[0]).toEqual('drawing-id');
     });
   });
 

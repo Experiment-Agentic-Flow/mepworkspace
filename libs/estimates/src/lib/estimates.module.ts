@@ -1,4 +1,3 @@
-
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
@@ -20,13 +19,10 @@ import { EffectsModule } from '@ngrx/effects';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 
-
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
-
-
 
 export const estimatesRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard],

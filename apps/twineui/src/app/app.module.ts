@@ -32,6 +32,7 @@ import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
 import { TwineCommonDirectivesModule } from 'libs/twine-libraries/src/lib/common/directives/twine-common-directives.module';
 import { TwineCommonSimpleControlsModule } from 'libs/twine-libraries/src/lib/common/simple-controls/twine-common-simple-controls.module';
+import { UiCommonModule } from '@hcworkspace/ui-common'
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -63,7 +64,8 @@ const env = browserWindow['__environment'] || {}
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
     AppRoutingModule,
-    TwineCommonModule
+    TwineCommonModule,
+    UiCommonModule
   ],
   bootstrap: [AppComponent]
 })

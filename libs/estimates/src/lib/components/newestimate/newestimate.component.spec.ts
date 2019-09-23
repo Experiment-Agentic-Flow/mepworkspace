@@ -59,7 +59,8 @@ describe('NewestimateComponent', () => {
       measurementSystem: null,
       laborUnits: null,
       priceUpdateAvailable: false,
-      datePriceUpdateAvailable: new Date()
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     };
 
     const allEstimates = [est];
@@ -93,7 +94,8 @@ describe('NewestimateComponent', () => {
       measurementSystem: null,
       laborUnits: null,
       priceUpdateAvailable: false,
-      datePriceUpdateAvailable: new Date()
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     };
 
     const allEstimates = [est];

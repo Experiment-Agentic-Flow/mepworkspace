@@ -43,13 +43,14 @@
         "ccValidInput4": "Central",
         "caseSensitiveInput": "CENTRAL",
         "editedCC": "NorthC",
+        "caseSensitiveInputEdit": "a",
         "defaultCLName": "Cost Library",
         "editedCCWithLeadingTrailingSpaces": " A "
     },
     "errorString": {
-        "duplicationErrorCC": "Duplicate cost centers not permitted",
-        "blankCostCenter": "Cost center/location cannot be blank",
-        "maxLength": "Cost center/location can not exceed 30 characters",
+        "duplicationErrorCC": "Duplicate Cost Center names not permitted",
+        "blankCostCenter": "Name cannot be blank",
+        "maxLength": "Name cannot be more than 30 characters long",
         "duplicationErrorCLName": "Duplicate Cost Library names not permitted"
     }
 }

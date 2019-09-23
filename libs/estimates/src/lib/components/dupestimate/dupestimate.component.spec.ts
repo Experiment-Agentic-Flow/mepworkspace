@@ -81,7 +81,8 @@ describe('DupestimateComponent', () => {
       measurementSystem: null,
       laborUnits: null,
       priceUpdateAvailable: false,
-      datePriceUpdateAvailable: new Date()
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     };
 
     const allEstimates = [est];
@@ -114,7 +115,8 @@ describe('DupestimateComponent', () => {
       measurementSystem: null,
       laborUnits: null,
       priceUpdateAvailable: false,
-      datePriceUpdateAvailable: new Date()
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     };
 
     const allEstimates = [est];

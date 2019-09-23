@@ -76,7 +76,7 @@
 .fixed-left-panel {
   position: fixed;
   width:450px;
-  top: 50px;
+  top: 46px;
   left: 0;
   z-index: 1505;
 }
@@ -86,7 +86,7 @@
 }
 
 .expanded-left-panel {
-  height: calc(100% - 48px);
+  height: calc(100% - 44px);
 }
 
 .sidebar-controls{
@@ -97,4 +97,31 @@
 
 mep-takeoff-ticksheet {
   height: 100%;
+}
+
+.scale-edit {
+  display: inline-block;
+  font-size: 12px;
+  padding-left: 8px;
+}
+
+.edit-scale-card {
+  width: 350px;
+  bottom: 72px;
+  border-left-width: 0px;
+  border-radius: 0px;
+  box-shadow: none!important;
+}
+
+.edit-scale-close {
+  cursor: pointer;
+  padding-bottom: 8px;
+  width: 12px;
+  float:right;
+}
+
+.takeoff-holder {
+  margin-bottom: -40px;
+  height: calc(100% + 40px);
+  margin-right: -24px;
 }

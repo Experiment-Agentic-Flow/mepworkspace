@@ -1,33 +1,48 @@
 import { Component, OnInit, OnDestroy, Inject, LOCALE_ID } from '@angular/core';
-import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel } from '@hcworkspace/persist';
+import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel, COMMAND, CanvasCommandRequest, ToolsService, PicklistsFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { getLocaleCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
-import { Observable, BehaviorSubject, combineLatest, of } from 'rxjs';
+import * as _ from 'lodash';
+import { watch } from 'rxjs-watcher';
+import { TicksheetService } from '../../services/ticksheet.service';
 
 @Component({
   selector: 'mep-ticksheet',
   templateUrl: './ticksheet.component.html',
   styleUrls: ['./ticksheet.component.css']
 })
+
+//devnote: this component is in play only when the canvas is not present
 export class TicksheetComponent implements OnInit, OnDestroy {
 
   activeAuditTrail: AuditTrailRecord[] = null;
-  activeDrawing= null;
+
+  activeDrawing = null;
+  activeDrawing$ = this.drawingsFacade.selectedDrawing$;
+
   activeEstimate = null;
   activeCommand = null;
   alive = true;
-  drawingSub: any;
-  takeoffSub: any;
-  takeoffSubTest: any;
   currencyCode: string;
+
+  showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
+  showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(false);
+  loadTickSheetBusy$ = this.takeoffFacade.loaded$;
+  takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
+  takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
+  isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
+  sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
   constructor(
     private takeoffFacade: TakeoffFacade,
+    private toolsService: ToolsService,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private router: Router,
+    private ticksheetService: TicksheetService,
+    private picklistFacade: PicklistsFacade,
     @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
@@ -35,45 +50,30 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.activeEstimate = this.estimatesFacade.selectedEstimates$;
     this.activeCommand = this.takeoffFacade.activeCommand$;
 
-    this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
-      selectedDrawing => {
-        if (selectedDrawing) {
-          this.activeDrawing = selectedDrawing;
-          this.takeoffFacade.unloadTakeoff();
-          this.takeoffFacade.loadAll(selectedDrawing.id);
-        }
-        else {
-          this.takeoffFacade.unloadTakeoff();
-        }
+    this.streamDrawingSelected();
+    this.streamAuditTrail();
+  }
+
+
+  private streamDrawingSelected() {
+    this.drawingsFacade.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(selectedDrawing => {
+      if (selectedDrawing) {
+        this.activeDrawing = selectedDrawing;
+        this.takeoffFacade.unloadTakeoff();
+        this.takeoffFacade.loadAll(selectedDrawing.id);
       }
-    );
-
-    this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
-    .subscribe(([isLoaded, allTakeoffData]) => {
-      if (isLoaded) {
-        this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
-
-      }
-    });
-
-  this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive))
-    .subscribe((allTakeoff) => {
-      if (allTakeoff && allTakeoff.length > 0) {
-        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+      else {
+        this.takeoffFacade.unloadTakeoff();
       }
     });
   }
 
-
-  combineAuditTrail(allTakeoffData: TakeoffViewModel[]) {
-    let combinedAuditTrail: AuditTrailRecord[] = [];
-    combinedAuditTrail = [];
-    for (const obj of allTakeoffData) {
-      if (obj.secondaryPayload && obj.secondaryPayload.id) {
-        combinedAuditTrail.push(obj.secondaryPayload);
-      }
-    }
-    return combinedAuditTrail;
+  //devnote: this is the ticksheet grid datasource
+  private streamAuditTrail() {
+    this.takeoffFacade.auditTrail$.pipe(watch('ticksheetSmartContainerAuditTrail', 5000), takeWhile(() => this.alive))
+      .subscribe(data => {
+        this.activeAuditTrail = _.cloneDeep(data);
+      });
   }
 
   onTicksheetDataEvent(event: any) {
@@ -90,15 +90,37 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.takeoffFacade.saveTakeoff(objectToSave, null);
   }
 
-  onDrawingSelected(event: any) {
-    this.takeoffFacade.unloadTakeoff();
-    this.activeAuditTrail = null;
-    this.takeoffFacade.loadAll(event.id);
-    this.activeDrawing = event;
+  onTicksheetCanvasEvent(request: CanvasCommandRequest) {
+    this.processCommandRequest(request);
+
   }
 
-  onTicksheetEvent(event: any) {
-    this.takeoffFacade.addCanvasCommand(event.command);
+  processCommandRequest(request: CanvasCommandRequest) {
+    let command = null;
+
+    switch (request.command) {
+      case COMMAND.startRun:
+        command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
+        this.takeoffFacade.runStarted(request.commandArgs.takeoffId);
+        break;
+      case COMMAND.endRun:
+        command = this.toolsService.buildEndTakeoffCommand();
+        this.takeoffFacade.runEnded("");
+        break;
+      case COMMAND.cancelRun:
+        command = this.toolsService.buildCancelTakeoffCommand();
+        this.takeoffFacade.runCancelled("");
+        break;
+      case COMMAND.deleteByTakeoffId:
+        command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+        break;
+      default:
+        console.log('No handler for ticksheet canvas event' + request.command);
+        break;
+    }
+
+    if (command)
+      this.takeoffFacade.addCanvasCommand(command);
   }
 
   navigateSummary() {
@@ -106,9 +128,6 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.drawingSub.unsubscribe();
-    this.takeoffSub.unsubscribe();
-    this.takeoffSubTest.unsubscribe();
     this.alive = false;
   }
 

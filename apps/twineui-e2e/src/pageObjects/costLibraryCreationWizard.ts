@@ -3,12 +3,17 @@ import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
 import { Common } from "../utils/common.util";
 import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 import { Libraries } from "./librariesPage";
+import { SystemLevelTables } from "./systemLevelTable";
 
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const libraries = new Libraries();
+const systemLevelTables = new SystemLevelTables();
+
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCommon = require('../testData/commonData.json')
+const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json');
+
 const newCLName1 = common.fnRandomChar();
 const newCLName2 = common.fnRandomChar();
 const newCLName3 = common.fnRandomChar();
@@ -22,18 +27,18 @@ export class CostLibraryCreationWizard {
     wbsFieldLabel = element(by.id("cl-wizard-wbs-title"));
     wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
     wbsChipText = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
-    escIcon = element(by.className("ticons ticons-content_close close-button"));
+    escIcon = element(by.css("i[class='ticons ticons-content_close close-button']"));
     escText = element(by.css("div[class='esc-text'][id='esc-text']"));
     toggleButton = element(by.css("div[id='cost-center-toggle-button'] div i"));
     multiPricingTitle = element(by.id("multi-pricing-title"));
     multiPricingHintText = element(by.id("enable-multi-pricing"));
     costCenterFieldLabel = element(by.id("cl-wizard-costcenter-label"));
-    costCenterTextInput = element(by.css("input[id='textInput']"));
+    costCenterTextInput = element(by.id("cl-wizard-costcenter-input"));
     costCenterErrorMsg = element(by.id("cl-wizard-costcenterError"));
     borderBottomCC = element(by.className("chip-costCenter w-100 text-input-div"))
     addNewCCtext = element(by.id("add-new-cost-center-text"));
-    costCenterChips = element.all(by.css("div[class='text-input-div-border W-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
-    costCenterChipTexts = element.all(by.css("div[class='text-input-div-border W-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
+    costCenterChips = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
+    costCenterChipTexts = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
     removeIcon = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'] div:nth-child(3) mat-icon"));
     costCenterInEditState = element(by.css("text-input[class='chip-edtor']"));
     ccEditBar = element(by.css("div[class='text-input-div-medium text-input-div-border'][id*='editorBar']"));
@@ -57,7 +62,6 @@ export class CostLibraryCreationWizard {
             chip.getText().then((wbs) => {
                 const wbsUppercase = wbs.toUpperCase();
                 arr.push(wbsUppercase);
-                // MyGlobals.wbsChipsList = arr.sort();
                 MyGlobals.wbsChipsList = arr.sort();
             })
         })
@@ -67,7 +71,7 @@ export class CostLibraryCreationWizard {
     //Method to verify that the list of WBS chips displayed in the wbs bounding box matches the available WBS tables listed under system level table section
     async compareWBSChipListWithAvailableWBSTables(): Promise<void> {
         await this.retrieveListOfWBSChips();
-        expect(MyGlobals.wbsChipsList).toEqual(MyGlobals.availableWBSTablesList);
+            expect(MyGlobals.wbsChipsList).toEqual(MyGlobals.availableWBSTablesList);
     }
 
     //Method to verify the UX of a WBS chip in selected/de-selected state
@@ -196,12 +200,12 @@ export class CostLibraryCreationWizard {
     }
 
     //Method to make sure that duplicate cost centers are not allowed upon editing a cost center chip
-    ensureDuplicateCCIsNotAllowedUponEditing(): void {
+    ensureDuplicateCCIsNotAllowedUponEditing(duplicateName): void {
         browser.actions().doubleClick(this.costCenterChips.last()).perform();
         expect(this.costCenterInEditState.isDisplayed()).toBeTruthy();
         browser.sleep(2000)
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
-        browser.driver.switchTo().activeElement().sendKeys(jsonCostLibraryCreationWizard.textInput.editedCC);
+        browser.driver.switchTo().activeElement().sendKeys(duplicateName);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         // this.makeSureDuplicateCostCenterChipDisplaysErrorState(jsonCostLibraryCreationWizard.textInput.editedCC);
         common.borderBottomRed(this.borderBottomCC);
@@ -217,7 +221,7 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
         browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.input31Characters);
         common.borderBottomRed(this.ccEditBar);
-        browserWaitHelper.waitForTextToBePresentInElement(this.ccEditBarErrMsg, jsonCostLibraryCreationWizard.errorString.maxLength);
+        browserWaitHelper.waitForTextToBePresentInElement(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.maxLength);
         expect(this.nextButton.isEnabled()).toBeFalsy();
     }
 
@@ -317,7 +321,7 @@ export class CostLibraryCreationWizard {
     //Method to ensure that leading and trailing spaces are trimmed in cost center field
     ensureLeadingAndTrailingSpacesAreTrimmed(singleCharInput): void {
         const title = singleCharInput
-        const costCenter = element(by.css("div[class='text-input-div-border W-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "']"));
+        const costCenter = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "']"));
         expect(costCenter.isPresent()).toBeTruthy().then(() => {
             this.crossVerifyLeadingAndTrailingSpacesAreTrimmed(singleCharInput);
         })
@@ -346,9 +350,9 @@ export class CostLibraryCreationWizard {
     //Method to ensure the presence of newly added cost center chip
     verifyPresenceOfNewlyAddedCostCenterChip(newCostCenter): void {
         const title = newCostCenter;
-        const costCenter = element(by.css("div[class='text-input-div-border W-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "']"));
+        const costCenter = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "']"));
         expect(costCenter.isPresent()).toBeTruthy();
-        const removeIcon = element(by.css("div[class='text-input-div-border W-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "'] div mat-icon"));
+        const removeIcon = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "'] div mat-icon"));
         expect(removeIcon.isPresent()).toBeTruthy();
     }
 

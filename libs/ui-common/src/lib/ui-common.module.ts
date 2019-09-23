@@ -6,6 +6,7 @@ import { UiCommonComponent } from './containers/ui-common/ui-common.component';
 import { Route, RouterModule } from '@angular/router';
 import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-info-box.component'
+import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
 
 export const uiCommonRoutes: Route[] = [
   {path: '', component: UiCommonComponent, canActivate: [MepAuthGuard]}
@@ -13,8 +14,8 @@ export const uiCommonRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule, RouterModule],
-  declarations: [TrimbleButtonComponent, TrimbleInputfieldComponent, TrimbleInfoBoxComponent, UiCommonComponent
+  declarations: [TrimbleButtonComponent, TrimbleInputfieldComponent, TrimbleInfoBoxComponent, UiCommonComponent, UiVersionBannerComponent
   ],
-  exports:[TrimbleButtonComponent, TrimbleInputfieldComponent, TrimbleInfoBoxComponent]
+  exports:[TrimbleButtonComponent, TrimbleInputfieldComponent, TrimbleInfoBoxComponent, UiVersionBannerComponent]
 })
 export class UiCommonModule {}
