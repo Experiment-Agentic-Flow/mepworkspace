@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild, EventEmitter, Output } from '@angular/core';
-import { DxFormComponent } from 'devextreme-angular';
+import { Component, OnInit,  EventEmitter, ViewChild, Output, AfterViewInit } from '@angular/core';
+import { DxFormComponent, DxTextBoxComponent } from 'devextreme-angular';
 import { Observable, of, merge, timer } from 'rxjs';
 import { mapTo, delay, map, tap } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/persist';
@@ -9,8 +9,8 @@ import { LicenseFacade } from '@hcworkspace/persist';
   templateUrl: './mcaa-authentication.component.html',
   styleUrls: ['./mcaa-authentication.component.scss']
 })
-export class McaaAuthenticationComponent implements OnInit {
-  @ViewChild(DxFormComponent, { static: true }) mcaaAuthenticationForm: DxFormComponent;
+export class McaaAuthenticationComponent implements OnInit, AfterViewInit {
+  @ViewChild("authenticationCodeTextBoxRef", {static:false}) authenticationCodeTextBox: DxTextBoxComponent;
 
   validMcaaTokenFormat = false;
   showAuthenticating = false;
@@ -29,6 +29,10 @@ export class McaaAuthenticationComponent implements OnInit {
   }
 
   ngOnInit() {
+  }
+
+  ngAfterViewInit() {
+    this.authenticationCodeTextBox.instance.focus();
   }
 
   private isValidMcaaTokenFormat(){
