@@ -8,17 +8,17 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Direct Labor Footer Navigation Labor', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToCreateEstimate();
+        await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,23 +27,23 @@ describe('Closeout Labor Direct Labor Footer Navigation Labor', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should navigate back to the main labor screen and verify Direct Labor is displayed',
-        () => {
+        async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+            let closeoutHelper = await new CloseoutHelper();
 
-            closeoutHelper.closeoutLaborDirectLaborFooterNavigationLabor();
+            await closeoutHelper.closeoutLaborDirectLaborFooterNavigationLabor();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborFooterNavigationLabor()).toBe('Direct Labor');
+            expect(await closeoutHelper.verifyCloseoutLaborDirectLaborFooterNavigationLabor()).toBe('Direct Labor');
              
     });
 

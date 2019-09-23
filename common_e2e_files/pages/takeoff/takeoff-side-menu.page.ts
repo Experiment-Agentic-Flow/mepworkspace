@@ -34,111 +34,123 @@ export class TakeoffSideMenuPage {
 
 
 
-    public getTextFromStartTakeoffButton(): any {
+    public async getTextFromStartTakeoffButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.startTakeoffButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.startTakeoffButton);
 
-        return this.startTakeoffButton.getText();
-
-    };
-
-    public clickSetScaleDropdownEditorIcon(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.setScaleDropdownEditorIcon);
-
-        this.setScaleDropdownEditorIcon.click();
+        return await this.startTakeoffButton.getText();
 
     };
 
-    public clickOneEigthEqualOneFootScaleDropdown(): any {
+    public async clickSetScaleDropdownEditorIcon(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.oneEigthEqualOneFootScaleDropdown);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.setScaleDropdownEditorIcon);
 
-        this.oneEigthEqualOneFootScaleDropdown.click();
-
-    };
-
-    public clickSetScaleButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.setScaleButton);
-
-        this.setScaleButton.click();
+        await this.setScaleDropdownEditorIcon.click();
 
     };
 
-    public clickPicklistLink(): any {
+    public async clickOneEigthEqualOneFootScaleDropdown(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.picklistLink);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.oneEigthEqualOneFootScaleDropdown);
 
-        this.picklistLink.click();
-
-    };
-
-    public clickStartTakeoffButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.startTakeoffButton);
-
-        this.startTakeoffButton.click();
+        await this.oneEigthEqualOneFootScaleDropdown.click();
 
     };
 
-    public clickCopperTypeLPressDropdownItem(): any {
+    public async clickSetScaleButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.copperTypeLPressDropdownItem);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.setScaleButton);
+
+        await this.setScaleButton.click();
+
+    };
+
+    public async clickPicklistLink(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.picklistLink);
+
+        await this.picklistLink.click();
+
+    };
+
+    public async clickStartTakeoffButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.startTakeoffButton);
+
+        await this.startTakeoffButton.click();
+
+    };
+
+    public async clickCopperTypeLPressDropdownItem(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.copperTypeLPressDropdownItem);
         
-        this.copperTypeLPressDropdownItem.click();
+        await this.copperTypeLPressDropdownItem.click();
 
     };
 
-    public clickItemDescriptionDropdown(): any {
+    public async clickItemDescriptionDropdown(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.itemDescriptionDropdown);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.itemDescriptionDropdown);
         
-        this.itemDescriptionDropdown.click();
+        await this.itemDescriptionDropdown.click();
 
     };
 
-    public clickUnionPxPM2960ZLDropdownItem(): any {
+    public async clickUnionPxPM2960ZLDropdownItem(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.unionPxPM2960ZLDropdownItem);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.unionPxPM2960ZLDropdownItem);
         
-        this.unionPxPM2960ZLDropdownItem.click();
+        await this.unionPxPM2960ZLDropdownItem.click();
         
     };
     
-    public clickSizeDropdownEditorIcon(): any {
+    public async clickSizeDropdownEditorIcon(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.sizeDropdownEditorIcon);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.sizeDropdownEditorIcon);
         
-        this.sizeDropdownEditorIcon.click();
+        await this.sizeDropdownEditorIcon.click();
 
     };
 
-    public clickSizeOfOneAndOneHalfDropdownItem(): any {
+    public async clickSizeOfOneAndOneHalfDropdownItem(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.sizeOfOneAndOneHalfDropdownItem);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.sizeOfOneAndOneHalfDropdownItem);
        
-        this.sizeOfOneAndOneHalfDropdownItem.click();
+        await this.sizeOfOneAndOneHalfDropdownItem.click();
 
     };
 
-    public clickNextSummaryButton(): any {
+    public async clickNextSummaryButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.nextSummaryButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.nextSummaryButton);
        
-        this.nextSummaryButton.click();
+        await this.nextSummaryButton.click();
 
     };
     

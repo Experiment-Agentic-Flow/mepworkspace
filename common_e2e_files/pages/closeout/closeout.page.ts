@@ -31,102 +31,113 @@ export class CloseoutPage {
 
 
     
-    public returnLaborTabName(): any {
+    public async returnLaborTabName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.laborTab);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.laborTab);
 
-        return this.laborTab.getText();
-
-    };
-
-    public returnRentalEquipmentTabName(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.rentalEquipmentTab);
-
-        return this.rentalEquipmentTab.getText();
+        return await this.laborTab.getText();
 
     };
 
-    public returnGeneralExpensesTabName(): any {
+    public async returnRentalEquipmentTabName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.generalExpensesTab);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.rentalEquipmentTab);
 
-        return this.generalExpensesTab.getText();
-
-    };
-
-    public returnSubContractorsTabName(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.subContractorsTab);
-
-        return this.subContractorsTab.getText();
+        return await this.rentalEquipmentTab.getText();
 
     };
 
-    public returnFinalPricingTabName(): any {
+    public async returnGeneralExpensesTabName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.finalPricingTab);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.generalExpensesTab);
 
-        return this.finalPricingTab.getText();
-
-    };
-
-    public returnDirectLaborTitleName(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.directLaborTitle);
-
-        return this.directLaborTitle.getText();
+        return await this.generalExpensesTab.getText();
 
     };
 
-    public returnBreakdownFactoringTitleName(): any {
+    public async returnSubContractorsTabName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.breakdownFactoringTitle);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.subContractorsTab);
 
-        return this.breakdownFactoringTitle.getText();
-
-    };
-
-    public returnIndirectLaborTitleName(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.indirectLaborTitle);
-
-        return this.indirectLaborTitle.getText();
+        return await this.subContractorsTab.getText();
 
     };
 
-    public clickDirectLaborStartButton(): any {
+    public async returnFinalPricingTabName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.directLaborStartButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.finalPricingTab);
 
-        this.directLaborStartButton.click();
-
-    };
-
-    public clickIndirectLaborStartButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.indirectLaborStartButton);
-
-        this.indirectLaborStartButton.click();
+        return await this.finalPricingTab.getText();
 
     };
 
-    public clickBreakdownFactoringStartButton(): any {
+    public async returnDirectLaborTitleName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.breakdownFactoringStartButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.directLaborTitle);
 
-        this.breakdownFactoringStartButton.click();
+        return await this.directLaborTitle.getText();
+
+    };
+
+    public async returnBreakdownFactoringTitleName(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.breakdownFactoringTitle);
+
+        return await this.breakdownFactoringTitle.getText();
+
+    };
+
+    public async returnIndirectLaborTitleName(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.indirectLaborTitle);
+
+        return await this.indirectLaborTitle.getText();
+
+    };
+
+    public async clickDirectLaborStartButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.directLaborStartButton);
+
+        await this.directLaborStartButton.click();
+
+    };
+
+    public async clickIndirectLaborStartButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.indirectLaborStartButton);
+
+        await this.indirectLaborStartButton.click();
+
+    };
+
+    public async clickBreakdownFactoringStartButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.breakdownFactoringStartButton);
+
+        await this.breakdownFactoringStartButton.click();
 
     };
 

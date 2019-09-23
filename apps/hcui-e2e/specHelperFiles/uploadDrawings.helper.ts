@@ -8,21 +8,23 @@ export class UploadDrawingsHelper {
     
     
 
-    public uploadSingleFileDrawingName(): any {
+    public async uploadSingleFileDrawingName(): Promise<any> {
 
-        let uploadDrawingsPage = new UploadDrawingsPage();
+        //let uploadDrawingsPage = await new UploadDrawingsPage();
+        const uploadDrawingsPage = new UploadDrawingsPage();
         let drawingName = 'AutoCountDrawingPDF.pdf';        
 
-        uploadDrawingsPage.uploadFile(drawingName);
+        await uploadDrawingsPage.uploadFile(drawingName);
 
     };
 
-    public verifyUploadSingleFileDrawingName(): any {
+    public  async verifyUploadSingleFileDrawingName(): Promise<any> {
 
-        let uploadDrawingsPage = new UploadDrawingsPage();
+        //let uploadDrawingsPage = new UploadDrawingsPage();
+        const uploadDrawingsPage = new UploadDrawingsPage();
         let rowNumber = 0;
                 
-        return uploadDrawingsPage.getDrawingName(rowNumber);
+        return  await uploadDrawingsPage.getDrawingName(rowNumber);
 
     };
  

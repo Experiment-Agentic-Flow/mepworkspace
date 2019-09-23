@@ -17,27 +17,29 @@ export class EstimateHelper {
     
     
     
-    public createFirstEstimate(): any {
+    public async createFirstEstimate(): Promise<any> {
 
-        let createEstimatePage = new CreateEstimatePage();
+        //let createEstimatePage = await new CreateEstimatePage();
+        const createEstimatePage = new CreateEstimatePage();
 
-        let todaysDateTime2 = new Date();
+        let todaysDateTime2 = await new Date();
         let jobNameUsedForTests = 'Automation First Estimate';
-        let estimateName = jobNameUsedForTests + ' : ' + todaysDateTime2.toLocaleString();
+        let estimateName = await jobNameUsedForTests + ' : ' + await todaysDateTime2.toLocaleString();
 
-        createEstimatePage.clickCreateYourFirstEstimatePageButton();
+        await createEstimatePage.clickCreateYourFirstEstimatePageButton();
         
-        this.helperForCreatingEstimate(estimateName);
+        await this.helperForCreatingEstimate(estimateName);
 
     };
 
-    private helperForCreatingEstimate(estimateName): any {
+    private async helperForCreatingEstimate(estimateName): Promise<any> {
 
-        let createEstimatePage = new CreateEstimatePage();
+        //let createEstimatePage = await new CreateEstimatePage();
+        const createEstimatePage = new CreateEstimatePage();
         
-        createEstimatePage.enterNameInEstimateNameTextbox(estimateName);
+        await createEstimatePage.enterNameInEstimateNameTextbox(estimateName);
 
-        createEstimatePage.enterEstimateIdInEstimateIDTextbox(estimateName);        
+        await createEstimatePage.enterEstimateIdInEstimateIDTextbox(estimateName);        
         
         //createEstimatePage.clickBidDateTimeCalendarIcon();
 
@@ -45,172 +47,200 @@ export class EstimateHelper {
 
         //createEstimatePage.clickDoneButton();        
 
-        createEstimatePage.clickUsCustomaryUnitsRadioButton();
+        await createEstimatePage.clickUsCustomaryUnitsRadioButton();
 
-        createEstimatePage.clickCreateEstimateButtonOnPopup();
-
-    };
-
-    public createEstimate(): any {
-
-        let createEstimatePage = new CreateEstimatePage();       
-
-        createEstimatePage.clickCreateEstimateButton();
-
-        this.helperForCreatingEstimate(EstimateHelper.estimateName);
+        await createEstimatePage.clickCreateEstimateButtonOnPopup();
 
     };
 
-    public verifyCreateEstimate(): any {
+    public async createEstimate(): Promise<any> {
 
-        let headerPage = new HeaderPage();
+        //let createEstimatePage = await new CreateEstimatePage();       
+        const createEstimatePage = new CreateEstimatePage();
 
-        return headerPage.getEstimateName();
+        await createEstimatePage.clickCreateEstimateButton();
+
+        await this.helperForCreatingEstimate(EstimateHelper.estimateName);
 
     };
 
-    private sharedStepsForDuplicateDeleteEditEstimate(): any {
+    public async verifyCreateEstimate(): Promise<any> {
 
-        let allEstimatesPage = new AllEstimatesPage();
-        let menuPage = new MenuPage();
+        //let headerPage = await new HeaderPage();
+        const headerPage =  new HeaderPage();
+
+        return await headerPage.getEstimateName();
+
+    };
+
+    private async sharedStepsForDuplicateDeleteEditEstimate(): Promise<any> {
+
+        //let allEstimatesPage = await new AllEstimatesPage();
+        const allEstimatesPage = new AllEstimatesPage();
+        //let menuPage = await new MenuPage();
+        const menuPage = new MenuPage();
 
         // need the captial E EstimateHelper to use the static variable estimateName
-        let estimateNameUsedInTest = EstimateHelper.estimateName;
+        //let estimateNameUsedInTest = await EstimateHelper.estimateName;
+        const estimateNameUsedInTest = EstimateHelper.estimateName;
 
-        this.createEstimate();
+        await this.createEstimate();
 
-        menuPage.clickBackToEstimatesLink();
+        await menuPage.clickBackToEstimatesLink();
 
-        allEstimatesPage.enterTextInfilterEstimatesTextbox(estimateNameUsedInTest);
+        await allEstimatesPage.enterTextInfilterEstimatesTextbox(estimateNameUsedInTest);
         
-        allEstimatesPage.clickElipsisIcon();
+        await allEstimatesPage.clickElipsisIcon();        
 
     };
 
-    public deleteEstimate(): any {
+    public async deleteEstimate(): Promise<any> {
 
-        let allEstimatesPage = new AllEstimatesPage();        
+        //let allEstimatesPage = await new AllEstimatesPage();
+        const allEstimatesPage = new AllEstimatesPage();
 
-        this.sharedStepsForDuplicateDeleteEditEstimate();
+        await this.sharedStepsForDuplicateDeleteEditEstimate();
 
-        allEstimatesPage.clickDeleteButton();
-
-        allEstimatesPage.clickAreYouSureDeleteButton();
-
-    };
-
-    private filterEstimateAndReturnCount(estimateName): any {
-
-        let allEstimatesPage = new AllEstimatesPage();        
-
-        allEstimatesPage.enterTextInfilterEstimatesTextbox(estimateName);
-
-        let countOfAllDrawingNames = allEstimatesPage.returnCountOfAllDrawingNames();
-
-        return countOfAllDrawingNames;
-
-    };
-
-    public verifyDeleteEstimate(): any {
-
-        // need the captial E EstimateHelper to use the static variable estimateName
-        let estimateNameUsedInTest = EstimateHelper.estimateName;
-
-        let countOfAllDrawingNames = this.filterEstimateAndReturnCount(estimateNameUsedInTest);
-
-        return countOfAllDrawingNames;        
-
-    };
-
-    public editEstimate(): any {
-
-        let allEstimatesPage = new AllEstimatesPage();
-        let createEstimatePage = new CreateEstimatePage();
-
-        // need the captial E EstimateHelper to use the static variable estimateName
-        let estimateNameUsedInTest = EstimateHelper.estimateName + ' Edited Name';
-
-        this.sharedStepsForDuplicateDeleteEditEstimate();
-
-        allEstimatesPage.clickEditButton();        
+        await allEstimatesPage.clickDeleteButton();
         
-        createEstimatePage.enterNameInEstimateNameTextbox(estimateNameUsedInTest);
+        await browser.sleep(1000);
 
-        createEstimatePage.clickCreateEstimateButtonOnPopup();
+        await allEstimatesPage.clickAreYouSureDeleteButton();
+        
+        //await browser.sleep(5000);
 
     };
 
-    public verifyEditEstimate(): any {
+    private async filterEstimateAndReturnCount(estimateName): Promise<any> {
+
+        //let allEstimatesPage = await new AllEstimatesPage();
+        const allEstimatesPage = new AllEstimatesPage();
+
+        await allEstimatesPage.enterTextInfilterEstimatesTextbox(estimateName);
+
+        let countOfAllDrawingNames = await allEstimatesPage.returnCountOfAllDrawingNames();
+
+        return await countOfAllDrawingNames;
+
+    };
+
+    public async verifyDeleteEstimate(): Promise<any> {
 
         // need the captial E EstimateHelper to use the static variable estimateName
-        let estimateNameUsedInTest = EstimateHelper.estimateName + ' Edited Name';
+        //let estimateNameUsedInTest = await EstimateHelper.estimateName;
+        const estimateNameUsedInTest = EstimateHelper.estimateName;
 
-        let countOfAllDrawingNames = this.filterEstimateAndReturnCount(estimateNameUsedInTest);
+        let countOfAllDrawingNames = await this.filterEstimateAndReturnCount(estimateNameUsedInTest);
 
-        return countOfAllDrawingNames;
+        return await countOfAllDrawingNames;        
 
     };
 
-    public deleteAllAuotmationEstimates(): any {
+    public async editEstimate(): Promise<any> {
 
-        let allEstimatesPage = new AllEstimatesPage();
+        //let allEstimatesPage = await new AllEstimatesPage();
+        const allEstimatesPage = new AllEstimatesPage();
+        //let createEstimatePage = await new CreateEstimatePage();
+        const createEstimatePage = new CreateEstimatePage();
 
-        let estimateNameUsedInTest = 'Automation Estimate';     
+        // need the captial E EstimateHelper to use the static variable estimateName
+        //let estimateNameUsedInTest = await EstimateHelper.estimateName + ' Edited Name';
+        const estimateNameUsedInTest = EstimateHelper.estimateName + ' Edited Name';
 
-        allEstimatesPage.enterTextInfilterEstimatesTextbox(estimateNameUsedInTest);
+        await this.sharedStepsForDuplicateDeleteEditEstimate();
 
-        allEstimatesPage.allDrawingNames.count().then(function(count) {
+        await allEstimatesPage.clickEditButton();        
+        
+        await createEstimatePage.enterNameInEstimateNameTextbox(estimateNameUsedInTest);
+
+        await createEstimatePage.clickCreateEstimateButtonOnPopup();
+
+    };
+
+    public async verifyEditEstimate(): Promise<any> {
+
+        // need the captial E EstimateHelper to use the static variable estimateName
+        //let estimateNameUsedInTest = await EstimateHelper.estimateName + ' Edited Name';
+        const estimateNameUsedInTest = EstimateHelper.estimateName + ' Edited Name';
+
+        let countOfAllDrawingNames = await this.filterEstimateAndReturnCount(estimateNameUsedInTest);
+
+        return await countOfAllDrawingNames;
+
+    };
+
+    public async deleteAllAuotmationEstimates(): Promise<any> {
+
+        //let allEstimatesPage = await new AllEstimatesPage();
+        const allEstimatesPage = new AllEstimatesPage();
+
+        //let estimateNameUsedInTest = 'Automation Estimate';     
+        const estimateNameUsedInTest = 'Automation Estimate';
+
+        await allEstimatesPage.enterTextInfilterEstimatesTextbox(estimateNameUsedInTest);
+
+        browser.sleep(10000);
+
+        await allEstimatesPage.allDrawingNames.count().then(function(count) {
             
             // loop through all and delete        
             for(let i = 0; i < count; i++) {
                 allEstimatesPage.clickElipsisIcon();
+                browser.sleep(10000);
                 allEstimatesPage.clickDeleteButton();
-                allEstimatesPage.clickAreYouSureDeleteButton();                
+                browser.sleep(10000);
+                allEstimatesPage.clickAreYouSureDeleteButton();
+                browser.sleep(10000);
             };
 
         });
 
     };
 
-    public verifyDeleteAllAuotmationEstimates(): any {
+    public async verifyDeleteAllAuotmationEstimates(): Promise<any> {
 
-        let estimateNameUsedInTest = 'Automation Estimate';
+        //let estimateNameUsedInTest = 'Automation Estimate';
+        const estimateNameUsedInTest = 'Automation Estimate';
 
-        let countOfAllDrawingNames = this.filterEstimateAndReturnCount(estimateNameUsedInTest);
+        let countOfAllDrawingNames = await this.filterEstimateAndReturnCount(estimateNameUsedInTest);
 
-        return countOfAllDrawingNames;
-
-    };
-
-    public findUserName(): any {
-
-        let headerPage = new HeaderPage();
-
-        headerPage.clickUserSettings();
+        return await countOfAllDrawingNames;
 
     };
 
-    public verifyFindUserName(): any {
+    public async findUserName(): Promise<any> {
 
-        let headerPage = new HeaderPage();
+        //let headerPage = await new HeaderPage();
+        const headerPage = new HeaderPage();
 
-        return headerPage.getUserName();
-
-    };
-
-    public findCompanyName(): any {
-
-        let headerPage = new HeaderPage();
-
-        headerPage.clickUserSettings();
+        await headerPage.clickUserSettings();
 
     };
 
-    public verifyCompanyName(): any {
+    public async verifyFindUserName(): Promise<any> {
 
-        let headerPage = new HeaderPage();
+        //let headerPage = await new HeaderPage();
+        const headerPage = new HeaderPage();
 
-        return headerPage.getCompanyName();
+        return await headerPage.getUserName();
+
+    };
+
+    public async findCompanyName(): Promise<any> {
+
+        //let headerPage = await new HeaderPage();
+        const headerPage = new HeaderPage();
+
+        await headerPage.clickUserSettings();
+
+    };
+
+    public async verifyCompanyName(): Promise<any> {
+
+        //let headerPage = await new HeaderPage();
+        const headerPage = new HeaderPage();
+
+        return await headerPage.getCompanyName();
 
     };
 

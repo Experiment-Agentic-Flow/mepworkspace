@@ -16,17 +16,17 @@ let expectedValue = json.HCUI_validLogon.HCUI_expectedResult;
 
 describe('HoneycombUI Logon Page', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogonPage();
+        await hcui_navigationHelperUtil.navigateToLogonPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -35,25 +35,25 @@ describe('HoneycombUI Logon Page', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should logon to Honeycomb web site',
-        () => {
+        async () => {
             
             // Create instance of LogonPage page object
-            let logonHelper = new LogonHelper();
+            let logonHelper = await new LogonHelper();
             
             // Logon as a valid user            
-            logonHelper.logon(usr, pwd);
+            await logonHelper.logon(usr, pwd);
 
             // Validate that we are on the landing page after logon - returns the title of the page
-            expect(logonHelper.verifyLogon()).toBe(expectedValue);
+            expect(await logonHelper.verifyLogon()).toBe(expectedValue);
              
     });
 

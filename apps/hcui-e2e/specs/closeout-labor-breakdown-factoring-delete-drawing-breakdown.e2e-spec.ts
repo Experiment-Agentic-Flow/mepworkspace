@@ -8,18 +8,18 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let closeoutHelper = new CloseoutHelper();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        let closeoutHelper = await new CloseoutHelper();
 
-        hcui_navigationHelperUtil.navigateToCreateEstimate();
+        await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -28,23 +28,23 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should delete Drawing Breakdown and it no longer displays and returns false',
-        () => {
+        async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+            let closeoutHelper = await new CloseoutHelper();
 
-            closeoutHelper.closeoutLaborBreakdownFactoringDeleteDrawingBreakdown();
+            await closeoutHelper.closeoutLaborBreakdownFactoringDeleteDrawingBreakdown();
 
-            expect(closeoutHelper.verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown()).toBe(false);
+            expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown()).toBe(false);
              
     });
     

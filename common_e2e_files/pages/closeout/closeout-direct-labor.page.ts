@@ -54,298 +54,326 @@ export class CloseoutDirectLaborPage {
 
 
 
-    public returnDescriptionTitleName(): any {
+    public async returnDescriptionTitleName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.descriptionTitle);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.descriptionTitle);
 
-        return this.descriptionTitle.getText();
-
-    };
-
-    public returnForemanTitleTextBoxName(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanTitleTextBox);
-
-        return this.foremanTitleTextBox.getText();
+        return await this.descriptionTitle.getText();
 
     };
 
-    public returnJourneymanTitleName(): any {
+    public async returnForemanTitleTextBoxName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanTitle);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanTitleTextBox);
 
-        return this.journeymanTitle.getText();
+        return await this.foremanTitleTextBox.getText();
 
     };
 
-    public returnApprenticeTitleName(): any {
+    public async returnJourneymanTitleName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.apprenticeTitle);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanTitle);
 
-        return this.apprenticeTitle.getText();
+        return await this.journeymanTitle.getText();
+
+    };
+
+    public async returnApprenticeTitleName(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.apprenticeTitle);
+
+        return await this.apprenticeTitle.getText();
         
     };
 
-    public clickBlendedRateLink(): any {
+    public async clickBlendedRateLink(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateLink);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateLink);
 
-        this.blendedRateLink.click();
-
-    };
-
-    public clickUseBlendedRateOnPopupButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.useBlendedRateOnPopupButton);
-
-        this.useBlendedRateOnPopupButton.click();
+        await this.blendedRateLink.click();
 
     };
 
-    public enterValueInBlendedRateCostTextBox(value): any {
+    public async clickUseBlendedRateOnPopupButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateCostTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.useBlendedRateOnPopupButton);
+
+        await this.useBlendedRateOnPopupButton.click();
+
+    };
+
+    public async enterValueInBlendedRateCostTextBox(value): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateCostTextBox);
 
         //this.blendedRateCostTextBox.clear();
 
         // .clear() causes an error since this is a pre-formatted cell and clearing it removes 
         // the format. Performing a .click() solves this because it highlights all data and it is  
         // deleted when you do a .sendkeys()
-        this.blendedRateCostTextBox.click();
+        await this.blendedRateCostTextBox.click();
 
-        this.blendedRateCostTextBox.sendKeys(value);
+        await this.blendedRateCostTextBox.sendKeys(value);
 
-        this.blendedRateCostTextBox.sendKeys(protractor.Key.TAB);
+        await this.blendedRateCostTextBox.sendKeys(protractor.Key.TAB);
         
     };    
 
-    public returnValueInBlendedRateCostTextBox(): any {
+    public async returnValueInBlendedRateCostTextBox(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateCostTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateCostTextBox);
 
-        return this.blendedRateCostTextBox.getAttribute('value');
+        return await this.blendedRateCostTextBox.getAttribute('value');
 
     };
 
-    public enterValueInForemanQuantityTextBox(value): any {
+    public async enterValueInForemanQuantityTextBox(value): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanQuantityTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanQuantityTextBox);
         
-        browser.actions()
+        await browser.actions()
             .doubleClick(this.foremanQuantityTextBox)
             .sendKeys(value)
             .perform();
             
     };
     
-    public clickForemanCostTextBox(): any {
+    public async clickForemanCostTextBox(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanCostTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanCostTextBox);
 
-        this.foremanCostTextBox.click();
-
-    };
-
-    public returnValueInForemanQuantityTextBox(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanQuantityTextBox);
-
-        return this.foremanQuantityTextBox.getText();
+        await this.foremanCostTextBox.click();
 
     };
 
-    public clickCenterGrid(): any {
+    public async returnValueInForemanQuantityTextBox(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.centerGrid);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanQuantityTextBox);
 
-        this.centerGrid.click();
+        return await this.foremanQuantityTextBox.getText();
+
+    };
+
+    public async clickCenterGrid(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.centerGrid);
+
+        await this.centerGrid.click();
         
     };
 
-    public clickUseLineItemCrewRateOnPopupButton(): any {
+    public async clickUseLineItemCrewRateOnPopupButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.useLineItemCrewRateOnPopupButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.useLineItemCrewRateOnPopupButton);
 
-        this.useLineItemCrewRateOnPopupButton.click();
-
-    };
-
-    public clickUseLineItemCrewRateCancelOnPopupButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.useLineItemCrewRateCancelOnPopupButton);
-
-        this.useLineItemCrewRateCancelOnPopupButton.click();
+        await this.useLineItemCrewRateOnPopupButton.click();
 
     };
 
-    public enterValueInEditForemanTitleTextBox(value): any {
+    public async clickUseLineItemCrewRateCancelOnPopupButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanTitleTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.useLineItemCrewRateCancelOnPopupButton);
+
+        await this.useLineItemCrewRateCancelOnPopupButton.click();
+
+    };
+
+    public async enterValueInEditForemanTitleTextBox(value): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanTitleTextBox);
         
         // Need to click in this field to make editForemanTitleTextBox editable
-        this.foremanTitleTextBox.click();
+        await this.foremanTitleTextBox.click();
 
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.editForemanTitleTextBox);
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.editForemanTitleTextBox);
 
         // the foremanTitleTextBox element is different and only displays the value
         // and this one is needed to actualy edit the Foreman field        
-        this.editForemanTitleTextBox.sendKeys(value);
+        await this.editForemanTitleTextBox.sendKeys(value);
 
         // Use the tab to exit the cell
-        this.editForemanTitleTextBox.sendKeys(protractor.Key.TAB);
+        await this.editForemanTitleTextBox.sendKeys(protractor.Key.TAB);
 
     };
 
-    public enterValueInForemanCostTextBox(value): any {
+    public async enterValueInForemanCostTextBox(value): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanCostTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanCostTextBox);
         
-        browser.actions()
+        await browser.actions()
         .doubleClick(this.foremanCostTextBox)
         .sendKeys(value)
         .perform();
 
     };
 
-    public enterValueInForemanBurdenTextBox(value): any {
+    public async enterValueInForemanBurdenTextBox(value): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanBurdenTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanBurdenTextBox);
         
-        browser.actions()
+        await browser.actions()
         .doubleClick(this.foremanBurdenTextBox)
         .sendKeys(value)
         .perform();
 
     };
 
-    public enterValueInForemanFringeTextBox(value): any {
+    public async enterValueInForemanFringeTextBox(value): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanFringeTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanFringeTextBox);
         
-        browser.actions()
+        await browser.actions()
         .doubleClick(this.foremanFringeTextBox)
         .sendKeys(value)
         .perform();
 
     };
 
-    public clickOutsideGrid(): any {
+    public async clickOutsideGrid(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.outsideGrid);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.outsideGrid);
         
-        this.outsideGrid.click();
+        await this.outsideGrid.click();
 
     };
 
-    public returnForemanTotal(): any {
+    public async returnForemanTotal(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanTotal);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanTotal);
         
-        return this.foremanTotal.getText();
+        return await this.foremanTotal.getText();
 
     };
 
-    public enterValueInJourneymanQuantityTextBox(value): any {
+    public async enterValueInJourneymanQuantityTextBox(value): Promise<any> {
         
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanQuantityTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanQuantityTextBox);
         
-        browser.actions()
+        await browser.actions()
             .doubleClick(this.journeymanQuantityTextBox)
             .sendKeys(value)
             .perform();
 
     };
 
-    public enterValueInJourneymanCostTextBox(value): any {
+    public async enterValueInJourneymanCostTextBox(value): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanCostTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanCostTextBox);
         
-        browser.actions()
+        await browser.actions()
         .doubleClick(this.journeymanCostTextBox)
         .sendKeys(value)
         .perform();
 
     };
 
-    public enterValueInJourneymanBurdenTextBox(value): any {
+    public async enterValueInJourneymanBurdenTextBox(value): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanBurdenTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanBurdenTextBox);
         
-        browser.actions()
+        await browser.actions()
         .doubleClick(this.journeymanBurdenTextBox)
         .sendKeys(value)
         .perform();
 
     };
 
-    public enterValueInJourneymanFringeTextBox(value): any {
+    public async enterValueInJourneymanFringeTextBox(value): Promise<any> {
         
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanFringeTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanFringeTextBox);
         
-        browser.actions()
+        await browser.actions()
         .doubleClick(this.journeymanFringeTextBox)
         .sendKeys(value)
         .perform();
 
     };
 
-    public returnCrewCostPerHour(): any {
+    public async returnCrewCostPerHour(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.crewCostPerHour);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.crewCostPerHour);
         
-        return this.crewCostPerHour.getText();
+        return await this.crewCostPerHour.getText();
 
     };
 
-    public returnTotalHours(): any {
+    public async returnTotalHours(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.totalHours);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.totalHours);
        
-        return this.totalHours.getText();
+        return await this.totalHours.getText();
 
     };
 
-    public returnTotalLaborCost(): any {
+    public async returnTotalLaborCost(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.totalLaborCost);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.totalLaborCost);
        
-        return this.totalLaborCost.getText();
+        return await this.totalLaborCost.getText();
 
     };
 
-    public clickLaborButton(): any {
+    public async clickLaborButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.laborButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.laborButton);
        
-        this.laborButton.click();
+        await this.laborButton.click();
 
     };
  

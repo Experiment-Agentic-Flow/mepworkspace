@@ -8,17 +8,17 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Rename', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToAddSystem();
+        await hcui_navigationHelperUtil.navigateToAddSystem();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,26 +27,26 @@ describe('Add System Rename', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should rename system to TEST Potable Water Cold',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
             let name = 'TEST Potable Water, Cold';
 
-            systemsHelper.addSystemRename(name);
+            await systemsHelper.addSystemRename(name);
 
             // rgba(0, 11, 105, 1) = Navy Blue
-            expect(systemsHelper.verifyAddSystemRename()).toBe('TEST Potable Water, Cold');
+            expect(await systemsHelper.verifyAddSystemRename()).toBe('TEST Potable Water, Cold');
              
     });
     

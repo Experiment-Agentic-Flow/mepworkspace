@@ -8,20 +8,20 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Delete Picklist Then Cancel', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let systemsHelper = new SystemsHelper(); 
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        let systemsHelper = await new SystemsHelper(); 
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
         
-        systemsHelper.addSystemDeletePicklistCancel();
+        await systemsHelper.addSystemDeletePicklistCancel();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -30,88 +30,88 @@ describe('Add System Delete Picklist Then Cancel', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should cancel and then the original picklist Copper, Type L, 95/5 Solder',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
             // access the first item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[0]).toBe('Copper, Type L, 95/5 Solder');
+            expect(await systemsHelper.verifyAddSystemDeletePicklistCancel()[0]).toBe('Copper, Type L, 95/5 Solder');
             
     });
 
     it('Test02 should cancel and then the original picklist Malleable Iron, Black, 150#, Thread is displayed',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
             // access the second item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[1]).toBe('Malleable Iron, Black, 150#, Thread');
+            expect(await systemsHelper.verifyAddSystemDeletePicklistCancel()[1]).toBe('Malleable Iron, Black, 150#, Thread');
             
     });
 
     it('Test03 should cancel and then the original picklist Carbon Steel, Std Wt, Groove is displayed',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
             // access the third item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[2]).toBe('Carbon Steel, Std Wt, Groove');
+            expect(await systemsHelper.verifyAddSystemDeletePicklistCancel()[2]).toBe('Carbon Steel, Std Wt, Groove');
             
     });
     
     it('Test04 should cancel and then the original picklist Carbon Steel, Std Wt, Butt Weld is displayed',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
             // access the fourth item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[3]).toBe('Carbon Steel, Std Wt, Butt Weld');
+            expect(await systemsHelper.verifyAddSystemDeletePicklistCancel()[3]).toBe('Carbon Steel, Std Wt, Butt Weld');
             
     });
 
    it('Test05 should cancel and then the original picklist Copper, Type L, Press is displayed',
-        () => {
+    async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
             // access the fifth item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[4]).toBe('Copper, Type L, Press');
+            expect(await systemsHelper.verifyAddSystemDeletePicklistCancel()[4]).toBe('Copper, Type L, Press');
             
     });
 
     it('Test06 should cancel and then the original picklist PEX, Crimp/Expansion Ring, Plastic Fittings is displayed',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
             // access the sixth item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[5]).toBe('PEX, Crimp/Expansion Ring, Plastic Fittings');
+            expect(await systemsHelper.verifyAddSystemDeletePicklistCancel()[5]).toBe('PEX, Crimp/Expansion Ring, Plastic Fittings');
             
     });
 
     it('Test07 should cancel and then the original picklist PEX, Crimp/Expansion Ring, Brass Fittings is displayed',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
             // access the seventh item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[6]).toBe('PEX, Crimp/Expansion Ring, Brass Fittings');
+            expect(await systemsHelper.verifyAddSystemDeletePicklistCancel()[6]).toBe('PEX, Crimp/Expansion Ring, Brass Fittings');
             
     });
     

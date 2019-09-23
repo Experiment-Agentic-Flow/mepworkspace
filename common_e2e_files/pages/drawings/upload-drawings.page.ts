@@ -28,100 +28,112 @@ export class UploadDrawingsPage {
 
     
     
-    public uploadFile(filePath : string) : any {
+    public async uploadFile(filePath : string) : Promise<any> {
 
-        let path = require('path');
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
 
-        let absolutePath = path.resolve('common_e2e_files/pdfs', filePath);
+        await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.continueWithoutDrawingsLink);
+
+        let path = await require('path');
+
+        let absolutePath = await path.resolve('common_e2e_files/pdfs', filePath);
         
-        this.selectFilesButton.sendKeys(absolutePath);        
-
-        let browserWaitHelper = new BrowserWaitHelper();
+        await this.selectFilesButton.sendKeys(absolutePath);
         
         let timeout2 = 120000; // 2 minutes        
         
-        browserWaitHelper.browserWaitUntilPresenceOf(timeout2, this.drawingUploadDateTime);
+        await browserWaitHelper.browserWaitUntilPresenceOf(timeout2, this.drawingUploadDateTime);
 
     };
 
-    public getNumberOfDrawingsInTheList() : any {
+    public async getNumberOfDrawingsInTheList() : Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.allDrawingsInTheDrawingList);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.allDrawingsInTheDrawingList);
 
-        return this.allDrawingsInTheDrawingList.count();
-
-    };
-
-    public getFileUploaderFileName(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileName);
-
-        return this.fileUploaderFileName.getText();
+        return await this.allDrawingsInTheDrawingList.count();
 
     };
 
-    public getFileUploaderFileSize(): any {
+    public async getFileUploaderFileName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileSize);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileName);
 
-        return this.fileUploaderFileSize.getText();
-
-    };
-
-    public getFileUploaderFileStatusMessage(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileStatusMessage);
-
-        return this.fileUploaderFileStatusMessage.getText();
+        return await this.fileUploaderFileName.getText();
 
     };
 
-    public getDrawingName(rowNumber): any {
+    public async getFileUploaderFileSize(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingName);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileSize);
 
-        return this.drawingName.get(rowNumber).getText();
-
-    };
-
-    public getDrawingScale(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingScale);
-
-        return this.drawingScale.first().getText();
+        return await this.fileUploaderFileSize.getText();
 
     };
 
-    public getDrawingUploadDateTime(): any {
+    public async getFileUploaderFileStatusMessage(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingUploadDateTime);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileStatusMessage);
 
-        return this.drawingUploadDateTime.getText();
-
-    };
-
-    public clickNextSelectSystemsButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilVisibilityOf(UploadDrawingsPage.timeout, this.nextSelectSystemsButton);
-
-        this.nextSelectSystemsButton.click();
+        return await this.fileUploaderFileStatusMessage.getText();
 
     };
 
-    public clickContinueWithoutDrawingsLink(): any {
+    public async getDrawingName(rowNumber): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilVisibilityOf(UploadDrawingsPage.timeout, this.continueWithoutDrawingsLink);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingName);
 
-        this.continueWithoutDrawingsLink.click();
+        return await this.drawingName.get(rowNumber).getText();
+
+    };
+
+    public async getDrawingScale(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingScale);
+
+        return await this.drawingScale.first().getText();
+
+    };
+
+    public async getDrawingUploadDateTime(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingUploadDateTime);
+
+        return await this.drawingUploadDateTime.getText();
+
+    };
+
+    public async clickNextSelectSystemsButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilVisibilityOf(UploadDrawingsPage.timeout, this.nextSelectSystemsButton);
+
+        await this.nextSelectSystemsButton.click();
+
+    };
+
+    public async clickContinueWithoutDrawingsLink(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilVisibilityOf(UploadDrawingsPage.timeout, this.continueWithoutDrawingsLink);
+
+        await this.continueWithoutDrawingsLink.click();
 
     };
     

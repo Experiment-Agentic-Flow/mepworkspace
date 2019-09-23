@@ -8,17 +8,17 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Create estimate', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToAllEstimatesPage();
+        await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,25 +27,25 @@ describe('Create estimate', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should create estimate',
-        () => {
+        async () => {
             
-            let estimateHelper = new EstimateHelper();
+            let estimateHelper = await new EstimateHelper();
 
             // need the captial E EstimateHelper to use the static variable estimateName
-            let estimateNameUsedInTest = EstimateHelper.estimateName;
+            let estimateNameUsedInTest = await EstimateHelper.estimateName;
 
-            estimateHelper.createEstimate();
+            await estimateHelper.createEstimate();
             
-            expect(estimateHelper.verifyCreateEstimate()).toBe(estimateNameUsedInTest);
+            await expect(await estimateHelper.verifyCreateEstimate()).toBe(estimateNameUsedInTest);
              
     });
 

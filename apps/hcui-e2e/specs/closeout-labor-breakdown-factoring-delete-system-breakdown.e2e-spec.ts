@@ -8,18 +8,18 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Breakdown Factoring Delete System Breakdown', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let closeoutHelper = new CloseoutHelper();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        let closeoutHelper = await new CloseoutHelper();
 
-        hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -28,23 +28,23 @@ describe('Closeout Labor Breakdown Factoring Delete System Breakdown', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should delete System Breakdown and it no longer displays and returns false',
-        () => {
+        async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+            let closeoutHelper = await new CloseoutHelper();
 
-            closeoutHelper.closeoutLaborBreakdownFactoringDeleteSystemBreakdown();
+            await closeoutHelper.closeoutLaborBreakdownFactoringDeleteSystemBreakdown();
 
-            expect(closeoutHelper.verifyCloseoutLaborBreakdownFactoringDeleteSystemBreakdown()).toBe(false);
+            expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringDeleteSystemBreakdown()).toBe(false);
              
     });
     
