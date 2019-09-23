@@ -21,7 +21,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   estimateIdIsUnique: false;
   estimateViewModelClone: EstimateViewModel;
-  isNewEstimate = true;
+  isExistingEstimate = false;
 
   minDate = new Date(); // today!
   maxDate = new Date();
@@ -65,8 +65,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.maxDate = this.addDays(this.maxDate, 365);
     this.estimateViewModelClone = { ...this.estimateViewModel };
-    this.isNewEstimate = !this.estimateViewModelClone.id;
-    this.isNewEstimate ? this.buttonText = 'Save estimate' : this.buttonText = 'Create estimate';
+    this.isExistingEstimate = this.estimateViewModelClone.id !== undefined;
+    this.isExistingEstimate ? this.buttonText = 'Save estimate' : this.buttonText = 'Create estimate';
 
     this.estimateFacade.allEstimates$.pipe(
       takeWhile(() => this.alive)
