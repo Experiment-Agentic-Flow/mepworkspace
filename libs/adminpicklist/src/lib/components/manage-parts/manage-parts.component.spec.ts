@@ -83,7 +83,8 @@ describe('ManagePartsComponent', () => {
       modifiedDate: null,
       delete: false,
       originalSeedSystemId: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     };
 
 
@@ -185,7 +186,7 @@ describe('ManagePartsComponent', () => {
 
   it('should call data source on item reorder', () => {
 
-    const parts: Hardware[] = [   
+    const parts: Hardware[] = [
       { id: 'a', fittingDetail: null, fittingMetaData: null, createdDate: null}
     ];
 

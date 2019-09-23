@@ -3,11 +3,13 @@ import { PicklistComponent } from './picklist.component';
 import { Input, Component } from '@angular/core';
 import {ItemService, PersistConfigService, PickListViewModel, ContextSetting, SystemViewModel, MeasurementSystem, SystemOrder } from '@hcworkspace/persist';
 import {  DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { componentFactoryName } from '@angular/compiler';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ToastService } from '@hcworkspace/utils-common';
+import { Discriminator } from '../../model/discriminator.model';
+import { StateService } from '@hcworkspace/content-data';
+
 @Component({ selector: 'mep-picklist-update', template: '' })
 class MepMangePicklistUpdateDoubleComponent {
   @Input() system;
@@ -32,6 +34,8 @@ describe('PicklistComponent', () => {
   let fixture: ComponentFixture<PicklistComponent>;
   let storeStub: Store<any>;
   let itemStub: ItemService;
+  let contentDataStateServiceStub: StateService;
+
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     itemStub = <ItemService> {
@@ -47,6 +51,10 @@ describe('PicklistComponent', () => {
       get onSystemsToUpdate() {return of() ;},
     };
 
+    contentDataStateServiceStub = <any>{
+      isUkLicense$: of()
+    };
+
 
     TestBed.configureTestingModule({
       imports: [
@@ -58,7 +66,8 @@ describe('PicklistComponent', () => {
         providers: [
           { provide: Store, useFactory: () => storeStub },
           { provide: PersistConfigService, useValue: {}},
-          { provide: ItemService, useFactory: () => itemStub}
+          { provide: ItemService, useFactory: () => itemStub },
+          { provide: StateService, useValue: contentDataStateServiceStub }
         ]
     })
       .compileComponents();
@@ -123,6 +132,7 @@ describe('PicklistComponent', () => {
       delete: boolean;
       jobItem: boolean;
       originalSeedSystemId: string;
+      discriminator: Discriminator
     }
 
     const fakeSystemModel = new FakeSystemDef();
@@ -135,7 +145,8 @@ describe('PicklistComponent', () => {
       fakeSystemModel.modifiedDate = null,
       fakeSystemModel.delete = true,
       fakeSystemModel.jobItem = true,
-      fakeSystemModel.originalSeedSystemId = '123'
+      fakeSystemModel.originalSeedSystemId = '123',
+      fakeSystemModel.discriminator = Discriminator.US
 
     const fakeSystemModelList = new Array<SystemViewModel>();
     fakeSystemModelList.push(fakeSystemModel);
@@ -152,7 +163,7 @@ describe('PicklistComponent', () => {
     expect(component.selectedPicklistEmit.emit).toHaveBeenCalled();
   });
 
-   
+
   it('should emit on publish nud', () => {
 
 
@@ -163,7 +174,7 @@ describe('PicklistComponent', () => {
       order?: number;
     }
     const systemOrderModel = new FakeSystemOrderDef();
-   
+
     systemOrderModel.systemId = '123';
     systemOrderModel.order = 1;
     systemOrder.push(systemOrderModel);

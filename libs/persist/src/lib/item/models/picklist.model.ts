@@ -1,5 +1,6 @@
 
 import { FittingDetail, Fitting, MeasurementSystem } from "@hcworkspace/persist";
+import { Discriminator } from "@hcworkspace/adminpicklist";
 
 
 export enum ContextSetting {
@@ -22,6 +23,7 @@ export interface SystemViewModel {
     delete: boolean;
     jobItem: boolean;
     originalSeedSystemId: string;
+    discriminator: Discriminator;
 }
 
 export interface Hardware {

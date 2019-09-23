@@ -52,7 +52,8 @@ describe('ManagePicklistComponent', () => {
       delete: false,
       jobItem: false,
       originalSeedSystemId: null,
-      measurementSystem: MeasurementSystem.UsScale
+      measurementSystem: MeasurementSystem.UsScale,
+      discriminator: null
     }
 
 

@@ -22,7 +22,7 @@ describe('SearchItemComponent', () => {
 
 
 
-    const ticksheetStub = <any>{ 
+    const ticksheetStub = <any>{
       getContentData(body: FittingDataFilter) { return of()}
     };
 
@@ -58,7 +58,8 @@ describe('SearchItemComponent', () => {
       modifiedDate: null,
       delete: false,
       originalSeedSystemId: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     };
     const systemOrder: SystemOrder[] = new Array<SystemOrder>();
     const systemOrderView: SystemOrder = {

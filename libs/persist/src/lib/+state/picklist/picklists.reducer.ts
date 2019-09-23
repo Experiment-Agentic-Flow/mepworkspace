@@ -1,3 +1,4 @@
+import { Discriminator } from '@hcworkspace/adminpicklist';
 import { ContextSetting } from './../../item/models/picklist.model';
 import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
 import { FlatSystemsView } from '../../ticksheet/models/flatSystem.model';
@@ -38,6 +39,7 @@ export interface SystemSetupViewModel {
   jobItem: boolean;
   measurementSystem: MeasurementSystem;
   originalSeedSystemId: string;
+  discriminator: Discriminator;
 }
 
 export interface PickListSetupViewModel {
