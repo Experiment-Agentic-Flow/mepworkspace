@@ -3,7 +3,6 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
 import { FittingDataFilter } from '../../models/fitting-data-filter.model';
-import { Subscription } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { watch } from 'rxjs-watcher';
 import { takeWhile } from 'rxjs/operators';
@@ -16,7 +15,6 @@ export class SearchComponent implements OnInit {
   @ViewChild('searchForm', { static: true }) searchForm: DxFormComponent;
   @ViewChild("searchTermTextBox", { static: true }) searchTermTextBoxInstance: DxSelectBoxComponent;
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
-  createItemText: string;
   manufacturers: [];
   isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
   private alive = true;
@@ -45,12 +43,12 @@ export class SearchComponent implements OnInit {
   initSearchTerm() {
     this.contentDataService.onItemToSearch$.pipe(takeWhile(() => this.alive)).subscribe(message => {
       this.searchItem.searchTerm = message;
-      this.createItemText = this.searchItem.searchTerm;
     });
   }
 
   onSearch() {
     this.facade.clearContentData();
+     
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
       startRecordIndex: 0,
@@ -63,8 +61,8 @@ export class SearchComponent implements OnInit {
   }
 
  
-  resetForm() {
-    this.searchForm.instance.resetValues();
+  resetForm() {   
+   this.searchForm.instance.resetValues();  
   }
 
   ngOnDestroy() {

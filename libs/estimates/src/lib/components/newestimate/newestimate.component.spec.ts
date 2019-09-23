@@ -22,8 +22,8 @@ describe('NewestimateComponent', () => {
       loaded$: of(),
       createEstimate: () => { },
       editEstimate: () => { },
-      get EstimateCreatePopupVisibleStatus$() {return of (false);},
-      get EstimateEditPopupVisibleStatus$() {return of (false);},
+      get estimateCreatePopupVisibleStatus$() {return of (false);},
+      get estimateEditPopupVisibleStatus$() {return of (false);},
     };
 
     TestBed.configureTestingModule({
