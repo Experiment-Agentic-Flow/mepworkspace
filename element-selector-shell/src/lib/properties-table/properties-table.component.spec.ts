@@ -695,7 +695,6 @@ describe('PropertiesTableComponent', () => {
           );
         }
         if (expectedSearchValuesMap[propertyName]) {
-          console.log(expectedSearchValuesMap);
           expect(component.searchValuesMap[propertyName]).toBe(
             expectedSearchValuesMap
           );
