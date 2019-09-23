@@ -325,12 +325,9 @@ export class Common {
         return MyGlobals.retrievedCount;
     }
 
-    //Method to retrieve current system time
-    retrieveCurrentSystemDate(): any {
-        const today = new Date(),
-            currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
-        MyGlobals.retrievedSystemTime = moment(currentSystemTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
-        return MyGlobals.retrievedSystemTime;
+    //Method to retrieve element attribute's value and compare it with expected
+    retrieveElementAttributeValueAndCompareItWithExpected(ele, attributeName, expectedValue): any {
+        expect(ele.getAttribute(attributeName)).toBe(expectedValue);
     }
 
     //Method to subtract a minute from system time

@@ -1,5 +1,5 @@
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesComponent } from './estimates.component';
 import { RouterTestingModule} from '@angular/router/testing';
@@ -28,12 +28,17 @@ describe('EstimatesComponent', () => {
       get loaded$() { return of(); } 
     };
 
+    const authFacadeStub = <any>{ 
+      get isAuthenticated$() { return of(); } 
+    };
+
     TestBed.configureTestingModule({
       imports: [ RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}) ],
       declarations: [ EstimatesComponent, CreateEstimateStubComponent, ViewEstimatesStubComponent ],
       providers: [ 
         Store,
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub},
+        { provide: AuthFacade, useFactory: () => authFacadeStub},
         { provide: Router,  useClass: MockRouter }
       ]
     })
@@ -54,8 +59,14 @@ describe('EstimatesComponent', () => {
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
+    
+    const authFacadeStub = TestBed.get(AuthFacade);
+    spyOnProperty(authFacadeStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
+
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
+    getTestScheduler().flush(); // Emit values
+    testfixture.detectChanges() // Update elements
 
     const createEstimateStub: CreateEstimateStubComponent = testfixture.debugElement
       .queryAll(By.directive(CreateEstimateStubComponent))
@@ -84,6 +95,9 @@ describe('EstimatesComponent', () => {
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(hot('-a--b', { a: true, b: false }));
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(hot('-a--b', { a: [{}], b: [] }));
 
+    const authFacadeStub = TestBed.get(AuthFacade);
+    spyOnProperty(authFacadeStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
+
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges() // Initial subscription
     getTestScheduler().flush(); // Emit values
@@ -100,9 +114,14 @@ describe('EstimatesComponent', () => {
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id'}]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
+    
+    const authFacadeStub = TestBed.get(AuthFacade);
+    spyOnProperty(authFacadeStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
+    getTestScheduler().flush(); // Emit values
+    testfixture.detectChanges() // Update elements
 
     const viewEstimateStub: ViewEstimatesStubComponent = testfixture.debugElement
       .queryAll(By.directive(ViewEstimatesStubComponent))

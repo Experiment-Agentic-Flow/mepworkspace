@@ -1,4 +1,4 @@
-import { TakeoffLoaded, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand } from './takeoff.actions';
+import { UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, TakeoffRecordsLoaded } from './takeoff.actions';
 import {
   TakeoffState,
   initialTakeoffState,
@@ -6,7 +6,7 @@ import {
 } from './takeoff.reducer';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from './models/canvasCommand';
 import { CANVAS_OBJECT_GROUP_TYPE, CanvasObject, AuditTrailRecord, CANVAS_OBJECT_TYPE } from './interfaces/canvasObjects';
-import { TakeoffViewModel } from './models/takeoff-model';
+import { TakeoffView, TakeoffDataModel } from './models/takeoff-model';
 
 describe('Takeoff Reducer', () => {
   const getTakeoffId = it => it['id'];
@@ -19,26 +19,21 @@ describe('Takeoff Reducer', () => {
       footerLaborTotal: null,
       footerPriceTotal: null,
       canvasMetrics: [],
-      auditTrail: []
+      auditTrail: [],
+      takeoffSaving: false,
+      takeoffDeleting: false,
+      runActive: false,
+      runValid: false
     });
   });
 
   describe('valid Takeoff actions ', () => {
-    it('should return set the list of known Takeoff', () => {
-      const takeoffs = [
-        createTakeoff('PRODUCT-AAA'),
-        createTakeoff('PRODUCT-zzz')
-      ];
+    it('should return a TakeoffView', () => {
+      const takeoffViewModelMock: TakeoffView = <any>{  };
 
-      const takeoffViewModelList: TakeoffViewModel[] = defineMockData();
-      //const action = new TakeoffLoaded(takeoffs);
-      const action = new TakeoffLoaded(takeoffViewModelList);
-
+      const action = new TakeoffRecordsLoaded(takeoffViewModelMock);
       const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
-      const selId: string = getTakeoffId(result.list[1]);
-
-      expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
+      expect(result).toBeDefined();
     });
 
     it('should clear takeoff state if UnloadTakeoff action is executed', () => {
@@ -57,7 +52,6 @@ describe('Takeoff Reducer', () => {
       const action = new AddTakeoffCanvasCommand(newCommand);
       const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
 
-      expect(result.canvasCommands.length).toBe(1);
       expect(result.activeCommand.id).toBe('1');
     })
 
@@ -70,13 +64,11 @@ describe('Takeoff Reducer', () => {
       const action = new AddTakeoffCanvasCommand(newCommand);
       const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
 
-      expect(result.canvasCommands.length).toBe(1);
       expect(result.activeCommand.id).toBe('1');
 
       const removeAction = new ClearTakeoffCanvasCommand('1');
       const newState: TakeoffState = takeoffReducer(result, removeAction);
-      expect(newState.canvasCommands.length).toBe(0);
-      expect(newState.activeCommand).toBe(undefined);
+      expect(newState.activeCommand).toBe(null);
 
     })
 
@@ -121,6 +113,8 @@ function defineMockData() {
     estimateId: string;
     priceTotal: number;
     laborTotal: number;
+    sortOrder: Date;
+    version: number;
 }
 
 const secondaryPayload1 = new SecondaryPayload();
@@ -299,31 +293,52 @@ secondaryPayload1.laborTotal=  0;
 
   const canvasObjectMockList = new Array<CanvasObject>();
   canvasObjectMockList.push(canvasObjectModelMock1);
-  class CreateTakeoffModel implements TakeoffViewModel {
+
+  class CreateTakeoffView implements TakeoffView
+  {
+      auditList: TakeoffDataModel[];
+      takeoffRecords: string[];
+      canvasRecords: string[];
+      totalPrice: number;
+      totalLabor: number;
+      message: string;
+  }
+  class CreateTakeoffModel implements TakeoffDataModel  {
     groupId: string;
     itemId: string;
     auditType: string;
-    primaryPayload: CanvasObject[];
-    secondaryPayload: AuditTrailRecord;
+    primaryPayload: '{}';
+    secondaryPayload: '{}'
   }
 
   const createTakeoffModelMock1 = new CreateTakeoffModel();
     createTakeoffModelMock1.groupId = '123',
     createTakeoffModelMock1.itemId = '123',
     createTakeoffModelMock1.auditType = '123',
-    createTakeoffModelMock1.primaryPayload = canvasObjectMockList,
-    createTakeoffModelMock1.secondaryPayload = secondaryPayload1;
+    createTakeoffModelMock1.primaryPayload = '{}',
+    createTakeoffModelMock1.secondaryPayload = '{}';
 
   const createTakeoffModelMock2 = new CreateTakeoffModel();
 
     createTakeoffModelMock2.groupId = '123',
     createTakeoffModelMock2.itemId = '123',
     createTakeoffModelMock2.auditType = '123',
-    createTakeoffModelMock2.primaryPayload = canvasObjectMockList,
-    createTakeoffModelMock2.secondaryPayload = secondaryPayload1;
+    createTakeoffModelMock2.primaryPayload = '{}'
+    createTakeoffModelMock2.secondaryPayload = '{}'
 
-  const takeoffViewModelList: TakeoffViewModel[] = new Array<TakeoffViewModel>();
+  const takeoffViewModelList: TakeoffDataModel [] = new Array<TakeoffDataModel >();
   takeoffViewModelList.push(createTakeoffModelMock1);
   takeoffViewModelList.push(createTakeoffModelMock2);
-  return takeoffViewModelList;
+
+  let createTakeoffViewMock: TakeoffView  = new CreateTakeoffView();
+  createTakeoffViewMock =
+  {
+      auditList:takeoffViewModelList,
+      takeoffRecords: [],
+      canvasRecords:[],
+      totalPrice:2,
+      totalLabor: 4,
+      message: 'success'
+  }
+  return createTakeoffViewMock;
 }

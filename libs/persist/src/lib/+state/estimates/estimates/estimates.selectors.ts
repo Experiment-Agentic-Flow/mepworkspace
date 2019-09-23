@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
+import { MeasurementSystem } from './models/estimate';
 
 // Lookup the 'Estimates' feature state managed by NgRx
 const getEstimatesState = createFeatureSelector<EstimatesState>('estimates');
@@ -8,6 +9,7 @@ const getLoaded = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.loaded
 );
+
 const getError = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.error
@@ -20,18 +22,37 @@ const getAllEstimates = createSelector(
     return isLoaded ? state.estimateList : [];
   }
 );
+
 const getSelectedId = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.selectedId
 );
+
+const getSelectedEstimateLoaded = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => state.selectedEstimateLoaded
+);
+
 const getSelectedEstimate = createSelector(
   getAllEstimates,
   getSelectedId,
   (estimates, id) => {
-    const result = estimates.find(it => it['id'] === id);
+    const result = estimates.find(it => it['id'] === id);    
     return result ? Object.assign({}, result) : undefined;
   }
 );
+
+const getSelectedEstimatePhysicalDrawings = createSelector(
+  getSelectedEstimate,
+  estimate => {
+    if (estimate)
+      return estimate.physicalDrawings ? estimate.physicalDrawings : []
+    else
+      return []
+  }
+   
+);
+
 const getSelectedEstimateMeasurementSystem = createSelector(
   getAllEstimates,
   getSelectedId,
@@ -41,11 +62,21 @@ const getSelectedEstimateMeasurementSystem = createSelector(
   }
 )
 
+const getIsSelectedEstimateImperial = createSelector(
+  getSelectedEstimateMeasurementSystem,
+  (uom) => {
+    return uom === MeasurementSystem.UsScale ? true : false; 
+  }
+)
+
 export const estimatesQuery = {
   getLoaded,
   getError,
   getAllEstimates,
+  getSelectedEstimateLoaded,
   getSelectedId,
   getSelectedEstimate,
-  getSelectedEstimateMeasurementSystem
+  getSelectedEstimatePhysicalDrawings,
+  getSelectedEstimateMeasurementSystem,
+  getIsSelectedEstimateImperial
 };

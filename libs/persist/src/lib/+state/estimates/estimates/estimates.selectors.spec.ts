@@ -1,6 +1,5 @@
-
 import { estimatesQuery } from './estimates.selectors';
-import { MeasurementSystem, Estimate } from './models/estimate';
+import { MeasurementSystem, Estimate, PhysicalDrawing } from './models/estimate';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -16,26 +15,30 @@ describe('Estimates Selectors', () => {
       projectId: string,
       estimateid: string,
       estimatorName: string,
-      dueDate: Date): Estimate => ({
-      id,
-      name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
-      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
-      dueDate: dueDate, createdDate: null,
-      laborUnits: null,
-      priceUpdateAvailable: null,
-      datePriceUpdateAvailable: null
-    });
+      dueDate: Date,
+      physicalDrawings: PhysicalDrawing[] = []): Estimate => (
+        {
+          id,
+          name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
+          projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
+          dueDate: dueDate, createdDate: null,
+          laborUnits: null,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: null,
+          physicalDrawings: physicalDrawings
+        });
 
     storeState = {
       estimates: {
         estimateList: [
-          createEstimates('PRODUCT-AAA', 'name',  false,  MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-CCC', 'name',  false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+          createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), <any>['drawing1', 'drawing2']),
+          createEstimates('PRODUCT-CCC', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
-        loaded: true
+        loaded: true,
+        selectedEstimateLoaded: true
       }
     };
   });
@@ -56,8 +59,33 @@ describe('Estimates Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
+    it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
+      const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
+      expect(result).toEqual(<any>['drawing1', 'drawing2']);
+    });
+
+    it('getSelectedEstimatePhysicalDrawings should return empty array if no physical drawings', () => {
+      storeState.estimates.selectedId = "PRODUCT-AAA";
+      const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
+
+      expect(result).toEqual([]);
+    });
+
+    it('getSelectedEstimatePhysicalDrawings should return empty array if selected estimate is not defined', () => {
+      storeState.estimates.selectedId = undefined;
+      const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
+
+      expect(result).toEqual([]);
+    });
+      
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = estimatesQuery.getLoaded(storeState);
+
+      expect(result).toBe(true);
+    });
+
+    it("getSelectedEstimateLoaded() should return the current 'selectedEstimateLoaded' status", () => {
+      const result = estimatesQuery.getSelectedEstimateLoaded(storeState);
 
       expect(result).toBe(true);
     });

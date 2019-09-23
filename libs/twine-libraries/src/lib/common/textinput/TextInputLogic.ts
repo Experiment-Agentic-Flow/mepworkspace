@@ -21,6 +21,12 @@ export class TextInputLogic extends BaseInputLogic {
             // TODO: replace parseFloat once we have our oldtwine region stuff back in place
             this._numberFormatterParser = { formatNumber: (valueNumber: number, format: string) => valueNumber.toString(), parseNumber: (valueText: string, format: string) => parseFloat(valueText)}
         }
+
+        if (logicMode === TextInputLogicMode.Integer){
+            this.maxNumberLength = 15;
+        } else if (logicMode === TextInputLogicMode.FloatingPoint){
+            this.maxNumberLength = 30;
+        }
     }
 
     private _value: string;
@@ -43,6 +49,10 @@ export class TextInputLogic extends BaseInputLogic {
     // Turn it off if caller shows input error itself
     showError = true;
     
+    // largest useful max integer is approx 9E^16, so we will go with 15 here
+    // and for floats, 30 digits is quite reasonable
+    maxNumberLength: number;
+
     // optional
     revertToOriginal() {
         if (this._valueOriginal != undefined) {
@@ -73,8 +83,8 @@ export class TextInputLogic extends BaseInputLogic {
         this._value = val;
         this.dirty = true;
         this.validateKey();
-
-        this.parseNumberValues(val);
+        if (!this.hasError)
+            this.parseNumberValues(val);
      }
 
     // if you are supporting escape-key revert, you will want to
@@ -107,8 +117,8 @@ export class TextInputLogic extends BaseInputLogic {
         }
     }
 
-    get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
-    get hasOptionFieldValue(): boolean { return this.value != undefined && this.value.length >= 0; }
+    get hasValue(): boolean { return this.value != null && this.value.trim().length > 0; }
+    get hasOptionFieldValue(): boolean { return this.value != null && this.value.trim().length >= 0; }
 
 
     validateKey(): boolean {
@@ -160,4 +170,42 @@ export interface NumberFormatterParser {
     formatNumber(valueNumber: number, format: string): string;
     // NOTE that a format string in TWINE can optionally contain locale info so we should pass it to parseNumber to ensure non-digit chars are parsed correctly
     parseNumber(valueText: string, format: string): number;
+}
+
+// Basic validators for text input, to be composited as complex ones for the likes of CL name.
+// Suggested by Dan, key validation only concider accepted chars and max length, leaving others to blur one.
+export class TextInputValidator {
+    // 2nd param must match ErrorMessagesComponent's
+    static validateMinLength(logic: TextInputLogic, minLength: number) {
+        if (logic.value.length > 0 && logic.value.length < minLength) {
+            logic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+            logic.errorArgs = { minLength: minLength };
+            return false;
+        }
+        return true;
+    }
+
+    // Ditto
+    static validateMaxLength(logic: TextInputLogic, maxLength: number) {
+        if (logic.value.length > maxLength) {
+            logic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+            logic.errorArgs = { maxLength: maxLength };
+            return false;
+        }
+        return true;
+    }
+
+    static validateRequired(logic: TextInputLogic) {
+        if (!logic.hasValue || logic.value.trim() == '') {
+            logic.errorCode = 'FieldDataError_FieldIsRequired';
+            return false;
+        }
+        return true;
+    }
+
+    static clearErrorCode(logic: TextInputLogic) {
+        logic.errorCode = '';
+        return true;
+    }
+    // Don't validate special chars here since they're different for callers
 }

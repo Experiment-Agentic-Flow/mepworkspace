@@ -51,9 +51,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     public menuItems: DropdownItem[] = [];
     public unitSearchProvider; // TODO
     public item: Item;
-    //public systemCostTypes: CostType[] = [];
     private _updatedSubscription: Subscription;
     private nameof = <T>(name: keyof T) => name;
+
+    // Experiment
+    public active = false;
+    @Input() useOptimize: boolean;
 
     constructor(private rowHelper: RowHelper) {//}, private itemRowService: ItemRowService){}
     }
@@ -121,26 +124,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         });
     }
 
-    emergencyShutOffValveForTests = false;
-    
-    tabContentHeight(id: string) {
-        if (this.emergencyShutOffValveForTests)
-            return "0px";
-
-        let div = document.getElementById(id);
-        if (div) {
-            let client = window.innerHeight;
-            let top = div.getBoundingClientRect().top;
-
-            //the bottom should be 32 pixels up from the bottom of the interior of the browser window
-            let height = Math.max(0, client - top - 32);
-
-            return height + "px";
-        }
-
-        return "0px";
-    }
-
     get id() {
         return this.item ? `irc${this.item.id}${(this.itemRow && this.isExpanded) ? 'exp' : ''}` : "none";
     }
@@ -189,8 +172,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
             //this.expanded.itemRow.isExpanded = true;
             this.rowHelper.hilitingRow = this.item;
             //this.itemRowService.expandedItemRow = this.itemRow;
-            if (this.itemExpandedOrCollapsed)
+            if (this.itemExpandedOrCollapsed){
                 this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
+            }
+
+            // Set tabs' heights
+            setTimeout(() => this.setTabsHeights(), 250);
         }
         else {
             this.rowHelper.hilitingRow = undefined;
@@ -199,6 +186,25 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
             this.expanded.itemRow = null;
             if (this.itemExpandedOrCollapsed)
                 this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: false});
+        }
+    }
+
+    private setTabsHeights() {
+        const client = window.innerHeight;
+
+        let div = document.getElementById(`${this.id}-tab1content`);
+        if (div !== undefined && div !== null) {
+            const top = div.getBoundingClientRect().top;
+
+            //the bottom should be 32 pixels up from the bottom of the interior of the browser window
+            const height = Math.max(0, client - top - 32);
+            div.style.height = height + "px";
+            
+            // Apply same height to tab2 even if it's hidden
+            div = document.getElementById(`${this.id}-tab2content`);
+            if (div !== undefined && div !== null) {
+                div.style.height = height + "px";
+            }
         }
     }
 
@@ -419,19 +425,20 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     onMouseEnter() {
+        this.active = true;
         if ( ! this.isExpanded)
             this.rowHelper.hoveringRow = this.item;
     }
 
     onMouseLeave() {
+        this.active = false;
         if ( ! this.isExpanded)
             this.rowHelper.hoveringRow = undefined;
     }
 
     get bgColor(){
-        if (this.item.isNewRow)
-            return RowHelperColors.newState;
-
+        if (this.isExpanded)
+            return RowHelperColors.default;
         if (this.rowHelper.isHiliting(this.item))
             return RowHelperColors.hilite;
         if (this.rowHelper.isHovering(this.item))

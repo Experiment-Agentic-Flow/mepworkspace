@@ -1,7 +1,7 @@
 .dropdown-list {
     margin-top: 3px;
     border: 1px solid #EAEAEF;
-    box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);
+    /*box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);*/
     border-radius: 2px;
     max-height: 200px;
     overflow-y: hidden;
@@ -34,8 +34,10 @@
 
 .disabled {
     color: lightgray;
-    cursor: not-allowed;
+    /*cursor: not-allowed;*/
 }
+/*
     .disabled:hover {
         color: lightgray;
     }
+*/

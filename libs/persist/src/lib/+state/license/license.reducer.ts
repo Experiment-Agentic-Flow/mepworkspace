@@ -7,6 +7,8 @@ export interface IFeatureToggle {
   IndirectLabor: boolean;
   BreakdownFactor: boolean;
   TruEst_UKLicense:boolean;
+  TruEst_Drawings_PhysicalDrawingList: boolean;
+
 }
 
 export const LICENSE_FEATURE_KEY = 'license';
@@ -17,6 +19,7 @@ export class FeatureToggleData implements IFeatureToggle {
   BreakdownFactor: boolean;
   TruestEventLog: boolean;
   TruEst_UKLicense: boolean;
+  TruEst_Drawings_PhysicalDrawingList: boolean;
 }
 
 export interface License {

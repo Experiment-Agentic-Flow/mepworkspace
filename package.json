@@ -8,7 +8,7 @@
     "build": "ng build",
     "build:prod": "ng build -c prod",
     "test": "ng test --source-map=false",
-    "test:chrome": "ng test --source-map=false --browsers=Chrome --code-coverage",
+    "test:chrome": "ng test --source-map=false --browsers=Chrome --code-coverage --reporters=verbose",
     "build:test": "ng test --source-map=false --watch false --browsers=ChromeHeadless",
     "lint": "./node_modules/.bin/nx lint && ng lint",
     "e2e": "ng e2e",
@@ -121,6 +121,7 @@
     "karma-coverage-istanbul-reporter": "~2.1.0",
     "karma-jasmine": "~2.0.1",
     "karma-jasmine-html-reporter": "^1.4.2",
+    "karma-verbose-reporter": "0.0.6",
     "ng-packagr": "^5.0.1",
     "prettier": "1.18.2",
     "protractor": "^5.4.2",
@@ -134,6 +135,7 @@
     "tsickle": ">=0.33.1",
     "tslib": "^1.9.0",
     "tslint": "~5.18.0",
-    "typescript": "3.5.3"
+    "typescript": "3.5.3",
+    "@ngrx/schematics": "8.1.0"
   }
 }

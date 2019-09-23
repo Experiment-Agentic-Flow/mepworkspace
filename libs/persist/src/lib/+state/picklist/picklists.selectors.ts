@@ -92,6 +92,10 @@ const getAutoAssignedSize = createSelector(
       if (allItemSizesIndex !== -1) {
         return allItemSizes[allItemSizesIndex];
       }
+      //if there is only one size in the list, make it the selected value
+      else if(allItemSizes.length === 1){   
+        return allItemSizes[0];
+      }
     }
     return 'sizeNotFound';
   }
@@ -143,6 +147,21 @@ const getAllJobItemPicklists = createSelector(
   }
 );
 
+const getCustomItemAvailable = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => {
+    if (state.listTakeoffParts && state.customItemId) {
+      const target = state.listTakeoffParts.find( x => x.fittingEntryId === state.customItemId);
+      return target;
+    }
+   } 
+);
+
+const getIsCreatingJobItem = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => state.isCreatingJobItem
+);
+
 export const picklistsQuery = {
   getLoaded,
   getPicklistCreating,
@@ -163,5 +182,7 @@ export const picklistsQuery = {
   getTakeoffItemPricing,
   getJobItemPicklists,
   getNonJobItemPicklists,
-  getAllJobItemPicklists
+  getAllJobItemPicklists,
+  getCustomItemAvailable,
+  getIsCreatingJobItem
 };

@@ -16,7 +16,9 @@ describe('WbsItems Selectors', () => {
       parentWorkBreakDownId: string,
       quantity: string,
       unit: string,
-      workBreakDownTypeId: string
+      workBreakDownTypeId: string,
+      lastModified: Date,
+      lastModifiedBy: string
     ): WbsItem => ({
       id,
       code,
@@ -25,14 +27,16 @@ describe('WbsItems Selectors', () => {
       parentWorkBreakDownId,
       quantity,
       unit,
-      workBreakDownTypeId
+      workBreakDownTypeId,
+      lastModified,
+      lastModifiedBy
     });
     storeState = {
       wbsItems: {
         list: [
-          createWbsItems('PRODUCT-AAA', '1', '1', 'Name', null, '1', '1', '1'),
-          createWbsItems('PRODUCT-BBB', '2', '2', 'Name', '1', '2', '2', '2'),
-          createWbsItems('PRODUCT-CCC', '3', '3', 'Name', '2', '3', '3', '3')
+          createWbsItems('PRODUCT-AAA', '1', '1', 'Name', null, '1', '1', '1',new Date(),'1'),
+          createWbsItems('PRODUCT-BBB', '2', '2', 'Name', '1', '2', '2', '2',new Date(),'1'),
+          createWbsItems('PRODUCT-CCC', '3', '3', 'Name', '2', '3', '3', '3',new Date(),'1')
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,

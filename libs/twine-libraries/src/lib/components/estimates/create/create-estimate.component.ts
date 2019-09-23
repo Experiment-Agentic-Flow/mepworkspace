@@ -1,3 +1,4 @@
+// TODO: Delete
 import { Component } from '@angular/core';
 
 @Component({

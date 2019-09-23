@@ -10,21 +10,20 @@
           <div class="centerVertical modal-input-outer-div" style="margin: auto; height: 70px">
                 <div id="label-{{id}}" class="modal-input-div">{{inputLabel}}</div>
                 <div id="name-text-{{id}}" style="margin-right: 5px">
-                    <input type="text" *ngIf="!inputLogic" class="delete-textinput" [(ngModel)]="inputText">
-                    
-                    <text-input *ngIf="inputLogic" [id]="'logic-' + id" [textInput]="inputLogic" placeHolder=""
-                        [maxLength]="inputLength" [escapeKeyReverts]="true" [title]="inputTooltip">
-                    </text-input>
+                    <input type="text" id="logic-{{id}}" 
+                        class="delete-textinput" [style.border-bottom]="borderBottom" [(ngModel)]="value" [title]="inputTooltip" [maxlength]="inputLength"
+                        (keydown)="onKeyDown($event)" (focus)="focused=true" (focusout)="onFocusOut()">
+                    <text-input-error id="{{id}}Error" [code]="errorCode" [args]="errorArgs"></text-input-error>
                 </div>
             </div>
 
           <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between">
                 <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()"
                     isButtonMedium="true" width="112px" height="32px" borderRadius="2px"
-                    isColorChanged="true"></primary-button>
+                    isColorChanged="true" [id]="'cancel-' + id"></primary-button>
                     
                 <primary-button [text]="okText | uppercase" [disabled]="okDisabled" (onButton)="onOk()"
-                    isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
+                    isButtonMedium="true" width="112px" height="32px" borderRadius="2px" [id]="'ok-' + id"></primary-button>
             </div>
       </div>
   </div>

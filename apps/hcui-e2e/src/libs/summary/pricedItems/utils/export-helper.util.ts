@@ -9,7 +9,7 @@ const Excel = require('exceljs');
 const home = os.homedir();
 const pricedItemsPage = new PricedItemsPage();
 
-export async function exportSelectedRows(...rows): promise.Promise<string> {
+export async function exportSelectedRows(...rows) {
     await deleteExistingExcelFiles();
     await pricedItemsPage.selectRows(...rows);
     await pricedItemsPage.clickExportButton();
@@ -30,7 +30,7 @@ export async function exportSelectedRows(...rows): promise.Promise<string> {
     return filePath;
 }
 
-export async function exportAllRows(): promise.Promise<string> {
+export async function exportAllRows() {
     await deleteExistingExcelFiles();
     await pricedItemsPage.selectAllRows();
     await pricedItemsPage.clickExportButton();

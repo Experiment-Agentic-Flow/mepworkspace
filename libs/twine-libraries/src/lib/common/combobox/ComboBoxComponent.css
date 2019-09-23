@@ -14,7 +14,7 @@
     margin-top: 5px;
 }
 .form-control {
-    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2) !important;
+    /*box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2) !important;*/
     border-radius: 0px !important;
     padding: 6px 0 6px 12px;
 }
@@ -39,7 +39,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
-    min-width: 150px;
+    /* min-width: 150px; */
 }
 
 .dropdown-optionRow-medium {
@@ -53,6 +53,13 @@
     overflow: hidden;
     min-width: 150px;
 }
+
+/*
+.disabled {
+    color: pink;
+    cursor: not-allowed;
+}
+*/
 
 .placeholder-text {
     font-style: italic;
@@ -198,7 +205,7 @@
     color: #363545;
     font-family: "Open Sans";
     font-size: 14px;
-    min-width: 150px;
+    /* min-width: 150px; */
 }
 
 .selected-Text {
@@ -221,14 +228,13 @@
 #divCombo:focus {
    outline: none;
    border: 0px solid #e2e2e7;
-   background: #e2e2e7 !important;
+   /*background: #e2e2e7 !important;*/
+}
+
+.border {
+    border: 1px solid #EAEAEF;
 }
 
 .no-border {
-    box-shadow: none;
-    border-bottom: solid 1px #EAEAEF;
-    -webkit-border-radius: 0;
-    -moz-border-radius: 0;
-    -ms-border-radius: 0;
-    border-radius: 0;
+    border: none;
  }

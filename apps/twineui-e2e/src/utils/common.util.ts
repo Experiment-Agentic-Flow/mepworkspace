@@ -265,9 +265,19 @@ export class Common {
     retrieveColor(ele, cssAttribute, expectedRgb, expectedRgba): void {
         ele.getCssValue(cssAttribute).then((value) => {
             if (value === expectedRgb) {
-                expect(value).toContain(expectedRgb)
-            } else {
+                expect(value).toContain(expectedRgb) 
+            }
+            else if (value === expectedRgba) {
                 expect(value).toContain(expectedRgba)
+            }
+            else {
+                for (let i = 0; i < value.length; i++) {
+                    if (value[i] === expectedRgb) {
+                        expect(value).toContain(expectedRgb)
+                    } else if (value[i] === expectedRgba) {
+                        expect(value).toContain(expectedRgba)
+                    }
+                }
             }
         })
     }

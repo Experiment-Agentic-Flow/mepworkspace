@@ -1,0 +1,27 @@
+<div style="text-align: center">
+  <dx-data-grid
+    #bdGridView
+    id="bdGridView"
+    [dataSource]="searchResults$ | async"
+    [allowColumnReordering]="true"
+    [allowColumnResizing]="true"
+    [rowAlternationEnabled]="false"
+    twoWayBindingEnabled="true"
+    [filterSyncEnabled]="true"
+    (onRowClick)="rowClicked($event)"
+    [hoverStateEnabled]="true"
+    noDataText="No results found"
+    [columnAutoWidth]="true"
+    [columns]="gridColumns$ | async"
+  >
+    <dxo-selection mode="single"></dxo-selection>
+    <dxo-header-filter [visible]="true" [allowSearch]="true"> </dxo-header-filter>
+    <dxo-filter-panel [visible]="false"></dxo-filter-panel>
+    <dxo-paging [pageSize]="5" [pageIndex]="0"> </dxo-paging>
+    <dxo-pager [showNavigationButtons]="false" [showInfo]="false" infoText="Page #{0} of Total Pages: {1} ({2} items)">
+    </dxo-pager>
+    <div style="height:38px" *dxTemplate="let data of 'cellTemplate'">
+      <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)" />
+    </div>
+  </dx-data-grid>
+</div>

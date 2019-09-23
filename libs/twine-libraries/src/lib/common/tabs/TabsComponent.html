@@ -1,7 +1,7 @@
 <div style="background-color:white;" [style.padding-left]="linePadding" [style.padding-right]="linePadding">
     <div class="tab-headers">
         <div *ngFor="let tab of tabs" [id]="tab.id"
-                [ngClass]="tab.active? 'tab-header-active' : (tab.disabled? 'tab-header-disabled' : 'tab-header')" [style.width]="tabWidth"
+                [ngClass]="tab.disabled? 'tab-header-disabled' : (tab.active? 'tab-header-active' : 'tab-header')" [style.width]="tabWidth"
                 (click)="selectTab(tab)">
             <div class="centerVertical" style="justify-content: center">
                 <mat-icon *ngIf="tab.icon" [svgIcon]="tab.icon" inline="true" [ngClass]="tab.active? 'tab-icon-active' : 'tab-icon'"></mat-icon>

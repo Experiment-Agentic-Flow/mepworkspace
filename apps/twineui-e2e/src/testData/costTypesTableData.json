@@ -63,6 +63,6 @@
     },
     "errorString": {
         "maxLengthError": "This field must be no more than 35 characters long",
-        "duplicationError": "Duplicate cost types not permitted"
+        "duplicationError": "Duplicate Cost Types names are not permitted"
     }
 }

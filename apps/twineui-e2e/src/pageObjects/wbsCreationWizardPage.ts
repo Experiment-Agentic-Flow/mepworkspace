@@ -3,13 +3,16 @@ import { protractor } from 'protractor/built/ptor';
 import { Common } from '../utils/common.util';
 import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
+import { SystemLevelTables } from './systemLevelTable';
 
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const myGlobals = new MyGlobals();
+const systemLevelTables = new SystemLevelTables();
 
 const jsonWBSCreationWizard = require('../testData/wbsCreationWizardData.json')
 const firefoxSupport = require('../../../../node_modules/protractor-firefox-support/support.js')
+
 
 export class WBSCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
@@ -260,13 +263,37 @@ export class WBSCreationWizard {
     //Method to ensure that the maxlength of WBS hierarchy level text input area is 1
     maxLengthOFWBSHierarchyLevelsTextInputAreaIsOne(): any {
         this.wbsHierarchyInput.clear().then(() => {
-            this.wbsHierarchyInput.sendKeys(21);
+            this.wbsHierarchyInput.sendKeys(71);
             browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
         }).then(() => {
-            expect(this.wbsHierarchyInput.getAttribute('ng-reflect-model')).toBe('2');
+            this.wbsHierarchyInput.getAttribute('ng-reflect-model').then((value) => {
+                expect(value).toBe('7');
+            })
             common.retrieveCount(this.hierarchyLevelTextBoxes).then(() => {
-                expect(MyGlobals.retrievedCount).toBe(2);
+                expect(MyGlobals.retrievedCount).toBe(7);
             })
         })
     }
+
+    //Method to name the WBS
+    nameTheWBS(): any {
+        common.clearTextFieldAndInputText(this.wbsNameInputText, common.fnRandomChar());
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
+            this.wbsNameInputText.getText().then((text) => {
+                MyGlobals.newlyCreatedWBSName = text;
+            })
+            return MyGlobals.newlyCreatedWBSName;
+        })
+    }
+
+    //Method to create new WBS
+    createNewWBS(): any {
+        systemLevelTables.newTableButton.click();
+        systemLevelTables.newTableDropDownListItems.get(0).click();
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
+        this.nextButton.click();
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
+        this.nameTheWBS();
+    }
+
 }

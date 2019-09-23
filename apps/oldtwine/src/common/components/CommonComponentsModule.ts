@@ -10,10 +10,8 @@ import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-com
 import { AutoCompleteComponent } from "./AutoCompleteComponent"
 import { BannerComponent } from "../../common/banner/BannerComponent"
 import { BaseComboComponent } from "./BaseComboComponent"
-import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent"
 import { TwineLocComponent } from "./TwineLocComponent"
 import { UserAvatarComponent } from "./UserAvatarComponent"
-import { WaitingTextComponent } from "./WaitingTextComponent";
 import { SortingColumnHeaderComponent } from './SortingColumnHeaderComponent'
 
 // This module defines the components that make up the spreadsheet's context menu.
@@ -31,8 +29,7 @@ import { SortingColumnHeaderComponent } from './SortingColumnHeaderComponent'
         BaseComboComponent,
         SortingColumnHeaderComponent,
         TwineLocComponent,
-        UserAvatarComponent,
-        WaitingTextComponent
+        UserAvatarComponent
     ],
     exports: [
         AutoCompleteComponent,
@@ -40,8 +37,7 @@ import { SortingColumnHeaderComponent } from './SortingColumnHeaderComponent'
         BaseComboComponent,
         SortingColumnHeaderComponent,
         TwineLocComponent,
-        UserAvatarComponent,
-        WaitingTextComponent
+        UserAvatarComponent
     ],
     bootstrap: [
     ]

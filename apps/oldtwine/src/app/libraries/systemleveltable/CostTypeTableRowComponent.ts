@@ -9,7 +9,7 @@ import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent"
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry";
 import { SnackbarService } from "../../../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService";
 import { LocalizationManager } from "../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
-import { WaitingTextLogic } from "../../../common/components/WaitingTextLogic";
+import { WaitingTextLogic } from "../../../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 import { EstimateCostTypeServiceClient } from "../../estimating/serviceClients/EstimateCostTypeServiceClient";
 import { CostTypeCreationLogic } from "./CostTypeCreationLogic";
 

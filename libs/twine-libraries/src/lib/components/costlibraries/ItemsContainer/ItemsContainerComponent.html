@@ -6,6 +6,7 @@
     </div>
     <div id="items-list" class="flex-grow-1 item-list">
         <item-row-container
+            [useOptimize]="useOptimize"
             [class.d-none]="!expanded.isExpanded"
             size-to-parent 
             [library]="library"
@@ -20,13 +21,19 @@
             (itemAdded)="onItemAdded($event)"
             (itemDeleted)="onItemDeleted($event)"
             (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
-        <!-- itemSize matches row height (collapsed, in pixels) -->
+        <!-- itemSize matches row height (collapsed, in pixels); 
+            Seems SystemlevelTablesComponent's scroll bar trick doesn't work w/ the viewport
+            With few rows, viewport hides vscroll, and may clip last row's combo like More button (BS4 dropdown). Since it doesn't have the problem
+            when vscroll shows up, a work-around is to increase the min-height of viewport's first child, a div w/ class cdk-virtual-scroll-content-wrapper.
+            The work-around's side-effect is in some cases, vscroll may go beneath the wrapper.
+        -->
         <cdk-virtual-scroll-viewport 
             [class.d-none]="expanded.isExpanded"
             itemSize="64"
             size-to-parent>
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
+                    [useOptimize]="useOptimize"
                     [library]="library"
                     [selectedChipWbsTypes]="selectedChipWbsTypes"
                     [expanded]="expanded"
@@ -40,7 +47,7 @@
                     (itemDeleted)="onItemDeleted($event)"
                     (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
             </ng-container>
-            <!-- Cost Category combo must support drop-up -->
+            <!-- TODO: Switch CheckBoxComboBoxComponent to BS4 so that it can drop UP -->
         </cdk-virtual-scroll-viewport>
     </div>
 </div>
@@ -50,4 +57,10 @@
     <span hidden id="ItemsContainerComponent_ItemDeleted" i18n="Snackbar message for item deletion@@ItemsContainerComponent_ItemDeleted">Item "[[0]]" successfully deleted</span>
     <span hidden id="ItemsContainerComponent_ItemDuplicated" i18n="Snackbar message for item duplication@@ItemsContainerComponent_ItemDuplicated">Item successfully duplicated</span>
     <span hidden id="Generic_Duplicate" i18n="More menu text of Duplicate@@Generic_Duplicate">Duplicate</span>
-</ng-container> 
+    <!-- For ItemFormItemRowComponent (IFIR) -->
+    <span hidden id="IFIR_Code" i18n="Placeholder for new item's code@@IFIR_Code">Specify a code...</span>
+    <span hidden id="IFIR_Description" i18n="Placeholder for new item's description@@IFIR_Description">Provide a brief description...</span>
+    <span hidden id="IFIR_Formula" i18n="Placeholder for new item's formulaId@@IFIR_Formula">Select a formula...</span>
+    <span hidden id="IFIR_Unit" i18n="Placeholder for new item's takeoffUnit@@IFIR_Unit">Select a unit...</span>
+    <span hidden id="IFIR_CostTypes" i18n="Placeholder for new item's costTypes@@IFIR_CostTypes">Select one or more categories...</span>
+</ng-container>

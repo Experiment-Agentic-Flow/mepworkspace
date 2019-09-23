@@ -24,12 +24,16 @@ export class BaseComboComponent {
     public isError: boolean = false;
     public errorArgs: object | string[];
     public get hasError() { return this.isError }
+    
+    /*
     get borderBottom() {
         if (this.hasError)
             return "3px solid #E72B2D";
         return this.focused ? "3px solid #009AD9" : "3px solid white";
     }
+    */
 
+    //this is for the selections in the dropdown
     bgColor(option: any) {
         const str = option;
         if (this.keySuggestion === str) {
@@ -80,7 +84,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() isSelected = false;
     @Input() itemListWidth: string;
     @Input() isErrorchangeStyle: boolean = false;
-    //@Input() isCssNoBorder = false;
+    @Input() isCssNoBorder: boolean = false;
     @Input() cssBorderBottom: string;
     @Input() required = false;
     @Input() setArrowDropdownIconColor: string
@@ -124,7 +128,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
     ngAfterContentChecked() {
         this.loadSelectedText();
-        this.setBorderBottom();
+        //this.setBorderBottom();
         this.changeDetectionRef.detectChanges();
 
         // For those hidden beneath a tab
@@ -158,6 +162,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         }
     }
 
+    /*
     setBorderBottom(): void {
         if (!(this.cssBorderBottom && !this.focused)) {
             this.cssBorderBottom = this.borderBottom;
@@ -168,6 +173,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     get getBorderBottom(): string {
         return this.cssBorderBottom;
     }
+    */
 
     get showMagicLabel(): boolean {
         return this.alwaysShowLabel ? true : !!this.selectedValue;
@@ -209,6 +215,10 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
     onClick() {
         this.focused = true;
+
+        if (this.disabled)
+            return;
+
         if (!this.disabled) {
             this.visible = !this.visible;
         }
@@ -240,10 +250,12 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         if (this.visible) {
             const r0 = this.divCombo.getBoundingClientRect();
             const r1 = this.divComboItems.getBoundingClientRect();
-            this.keySuggestion = "white";
+            if (r0 !== undefined && r0 !== null && r1 !== undefined && r1 !== null) {
+                this.keySuggestion = "white";
 
-            if (event.clientX > r1.right || event.clientX < r1.left || event.clientY > r1.bottom || event.clientY < r0.top)
-                this.visible = false;
+                if (event.clientX > r1.right || event.clientX < r1.left || event.clientY > r1.bottom || event.clientY < r0.top)
+                    this.visible = false;
+            }
         }
     }
 

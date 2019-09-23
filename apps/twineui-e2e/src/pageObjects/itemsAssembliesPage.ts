@@ -1,6 +1,6 @@
 import { element, by, browser } from "protractor";
 import { Common } from "../utils/common.util";
-import { MyGlobals } from '../../globals';
+import { MyGlobals } from '../../../twineui-e2e/globals';
 import { CostLibraryCreationWizard } from "../pageObjects/costLibraryCreationWizard";
 
 
@@ -13,14 +13,13 @@ const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWi
 
 export class ItemsAssemblies {
     costLibraryPageHeader = element(by.id("title-header-text"));
-    costLibrariesBreadcrumb = element(by.css("a[id='bcrumb0'][href='/libraries']"));
+    costLibrariesBreadcrumb = element(by.id("bcrumb0"));
     costLibraryName = element(by.id("bcrumb1"));
-    // itemsTableColumn = element.all(by.css("span[class='column-heading-cell']")).get(1);
-    tableItemCodeColumn = element.all(by.css("span[class='column-heading-cell']")).get(1);
-    tableDescriptionColumn = element.all(by.css("span[class='column-heading-cell']")).get(2);
-    tableFormulaColumn = element.all(by.css("span[class='column-heading-cell']")).get(3);
-    tableUnitColumn = element.all(by.css("span[class='column-heading-cell']")).get(4);
-    tableCostCategoryColumn = element.all(by.css("span[class='column-heading-cell']")).get(5);
+    tableItemCodeColumn = element.all(by.css("div[class='column-heading-cell']")).get(0);
+    tableDescriptionColumn = element.all(by.css("div[class='column-heading-cell']")).get(1);
+    tableFormulaColumn = element.all(by.css("div[class='column-heading-cell']")).get(2);
+    tableUnitColumn = element.all(by.css("div[class='column-heading-cell']")).get(3);
+    tableCostCategoryColumn = element.all(by.css("div[class='column-heading-cell']")).get(4);
     gearIcon = element(by.css("i[class='ticons ticons-settings']"));
     toolTipGearIcon = element(by.id("settingsButton"));
     gridIcon = element(by.css("i[class='ticons ticons-model_grid']"));
@@ -43,6 +42,9 @@ export class ItemsAssemblies {
     settingsPanelClose = element(by.css("i[class = 'ticons ticons-content_close twine-icon-button']"));
     toolTipSettingsPanelCloseIcon = element(by.id("close"));
     costCenterChips = element(by.css("chip[class='drop-box pb-1']"));
+    itemCodeError = element(by.id("item--codeError"));
+    expandCollapseIcon = element(by.css("i[class = 'ticons ticons-chevron_down']"));
+    itemDescriptionInputText = element(by.css("input[id*=':description']"));
 
     //Method to verify whether only duplicate option is visible while clicking more button when the row count is 1
     MakeSureMoreButtonHasOnlyDuplicateOptionWhenRowCountIsOne(): any {
@@ -54,12 +56,12 @@ export class ItemsAssemblies {
                         expect(item).toEqual(jsonItemsAssemblies.dropDownListItems.moreButtonDropDownListItems)
                     }).then(() => {
                         this.itemCodeInputText.first().getAttribute("ng-reflect-model").then((txt) => {
-                            MyGlobals.ccName = txt;
+                            MyGlobals.itemCode = txt;
                             this.deleteOption.first().click();
                         }).then(() => {
                             this.retrieveItemsList();
                         }).then(() => {
-                            expect(MyGlobals.costCategoryListItems).not.toContain(MyGlobals.ccName);
+                            expect(MyGlobals.costCategoryListItems).not.toContain(MyGlobals.itemCode);
                         })
                     })
                 })

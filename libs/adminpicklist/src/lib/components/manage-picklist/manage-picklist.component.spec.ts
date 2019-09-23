@@ -144,6 +144,33 @@ describe('ManagePicklistComponent', () => {
     subject.onExistingPicklistFormSubmit(null);
     fixture.detectChanges();
     expect(subject.importPicklistPopupVisible).toBeFalsy();
+  });
+
+  it('should be false on original submit', () => {
+    const spy = spyOn(subject.editSingleSystem, 'emit');
+    subject.onFormSubmit(null);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set color on change', () => {
+    const red = {color: 'red'};
+    subject.onColorChange(red);
+    expect(subject.systemCopy.color).toBeTruthy();
+  });
+
+  it('cancel edit should set copy to system', () => {
+    subject.systemCopy = null;
+    subject.onCancelEditSystem(null);
+    expect(subject.systemCopy).toBeTruthy();
+  });
+
+  it('item reorder should call data source', () => {
+    const spy = spyOn(subject, 'setDataSource').and.callFake( () => {});
+    subject.itemReordered({fromIndex: 0, toIndex: 0});
+    expect(spy).toHaveBeenCalled();
   })
+
+
+
 
 });

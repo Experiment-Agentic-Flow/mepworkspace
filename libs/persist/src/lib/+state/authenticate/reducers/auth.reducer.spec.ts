@@ -1,5 +1,5 @@
 import { initialState, authreducer, AuthState } from "./auth.reducer";
-import { SetToken, ClearToken } from "../actions/actions";
+import { SetToken, ClearToken, SessionAcquired, ClearSession } from "../actions/actions";
 import { SessionToken } from "../../../authenticate/model/sessionToken.model";
 
 describe('auth reducer', () => {
@@ -56,7 +56,34 @@ describe('auth reducer', () => {
 
             const result = authreducer(fake, clearToken);
             expect(result).toEqual(initialState);
-        })
+        });
+
+        it('should acquire token', () => {
+            const fake = new fakeState();
+            fake.accessToken = 'boo';
+            fake.authenticated = true;
+            fake.sessionAcquired = false;
+
+            const action = new SessionAcquired();
+
+            const result = authreducer(fake, action);
+            expect(result.sessionAcquired).toEqual(true);
+
+        });
+
+        it('should acquire token', () => {
+            const fake = new fakeState();
+            fake.accessToken = 'boo';
+            fake.authenticated = true;
+            fake.sessionAcquired = true;
+
+            const action = new ClearSession();
+
+            const result = authreducer(fake, action);
+            expect(result.sessionAcquired).toEqual(false);
+
+        });
+
 
     })
 })

@@ -13,7 +13,6 @@
     line-height: 20px;
     padding: 0;
     margin: 0;
-    white-space: nowrap;
 }
 
 .attribute-list-panel {
@@ -99,4 +98,13 @@ p.card-text {
     padding-left: 12px;
     font-size: 14px;
     color: black;
+}
+
+.custom-control {
+    border:1px solid transparent;
+}
+.toggle-focused {
+    border:1px solid #4D90FE;
+    /*-webkit-box-shadow: 0px 0px 5px  #4D90FE;
+    box-shadow: 0px 0px 5px  #4D90FE;*/
 }

@@ -1,6 +1,7 @@
 export const environment = {
     isUnitTestEnvironment : false,
     production : true,
+    showToasts: true,
     tpassUrl : "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl : "https://truest.trimble.com/login",
     clientIdQ : "&client_id=",
@@ -19,7 +20,7 @@ export const environment = {
     closeoutURI : "https://services.trimbleplatform.com/closeouts",
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
     summaryURI : "https://services.trimbleplatform.com/summaries/summary",
-    pricingUpdateURI : "https://services.trimbleplatform.ninja/priceupdates",
+    pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
 
     socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
@@ -30,5 +31,8 @@ export const environment = {
 
     productSKU : "SUB-TRUEST-12M",
     trialproductSKU : "SOF-TRUEST-TRIAL",
+
+    luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
+    trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart"
 };
 

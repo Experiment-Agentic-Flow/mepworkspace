@@ -8,6 +8,12 @@ export enum LaborUnits
   TrimbleLabor = "Trimble Labor",
 }
 
+export interface PhysicalDrawing {
+  id: string;
+  name: string;
+  code?: string;
+}
+
 export interface Estimate {
   id: string; //uniqueid
   name: string;
@@ -22,9 +28,8 @@ export interface Estimate {
   laborUnits: LaborUnits;
   priceUpdateAvailable: Boolean;
   datePriceUpdateAvailable: Date;
+  physicalDrawings: PhysicalDrawing[];
 }
-
-
 
 // this model is used to bind the data to the edit and create estimate form
 export class EstimateViewModel implements Estimate {
@@ -35,7 +40,7 @@ export class EstimateViewModel implements Estimate {
     this.laborUnits = LaborUnits.TrimbleLabor;
   }
 
-  id: string; //uniqueid
+  id: string;
   name: string;
   isDeleted: boolean;
   projectId: string;
@@ -47,7 +52,8 @@ export class EstimateViewModel implements Estimate {
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
   datePriceUpdateAvailable: Date;
-  priceUpdateAvailable: Boolean
+  priceUpdateAvailable: Boolean;
+  physicalDrawings: PhysicalDrawing[] = [];
 }
 
 export class DuplicateEstimateViewModel {

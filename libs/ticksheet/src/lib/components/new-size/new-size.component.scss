@@ -27,27 +27,13 @@
 }
 
 ::ng-deep #newSizeForm .dx-field-item-content{
-    height:32px;
-    outline: none;
-  
-    & .dx-texteditor {
-        height:32px;
-        border: none;
-  
-        & .dx-texteditor-container {
-          height: 32px;
-  
-          & input.dx-texteditor-input {
-            height:32px;
-            min-height: 32px;
-  
-            border: 1px solid #E2E2E7;
+    & .dx-numberbox.dx-texteditor {
+        border-radius:0px;
+        height: 32px;
+
+        & input.dx-texteditor-input-container {
             border-radius: 0px;
-  
-            &:focus{
-                border-bottom: 2px solid #197CB6;
-            }
+            height: 32px;
         }
-      }
     }
-  }
+}

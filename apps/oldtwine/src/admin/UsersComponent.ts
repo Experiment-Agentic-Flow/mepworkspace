@@ -14,7 +14,7 @@ import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent"
 import { SnackbarService } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService"
 import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry"
 import { FilterSource } from "../../../../libs/twine-libraries/src/lib/common/filters/filter-source"
-import { WaitingTextLogic } from "../common/components/WaitingTextLogic";
+import { WaitingTextLogic } from "../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 import { DivisionServiceClient } from "../common/serviceClients/DivisionServiceClient";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
 import "../common/extensions/ObjectExtensions";
@@ -144,18 +144,14 @@ export class UsersComponent implements OnInit {
                     return a.name.localeCompare(b.name);
                 });
 
-                const data1 = new FilterSource();
-                data1.source = this.roles;
-                data1.displayName = LocalizationManager.getElementText("UsersComponent_Filter_Assigned_Role");
                 // User.role
-                data1.columnName = "role";
+                const data1 = new FilterSource("role", LocalizationManager.getElementText("UsersComponent_Filter_Assigned_Role"));
+                data1.source = this.roles;
                 data1.filterFunc = UsersComponent.filter;
 
-                const data2 = new FilterSource();
-                data2.source = this.divisions;
-                data2.displayName = LocalizationManager.getElementText("UsersComponent_Filter_Division_Group");
                 // User.division
-                data2.columnName = "division";
+                const data2 = new FilterSource("division", LocalizationManager.getElementText("UsersComponent_Filter_Division_Group"));
+                data2.source = this.divisions;
                 data2.filterFunc = UsersComponent.filter;
 
                 this.filterSource = [data1, data2];
