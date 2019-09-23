@@ -1,6 +1,7 @@
 <feature-toggle-provider [features]="featureToggleData$ | async">
   <div id="mcaaAuthenticationContainer" class="flex-container" *featureToggle="'TruEst_MCAA_Labor'">
-    <div *ngIf="showAuthenticationInput" id="mcaaAuthenticationCard" class="card card-small">
+
+    <div *ngIf="wizardState === 'Initial'" id="mcaaAuthenticationCard" class="card card-small">
       <div id="mcaaAuthenticationCardBody" class="card-body">
         <div id="authenticationInputDiv">
           <div id='mcaaAuthenticationTitle'>Enter your MCAA member token</div>
@@ -15,43 +16,43 @@
             <div class="create-item-buttons">
               <dx-button class="primary-font" text="Cancel" id="buttonCancelMcaaAuthentication" [routerLink]="['']">
               </dx-button>
-              <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save" type="default" (onClick)="onSave()"
-                id="buttonSaveMcaaAuthentication" [disabled]="!validMcaaTokenFormat"></dx-button>
+              <dx-button class="primary-font" text="Save" type="default" (onClick)="onSave()"
+                id="buttonSaveMcaaAuthentication" [disabled]="!validMcaaTokenFormat">
+              </dx-button>
             </div>
           </form>
         </div>
       </div>
     </div>
 
-    <div *ngIf="showAuthenticating" id="mcaaAuthenticationCard" class="card card-small">
+    <div *ngIf="wizardState === 'Authenticating'" id="mcaaAuthenticationCard" class="card card-small">
       <div id="mcaaAuthenticationCardBody" class="card-body">
-        <div>
-          <div id="mcaaAuthenticatingTitle">
-            Authenticating...
-            <img id="authenticatingSpinner" src="assets/images/yellowSpinner.gif" />
-          </div>
+        <div id="mcaaAuthenticatingTitle">
+          Authenticating...
+          <img id="authenticatingSpinner" src="assets/images/yellowSpinner.gif" />
         </div>
       </div>
     </div>
 
-    <div *ngIf="showAuthenticated" id="mcaaAuthenticationCard" class="card card-medium">
+    <div *ngIf="wizardState === 'AuthPassed'" id="mcaaAuthenticationCard" class="card card-medium">
       <div id="mcaaAuthenticationCardBody" class="card-body">
         <div id="authenticatedDiv">
           <img class="text-center green-tick" src="assets/images/green-tick.svg" />
           <div id="mcaaAuthenticatedTitle">Your MCAA account has been authenticated!</div>
           <div class="create-item-buttons">
-            <dx-button class="primary-font" [useSubmitBehavior]="true" text="Back to Estimating" type="default"
-              id="backToEstimatingButton" [routerLink]="['']"></dx-button>
+            <dx-button class="primary-font" text="Back to Estimating" type="default"
+              id="backToEstimatingButton" [routerLink]="['']">
+            </dx-button>
           </div>
         </div>
       </div>
     </div>
 
-    <div *ngIf="showAuthenticationFailed" id="mcaaAuthenticationCard" class="card card-large">
+    <div *ngIf="wizardState === 'AuthFailed'" id="mcaaAuthenticationCard" class="card card-large">
       <div id="mcaaAuthenticationCardBody" class="card-body">
         <div id="authenticationFailedDiv">
           <img class="text-center red-cross" src="assets/images/red-cross.svg" />
-          <div id="authenticationFailedInfoDiv" >
+          <div id="authenticationFailedInfoDiv">
             <div id="mcaaAuthenticationFailedTitle">Authentication failed.</div>
             <div id="explanationText">
               The key you have entered is not valid. Contact your MCAA administrator or try again.
@@ -62,8 +63,9 @@
             <dx-button class="primary-font" text="Continue without MCAA" [routerLink]="['']"
               id="buttonContinueWithoutMcaa">
             </dx-button>
-            <dx-button class="primary-font" [useSubmitBehavior]="true" text="Try again" type="default"
-              (onClick)="onTryAgain()" id="buttonTryAgain"></dx-button>
+            <dx-button class="primary-font" text="Try again" type="default"
+              (onClick)="onTryAgain()" id="buttonTryAgain">
+            </dx-button>
           </div>
         </div>
       </div>

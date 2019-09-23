@@ -16,7 +16,7 @@ export class SettingsMenuComponent implements OnDestroy {
   userName$ = this.authFacade.userName$;
   clickedInside = false;
   showMcaaAuthenticationPopup = true;
-  featureToggleData$ = this.licenseService.featureFlagData$;
+  featureToggleData$ = this.licenseFacade.featureFlagData$;
 
   mcaaToken$: BehaviorSubject<string>;
   mcaaLinkDate$: BehaviorSubject<string>;
@@ -25,19 +25,17 @@ export class SettingsMenuComponent implements OnDestroy {
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
-    private licenseService: LicenseFacade
+    private licenseFacade: LicenseFacade
   ) {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
     this.mcaaExpired$ = new BehaviorSubject(false);
     this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
-      ).subscribe(mcaaDetails => {
-        if (mcaaDetails) {  //!!! - mcaaDetails is null after authenticating MCAA token
-          this.mcaaToken$.next(mcaaDetails.mcaaToken);
-          this.mcaaLinkDate$.next(<any>mcaaDetails.mcaaLinkDate);
-          this.mcaaExpired$.next(mcaaDetails.mcaaTokenExpired);
-          }
-        });
+    ).subscribe(mcaaDetails => {
+      this.mcaaToken$.next(mcaaDetails.mcaaToken);
+      this.mcaaLinkDate$.next(<any>mcaaDetails.mcaaLinkDate);
+      this.mcaaExpired$.next(mcaaDetails.mcaaTokenExpired);
+    });
   }
 
   ngOnDestroy(): void {
@@ -49,9 +47,6 @@ export class SettingsMenuComponent implements OnDestroy {
   }
 
   onFailedAuthorisation() {
-    // this.mcaaToken$.next(undefined);
-    // this.mcaaLinkDate$.next(undefined);
-    // this.mcaaExpired$.next(false);
     this.mcaaPopupVisible = false;
   }
 
@@ -110,4 +105,3 @@ export class SettingsMenuComponent implements OnDestroy {
     this.mcaaPopupVisible = false;
   }
 }
-

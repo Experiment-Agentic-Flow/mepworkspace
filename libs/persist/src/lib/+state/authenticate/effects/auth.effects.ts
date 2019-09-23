@@ -1,7 +1,7 @@
 import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails, ExpireMcaaToken } from '../actions/actions';
 import { Injectable } from "@angular/core";
 import { Effect, Actions, ofType } from "@ngrx/effects";
-import { switchMap, mergeMap, filter, map, catchError } from "rxjs/operators";
+import { switchMap, mergeMap, filter, map, catchError, take } from "rxjs/operators";
 import { CredentialService } from '../../../authenticate/services/credential.service';
 import { DataPersistence } from '@nrwl/nx';
 import { AuthState, AUTH_FEATURE_KEY } from '../reducers/auth.reducer';
@@ -9,10 +9,8 @@ import { GainsightUser, GainsightAccount } from '../models/gainsight-models';
 import { LICENSE_FEATURE_KEY } from '../../license/license.reducer';
 import { CUSTOMER_FEATURE_KEY } from '../../license/customer.reducer';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
-import { AuthFacade } from '../auth.facade';
 import { ToastService } from '@hcworkspace/utils-common';
 import { of } from 'rxjs';
-import { McaaAuthDetails } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
@@ -72,24 +70,23 @@ export class AuthEffects {
   authenticateMcaaToken$ = this.actions$
     .pipe(
       ofType(AuthActionTypes.AuthenticateMcaaToken),
-      map((action: AuthenticateMcaaToken) => {
-        if (this.mcaaAuthService.isTokenValid(action.mcaaToken)) {
-          return new SaveMcaaDetails(action.mcaaToken);
-        }
-        return new ExpireMcaaToken();
-      }),
-      catchError(err => {
-        this.toastService.error('MCAA authentication failed');
-        return of(new ExpireMcaaToken());
-      })
-    );
+      switchMap((action: AuthenticateMcaaToken) => {
+        return this.mcaaAuthService.isTokenValid(action.mcaaToken).pipe(
+          map(result => {
+            return result ? new SaveMcaaDetails(action.mcaaToken, new Date()) : new ExpireMcaaToken(action.mcaaToken);
+          }),
+          catchError(_ => {
+            this.toastService.error('MCAA authentication failed');
+            return of(new ExpireMcaaToken(action.mcaaToken));
+          })
+        );
+      }));
 
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<AuthState>,
     private credentialSerivce: CredentialService,
     private mcaaAuthService: McaaAuthService,
-    private authFacade: AuthFacade,
     private toastService: ToastService
   ) { }
 }

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SettingsMenuComponent } from "./SettingsMenuComponent";
+import { SettingsMenuComponent } from './settings-menu.component';
 import { of, BehaviorSubject } from 'rxjs';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -26,7 +26,6 @@ class MCAAAuthenticationStubComponent {
   @Output() failedAuthorisation: EventEmitter<boolean>;
 }
 
-
 describe('SettingsMenuComponent', () => {
   let component: SettingsMenuComponent;
   let fixture: ComponentFixture<SettingsMenuComponent>;
@@ -39,6 +38,7 @@ describe('SettingsMenuComponent', () => {
     ];
 
     const authFacadeStub = {
+      mcaaAuthDetails$: of({}),
       isAuthenticated$: of(true),
       get userName$() { return of(null); },
       logout() { }
