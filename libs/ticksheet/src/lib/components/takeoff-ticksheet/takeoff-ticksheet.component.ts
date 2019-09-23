@@ -572,7 +572,9 @@ endRun() {
 
   deleteRow(event, data) {
 
-    if(this.pendingRunId && this.pendingRunId !== data.key){
+    let key = data.key ? data.key : data.data.id;
+
+    if(this.pendingRunId && this.pendingRunId !== key){
       return;
      }
 
