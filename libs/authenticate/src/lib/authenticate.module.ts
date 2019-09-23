@@ -33,7 +33,7 @@ export const authenticateRoutes: Route[] = [
     EffectsModule.forFeature([AuthEffects])
   ],
   declarations: [LoginComponent, SettingsMenuComponent, EulaComponent, McaaAuthenticationComponent],
-  exports: [SettingsMenuComponent, LoginComponent, EulaComponent],
+  exports: [SettingsMenuComponent, LoginComponent, EulaComponent,McaaAuthenticationComponent],
   providers: [ {
     provide: HTTP_INTERCEPTORS,
     useClass: HttpinterceptService,
