@@ -75,7 +75,8 @@ describe('SystemhostComponent', () => {
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      discriminator: null
     };
     component.onSystemSelected(system);
     fixture.detectChanges();
@@ -132,7 +133,7 @@ describe('SystemhostComponent', () => {
   });
 
   it('should validate not taken', () => {
-    const func =  (name: string, picklistId: string) : boolean => true; 
+    const func =  (name: string, picklistId: string) : boolean => true;
     component.beforeSavingSystem = func;
     const res = component.validateCallBackSystemNotTaken( {'value': 'kaboom'});
     expect(res).toBe(true);

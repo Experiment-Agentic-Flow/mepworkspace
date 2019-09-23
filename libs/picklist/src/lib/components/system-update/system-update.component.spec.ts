@@ -122,7 +122,8 @@ describe('SystemUpdateComponent', () => {
       }],
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      discriminator: null
     }
 
     const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>() ;
@@ -216,7 +217,7 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should validate not taken', () => {
-    const func =  (name: string, picklistId: string) : boolean => true; 
+    const func =  (name: string, picklistId: string) : boolean => true;
     component.beforeSavingSystem = func;
     const res = component.validateCallBackSystemNotTaken( {'value': 'a'});
     fixture.detectChanges();

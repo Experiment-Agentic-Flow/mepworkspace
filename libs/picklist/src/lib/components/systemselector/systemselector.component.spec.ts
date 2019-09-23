@@ -10,15 +10,11 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
- class MockRestServiceStub {
-  constructor() {   }
- }
-
+import { StateService } from '@hcworkspace/content-data';
 describe('SystemselectorComponent', () => {
   let component: SystemselectorComponent;
   let fixture: ComponentFixture<SystemselectorComponent>;
-
-  const mockRestService = new MockRestServiceStub();
+  let contentDataStateServiceStub: StateService;
 
   beforeEach(async(() => {
 
@@ -27,6 +23,10 @@ describe('SystemselectorComponent', () => {
       loadUserLogs() {},
       saveLog(op, msg) {}
     }
+
+    contentDataStateServiceStub = <any>{
+      isUkLicense$: of()
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, FormsModule, ReactiveFormsModule, RouterTestingModule, DevextremeTestDoublesModule],
@@ -37,7 +37,8 @@ describe('SystemselectorComponent', () => {
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: PersistConfigService, useValue: {} }
+        { provide: PersistConfigService, useValue: {} },
+        { provide: StateService, useValue: contentDataStateServiceStub }
       ]
     }).compileComponents();
   }));
@@ -58,7 +59,8 @@ describe('SystemselectorComponent', () => {
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      discriminator: null
     }]
     fixture.detectChanges();
   });
