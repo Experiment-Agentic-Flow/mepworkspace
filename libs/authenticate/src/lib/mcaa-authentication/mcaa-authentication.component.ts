@@ -1,7 +1,8 @@
 import { Component, ViewChild, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
 import { Observable, of, Subscription } from 'rxjs';
-import { AuthFacade, McaaAuthDetails } from '@hcworkspace/persist';
+import { AuthFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-mcaa-authentication',
@@ -19,12 +20,13 @@ export class McaaAuthenticationComponent implements OnDestroy {
   showAuthenticationFailed = false;
   showBusy$: Observable<boolean>;
   mcaaAuthDetailsSub: Subscription;
+  featureToggleData$ = this.licenseService.featureFlagData$;
 
   @Output() cancelled: EventEmitter<boolean> = new EventEmitter();
   @Output() completedSuccessfully: EventEmitter<boolean> = new EventEmitter();
   @Output() failedAuthorisation: EventEmitter<boolean> = new EventEmitter();
 
-  constructor(private authFacade: AuthFacade) {
+  constructor(private licenseService: LicenseFacade, private authFacade: AuthFacade) {
     this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
     ).subscribe(mcaaDetails => {
       if (this.showAuthenticating) {

@@ -4,7 +4,6 @@ import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-he
 
 export class UserSettingsPage {
     mcaaTokenButton = browser.element(by.id('mcaaTokenButton'));
-    mccaaLinkDate = browser.element(by.id('mcaaLinkDate'));
 
     async clickMcaaTokenButton(): Promise<void> {
       const enterMcaaTokenPopUpPage = new EnterMcaaTokenPopUpPage();

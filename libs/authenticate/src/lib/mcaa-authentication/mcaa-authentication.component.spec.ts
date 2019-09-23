@@ -1,7 +1,10 @@
 import { async, TestBed } from '@angular/core/testing';
-import { McaaAuthenticationComponent } from './mcaa-authentication.component';
 import { Component, Input, Directive } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { McaaAuthenticationComponent } from './mcaa-authentication.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { of } from 'rxjs';
 
 describe('McaaAuthenticationComponent', () => {
 
@@ -13,6 +16,7 @@ describe('McaaAuthenticationComponent', () => {
   class DxButtonStubComponent {
     @Input() disabled: boolean;
     @Input() useSubmitBehavior: boolean;
+    @Input() routerLink: any;
   }
 
   @Component({
@@ -22,6 +26,7 @@ describe('McaaAuthenticationComponent', () => {
   })
   class DxTextBoxStubComponent {
     @Input() value: string;
+    @Input() maxLength: number;
   }
 
   @Directive({ selector: '[mepBusy]' })
@@ -36,8 +41,19 @@ describe('McaaAuthenticationComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [McaaAuthenticationComponent, DxButtonStubComponent, NgBusyStubDirective, DxTextBoxStubComponent],
-      providers: [
+      imports: [FeatureToggleModule],
+      declarations: [ 
+        McaaAuthenticationComponent, 
+        DxButtonStubComponent, 
+        NgBusyStubDirective, 
+        DxTextBoxStubComponent 
+      ],
+      providers: [       
+        {
+          provide: LicenseFacade, useValue: {
+            featureFlagData$: of({ TruEst_MCAA_Labor: true })
+          }
+        },
         { provide: Store, useFactory: () => store }
       ]
     })
