@@ -8,17 +8,17 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Delete estimate', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToAllEstimatesPage();
+        await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,22 +27,22 @@ describe('Delete estimate', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should delete estimate',
-        () => {
+        async () => {
             
-            let estimateHelper = new EstimateHelper();
+            let estimateHelper = await new EstimateHelper();
 
-            estimateHelper.deleteEstimate();
+            await estimateHelper.deleteEstimate();
             
-            expect(estimateHelper.verifyDeleteEstimate()).toBe(0);
+            expect(await estimateHelper.verifyDeleteEstimate()).toBe(0);
              
     });
 

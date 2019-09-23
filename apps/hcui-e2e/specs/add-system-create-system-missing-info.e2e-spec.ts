@@ -8,20 +8,21 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Create System Missing Info', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let systemsHelper = new SystemsHelper();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
-        systemsHelper.addSystemCreateSystemMissingInfo();
+        await systemsHelper.addSystemCreateSystemMissingInfo();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -30,34 +31,30 @@ describe('Add System Create System Missing Info', () => {
             
     });
 
-    afterAll(() => {        
-
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+    afterAll(async () => {
+        
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should create system with missing info - System name is required',
-        () => {
+        async () => {
             
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
-
-            // should create system with missing info - System name is required
-            expect(systemsHelper.verifyAddSystemCreateSystemMissingInfo()[0]).toBe('System name is required');
+            // should create system with missing info - System name is required            
+            let result = await systemsHelper.verifyAddSystemCreateSystemMissingInfo();
+            
+            expect(result[0]).toBe('System name is required');
              
     });
 
     it('Test02 should create system with missing info - Units is required',
-        () => {
-            
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+        async () => {
 
             // should create system with missing info - Units is required
-            expect(systemsHelper.verifyAddSystemCreateSystemMissingInfo()[1]).toBe('Units is required');
+            let result2 = await systemsHelper.verifyAddSystemCreateSystemMissingInfo();
              
+            expect(result2[1]).toBe('Units is required');
+
     });
 
     let nameOfFailedItStatementsArray = [];
@@ -77,8 +74,6 @@ describe('Add System Create System Missing Info', () => {
         suiteDone: function() {
 
             let specFileName = 'add-system-create-system-missing-info.e2e-spec.ts';
-
-            let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 

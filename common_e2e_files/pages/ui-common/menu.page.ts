@@ -25,94 +25,106 @@ export class MenuPage {
         
     
 
-    public clickDrawingsLink(): any {
+    public async clickDrawingsLink(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.drawingsLink);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.drawingsLink);
 
-        this.drawingsLink.click();
-
-    };
-
-    public clickSystemsLink(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.systemsLink);
-
-        this.systemsLink.click();
+        await this.drawingsLink.click();
 
     };
 
-    public clickTakeoffLink(): any {
+    public async clickSystemsLink(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.takeoffLink);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.systemsLink);
 
-        this.takeoffLink.click();
+        await this.systemsLink.click();
 
     };
 
-    public clickTicksheetLink(): any {
+    public async clickTakeoffLink(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.ticksheetLink);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.takeoffLink);
 
-        this.ticksheetLink.click();
+        await this.takeoffLink.click();
+
+    };
+
+    public async clickTicksheetLink(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.ticksheetLink);
+
+        await this.ticksheetLink.click();
 
     };
     
-    public clickCloseoutLink(): any {
+    public async clickCloseoutLink(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.closeoutLink);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.closeoutLink);
 
-        this.closeoutLink.click();
-
-    };
-
-    public clickItemsLlink(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.itemsLlink);
-
-        this.itemsLlink.click();
+        await this.closeoutLink.click();
 
     };
 
-    public clickBackToEstimatesLink(): any {
+    public async clickItemsLlink(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.backToEstimatesLink);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.itemsLlink);
 
-        this.backToEstimatesLink.click();
-
-    };
-
-    public clickSignOutLink(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.signOutLink);
-
-        this.signOutLink.click();
+        await this.itemsLlink.click();
 
     };
 
-    public clickViewAllEstimatesLine(): any {
+    public async clickBackToEstimatesLink(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.viewAllEstimatesLine);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.backToEstimatesLink);
 
-        this.viewAllEstimatesLine.click();
+        await this.backToEstimatesLink.click();
 
     };
 
-    public clickSummaryLink(): any {
+    public async clickSignOutLink(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        this.summaryLink.click();
-        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.summaryLink);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.signOutLink);
 
-        this.summaryLink.click();
+        await this.signOutLink.click();
+
+    };
+
+    public async clickViewAllEstimatesLine(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.viewAllEstimatesLine);
+
+        await this.viewAllEstimatesLine.click();
+
+    };
+
+    public async clickSummaryLink(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        
+        await this.summaryLink.click();
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.summaryLink);
+
+        await this.summaryLink.click();
 
     };
  

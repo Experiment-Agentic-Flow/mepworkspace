@@ -22,73 +22,83 @@ export class HeaderPage {
 
 
 
-    public getEstimateName(): any {
+    public async getEstimateName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.estimateName);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.estimateName);
 
-        return this.estimateName.getText();
-
-    };
-
-    public clickUserSettings(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.userSettings);
-
-        this.userSettings.click();
-    };
-
-    public getUserName(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.userName);
-
-        return this.userName.getText();
-    };
-
-    public getCompanyName(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.companyName);
-
-        return this.companyName.getText();
+        return await this.estimateName.getText();
 
     };
 
-    public clickSignOutButton(): any {
+    public async clickUserSettings(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.signOutButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.userSettings);
 
-        this.signOutButton.click();
-
-    };
-
-    public clickSignOutPopupButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.signOutPopupButton);
-
-        this.signOutPopupButton.click();
+        await this.userSettings.click();
 
     };
 
-    public clickMenuOnTakeoffScreenButton(): any {
+    public async getUserName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.menuOnTakeoffScreenButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.userName);
 
-        this.menuOnTakeoffScreenButton.click();
+        return await this.userName.getText();
 
     };
 
-    public clickCloseoutLinkOnMenuOnTakeoffScreen(): any {
+    public async getCompanyName(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.closeoutLinkOnMenuOnTakeoffScreen);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.companyName);
 
-        this.closeoutLinkOnMenuOnTakeoffScreen.click();
+        return await this.companyName.getText();
+
+    };
+
+    public async clickSignOutButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.signOutButton);
+
+        await this.signOutButton.click();
+
+    };
+
+    public async clickSignOutPopupButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.signOutPopupButton);
+
+        await this.signOutPopupButton.click();
+
+    };
+
+    public async clickMenuOnTakeoffScreenButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.menuOnTakeoffScreenButton);
+
+        await this.menuOnTakeoffScreenButton.click();
+
+    };
+
+    public async clickCloseoutLinkOnMenuOnTakeoffScreen(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.closeoutLinkOnMenuOnTakeoffScreen);
+
+        await this.closeoutLinkOnMenuOnTakeoffScreen.click();
 
     };
     

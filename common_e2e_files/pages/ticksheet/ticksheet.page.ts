@@ -41,150 +41,166 @@ export class TicksheetPage {
 
 
     
-    public clickStartTakeoffButton(): any {
+    public async clickStartTakeoffButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.startTakeoffButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.startTakeoffButton);
 
-        this.startTakeoffButton.click();
-
-    };
-
-    public clickPicklistDropdown(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.picklistDropdown);
-
-        this.picklistDropdown.click();
+        await this.startTakeoffButton.click();
 
     };
 
-    public selectCopperTypeL955SolderedPicklistDropdown(): any {
+    public async clickPicklistDropdown(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.copperTypeL955SolderedPicklistDropdown);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.picklistDropdown);
 
-        this.copperTypeL955SolderedPicklistDropdown.click();
-
-    };
-
-    public clickItemDescriptionsDropdown(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.itemDescriptionsDropdown);
-
-        this.itemDescriptionsDropdown.click();
+        await this.picklistDropdown.click();
 
     };
 
-    public clickSizeDropdown(): any {
+    public async selectCopperTypeL955SolderedPicklistDropdown(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.sizeDropdown);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.copperTypeL955SolderedPicklistDropdown);
 
-        this.sizeDropdown.click();
-
-    };
-
-    public selectOneAndOneFourthSizeDropdown(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneAndOneFourthSizeDropdown);
-
-        this.oneAndOneFourthSizeDropdown.click();
+        await this.copperTypeL955SolderedPicklistDropdown.click();
 
     };
 
-    public enterValueInQuantityTextbox(value): any {
+    public async clickItemDescriptionsDropdown(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.quantityTextbox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.itemDescriptionsDropdown);
+
+        await this.itemDescriptionsDropdown.click();
+
+    };
+
+    public async clickSizeDropdown(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.sizeDropdown);
+
+        await this.sizeDropdown.click();
+
+    };
+
+    public async selectOneAndOneFourthSizeDropdown(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneAndOneFourthSizeDropdown);
+
+        await this.oneAndOneFourthSizeDropdown.click();
+
+    };
+
+    public async enterValueInQuantityTextbox(value): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.quantityTextbox);
         
-        browser.actions()
+        await browser.actions()
             .doubleClick(this.quantityTextbox)
             .sendKeys(value)
             .perform();
 
     };
 
-    public clickCheckbox(): any {
+    public async clickCheckbox(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.checkbox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.checkbox);
 
-        this.checkbox.click();
-
-    };
-
-    public clickEndTakeoffButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.endTakeoffButton);
-
-        this.endTakeoffButton.click();
+        await this.checkbox.click();
 
     };
 
-    public clickNextSummaryButton(): any {
+    public async clickEndTakeoffButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.nextSummaryButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.endTakeoffButton);
 
-        this.nextSummaryButton.click();
-
-    };
-
-    public selectCap619AirChamberFittingX6ItemDescriptionDropdown(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.cap619AirChamberFittingX6ItemDescriptionDropdown);
-
-        this.cap619AirChamberFittingX6ItemDescriptionDropdown.click();
+        await this.endTakeoffButton.click();
 
     };
 
-    public selectCap617TubeCapCItemDescriptionDropdown(): any {
+    public async clickNextSummaryButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.cap617TubeCapCItemDescriptionDropdown);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.nextSummaryButton);
 
-        this.cap617TubeCapCItemDescriptionDropdown.click();
-
-    };
-
-    public selectOneHalfFor619AirChamberFittingX6SizeDropdown(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneHalfFor619AirChamberFittingX6SizeDropdown);
-
-        this.oneHalfFor619AirChamberFittingX6SizeDropdown.click();
+        await this.nextSummaryButton.click();
 
     };
 
-    public selectCastIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown(): any {
+    public async selectCap619AirChamberFittingX6ItemDescriptionDropdown(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.castIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.cap619AirChamberFittingX6ItemDescriptionDropdown);
 
-        this.castIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown.click();
-
-    };
-
-    public selectSixteenthBendItemDescriptionDropdown(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.sixteenthBendItemDescriptionDropdown);
-
-        this.sixteenthBendItemDescriptionDropdown.click();
+        await this.cap619AirChamberFittingX6ItemDescriptionDropdown.click();
 
     };
 
-    public selectOneAndOneHalfForSixteenthBendSizeDropdown(): any {
+    public async selectCap617TubeCapCItemDescriptionDropdown(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneAndOneHalfForSixteenthBendSizeDropdown);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.cap617TubeCapCItemDescriptionDropdown);
 
-        this.oneAndOneHalfForSixteenthBendSizeDropdown.click();
+        await this.cap617TubeCapCItemDescriptionDropdown.click();
+
+    };
+
+    public async selectOneHalfFor619AirChamberFittingX6SizeDropdown(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneHalfFor619AirChamberFittingX6SizeDropdown);
+
+        await this.oneHalfFor619AirChamberFittingX6SizeDropdown.click();
+
+    };
+
+    public async selectCastIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.castIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown);
+
+        await this.castIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown.click();
+
+    };
+
+    public async selectSixteenthBendItemDescriptionDropdown(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.sixteenthBendItemDescriptionDropdown);
+
+        await this.sixteenthBendItemDescriptionDropdown.click();
+
+    };
+
+    public async selectOneAndOneHalfForSixteenthBendSizeDropdown(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneAndOneHalfForSixteenthBendSizeDropdown);
+
+        await this.oneAndOneHalfForSixteenthBendSizeDropdown.click();
 
     };
  

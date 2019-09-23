@@ -1,9 +1,7 @@
 // Protractor configuration file, see link for more information
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
-//let HtmlReporter = require('protractor-beautiful-reporter');
-const { SpecReporter } = require('jasmine-spec-reporter');
-var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
+let HtmlReporter = require('protractor-beautiful-reporter');
 
 // load params defined in .env file into environment variables for a local environment. 
 var result = require('dotenv').config({ path: './apps/hcui-e2e/.env' });
@@ -30,7 +28,7 @@ exports.config = {
     //'./specs/add-system-cancel.e2e-spec.ts'    
     //'./specs/add-system-change-picklist.e2e-spec.ts'
     //'./specs/add-system-add-picklist.e2e-spec.ts'
-    //'./specs/add-system-create-system-save.e2e-spec.ts'
+    './specs/add-system-create-system-save.e2e-spec.ts'
     //'./specs/add-system-create-system-cancel.e2e-spec.ts'
     //'./specs/add-system-create-system-missing-info.e2e-spec.ts'
     //'./specs/add-system-next-begin-takeoff.e2e-spec.ts'
@@ -61,7 +59,7 @@ exports.config = {
     //'./specs/closeout-labor-breakdown-factoring-delete-system-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts'
-    './specs/closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts'
 
 
     // Shubhada
@@ -70,16 +68,16 @@ exports.config = {
 
 
     // Edmund
-    './specs/invalid-logon.e2e-spec.ts'
+    //'./specs/invalid-logon.e2e-spec.ts'
 
   ],
 
   suites: {
     Common: './src/**/common/specs/*.e2e-spec.ts',
-    //Drawings:  './src/**/drawings/specs/*.e2e-spec.ts',
-    //UngroupedPricedItems: './src/**/grouped-priced-items-tests/*.e2e-spec.ts',
-    //GroupedPricedItems: './src/**/ungrouped-priced-items-tests/*.e2e-spec.ts',
-    // Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+    Drawings:  './src/**/drawings/specs/*.e2e-spec.ts',
+    UngroupedPricedItems: './src/**/grouped-priced-items-tests/*.e2e-spec.ts',
+    GroupedPricedItems: './src/**/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
      
     // Rich
     allTestsSuite: [
@@ -89,7 +87,6 @@ exports.config = {
       './src/**/estimates/specs/*.e2e-spec.ts',
       './src/**/common/specs/*.e2e-spec.ts',
     ],
-    },
 
     testSuiteHCUI: [
       './specs/logon.e2e-spec.ts',
@@ -147,18 +144,23 @@ exports.config = {
     'browserName': 'chrome',
     'shardTestFiles': true,
     'maxInstances': 1,
-    chromeOptions: {
+    //chromeOptions: {
+    'goog:chromeOptions': {
+      w3c: false,
+      //w3c: true,
       args: [
         "--disable-gpu",
         '--start-maximized'
-        //"--window-size=1920,1084", "--headless"
-        //"--window-size=1280,1024", "--headless"
       ]
     },
   },
   directConnect: true,
   baseUrl: process.env.E2E_BASE_URL,
   framework: 'jasmine',
+
+  SELENIUM_PROMISE_MANAGER: false,
+  //SELENIUM_PROMISE_MANAGER: true,
+
   jasmineNodeOpts: {
     showColors: true,
     defaultTimeoutInterval: 250000,
@@ -170,13 +172,12 @@ exports.config = {
     require('ts-node').register({
       project: require('path').join(__dirname, './tsconfig.e2e.json')
     });
-    jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
-    jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
-    // jasmine.getEnv().addReporter(new HtmlReporter( {
-    //   baseDirectory: './apps/hcui-e2e/reports',
-    //   displayStacktrace: 'all'
+    
+    jasmine.getEnv().addReporter(new HtmlReporter( {
+       baseDirectory: './apps/hcui-e2e/reports',
+       displayStacktrace: 'all'
       
-    // }).getJasmine2Reporter());
+    }).getJasmine2Reporter());
   },
   params: {
     login: {

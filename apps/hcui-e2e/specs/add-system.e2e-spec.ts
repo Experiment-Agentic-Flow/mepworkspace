@@ -8,21 +8,20 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let systemsHelper = new SystemsHelper();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        let systemsHelper = await new SystemsHelper();
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();        
-            
-        // upload single file            
-        systemsHelper.addSystem();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();        
+                      
+        await systemsHelper.addSystem();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -31,31 +30,31 @@ describe('Add System', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should Add System Potable Water Cold',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
-            expect(systemsHelper.verifyAddSystem()).toBe('Potable Water, Cold');
+            expect(await systemsHelper.verifyAddSystem()).toBe('Potable Water, Cold');
              
     });
 
     it('Test02 should Have Picklist Copper Type L Press',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();          
+            let systemsHelper = await new SystemsHelper();          
 
-            expect(systemsHelper.verifyPicklistCopperTypeLPressResult()).toBe('Copper, Type L, Press');
+            expect(await systemsHelper.verifyPicklistCopperTypeLPressResult()).toBe('Copper, Type L, Press');
              
     });
 

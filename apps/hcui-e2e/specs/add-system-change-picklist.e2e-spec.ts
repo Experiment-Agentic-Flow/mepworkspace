@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Change Picklist', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,24 +29,18 @@ describe('Add System Change Picklist', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should change first picklist to Copper, Type L, 95/5 Solder',
-        () => {
+        async () => {
             
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
-                    
-            systemsHelper.addSystemChangePicklist();
+            await systemsHelper.addSystemChangePicklist();
 
-            // access the first item in the array
-            expect(systemsHelper.verifyAddSystemChangePicklist()).toBe('Copper, Type L, 95/5 Solder');
+            expect(await systemsHelper.verifyAddSystemChangePicklist()).toBe('Copper, Type L, 95/5 Solder');
              
     });
 
@@ -52,8 +48,7 @@ describe('Add System Change Picklist', () => {
         specDone: function(result) {
                 
             if (result.status === 'failed') {
-                
-                let retryHelper = new RetryHelper();
+
                 let specName = 'add-system-change-picklist.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

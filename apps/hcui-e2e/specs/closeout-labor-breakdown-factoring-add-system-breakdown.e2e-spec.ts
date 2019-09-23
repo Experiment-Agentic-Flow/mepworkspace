@@ -8,16 +8,16 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Breakdown Factoring Add System Breakdown', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
         let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
         let closeoutHelper = new CloseoutHelper();
 
-        hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
         browser.manage()
             .logs()
@@ -28,23 +28,23 @@ describe('Closeout Labor Breakdown Factoring Add System Breakdown', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
         let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have display System Breakdown',
-        () => {
+    async () => {
             
             // Create instance of CloseoutHelper page object
             let closeoutHelper = new CloseoutHelper();
 
-            closeoutHelper.closeoutLaborBreakdownFactoringAddSystemBreakdown();
+            await closeoutHelper.closeoutLaborBreakdownFactoringAddSystemBreakdown();
 
-            expect(closeoutHelper.verifyCloseoutLaborBreakdownFactoringAddSystemBreakdown()).toBe('System Breakdown');
+            await expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringAddSystemBreakdown()).toBe('System Breakdown');
              
     });
     

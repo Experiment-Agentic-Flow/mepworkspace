@@ -15,17 +15,17 @@ let expectedValue = json.HCUI_invalidLogon.HCUI_expectedResult;
 
 describe('HoneycombUI Logon Page', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogonPage();
+        await hcui_navigationHelperUtil.navigateToLogonPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -35,16 +35,16 @@ describe('HoneycombUI Logon Page', () => {
     });
 
     it('Test01 should attempt to logon to Honeycomb web site with invalid credentials',
-        () => {
+        async () => {
             
             // Create instance of LogonPage page object
-            let logonHelper = new LogonHelper();
+            let logonHelper = await new LogonHelper();
             
             // Logon as an invalid user            
-            logonHelper.invalidLogon(usr, pwd);
+            await logonHelper.invalidLogon(usr, pwd);
 
             // Validate that the "Sorry, unable to sign in." text displays
-            expect(logonHelper.verifyInvalidLogon()).toBe(expectedValue);
+            expect(await logonHelper.verifyInvalidLogon()).toBe(expectedValue);
              
     });
 

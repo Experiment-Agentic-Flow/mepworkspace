@@ -38,141 +38,156 @@ export class CloseoutBreakdownFactoringPage {
 
 
 
-    public returnDefiningBreakdownsText(): any {
+    public async returnDefiningBreakdownsText(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.definingBreakdownsText);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.definingBreakdownsText);
 
-        return this.definingBreakdownsText.getText();
-
-    };
-
-    public clickAddABreakdownButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.addABreakdownButton);
-
-        this.addABreakdownButton.click();
+        return await this.definingBreakdownsText.getText();
 
     };
 
-    public clickBreakdownDropdown(): any {
+    public async clickAddABreakdownButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.breakdownDropdown);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.addABreakdownButton);
 
-        this.breakdownDropdown.click();
-
-    };
-
-    public selectSystemBreakdown(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdown);
-
-        this.systemBreakdown.click();
+        await this.addABreakdownButton.click();
 
     };
 
-    public returnSystemBreakdownText(): any {
+    public async clickBreakdownDropdown(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.breakdownDropdown);
 
-        return this.systemBreakdownText.getText();
-
-    };
-
-    public selectDrawingBreakdown(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdown);
-
-        this.drawingBreakdown.click();
+        await this.breakdownDropdown.click();
 
     };
 
-    public returnDrawingBreakdownText(): any {
+    public async selectSystemBreakdown(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdown);
 
-        return this.drawingBreakdownText.getText();
-
-    };
-
-    public clickDeleteBreakdownTrashCanButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.deleteBreakdownTrashCanButton);
-
-        this.deleteBreakdownTrashCanButton.click();
+        await this.systemBreakdown.click();
 
     };
 
-    public clickRemoveBreakdownConfirmationButton(): any {
+    public async returnSystemBreakdownText(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.removeBreakdownConfirmationButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
 
-        this.removeBreakdownConfirmationButton.click();
+        return await this.systemBreakdownText.getText();
+
+    };
+
+    public async selectDrawingBreakdown(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdown);
+
+        await this.drawingBreakdown.click();
+
+    };
+
+    public async returnDrawingBreakdownText(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
+
+        return await this.drawingBreakdownText.getText();
+
+    };
+
+    public async clickDeleteBreakdownTrashCanButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.deleteBreakdownTrashCanButton);
+
+        await this.deleteBreakdownTrashCanButton.click();
+
+    };
+
+    public async clickRemoveBreakdownConfirmationButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.removeBreakdownConfirmationButton);
+
+        await this.removeBreakdownConfirmationButton.click();
 
     };
     
-    public returnIsSystemBreakdownTextPresent(): any {
+    public async returnIsSystemBreakdownTextPresent(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
 
-        return this.systemBreakdownText.isPresent();
-
-    };
-
-    public returnIsDrawingBreakdownTextPresent(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
-
-        return this.drawingBreakdownText.isPresent();
+        return await this.systemBreakdownText.isPresent();
 
     };
 
-    public enterValueInGlobalFactorTextBox(value): any {
+    public async returnIsDrawingBreakdownTextPresent(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.globalFactorTextBox);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
+
+        return await this.drawingBreakdownText.isPresent();
+
+    };
+
+    public async enterValueInGlobalFactorTextBox(value): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.globalFactorTextBox);
         
-        browser.actions()
+        await browser.actions()
             .doubleClick(this.globalFactorTextBox)
             .sendKeys(value)
             .perform();
 
     };
 
-    public returnTotalGlobalHours(): any {
+    public async returnTotalGlobalHours(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.totalGlobalHours);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.totalGlobalHours);
 
-        return this.totalGlobalHours.getText();
-
-    };
-
-    public clickOpenSpaceOnPage(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.openSpaceOnPage);
-
-        this.openSpaceOnPage.click();
+        return await this.totalGlobalHours.getText();
 
     };
 
-    public clickSwitchBreakdownButton(): any {
+    public async clickOpenSpaceOnPage(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.switchBreakdownButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.openSpaceOnPage);
 
-        this.switchBreakdownButton.click();
+        await this.openSpaceOnPage.click();
+
+    };
+
+    public async clickSwitchBreakdownButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.switchBreakdownButton);
+
+        await this.switchBreakdownButton.click();
 
     };
  

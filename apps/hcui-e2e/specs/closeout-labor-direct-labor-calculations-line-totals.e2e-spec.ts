@@ -8,17 +8,17 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Direct Labor Calculations Line Totals', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,23 +27,23 @@ describe('Closeout Labor Direct Labor Calculations Line Totals', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have a Total($) for Foreman labor = 4.46',
-        () => {
+        async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+            let closeoutHelper = await new CloseoutHelper();
 
-            closeoutHelper.closeoutLaborDirectLaborCalculationsLineTotals();
+            await closeoutHelper.closeoutLaborDirectLaborCalculationsLineTotals();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsLineTotals()).toBe('4.46');
+            expect(await closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsLineTotals()).toBe('4.46');
              
     });
 

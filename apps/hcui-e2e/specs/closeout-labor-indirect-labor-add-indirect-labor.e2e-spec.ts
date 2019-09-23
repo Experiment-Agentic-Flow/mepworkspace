@@ -8,18 +8,17 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Indirect Labor Add Indirect Labor', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let closeoutHelper = new CloseoutHelper();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToCloseoutAfterGettingToTakeoffPage();
+        await hcui_navigationHelperUtil.navigateToCloseoutAfterGettingToTakeoffPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -28,23 +27,23 @@ describe('Closeout Labor Indirect Labor Add Indirect Labor', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have [Add Indirect Labor] in new row',
-        () => {
+        async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+            let closeoutHelper = await new CloseoutHelper();
 
-            closeoutHelper.closeoutLaborIndirectLaborAddIndirectLabor();
+            await closeoutHelper.closeoutLaborIndirectLaborAddIndirectLabor();
 
-            expect(closeoutHelper.verifyCloseoutLaborIndirectLaborAddIndirectLabor()).toBe('[Add Indirect Labor]');
+            expect(await closeoutHelper.verifyCloseoutLaborIndirectLaborAddIndirectLabor()).toBe('[Add Indirect Labor]');
              
     });
     

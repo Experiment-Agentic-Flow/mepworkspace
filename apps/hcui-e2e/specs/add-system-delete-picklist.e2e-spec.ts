@@ -8,22 +8,22 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Delete Picklist', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let systemsHelper = new SystemsHelper(); 
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        let systemsHelper = await new SystemsHelper(); 
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
         let savePicklist = 'save';
         
-        systemsHelper.addSystemDeletePicklist(savePicklist);
+        await systemsHelper.addSystemDeletePicklist(savePicklist);
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -32,33 +32,33 @@ describe('Add System Delete Picklist', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should delete all picklists except PEX, Crimp/Expansion Ring, Plastic Fittings',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
             // access the first item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklist()[0]).toBe('PEX, Crimp/Expansion Ring, Plastic Fittings');
+            expect(await systemsHelper.verifyAddSystemDeletePicklist()[0]).toBe('PEX, Crimp/Expansion Ring, Plastic Fittings');
              
     });
 
     it('Test02 should delete all picklists except PEX, Crimp/Expansion Ring, Brass Fittings',
-        () => {
+        async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let systemsHelper = await new SystemsHelper();
 
             // access the second item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklist()[1]).toBe('PEX, Crimp/Expansion Ring, Brass Fittings');
+            expect(await systemsHelper.verifyAddSystemDeletePicklist()[1]).toBe('PEX, Crimp/Expansion Ring, Brass Fittings');
             
     });
     

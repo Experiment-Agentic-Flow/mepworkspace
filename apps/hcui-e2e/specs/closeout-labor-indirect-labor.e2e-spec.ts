@@ -8,20 +8,20 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Indirect Labor', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let closeoutHelper = new CloseoutHelper();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        let closeoutHelper = await new CloseoutHelper();
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
                    
-        closeoutHelper.closeoutLaborIndirectLabor();
+        await closeoutHelper.closeoutLaborIndirectLabor();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -30,41 +30,41 @@ describe('Closeout Labor Indirect Labor', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have General Foreman Description',
-        () => {
+        async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+            let closeoutHelper = await new CloseoutHelper();
 
-            expect(closeoutHelper.verifyCloseoutLaborIndirectLabor()[0]).toBe('General Foreman');
+            expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[0]).toBe('General Foreman');
              
     });    
     
     it('Test02 should have Project Manager Description',
-        () => {
+        async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();          
+            let closeoutHelper = await new CloseoutHelper();          
 
-            expect(closeoutHelper.verifyCloseoutLaborIndirectLabor()[1]).toBe('Project Manager');
+            expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[1]).toBe('Project Manager');
              
     });    
 
     it('Test03 should have Estimator Description',
-        () => {
+        async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();          
+            let closeoutHelper = await new CloseoutHelper();          
 
-            expect(closeoutHelper.verifyCloseoutLaborIndirectLabor()[2]).toBe('Estimator');
+            expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[2]).toBe('Estimator');
              
     });
 

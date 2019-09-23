@@ -15,136 +15,144 @@ import { UploadDrawingsPage } from '../pages/drawings/upload-drawings.page';
 
 
 
-
 export class HCUI_NavigationHelperUtil {
 
     
 
-    public navigateToLogonPage(): any {
+    public async navigateToLogonPage(): Promise<any> {
         
         // Create instance of LogonPage page object
-        let logonPage = new LogonPage();
+        //let logonPage = await new LogonPage();
+        const logonPage = new LogonPage();
 
-        // Navigate to correct Stage URL: https://stg-hcui.trimbleplatform.ninja/login
-
-        //let url = browser.params.HCUI_url;
-        //logonPage.getPage(url);
-
-        //let url =  process.env.E2E_BASE_URL;
-        let url =  browser.baseUrl;
-        logonPage.getPage(url);
+        let url =  await browser.baseUrl;
+        await logonPage.getPage(url);
 
     };    
 
-    public navigateToAllEstimatesPage(): any {
+    public async navigateToAllEstimatesPage(): Promise<any> {
 
-        this.navigateToLogonPage();
+        await this.navigateToLogonPage();
 
         // get the data from the json file
-        let json = require('../test-data/logonTestData.json');
+        let json = await require('../test-data/logonTestData.json');
             
         // read the data from json file
-        let usr = json.HCUI_validLogon.HCUI_emailAddress;
-        let pwd = json.HCUI_validLogon.HCUI_password;
+        let usr = await json.HCUI_validLogon.HCUI_emailAddress;
+        let pwd = await json.HCUI_validLogon.HCUI_password;
 
         // Create instance of LogonPage page object
-        let logonHelper = new LogonHelper();
-        let allEstimatesPage = new AllEstimatesPage();
+        //let logonHelper = await new LogonHelper();
+        const logonHelper = new LogonHelper();
+        //let allEstimatesPage = await new AllEstimatesPage();
+        const allEstimatesPage = new AllEstimatesPage();
 
         // Logon as a valid user
-        logonHelper.logon(usr, pwd);
+        await logonHelper.logon(usr, pwd);        
 
-        browser.ignoreSynchronization = false;
+        await allEstimatesPage.clickAcceptCookieForTermsOfService();
+        //await browser.sleep(1000);
+        //await browser.manage().addCookie({name: 'MEPEula', value: 'yes'});
 
-        allEstimatesPage.clickAcceptCookieForTermsOfService();
+        //browser.ignoreSynchronization = false;
+        //browser.waitForAngularEnabled(true);
 
     };
 
     
-    public navigateToCreateEstimate(): any {
+    public async navigateToCreateEstimate(): Promise<any> {
 
-        let estimateHelper = new EstimateHelper();
+        //let estimateHelper = await new EstimateHelper();
+        const estimateHelper = new EstimateHelper();
         
-        this.navigateToAllEstimatesPage();
+        await this.navigateToAllEstimatesPage();
 
-        estimateHelper.createEstimate();
-
+        await estimateHelper.createEstimate();
+        
     };
 
-    public navigateToUploadDrawing(): any {
+    public async navigateToUploadDrawing(): Promise<any> {
 
-        this.navigateToCreateEstimate();
+        //let uploadDrawingsHelper = await new UploadDrawingsHelper();
+        const uploadDrawingsHelper = new UploadDrawingsHelper();
 
-        let uploadDrawingsHelper = new UploadDrawingsHelper();
+        await this.navigateToCreateEstimate();        
                    
-        uploadDrawingsHelper.uploadSingleFileDrawingName();
+        await uploadDrawingsHelper.uploadSingleFileDrawingName();
 
     };
 
-    public navigateToAddSystem(): any {
+    public async navigateToAddSystem(): Promise<any> {
 
-        let systemsHelper = new SystemsHelper();
+        //let systemsHelper = await new SystemsHelper();
+        const systemsHelper = new SystemsHelper();
 
-        this.navigateToUploadDrawing();
+        await this.navigateToUploadDrawing();
 
-        systemsHelper.addSystem();
-
-    };
-
-    public navigateToLogout(): any {
-
-        let headerPage = new HeaderPage();
-
-        headerPage.clickUserSettings();
-
-        headerPage.clickSignOutButton();
-
-        headerPage.clickSignOutPopupButton();
+        await systemsHelper.addSystem();
 
     };
 
-    public navigateToCloseoutAfterCreatingEstimate(): any {
+    public async navigateToLogout(): Promise<any> {
 
-        let menuPage = new MenuPage();
+        //let headerPage = await new HeaderPage();
+        const headerPage = new HeaderPage();
 
-        this.navigateToCreateEstimate();
+        await headerPage.clickUserSettings();
 
-        menuPage.clickCloseoutLink();
+        await headerPage.clickSignOutButton();
 
-    };
-
-    public navigateToSummaryAfterCreatingTakeoff(): any {
-
-        let closeoutHelper = new CloseoutHelper();
-
-        this.navigateToAddSystem();
-
-        closeoutHelper.helperMethodToCreateTakeoff();
+        await headerPage.clickSignOutPopupButton();
 
     };
 
-    public navigateToCloseoutAfterGettingToTakeoffPage(): any {
+    public async navigateToCloseoutAfterCreatingEstimate(): Promise<any> {
 
-        let systemsPicklistPage = new SystemsPicklistPage();
-        let headerPage = new HeaderPage();
+        //let menuPage = await new MenuPage();
+        const menuPage = new MenuPage();
 
-        this.navigateToAddSystem();
+        await this.navigateToCreateEstimate();
 
-        systemsPicklistPage.clickNextBeginTakeoffButton();
-
-        headerPage.clickMenuOnTakeoffScreenButton();
-
-        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await menuPage.clickCloseoutLink();
 
     };
 
-    public navigatToSystemWithoutDrawing(): any {
+    public async navigateToSummaryAfterCreatingTakeoff(): Promise<any> {
 
-        let uploadDrawingsPage = new UploadDrawingsPage();
+        //let closeoutHelper = await new CloseoutHelper();
+        const closeoutHelper = new CloseoutHelper();
 
-        this.navigateToCreateEstimate();
+        await this.navigateToAddSystem();
 
-        uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+        await closeoutHelper.helperMethodToCreateTakeoff();
+
+    };
+
+    public async navigateToCloseoutAfterGettingToTakeoffPage(): Promise<any> {
+
+        //let systemsPicklistPage = await new SystemsPicklistPage();
+        const systemsPicklistPage = new SystemsPicklistPage();
+        //let headerPage = await new HeaderPage();
+        const headerPage = new HeaderPage();
+
+        await this.navigateToAddSystem();
+
+        await systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        await headerPage.clickMenuOnTakeoffScreenButton();
+
+        await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+
+    };
+
+    public async navigatToSystemWithoutDrawing(): Promise<any> {
+
+        //let uploadDrawingsPage = await new UploadDrawingsPage();
+        const uploadDrawingsPage = new UploadDrawingsPage();
+
+        await this.navigateToCreateEstimate();
+
+        await uploadDrawingsPage.clickContinueWithoutDrawingsLink();
 
     };
     

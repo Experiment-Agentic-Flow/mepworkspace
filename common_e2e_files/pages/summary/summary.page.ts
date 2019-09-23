@@ -17,30 +17,33 @@ export class SummaryPage {
 
 
 
-    public clickPricedItemsLink() : void {
+    public async clickPricedItemsLink() : Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.pricedItemsLink);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.pricedItemsLink);
 
-        this.pricedItemsLink.click();
-
-    };
-
-    public clickQuotedItemsLink() : void {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.quotedItemsLink);
-
-        this.quotedItemsLink.click();
+        await this.pricedItemsLink.click();
 
     };
 
-    public clickNextCloseoutButton(): any {
+    public async clickQuotedItemsLink() : Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.nextCloseoutButton);
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.quotedItemsLink);
 
-        this.nextCloseoutButton.click();
+        await this.quotedItemsLink.click();
+
+    };
+
+    public async clickNextCloseoutButton(): Promise<any> {
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.nextCloseoutButton);
+
+        await this.nextCloseoutButton.click();
 
     };
 

@@ -8,17 +8,17 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Delete all automation estimates', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToAllEstimatesPage();
+        await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,22 +27,22 @@ describe('Delete all automation estimates', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should delete all automation estimates',
-        () => {
+        async () => {
             
-            let estimateHelper = new EstimateHelper();
+            let estimateHelper = await new EstimateHelper();
 
-            estimateHelper.deleteAllAuotmationEstimates();
+            await estimateHelper.deleteAllAuotmationEstimates();
             
-            expect(estimateHelper.verifyDeleteAllAuotmationEstimates()).toBe(0);
+            expect(await estimateHelper.verifyDeleteAllAuotmationEstimates()).toBe(0);
              
     });
 

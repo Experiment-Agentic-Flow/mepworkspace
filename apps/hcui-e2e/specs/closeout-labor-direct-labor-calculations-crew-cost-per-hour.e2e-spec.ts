@@ -8,18 +8,17 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Direct Labor Calculations Average Cost per Hour', () => {
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        //hcui_navigationHelperUtil.navigateToAddSystem();
-        hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -28,23 +27,23 @@ describe('Closeout Labor Direct Labor Calculations Average Cost per Hour', () =>
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have a Average Cost per Hour = $14.51',
-        () => {
+        async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+            let closeoutHelper = await new CloseoutHelper();
 
-            closeoutHelper.closeoutLaborDirectLaborCalculationsCrewCostPerHour();
+            await closeoutHelper.closeoutLaborDirectLaborCalculationsCrewCostPerHour();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsCrewCostPerHour()).toBe('$14.51');
+            expect(await closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsCrewCostPerHour()).toBe('$14.51');
              
     });
 

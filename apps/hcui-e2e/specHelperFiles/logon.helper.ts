@@ -5,41 +5,47 @@ import { LogonPage } from '../../../common_e2e_files/pages/authenticate/logon.pa
  
 export class LogonHelper {
 
-    public logon(email, password): any {
+    public async logon(email, password): Promise<any> {
 
-        let logonPage = new LogonPage();
+        //let logonPage = await new LogonPage();
+        const logonPage = new LogonPage();
  
         // Enter Email address 
-        logonPage.enterEmail(email); 
+        await logonPage.enterEmail(email);
+
+        await logonPage.clickNextButton();
+
+        await browser.sleep(1000);
  
         // Enter Password 
-        logonPage.enterPassword(password);
+        await logonPage.enterPassword(password);
  
         // Click Sign In 
-        logonPage.clickSignIn();        
+        await logonPage.clickSignIn();        
  
     }; 
  
-    public verifyLogon(): any {        
+    public async verifyLogon(): Promise<any> {        
  
         // returns the title of the page 
-        return browser.getTitle();
+        return await browser.getTitle();
 
     };
 
-    public invalidLogon(email, password): any {
+    public async invalidLogon(email, password): Promise<any> {
 
-        this.logon(email, password);
+        await this.logon(email, password);
 
     };
 
-    public verifyInvalidLogon(): any {        
+    public async verifyInvalidLogon(): Promise<any> {        
  
-        let logonPage = new LogonPage();
+        //let logonPage = await new LogonPage();
+        const logonPage = new LogonPage();
 
-        let result = logonPage.returnFailedLogonMessage();
+        let result = await logonPage.returnFailedLogonMessage();
 
-        return result;
+        return await result;
 
     };
 
