@@ -1,37 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { catchError } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
-import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
 export class McaaAuthService {
   private webLemUrl = 'https://dev-services.trimbleplatform.ninja/mcaaweblem/v1/';  // TODO!!!: URL & endpoints TBC, then move into environment.ts
 
-  constructor(private httpClient: HttpClient, private logsFacade: LogsFacade) { }
+  constructor(private httpClient: HttpClient) { }
 
   isTokenValid(token: string): Observable<boolean> {
-    return this.httpClient.post<boolean>(this.webLemUrl + 'members/member/' + token, null).pipe(
-      catchError(this.handleError('McaaAuthService.isTokenValid', false)
-      ));
-  }
-
-  /**
-  * Handle failed HTTP operation.
-  * Let the app continue.
-  * @param operation - Name of the operation that failed
-  * @param result - Optional value to return as the observable result
-  **/
-  private handleError<T>(operation = 'operation', result?: T) {
-    return (error: any): Observable<T> => {
-      // TODO: Send the error to remote logging infrastructure
-      console.error(error); // Log to console instead
-
-      // TODO: Better job of transforming error for user consumption
-      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-
-      // Let the app keep running by returning an empty result
-      return of(result as T);
-    };
+    return this.httpClient.post<boolean>(this.webLemUrl + 'members/member/' + token, null);
   }
 }

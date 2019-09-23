@@ -55,16 +55,12 @@ export function authreducer(
       }
     }
 
-    case AuthActions.AuthActionTypes.AuthenticateMcaaToken: {
-      return state;
-    }
-
     case AuthActions.AuthActionTypes.SaveMcaaDetails: {
-      state = {
+      return {
         ...state,
         mcaaAuthDetails: {
           mcaaToken: action.mcaaToken,
-          mcaaLinkDate: new Date(),
+          mcaaLinkDate: action.linkDate,
           mcaaTokenExpired: false
         }
       }
@@ -72,11 +68,11 @@ export function authreducer(
     }
 
     case AuthActions.AuthActionTypes.ExpireMcaaToken: {
-      state = {
+      return {
         ...state,
         mcaaAuthDetails: {
-          mcaaToken: state.mcaaAuthDetails.mcaaToken,
-          mcaaLinkDate: state.mcaaAuthDetails.mcaaLinkDate,
+          mcaaToken: action.mcaaToken,
+          mcaaLinkDate: undefined,
           mcaaTokenExpired: true
         }
       }

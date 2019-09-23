@@ -4,6 +4,13 @@ import { Observable, of, Subscription } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/persist';
 import { LicenseFacade } from '@hcworkspace/persist';
 
+type WizardState =
+| 'Initial'
+| 'Authenticating'
+| 'AuthPassed'
+| 'AuthFailed'
+;
+
 @Component({
   selector: 'mep-mcaa-authentication',
   templateUrl: './mcaa-authentication.component.html',
@@ -13,11 +20,8 @@ export class McaaAuthenticationComponent implements OnDestroy {
   @ViewChild(DxFormComponent, { static: true }) mcaaAuthenticationForm: DxFormComponent;
 
   validMcaaTokenFormat = false;
-  showAuthenticating = false;
-  showAuthenticationInput = true;
-  showAuthenticated = false;
   authenticationCode = "";
-  showAuthenticationFailed = false;
+  wizardState: WizardState = 'Initial';
   showBusy$: Observable<boolean>;
   mcaaAuthDetailsSub: Subscription;
   featureToggleData$ = this.licenseService.featureFlagData$;
@@ -29,13 +33,16 @@ export class McaaAuthenticationComponent implements OnDestroy {
   constructor(private licenseService: LicenseFacade, private authFacade: AuthFacade) {
     this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
     ).subscribe(mcaaDetails => {
-      if (this.showAuthenticating) {
-          this.showAuthenticating = false;
-          this.showAuthenticated = mcaaDetails.mcaaTokenExpired;
-          this.showAuthenticationFailed = !this.showAuthenticated;
-          this.showBusy$ = of(false);
+      if (this.wizardState === 'Authenticating') {
+        if (mcaaDetails && mcaaDetails.mcaaToken && !mcaaDetails.mcaaTokenExpired) {
+          this.wizardState = 'AuthPassed';
         }
-      });
+        else {
+          this.wizardState = 'AuthFailed';
+        }
+        this.showBusy$ = of(false);
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -52,10 +59,7 @@ export class McaaAuthenticationComponent implements OnDestroy {
   }
 
   resetWizard() {
-    this.showAuthenticated = false;
-    this.showAuthenticationFailed = false;
-    this.showAuthenticating = false;
-    this.showAuthenticationInput = true;
+    this.wizardState = 'Initial';
   }
 
   onCompletedSuccesfully() {
@@ -74,8 +78,7 @@ export class McaaAuthenticationComponent implements OnDestroy {
   }
 
   onSave() {
-    this.showAuthenticating = true;
-    this.showAuthenticationInput = false;
+    this.wizardState = 'Authenticating';
     this.showBusy$ = of(true);
     this.authFacade.authenticateMcaaToken(this.authenticationCode);
   }

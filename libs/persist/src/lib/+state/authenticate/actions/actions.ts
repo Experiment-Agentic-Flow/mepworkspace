@@ -58,12 +58,12 @@ export class AuthenticateMcaaToken implements Action {
 
 export class SaveMcaaDetails implements Action {
   readonly type = AuthActionTypes.SaveMcaaDetails;
-  constructor(public mcaaToken: string) {}
+  constructor(public mcaaToken: string, public linkDate: Date) {}
 }
 
 export class ExpireMcaaToken implements Action {
   readonly type = AuthActionTypes.ExpireMcaaToken;
-  constructor() {}
+  constructor(public mcaaToken: string) {}
 }
 
 export type AuthActionsUnion =

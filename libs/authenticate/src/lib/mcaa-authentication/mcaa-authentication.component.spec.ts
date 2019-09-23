@@ -1,7 +1,7 @@
 import { async, TestBed } from '@angular/core/testing';
 import { Component, Input, Directive } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade, AuthFacade } from '@hcworkspace/persist';
 import { McaaAuthenticationComponent } from './mcaa-authentication.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of } from 'rxjs';
@@ -40,21 +40,27 @@ describe('McaaAuthenticationComponent', () => {
       select: () => { }
     };
 
+    const authFacadeStub = {
+      mcaaAuthDetails$: of({}),
+      authenticateMcaaToken: function() {}
+    };
+
     TestBed.configureTestingModule({
       imports: [FeatureToggleModule],
-      declarations: [ 
-        McaaAuthenticationComponent, 
-        DxButtonStubComponent, 
-        NgBusyStubDirective, 
-        DxTextBoxStubComponent 
+      declarations: [
+        McaaAuthenticationComponent,
+        DxButtonStubComponent,
+        NgBusyStubDirective,
+        DxTextBoxStubComponent
       ],
-      providers: [       
+      providers: [
         {
           provide: LicenseFacade, useValue: {
             featureFlagData$: of({ TruEst_MCAA_Labor: true })
           }
         },
-        { provide: Store, useFactory: () => store }
+        { provide: Store, useFactory: () => store },
+        { provide: AuthFacade, useFactory: () => authFacadeStub }
       ]
     })
       .compileComponents();
@@ -154,59 +160,14 @@ describe('McaaAuthenticationComponent', () => {
   });
 
   describe('resetWizard', () => {
-    it('should set showAuthenticated,showAuthenticationFailed,showAuthenticating to false', () => {
+    it('should set wizardState to Initial on reset', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.showAuthenticated = true;
-      component.showAuthenticationFailed = true;
-      component.showAuthenticating = true
+      component.wizardState = 'Authenticating';
       component.resetWizard();
-
-      expect(component.showAuthenticated).toEqual(false);
-      expect(component.showAuthenticating).toEqual(false);
-      expect(component.showAuthenticationFailed).toEqual(false);
-    });
-
-    it('should set showAuthenticationInput to true', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.showAuthenticationInput = false;
-      component.resetWizard();
-
-      expect(component.showAuthenticationInput).toEqual(true);
-    });
-  });
-
-  describe('resetWizard', () => {
-    it('should set showAuthenticated,showAuthenticationFailed,showAuthenticating to false', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.showAuthenticated = true;
-      component.showAuthenticationFailed = true;
-      component.showAuthenticating = true
-
-      component.resetWizard();
-
-      expect(component.showAuthenticated).toEqual(false);
-      expect(component.showAuthenticating).toEqual(false);
-      expect(component.showAuthenticationFailed).toEqual(false);
-    });
-
-    it('should set showAuthenticationInput to true', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.showAuthenticationInput = false;
-      component.resetWizard();
-
-      expect(component.showAuthenticationInput).toEqual(true);
+      expect(component.wizardState).toEqual('Initial');
     });
   });
 
@@ -283,26 +244,13 @@ describe('McaaAuthenticationComponent', () => {
   });
 
   describe('onSave', () => {
-    it('should set showAuthenticating to true', () => {
+    it('should set wizardState to Authenticating on save', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.showAuthenticating = false
       component.onSave();
-
-      expect(component.showAuthenticating).toEqual(true);
-    });
-
-    it('should set showAuthenticationInput to false', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.showAuthenticationInput = true;
-      component.onSave();
-
-      expect(component.showAuthenticationInput).toEqual(false);
+      expect(component.wizardState).toEqual('Authenticating');
     });
   });
 
