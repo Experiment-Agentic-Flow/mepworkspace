@@ -42,13 +42,10 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
 
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
     this.licenseFacade.featureFlagData$.pipe(
-      take(1),
-      filter(f => (!(f == null) && !(f.TruEst_UKLicense == null)))
-      ).subscribe(data =>{
+      take(1)).
+      subscribe(data => {
         this.featureFlagData = data
-        console.log(this.featureFlagData);
-      }
-      );
+      });
   }
 
   ngOnInit() {
