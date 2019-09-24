@@ -1,5 +1,5 @@
-import { Component, ViewChild, EventEmitter, Output, OnDestroy } from '@angular/core';
-import { DxFormComponent } from 'devextreme-angular';
+import { Component, EventEmitter, ViewChild, Output, AfterViewInit, OnDestroy } from '@angular/core';
+import { DxTextBoxComponent } from 'devextreme-angular';
 import { Observable, of, Subscription } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/persist';
 import { LicenseFacade } from '@hcworkspace/persist';
@@ -16,8 +16,8 @@ type WizardState =
   templateUrl: './mcaa-authentication.component.html',
   styleUrls: ['./mcaa-authentication.component.scss']
 })
-export class McaaAuthenticationComponent implements OnDestroy {
-  @ViewChild(DxFormComponent, { static: true }) mcaaAuthenticationForm: DxFormComponent;
+export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
+  @ViewChild("authenticationCodeTextBoxRef", {static:false}) authenticationCodeTextBox: DxTextBoxComponent;
 
   validMcaaTokenFormat = false;
   authenticationCode = "";
@@ -49,7 +49,11 @@ export class McaaAuthenticationComponent implements OnDestroy {
     this.mcaaAuthDetailsSub.unsubscribe();
   }
 
-  private isValidMcaaTokenFormat() {
+  ngAfterViewInit() {
+    this.authenticationCodeTextBox.instance.focus();
+  }
+
+  private isValidMcaaTokenFormat(){
     var lettersAndNumbers = /^[0-9a-zA-Z]+$/;
     return this.authenticationCode.match(lettersAndNumbers) !== null && this.authenticationCode.length === 32;
   }

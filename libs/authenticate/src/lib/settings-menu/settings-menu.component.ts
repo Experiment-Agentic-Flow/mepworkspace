@@ -1,16 +1,16 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { BehaviorSubject, Subscription } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-settings-menu',
   templateUrl: './settings-menu.component.html',
   styleUrls: ['./settings-menu.component.scss']
 })
-export class SettingsMenuComponent implements OnDestroy {
-  popupVisible = false;
-  mcaaPopupVisible = false;
+export class SettingsMenuComponent  {
+  popupVisible  = false;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
@@ -19,13 +19,14 @@ export class SettingsMenuComponent implements OnDestroy {
   featureToggleData$ = this.licenseFacade.featureFlagData$;
 
   mcaaToken$: BehaviorSubject<string>;
-  mcaaLinkDate$: BehaviorSubject<string>;
+  mcaaLinkDate$: BehaviorSubject<Date>;
   mcaaExpired$: BehaviorSubject<boolean>;
   mcaaAuthDetailsSub: Subscription;
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private router: Router
   ) {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
@@ -33,7 +34,7 @@ export class SettingsMenuComponent implements OnDestroy {
     this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
     ).subscribe(mcaaDetails => {
       this.mcaaToken$.next(mcaaDetails.mcaaToken);
-      this.mcaaLinkDate$.next(<any>mcaaDetails.mcaaLinkDate);
+      this.mcaaLinkDate$.next(mcaaDetails.mcaaLinkDate);
       this.mcaaExpired$.next(mcaaDetails.mcaaTokenExpired);
     });
   }
@@ -42,18 +43,17 @@ export class SettingsMenuComponent implements OnDestroy {
     this.mcaaAuthDetailsSub.unsubscribe();
   }
 
-  onCompletedSuccesfully() {
-    this.mcaaPopupVisible = false;
+  addMcaaToken() {
+    this.router.navigate(['/mcaaauthentication']);
+    this.popupVisible = false;
   }
 
-  onFailedAuthorisation() {
-    this.mcaaPopupVisible = false;
+  onFailedAuthorisation(){
+    this.mcaaToken$.next(undefined);
+    this.mcaaLinkDate$.next(undefined);
+    this.mcaaExpired$.next(false);
   }
-
-  getMCAAToken() {
-    this.mcaaPopupVisible = true;
-  }
-
+ 
   logout() {
     const confirmLogOut = custom({
       title: "Sign Out",
@@ -99,9 +99,5 @@ export class SettingsMenuComponent implements OnDestroy {
       this.closePopover();
     }
     this.clickedInside = false;
-  }
-
-  onMcaaAuthenticationSaveCancelled() {
-    this.mcaaPopupVisible = false;
   }
 }
