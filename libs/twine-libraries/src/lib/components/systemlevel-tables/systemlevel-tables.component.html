@@ -35,7 +35,10 @@
         <div class="row d-flex align-items-center ml-0 mr-0 " [id]="'name + x.type'" (click)="status(x)"
           style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; cursor: pointer; ">
           <span class="centerVertical" style="padding: 10px; float: right">
-            <icon-button fontIcon="true" id="grid-icon-button" icon="chevron_right" [pressed]="!x.status"
+            <icon-button fontIcon="true" id="grid-icon-button" icon="chevron_right" *ngIf="x.status"
+              pressedIcon="chevron_right" [shouldShowCircle]="true" style="position: relative">
+            </icon-button>
+            <icon-button fontIcon="true" id="grid-icon-button" icon="chevron_down" *ngIf="!x.status"
               pressedIcon="chevron_down" [shouldShowCircle]="true" style="position: relative">
             </icon-button>
           </span>
