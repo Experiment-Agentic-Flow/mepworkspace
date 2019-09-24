@@ -38,6 +38,7 @@ export interface WbsEntity {
   parentWorkBreakDownId: string;
   workBreakDownTypeId: string;
   lastModified: Date;
+  lastModifiedBy: string;
   cretaedBy: string;
   created: Date;
 }

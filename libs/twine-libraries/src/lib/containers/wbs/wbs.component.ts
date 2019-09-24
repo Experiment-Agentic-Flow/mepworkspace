@@ -7,6 +7,7 @@ import { SidePanelComponent } from '../../common/side-panel/side-panel.component
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { nameof } from '../../utils/nameof';
+import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -20,8 +21,8 @@ export class WbsComponent implements OnInit {
   wbsTypeData: any;
   wbses: EditingWbsRow[];
   allWbses: EditingWbsRow[] = [];
-  wbs: EditingWbsRow;
   isSidePanel: false;
+  wbsSettings = new WbsSettingsVM();
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
 
@@ -38,17 +39,47 @@ export class WbsComponent implements OnInit {
           .forEach(t => {
             wbses.push(...t.wbses);
           });
+
+        let lastModifiedDetails = [];
+        lastModifiedDetails = [this.wbsTypeData, ...this.hierarchies].map(h => {
+          return {
+            lastModified: h.lastModified,
+            lastModifiedBy: h.lastModifiedBy
+          };
+        });
+
         this.wbses = this.formWbses(wbses);
 
         if (this.wbses.length == 0) {
           this.addLevel();
+        } else {
+          lastModifiedDetails.push(
+            ...this.allWbses.map(h => {
+              return {
+                lastModified: h.wbs.lastModified,
+                lastModifiedBy: h.wbs.lastModifiedBy
+              };
+            })
+          );
         }
+        let item = lastModifiedDetails.max((item1, item2) => {
+          if (item1.lastModified > item2.lastModified) {
+            return 1;
+          } else if (item1.lastModified < item2.lastModified) {
+            return -1;
+          }
+          return 0;
+        });
+        this.wbsSettings.wbsTypeData = this.wbsTypeData;
+        this.wbsSettings.wbsHierarchies = this.hierarchies;
+        this.wbsSettings.lastModified = item.lastModified;
+        this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
       }
     });
 
     this.systemWbsesFacade.getUpdated$.subscribe(updatedWbsType => {
-      if(updatedWbsType){
-        if(this.wbsTypeData.id === updatedWbsType.id){
+      if (updatedWbsType) {
+        if (this.wbsTypeData.id === updatedWbsType.id) {
           this.setBreadcrumbs(updatedWbsType.name);
         }
       }
