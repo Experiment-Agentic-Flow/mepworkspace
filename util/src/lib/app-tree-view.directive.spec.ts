@@ -552,15 +552,15 @@ describe('TreeViewDirective', () => {
       expect(treeDirective.selectedItemId).toEqual(undefined);
 
       if (input.event) {
-        expect(eventSpy).toHaveBeenCalled();
+        expect(eventSpy).toHaveBeenCalledTimes(1);
         if (input.eventParent) {
-          expect(eventParentSpy).toHaveBeenCalled();
+          expect(eventParentSpy).toHaveBeenCalledTimes(1);
         }
       }
       if (input.selectedItem) {
-        expect(selectedItemSpy).toHaveBeenCalled();
+        expect(selectedItemSpy).toHaveBeenCalledTimes(1);
         if (input.selectedItemParent) {
-          expect(selectedItemParentSpy).toHaveBeenCalled();
+          expect(selectedItemParentSpy).toHaveBeenCalledTimes(1);
         }
       }
     });
