@@ -47,7 +47,6 @@ export class MyGlobals {
     static clTileCountAfterCreationDeletion: number;
     static costCategoryName = "";
     static cCenterName = "";
-    static costRowFieldLabel = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
     retrievedWBSLevelTextBoxNames = new Array();
