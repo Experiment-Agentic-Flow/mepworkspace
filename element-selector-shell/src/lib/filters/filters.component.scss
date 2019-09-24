@@ -49,7 +49,7 @@
   ::ng-deep.dx-field-label {
     height: 100%;
     width: 50px;
-    color: $col_black;
+    color: $col_trimble_gray;
     font-family: 'Segoe UI', sans-serif;
     font-size: 12px;
     line-height: 18px;
@@ -67,6 +67,7 @@
     align-self: center;
     font-size: 12px;
     background-color: $col_white;
+    color: $col_trimble_gray;
   }
 }
 
@@ -214,6 +215,10 @@
 }
 
 ::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) {
+  .dx-list-item {
+    color: $col_trimble_gray;
+  }
+
   .dx-list-item.dx-state-focused {
     background-color: $col_trimble_blue_light;
     color: $col_white;

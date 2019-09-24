@@ -13,8 +13,8 @@ export const readCatalogArticle = 'catalogArticle';
 export const readData = 'data';
 
 // translation key for placeholder labels
-export const noPlsMessage = 'noPlsMessage';
-export const noResultsMessage = 'noResultsMessage';
+export const noProductLinesMessage = 'noProductLineSelected';
+export const noResults = 'noResults';
 export const noDataToDisplay = 'noDataToDisplay';
 
 export const noPropValue = '-';
@@ -31,21 +31,6 @@ export const pressureStageTranslateKey = 'pressureStage';
 export const searchModeContains = 'contains';
 
 export const categories: Map<string, Property[]> = new Map([
-  [
-    'flowpath', // TO_DO_DELETE_IT
-    [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: diameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      }
-    ]
-  ],
   [
     'bend',
     [
