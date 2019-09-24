@@ -117,4 +117,26 @@ export class AppPage {
       .first()
       .click();
   }
+
+  async selectManufacturer(selectedNumer: number) {
+    await this.getTreeViewItem()
+      .get(selectedNumer)
+      .click();
+  }
+
+  async selectedItem(selectedNumber: number) {
+    await this.getItems()
+      .get(selectedNumber)
+      .click();
+  }
+
+  async selectedItemFromPropiesTableList(
+    dxListItem: string,
+    selectedNumber: number
+  ) {
+    await this.getSelectablePropertiesById(selectedNumber)
+      .all(by.className(dxListItem))
+      .first()
+      .click();
+  }
 }

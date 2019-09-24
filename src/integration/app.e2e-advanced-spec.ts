@@ -30,10 +30,7 @@ describe('Element Selector', async () => {
   });
 
   it(' Test if tab working from cancel buttons', async () => {
-    await page
-      .getTreeViewItem()
-      .get(0)
-      .click();
+    await page.selectManufacturer(0);
 
     await page.tabEvent();
 
@@ -82,17 +79,9 @@ describe('Element Selector', async () => {
   it('Deselecting a soft selected value shouldn’t make the value white', async () => {
     await page.softSelectionFlow(dxListItem);
 
-    await page
-      .getSelectablePropertiesById(2)
-      .all(by.className(dxListItem))
-      .first()
-      .click();
+    await page.selectedItemFromPropiesTableList(dxListItem, 2);
 
-    await page
-      .getSelectablePropertiesById(2)
-      .all(by.className(dxListItem))
-      .first()
-      .click();
+    await page.selectedItemFromPropiesTableList(dxListItem, 2);
 
     expect(
       await page
@@ -106,17 +95,9 @@ describe('Element Selector', async () => {
   it('Deselecting a value should lose focus from the item', async () => {
     await page.softSelectionFlow(dxListItem);
 
-    await page
-      .getSelectablePropertiesById(2)
-      .all(by.className(dxListItem))
-      .first()
-      .click();
+    await page.selectedItemFromPropiesTableList(dxListItem, 2);
 
-    await page
-      .getSelectablePropertiesById(2)
-      .all(by.className(dxListItem))
-      .first()
-      .click();
+    await page.selectedItemFromPropiesTableList(dxListItem, 2);
 
     expect(
       await page
@@ -146,20 +127,11 @@ describe('Element Selector', async () => {
   it('display noData warning with correct icon', async () => {
     await page.getFittingsFilter().click();
 
-    await page
-      .getItems()
-      .get(1)
-      .click();
+    await page.selectedItem(1);
 
-    await page
-      .getTreeViewItem()
-      .get(0)
-      .click();
+    await page.selectManufacturer(0);
 
-    await page
-      .getTreeViewItem()
-      .get(2)
-      .click();
+    await page.selectManufacturer(2);
 
     expect(await browser.isElementPresent(page.getAllert()));
     expect(
