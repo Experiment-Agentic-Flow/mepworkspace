@@ -65,14 +65,8 @@ describe('Element Selector', async () => {
   });
 
   it('Should check if the value selected appears in the text box', async () => {
-    await page
-      .getTreeViewItem()
-      .get(1)
-      .click();
-    await page
-      .getTreeViewItem()
-      .get(2)
-      .click();
+    await page.selectManufacturer(1);
+    await page.selectManufacturer(2);
     const selectionText = await page
       .getTreeViewItem()
       .get(2)
@@ -127,10 +121,8 @@ describe('Element Selector', async () => {
       .get(1)
       .getText();
 
-    await page
-      .getItems()
-      .get(1)
-      .click();
+    await page.selectedItem(1);
+
     const currentSelectedElement = await page
       .getFittingsFilter()
       .getAttribute(valueAttribute);
