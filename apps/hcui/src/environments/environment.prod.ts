@@ -21,6 +21,7 @@ export const environment = {
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
     summaryURI : "https://services.trimbleplatform.com/summaries/summary",
     pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
+    mcaaWebLemURI : "https://services.trimbleplatform.ninja/mcaaweblem/v1",
 
     socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
@@ -35,4 +36,3 @@ export const environment = {
     luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart"
 };
-
