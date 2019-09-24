@@ -45,6 +45,15 @@ export class WbsComponent implements OnInit {
         }
       }
     });
+
+    this.systemWbsesFacade.getUpdated$.subscribe(updatedWbsType => {
+      if(updatedWbsType){
+        if(this.wbsTypeData.id === updatedWbsType.id){
+          this.setBreadcrumbs(updatedWbsType.name);
+        }
+      }
+    });
+
     this.systemWbsesFacade.loadAllSystemWbses();
   }
 
@@ -123,23 +132,5 @@ export class WbsComponent implements OnInit {
 
         this.formWbes(wbses, wbsRow);
       });
-  }
-
-  onWbsUpdated(value: {wbs: WbsTypeDto, fieldName: string, extra?: any}){
-    console.log(value.wbs)
-    console.log(value.fieldName)
-    switch (value.fieldName) {
-      case nameof<WbsTypeDto>("name"):
-        this.setBreadcrumbs(this.wbsTypeData.name);
-        break;
-      case nameof<WbsTypeDto>("isOnline"):
-        this.wbsTypeData.isOnline = value.wbs.isOnline;
-        break;
-    }
-
-    if (value.wbs){
-      this.wbsTypeData.lastModified = value.wbs.lastModified;
-      this.wbsTypeData.lastModifiedBy = value.wbs.lastModifiedBy;
-    }
   }
 }

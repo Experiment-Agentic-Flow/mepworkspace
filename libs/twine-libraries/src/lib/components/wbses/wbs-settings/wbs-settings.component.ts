@@ -1,20 +1,15 @@
-import { Component, OnInit, Input, EventEmitter, Output, ViewChild, SimpleChanges } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, Input, ViewChild, SimpleChanges } from '@angular/core';
 import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
 import {
   TextInputLogic,
-  TextInputValidator,
   TextInputLogicMode
 } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { SystemwbsesFacade, WbsItemsFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { FocusHelper } from 'libs/twine-libraries/src/lib/utils/focus-helper/focus-helper';
 import { Key } from 'wijmo/wijmo';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 import { PlusMinusTextInputComponent } from 'libs/twine-libraries/src/lib/common/PlusMinusTextInputComponent';
-import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 export const WbsCreationComponentConsts = {
   maxLengths: {
     WbsName: 35,
@@ -37,7 +32,6 @@ export class WbsSettingsComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @Input() wbsType: WbsTypeVM;
   @Input() wbsHierarchies: WbsTypeVM[];
-  @Output() wbsUpdated = new EventEmitter<{ wbs: WbsTypeDto; fieldName: string; extra?: any }>();
   public name = new TextInputLogic();
   public durationLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
   public levels: HierarchyLevel[] = [];
@@ -50,11 +44,7 @@ export class WbsSettingsComponent implements OnInit {
 
   consts = WbsCreationComponentConsts;
 
-  constructor(
-    public readonly dateTimeFormats: DateTimeFormats,
-    public systemWbsesFacade: SystemwbsesFacade
-  ) {
-  }
+  constructor(public readonly dateTimeFormats: DateTimeFormats, public systemWbsesFacade: SystemwbsesFacade) {}
 
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(
@@ -65,6 +55,28 @@ export class WbsSettingsComponent implements OnInit {
       },
       error => console.log('Error grtting Wbs Types', error)
     );
+
+    this.systemWbsesFacade.getUpdated$.subscribe(updatedWbsType => {
+      if (updatedWbsType) {
+        this.lastModified = updatedWbsType.lastModified;
+        this.lastModifiedBy = updatedWbsType.lastModifiedBy;
+        this.wbsType.isOnline = updatedWbsType.isOnline;
+
+        if (this.wbsType.id === updatedWbsType.id) {
+          this.wbsType.name = updatedWbsType.name;
+          this.name.setInitialValue(this.wbsType.name);
+        } else {
+          let index = this.wbsHierarchies.findIndex(wh => wh.id === updatedWbsType.id);
+          if (index > -1) {
+            this.wbsHierarchies[index].name = updatedWbsType.name;
+            this.levels[index].nameLogic.setInitialValue(updatedWbsType.name);
+          }
+        }
+
+        let updateWbsHierarchy = [...this.wbsHierarchies, this.wbsType].find(wh => wh.id === updatedWbsType.id);
+        updateWbsHierarchy.name = updatedWbsType.name;
+      }
+    });
 
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
@@ -80,7 +92,11 @@ export class WbsSettingsComponent implements OnInit {
       this.name.setInitialValue(changes.wbsType.currentValue.name);
     }
 
-    if (changes.wbsHierarchies && changes.wbsHierarchies.currentValue && changes.wbsHierarchies.currentValue.length > 0) {
+    if (
+      changes.wbsHierarchies &&
+      changes.wbsHierarchies.currentValue &&
+      changes.wbsHierarchies.currentValue.length > 0
+    ) {
       this.durationLogic.setInitialValue(changes.wbsHierarchies.currentValue.length);
       this.levels = (changes.wbsHierarchies.currentValue as WbsTypeVM[]).map((wt, index) => {
         let hierarchyLevel = new HierarchyLevel();
@@ -189,10 +205,7 @@ export class WbsSettingsComponent implements OnInit {
       const patch = new JsonPatch();
       patch.replace('/name', this.name.value.trim());
 
-      const self = this;
       this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
-      this.wbsType.name = this.name.value;
-      this.wbsUpdated.emit({ wbs: null, fieldName: 'name' });
     }
   }
 
@@ -209,7 +222,7 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   get getErrorLevel(): HierarchyLevel {
-    return this.levels.find(level => level.nameLogic.hasError)
+    return this.levels.find(level => level.nameLogic.hasError);
   }
 
   isLevelDisabled(levelNo: number): boolean {
@@ -228,7 +241,7 @@ export class HierarchyLevel {
   id: string;
   levelNo: number;
   get label(): string {
-    return "Hierarchy Level " + this.levelNo;
+    return 'Hierarchy Level ' + this.levelNo;
   }
 
   get name() {
