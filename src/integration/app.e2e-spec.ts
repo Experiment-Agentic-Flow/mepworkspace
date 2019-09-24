@@ -3,7 +3,7 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, protractor, by } from 'protractor';
+import { browser, protractor, by, element } from 'protractor';
 
 describe('Element Selector', async () => {
   let page: AppPage;
@@ -101,14 +101,8 @@ describe('Element Selector', async () => {
     const numberOfSelectableProperties = await page
       .getSelectableProperties()
       .count();
-    await page
-      .getTreeViewItem()
-      .get(0)
-      .click();
-    await page
-      .getTreeViewItem()
-      .get(1)
-      .click();
+
+    await page.selectCopperProductLine();
 
     for (index = 0; index < numberOfSelectableProperties; index++) {
       await page

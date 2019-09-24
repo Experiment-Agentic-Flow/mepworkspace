@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, element, by } from 'protractor';
+import { browser, element, protractor, by } from 'protractor';
 
 export class AppPage {
   navigateTo() {
@@ -39,6 +39,14 @@ export class AppPage {
     return element(by.id('property-list' + id));
   }
 
+  getSearchSelectBox() {
+    return element.all(by.tagName('dx-text-box'));
+  }
+
+  getSearchSelectBoxByID(index: number) {
+    return element(by.id('text-box' + index));
+  }
+
   // OK CANCEL BUTTONS
   getOkCancelButtons() {
     return element(by.tagName('app-ok-cancel-buttons'));
@@ -61,5 +69,52 @@ export class AppPage {
   }
   getTooltip() {
     return element.all(by.tagName('dx-tooltip'));
+  }
+
+  //ALERT
+  getAllert() {
+    return element(by.className('alert'));
+  }
+
+  getCloseAlertButton() {
+    return element.all(by.tagName('button'));
+  }
+
+  //SELECTION FLOWS
+  async tabEvent() {
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+  }
+
+  async selectCopperProductLine() {
+    await this.getTreeViewItem()
+      .get(0)
+      .click();
+
+    await this.getTreeViewItem()
+      .get(1)
+      .click();
+  }
+
+  async softSelectionFlow(dxListItem: string) {
+    await this.getTreeViewItem()
+      .get(0)
+      .click();
+
+    await this.getTreeViewItem()
+      .get(1)
+      .click();
+
+    await this.getSelectablePropertiesById(0)
+      .all(by.className(dxListItem))
+      .first()
+      .click();
+
+    await this.getSelectablePropertiesById(1)
+      .all(by.className(dxListItem))
+      .first()
+      .click();
   }
 }
