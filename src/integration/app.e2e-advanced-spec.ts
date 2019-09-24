@@ -79,9 +79,9 @@ describe('Element Selector', async () => {
   it('Deselecting a soft selected value shouldn’t make the value white', async () => {
     await page.softSelectionFlow(dxListItem);
 
-    await page.selectedItemFromPropiesTableList(dxListItem, 2);
+    await page.selectItemFromPropiesTableList(dxListItem, 2);
 
-    await page.selectedItemFromPropiesTableList(dxListItem, 2);
+    await page.selectItemFromPropiesTableList(dxListItem, 2);
 
     expect(
       await page
@@ -95,9 +95,9 @@ describe('Element Selector', async () => {
   it('Deselecting a value should lose focus from the item', async () => {
     await page.softSelectionFlow(dxListItem);
 
-    await page.selectedItemFromPropiesTableList(dxListItem, 2);
+    await page.selectItemFromPropiesTableList(dxListItem, 2);
 
-    await page.selectedItemFromPropiesTableList(dxListItem, 2);
+    await page.selectItemFromPropiesTableList(dxListItem, 2);
 
     expect(
       await page
@@ -127,7 +127,7 @@ describe('Element Selector', async () => {
   it('display noData warning with correct icon', async () => {
     await page.getFittingsFilter().click();
 
-    await page.selectedItem(1);
+    await page.selectItem(1);
 
     await page.selectManufacturer(0);
 

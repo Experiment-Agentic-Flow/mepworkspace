@@ -124,13 +124,13 @@ export class AppPage {
       .click();
   }
 
-  async selectedItem(selectedNumber: number) {
+  async selectItem(selectedNumber: number) {
     await this.getItems()
       .get(selectedNumber)
       .click();
   }
 
-  async selectedItemFromPropiesTableList(
+  async selectItemFromPropiesTableList(
     dxListItem: string,
     selectedNumber: number
   ) {

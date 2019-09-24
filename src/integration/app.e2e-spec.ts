@@ -121,7 +121,7 @@ describe('Element Selector', async () => {
       .get(1)
       .getText();
 
-    await page.selectedItem(1);
+    await page.selectItem(1);
 
     const currentSelectedElement = await page
       .getFittingsFilter()
