@@ -7,8 +7,8 @@
     *ngIf="!selectedProductLine.id"
     class="dx-list-search"
     [ngClass]="{
-      'dx-list-select': isPerfectMatch(),
-      'border-red': noResultsDisplayed()
+      'border-red': noResultsDisplayed(),
+      'disable-search': noProductLinesDisplayed()
     }"
     valueChangeEvent="keyup"
     [showClearButton]="true"
@@ -17,6 +17,7 @@
     (onFocusOut)="tryToSelect(true)"
     (onKeyDown)="keyDownEvent($event)"
     placeholder="Search/select"
+    [focusStateEnabled]="!noProductLinesDisplayed()"
   ></dx-text-box>
   <dx-text-box
     placeholder="Search/select"
@@ -40,10 +41,10 @@
     [searchExpr]="['name', 'tags']"
     (onItemClick)="selectItem($event)"
     [noDataText]="
-      showLoadingScreenOnTreeView ? ' ' : (noManufacturers | translate)
+      showLoadingScreenOnTreeView ? ' ' : (noProductLinesAvailable | translate)
     "
     (itemsChange)="resetList()"
-    focusStateEnabled="true"
+    [focusStateEnabled]="!noProductLinesDisplayed()"
     appTreeViewDirective
   ></dx-tree-view>
   <contentselectorworkspacenew-loading-screen
