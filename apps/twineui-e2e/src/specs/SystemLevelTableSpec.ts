@@ -7,6 +7,7 @@ import { NavigationHelper } from '../utils/navigationHelper.util';
 import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';
 import { Libraries } from '../pageObjects/librariesPage';
 import { CostTypeTable } from '../pageObjects/costTypesTablePage';
+import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
 
 const params = browser.params;
 const loginPage = new LoginPage();
@@ -17,6 +18,7 @@ const libraries = new Libraries();
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const navigationHelper = new NavigationHelper();
+const myGlobals = new MyGlobals();
 const jsonWBSCreationWizard = require('../testData/wbsCreationWizardData.json');
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 
@@ -151,7 +153,7 @@ describe('System Level Table', () => {
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
   });
 
-  it('Crate a new WBS from system lavel tables', ()=>{
+  it('Crate a new WBS from system lavel tables', () => {
     wbsCreationWizard.createNewWBS();
   })
 
@@ -159,11 +161,16 @@ describe('System Level Table', () => {
     navigationHelper.navigateToCostLibrariesPage();
   });
 
-  it('Verify that WBS should be in collapsed state by clicking the WBS header to expand the WBS table list', () => {
-    expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
-    systemLevelTables.expandCollapseIcon.get(1).click();
+  it('User should be able to expand the WBS menu by clicking on the WBS expand/collapse icon', () => {
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
+    systemLevelTables.expandCollapseIcon.get(1).click();
+    expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
   });
+
+  it('Verify that the created WBS is dispalyed in the system level table under the WBS items', () => {
+    common.mouseMove(systemLevelTables.unitsRowHeader);
+    expect(systemLevelTables.wbsTableNames.last().getText()).toBe(MyGlobals.newlyCreatedWBSName);
+  })
 
   it('Verify that all the created WBS is displayed with more button', () => {
     systemLevelTables.wbsMoreButton.each((item) => {
@@ -172,40 +179,68 @@ describe('System Level Table', () => {
     })
   })
 
-  it('Verify the created WBS is displayed with owner who created it', () => {
+  it('Name of the user who created the WBS should be populated against the owner column', () => {
     systemLevelTables.retrieveString(systemLevelTables.wbsOwner.last(), params.username);
   })
 
   it('Verify the created WBS is displayed with Last Modified date', () => {
-    common.retrieveCurrentSystemDate();
-    common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
-    common.retrieveCurrentSysDateAndAddAMinuteToIt();
     common.verifyRecordedModifiedDate(systemLevelTables.wbsLastModified.last());
   })
 
-  it('Verify that all the created WBS is displayed with status', () => {
+  it('Verify that all the created WBS table is displayed with status', () => {
     systemLevelTables.wbsStatus.each((item) => {
       common.mouseMove(item);
       expect(item.isDisplayed()).toBeTruthy();
     })
   })
 
-  it('Multiple sub menu can be in expaned state', () => {
+  it('Multiple menu items can be in expanded state', () => {
     common.mouseMove(systemLevelTables.expandCollapseIcon.first());
     systemLevelTables.expandCollapseIcon.first().click();
-    expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
-    expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
+    expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+    expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
   })
 
-  it('On clicking the WBS header row in expanded state should collapse', () => {
+  it('User should be able to collapse system level table menu by clicking on the respective menu header', () => {
+    systemLevelTables.systemLevelTableRows.get(1).click().then(() => {
+      expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
+    })
+  })
+
+  it('User should be able to expand system level table menu by clicking on the respective menu header', () => {
     systemLevelTables.systemLevelTableRows.get(1).click().then(() => {
       expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
     })
   })
 
-  it('On clicking the WBS header row in collapse state should expand', () => {
-    systemLevelTables.systemLevelTableRows.get(1).click().then(() => {
-      expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
-    })
+  it('Clicking on a WBS table listed under WBS menu should take the user to appropriate landing page', () => {
+    systemLevelTables.wbsTableNames.last().click();
+    expect(wbsCreationWizard.wbsNameBreadcrumb.getText()).toBe(MyGlobals.newlyCreatedWBSName);
+  });
+
+  it('Pressing the enter key on the breadcrumb should take the user to the appropriate WBS table listed under WBS menu of system level table', () => {
+    wbsCreationWizard.breadcrumb.sendKeys(protractor.Key.ENTER);
+    expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+  });
+
+  it('Pressing the enter key when a WBS table listed under WBS menu has tab focus should take the user to appropriate landing page', () => {
+    systemLevelTables.wbsTableNames.last().sendKeys(protractor.Key.ENTER);
+    expect(wbsCreationWizard.wbsNameBreadcrumb.getText()).toBe(MyGlobals.newlyCreatedWBSName);
   })
+
+  it('Pressing the spacebar key on the breadcrumb should take the user to the appropriate WBS table listed under WBS menu of system level table', () => {
+    wbsCreationWizard.breadcrumb.sendKeys(protractor.Key.SPACE);
+    expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+  });
+
+  it('Pressing the space key when a WBS table listed under WBS menu has tab focus should take the user to appropriate landing page', () => {
+    systemLevelTables.wbsTableNames.last().sendKeys(protractor.Key.SPACE);
+    expect(wbsCreationWizard.wbsNameBreadcrumb.getText()).toBe(MyGlobals.newlyCreatedWBSName);
+  })
+  
+  it('Clicking on the breadcrumb should take the user to the appropriate WBS table listed under WBS menu of system level table', () => {
+    wbsCreationWizard.breadcrumb.click();
+    expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+  });
+
 });
