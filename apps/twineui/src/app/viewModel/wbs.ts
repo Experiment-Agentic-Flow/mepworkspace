@@ -16,6 +16,7 @@ export class WbsVM {
   wbsType: WbsTypeVM;
   workBreakDownTypeId: string;
   lastModified: Date;
+  lastModifiedBy: string;
 
   loadFromDto(dto: WbsDto | WbsEntity) {
     this.id = dto.id;
@@ -27,6 +28,7 @@ export class WbsVM {
     this.parentWorkBreakDownId = dto.parentWorkBreakDownId;
     this.workBreakDownTypeId = dto.workBreakDownTypeId;
     this.lastModified = dto.lastModified;
+    this.lastModifiedBy = dto.lastModifiedBy;
   }
 
   toDto(): WbsDto {
@@ -118,7 +120,7 @@ export class EditingWbsRow {
     wbs = this.wbs;
     wbs.code = this.code;
     wbs.name = this.name;
-    
+
     if (this.editingWbsRowParent) {
       wbs.parent = this.editingWbsRowParent.toWbsVM();
     }
