@@ -404,9 +404,29 @@ fdescribe('TreeViewDirective', () => {
           deselectCalls: 1,
           selection: undefined
         }
+      ],
+      // no treview case
+      [
+        {
+          event: {
+            event: { type: eventType.DxClick }
+          },
+          selectedItem: undefined,
+          noTreeView: true
+        },
+        {
+          addCssCalls: 0,
+          removeCssCalls: 0,
+          isSelection: false,
+          deselectCalls: 0,
+          selection: undefined
+        }
       ]
     )
     .it('test on item click event', (input, expectedResult) => {
+      if (input.noTreeView) {
+        treeDirective.treeView = undefined;
+      }
       treeDirective.selectedItem = input.selectedItem;
       spyOn(document, 'getElementsByClassName').and.returnValue(collectionMock);
       spyOn(elementMock.classList, 'add');
@@ -437,6 +457,110 @@ fdescribe('TreeViewDirective', () => {
         );
       } else {
         expect(treeDirective.selectedItem).toEqual(expectedResult.selection);
+      }
+    });
+
+  using
+    .cases(
+      // deselection with event and no parent
+      [
+        {
+          event: { itemElement: document.createElement('div') as Element },
+          selectedItem: undefined,
+          eventParent: undefined,
+          selectedItemParent: undefined
+        }
+      ],
+      // deselection with event and parent
+      [
+        {
+          event: { itemElement: document.createElement('div') as Element },
+          selectedItem: undefined,
+          eventParent: document.createElement('div') as Element,
+          selectedItemParent: undefined
+        }
+      ],
+      // deselection without event and with parent
+      [
+        {
+          event: undefined,
+          selectedItem: {
+            itemElement: document.createElement('div') as Element
+          },
+          eventParent: undefined,
+          selectedItemParent: document.createElement('div') as Element
+        }
+      ],
+      // deselection without event and without parent
+      [
+        {
+          event: undefined,
+          selectedItem: {
+            itemElement: document.createElement('div') as Element
+          },
+          eventParent: undefined,
+          selectedItemParent: undefined
+        }
+      ],
+      // deselection with no event and no selected item
+      [
+        {
+          event: undefined,
+          selectedItem: undefined,
+          eventParent: undefined,
+          selectedItemParent: undefined
+        }
+      ]
+    )
+    .it('test deselect element', input => {
+      let eventSpy;
+      let eventParentSpy;
+      let selectedItemSpy;
+      let selectedItemParentSpy;
+      if (input.event) {
+        eventSpy = spyOn(input.event.itemElement.classList, 'remove');
+        if (input.eventParent) {
+          (document.createElement('div') as Element).appendChild(
+            input.event.itemElement
+          );
+          eventParentSpy = spyOn(
+            input.event.itemElement.parentElement.classList,
+            'remove'
+          );
+        }
+      }
+      if (input.selectedItem) {
+        selectedItemSpy = spyOn(
+          input.selectedItem.itemElement.classList,
+          'remove'
+        );
+        if (input.selectedItemParent) {
+          (document.createElement('div') as Element).appendChild(
+            input.selectedItem.itemElement
+          );
+          selectedItemParentSpy = spyOn(
+            input.selectedItem.itemElement.parentElement.classList,
+            'remove'
+          );
+        }
+      }
+      treeDirective.selectedItem = input.selectedItem;
+
+      treeDirective.deselectElement(input.event);
+
+      expect(treeDirective.selectedItem).toEqual(undefined);
+      expect(treeDirective.selectedItemId).toEqual(undefined);
+      if (input.event) {
+        expect(eventSpy).toHaveBeenCalled();
+        if (input.eventParent) {
+          expect(eventParentSpy).toHaveBeenCalled();
+        }
+      }
+      if (input.selectedItem) {
+        expect(selectedItemSpy).toHaveBeenCalled();
+        if (input.selectedItemParent) {
+          expect(selectedItemParentSpy).toHaveBeenCalled();
+        }
       }
     });
 });
