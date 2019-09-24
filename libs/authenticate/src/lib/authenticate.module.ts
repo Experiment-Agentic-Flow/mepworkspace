@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { LoginComponent } from './login/login.component';
@@ -14,6 +14,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { McaaAuthService } from './services/mcaa-auth.service';
 import { McaaAuthenticationComponent } from './mcaa-authentication/mcaa-authentication.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { AuthConfig } from 'libs/authenticate/src/lib/config/auth.config';
 
 export const authenticateRoutes: Route[] = [
   { path: 'eula', component: EulaComponent }
@@ -42,4 +43,11 @@ export const authenticateRoutes: Route[] = [
     McaaAuthService
   ]
 })
-export class AuthenticateModule { }
+export class AuthenticateModule {
+  static forRoot(config: AuthConfig): ModuleWithProviders {
+    return {
+      ngModule: AuthenticateModule,
+      providers: [{ provide: AuthConfig, useValue: config }]
+    };
+  }
+}
