@@ -22,7 +22,8 @@ import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
 import { eventType, selectedClassName } from './util-data';
 
-fdescribe('TreeViewDirective', () => {
+describe('TreeViewDirective', () => {
+  const divElement = 'div';
   const manufacturersMock = [
     {
       id: 'manufacturer_1',
@@ -41,7 +42,7 @@ fdescribe('TreeViewDirective', () => {
     }
   ];
 
-  const elementMock = document.createElement('div') as Element;
+  const elementMock = document.createElement(divElement) as Element;
   const collectionMock: HTMLCollectionOf<Element> = {
     ...[
       {
@@ -465,7 +466,7 @@ fdescribe('TreeViewDirective', () => {
       // deselection with event and no parent
       [
         {
-          event: { itemElement: document.createElement('div') as Element },
+          event: { itemElement: document.createElement(divElement) as Element },
           selectedItem: undefined,
           eventParent: undefined,
           selectedItemParent: undefined
@@ -474,9 +475,9 @@ fdescribe('TreeViewDirective', () => {
       // deselection with event and parent
       [
         {
-          event: { itemElement: document.createElement('div') as Element },
+          event: { itemElement: document.createElement(divElement) as Element },
           selectedItem: undefined,
-          eventParent: document.createElement('div') as Element,
+          eventParent: document.createElement(divElement) as Element,
           selectedItemParent: undefined
         }
       ],
@@ -485,10 +486,10 @@ fdescribe('TreeViewDirective', () => {
         {
           event: undefined,
           selectedItem: {
-            itemElement: document.createElement('div') as Element
+            itemElement: document.createElement(divElement) as Element
           },
           eventParent: undefined,
-          selectedItemParent: document.createElement('div') as Element
+          selectedItemParent: document.createElement(divElement) as Element
         }
       ],
       // deselection without event and without parent
@@ -496,7 +497,7 @@ fdescribe('TreeViewDirective', () => {
         {
           event: undefined,
           selectedItem: {
-            itemElement: document.createElement('div') as Element
+            itemElement: document.createElement(divElement) as Element
           },
           eventParent: undefined,
           selectedItemParent: undefined
@@ -520,7 +521,7 @@ fdescribe('TreeViewDirective', () => {
       if (input.event) {
         eventSpy = spyOn(input.event.itemElement.classList, 'remove');
         if (input.eventParent) {
-          (document.createElement('div') as Element).appendChild(
+          (document.createElement(divElement) as Element).appendChild(
             input.event.itemElement
           );
           eventParentSpy = spyOn(
@@ -535,7 +536,7 @@ fdescribe('TreeViewDirective', () => {
           'remove'
         );
         if (input.selectedItemParent) {
-          (document.createElement('div') as Element).appendChild(
+          (document.createElement(divElement) as Element).appendChild(
             input.selectedItem.itemElement
           );
           selectedItemParentSpy = spyOn(
@@ -550,6 +551,7 @@ fdescribe('TreeViewDirective', () => {
 
       expect(treeDirective.selectedItem).toEqual(undefined);
       expect(treeDirective.selectedItemId).toEqual(undefined);
+
       if (input.event) {
         expect(eventSpy).toHaveBeenCalled();
         if (input.eventParent) {
