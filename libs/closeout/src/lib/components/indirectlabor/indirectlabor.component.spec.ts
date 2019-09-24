@@ -1,9 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { IndirectlaborComponent } from './indirectlabor.component';
-import { CloseoutFacade, LaborPayloadModel, IndirectLaborCrewItemModel } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, IndirectLaborCrewItemModel, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 class  LaborMock implements LaborPayloadModel {
   id: string;      estimateId: string;
@@ -26,7 +27,7 @@ class  LaborMock implements LaborPayloadModel {
 }
 
 class IndirectLaborCrewItemListMock implements IndirectLaborCrewItemModel{
-  id: string;       
+  id: string;
   description: string;
   hours: number;
   cost: number;
@@ -50,7 +51,7 @@ describe('IndirectlaborComponent', () => {
     rateType: 0,
     crewItemList: [],
     indirectLaborCrewItemList: [],
-    
+
     blended: {cost: 0, fringe: 0, burden: 0},
     crewCostPerHour: 0,
     directLaborTotalHours: 0,
@@ -72,12 +73,23 @@ describe('IndirectlaborComponent', () => {
     DirectLaborTotalsShow(x: boolean) {}
   }
 
+  const featureToggleData: any = {
+    TruEst_UKLicense: true
+  };
+
+  const licenseFacadeStub = <any> {
+    get featureFlagData$() {
+      return of(featureToggleData);
+    }
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ IndirectlaborComponent ],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, FeatureToggleModule],
       providers: [IndirectlaborComponent,
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
+        {provide: LicenseFacade, useFactory: () => licenseFacadeStub}
       ],
     })
     .compileComponents();
@@ -123,7 +135,7 @@ describe('IndirectlaborComponent', () => {
     const foo = new LaborMock();
 
     foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    
+
     component.updatedLaborPayload = foo;
     component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
 
@@ -131,7 +143,7 @@ describe('IndirectlaborComponent', () => {
 
     component.updatedLaborPayload.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
     component.updatedLaborPayload.indirectLaborCrewItemList.push({
-       id: 'id',      
+       id: 'id',
        description:'test',
        hours: 1,
        cost: 1,
@@ -154,11 +166,11 @@ describe('IndirectlaborComponent', () => {
   })
 
   it('should emit save of equipment payload when the hours value is changed in the grid', () => {
-   
+
     const foo = new LaborMock();
 
     foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    
+
     component.updatedLaborPayload = foo;
     component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
 
@@ -166,7 +178,7 @@ describe('IndirectlaborComponent', () => {
 
     component.updatedLaborPayload.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
     component.updatedLaborPayload.indirectLaborCrewItemList.push({
-       id: 'id',      
+       id: 'id',
        description:'test',
        hours: 1,
        cost: 1,
@@ -191,9 +203,9 @@ describe('IndirectlaborComponent', () => {
 
   it('should emit save of equipment payload when the cost value is changed in the grid', () => {
     const foo = new LaborMock();
-     
+
     foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    
+
     component.updatedLaborPayload = foo;
     component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
 
@@ -201,7 +213,7 @@ describe('IndirectlaborComponent', () => {
 
     component.updatedLaborPayload.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
     component.updatedLaborPayload.indirectLaborCrewItemList.push({
-       id: 'id',      
+       id: 'id',
        description:'test',
        hours: 1,
        cost: 1,
@@ -226,9 +238,9 @@ describe('IndirectlaborComponent', () => {
   it('should emit save of equipment payload when the burden value is changed in the grid', () => {
 
     const foo = new LaborMock();
-     
+
     foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    
+
     component.updatedLaborPayload = foo;
     component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
 
@@ -236,7 +248,7 @@ describe('IndirectlaborComponent', () => {
 
     component.updatedLaborPayload.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
     component.updatedLaborPayload.indirectLaborCrewItemList.push({
-       id: 'id',      
+       id: 'id',
        description:'test',
        hours: 1,
        cost: 1,
@@ -260,10 +272,10 @@ describe('IndirectlaborComponent', () => {
 
 
   it('should emit save of equipment payload when the fringe value is changed in the grid', () => {
-   
+
     const foo = new LaborMock();
     foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    
+
     component.updatedLaborPayload = foo;
     component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
 
@@ -271,7 +283,7 @@ describe('IndirectlaborComponent', () => {
 
     component.updatedLaborPayload.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
     component.updatedLaborPayload.indirectLaborCrewItemList.push({
-       id: 'id',      
+       id: 'id',
        description:'test',
        hours: 1,
        cost: 1,
@@ -295,13 +307,13 @@ describe('IndirectlaborComponent', () => {
 
   it('should update component and emit on addLabor call', () => {
     const foo = new LaborMock();
-    
+
     foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    
+
     component.updatedLaborPayload = foo;
     //component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
     spyOn(component.saveLabor, 'emit');
-    
+
     component.addLabor();
     expect(component.updatedLaborPayload.indirectLaborCrewItemList.length).toEqual(1);
     expect(component.saveLabor.emit).toHaveBeenCalled();
