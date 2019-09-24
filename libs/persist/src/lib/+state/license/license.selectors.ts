@@ -86,7 +86,7 @@ const featureFlagData = createSelector(
   getLicenseState,
   featureFlagsAcquired,
   (state: LicenseState, acquired) => {
-    let data = new FeatureToggleData();
+    const data = new FeatureToggleData();
     if (acquired) {
       state.featureFlags.forEach(function (item) {
         data[item] = true;
