@@ -149,12 +149,12 @@ export class WbsRowComponent {
             let parentWbs = this.wbses[level - 1];
             let parentId = parentWbs.id;
             if (parentId)
-                this.list = this.library.systemWbses.filter( w => w.wbsType.id == wbsTypeId && w.parent.id == parentId );
+                this.list = this.library.systemWbses.filter( w => w.wbsType && w.wbsType.id == wbsTypeId && w.parent.id == parentId );
         }
 
         if (!this.list) {
             //get all wbs items for this type
-            this.list = this.library.systemWbses.filter( w => w.wbsType.id == wbsTypeId );
+            this.list = this.library.systemWbses.filter( w =>w.wbsType &&  w.wbsType.id == wbsTypeId );
         }
 
         //sort the wbs by code, then by name
@@ -210,7 +210,7 @@ export class WbsRowComponent {
         if (codeandname == this.unassignText) {
             wbs = this.createPlaceHolder(wbsType);
         } else {
-            wbs = this.library.systemWbses.find( w => w.code + " " + w.name == codeandname && w.wbsType.id == wbsTypeId );
+            wbs = this.library.systemWbses.find( w => w.code + " " + w.name == codeandname && w.wbsType && w.wbsType.id == wbsTypeId );
         }
 
         //if no change, we're done
