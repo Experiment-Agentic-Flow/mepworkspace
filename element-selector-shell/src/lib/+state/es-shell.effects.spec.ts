@@ -283,8 +283,8 @@ describe('ESEfects', () => {
 
     spyOn(categories, 'get').and.throwError('err');
 
-    esEffects.loadSelectablePropertiesHeader$.subscribe(eexpectedResult => {
-      expect((eexpectedResult as any).newError.message).toEqual('err');
+    esEffects.loadSelectablePropertiesHeader$.subscribe(expectedResult => {
+      expect((expectedResult as any).newError.message).toEqual('err');
     });
   });
 });
