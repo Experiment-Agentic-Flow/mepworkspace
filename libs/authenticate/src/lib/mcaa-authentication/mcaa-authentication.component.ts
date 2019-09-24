@@ -1,88 +1,93 @@
-import { Component, OnInit, ViewChild, EventEmitter, Output } from '@angular/core';
-import { DxFormComponent } from 'devextreme-angular';
-import { Observable, of, merge, timer } from 'rxjs';
-import { mapTo, delay, map, tap } from 'rxjs/operators';
+import { Component, EventEmitter, ViewChild, Output, AfterViewInit, OnDestroy } from '@angular/core';
+import { DxTextBoxComponent } from 'devextreme-angular';
+import { Observable, of, Subscription } from 'rxjs';
+import { AuthFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
+
+type WizardState =
+| 'Initial'
+| 'Authenticating'
+| 'AuthPassed'
+| 'AuthFailed'
+;
 
 @Component({
   selector: 'mep-mcaa-authentication',
   templateUrl: './mcaa-authentication.component.html',
   styleUrls: ['./mcaa-authentication.component.scss']
 })
-export class McaaAuthenticationComponent implements OnInit {
-  @ViewChild(DxFormComponent, { static: true }) mcaaAuthenticationForm: DxFormComponent;
+export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
+  @ViewChild("authenticationCodeTextBoxRef", {static:false}) authenticationCodeTextBox: DxTextBoxComponent;
 
   validMcaaTokenFormat = false;
-  showAuthenticating = false;
-  showAuthenticationInput = true;
-  showAuthenticated = false;
   authenticationCode = "";
-  showAuthenticationFailed = false;
+  wizardState: WizardState = 'Initial';
   showBusy$: Observable<boolean>;
+  mcaaAuthDetailsSub: Subscription;
+  featureToggleData$ = this.licenseService.featureFlagData$;
 
   @Output() cancelled: EventEmitter<boolean> = new EventEmitter();
   @Output() completedSuccessfully: EventEmitter<boolean> = new EventEmitter();
   @Output() failedAuthorisation: EventEmitter<boolean> = new EventEmitter();
 
-  constructor() { }
+  constructor(private licenseService: LicenseFacade, private authFacade: AuthFacade) {
+    this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
+    ).subscribe(mcaaDetails => {
+      if (this.wizardState === 'Authenticating') {
+        if (mcaaDetails && mcaaDetails.mcaaToken && !mcaaDetails.mcaaTokenExpired) {
+          this.wizardState = 'AuthPassed';
+        }
+        else {
+          this.wizardState = 'AuthFailed';
+        }
+        this.showBusy$ = of(false);
+      }
+    });
+  }
 
-  ngOnInit() {
+  ngOnDestroy(): void {
+    this.mcaaAuthDetailsSub.unsubscribe();
+  }
+
+  ngAfterViewInit() {
+    this.authenticationCodeTextBox.instance.focus();
   }
 
   private isValidMcaaTokenFormat(){
     var lettersAndNumbers = /^[0-9a-zA-Z]+$/;
     return this.authenticationCode.match(lettersAndNumbers) !== null && this.authenticationCode.length === 32;
   }
-  
+
   valueChanged(e) {
     this.validMcaaTokenFormat = this.isValidMcaaTokenFormat();
   }
 
-  resetWizard(){
-    this.showAuthenticated =  false;
-    this.showAuthenticationFailed = false;
-    this.showAuthenticating = false;
-    this.showAuthenticationInput = true;
+  resetWizard() {
+    this.wizardState = 'Initial';
   }
 
-  onCompletedSuccesfully(){
+  onCompletedSuccesfully() {
     this.resetWizard();
     this.completedSuccessfully.emit(true);
   }
 
-  onContinueWithout(){
+  onContinueWithout() {
     this.resetWizard();
     this.failedAuthorisation.emit(true);
   }
-  
+
   onCancel() {
     this.resetWizard();
     this.cancelled.emit(true);
   }
 
- 
   onSave() {
-    this.showAuthenticating = true;
-    this.showAuthenticationInput = false;
-
-    //mock code
-    let mockFailedAuthentication = false;
-    if (this.authenticationCode.startsWith("FAIL")){
-      mockFailedAuthentication = true;
-    }
-
-    //mock code
+    this.wizardState = 'Authenticating';
     this.showBusy$ = of(true);
-    setTimeout(() => {
-      this.showAuthenticated =  !mockFailedAuthentication;
-      this.showAuthenticationFailed = mockFailedAuthentication;
-      this.showAuthenticating = false;
-      this.showBusy$ = of(false);
-    },3000);
+    this.authFacade.authenticateMcaaToken(this.authenticationCode);
   }
 
-  onTryAgain(){
+  onTryAgain() {
     this.resetWizard();
   }
-
-   
 }
