@@ -63,7 +63,7 @@ describe('Element Selector', async () => {
     );
   });
 
-  fit('Test that the user cannot write in a disabled search from the lists', async () => {
+  it('Test that the user cannot write in a disabled search from the lists', async () => {
     const numberOfSearchBox = (await page.getSearchSelectBox().count()) - 1;
 
     for (index = 0; index < numberOfSearchBox; index++) {
