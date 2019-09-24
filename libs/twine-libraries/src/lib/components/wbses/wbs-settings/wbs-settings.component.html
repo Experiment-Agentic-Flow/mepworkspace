@@ -5,7 +5,7 @@
       <text-input [id]="'name-'" [textInput]="name" bind-placeHolder="'Enter a name...'"
         i18n-bind-placeHolder="Placeholder for Header Name@@WbsSettingsComponent_WbsNamePlaceholder"
         [isCssMedium]="true" [maxLength]="consts.maxLengths.WbsName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
-        [escapeKeyReverts]="true" (editingComplete)="changeName()" [disabled]="getErrorLevel!=null">
+        [escapeKeyReverts]="true" (editingComplete)="changeName()" [disabled]="getErrorLevel!=null" [restoreFocusOnError]="false">
       </text-input>
     </h1>
   </div>
