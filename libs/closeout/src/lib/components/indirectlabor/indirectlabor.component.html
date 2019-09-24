@@ -47,7 +47,7 @@
         <dxi-validation-rule type="required" message="Cost is a required value"></dxi-validation-rule>
       </dxi-column>
 
-      <div *featureToggleWhenDisabled="!featureFlagData.TruEst_UKLicense">
+      <div *featureToggleWhenDisabled="'TruEst_UKLicense'">
         <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
           [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.000', step:0 }">
           <dxo-format type="fixedPoint" [precision]="3"></dxo-format>

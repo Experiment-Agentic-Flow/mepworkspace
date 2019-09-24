@@ -3,7 +3,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Input, EventEmitter, Output, OnDestroy, ViewChild } from '@angular/core';
 import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LicenseFacade, FeatureToggleData } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { map, takeWhile, take } from 'rxjs/operators';
+import { map, takeWhile, take, filter } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 
@@ -41,22 +41,25 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   featureFlagData: FeatureToggleData;
 
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
+    this.licenseFacade.featureFlagData$.pipe(
+      take(1),
+      filter(f => (!(f == null) && !(f.TruEst_UKLicense == null)))
+      ).subscribe(data =>{
+        this.featureFlagData = data
+        console.log(this.featureFlagData);
+      }
+      );
   }
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.DirectLaborTotalsShow(false);
-    this.licenseFacade.featureFlagData$.pipe(
-      take(1),
-      map(data => {
-        this.featureFlagData = data
-    })).subscribe();
 
     this.dataSource$ = this.closeoutFacade.labor$.pipe(
       take(1),
       map(data => new DataSource({
         store: new ArrayStore({
-          data: (data != null && data != undefined) ? data.indirectLaborCrewItemList.map(indirectLaborCrewItem => new NewIndirectLaborCrewItemModel(indirectLaborCrewItem)) : [],
+          data: data.indirectLaborCrewItemList.map(indirectLaborCrewItem => new NewIndirectLaborCrewItemModel(indirectLaborCrewItem)),
           key: this.keyFieldName,
           onUpdating: (key, update) => this.dataSourceUpdating(key, update)
         })
