@@ -128,7 +128,13 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         this._updatedSubscription = this.updated$.subscribe(update => {
             if (update.item === this.item) {
                 this.dataEntryLogics.forEach(logic => {
-                    if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName) {
+                    let updateAllFields = ! update.fieldName;
+                    let doUpdate =  updateAllFields || update.fieldName === logic.dataEntryInfo.fieldName;
+                    // if a field is in an error state, don't update it if we are doing an  "update all" operation
+                    if (updateAllFields && this.itemRow.errorIds.firstOrDefault(e => e.endsWith(":" + logic.dataEntryInfo.fieldName))) 
+                        doUpdate = false;
+
+                    if (doUpdate) {
                         let value = this.item[logic.dataEntryInfo.fieldName];
                         if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox) {
                             const costTypes = this.itemRow.collections.systemCostTypes || [];
@@ -696,6 +702,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         });
         
         this.itemRow.loadItemRowCostItems();
+        this.itemRow.itemUpdated();
         // Send it to CL for last modified
         this.emitFieldChanged("costTypes");   
     }
