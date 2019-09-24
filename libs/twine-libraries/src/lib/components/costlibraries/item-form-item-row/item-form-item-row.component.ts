@@ -46,8 +46,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() isExpanded: boolean; // in case someone needs this someday
     @Input() active: boolean;
     @Output() fieldChanged = new EventEmitter<object>();
-    @Output() costItemAdded = new EventEmitter<CostType>();
-    @Output() costItemRemoved = new EventEmitter<CostType>();
+    //@Output() costItemAdded = new EventEmitter<CostType>();
+    //@Output() costItemRemoved = new EventEmitter<CostType>();
     @Output() focusChanged = new EventEmitter<boolean>();
 
     public item: Item;
@@ -604,16 +604,16 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         costTypesToAdd.forEach(costType => {
             this.costItemAdd(costType);
             // emit the results of the adds in case anyone is interested
-            if (this.costItemAdded)
-                this.costItemAdded.emit(costType);
+            //if (this.costItemAdded)
+            //    this.costItemAdded.emit(costType);
          });
 
         // TODO: add warning?
         costTypesToRemove.forEach(costType => {
             this.costItemRemove(costType);
             // emit the results of the adds in case anyone is interested
-            if (this.costItemRemoved)
-                this.costItemRemoved.emit(costType);
+            //if (this.costItemRemoved)
+            //    this.costItemRemoved.emit(costType);
         });
      
     }
