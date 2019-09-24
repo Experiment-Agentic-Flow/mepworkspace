@@ -97,4 +97,11 @@ describe('WbsSettingsComponent', () => {
     component.validateNameKey();
     expect(component.name.errorCode).toBeTruthy();
   });
+
+  it("trims spaces from name", () => {
+    component.name.value = "  Sample  ";
+    expect(component.validateNameBlur()).toBeTruthy();
+    expect(component.name.value).toBe("Sample");
+  });
+  
 });
