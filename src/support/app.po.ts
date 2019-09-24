@@ -71,7 +71,7 @@ export class AppPage {
     return element.all(by.tagName('dx-tooltip'));
   }
 
-  //ALERT
+  // ALERT
   getAllert() {
     return element(by.className('alert'));
   }
@@ -80,7 +80,7 @@ export class AppPage {
     return element.all(by.tagName('button'));
   }
 
-  //SELECTION FLOWS
+  // SELECTION FLOWS
   async tabEvent() {
     await browser
       .actions()
