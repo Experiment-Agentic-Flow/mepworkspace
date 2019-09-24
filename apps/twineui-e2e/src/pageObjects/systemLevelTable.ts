@@ -27,9 +27,9 @@ export class SystemLevelTables {
     subsAndSuppliersRatesRowHeader = element(by.id("not-in-scope-Subs and Suppliers Rates"));
     expandCollapseIcon = element.all(by.css("div[id='grid-icon-buttonSvg'] div i"))
     wbsTableNames = element.all(by.id("table-name-wbs"));
-    wbsStatus = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-2 status']"));
-    wbsLastModified = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-3 date'] span"));
-    wbsOwner = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-2 owner']"));
+    wbsStatus = element.all(by.id("offline-icon"));
+    wbsLastModified = element.all(by.id("last-modified-wbs"));
+    wbsOwner = element.all(by.id("owner-name-wbs"));
     wbsRowsSystemLevelTable = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='row menuItems'] div[class='col-4 name']:nth-child(1)"));
     wbsMoreButton = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-1 more-menu']"));
 

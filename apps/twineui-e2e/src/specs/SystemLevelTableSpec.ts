@@ -118,7 +118,7 @@ describe('System Level Table', () => {
   it('Verify whether icon changes from collapsed state to expanded state while clicking', () => {
     expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
     systemLevelTables.expandCollapseIcon.first().click();
-    expect(systemLevelTables.expandCollapseIcon.first().("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+    expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
   });
 
   it('Verify that except cost types, work breakdown structures and units rest all grouping rows are disabled ', () => {
@@ -153,6 +153,7 @@ describe('System Level Table', () => {
 
   it('Crate a new WBS from system lavel tables', ()=>{
     wbsCreationWizard.createNewWBS();
+    wbsCreationWizard.createButton.click();
   })
 
   it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
@@ -208,4 +209,5 @@ describe('System Level Table', () => {
       expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
     })
   })
+
 });

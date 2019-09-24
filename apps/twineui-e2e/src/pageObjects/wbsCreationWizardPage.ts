@@ -34,7 +34,7 @@ export class WBSCreationWizard {
     wizard2Header = element(by.id("wizard2-title"));
     stepIndicatorWizard2 = element(by.id("wizard2-step-indicator"));
     wbsNameFieldLabel = element(by.id("name-undefinedLabel"));
-    wbsNameInputText = element(by.css("input[id='name-undefined']"));
+    wbsNameInputText = element(by.css("input[id='name']"));
     createButton = element(by.id("createButton"));
     previousButton = element(by.id("previousButton"));
     wbsNameBorderBottom = element(by.id("name-undefinedBar"));
