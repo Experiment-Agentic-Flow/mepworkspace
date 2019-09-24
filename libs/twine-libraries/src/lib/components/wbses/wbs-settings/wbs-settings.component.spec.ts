@@ -24,6 +24,9 @@ describe('WbsSettingsComponent', () => {
       get allSystemWbses$() {
         return of([]);
       },
+      get getUpdated$(){
+        return of([]);
+      },
       loadAllSystemWbses() {}
     };
 
