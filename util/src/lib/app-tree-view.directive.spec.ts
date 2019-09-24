@@ -14,12 +14,11 @@ import {
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
-import { UtilsService, treeViewNodeLeaf, treeViewItem } from '..';
+import { UtilsService } from '..';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
 import DevExpress from 'devextreme/bundles/dx.all';
 import { using } from 'jasmine-test-cases';
-import { By } from '@angular/platform-browser';
 import { eventType, selectedClassName } from './util-data';
 
 describe('TreeViewDirective', () => {
