@@ -5,20 +5,94 @@
 import { ESEffects } from './es-shell.effects';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
+import { Observable, of } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { hot, cold } from '@nrwl/nx/testing';
+import * as actions from '../+state/es-shell.actions';
+import { categories, MeasureUnit } from '@contentselectorworkspacenew/es/util';
+import { provideMockStore } from '@ngrx/store/testing';
+import { NxModule } from '@nrwl/nx';
+import { using } from 'jasmine-test-cases';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 describe('ESEfects', () => {
   let esEffects: ESEffects;
+  let actions$: Observable<any>;
+
+  const initialState = {
+    Filters: {
+      discipline: 'test_discipline',
+      fitting: 'test_fitting',
+      selectedProductLine: 'test_selectedProductLine'
+    }
+  };
+
+  const loadSelectablePropertiesResult = {
+    components: [{ id: 'test_id', name: 'test_name' }],
+    selectableItems: {
+      ['Type']: [
+        {
+          disabled: false,
+          displayValue: 'TypeTest1',
+          measureUnit: MeasureUnit.none,
+          softSelected: true,
+          value: 'test'
+        }
+      ]
+    }
+  };
+  const loadSelectablePropertiesExpectedResult = {
+    selectablePropertiesContent: {
+      ['Type']: [
+        {
+          disabled: false,
+          displayValue: 'TypeTest1',
+          measureUnit: MeasureUnit.none,
+          softSelected: true,
+          value: 'test'
+        }
+      ]
+    },
+    components: [{ id: 'test_id', name: 'test_name' }],
+    noContent: false
+  };
+
+  const loadSelectablePropertiesNoContentResult = {
+    components: [],
+    selectableItems: {}
+  };
+
+  const loadSelectablePropertiesNoContentExpectedResult = {
+    selectablePropertiesContent: {},
+    components: [],
+    noContent: true
+  };
+
+  const loadManufacturersEmptyResult = {
+    manufacturers: [],
+    noContent: true
+  };
+
+  const loadManufacturersResult = {
+    manufacturers: [{ id: 'id_test', name: 'test', productLineList: [] }],
+    noContent: false
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        EffectsModule.forRoot([]),
-        StoreModule.forRoot({})
+        NxModule.forRoot(),
+        EffectsModule.forRoot([])
       ],
-      providers: [ESEffects, UtilsService]
+      providers: [
+        ESEffects,
+        UtilsService,
+        provideMockStore({ initialState }),
+        provideMockActions(() => actions$)
+      ]
     });
     esEffects = TestBed.get(ESEffects);
   });
@@ -27,7 +101,190 @@ describe('ESEfects', () => {
     TestBed.resetTestingModule();
   });
 
-  it('should be created', () => {
-    expect(esEffects).toBeTruthy();
+  using
+    .cases(
+      [[], actions.loadManufacturersSuccess(loadManufacturersEmptyResult)],
+      [
+        [{ id: 'id_test', name: 'test', productLineList: [] }],
+        actions.loadManufacturersSuccess(loadManufacturersResult)
+      ]
+    )
+    .it(
+      'loadManufacturers$',
+      (getManufacturersAndProductLinesResult, expectedAction) => {
+        actions$ = hot('-a', {
+          a: actions.changeDiscipline({ newDiscipline: 'test' })
+        });
+        const service = TestBed.get(DataAccessMsdsService);
+
+        spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
+          cold('b|', { b: getManufacturersAndProductLinesResult })
+        );
+        expect(esEffects.loadManufacturers$).toBeObservable(
+          hot('-a', {
+            a: expectedAction
+          })
+        );
+      }
+    );
+
+  it('loadManufacturers$ - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.changeFitting({ newFitting: 'test' })
+    });
+
+    const service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
+      cold('#', {}, 'error!')
+    );
+    expect(esEffects.loadManufacturers$).toBeObservable(
+      hot('-a', {
+        a: actions.LoadFail({
+          newError: 'error!'
+        })
+      })
+    );
+  });
+
+  it('treeViewShowLoading$', () => {
+    actions$ = hot('-a', {
+      a: actions.InitiliazeTreeView()
+    });
+
+    expect(esEffects.treeViewShowLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showTreeViewLoadingScreen({
+          showTreeViewLoading: true
+        })
+      })
+    );
+  });
+
+  it('treeViewHideLoading$', () => {
+    actions$ = hot('-a', {
+      a: actions.loadManufacturersSuccess({
+        manufacturers: [],
+        noContent: true
+      })
+    });
+
+    expect(esEffects.treeViewHideLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showTreeViewLoadingScreen({
+          showTreeViewLoading: false
+        })
+      })
+    );
+  });
+
+  it('selectablePropertiesShowLoading$', () => {
+    actions$ = hot('-a', {
+      a: actions.changeProductLine({
+        newSelectedProductLine: 'test'
+      })
+    });
+
+    expect(esEffects.selectablePropertiesShowLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showSelectablePropertiesLoadingScreen({
+          showSelectablePropertiesLoading: true
+        })
+      })
+    );
+  });
+
+  it('selectablePropertiesHideLoading$', () => {
+    actions$ = hot('-a', {
+      a: actions.loadSelectablePropertiesContentSuccess({
+        selectablePropertiesContent: {},
+        components: [],
+        noContent: true
+      })
+    });
+
+    expect(esEffects.selectablePropertiesHideLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showSelectablePropertiesLoadingScreen({
+          showSelectablePropertiesLoading: false
+        })
+      })
+    );
+  });
+
+  using
+    .cases(
+      [
+        loadSelectablePropertiesResult,
+        actions.loadSelectablePropertiesContentSuccess(
+          loadSelectablePropertiesExpectedResult
+        )
+      ],
+      [
+        loadSelectablePropertiesNoContentResult,
+
+        actions.loadSelectablePropertiesContentSuccess(
+          loadSelectablePropertiesNoContentExpectedResult
+        )
+      ]
+    )
+    .it(
+      'loadSelectablePropertiesContent$',
+      (getSelectablePropertiesResult, expectedEffectResult) => {
+        actions$ = hot('-a', {
+          a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
+        });
+
+        const service = TestBed.get(UtilsService);
+        spyOn(service, 'getSelectableProperties').and.returnValue(
+          cold('b|', { b: getSelectablePropertiesResult })
+        );
+
+        expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
+          hot('-a', { a: expectedEffectResult })
+        );
+      }
+    );
+
+  it('loadSelectablePropertiesContent - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
+    });
+
+    const service = TestBed.get(UtilsService);
+    spyOn(service, 'getSelectableProperties').and.returnValue(
+      cold('#', {}, 'error!')
+    );
+
+    expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
+      hot('-a', {
+        a: actions.LoadFail({
+          newError: 'error!'
+        })
+      })
+    );
+  });
+
+  it('loadSelectablePropertiesHeader$', () => {
+    actions$ = hot('a', {
+      a: actions.changeFitting({ newFitting: 'coupling' })
+    });
+
+    expect(esEffects.loadSelectablePropertiesHeader$).toBeObservable(
+      hot('a', {
+        a: actions.loadSelectablePropertiesHeaderSuccess({
+          selectablePropertiesHeader: categories.get('coupling')
+        })
+      })
+    );
+  });
+
+  it('loadSelectablePropertiesHeader$ -throw error', () => {
+    actions$ = of(actions.changeFitting({ newFitting: 'coupling' }));
+
+    spyOn(categories, 'get').and.throwError('err');
+
+    esEffects.loadSelectablePropertiesHeader$.subscribe(expectedResult => {
+      expect((expectedResult as any).newError.message).toEqual('err');
+    });
   });
 });
