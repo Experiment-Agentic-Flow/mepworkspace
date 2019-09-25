@@ -48,7 +48,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, of(this.laborUnits)).pipe(
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails, laborUnits]) => {
-        // Default to "Trimble Labor" if "MCCA Labour" is unavailable
+        // Default to "Trimble Labor" if "MCAA Labour" is unavailable
         if (!mcaaLaborFeatureFlag || !mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaTokenExpired) {
           if (this.estimateViewModel) {
             this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
