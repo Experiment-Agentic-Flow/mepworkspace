@@ -11,26 +11,68 @@ import {
   searchModeContains,
   typeTranslateKey,
   outgoingDiameterTranslateKey,
-  incomingDiameterTranslateKey,
-  diameterTranslateKey
+  incomingDiameterTranslateKey
 } from './util-data';
 import { using } from 'jasmine-test-cases';
 import { MeasureUnit } from './measure-unit';
 
 describe('UtilsService', () => {
   let utilService: UtilsService;
+
+  const diameter1DescriptionMock = [
+    {
+      disabled: false,
+      displayValue: '16',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: 16,
+      value: '16'
+    },
+    {
+      disabled: false,
+      displayValue: '89',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: 89,
+      value: '89'
+    }
+  ];
+
+  const diameter1DescriptionEmptyMock = [
+    {
+      disabled: false,
+      displayValue: '-',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: '-'
+    }
+  ];
+
+  const categoryMock = {
+    propertyName: 'Diameter1Description',
+    sortingPropertyName: 'Diameter1',
+    translationKey: 'diameter'
+  };
+
   const propertiesMock = [
     {
       propertyName: 'Type',
-      searchMode: 'contains',
-      translationKey: 'type'
+      translationKey: typeTranslateKey,
+      searchMode: searchModeContains
     },
     {
       propertyName: 'Diameter1Description',
-      sortingPropertyName: 'Diameter1',
-      translationKey: 'diameter'
+      translationKey: incomingDiameterTranslateKey,
+      sortingPropertyName: 'Diameter1'
+    },
+    {
+      propertyName: 'Diameter2Description',
+      translationKey: outgoingDiameterTranslateKey,
+      sortingPropertyName: 'Diameter2'
     }
   ];
+
   const componentsMock = [
     {
       id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
@@ -126,24 +168,7 @@ describe('UtilsService', () => {
                 value: 'Cover'
               }
             ],
-            Diameter1Description: [
-              {
-                disabled: false,
-                displayValue: '16',
-                measureUnit: 0,
-                softSelected: false,
-                sortingValue: 16,
-                value: '16'
-              },
-              {
-                disabled: false,
-                displayValue: '89',
-                measureUnit: 0,
-                softSelected: false,
-                sortingValue: 89,
-                value: '89'
-              }
-            ]
+            Diameter1Description: diameter1DescriptionMock
           }
         }
       ],
@@ -200,61 +225,9 @@ describe('UtilsService', () => {
     .cases(
       [
         new Map([
-          [
-            'endPiece',
-            [
-              {
-                propertyName: 'Type',
-                translationKey: typeTranslateKey,
-                searchMode: searchModeContains
-              },
-              {
-                propertyName: 'Diameter1Description',
-                translationKey: diameterTranslateKey,
-                sortingPropertyName: 'Diameter1'
-              }
-            ]
-          ],
-          [
-            'bend',
-            [
-              {
-                propertyName: 'Type',
-                translationKey: typeTranslateKey,
-                searchMode: searchModeContains
-              },
-              {
-                propertyName: 'Diameter1Description',
-                translationKey: incomingDiameterTranslateKey,
-                sortingPropertyName: 'Diameter1'
-              },
-              {
-                propertyName: 'Diameter2Description',
-                translationKey: outgoingDiameterTranslateKey,
-                sortingPropertyName: 'Diameter2'
-              }
-            ]
-          ],
-          [
-            'connection',
-            [
-              {
-                propertyName: 'Type',
-                translationKey: typeTranslateKey,
-                searchMode: searchModeContains
-              },
-              {
-                propertyName: 'Diameter1Description',
-                translationKey: incomingDiameterTranslateKey,
-                sortingPropertyName: 'Diameter1'
-              },
-              {
-                propertyName: 'Diameter2Description',
-                translationKey: outgoingDiameterTranslateKey,
-                sortingPropertyName: 'Diameter2'
-              }
-            ]
-          ]
+          ['endPiece', [propertiesMock[0], propertiesMock[1]]],
+          ['bend', propertiesMock],
+          ['connection', propertiesMock]
         ]),
         [
           {
@@ -288,60 +261,16 @@ describe('UtilsService', () => {
     .cases(
       [
         {
-          category: {
-            propertyName: 'Diameter1Description',
-            sortingPropertyName: 'Diameter1',
-            translationKey: 'diameter'
-          },
-          component: {
-            id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
-            attributeSets: {
-              catalogArticle: {
-                data: {
-                  ArticleProviderName: 'Unspecified',
-                  BodyOuterDiameter: 0,
-                  ConnectionType1: 15,
-                  Diameter1: 16,
-                  Diameter1Description: '16',
-                  ExternalLength1: 11,
-                  InsulationThickness: 0,
-                  Language: 'EN-EN',
-                  Length1: 0,
-                  Length2: 15,
-                  Length3: 0,
-                  NormId: 0,
-                  OuterDiameter1: 0,
-                  OuterDiameterLength1: 0,
-                  ProductSeries: '1M',
-                  Runner: 0,
-                  Source: 0,
-                  Subcategory: 'ROUNDED',
-                  Type: 'Cover'
-                }
-              }
-            }
-          }
+          category: categoryMock,
+          component: componentsMock[0]
         },
         {
-          Diameter1Description: [
-            {
-              disabled: false,
-              displayValue: '16',
-              measureUnit: 0,
-              softSelected: false,
-              sortingValue: 16,
-              value: '16'
-            }
-          ]
+          Diameter1Description: [diameter1DescriptionMock[0]]
         }
       ],
       [
         {
-          category: {
-            propertyName: 'Diameter1Description',
-            sortingPropertyName: 'Diameter1',
-            translationKey: 'diameter'
-          },
+          category: categoryMock,
           component: {
             id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
             attributeSets: {
@@ -352,25 +281,12 @@ describe('UtilsService', () => {
           }
         },
         {
-          Diameter1Description: [
-            {
-              disabled: false,
-              displayValue: '-',
-              measureUnit: 0,
-              softSelected: false,
-              sortingValue: undefined,
-              value: '-'
-            }
-          ]
+          Diameter1Description: diameter1DescriptionEmptyMock
         }
       ],
       [
         {
-          category: {
-            propertyName: 'Diameter1Description',
-            sortingPropertyName: 'Diameter1',
-            translationKey: 'diameter'
-          },
+          category: categoryMock,
           component: undefined
         },
         {}
