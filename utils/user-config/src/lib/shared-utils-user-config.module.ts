@@ -8,4 +8,4 @@ import { CommonModule } from '@angular/common';
 @NgModule({
   imports: [CommonModule]
 })
-export class SharedUtilsUserConfigModule { }
+export class SharedUtilsUserConfigModule {}
