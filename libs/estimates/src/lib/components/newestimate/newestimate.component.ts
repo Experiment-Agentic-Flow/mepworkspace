@@ -27,7 +27,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
   uoms: string[] = [...Object.values(MeasurementSystem)];
   estimates: Estimate[];
-  // estimates$ = this.estimateFacade.allEstimates$;
   buttonText: string;
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
