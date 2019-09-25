@@ -46,6 +46,7 @@ export interface PickListViewModel {
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
     jobItem: boolean;
+    discriminator: Discriminator;
 }
 
 export interface SystemOrder {
@@ -76,6 +77,7 @@ export class PickListViewModelClass implements PickListViewModel {
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
     jobItem: boolean;
+    discriminator: Discriminator;
 }
 
 export interface CustomSizeData {

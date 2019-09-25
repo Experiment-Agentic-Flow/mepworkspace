@@ -53,6 +53,7 @@ export interface PickListSetupViewModel {
   createdDate: Date | string | null;
   modifiedDate: Date | string | null;
   jobItem: boolean;
+  discriminator: Discriminator;
 }
 
 export interface PicklistsState {

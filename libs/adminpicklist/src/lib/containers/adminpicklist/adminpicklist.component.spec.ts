@@ -121,6 +121,7 @@ describe('AdminpicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
+      discriminator: null
     };
     const bar : SeedSystemPayload = {
       systems: [],
@@ -160,6 +161,7 @@ it('should call save on add item', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   component.allpicklists = [foo];
@@ -242,6 +244,7 @@ it('should check unique before saveing part', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   component.allpicklists = [foo];
@@ -274,6 +277,7 @@ it('should check plist name p', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   spyOn(itemStub, 'picklistNameCheckUnique');
@@ -375,6 +379,7 @@ it('should save system with picklist', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
   component.allpicklists = [];
 
@@ -403,6 +408,7 @@ it('should reorder parts', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   const picklistService = TestBed.get(ItemService);
@@ -434,6 +440,7 @@ it('should reorder picklists', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
   const picklistService = TestBed.get(ItemService);
   const fakeLog = TestBed.get(LogsFacade);
@@ -462,6 +469,7 @@ it('should delete selected picklist', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   const picklistService = TestBed.get(ItemService);
@@ -496,6 +504,7 @@ it('should compare 2 lists', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   const b: PickListViewModel = {
@@ -511,6 +520,7 @@ it('should compare 2 lists', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   const foo : SystemViewModel = {

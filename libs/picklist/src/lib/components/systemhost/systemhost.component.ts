@@ -79,7 +79,8 @@ export class SystemhostComponent implements OnInit {
       tid: null,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: this.systemSetupViewModel.discriminator
     });
 
   }

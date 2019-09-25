@@ -191,6 +191,7 @@ describe('PicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
+      discriminator: null
     }
     component.allpicklists = new Array<PickListViewModel>();
     component.allpicklists.push(foo);
