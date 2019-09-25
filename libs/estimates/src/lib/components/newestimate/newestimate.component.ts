@@ -1,10 +1,11 @@
 import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, McaaAuthDetails, LicenseFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
-import { DxFormComponent } from 'devextreme-angular';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map  } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
+import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
+import { watch } from 'rxjs-watcher';
 
 @Component({
   selector: 'mep-newestimate',
@@ -14,6 +15,8 @@ import { LogsFacade } from '@hcworkspace/logger';
 export class NewestimateComponent implements OnInit, OnDestroy {
   alive = true;
   @ViewChild(DxFormComponent, { static: true }) estimateForm: DxFormComponent;
+  @ViewChild("nameTextBox", { static: true }) nameTextBoxInstance: DxSelectBoxComponent;
+ 
   authState: Observable<AuthState>;
 
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
@@ -77,6 +80,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel) {
       this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
     }
+
+    this.spyCreateEstimatePopupVisible();
+    this.spyEditEstimatePopupVisible();
   }
 
   addDays(date, daysToAdd) {
@@ -129,6 +135,32 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   onCancel() {
     this.estimateForm.instance.resetValues();
     this.canceled.emit(true);
+  }
+
+  spyCreateEstimatePopupVisible() {
+    this.estimateFacade.estimateCreatePopupVisibleStatus$.pipe(
+      watch('Create Estimate Popup Visible', 500),
+      takeWhile(() => this.alive)
+    ).subscribe(searchPopupVisible => {
+      if (searchPopupVisible) {
+        setTimeout(() => {
+          this.nameTextBoxInstance.instance.focus();
+        }, 1000);
+      }
+    })
+  }
+
+  spyEditEstimatePopupVisible() {
+    this.estimateFacade.estimateEditPopupVisibleStatus$.pipe(
+      watch('Edit Estimate Popup Visible', 500),
+      takeWhile(() => this.alive)
+    ).subscribe(searchPopupVisible => {
+      if (searchPopupVisible) {
+        setTimeout(() => {
+          this.nameTextBoxInstance.instance.focus();
+        }, 1000);
+      }
+    })
   }
 
   ngOnDestroy() {

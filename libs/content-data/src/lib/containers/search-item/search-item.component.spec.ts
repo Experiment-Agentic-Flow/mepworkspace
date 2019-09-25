@@ -13,7 +13,7 @@ describe('SearchItemComponent', () => {
   let fixture: ComponentFixture<SearchItemComponent>;
 
   const ticksheetService: TicksheetService = <any>{
-    get onItemToSearch() {
+    get onItemToSearch$() {
       return of();
     },
     searchBuildingData() {

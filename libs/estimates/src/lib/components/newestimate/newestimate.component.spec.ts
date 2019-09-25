@@ -11,11 +11,14 @@ import { LogsFacade } from '@hcworkspace/logger';
 
 describe('NewestimateComponent', () => {
   beforeEach(async(() => {
+
     const estimateFacadeStub = {
       allEstimates$: of([]),
       loaded$: of(),
       createEstimate: () => { },
-      editEstimate: () => { }
+      editEstimate: () => { },
+      get estimateCreatePopupVisibleStatus$() {return of (false);},
+      get estimateEditPopupVisibleStatus$() {return of (false);},
     };
 
     const authFacadeStub = {
@@ -84,6 +87,7 @@ describe('NewestimateComponent', () => {
     fixture.detectChanges();
     expect(res).toBeTruthy();
   }));
+
 
   it('should validate CallBack Estimate name Not Taken', async(() => {
     const est: Estimate = {
