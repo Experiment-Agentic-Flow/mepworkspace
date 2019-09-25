@@ -5,6 +5,7 @@ import { AuthState } from "./reducers/auth.reducer";
 import { tap, take } from "rxjs/operators";
 import { Logout, GetSession, ClearSession, AuthenticateMcaaToken } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
+import { McaaAuthDetails } from "../../authenticate/model/mcaa-auth-details.model";
 
 @Injectable({
   providedIn: 'root'
@@ -44,8 +45,8 @@ export class AuthFacade {
     this.store.dispatch(new ClearSession());
   }
 
-  authenticateMcaaToken(mcaaToken: string) {
-    this.store.dispatch(new AuthenticateMcaaToken(mcaaToken));
+  authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails) {
+    this.store.dispatch(new AuthenticateMcaaToken(mcaaAuthDetails));
   }
 
   constructor(private store: Store<{ auth: AuthState }>) { }

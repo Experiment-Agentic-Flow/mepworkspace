@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { SessionToken } from '../../../authenticate/model/sessionToken.model';
+import { McaaAuthDetails } from '../../../authenticate/model/mcaa-auth-details.model';
 
 export enum AuthActionTypes {
   LOG_OUT = '[Auth] Logout',
@@ -53,7 +54,7 @@ export class GetSessionError implements Action {
 
 export class AuthenticateMcaaToken implements Action {
   readonly type = AuthActionTypes.AuthenticateMcaaToken;
-  constructor(public mcaaToken: string) {}
+  constructor(public mcaaAuthDetails: McaaAuthDetails) {}
 }
 
 export class SaveMcaaDetails implements Action {
