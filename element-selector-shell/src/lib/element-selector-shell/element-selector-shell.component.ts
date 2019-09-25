@@ -54,8 +54,8 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
     this.boundObjectName = UserConfig.setBoundObject(url);
 
     this.storeError.pipe(select(fromESState.getError)).subscribe(data => {
-      this.serializeOutputData();
       this.currentError = JSON.stringify(data);
+      this.serializeOutputData();
       const boundObjectSetErrorMethod = 'setErrorCode';
       window[this.boundObjectName][boundObjectSetErrorMethod](
         this.currentError
