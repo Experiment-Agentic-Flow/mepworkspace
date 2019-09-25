@@ -61,8 +61,8 @@ describe(ItemFormItemRowComponent.name, () => {
     const fieldChanged = new EventEmitter<object>();
     const systemCostTypes = mockCostTypes;//: CostType[] = [];
     const itemColumnInfos = undefined; // yes, undefined
-    const costItemAdded = new EventEmitter<CostType>();
-    const costItemRemoved = new EventEmitter<CostType>();
+    //const costItemAdded = new EventEmitter<CostType>();
+    //const costItemRemoved = new EventEmitter<CostType>();
 
     const wbsTypes = [];
     const costCenters = [];
@@ -91,8 +91,8 @@ describe(ItemFormItemRowComponent.name, () => {
     //component.systemCostTypes = systemCostTypes;
     component.itemColumnInfos = itemColumnInfos;
     component.fieldChanged = fieldChanged;
-    component.costItemAdded = costItemAdded;
-    component.costItemRemoved = costItemRemoved;
+    //component.costItemAdded = costItemAdded;
+    //component.costItemRemoved = costItemRemoved;
 
     // simulate angular reporting changes to inputs
     component.ngOnChanges({
