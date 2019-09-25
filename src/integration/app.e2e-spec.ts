@@ -4,6 +4,7 @@
 
 import { AppPage } from '../support/app.po';
 import { browser, protractor, by } from 'protractor';
+import { async } from 'q';
 
 describe('Element Selector', async () => {
   let page: AppPage;
@@ -16,6 +17,7 @@ describe('Element Selector', async () => {
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
   const dxListItem = 'dx-list-item';
+  const dxStateFocused = 'dx-state-focused';
 
   beforeAll(async () => {
     page = new AppPage();
@@ -24,7 +26,7 @@ describe('Element Selector', async () => {
     await page.navigateTo();
     browser.waitForAngular();
   });
-
+  // GENERAL
   it('Page is running', () => {
     expect(browser.baseUrl).toEqual(localhost);
   });
@@ -44,10 +46,154 @@ describe('Element Selector', async () => {
     expect(await browser.isElementPresent(page.getOkCancelButtons()));
   });
 
+  it('Should check the order of the TAB elements', async () => {
+    const numberOfSelectableProperties = await page
+      .getSelectableProperties()
+      .count();
+    await page
+      .getTreeViewItem()
+      .get(0)
+      .click();
+    await page
+      .getTreeViewItem()
+      .get(1)
+      .click();
+
+    for (index = 0; index < numberOfSelectableProperties; index++) {
+      await page
+        .getSelectablePropertiesById(index)
+        .all(by.className(dxListItem))
+        .first()
+        .click();
+    }
+    await page.getTabResetClick().click();
+
+    await browser.driver.sleep(1000);
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+    expect(page.getFittingsFilter().getAttribute(classAttribute)).toContain(
+      dxStateFocused
+    );
+    await browser.driver.sleep(1000);
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+
+    expect(
+      page
+        .getSearchBox()
+        .get(0)
+        .getAttribute(classAttribute)
+    ).toContain(dxStateFocused);
+    await browser.driver.sleep(1000);
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+
+    expect(page.getTreeView().getAttribute(classAttribute)).toContain(
+      dxStateFocused
+    );
+    await browser.driver.sleep(1000);
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+
+    expect(
+      page
+        .getSearchBox()
+        .get(1)
+        .getAttribute(classAttribute)
+    ).toContain(dxStateFocused);
+    await browser.driver.sleep(1000);
+
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+
+    expect(
+      page.getSelectablePropertiesById(0).getAttribute(classAttribute)
+    ).toContain(dxStateFocused);
+    await browser.driver.sleep(1000);
+
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+
+    expect(
+      page
+        .getSearchBox()
+        .get(2)
+        .getAttribute(classAttribute)
+    ).toContain(dxStateFocused);
+
+    await browser.driver.sleep(1000);
+
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+
+    expect(
+      page.getSelectablePropertiesById(1).getAttribute(classAttribute)
+    ).toContain(dxStateFocused);
+    await browser.driver.sleep(1000);
+
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+
+    expect(
+      page
+        .getSearchBox()
+        .get(3)
+        .getAttribute(classAttribute)
+    ).toContain(dxStateFocused);
+    await browser.driver.sleep(1000);
+
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+
+    expect(
+      page.getSelectablePropertiesById(2).getAttribute(classAttribute)
+    ).toContain(dxStateFocused);
+
+    await browser.driver.sleep(1000);
+
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+
+    expect(page.getPlaceButton().getAttribute(classAttribute)).toContain(
+      dxStateFocused
+    );
+
+    await browser.driver.sleep(1000);
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.TAB)
+      .perform();
+
+    expect(page.getCancelButton().getAttribute(classAttribute)).toContain(
+      dxStateFocused
+    );
+    await browser.driver.sleep(1000);
+  });
+
   // TREE VIEW
   it('Should select an item when you have a perfect match', async () => {
     await page
-      .getTreeViewInputField()
+      .getSearchBox()
       .get(0)
       .click();
     await browser
@@ -80,7 +226,7 @@ describe('Element Selector', async () => {
 
     expect(
       await page
-        .getTreeViewInputField()
+        .getSearchBox()
         .first()
         .getAttribute(valueAttribute)
     ).toEqual(selectionText);
