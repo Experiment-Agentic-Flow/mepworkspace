@@ -76,9 +76,12 @@ export class ESEffects {
     )
   );
 
-  deleteTreeViewError$ = createEffect(() =>
+  deleteError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.loadManufacturersSuccess),
+      ofType(
+        actions.loadManufacturersSuccess,
+        actions.loadSelectablePropertiesContentSuccess
+      ),
       withLatestFrom(this.store$.select(store => store.Errors)),
       map(([action, store]) => {
         return actions.LoadFail({
@@ -107,18 +110,6 @@ export class ESEffects {
       map(([action, store]) => {
         return actions.showSelectablePropertiesLoadingScreen({
           showSelectablePropertiesLoading: false
-        });
-      })
-    )
-  );
-
-  deleteSelectablePropertyError$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(actions.loadSelectablePropertiesContentSuccess),
-      withLatestFrom(this.store$.select(store => store.Errors)),
-      map(([action, store]) => {
-        return actions.LoadFail({
-          newError: undefined
         });
       })
     )
