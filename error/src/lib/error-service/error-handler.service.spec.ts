@@ -7,6 +7,7 @@ import { ErrorHandlerService } from './error-handler.service';
 import { ErrorHandler } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { using } from 'jasmine-test-cases';
+import * as util from '@contentselectorworkspacenew/shared/utils/error-config';
 import {
   UNAUTHORIZED,
   FORBIDDEN,
@@ -44,13 +45,21 @@ describe('ErrorHandlerService', () => {
 
   it('When rejection is null', () => {
     const spyError = spyOn(service.keyError, 'next').and.callThrough();
-    const generalError = { name: 'General error', type: 'error' };
 
-    service.handleError(generalError);
+    service.handleError(util.generalError);
 
-    expect(service.keyError.value).toEqual(generalError);
-    expect(spyError).toHaveBeenCalledWith(generalError);
+    expect(service.keyError.value).toEqual(util.generalError);
+    expect(spyError).toHaveBeenCalledWith(util.generalError);
     expect(spyError).toHaveBeenCalledTimes(1);
+  });
+
+  it('Send noData warning', () => {
+    const spyWarning = spyOn(service.keyWarning, 'next').and.callThrough();
+
+    service.noDataError();
+
+    expect(service.keyWarning.value).toEqual(util.noData);
+    expect(spyWarning).toHaveBeenCalledTimes(1);
   });
 
   it('make warning disappear', () => {
@@ -63,16 +72,13 @@ describe('ErrorHandlerService', () => {
 
   using
     .cases(
-      [UNAUTHORIZED, { name: 'Log in needed', type: 'error' }],
-      [FORBIDDEN, { name: 'Log in needed', type: 'error' }],
-      [
-        NETWORK_AUTHENTICATION_REQUIRED,
-        { name: 'Log in needed', type: 'error' }
-      ],
-      [NO_INTERNET_STATUS_CODE, { name: 'Server error', type: 'error' }],
-      [INTERNAL_SERVER_ERROR, { name: 'Server error', type: 'error' }],
-      [NOT_FOUND, { name: 'Web address not found', type: 'warning' }],
-      [null, { name: 'General error', type: 'error' }]
+      [UNAUTHORIZED, util.logInNeeded],
+      [FORBIDDEN, util.logInNeeded],
+      [NETWORK_AUTHENTICATION_REQUIRED, util.logInNeeded],
+      [NO_INTERNET_STATUS_CODE, util.serverError],
+      [INTERNAL_SERVER_ERROR, util.serverError],
+      [NOT_FOUND, util.webAddressNotFound],
+      [null, util.generalError]
     )
     .it('Error types', (statusError, errorName) => {
       const spyErrors = spyOn(service.keyError, 'next').and.callThrough();

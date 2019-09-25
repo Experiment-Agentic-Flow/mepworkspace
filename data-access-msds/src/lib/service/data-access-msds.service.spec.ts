@@ -3,17 +3,24 @@
  */
 import { TestBed } from '@angular/core/testing';
 import { DataAccessMsdsService } from './data-access-msds.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('DataAccessMsdsService', () => {
-  beforeEach(() => TestBed.configureTestingModule({}));
+  let service: DataAccessMsdsService;
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [DataAccessMsdsService]
+    });
+
+    service = TestBed.get(DataAccessMsdsService);
+  });
 
   afterEach(() => {
     TestBed.resetTestingModule();
   });
 
-  // TO_DO_TEST_FAILING
   it('should be created', () => {
-    // const service: DataAccessMsdsService = TestBed.get(DataAccessMsdsService);
-    // expect(service).toBeTruthy();
+    expect(service).toBeTruthy();
   });
 });
