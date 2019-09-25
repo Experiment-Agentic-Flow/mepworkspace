@@ -23,6 +23,7 @@ export interface SystemSetupPayload {
   estimateId: string;
   context: ContextSetting;
   systems: SystemSetupViewModel[];
+  discriminator?: Discriminator;
 }
 
 export interface SystemSetupViewModel {
