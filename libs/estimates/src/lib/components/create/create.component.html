@@ -30,7 +30,7 @@
 
 
 <dx-popup [width]="400" [height]="664" [showTitle]="true" title="Create Estimate" [dragEnabled]="true"
-  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="popupCreateEstimate" [showCloseButton]="false"
+  [closeOnOutsideClick]="false" [visible]="isEstimatePopupVisible$ | async" id="popupCreateEstimate" [showCloseButton]="false"
   [resizeEnabled]="true" [shading]="false">
   <div *dxTemplate="let data of 'content'">
     <mep-newestimate [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated($event)"
