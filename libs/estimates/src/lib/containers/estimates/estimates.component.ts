@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
-import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
-import { map, filter, switchMapTo, take } from 'rxjs/operators';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { EstimatesFacade, AuthFacade, Estimate } from '@hcworkspace/persist';
+import { map, filter, switchMapTo, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -8,17 +8,34 @@ import { Observable } from 'rxjs';
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.scss']
 })
-export class EstimatesComponent {
+export class EstimatesComponent implements OnInit, OnDestroy {
   estimatesExist$: Observable<boolean> = this.estimatesFacade.loaded$.pipe(
     filter(Boolean),
     switchMapTo(this.estimatesFacade.allEstimates$),
-    map((estimates) => 
-    estimates && estimates.length > 0
+    map((estimates) =>
+      estimates && estimates.length > 0
     )
   );
 
   loggingOut$: Observable<boolean> = this.authFacade.isAuthenticated$;
+  allEstimatesCopy: Estimate[];
+  alive = true;
 
   constructor(private estimatesFacade: EstimatesFacade, private authFacade: AuthFacade) {
+  }
+  ngOnInit() {
+    this.estimatesFacade.allEstimates$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimatesFacade.loaded$))
+      .subscribe(([allEstimates, loaded]) => {
+        if (loaded) {
+          this.allEstimatesCopy = [...allEstimates]
+          this.allEstimatesCopy.sort((a, b) => {
+            return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
+          })
+        }
+      });
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

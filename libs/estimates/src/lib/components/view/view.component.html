@@ -11,8 +11,9 @@
   </div>
 
   <div class="row">
-    <div class="col-3" *ngFor="let estimate of estimates$ | async | contains: estimatesFilter">
-      <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'estimate-name:' + estimate.name">
+    <div class="col-3" *ngFor="let estimate of allEstimatesCopy | contains: estimatesFilter">
+      <div  *ngIf="editedEstimateId === estimate.id && (estimateLaborChangeSaving$ | async) === true" [mepBusy]="(estimateLaborChangeSaving$ | async)" mepBusySize="large" mepBusyPosition="centre"></div>
+      <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'estimate-name:' + estimate.name" >
         <div class="imageScaleContainer">
           <div>
             <img (click)="selectEstimate(estimate.id)" class="clickable" [src]="estimate.firstDrawingThumbUri || 'assets/images/jobImage.png'">
@@ -36,7 +37,7 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> 
       </div>
     </div>
   </div>
@@ -59,6 +60,6 @@
 <dx-popup [width]="400" [height]="580" [showTitle]="true" title="Duplicate estimate" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [visible]="isDuplicateEstimatePopupVisible$ | async" id="popupDuplicateEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
-    <mep-dupestimate [model]="dupEstimateViewModel" (duplcateComplete)="onEstimateDuplicate($event)"  (canceled)="onEstimateDuplicateCanceled()"></mep-dupestimate>
+    <mep-dupestimate [model]="dupEstimateViewModel" (duplicateComplete)="onEstimateDuplicate($event)"  (canceled)="onEstimateDuplicateCanceled()"></mep-dupestimate>
   </div>
 </dx-popup>
