@@ -67,7 +67,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
       .pipe(select(fromESState.getTrimbleId))
       .subscribe(data => {
         this.foundTrimbleId = data;
-        this.enablePrimaryButton = this.foundTrimbleId ? true : false;
+        this.enablePrimaryButton = !!this.foundTrimbleId;
         this.serializeOutputData();
       });
 
