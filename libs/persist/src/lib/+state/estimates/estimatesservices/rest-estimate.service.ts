@@ -1,8 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
 

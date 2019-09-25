@@ -46,8 +46,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() isExpanded: boolean; // in case someone needs this someday
     @Input() active: boolean;
     @Output() fieldChanged = new EventEmitter<object>();
-    @Output() costItemAdded = new EventEmitter<CostType>();
-    @Output() costItemRemoved = new EventEmitter<CostType>();
+    //@Output() costItemAdded = new EventEmitter<CostType>();
+    //@Output() costItemRemoved = new EventEmitter<CostType>();
     @Output() focusChanged = new EventEmitter<boolean>();
 
     public item: Item;
@@ -128,7 +128,13 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         this._updatedSubscription = this.updated$.subscribe(update => {
             if (update.item === this.item) {
                 this.dataEntryLogics.forEach(logic => {
-                    if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName) {
+                    let updateAllFields = ! update.fieldName;
+                    let doUpdate =  updateAllFields || update.fieldName === logic.dataEntryInfo.fieldName;
+                    // if a field is in an error state, don't update it if we are doing an  "update all" operation
+                    if (updateAllFields && this.itemRow.errorIds.firstOrDefault(e => e.endsWith(":" + logic.dataEntryInfo.fieldName))) 
+                        doUpdate = false;
+
+                    if (doUpdate) {
                         let value = this.item[logic.dataEntryInfo.fieldName];
                         if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox) {
                             const costTypes = this.itemRow.collections.systemCostTypes || [];
@@ -598,16 +604,16 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         costTypesToAdd.forEach(costType => {
             this.costItemAdd(costType);
             // emit the results of the adds in case anyone is interested
-            if (this.costItemAdded)
-                this.costItemAdded.emit(costType);
+            //if (this.costItemAdded)
+            //    this.costItemAdded.emit(costType);
          });
 
         // TODO: add warning?
         costTypesToRemove.forEach(costType => {
             this.costItemRemove(costType);
             // emit the results of the adds in case anyone is interested
-            if (this.costItemRemoved)
-                this.costItemRemoved.emit(costType);
+            //if (this.costItemRemoved)
+            //    this.costItemRemoved.emit(costType);
         });
      
     }
@@ -696,6 +702,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         });
         
         this.itemRow.loadItemRowCostItems();
+        this.itemRow.itemUpdated();
         // Send it to CL for last modified
         this.emitFieldChanged("costTypes");   
     }

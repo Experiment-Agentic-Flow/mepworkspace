@@ -29,8 +29,8 @@ describe('SearchItemComponent', () => {
   }
 
   const ticksheetService: ContentDataService = <any> {
-
-    get onItemToSearch() {return of('hi');},
+    get searchItemStatus$() {return of (false);},
+    get onItemToSearch$() {return of('hi');},
     getContentData() {return of([ new ResultsStub()]  )  }
   };
 

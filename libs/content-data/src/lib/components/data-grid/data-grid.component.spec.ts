@@ -12,7 +12,7 @@ describe('DataGridComponent', () => {
   let fixture: ComponentFixture<DataGridComponent>;
 
   const ticksheetService: TicksheetService = <any>{
-    get onItemToSearch() {
+    get onItemToSearch$() {
       return of();
     },
     searchBuildingData() {
