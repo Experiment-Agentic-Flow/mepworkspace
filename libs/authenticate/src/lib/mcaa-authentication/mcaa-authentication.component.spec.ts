@@ -82,97 +82,97 @@ describe('McaaAuthenticationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('valueChanged', () => {
-    it('should set validMcaaTokenFormat to true if authentication code has 32 characters and is only letters', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
+  // describe('valueChanged', () => {
+  //   it('should set validMcaaTokenFormat to true if authentication code has 32 characters and is only letters', () => {
+  //     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+  //     const component = fixture.componentInstance;
+  //     spyOn(component,'ngAfterViewInit').and.returnValue();
+  //     fixture.detectChanges();
 
-      component.authenticationCode = "abcdefghijklmnopqrstuvwxyzabcdef";
-      component.validMcaaTokenFormat = false;
-      component.valueChanged({});
+  //     component.authenticationCode = "abcdefghijklmnopqrstuvwxyzabcdef";
+  //     component.validMcaaTokenFormat = false;
+  //     component.valueChanged({});
 
-      expect(component.validMcaaTokenFormat).toEqual(true);
-    });
+  //     expect(component.validMcaaTokenFormat).toEqual(true);
+  //   });
 
-    it('should set validMcaaTokenFormat to true if authentication code has 32 characters and is only numbers', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
+  //   it('should set validMcaaTokenFormat to true if authentication code has 32 characters and is only numbers', () => {
+  //     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+  //     const component = fixture.componentInstance;
+  //     spyOn(component,'ngAfterViewInit').and.returnValue();
+  //     fixture.detectChanges();
 
-      component.authenticationCode = "12345678912345678912345678912345";
-      component.valueChanged({});
+  //     component.authenticationCode = "12345678912345678912345678912345";
+  //     component.valueChanged({});
 
-      expect(component.validMcaaTokenFormat).toEqual(true);
-    });
+  //     expect(component.validMcaaTokenFormat).toEqual(true);
+  //   });
 
-    it('should set validMcaaTokenFormat to true if authentication code has 32 characters and is only numbers', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
+  //   it('should set validMcaaTokenFormat to true if authentication code has 32 characters and is only numbers', () => {
+  //     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+  //     const component = fixture.componentInstance;
+  //     spyOn(component,'ngAfterViewInit').and.returnValue();
+  //     fixture.detectChanges();
 
-      component.authenticationCode = "12345678912345678912345678912345";
-      component.validMcaaTokenFormat = false;
-      component.valueChanged({});
+  //     component.authenticationCode = "12345678912345678912345678912345";
+  //     component.validMcaaTokenFormat = false;
+  //     component.valueChanged({});
 
-      expect(component.validMcaaTokenFormat).toEqual(true);
-    });
+  //     expect(component.validMcaaTokenFormat).toEqual(true);
+  //   });
 
-    it('should set validMcaaTokenFormat to true if authentication code has 32 characters and is a combination of letters and numbers', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
+  //   it('should set validMcaaTokenFormat to true if authentication code has 32 characters and is a combination of letters and numbers', () => {
+  //     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+  //     const component = fixture.componentInstance;
+  //     spyOn(component,'ngAfterViewInit').and.returnValue();
+  //     fixture.detectChanges();
 
-      component.authenticationCode = "abcdefghijklmnopqrstuvwxyz123456";
-      component.validMcaaTokenFormat = false;
-      component.valueChanged({});
+  //     component.authenticationCode = "abcdefghijklmnopqrstuvwxyz123456";
+  //     component.validMcaaTokenFormat = false;
+  //     component.valueChanged({});
 
-      expect(component.validMcaaTokenFormat).toEqual(true);
-    });
+  //     expect(component.validMcaaTokenFormat).toEqual(true);
+  //   });
 
-    it('should set validMcaaTokenFormat to false if authentication code has less than 32 characters', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
+  //   it('should set validMcaaTokenFormat to false if authentication code has less than 32 characters', () => {
+  //     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+  //     const component = fixture.componentInstance;
+  //     spyOn(component,'ngAfterViewInit').and.returnValue();
+  //     fixture.detectChanges();
 
-      component.authenticationCode = "abcdefghijklmnopqrwxy123456";
-      component.validMcaaTokenFormat = true;
-      component.valueChanged({});
+  //     component.authenticationCode = "abcdefghijklmnopqrwxy123456";
+  //     component.validMcaaTokenFormat = true;
+  //     component.valueChanged({});
 
-      expect(component.validMcaaTokenFormat).toEqual(false);
-    });
+  //     expect(component.validMcaaTokenFormat).toEqual(false);
+  //   });
 
-    it('should set validMcaaTokenFormat to false if authentication code has more than 32 characters', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
+  //   it('should set validMcaaTokenFormat to false if authentication code has more than 32 characters', () => {
+  //     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+  //     const component = fixture.componentInstance;
+  //     spyOn(component,'ngAfterViewInit').and.returnValue();
+  //     fixture.detectChanges();
 
-      component.authenticationCode = "abcdefghijklmnopqrstuvwxy12345689aaabbb";
-      component.validMcaaTokenFormat = true;
-      component.valueChanged({});
+  //     component.authenticationCode = "abcdefghijklmnopqrstuvwxy12345689aaabbb";
+  //     component.validMcaaTokenFormat = true;
+  //     component.valueChanged({});
 
-      expect(component.validMcaaTokenFormat).toEqual(false);
-    });
+  //     expect(component.validMcaaTokenFormat).toEqual(false);
+  //   });
 
-    it('should set validMcaaTokenFormat to false if authentication code has 32 characters but any special characters', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
+  //   it('should set validMcaaTokenFormat to false if authentication code has 32 characters but any special characters', () => {
+  //     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+  //     const component = fixture.componentInstance;
+  //     spyOn(component,'ngAfterViewInit').and.returnValue();
+  //     fixture.detectChanges();
 
-      component.authenticationCode = "abcdefghijklmnopqrstuvwxy&$^%456";
-      component.validMcaaTokenFormat = true;
-      component.valueChanged({});
+  //     component.authenticationCode = "abcdefghijklmnopqrstuvwxy&$^%456";
+  //     component.validMcaaTokenFormat = true;
+  //     component.valueChanged({});
 
-      expect(component.validMcaaTokenFormat).toEqual(false);
-    });
-  });
+  //     expect(component.validMcaaTokenFormat).toEqual(false);
+  //   });
+  // });
 
   describe('resetWizard', () => {
     it('should set wizardState to Initial on reset', () => {
@@ -266,6 +266,16 @@ describe('McaaAuthenticationComponent', () => {
   });
 
   describe('onSave', () => {
+    it('should trim whitespace on authenticationCode', () => {
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const component = fixture.componentInstance;
+      spyOn(component,'ngAfterViewInit').and.returnValue();
+      fixture.detectChanges();
+      component.authenticationCode = "     SPACE SPACE      "
+      component.onSave();
+      expect(component.authenticationCode).toEqual('SPACE SPACE');
+    });
+    
     it('should set wizardState to Authenticating on save', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
