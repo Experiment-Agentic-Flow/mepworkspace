@@ -3,20 +3,11 @@
  */
 
 import { NgModule, ErrorHandler } from '@angular/core';
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
-import { ElementSelectorShellComponent } from './element-selector-shell/element-selector-shell.component';
 import { StoreModule } from '@ngrx/store';
-import {
-  reducerFilters,
-  reducerTreeView,
-  reducerSelectableProperties,
-  reducerTrimbleId
-} from './+state/es-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
-import { ESEffects } from './+state/es-shell.effects';
-import { FiltersComponent } from './filters/filters.component';
-import { PropertiesTableComponent } from './properties-table/properties-table.component';
-import { TreeViewComponent } from './tree-view/tree-view.component';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import {
   DxListModule,
@@ -25,6 +16,18 @@ import {
   DxTooltipModule,
   DxTreeViewModule
 } from 'devextreme-angular';
+
+import { ElementSelectorShellComponent } from './element-selector-shell/element-selector-shell.component';
+import {
+  reducerFilters,
+  reducerTreeView,
+  reducerSelectableProperties,
+  reducerTrimbleId
+} from './+state/es-shell.reducer';
+import { ESEffects } from './+state/es-shell.effects';
+import { FiltersComponent } from './filters/filters.component';
+import { PropertiesTableComponent } from './properties-table/properties-table.component';
+import { TreeViewComponent } from './tree-view/tree-view.component';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
@@ -33,10 +36,11 @@ import {
   EsUtilModule
 } from '@contentselectorworkspacenew/es/util';
 
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
+/**
+ * Https loader factory
+ */
 export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
 }

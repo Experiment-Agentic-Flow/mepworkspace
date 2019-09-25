@@ -10,40 +10,49 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 
+/** Initiliaze Tree View Action */
 export const InitiliazeTreeView = createAction('[TreeView] InitiliazeValues');
 
+/** Load Fail Action */
 export const LoadFail = createAction('Errors', props<{ newError: any }>());
 
+/** Change Discipline Action */
 export const changeDiscipline = createAction(
   '[Filters] ChangeDiscipline',
   props<{ newDiscipline: string }>()
 );
 
+/** Change Fitting Action */
 export const changeFitting = createAction(
   '[Filters] ChangeFitting',
   props<{ newFitting: string }>()
 );
 
+/** Change ProductLine Action */
 export const changeProductLine = createAction(
   '[TreeView] ChangeProductLine',
   props<{ newSelectedProductLine: string }>()
 );
 
+/** Load Manufacturers Success Action */
 export const loadManufacturersSuccess = createAction(
   '[TreeView] Load manufacturers Success',
   props<{ manufacturers: Manufacturer[]; noContent: boolean }>()
 );
 
+/** Show Tree View Loading Screen Action */
 export const showTreeViewLoadingScreen = createAction(
   '[TreeView] Show tree view loading Succes',
   props<{ showTreeViewLoading: boolean }>()
 );
 
+/** Show Selectable Properties Loading Screen Action */
 export const showSelectablePropertiesLoadingScreen = createAction(
   '[SelectableProperties] Show Selectable Properties loading Succes',
   props<{ showSelectablePropertiesLoading: boolean }>()
 );
 
+/** Load Selectable Properties Content Success Action */
 export const loadSelectablePropertiesContentSuccess = createAction(
   '[SelectableProperties] Load selectable properties content Success',
   props<{
@@ -53,11 +62,13 @@ export const loadSelectablePropertiesContentSuccess = createAction(
   }>()
 );
 
+/** Load Selectable Properties Header Success Action */
 export const loadSelectablePropertiesHeaderSuccess = createAction(
   '[SelectableProperties] Load selectable properties headers Success',
   props<{ selectablePropertiesHeader: Property[] }>()
 );
 
+/** Found Trimble Id Action */
 export const foundTrimbleId = createAction(
   '[TrimbleId] Found Trimble ID',
   props<{ trimbleId: string }>()
