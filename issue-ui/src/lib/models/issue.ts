@@ -3,7 +3,7 @@
  */
 
 export interface Issue {
-  key: string;
+  id: string;
   affectedEntities: any[];
-  tags: string[];
+  issueType: string;
 }
