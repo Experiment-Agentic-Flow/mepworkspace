@@ -45,7 +45,6 @@ describe('SettingsMenuComponent', () => {
       logout() { }
     };
  
-
     const customerFacadeStub = {
       get selectedCustomer$() { return of(null); }
     };
@@ -131,8 +130,6 @@ describe('SettingsMenuComponent', () => {
       expect(component.popupVisible).toEqual(false);
     });
 
-
-
     it('should display "Add MCAA Token" when no MCAA token is set', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
@@ -159,6 +156,7 @@ describe('SettingsMenuComponent', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
 
+      component.mcaaToken$ = new BehaviorSubject<string>('test-token');
       component.mcaaLinkDate$ = new BehaviorSubject<Date>(new Date('2019-12-31'));
       component.mcaaExpired$ = new BehaviorSubject<boolean>(false);
       fixture.detectChanges();
@@ -171,6 +169,7 @@ describe('SettingsMenuComponent', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
 
+      component.mcaaToken$ = new BehaviorSubject<string>('test-token');
       component.mcaaLinkDate$ = new BehaviorSubject<Date>(new Date('2018-01-01'));
       component.mcaaExpired$ = new BehaviorSubject<boolean>(true);
       fixture.detectChanges();

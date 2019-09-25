@@ -3,6 +3,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
 import { McaaAuthService } from './mcaa-auth.service';
+import { AuthConfig } from '../config/auth.config';
 
 describe('McaaAuthService', () => {
   const logsFacade: LogsFacade = <any>{};
@@ -16,7 +17,8 @@ describe('McaaAuthService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         { provide: Store, useFactory: () => store },
-        { provide: LogsFacade, useFactory: () => logsFacade},
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: AuthConfig, useValue: {} },
         McaaAuthService
       ]
     });
