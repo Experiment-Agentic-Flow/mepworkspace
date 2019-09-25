@@ -12,7 +12,10 @@ describe('SearchComponent', () => {
   let fixture: ComponentFixture<SearchComponent>;
 
   const contentDataService: ContentDataService = <any>{
-    get onItemToSearch() {
+    get onItemToSearch$() {
+      return of();
+    },
+    get searchItemStatus$() {
       return of();
     },
     searchBuildingData() {
@@ -113,4 +116,5 @@ describe('SearchComponent', () => {
     const unitsIDCheckbox = fixture.debugElement.nativeElement.querySelector("[dataField='unitsOriginID']");
     expect(unitsIDCheckbox).toBeNull();
   });
+
 });

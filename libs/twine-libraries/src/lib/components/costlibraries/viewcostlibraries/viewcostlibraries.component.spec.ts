@@ -66,7 +66,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     });
   });
 
-  it('should display more mneu items', () => {
+  it('should display more menu items', () => {
     let library: CostLibraryDto;
     library = {
       name: null,
@@ -95,7 +95,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
   });
-
+/*
   it('should display the delete popup', () => {
     let library: CostLibraryDto;
     library = {
@@ -111,7 +111,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     const elem1 = document.getElementById("dialog-box") as HTMLElement;
     expect(elem1).toBeTruthy;
   })
-
+*/
   it('delete button should be enabled when text equals to "delete"', () => {
     component.value = 'delete';
     component.deleteButtonDisabled;
@@ -125,7 +125,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     fixture.detectChanges();
     expect(component.deleteButtonDisabled).toBeTruthy();
   })
-
+/*
   it('should delete cost library', () => {
     component.value! == 'delete';
     let library: CostLibraryDto;
@@ -138,5 +138,5 @@ describe(ViewCostLibrariesComponent.name, () => {
     fixture.detectChanges();
     expect(library).toBeFalsy;
   })
-
+*/
 });

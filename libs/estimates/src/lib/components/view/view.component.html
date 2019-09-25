@@ -43,22 +43,22 @@
 </div>
 
 <dx-popup [width]="400" [height]="664" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
-  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="popupCreateEstimate" [showCloseButton]="false">
+  [closeOnOutsideClick]="false" [visible]="isCreateEstimatePopupVisible$ | async" id="popupCreateEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
     <mep-newestimate *ngIf="popupVisible" [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>
 
 <dx-popup [width]="400" [height]="664" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
-  [closeOnOutsideClick]="false" [(visible)]="popupVisibleEdit" id="popupEditEstimate" [showCloseButton]="false">
+  [closeOnOutsideClick]="false" [visible]="isEditEstimatePopupVisible$ | async" id="popupEditEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
     <mep-newestimate *ngIf="popupVisibleEdit" [estimateViewModel]="estimateViewModel" (saved)="onEstimateEdited()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>
 
 <dx-popup [width]="400" [height]="580" [showTitle]="true" title="Duplicate estimate" [dragEnabled]="false"
-  [closeOnOutsideClick]="false" [(visible)]="popupVisibleDuplicate" id="popupDuplicateEstimate" [showCloseButton]="false">
+  [closeOnOutsideClick]="false" [visible]="isDuplicateEstimatePopupVisible$ | async" id="popupDuplicateEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
-    <mep-dupestimate [model]="dupEstimateViewModel" (duplcateComplete)="onEstimateDuplicate($event)"></mep-dupestimate>
+    <mep-dupestimate [model]="dupEstimateViewModel" (duplcateComplete)="onEstimateDuplicate($event)" (canceled)="onEstimateDuplicateCanceled()"></mep-dupestimate>
   </div>
 </dx-popup>
