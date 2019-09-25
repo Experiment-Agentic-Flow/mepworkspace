@@ -12,6 +12,14 @@ export const readAttributeSets = 'attributeSets';
 export const readCatalogArticle = 'catalogArticle';
 export const readData = 'data';
 
+// translation key for placeholder labels
+export const noProductLinesMessage = 'noProductLineSelected';
+export const noResults = 'noResults';
+export const noDataToDisplay = 'noDataToDisplay';
+
+export const noPropValue = '-';
+export const emptyString = '';
+
 // translation keys are needed in categoriesMap
 export const incomingDiameterTranslateKey = 'incomingDiameter';
 export const outgoingDiameterTranslateKey = 'outgoingDiameter';
@@ -25,26 +33,6 @@ export const searchModeContains = 'contains';
 export const categories: Map<string, Property[]> = new Map([
   [
     'bend',
-    [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      },
-      {
-        propertyName: 'Diameter2Description',
-        translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
-      }
-    ]
-  ],
-   [
-    'bend_to_test_error',
     [
       {
         propertyName: 'Type',
@@ -83,6 +71,7 @@ export const categories: Map<string, Property[]> = new Map([
       }
     ]
   ],
+
   [
     'coupling',
     [
@@ -233,6 +222,9 @@ export const textBoxId = 'treeview-text-box';
 export const selectedClassName = 'selected-tree-item';
 export const treeViewNodeLeaf = 'dx-treeview-node-is-leaf';
 export const stateFocused = 'dx-state-focused';
+export const focusedTreeNode = 'dx-treeview-node dx-state-focused';
+export const focusedListItem = 'dx-item dx-list-item dx-state-focused';
+export const listId = 'property-list';
 export const stateDisabled = 'dx-state-disabled';
 export const keyCodes = {
   BackSpace: 8,

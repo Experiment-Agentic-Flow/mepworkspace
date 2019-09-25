@@ -9,7 +9,8 @@ import {
   treeViewNodeLeaf,
   treeViewItem,
   eventType,
-  stateFocused
+  stateFocused,
+  focusedTreeNode
 } from './util-data';
 
 @Directive({
@@ -55,8 +56,8 @@ export class TreeViewDirective {
       } else {
         if (event.event.type === eventType.DxClick) {
           // first item is on position 1 in elements list
-          const firstFocusedItem = 1;
-          const elements = document.getElementsByClassName(stateFocused);
+          const firstFocusedItem = 0;
+          const elements = document.getElementsByClassName(focusedTreeNode);
           elements.item(firstFocusedItem).classList.remove(stateFocused);
         }
       }
