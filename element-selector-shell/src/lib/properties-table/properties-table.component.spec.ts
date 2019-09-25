@@ -27,7 +27,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   MeasureUnit,
   SelectableItem,
-  keyCodes
+  keyCodes,
+  SelectableProperties
 } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
@@ -36,13 +37,13 @@ describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
   let fixture: ComponentFixture<PropertiesTableComponent>;
   let translate: TranslateService;
+  let errorService: ErrorHandlerService;
 
   const propertiesMock: Property[] = [
     { propertyName: 'Type' },
     { propertyName: 'Diameter1' },
     { propertyName: 'Diameter2' }
   ];
-
   const itemMock: SelectableItem = {
     displayValue: 'DN 10',
     value: 'DN10',
@@ -52,8 +53,8 @@ describe('PropertiesTableComponent', () => {
   };
 
   const emptyString = '';
-  const noProductLineSelectedMessage = 'noPlsMessage';
-  const noResultMessage = 'noResultsMessage';
+  const noProductLineSelectedMessage = 'noProductLineSelected';
+  const noResultMessage = 'noResults';
   const noDataToDisplayMesssage = 'noDataToDisplay';
 
   const mockGetManufacturersAndProductLines = jasmine.createSpyObj(
@@ -103,6 +104,7 @@ describe('PropertiesTableComponent', () => {
     fixture.detectChanges();
     component.properties = propertiesMock;
     translate = TestBed.get(TranslateService);
+    errorService = TestBed.get(ErrorHandlerService);
   });
 
   afterEach(() => {
@@ -113,6 +115,47 @@ describe('PropertiesTableComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  using
+    .cases(
+      ['test', 1, 0, true],
+      ['test', 0, 1, false],
+      [null, 0, 0, true],
+      [null, 0, 0, false]
+    )
+    .it(
+      'check if there is content or not',
+      (
+        selectedProductLineId,
+        nrOfCallsForNoDataError,
+        nrOfCallsForNoDisplayDataWarning,
+        noDataContent
+      ) => {
+        const state = {
+          selectablePropertiesContent: null,
+          selectablePropertiesHeader: null,
+          components: [],
+          showSelectablePropertiesLoading: false,
+          noContent: noDataContent
+        };
+
+        spyOn(
+          (component as any).storeSelectableProperties,
+          'pipe'
+        ).and.returnValue(of(state));
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
+        component.selectedProductLineId = selectedProductLineId;
+        const spyWarning = spyOn(errorService, 'noDataError');
+        const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
+
+        component.ngOnInit();
+
+        expect(spyWarning).toHaveBeenCalledTimes(nrOfCallsForNoDataError);
+        expect(spyNoWarning).toHaveBeenCalledTimes(
+          nrOfCallsForNoDisplayDataWarning
+        );
+      }
+    );
 
   using
     .cases([undefined, 0], [1, 1])
@@ -145,14 +188,6 @@ describe('PropertiesTableComponent', () => {
     spyOn((component as any).storeTrimbleId, 'dispatch');
     component.resetDataAndTrimbleId();
 
-    // using
-    //   .cases(
-    //     [true, false, false, emptyString],
-    //     [false, false, false, noProductLineSelectedMessage],
-    //     [false, true, true, noResultMessage],
-    //     [false, true, false, noDataToDisplayMesssage]
-    //   )
-    // .it('set placeholder' , (showLoadingScreenOnSelectableProperties, selectedProductLineId, dataExist, expectedResult) => {
     expect(component.selectedItems).toEqual([]);
     expect(component.selectedProperties).toEqual([]);
     expect(component.unselectedProperties).toEqual([]);
@@ -480,7 +515,7 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [{ items: { length: 0 }, noDataText: 'No results' }, false],
+      [{ items: { length: 0 }, noDataText: 'No results' }, true],
       [{ items: { length: 1 }, noDataText: 'No results' }, false],
       [{ items: { length: 0 }, noDataText: 'No productline selected' }, false],
       [undefined, false]
@@ -490,6 +525,9 @@ describe('PropertiesTableComponent', () => {
         listComponent
       );
       spyOn(component, 'noResultsDisplayed').and.callThrough();
+      spyOn((component as any).translate, 'instant').and.returnValue(
+        'No results'
+      );
 
       const result = component.noResultsDisplayed(0);
 
@@ -498,16 +536,29 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [true, undefined, 1, undefined, 0, undefined],
-      [false, undefined, 0, undefined, 0, undefined],
-      [true, { selectedItems: [{ test: 'test' }] }, 1, undefined, 0, undefined],
+      [true, undefined, 1, undefined, undefined, 0, undefined],
+      [false, undefined, 0, undefined, undefined, 0, undefined],
+      [
+        true,
+        { selectedItems: [{ test: 'test' }] },
+        1,
+        undefined,
+        undefined,
+        0,
+        undefined
+      ],
       [
         true,
         { selectedItems: [{ test: 'test' }] },
         1,
         {
           item(index: number) {
-            return index;
+            return 1;
+          }
+        },
+        {
+          getElementsByClassName(name: string) {
+            return name;
           }
         },
         0,
@@ -518,9 +569,12 @@ describe('PropertiesTableComponent', () => {
         { selectedItems: [{ test: 'test' }] },
         1,
         {
-          item(index: number) {
-            return index;
-          }
+           item(index: number) {
+             return 1;
+           }
+        },
+        {
+          getElementsByClassName(name: string) {}
         },
         1,
         document.createElement('div')
@@ -533,6 +587,7 @@ describe('PropertiesTableComponent', () => {
         itemsFromAprop,
         getListComponentCalledTimes,
         elementsReturned: HTMLCollectionOf<Element>,
+        elementReturned: HTMLElement,
         removeClassCalledTimes,
         element
       ) => {
@@ -541,11 +596,16 @@ describe('PropertiesTableComponent', () => {
           itemsFromAprop
         );
 
-        spyOn(document, 'getElementsByClassName').and.returnValue(
-          elementsReturned
-        );
+        spyOn(document, 'getElementById').and.returnValue(elementReturned);
+
+        if (elementReturned) {
+          spyOn(elementReturned, 'getElementsByClassName').and.returnValue(
+            elementsReturned
+          );
+        }
+
         if (elementsReturned) {
-          spyOn(elementsReturned, 'item').and.callFake(index => element);
+          spyOn(elementsReturned, 'item').and.returnValue(element);
           if (element) {
             spyOn(element.classList, 'remove').and.callFake(() => {});
           }
@@ -558,7 +618,7 @@ describe('PropertiesTableComponent', () => {
         );
         if (elementsReturned && element) {
           expect(
-            elementsReturned.item(1).classList.remove
+            element.classList.remove
           ).toHaveBeenCalledTimes(removeClassCalledTimes);
         }
       }
@@ -635,7 +695,6 @@ describe('PropertiesTableComponent', () => {
           );
         }
         if (expectedSearchValuesMap[propertyName]) {
-          console.log(expectedSearchValuesMap);
           expect(component.searchValuesMap[propertyName]).toBe(
             expectedSearchValuesMap
           );
@@ -1891,58 +1950,6 @@ describe('PropertiesTableComponent', () => {
         expect(getSelectedValueResult).toBe(expectedGetSelectedValueResult);
       }
     );
-
-  using
-    .cases(
-      [
-        [
-          {
-            displayValue: 'DN 10',
-            value: 'DN10',
-            measureUnit: MeasureUnit.DN
-          },
-          {
-            displayValue: 'DN 12',
-            value: 'DN11',
-            measureUnit: MeasureUnit.DN
-          }
-        ],
-        false
-      ],
-      [
-        [
-          {
-            displayValue: 'DN 11',
-            value: 'DN11',
-            measureUnit: MeasureUnit.DN
-          }
-        ],
-        true
-      ],
-      [
-        [
-          {
-            displayValue: 'DN11',
-            value: 'DN 11',
-            measureUnit: MeasureUnit.DN
-          }
-        ],
-        true
-      ],
-      [undefined, false]
-    )
-    .it('test isPerfectmatch', (listItems, expectedResult) => {
-      const index = 0;
-      component.searchValuesMap = { ['Type']: 'DN 11' };
-      spyOn(component as any, 'getListComponent').and.returnValue({
-        selectedItems: undefined,
-        items: listItems
-      });
-
-      const result = (component as any).isPerfectMatch('Type', index);
-
-      expect(result).toEqual(expectedResult);
-    });
 
   using
     .cases(
