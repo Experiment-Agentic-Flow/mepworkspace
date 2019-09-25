@@ -69,6 +69,15 @@
   height: 36px;
 }
 
+.update-mcaa-token-button {
+  color: #07599B;
+  background-color: $col_blue_pale_2;
+  border: 1px solid #07599B;
+  &:hover:enabled {
+    background-color: $col_blue_pale;
+  }
+}
+
 .mcaa-link-date {
   color: #3e3d4c;
   font-size: 10px;
@@ -117,16 +126,16 @@
   }
 }
 
-.settings-logout i.ticons-power{
-    font-size: 24px;
-    margin-right: 8px;
+.settings-logout i.ticons-power {
+  font-size: 24px;
+  margin-right: 8px;
 }
 
-#mcaaAuthenticationTitle{
-    text-align: center;
-    font-style: normal;
-    font-size: 22px;
-    height: 35px;   
-    margin-top: 8px;
-    margin-bottom: 13px;
+#mcaaAuthenticationTitle {
+  text-align: center;
+  font-style: normal;
+  font-size: 22px;
+  height: 35px;
+  margin-top: 8px;
+  margin-bottom: 13px;
 }
