@@ -77,7 +77,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         auditTrail: null,
         canvasCommands: [],
         activeCommand: null,
-        loaded: false
+        loaded: false,
+        takeoffSaving: false
       };
       break;
     }
