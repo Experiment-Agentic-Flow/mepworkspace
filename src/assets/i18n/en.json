@@ -50,8 +50,8 @@
     "message": "The selected content isn’t available. Please try a different selection",
     "linkMessage": ""
   },
-  "noManufacturers": "No Manufacturers",
-  "noPlsMessage": "No product line selected",
-  "noResultsMessage": "No results",
+  "noProductLinesAvailable": "No product lines available",
+  "noProductLineSelected": "No product line selected",
+  "noResults": "No results",
   "noDataToDisplay": "No data to display"
 }
