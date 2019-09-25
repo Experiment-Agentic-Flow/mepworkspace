@@ -81,7 +81,8 @@ describe('SearchItemComponent', () => {
       systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }];
     subject.currentKey = 11;
     subject.manufacturers = [{
@@ -108,6 +109,7 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
+      discriminator: null
     }
     subject.selectedPicklist = foo;
     const event = { 'rowType': 'data', 'key': 11,
@@ -136,6 +138,7 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
+      discriminator: null
     }
     subject.selectedPicklist = foo;
     subject.allpicklists = [ foo ];

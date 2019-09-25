@@ -77,7 +77,8 @@ describe('ManagePicklistComponent', () => {
       systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }];
     subject.picklistsForSystem = [{
       id: '123',
@@ -91,7 +92,8 @@ describe('ManagePicklistComponent', () => {
       systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }];
 
     fixture.detectChanges();

@@ -103,7 +103,8 @@ describe('SystemhostComponent', () => {
       tid: null,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
     const expected = 0;

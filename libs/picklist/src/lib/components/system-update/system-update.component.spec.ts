@@ -118,7 +118,8 @@ describe('SystemUpdateComponent', () => {
         tid: null,
         createdDate: null,
         modifiedDate: null,
-        jobItem: false
+        jobItem: false,
+        discriminator: null
       }],
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
@@ -169,7 +170,8 @@ describe('SystemUpdateComponent', () => {
       tid: null,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }
     component.systemForEstimate.pickLists.push(newPicklist);
     component.onPicklistSelectedChanged(newPicklist,  newPicklist, 0);
