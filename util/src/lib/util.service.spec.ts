@@ -283,4 +283,108 @@ fdescribe('UtilsService', () => {
         expect(result).toEqual(expectedResult);
       }
     );
+
+  using
+    .cases(
+      [
+        {
+          category: {
+            propertyName: 'Diameter1Description',
+            sortingPropertyName: 'Diameter1',
+            translationKey: 'diameter'
+          },
+          component: {
+            id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
+            attributeSets: {
+              catalogArticle: {
+                data: {
+                  ArticleProviderName: 'Unspecified',
+                  BodyOuterDiameter: 0,
+                  ConnectionType1: 15,
+                  Diameter1: 16,
+                  Diameter1Description: '16',
+                  ExternalLength1: 11,
+                  InsulationThickness: 0,
+                  Language: 'EN-EN',
+                  Length1: 0,
+                  Length2: 15,
+                  Length3: 0,
+                  NormId: 0,
+                  OuterDiameter1: 0,
+                  OuterDiameterLength1: 0,
+                  ProductSeries: '1M',
+                  Runner: 0,
+                  Source: 0,
+                  Subcategory: 'ROUNDED',
+                  Type: 'Cover'
+                }
+              }
+            }
+          }
+        },
+        {
+          Diameter1Description: [
+            {
+              disabled: false,
+              displayValue: '16',
+              measureUnit: 0,
+              softSelected: false,
+              sortingValue: 16,
+              value: '16'
+            }
+          ]
+        }
+      ],
+      [
+        {
+          category: {
+            propertyName: 'Diameter1Description',
+            sortingPropertyName: 'Diameter1',
+            translationKey: 'diameter'
+          },
+          component: {
+            id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
+            attributeSets: {
+              catalogArticle: {
+                data: undefined
+              }
+            }
+          }
+        },
+        {
+          Diameter1Description: [
+            {
+              disabled: false,
+              displayValue: '-',
+              measureUnit: 0,
+              softSelected: false,
+              sortingValue: undefined,
+              value: '-'
+            }
+          ]
+        }
+      ],
+      [
+        {
+          category: {
+            propertyName: 'Diameter1Description',
+            sortingPropertyName: 'Diameter1',
+            translationKey: 'diameter'
+          },
+          component: undefined
+        },
+        {}
+      ]
+    )
+    .it('test if property set is populated', (input, expectedResult) => {
+      const result = {};
+
+      (utilService as any).populatePropertySet(
+        input.category,
+        input.component,
+        result
+      );
+
+      expect(result).toEqual(expectedResult);
+    });
 });
