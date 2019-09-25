@@ -12,7 +12,7 @@ export const WBSITEMS_FEATURE_KEY = 'wbsItems';
 
 /* tslint:disable:no-empty-interface */
 export interface WbsItem {
-  
+
   id: string;
   libraryId: string;
   code: string;
@@ -33,6 +33,7 @@ export interface WbsItemsState {
   // Which wbs is just created? It's different than selectedId
   createdId?: string[] | number | string;
   created?: WbsItem;
+  updated?: WbsItem;
 }
 
 export interface WbsItemsPartialState {
@@ -50,7 +51,8 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
       state = {
         ...state,
         wbsItemList: action.payload,
-        loaded: true
+        loaded: true,
+        updated: null
       };
       break;
     }
@@ -60,7 +62,8 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
         ...state,
         wbsItemList: [...state.wbsItemList, action.payload],
         createdId: action.payload.id,
-        created:action.payload,
+        created: action.payload,
+        updated: action.payload
       };
       break;
     }
@@ -80,6 +83,7 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
       state = {
         ...state,
         wbsItemList: wbsItemList,
+        updated: action.payload,
         loaded: true
       };
       break;
@@ -94,7 +98,15 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
       state = {
         ...state,
         wbsItemList: oldWbsTypestate,
-        selectedId: null
+        selectedId: null,
+        updated: null
+      };
+      break;
+    }
+    case WbsItemsActionTypes.ClearUpdatedWbsItem: {
+      state = {
+        ...state,
+        updated: null
       };
       break;
     }
