@@ -488,6 +488,10 @@ endRun() {
         if (!validRecord) {
           this.deleteInvalidRow(this.pendingRunRowIdx, this.pendingRunId, this.pendingRunTakeoffId);
         }
+        else{
+          this.tickSheetDataGrid.instance.saveEditData();
+          command = COMMAND.endRun;
+        }
       } else {
         this.tickSheetDataGrid.instance.saveEditData();
         command = COMMAND.endRun;
