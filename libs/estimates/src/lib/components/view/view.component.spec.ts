@@ -6,8 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Component, Input, Pipe, PipeTransform } from '@angular/core';
-import { hot } from 'jasmine-marbles';
+import { Component, Input, Pipe, PipeTransform, Directive } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -23,6 +22,13 @@ class NewEstimateStubComponent {
 @Pipe({ name: 'contains' })
 class ContainsPipeStub implements PipeTransform {
   transform(list: any[], filter: any) {}
+}
+
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+  @Input() mepBusyPosition;
 }
 
 describe('ViewComponent', () => {
@@ -66,7 +72,7 @@ describe('ViewComponent', () => {
         DevextremeTestDoublesModule,
         UiCommonModule
       ],
-      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent)],
+      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
@@ -99,31 +105,10 @@ describe('ViewComponent', () => {
       testFixture.detectChanges();
 
       expect(subject.estimatesLoaded$).toBeTruthy();
-      expect(subject.estimates$).toBeTruthy();
+      expect(subject.estimateLaborChangeSaving$).toBeFalsy();
+      expect(estimateFacadeStub.allEstimates$).toBeTruthy();
     });
   });
-
-  describe('estimates$', () => {
-    it('should sort estimates by created date desc', () => {
-      const estimateFacadeStub = TestBed.get(EstimatesFacade);
-      spyOnProperty(estimateFacadeStub, 'allEstimates$')
-        .and.returnValue(hot('a|', { a: [
-          { createdDate: new Date(2001, 1, 2) },
-          { createdDate: new Date(2001, 1, 1) },
-          { createdDate: new Date(2001, 1, 3) },
-          { createdDate: new Date(2001, 1, 6) }] }))
-
-      const subject = TestBed.createComponent(ViewComponent).componentInstance;
-
-      expect(subject.estimates$).toBeObservable(hot('a|', { a: [
-        { createdDate: new Date(2001, 1, 6) },
-        { createdDate: new Date(2001, 1, 3) },
-        { createdDate: new Date(2001, 1, 2) },
-        { createdDate: new Date(2001, 1, 1) }
-      ] }));
-    });
-  });
-
 
   it('should provide a filter that filters on estimate name set to the search search term', () => {
 
@@ -136,7 +121,7 @@ describe('ViewComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(containsSpy).toHaveBeenCalledWith([], { name: 'filter'})
+    expect(containsSpy).toHaveBeenCalledWith(undefined, { name: 'filter'})
   });
 
 
@@ -277,8 +262,8 @@ describe('ViewComponent', () => {
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
 
     component.selectEstimate("1");
-
-    expect(component.estimates$).toBeTruthy();
+    
+    expect(estimateFacadeStub.selectedEstimates$).toBeTruthy();
     component.selectedEstimate = estimate;
     component.selectedIndex = index;
     fixture.detectChanges();

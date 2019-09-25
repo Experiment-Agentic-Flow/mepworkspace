@@ -39,17 +39,15 @@ const getAuditTrail = createSelector(
 
 const getTakeoffSaving = createSelector(
   getTakeoffState,
-  getLoaded,
-  (state: TakeoffState, isLoaded) => {
-    return isLoaded ? state.takeoffSaving : false;
+  (state: TakeoffState) => {
+    return state.takeoffSaving;
   }
 );
 
 const getTakeoffDeleting = createSelector(
-  getTakeoffState,
-  getLoaded,
-  (state: TakeoffState, isLoaded) => {
-    return isLoaded ? state.takeoffDeleting : false;
+  getTakeoffState, 
+  (state: TakeoffState) => {
+    return state.takeoffDeleting;
   }
 );
 
