@@ -1,4 +1,3 @@
-
 export const environment = {
     production: false,
     isUnitTestEnvironment: false,
@@ -22,6 +21,7 @@ export const environment = {
     drawingConvertURI : "https://dev-services.trimbleplatform.ninja/conversions",
     summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
+    mcaaWebLemURI : "http://10.2.84.35",
 
     socketsURI : "wss://dev-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
@@ -46,8 +46,3 @@ export const environment = {
     luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
     trimbleEcom: "https://ecom-dev.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart"
 };
-
-
-
-
-
