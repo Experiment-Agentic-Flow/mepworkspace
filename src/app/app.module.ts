@@ -10,18 +10,20 @@ import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
 import { EsElementSelectorShellModule } from '@contentselectorworkspacenew/es/element-selector-shell';
-import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
+import {
+  SharedErrorModule,
+  ErrorHandlerService
+} from '@contentselectorworkspacenew/shared/error';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
     EffectsModule.forRoot([]),
-    EsElementSelectorShellModule,
     RouterModule.forRoot([]),
     StoreModule.forRoot({}),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
+    EsElementSelectorShellModule,
     SharedErrorModule
   ],
   providers: [
