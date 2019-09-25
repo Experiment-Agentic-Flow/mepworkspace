@@ -17,7 +17,7 @@ import {
 import { using } from 'jasmine-test-cases';
 import { MeasureUnit } from './measure-unit';
 
-fdescribe('UtilsService', () => {
+describe('UtilsService', () => {
   let utilService: UtilsService;
   const propertiesMock = [
     {
