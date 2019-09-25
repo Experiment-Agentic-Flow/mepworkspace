@@ -76,6 +76,21 @@ export class ESEffects {
     )
   );
 
+  deleteError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        actions.loadManufacturersSuccess,
+        actions.loadSelectablePropertiesContentSuccess
+      ),
+      withLatestFrom(this.store$.select(store => store.Errors)),
+      map(([action, store]) => {
+        return actions.LoadFail({
+          newError: undefined
+        });
+      })
+    )
+  );
+
   selectablePropertiesShowLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeProductLine),
