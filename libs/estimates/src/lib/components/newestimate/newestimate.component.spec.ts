@@ -149,6 +149,20 @@ describe('NewestimateComponent', () => {
     expect(editstimateSpy).toHaveBeenCalled();
   });
 
+  it('should display the correct Save/Create button label when editing/creating an estimate', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('test-user');
+    component.ngOnInit();
+    expect(component.buttonText).toEqual('Create estimate');
+
+    component.estimateViewModel.id = '123';
+    component.ngOnInit();
+    expect(component.buttonText).toEqual('Save estimate');
+  });
+
   describe('MCAA Labor Units', () => {
 
     it('should show MCAA Labor Units as an option if the user has a valid MCAA token and has the MCAA Labor feature flag enabled', () => {
