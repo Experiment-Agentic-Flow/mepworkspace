@@ -48,12 +48,6 @@ export class SettingsMenuComponent  {
     this.popupVisible = false;
   }
 
-  onFailedAuthorisation(){
-    this.mcaaToken$.next(undefined);
-    this.mcaaLinkDate$.next(undefined);
-    this.mcaaExpired$.next(false);
-  }
- 
   logout() {
     const confirmLogOut = custom({
       title: "Sign Out",
