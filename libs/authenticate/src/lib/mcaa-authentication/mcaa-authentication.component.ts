@@ -84,7 +84,11 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
   onSave() {
     this.wizardState = 'Authenticating';
     this.showBusy$ = of(true);
-    this.authFacade.authenticateMcaaToken(this.authenticationCode);
+    this.authFacade.authenticateMcaaToken({
+      mcaaToken: this.authenticationCode,
+      mcaaLinkDate: null,
+      mcaaTokenExpired: false
+    });
   }
 
   onTryAgain() {

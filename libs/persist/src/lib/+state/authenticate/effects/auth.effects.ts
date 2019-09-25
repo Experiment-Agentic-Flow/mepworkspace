@@ -11,6 +11,7 @@ import { CUSTOMER_FEATURE_KEY } from '../../license/customer.reducer';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { of } from 'rxjs';
+import { CookieService } from 'ngx-cookie-service';
 
 @Injectable({
   providedIn: 'root'
@@ -71,22 +72,38 @@ export class AuthEffects {
     .pipe(
       ofType(AuthActionTypes.AuthenticateMcaaToken),
       switchMap((action: AuthenticateMcaaToken) => {
-        return this.mcaaAuthService.isTokenValid(action.mcaaToken).pipe(
+        return this.mcaaAuthService.isTokenValid(action.mcaaAuthDetails.mcaaToken).pipe(
           map(result => {
-            return result ? new SaveMcaaDetails(action.mcaaToken, new Date()) : new ExpireMcaaToken(action.mcaaToken);
+            const linkDate = action.mcaaAuthDetails.mcaaLinkDate ? action.mcaaAuthDetails.mcaaLinkDate : new Date();
+            this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken,linkDate,false);        
+            
+            return result ? new SaveMcaaDetails(action.mcaaAuthDetails.mcaaToken, linkDate) : new ExpireMcaaToken(action.mcaaAuthDetails.mcaaToken);
           }),
           catchError(_ => {
             this.toastService.error('MCAA authentication failed');
-            return of(new ExpireMcaaToken(action.mcaaToken));
+            this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken,null,true);        
+                     
+            return of(new ExpireMcaaToken(action.mcaaAuthDetails.mcaaToken));
           })
         );
       }));
+
+      setMcaaAuthCookie(mcaaToken, mcaaLinkDate, mcaaTokenExpired){
+        const mcaaAuthDetails = {
+          mcaaToken: mcaaToken,
+          mcaaLinkDate: mcaaLinkDate,
+          mcaaTokenExpired: mcaaTokenExpired
+        }
+
+        this.cookieService.set('MEPMcca', JSON.stringify(mcaaAuthDetails), 90);    
+      }
 
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<AuthState>,
     private credentialSerivce: CredentialService,
     private mcaaAuthService: McaaAuthService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private cookieService: CookieService
   ) { }
 }
