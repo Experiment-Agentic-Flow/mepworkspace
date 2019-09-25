@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
 import { TextInputLogic, TextInputLogicMode } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
@@ -116,28 +116,6 @@ export class WbsSettingsComponent implements OnInit {
 
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    console.log(changes);
-    if (changes.wbsType && changes.wbsType.currentValue && changes.wbsType.currentValue.name) {
-      this.name.setInitialValue(changes.wbsType.currentValue.name);
-    }
-
-    if (
-      changes.wbsHierarchies &&
-      changes.wbsHierarchies.currentValue &&
-      changes.wbsHierarchies.currentValue.length > 0
-    ) {
-      this.durationLogic.setInitialValue(changes.wbsHierarchies.currentValue.length);
-      this.levels = (changes.wbsHierarchies.currentValue as WbsTypeVM[]).map((wt, index) => {
-        let hierarchyLevel = new HierarchyLevel();
-        hierarchyLevel.id = wt.id;
-        hierarchyLevel.nameLogic.setInitialValue(wt.name);
-        hierarchyLevel.levelNo = index + 1;
-        return hierarchyLevel;
-      });
-    }
   }
 
   get toolTipWbsName() {
