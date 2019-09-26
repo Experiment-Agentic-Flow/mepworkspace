@@ -12,7 +12,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemRowService } from '../../../utils/row-helper/row-helper';
 import { ItemRow } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { ItemDto  } from "apps/twineui/src/app/dto/item";
+import { ItemDto, ItemFieldNames } from "apps/twineui/src/app/dto/item";
 
 import { DataType } from 'wijmo/wijmo'
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
@@ -177,7 +177,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 const elementId = ItemFormItemRowComponent.generateElementId(this.itemRow, entry.fieldName);
                 let logic: DataEntryLogic;
 
-                if (entry.fieldName === "costTypes") {
+                if (entry.fieldName === ItemFieldNames.costTypes) {
                     const costTypes: CostType[] = [];
                     if (this.itemRow.collections.systemCostTypes) {
                         this.itemRow.collections.systemCostTypes.forEach(ct => {
@@ -253,7 +253,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     protected valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
         //this.itemRowService.changedItemRow = this.itemRow;
         // handle the checkbox combo as the array of ids that it is
-        if (fieldName === "costTypes") {
+        if (fieldName === ItemFieldNames.costTypes) {
             let selectedIds: string[]; // = newValue;
             if (Array.isArray(newValue))
                 selectedIds = newValue;
@@ -666,7 +666,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         this.itemRow.loadItemRowCostItems();            
         this.itemRow.itemUpdated();
         // Send it to CL for last modified
-        this.emitFieldChanged("costTypes");
+        this.emitFieldChanged(ItemFieldNames.costTypes);
     }
 
     costItemRemove(costType: CostType) {
@@ -704,7 +704,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         this.itemRow.loadItemRowCostItems();
         this.itemRow.itemUpdated();
         // Send it to CL for last modified
-        this.emitFieldChanged("costTypes");   
+        this.emitFieldChanged(ItemFieldNames.costTypes);   
     }
 
     costCentersOrNotArray() {
@@ -772,7 +772,7 @@ class ItemFormRowColumns {
         { fieldDisplayName: "Formula", fieldName: "formulaId", dataType: DataType.Number, format: "", align: "left", width: "19%", "dataEntryMode": DataEntryMode.ComboBox },//250
         { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "12%", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
         /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
-        { fieldDisplayName: "Cost Types", fieldName: "costTypes", dataType: DataType.Object, format: "", align: "left", width: "19%", "dataEntryMode": DataEntryMode.CheckboxComboBox },
+        { fieldDisplayName: "Cost Types", fieldName: ItemFieldNames.costTypes, dataType: DataType.Object, format: "", align: "left", width: "19%", "dataEntryMode": DataEntryMode.CheckboxComboBox },
         ];
     
 
