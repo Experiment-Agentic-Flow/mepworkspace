@@ -9,6 +9,7 @@ import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
 import { RouterTestingModule } from '@angular/router/testing';
+import { Component, Input } from '@angular/core';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -22,7 +23,7 @@ describe('LaborComponent', () => {
     rateType: 0,
     crewItemList: [],
     indirectLaborCrewItemList: [],
-    blended: {cost: 0, fringe: 0, burden: 0},
+    blended: {cost: 0, fringe: 0, burden: 0, total: 0},
     crewCostPerHour: 0,
     directLaborTotalHours: 0,
     directLaborCostTotal: 0,
@@ -34,6 +35,11 @@ describe('LaborComponent', () => {
     directStarted: false,
     indirectStarted: false,
     breakdownStarted: false
+  }
+
+  @Component({ template: '', selector: 'mep-directlabor' })
+  class DirectLaborMockComponent {
+    @Input() currencyCode;
   }
 
   const dummyBoolean = true;
@@ -51,8 +57,9 @@ describe('LaborComponent', () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [ LaborComponent,
+        DirectLaborMockComponent,
         MockComponent(BlendedrateComponent),
-        MockComponent(CrewrateComponent),
+        //MockComponent(CrewrateComponent),
         MockComponent(IndirectlaborComponent),
         MockComponent(BreakmasterComponent)
        ],
