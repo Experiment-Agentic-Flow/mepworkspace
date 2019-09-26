@@ -73,7 +73,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   checkMcaaAuthDetails() {
-    const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa')
+    const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
 
     if (mcaaAuthDetailsAsCookieString) {
       const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
