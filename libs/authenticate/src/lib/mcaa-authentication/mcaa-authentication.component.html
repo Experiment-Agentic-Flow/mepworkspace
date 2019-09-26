@@ -9,7 +9,7 @@
             <div id="mcaaAuthenticationFormItem" class="form-group dx-field-item-content formMcaaAuthentication">
               <label for="email">Authentication Code</label>
               <dx-text-box id="authenticationCodeTextBox" #authenticationCodeTextBoxRef [(value)]="authenticationCode" 
-                 [maxLength]="40">
+                 [maxLength]="40" valueChangeEvent="input" (onValueChanged)="onValueChanged($event)">
               </dx-text-box>
             </div>
 
@@ -17,7 +17,7 @@
               <dx-button class="primary-font" text="Cancel" id="buttonCancelMcaaAuthentication" [routerLink]="['/estimates']">
               </dx-button>
               <dx-button class="primary-font" text="Save" type="default" (onClick)="onSave()"
-                id="buttonSaveMcaaAuthentication" >
+                id="buttonSaveMcaaAuthentication" [disabled]="disableSaveButton">
               </dx-button>
             </div>
           </form>
