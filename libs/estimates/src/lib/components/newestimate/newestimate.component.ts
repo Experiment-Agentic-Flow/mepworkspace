@@ -77,7 +77,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.estimates = data;
     });
 
-    if (this.estimateViewModel && !this.estimateViewModel.id) {
+    if (this.estimateViewModel && !this.isExistingEstimate) {
       this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
     }
 
