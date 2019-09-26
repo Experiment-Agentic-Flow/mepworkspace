@@ -21,7 +21,7 @@ export const environment = {
     drawingConvertURI : "https://dev-services.trimbleplatform.ninja/conversions",
     summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
-    mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblem",
+    mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
 
     socketsURI : "wss://dev-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
