@@ -30,6 +30,7 @@ import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
+import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -699,12 +700,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.updateItemCostTypesForFilter();
       }
     }
-    else if (fieldName == "code"){
+    else if (fieldName === ItemFieldNames.code){
       const filter = this.dataItemCode.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
       if (filter) {
-          filter.text = values["code"];
+          filter.text = values[ItemFieldNames.code];
       }
-    } else if (fieldName == "costTypes") {
+    } else if (fieldName === ItemFieldNames.costTypes) {
       this.updateItemCostTypesForFilter();
     }
   }
