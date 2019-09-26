@@ -23,7 +23,7 @@
               <div *ngIf="(mcaaToken$ | async) === undefined">Add MCAA Token</div>
               <div *ngIf="(mcaaToken$ | async) !== undefined">Update MCAA Token</div>
             </button>
-            <div data-test="mcaa-link-date" id="mcaaLinkDate" class="mcaa-link-date" *ngIf="(mcaaLinkDate$ | async) !== undefined">
+            <div data-test="mcaa-link-date" id="mcaaLinkDate" class="mcaa-link-date" *ngIf="(mcaaToken$ | async) !== undefined">
               <div *ngIf="!(mcaaExpired$ | async)">Linked {{mcaaLinkDate$ | async | date:'shortDate'}}</div>
               <div *ngIf="(mcaaExpired$ | async)" class="key-expired">Key expired</div>
             </div>
