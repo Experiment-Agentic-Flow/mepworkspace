@@ -9,6 +9,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Discriminator } from '@hcworkspace/adminpicklist';
 
 class MockRestServiceStub {
 
@@ -139,5 +140,16 @@ describe('SystemhostComponent', () => {
     const res = component.validateCallBackSystemNotTaken( {'value': 'kaboom'});
     expect(res).toBe(true);
   });
+
+  it('should set the discriminator for picklist based on parent system', () => {
+    const system: SystemSetupViewModel = <any>{
+      pickLists: null,
+      discriminator: Discriminator.US
+    };
+    component.onSystemSelected(system);
+    component.addPicklist();
+
+    expect(component.systemSetupViewModel.pickLists[0].discriminator).toBe(system.discriminator);
+  })
 
 });
