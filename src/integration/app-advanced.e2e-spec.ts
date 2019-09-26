@@ -152,7 +152,7 @@ describe('Element Selector', async () => {
     );
   });
 
-  //DROPDOWNS
+  // DROPDOWNS
   it('test initial state of dropdowns', async () => {
     expect(
       await page.getDisciplineFilter().getAttribute(classAttribute)
@@ -222,7 +222,7 @@ describe('Element Selector', async () => {
     ).toContain('dx-list-item-selected');
   });
 
-  //LISTS
+  // LISTS
   it('test if softselection is working good', async () => {
     await page.softSelectionFlow(dxListItem, 1);
     expect(
