@@ -1,14 +1,16 @@
+import { ViewComponent } from './../../components/view/view.component';
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
-import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade, Estimate } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesComponent } from './estimates.component';
 import { RouterTestingModule} from '@angular/router/testing';
 import { Router } from "@angular/router";
 import { of } from 'rxjs';
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+
 
 class MockRouter { public navigate() {}; }
 
@@ -16,7 +18,7 @@ class MockRouter { public navigate() {}; }
   class CreateEstimateStubComponent { }
 
 @Component({ selector: 'mep-view', template: 'content' })
-class ViewEstimatesStubComponent { }
+class ViewEstimatesStubComponent { @Input() allEstimatesCopy: Estimate[]; }
 
 describe('EstimatesComponent', () => {
   let subject: EstimatesComponent;
@@ -34,7 +36,7 @@ describe('EstimatesComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [ RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}) ],
-      declarations: [ EstimatesComponent, CreateEstimateStubComponent, ViewEstimatesStubComponent ],
+      declarations: [ EstimatesComponent, CreateEstimateStubComponent, ViewEstimatesStubComponent],
       providers: [ 
         Store,
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub},
@@ -142,5 +144,25 @@ describe('EstimatesComponent', () => {
       .map(e => e.injector.get(ViewEstimatesStubComponent))[0];
 
     expect(viewEstimateStub).toBeUndefined();
+  });
+
+  
+  describe('allEstimates$', () => {
+    it('should get all estimates and have a created date that we can sort by', () => {
+      const estimateFacadeStub = TestBed.get(EstimatesFacade);
+      spyOnProperty(estimateFacadeStub, 'allEstimates$')
+        .and.returnValue(hot('a|', { a: [
+          { createdDate: new Date(2001, 1, 2) },
+          { createdDate: new Date(2001, 1, 1) },
+          { createdDate: new Date(2001, 1, 3) },
+          { createdDate: new Date(2001, 1, 6) }] }))
+
+
+      expect(estimateFacadeStub.allEstimates$).toBeObservable(hot('a|', { a: [
+        { createdDate: new Date(2001, 1, 2) },
+          { createdDate: new Date(2001, 1, 1) },
+          { createdDate: new Date(2001, 1, 3) },
+          { createdDate: new Date(2001, 1, 6) }] }))
+    });
   });
 });

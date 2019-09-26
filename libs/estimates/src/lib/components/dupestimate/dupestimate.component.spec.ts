@@ -47,24 +47,24 @@ describe('DupestimateComponent', () => {
   });
 
   it('should emit on submit', () => {
-    spyOn(component.duplcateComplete, 'emit');
+    spyOn(component.duplicateComplete, 'emit');
     component.model = new DuplicateEstimateViewModel('a');
     component.duplicateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onFormSubmit({ preventDefault() { } });
     fixture.detectChanges();
-    expect(component.duplcateComplete.emit).toHaveBeenCalled();
+    expect(component.duplicateComplete.emit).toHaveBeenCalled();
 
   })
 
   it('shouid emit on cancel', () => {
-    spyOn(component.duplcateComplete, 'emit');
+    spyOn(component.duplicateComplete, 'emit');
     component.model = new DuplicateEstimateViewModel('a');
     component.duplicateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onCancel();
     fixture.detectChanges();
-    expect(component.duplcateComplete.emit).toHaveBeenCalled();
+    expect(component.duplicateComplete.emit).toHaveBeenCalled();
 
   })
 
