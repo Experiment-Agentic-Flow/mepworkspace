@@ -120,7 +120,7 @@ describe('SystemUpdateComponent', () => {
         createdDate: null,
         modifiedDate: null,
         jobItem: false,
-        discriminator: null
+        discriminator: Discriminator.US
       }],
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
@@ -236,7 +236,7 @@ describe('SystemUpdateComponent', () => {
 
   it('should set the discriminator for picklist based on parent system', () => {
     component.addPicklist(null);
-    expect(component.systemForEstimate.pickLists[0].discriminator).toBeNull();
+    expect(component.systemForEstimate.pickLists[0].discriminator).toBe(component.systemForEstimate.discriminator);
     expect(component.systemForEstimate.pickLists[1].discriminator).toBe(component.systemForEstimate.discriminator);
   })
 
