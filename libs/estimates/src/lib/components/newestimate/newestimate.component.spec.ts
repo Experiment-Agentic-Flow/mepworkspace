@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits } from '@hcworkspace/persist';
 import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -17,8 +17,8 @@ describe('NewestimateComponent', () => {
       loaded$: of(),
       createEstimate: () => { },
       editEstimate: () => { },
-      get estimateCreatePopupVisibleStatus$() {return of (false);},
-      get estimateEditPopupVisibleStatus$() {return of (false);},
+      get estimateCreatePopupVisibleStatus$() { return of(false); },
+      get estimateEditPopupVisibleStatus$() { return of(false); },
     };
 
     const authFacadeStub = {
@@ -257,6 +257,42 @@ describe('NewestimateComponent', () => {
       const emits = [];
       component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
       expect(emits[0]).not.toContain('MCAA Labor');
+    });
+
+    it('ngOnInit - should set the default Labor units to MCAA Labor on a new estimate (no estimate ID)', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date(),
+        mcaaTokenExpired: false
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel("test");
+
+      component.ngOnInit();
+      expect(component.estimateViewModel.laborUnits).toEqual("MCAA Labor");
+    });
+
+    it('ngOnInit - should not update the Labor units to MCAA Labor on an existing estimate (with estimate ID)', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date(),
+        mcaaTokenExpired: false
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.id = "TEST-ID";
+      component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+
+      component.ngOnInit();
+      expect(component.estimateViewModel.laborUnits).toEqual("Trimble Labor");
     });
   });
 });
