@@ -393,17 +393,26 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onSelectCostCenter(selection: ChipSelection) {
-    let newSelection: CostCenterVM[] = [];
-    selection.selected.forEach(chipId => {
-      let index = chipId.indexOf("-");
-      let id = chipId.substr(index + 1);
+    if (selection.addedToDeselected) {
+      selection.addedToDeselected.forEach(chipId => {
+        let index = chipId.indexOf("-");
+        let id = chipId.substr(index + 1);
+        let vm = this.library.costCenters.firstOrDefault(wt => wt.id == id);
+        if (vm)
+          vm.selected = false;
+      });
+    }
+    if (selection.addedToSelected) {
+      selection.addedToSelected.forEach(chipId => {
+        let index = chipId.indexOf("-");
+        let id = chipId.substr(index + 1);
+        let vm = this.library.costCenters.firstOrDefault(wt => wt.id == id);
+        if (vm)
+          vm.selected = true;
+      });
+    }
 
-      let vm = this.library.costCenters.firstOrDefault(wt => wt.id == id);
-      if (vm)
-        newSelection.push(vm);
-    });
-
-    this.itemsContainerComponent.filterCostCenters(newSelection);
+    this.itemsContainerComponent.filterCostCenters();
   }
 
   removeCostCenter(id: string) {
