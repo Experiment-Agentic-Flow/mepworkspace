@@ -1,4 +1,4 @@
-import { Component, EventEmitter, ViewChild, Output, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, ViewChild, Output, AfterViewInit, OnDestroy, OnChanges } from '@angular/core';
 import { DxTextBoxComponent } from 'devextreme-angular';
 import { Observable, of, Subscription } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/persist';
@@ -25,6 +25,7 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
   showBusy$: Observable<boolean>;
   mcaaAuthDetailsSub: Subscription;
   featureToggleData$ = this.licenseService.featureFlagData$;
+  disableSaveButton = true;
 
   @Output() cancelled: EventEmitter<boolean> = new EventEmitter();
   @Output() completedSuccessfully: EventEmitter<boolean> = new EventEmitter();
@@ -47,6 +48,10 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.mcaaAuthDetailsSub.unsubscribe();
+  }
+
+  onValueChanged(e){
+    this.disableSaveButton = this.authenticationCode.trim().length < 1;
   }
 
   ngAfterViewInit() {
