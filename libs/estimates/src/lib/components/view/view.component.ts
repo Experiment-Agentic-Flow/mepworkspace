@@ -1,11 +1,13 @@
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/persist';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
-import { map } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
+import { Observable } from 'rxjs';
+import * as _ from 'lodash';
+ 
 
 @Component({
   selector: 'mep-view',
@@ -13,22 +15,16 @@ import { LogsFacade } from '@hcworkspace/logger';
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit {
+  @Input() allEstimatesCopy: Estimate[];
   searchTerm = '';
   estimatesFilter: { name: string };
-
-  popupVisible: boolean;
-  popupVisibleEdit: boolean;
-  popupVisibleDuplicate: boolean;
-
-  estimates$ = this.estimatesFacade.allEstimates$.pipe(
-    map(estimates =>
-      estimates.sort((a, b) => {
-        return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
-      })
-    )
-  );
+  isCreateEstimatePopupVisible$: Observable<boolean>;
+  isEditEstimatePopupVisible$: Observable<boolean>;
+  isDuplicateEstimatePopupVisible$: Observable<boolean>;
+  
+  editedEstimateId: string;
   estimatesLoaded$ = this.estimatesFacade.loaded$;
-
+  estimateLaborChangeSaving$ = this.estimatesFacade.estimateLaborChangeSaving$;
   selectedEstimate: Estimate;
   selectedIndex: number;
   deleteEstimateIndex: number;
@@ -37,10 +33,11 @@ export class ViewComponent implements OnInit {
   estimateViewModel: EstimateViewModel;
   dupEstimateViewModel: DuplicateEstimateViewModel;
 
-  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute) {}
+  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute) {
+  }
 
   ngOnInit() {
-    this.user  = this.route.snapshot.data['user'];
+    this.user = this.route.snapshot.data['user'];
     // estimates being loaded via resolver service, page should not render if load fails therefore show message
     this.logsFacade.saveLog('Estimates Loaded', 'success');
   }
@@ -52,11 +49,11 @@ export class ViewComponent implements OnInit {
   createEstimate() {
     //console.log("user b = " + this.user);
     this.estimateViewModel = new EstimateViewModel(this.user);
-    this.popupVisible = true;
+    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
+    this.isCreateEstimatePopupVisible$ = this.estimatesFacade.estimateCreatePopupVisibleStatus$;
   }
 
   deleteEstimate(estimate: Estimate) {
-
     const result = custom({
       title: "Delete estimate",
       message: "Are you sure you want to delete the estimate <strong>" + estimate.name + "</strong>? This cannot be undone.",
@@ -71,7 +68,7 @@ export class ViewComponent implements OnInit {
         onClick: (e) => {
           return true;
         }
-      } ],
+      }],
       showTitle: true
     }).show();
 
@@ -83,39 +80,45 @@ export class ViewComponent implements OnInit {
   }
 
   editEstimate(estimate: Estimate) {
+    this.editedEstimateId = estimate.id;
     this.estimateViewModel = { ...estimate };
-    this.popupVisibleEdit = true;
-
+    this.estimatesFacade.setEstimateEditPopupVisibleStatus(true);
+    this.isEditEstimatePopupVisible$ = this.estimatesFacade.estimateEditPopupVisibleStatus$;
     return false;
   }
 
   onEstimateEdited() {
-    this.popupVisibleEdit = false;
+    this.estimatesFacade.setEstimateEditPopupVisibleStatus(false);
   }
 
   onEstimateSaveCanceled() {
-    this.popupVisibleEdit = false;
-    this.popupVisible = false;
+    this.estimatesFacade.setEstimateEditPopupVisibleStatus(false);
+    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(false);
   }
 
   onEstimateCreated() {
-    this.popupVisible = false;
+    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(false);
   }
 
   copyEstimate(estimate) {
     this.dupEstimateViewModel = new DuplicateEstimateViewModel(estimate.id);
-    this.popupVisibleDuplicate = true;
+    this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(true);
+    this.isDuplicateEstimatePopupVisible$ = this.estimatesFacade.estimateDuplicatePopupVisibleStatus$;
   }
 
-  onEstimateDuplicate(estimate : DuplicateEstimateViewModel) {
+  onEstimateDuplicate(estimate: DuplicateEstimateViewModel) {
     if (estimate.duplicate) {
       this.estimatesFacade.duplicateEstimate(estimate);
     }
-    this.popupVisibleDuplicate = false;
-
+    this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
+  }
+  onEstimateDuplicateCanceled() {
+    this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
   }
 
   onFilterChanged(searchTerm: string) {
     this.estimatesFilter = { name: searchTerm };
   }
+
+
 }

@@ -185,7 +185,7 @@ describe('ContentDataService', () => {
     service.searchItemProvided(ITEM);
 
     const emits = [];
-    service.onItemToSearch.subscribe(message => {
+    service.onItemToSearch$.subscribe(message => {
       emits.push(message);
     });
     expect(emits[0]).toEqual(ITEM);
