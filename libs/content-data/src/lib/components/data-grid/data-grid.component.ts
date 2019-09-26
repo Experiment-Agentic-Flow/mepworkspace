@@ -31,13 +31,15 @@ export class DataGridComponent implements OnInit {
     this.showGridSpinner$ = this.contentDataService.showGridSpinner$;
     this.searchResults$
       .pipe(
-        map(results => {
-          if (results) {
-            this.contentDataService.showGridSpinner(false);
-          }
-          if (results.length == 0) {
+         map(results => {
+          this.contentDataService.showGridSpinner(false);
+          if ((results == null)) {           
             this.contentDataService.setNoDataGridText('No results found');
-          }
+          } else{
+            if (results.length == 0) {
+            this.contentDataService.setNoDataGridText('No results found');
+            }
+          }      
         })
       )
       .subscribe();
@@ -54,10 +56,15 @@ export class DataGridComponent implements OnInit {
     this.contentDataFacade.itemDetails$
       .pipe(
         map(result => {
-          this.itemDetails = result;
-          this.itemDetailsEvent.emit(this.itemDetails);
-          this.contentDataService.showItemDetails(true);
-          this.contentDataService.showDetailsSpinner(false);
+          if (!(result == null)) {
+            this.itemDetails = result;
+            this.itemDetailsEvent.emit(this.itemDetails);
+            this.contentDataService.showItemDetails(true);
+            this.contentDataService.showDetailsSpinner(false);
+          } else {
+            this.contentDataService.showDetailsSpinner(false);
+            this.contentDataService.showItemDetails(false);
+          }
         })
       )
       .subscribe();
