@@ -346,16 +346,14 @@ describe('TreeViewComponent', () => {
       [
         {
           manufacturersSubscription: new Subscription(),
-          loadingScreenSubscription: new Subscription(),
-          noContentWarning: new Subscription()
+          loadingScreenSubscription: new Subscription()
         },
         false
       ],
       [
         {
           manufacturersSubscription: undefined,
-          loadingScreenSubscription: undefined,
-          noContentWarning: undefined
+          loadingScreenSubscription: undefined
         },
         true
       ]
@@ -363,11 +361,9 @@ describe('TreeViewComponent', () => {
     .it('test on destroy', (input, subscriptionsAreEmpty) => {
       component.manufacturersSubscription = input.manufacturersSubscription;
       component.loadingScreenSubscription = input.loadingScreenSubscription;
-      component.noContentWarning = input.noContentWarning;
       if (!subscriptionsAreEmpty) {
         spyOn(component.manufacturersSubscription, 'unsubscribe');
         spyOn(component.loadingScreenSubscription, 'unsubscribe');
-        spyOn(component.noContentWarning, 'unsubscribe');
       }
 
       component.ngOnDestroy();
@@ -379,7 +375,6 @@ describe('TreeViewComponent', () => {
         expect(
           component.loadingScreenSubscription.unsubscribe
         ).toHaveBeenCalled();
-        expect(component.noContentWarning.unsubscribe).toHaveBeenCalled();
       }
     });
 
