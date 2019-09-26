@@ -46,14 +46,14 @@
 <dx-popup [width]="400" [height]="664" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [visible]="isCreateEstimatePopupVisible$ | async" id="popupCreateEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
-    <mep-newestimate *ngIf="popupVisible" [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
+    <mep-newestimate *ngIf="isCreateEstimatePopupVisible$ | async" [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>
 
 <dx-popup [width]="400" [height]="664" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [visible]="isEditEstimatePopupVisible$ | async" id="popupEditEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
-    <mep-newestimate *ngIf="popupVisibleEdit" [estimateViewModel]="estimateViewModel" (saved)="onEstimateEdited()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
+    <mep-newestimate *ngIf="isEditEstimatePopupVisible$ | async" [estimateViewModel]="estimateViewModel" (saved)="onEstimateEdited()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>
 
