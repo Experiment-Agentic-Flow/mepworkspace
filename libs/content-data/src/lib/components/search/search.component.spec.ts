@@ -12,7 +12,10 @@ describe('SearchComponent', () => {
   let fixture: ComponentFixture<SearchComponent>;
 
   const contentDataService: ContentDataService = <any>{
-    get onItemToSearch() {
+    get onItemToSearch$() {
+      return of();
+    },
+    get searchItemStatus$() {
       return of();
     },
     searchBuildingData() {

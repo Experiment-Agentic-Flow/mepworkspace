@@ -1,13 +1,12 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate, EstimateViewModel } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Component, Input, Pipe, PipeTransform } from '@angular/core';
-import { hot } from 'jasmine-marbles';
+import { Component, Input, Pipe, PipeTransform, Directive } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -23,6 +22,13 @@ class NewEstimateStubComponent {
 @Pipe({ name: 'contains' })
 class ContainsPipeStub implements PipeTransform {
   transform(list: any[], filter: any) {}
+}
+
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+  @Input() mepBusyPosition;
 }
 
 describe('ViewComponent', () => {
@@ -46,6 +52,9 @@ describe('ViewComponent', () => {
       get selectedEstimates$() { return of([]); },
       get loaded$() { return of(); },
       get allEstimates$() { return of([]); },
+      setEstimateCreatePopupVisibleStatus: () => {},
+      setEstimateEditPopupVisibleStatus: () => {},
+      setEstimateDuplicatePopupVisibleStatus: () => {},
       loadAll() { },
       createEstimate() { },
       editEstimate() { },
@@ -54,16 +63,7 @@ describe('ViewComponent', () => {
       saveEstimates() { },
     };
 
-    const configureMaterialFacadeStub = <any> {
-      get allConfigure$() { return of([]); },
-      get configureCount$() { return of([]); },
-      get loaded$() { return of(); },
-      loadAllConfigureMaterialByEstimate() { },
-      createConfigure() {},
-      deleteConfigure() {},
-      editConfigure() {},
-    };
-
+  
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
@@ -72,7 +72,7 @@ describe('ViewComponent', () => {
         DevextremeTestDoublesModule,
         UiCommonModule
       ],
-      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent)],
+      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
@@ -105,31 +105,10 @@ describe('ViewComponent', () => {
       testFixture.detectChanges();
 
       expect(subject.estimatesLoaded$).toBeTruthy();
-      expect(subject.estimates$).toBeTruthy();
+      expect(subject.estimateLaborChangeSaving$).toBeFalsy();
+      expect(estimateFacadeStub.allEstimates$).toBeTruthy();
     });
   });
-
-  describe('estimates$', () => {
-    it('should sort estimates by created date desc', () => {
-      const estimateFacadeStub = TestBed.get(EstimatesFacade);
-      spyOnProperty(estimateFacadeStub, 'allEstimates$')
-        .and.returnValue(hot('a|', { a: [
-          { createdDate: new Date(2001, 1, 2) },
-          { createdDate: new Date(2001, 1, 1) },
-          { createdDate: new Date(2001, 1, 3) },
-          { createdDate: new Date(2001, 1, 6) }] }))
-
-      const subject = TestBed.createComponent(ViewComponent).componentInstance;
-
-      expect(subject.estimates$).toBeObservable(hot('a|', { a: [
-        { createdDate: new Date(2001, 1, 6) },
-        { createdDate: new Date(2001, 1, 3) },
-        { createdDate: new Date(2001, 1, 2) },
-        { createdDate: new Date(2001, 1, 1) }
-      ] }));
-    });
-  });
-
 
   it('should provide a filter that filters on estimate name set to the search search term', () => {
 
@@ -142,35 +121,122 @@ describe('ViewComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(containsSpy).toHaveBeenCalledWith([], { name: 'filter'})
+    expect(containsSpy).toHaveBeenCalledWith(undefined, { name: 'filter'})
   });
 
-  it('should set popup visible to true when onEstimateCreated is called', () => {
-    component.createEstimate();
-    expect(component.popupVisible).toEqual(true);
-
-  });
-
-  it('should set popup visible to false when onEstimateEdited is called', () => {
-    component.onEstimateEdited();
-    expect(component.popupVisibleEdit).toEqual(false);
-
-  });
 
   it('should set popup visible to false when onEstimateCreated() is called', () => {
-    component.popupVisible = true;
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateCreatePopupVisibleStatus$ = of(false);
+    const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
 
     component.onEstimateCreated();
-    expect(component.popupVisible).toEqual(false);
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isCreateEstimatePopupVisible$).toBeUndefined();
+  });
+
+  it('should set popup visible to true when createEstimate() is called', () => {
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateCreatePopupVisibleStatus$ = of(true);
+    const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
+
+    component.createEstimate();
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isCreateEstimatePopupVisible$).toBeDefined();
+
+    let isVisible = false;
+    component.isCreateEstimatePopupVisible$.subscribe(data => (isVisible = data));
+    expect(isVisible).toBeTruthy();
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {
-    component.popupVisible = true;
-    component.popupVisibleEdit = true;
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateCreatePopupVisibleStatus$ = of(false);
+    const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
 
     component.onEstimateSaveCanceled();
-    expect(component.popupVisible).toEqual(false);
-    expect(component.popupVisibleEdit).toEqual(false);
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isCreateEstimatePopupVisible$).toBeUndefined();
+  });
+
+ 
+  it('should set popup visible to false when onEstimateDuplicate() is called', () => {
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateDuplicatePopupVisibleStatus$ = of(false);
+    const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
+    const estimate = new DuplicateEstimateViewModel('bandit');
+    component.onEstimateDuplicate(estimate);
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isDuplicateEstimatePopupVisible$).toBeUndefined();
+  });
+
+  it('should set popup visible to true when createEstimate() is called', () => {
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateDuplicatePopupVisibleStatus$ = of(true);
+    const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
+    const estimate = new DuplicateEstimateViewModel('bandit');
+    component.copyEstimate(estimate);
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isDuplicateEstimatePopupVisible$).toBeDefined();
+
+    let isVisible = false;
+    component.isDuplicateEstimatePopupVisible$.subscribe(data => (isVisible = data));
+    expect(isVisible).toBeTruthy();
+  });
+
+  it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateDuplicatePopupVisibleStatus$ = of(false);
+    const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
+
+    component.onEstimateDuplicateCanceled();
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isDuplicateEstimatePopupVisible$).toBeUndefined();
+  });
+
+
+  it('should set popup visible to false when onEstimateEdited() is called', () => {
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateEditPopupVisibleStatus$ = of(false);
+    const setItemSpy = spyOn(service, 'setEstimateEditPopupVisibleStatus');
+
+    component.onEstimateEdited();
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isEditEstimatePopupVisible$).toBeUndefined();
+  });
+
+
+  it('should set popup visible to true when editEstimate() is called', () => {
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateEditPopupVisibleStatus$ = of(true);
+    const setItemSpy = spyOn(service, 'setEstimateEditPopupVisibleStatus');
+    const estimate = new EstimateViewModel('bandit');
+    component.editEstimate(estimate);
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isEditEstimatePopupVisible$).toBeDefined();
+
+    let isVisible = false;
+    component.isEditEstimatePopupVisible$.subscribe(data => (isVisible = data));
+    expect(isVisible).toBeTruthy();
+
+  });
+
+  it('should set popup visible and popupVisibleEdit to false when onEstimateEdited() is called of', () => {
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateEditPopupVisibleStatus$ = of(false);
+    const setItemSpy = spyOn(service, 'setEstimateEditPopupVisibleStatus');
+
+    component.onEstimateEdited();
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isEditEstimatePopupVisible$).toBeUndefined();
+
+
+    service.estimateCreatePopupVisibleStatus$ = of(false);
+    const setItemSpCreate = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
+
+    component.onEstimateCreated();
+    expect(setItemSpCreate).toHaveBeenCalled();
+    expect(component.isCreateEstimatePopupVisible$).toBeUndefined();
 
   });
 
@@ -194,29 +260,13 @@ describe('ViewComponent', () => {
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
-    // const configureMaterialFacadeStub = TestBed.get(ConfigureMaterialFacade);
-    // spyOn(configureMaterialFacadeStub, 'loadAllConfigureMaterialByEstimate').and.callThrough();
-    component.selectEstimate("1");
 
-    expect(component.estimates$).toBeTruthy();
+    component.selectEstimate("1");
+    
+    expect(estimateFacadeStub.selectedEstimates$).toBeTruthy();
     component.selectedEstimate = estimate;
     component.selectedIndex = index;
     fixture.detectChanges();
-  });
-
-  it('editEstimate should edit an Estimate when called', () => {
-    component.popupVisibleEdit = false;
-    const estimate = new EstimateViewModel('smokey');
-
-
-    const estimateFacadeStub = TestBed.get(EstimatesFacade);
-    spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
-
-    component.editEstimate(estimate);
-    // expect(component.estimtateEditFormValues).toEqual(estimate);
-    expect(component.popupVisibleEdit).toEqual(true);
-    fixture.detectChanges();
-
   });
 
   it('should open a dialog on deleteEstimate', () => {

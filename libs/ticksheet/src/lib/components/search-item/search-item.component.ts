@@ -35,7 +35,7 @@ export class SearchItemComponent implements OnInit {
   }
 
   initSearchTerm() {
-    this.ticksheetService.onItemToSearch.subscribe(message => {
+    this.ticksheetService.onItemToSearch$.subscribe(message => {
       this.searchItem.searchTerm = message;
       this.createItemText = this.searchItem.searchTerm;
     });
