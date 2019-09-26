@@ -583,11 +583,11 @@ export class PropertiesTableComponent implements OnInit {
   }
 
   /**
-   * results displayed
+   * no results displayed
    */
   noResultsDisplayed(index: number): boolean {
     const searchResult = this.getListComponent(index);
-    return (
+    return !!(
       searchResult &&
       searchResult.items.length === 0 &&
       searchResult.noDataText === this.translate.instant(util.noResults)
