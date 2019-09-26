@@ -26,6 +26,8 @@ export class EstimatesFacade {
 
   selectedEstimatePhysicalDrawings$ = this.store.select(estimatesQuery.getSelectedEstimatePhysicalDrawings);
 
+  estimateLaborChangeSaving$ = this.store.select(estimatesQuery.getEstimateLaborChangeSaving);
+
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
   loadAll() {

@@ -1,12 +1,12 @@
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/persist';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
-import { map } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable } from 'rxjs';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-view',
@@ -14,21 +14,16 @@ import { Observable } from 'rxjs';
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit {
+  @Input() allEstimatesCopy: Estimate[];
   searchTerm = '';
   estimatesFilter: { name: string };
   isCreateEstimatePopupVisible$: Observable<boolean>;
   isEditEstimatePopupVisible$: Observable<boolean>;
   isDuplicateEstimatePopupVisible$: Observable<boolean>;
-
-  estimates$ = this.estimatesFacade.allEstimates$.pipe(
-    map(estimates =>
-      estimates.sort((a, b) => {
-        return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
-      })
-    )
-  );
+  
+  editedEstimateId: string;
   estimatesLoaded$ = this.estimatesFacade.loaded$;
-
+  estimateLaborChangeSaving$ = this.estimatesFacade.estimateLaborChangeSaving$;
   selectedEstimate: Estimate;
   selectedIndex: number;
   deleteEstimateIndex: number;
@@ -51,7 +46,7 @@ export class ViewComponent implements OnInit {
 
   createEstimate() {
     this.estimateViewModel = new EstimateViewModel(this.user);
-    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);  
+    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
     this.isCreateEstimatePopupVisible$ = this.estimatesFacade.estimateCreatePopupVisibleStatus$;
   }
 
@@ -82,6 +77,7 @@ export class ViewComponent implements OnInit {
   }
 
   editEstimate(estimate: Estimate) {
+    this.editedEstimateId = estimate.id;
     this.estimateViewModel = { ...estimate };
     this.estimatesFacade.setEstimateEditPopupVisibleStatus(true);
     this.isEditEstimatePopupVisible$ = this.estimatesFacade.estimateEditPopupVisibleStatus$;
@@ -94,16 +90,16 @@ export class ViewComponent implements OnInit {
 
   onEstimateSaveCanceled() {
     this.estimatesFacade.setEstimateEditPopupVisibleStatus(false);
-    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(false);  
+    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(false);
   }
 
   onEstimateCreated() {
-    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(false);  
+    this.estimatesFacade.setEstimateCreatePopupVisibleStatus(false);
   }
 
   copyEstimate(estimate) {
     this.dupEstimateViewModel = new DuplicateEstimateViewModel(estimate.id);
-    this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(true);  
+    this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(true);
     this.isDuplicateEstimatePopupVisible$ = this.estimatesFacade.estimateDuplicatePopupVisibleStatus$;
   }
 
@@ -111,11 +107,11 @@ export class ViewComponent implements OnInit {
     if (estimate.duplicate) {
       this.estimatesFacade.duplicateEstimate(estimate);
     }
-    this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);  
+    this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
   }
 
   onEstimateDuplicateCanceled() {
-    this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);  
+    this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
   }
 
   onFilterChanged(searchTerm: string) {

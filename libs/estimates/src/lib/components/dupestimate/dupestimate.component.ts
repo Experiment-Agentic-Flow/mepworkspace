@@ -14,7 +14,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   @ViewChild(DxFormComponent, { static: true }) duplicateForm: DxFormComponent;
   @ViewChild("nameTextBox", { static: true }) nameTextBoxInstance: DxSelectBoxComponent;
   @Input() model: DuplicateEstimateViewModel;
-  @Output() duplcateComplete: EventEmitter<DuplicateEstimateViewModel> = new EventEmitter();
+  @Output() duplicateComplete: EventEmitter<DuplicateEstimateViewModel> = new EventEmitter();
 
   constructor(private estimateFacade: EstimatesFacade) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
@@ -37,7 +37,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       const copy = { ...this.model };
       copy.duplicate = true;
       this.duplicateForm.instance.resetValues();
-      this.duplcateComplete.emit(copy);
+      this.duplicateComplete.emit(copy);
     }
   }
   
@@ -67,7 +67,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
     const copy = { ...this.model };
     copy.duplicate = false;
     this.duplicateForm.instance.resetValues();
-    this.duplcateComplete.emit(copy);
+    this.duplicateComplete.emit(copy);
   }
 
   spyDuplicateEstimatePopupVisible() {
