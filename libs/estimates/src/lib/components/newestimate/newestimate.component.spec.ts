@@ -17,8 +17,8 @@ describe('NewestimateComponent', () => {
       loaded$: of(),
       createEstimate: () => { },
       editEstimate: () => { },
-      get estimateCreatePopupVisibleStatus$() {return of (false);},
-      get estimateEditPopupVisibleStatus$() {return of (false);},
+      get estimateCreatePopupVisibleStatus$() { return of(false); },
+      get estimateEditPopupVisibleStatus$() { return of(false); },
     };
 
     const authFacadeStub = {
@@ -259,7 +259,7 @@ describe('NewestimateComponent', () => {
       expect(emits[0]).not.toContain('MCAA Labor');
     });
 
-    it('NgOninit - should set the Default Labor units to MCAA Labor on a new estimate (no estimate ID)', () => {
+    it('ngOnInit - should set the default Labor units to MCAA Labor on a new estimate (no estimate ID)', () => {
       const authFacade: AuthFacade = TestBed.get(AuthFacade);
       authFacade.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
@@ -271,14 +271,12 @@ describe('NewestimateComponent', () => {
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
       component.estimateViewModel = new EstimateViewModel("test");
-    
 
       component.ngOnInit();
-
       expect(component.estimateViewModel.laborUnits).toEqual("MCAA Labor");
     });
 
-    it('NgOninit - should not update the Labor units to MCAA Labor on an existing estimate (with estimate ID)e', () => {
+    it('ngOnInit - should not update the Labor units to MCAA Labor on an existing estimate (with estimate ID)', () => {
       const authFacade: AuthFacade = TestBed.get(AuthFacade);
       authFacade.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
@@ -294,10 +292,7 @@ describe('NewestimateComponent', () => {
       component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
 
       component.ngOnInit();
-
       expect(component.estimateViewModel.laborUnits).toEqual("Trimble Labor");
     });
-
-   
   });
 });
