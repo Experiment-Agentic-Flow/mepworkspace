@@ -46,7 +46,7 @@ export class ContentDataService {
 
   private noDataGridTextSource: BehaviorSubject<string> = new BehaviorSubject('');
   noDataGridText$ = this.noDataGridTextSource.asObservable();
-  
+
   private tsiItemCodeSource: BehaviorSubject<string> = new BehaviorSubject(null);
   tsiItemCode$ = this.tsiItemCodeSource.asObservable();
 
@@ -90,6 +90,7 @@ export class ContentDataService {
 
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
     return this.contentDataStateService.isUkLicense$.pipe(
+      take(1),
       switchMap(isUkLicense => {
         if (isUkLicense) {
           return this.luckinsSearchService.getItemDetails(itemId);
