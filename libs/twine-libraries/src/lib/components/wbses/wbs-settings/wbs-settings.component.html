@@ -5,7 +5,7 @@
       <text-input [id]="'name-'" [textInput]="name" bind-placeHolder="'Enter a name...'"
         i18n-bind-placeHolder="Placeholder for Header Name@@WbsSettingsComponent_WbsNamePlaceholder"
         [isCssMedium]="true" [maxLength]="consts.maxLengths.WbsName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
-        [escapeKeyReverts]="true" (editingComplete)="changeName()"[restoreFocusOnError]="false">
+        [escapeKeyReverts]="true" (editingComplete)="changeName()"[restoreFocusOnError]="false" [disabled]="disabled">
       </text-input>
     </h1>
   </div>
@@ -42,7 +42,7 @@
             <div>Allow sharing of Wbs Table</div>
             <div class="custom-control custom-switch align-self-end" [ngClass]="{ 'toggle-focused' : onlineFocused }">
               <input id="toggleOnlineSwitch" type="checkbox" class="custom-control-input" tabindex="0"
-                [disabled]="name.hasError || getErrorLevel!=null" [ngModel]="wbsType.isOnline" (change)="toggleOnline()"
+                 [ngModel]="wbsType.isOnline" (change)="toggleOnline()"
                 (keyup)="onKeyUpOnline($event)" (focus)="onlineFocused=true" (focusout)="onlineFocused=false" />
               <label class="custom-control-label" for="toggleOnlineSwitch" style="cursor:pointer;">
                 <!-- No label here.  It always goes on the right and we want a left lable. -->
@@ -71,7 +71,7 @@
           Hierarchy Levels</label>
           <div class="total-hierarchy">Total Number of Hierarchies</div>
         <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="durationLogic" [minimumValue]="1" minusButtonDisabled="true" plusButtonDisabled="true" inputDisabled="true"
-          style="cursor:pointer;width:70%;opacity:0.5;">
+          style="width:70%;opacity:0.5;">
         </plusminus-text-input>
       </div>
     </div>

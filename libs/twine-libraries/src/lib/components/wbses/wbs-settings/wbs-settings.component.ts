@@ -52,6 +52,7 @@ export class WbsSettingsComponent implements OnInit {
       }
     }
   }
+  disabled : boolean = true;
   public name = new TextInputLogic();
   public durationLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
   public levels: HierarchyLevel[] = [];
@@ -124,6 +125,7 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   beginEdit() {
+    this.disabled = false;
     if (this.getErrorLevel == null) {
       this.name.focused = true;
       this.focusHelper.requestFocusOnId('name-');
@@ -194,8 +196,9 @@ export class WbsSettingsComponent implements OnInit {
       //Set it Back
       this.name.value = this.name.value.trim();
     }
-
+    this.disabled =  true;
     return !nameInUse1;
+    
   }
 
   changeName() {
@@ -204,6 +207,7 @@ export class WbsSettingsComponent implements OnInit {
       patch.replace('/name', this.name.value.trim());
 
       this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
+      this.disabled= true;
     }
   }
 
