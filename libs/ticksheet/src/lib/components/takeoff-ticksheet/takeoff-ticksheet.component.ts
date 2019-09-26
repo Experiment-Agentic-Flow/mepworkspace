@@ -374,6 +374,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
      e.cancel = true;
      e.isEditing = false;
     }
+    else if(this.addRowInit){
+      e.cancel = true;
+      e.isEditing = false;
+    }
 
     this.editIndex = e.component.getRowIndexByKey(e.key);
 
@@ -553,6 +557,7 @@ endRun() {
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
     this.isEditing = false;
+    this.addRowInit = false;
   }
 
   deleteRow(event, data) {
@@ -578,6 +583,7 @@ endRun() {
       this.takeoffTicksheetCanvasEvent.emit({ command: command, commandArgs: commandArgs, message: null });
     }
     this.isEditing = false;
+    this.addRowInit = false;
     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
   }
 
@@ -592,6 +598,7 @@ endRun() {
       }
       this.clearPendingRunValues();
       this.isEditing = false;
+      this.addRowInit = false;
       this.ref.detectChanges();
     }
   }
@@ -644,6 +651,7 @@ endRun() {
 
     this.userQuantityEdit = false;
     this.isEditing = false;
+    this.addRowInit = false;
     //devnote: endrun is a canvas command instruction
     //so this does not prevent the ticksheet quantity manual
     //entry of a 0 or negative value
