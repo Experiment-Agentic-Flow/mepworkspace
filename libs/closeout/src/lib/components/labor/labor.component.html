@@ -102,12 +102,15 @@
       </div>
     </div>
     <div *ngIf="crewRateVisible" class="row">
-      <div class="col-12">
+      <mep-directlabor [currencyCode]="currencyCode" (saveLabor)="onSaveLabor($event)">
+
+      </mep-directlabor>
+      <!-- <div class="col-12">
         <mep-blendedrate [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
           (saveLabor)="onSaveLabor($event)"></mep-blendedrate>
         <mep-crewrate [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
           (saveLabor)="onSaveLabor($event)"></mep-crewrate>
-      </div>
+      </div> -->
     </div>
 
     <div *ngIf="indirectLaborVisible" class="row">
