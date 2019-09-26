@@ -26,22 +26,22 @@ export class SearchComponent implements OnInit {
 
   ngOnInit() {
     this.initSearchTerm();
-    this.spySearchPopupVisible()
+    this.spySearchPopupVisible();
   }
 
   spySearchPopupVisible() {
     this.contentDataService.searchItemStatus$.pipe(
-      watch('Search Item Popup Visible', 500),
-      takeWhile(() => this.alive)
-    ).subscribe(searchPopupVisible => {
-      if (searchPopupVisible) {
-        setTimeout(() => {
-          this.searchTermTextBoxInstance.instance.focus();
-        }, 1000);
-      }
-    })
+        watch('Search Item Popup Visible', 500),
+        takeWhile(() => this.alive)
+      ).subscribe(searchPopupVisible => {
+        if (searchPopupVisible) {
+          setTimeout(() => {
+            this.searchTermTextBoxInstance.instance.focus();
+          }, 1000);
+        }
+      });
   }
-  
+
   initSearchTerm() {
     this.contentDataService.onItemToSearch$.pipe(takeWhile(() => this.alive)).subscribe(message => {
       this.searchItem.searchTerm = message;
@@ -54,7 +54,7 @@ export class SearchComponent implements OnInit {
     this.contentDataService.showGridSpinner(true);
     this.contentDataService.showItemDetails(false);
 
-    const catalogBody: DataFilter = {     
+    const catalogBody: DataFilter = {
       searchWords: this.searchItem.searchTerm,
       unitsOriginID: this.searchItem.unitsOriginID ? 1 : null,
       manufacturerID: this.searchItem.manufacturerID
@@ -62,13 +62,15 @@ export class SearchComponent implements OnInit {
     this.facade.loadAll(catalogBody);
   }
 
- 
-  resetForm() {   
-   this.searchForm.instance.resetValues();  
+
+  resetForm() {
+    this.searchForm.instance.resetValues();
   }
 
   ngOnDestroy() {
-      this.alive = false;
+    this.alive = false;
+    //resets tsiItemCode or fittingEntryId behaviour subjects when search is closed
+    this.contentDataService.setItemEntryId(null);
   }
 
 }
