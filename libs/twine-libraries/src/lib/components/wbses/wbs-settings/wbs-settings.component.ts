@@ -88,6 +88,7 @@ export class WbsSettingsComponent implements OnInit {
 
         if (this.wbsType.id === updatedWbsType.id) {
           this.wbsType.name = updatedWbsType.name;
+          this.wbsType.isOnline = updatedWbsType.isOnline;
           this.name.setInitialValue(this.wbsType.name);
         } else {
           let index = this.wbsHierarchies.findIndex(wh => wh.id === updatedWbsType.id);
@@ -129,7 +130,7 @@ export class WbsSettingsComponent implements OnInit {
     }
   }
 
-  onTabKeyEsc(event: KeyboardEvent) {
+  onTabKeyEvent(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.beginEdit();
     }
