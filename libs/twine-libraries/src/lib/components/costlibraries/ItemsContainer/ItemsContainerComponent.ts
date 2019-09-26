@@ -53,7 +53,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     // Total width = 1300px; paddings include 40 (left) and 36 (right)
     public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: string}[] = [
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
-        {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
+        {fieldName: ItemFieldNames.code, fieldDisplayName: "Item Code", width: "12%"},//150
         {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
         {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
