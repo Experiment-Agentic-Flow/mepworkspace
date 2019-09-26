@@ -53,15 +53,6 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
     this.authenticationCodeTextBox.instance.focus();
   }
 
-  private isValidMcaaTokenFormat(){
-    var lettersAndNumbers = /^[0-9a-zA-Z]+$/;
-    return this.authenticationCode.match(lettersAndNumbers) !== null && this.authenticationCode.length === 32;
-  }
-
-  valueChanged(e) {
-    this.validMcaaTokenFormat = this.isValidMcaaTokenFormat();
-  }
-
   resetWizard() {
     this.wizardState = 'Initial';
   }
@@ -82,6 +73,7 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
   }
 
   onSave() {
+    this.authenticationCode = this.authenticationCode.trim();
     this.wizardState = 'Authenticating';
     this.showBusy$ = of(true);
     this.authFacade.authenticateMcaaToken({
