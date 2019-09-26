@@ -126,10 +126,13 @@ export class WbsSettingsComponent implements OnInit {
 
   beginEdit() {
     this.disabled = false;
-    if (this.getErrorLevel == null) {
-      this.name.focused = true;
-      this.focusHelper.requestFocusOnId('name-');
-    }
+
+    setTimeout(()=>{
+      if (this.getErrorLevel == null) {
+        this.name.focused = true;
+        this.focusHelper.requestFocusOnId('name-');
+      }
+    })
   }
 
   onTabKeyEvent(event: KeyboardEvent) {

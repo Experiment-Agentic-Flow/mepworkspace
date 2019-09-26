@@ -18,7 +18,7 @@
               <!-- font buttons -->
               <icon-button id="wbs-settings" fontIcon="true" shouldShowCircle="false" icon="settings"
                 class="library-icon" i18n-title="Settings@@Settings" title="Settings" style="margin-right: 15px"
-                (onButton)="settingsPanel.show()">
+                (onButton)="openSettings()">
               </icon-button>
               <!-- Action buttons -->
               <primary-button class="section-action" [ngClass]="hasWbsError?'disableClickEvent':'enableClickEvent'"
@@ -68,7 +68,7 @@
         <span hidden id="Generic_Wbses" i18n="@@Generic_Wbses">WORK BREAKDOWN STRUCTURES</span>
       </ng-container>
     </div>
-    <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left">
-      <hcworkspace-wbssettings *ngIf="wbsTypeData" [wbsSettingsData]="wbsSettings"></hcworkspace-wbssettings>
+    <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" (close)="onCloseSettings()">
+      <hcworkspace-wbssettings *ngIf="showSettings" [wbsSettingsData]="wbsSettings"></hcworkspace-wbssettings>
     </side-panel>
   </div>
