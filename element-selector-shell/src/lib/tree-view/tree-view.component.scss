@@ -8,37 +8,27 @@
   color: $col_trimble_gray;
 }
 
-<<<<<<< Updated upstream
 ::ng-deep
   .dx-treeview
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
   > .dx-treeview-item:not(:hover) {
   background-color: $col_trimble_blue_light !important;
 }
-=======
-// ::ng-deep
-//   .dx-treeview
-//   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
-//   > .dx-treeview-item:not(:hover) {
-//   background-color: $col_white !important;
-// }
->>>>>>> Stashed changes
 
 ::ng-deep
   .dx-treeview
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
   > .dx-treeview-item.selected-tree-item {
   background-color: $col_trimble_blue_mid !important;
-  
 }
 
-// ::ng-deep
-//   .dx-treeview
-//   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
-//   > .dx-treeview-item:not(:hover)
-//   * {
-//   color:black !important; //////////////////////////////////////////////////
-// }
+::ng-deep
+  .dx-treeview
+  .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
+  > .dx-treeview-item:not(:hover)
+  * {
+  color: $col_white !important;
+}
 
 ::ng-deep
   .dx-treeview
@@ -46,7 +36,6 @@
   > .dx-treeview-item.selected-tree-item
   * {
   color: $col_white !important;
-  font-weight: bold;
 }
 
 .tree {
@@ -95,17 +84,16 @@
           font-weight: bold;
         }
 
-        // .selected-tree-item:hover {
-        //   background-color: $col_trimble_blue_mid;
-        //   color: $col_white !important;
-        // }
+        .selected-tree-item:hover {
+          background-color: $col_trimble_blue_mid;
+          color: $col_white !important;
+        }
 
         .dx-treeview-item:not(.selected-tree-item):hover {
           background-color: $col_trimble_blue_light;
           color: $col_white !important;
         }
 
-   
         .dx-treeview-item {
           padding: 0 6px;
           min-height: 0;
@@ -163,12 +151,7 @@
 }
 
 .dx-empty-collection {
-<<<<<<< Updated upstream
   ::ng-deep .dx-treeview-search {
-=======
-  padding-left: 0px !important;
-  ::ng-deep.dx-treeview-search {
->>>>>>> Stashed changes
     border: 1px solid $col_trimble_red !important;
   }
 }
@@ -213,7 +196,6 @@
     color: $col_trimble_gray;
   }
 }
-<<<<<<< Updated upstream
 
 ::ng-deep .dx-treeview-with-search > .dx-scrollable {
   height: calc(100% - 29px) !important;
@@ -234,6 +216,3 @@
 .dx-list-search.dx-state-focused:not(.border-red) {
   border: 1px solid $col_trimble_blue_mid !important;
 }
-=======
-
->>>>>>> Stashed changes
