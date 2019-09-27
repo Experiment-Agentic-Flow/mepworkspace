@@ -56,69 +56,69 @@ describe('Element Selector', async () => {
     await page.getTabResetClick().click();
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(page.getFittingsFilter().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(page.selectSearchBox(0)).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(page.getTreeView().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(page.selectSearchBox(1)).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(
       page.getSelectablePropertiesById(0).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(page.selectSearchBox(2)).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(
       page.getSelectablePropertiesById(1).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(page.selectSearchBox(3)).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(
       page.getSelectablePropertiesById(2).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(page.getPlaceButton().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
 
     await browser.driver.sleep(sleepTime);
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(page.getCancelButton().getAttribute(classAttribute)).toContain(
       dxStateFocused
