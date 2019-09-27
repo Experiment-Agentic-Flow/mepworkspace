@@ -17,10 +17,12 @@
             [isExpanded]="isExpanded"
             [active]="active"
             (fieldChanged)="itemFieldChanged(itemRow, $event)" 
-            (costItemAdded)="costItemAdded(itemRow, $event)" 
-            (costItemRemoved)="costItemRemoved(itemRow, $event)"
-            (focusChanged)="focusChanged(itemRow, $event)">
+            (focusChanged)="focusChanged(itemRow, $event)"
+            (window:resize)="onResize()">
         </item-form-item-row>
+        <!-- (costItemAdded)="costItemAdded(itemRow, $event)" 
+        (costItemRemoved)="costItemRemoved(itemRow, $event)" -->
+
         <div id="irmm-{{itemRow.id}}" style="width: 36px; margin-right: 5px">
             <more-menu [items]="menuItems" (onItem)="moreClicked($event)"></more-menu>
         </div>

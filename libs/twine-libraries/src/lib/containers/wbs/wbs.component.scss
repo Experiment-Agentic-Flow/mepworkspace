@@ -63,6 +63,14 @@
   pointer-events: all;
 }
 
+.drop-shadow-left{
+  top: 0; 
+  right: 0;
+  z-index: 1001;
+  margin-top: 87px;
+  padding-bottom: 100px;
+}
+
 .wbs-row-header{
   background-color: #F9F9FB; 
   margin-left: 15px; 

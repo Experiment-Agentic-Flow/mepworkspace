@@ -35,8 +35,8 @@
         "greyedOutListItem": "rgba(211, 211, 211, 1)"
     },
     "expandCollapseIcon": {
-        "expand": "ticons ticons-chevron_right",
-        "collapse": "ticons ticons-chevron_down"
+        "collapse": "ticons ticons-chevron_right",
+        "expand": "ticons ticons-chevron_down"
     },
     "buttonText": {
         "newTable": "Create New Table",

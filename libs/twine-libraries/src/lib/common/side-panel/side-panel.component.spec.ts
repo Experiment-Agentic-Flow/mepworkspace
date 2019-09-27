@@ -3,6 +3,12 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TestHelper } from "../../../test/TestHelper"
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { By } from '@angular/platform-browser';
+import { TwineCommonModule } from '../twine-common.module';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { HttpClientModule } from '@angular/common/http';
+import { IconButtonComponent } from '../buttons/IconButtonComponent';
+
 
 describe(SidePanelComponent.name, () => {
     let component: SidePanelComponent;
@@ -10,7 +16,8 @@ describe(SidePanelComponent.name, () => {
 
     beforeEach(async(() => {
         TestBed.configureTestingModule({
-            declarations: [ SidePanelComponent ]
+            declarations: [ SidePanelComponent,IconButtonComponent ],
+            imports: [FormsModule,HttpClientModule,MatIconModule]
         })
         .compileComponents();
     }));
