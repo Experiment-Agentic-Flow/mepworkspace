@@ -79,6 +79,8 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
   }
 
   onEnterKeyPressed(event: any) {
-    this.onSave();
+    if (!this.disableSaveButton) {
+      this.onSave();
+    }
   }
 }
