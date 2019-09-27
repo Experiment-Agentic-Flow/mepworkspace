@@ -12,6 +12,7 @@ import * as util from '@contentselectorworkspacenew/es/util';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
   selector: 'app-filters',
@@ -40,7 +41,7 @@ export class FiltersComponent implements OnInit {
   noResults = 'noResults';
   disciplineLabel = 'Filters.discipline';
   fittings = 'Filters.fittings';
-
+  isFitting: boolean;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly utilsService: util.UtilsService,
@@ -48,7 +49,15 @@ export class FiltersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.categories = this.utilsService.addFittingsCategories();
+    console.log(UserConfig.category);
+    if (UserConfig.category === 'Flowpath') {
+      this.categories = this.utilsService.addPipesCategories();
+      this.isFitting = false;
+    } else {
+      this.categories = this.utilsService.addFittingsCategories();
+      this.isFitting = true;
+    }
+
     if (this.categories && this.categories.length > 0) {
       this.currentFitting = this.categories[0];
       this.categories.forEach(category => {
