@@ -4,8 +4,7 @@ import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costc
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { Subject, Observable } from "rxjs";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
+import { Subject } from "rxjs";
 
 export class GrandCostItem {
     public displayNameUnitCost: string;
@@ -41,7 +40,6 @@ export class ItemRow {
     //public costTypes: CostType[];
     //public formulas: {id: string, name: string}[];
     //public costCenters: CostCenter[];
-    private _showTheseCostCenters: CostCenter[];
     private _showTheseWbsTypes: WbsType[] = [];
     public errorIds: string[] = []; // when a control goes into an error state (e.g. the field is too long) then we add the id of the of the control here
     public collections: ItemRowCollections;
@@ -55,7 +53,6 @@ export class ItemRow {
     public grandCostItemUpdated$ = this.grandCostItemUpdatedSubject.asObservable();
     private nameof = <T>(name: keyof T) => name; 
 
-    
     constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: WbsItem[]) {
         this.item = item;
         //this.costItems = [];
@@ -70,11 +67,6 @@ export class ItemRow {
  
         if ( ! item.costs) {
             item.costs = {};
-        }
-
-        if (this.collections && this.collections.costCenters && this.collections.costCenters.length > 0) {
-            this._showTheseCostCenters = [];
-            this._showTheseCostCenters = this._showTheseCostCenters.concat(this.collections.costCenters);
         }
     }
 
@@ -177,16 +169,12 @@ export class ItemRow {
                 if (total)
                     gci.total += total;
                 });
-    }
+        }
 
         return gci;
     }
 
-
-    // pass in an array of costCenters to limit what the item row displays
-    public showTheseCostCenters(costCenters: CostCenter[] | undefined) {
-        this._showTheseCostCenters = costCenters;
-
+    public showTheseCostCenters() {
         this.loadItemRowCostItems();
         this.loadItemRowGrandCostItems();
     }
@@ -217,12 +205,15 @@ export class ItemRow {
 
         costItemsLoadFrom.forEach(ci => {
             let show = true;
-            if (ci.costCenter && this._showTheseCostCenters)
-                show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === ci.costCenter.id) != undefined;
+            if (ci.costCenter)
+                show = ci.costCenter.selected;
 
             if (show)
                 this._costItems.push(ci);
         });
+        if (costItemsLoadFrom.length > 0 && this._costItems.length == 0) {
+            this._costItems.push(costItemsLoadFrom[0]);
+        }
 
         // we want to sort the costItems by costCenter order (if there are costCenters) then costType order
         // we are not assuming that the order fields are filled in, someday we can be sure they will be
@@ -232,10 +223,10 @@ export class ItemRow {
             const ci1CostCenter = ci1.costCenter;
             const ci2CostCenter = ci2.costCenter;
 
-            if (ci1CostCenter && ci1CostCenter.order)
+            if (ci1CostCenter && ci1CostCenter.selected && ci1CostCenter.order)
                 ci1Order = ci1CostCenter.order;
 
-            if (ci2CostCenter && ci2CostCenter.order) {
+            if (ci2CostCenter && ci2CostCenter.selected && ci2CostCenter.order) {
                 ci2Order = ci2CostCenter.order;
             }
 
@@ -255,7 +246,6 @@ export class ItemRow {
 
             return ci1Order - ci2Order;
         });
-
     }
 
     loadItemRowGrandCostItems(grandCostItemsLoadFrom?: GrandCostItem[]) {
@@ -278,22 +268,25 @@ export class ItemRow {
         
         grandCostItemsLoadFrom.forEach(gci => {
             let show = true;
-            if (gci.costCenter && this._showTheseCostCenters)
-                show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === gci.costCenter.id) != undefined;
+            if (gci.costCenter)
+                show = gci.costCenter.selected;
 
             if (show)
                 this._grandCostItems.push(gci);
         });
+        if (grandCostItemsLoadFrom.length > 0 && this._grandCostItems.length == 0) {
+            this._grandCostItems.push(grandCostItemsLoadFrom[0]);
+        }
 
         // we want to sort the grandCostItems by costCenter order
         this._grandCostItems.sort((gci1, gci2) => {
             let gci1Order = 0;
             let gci2Order = 0;
 
-            if (gci1.costCenter && gci1.costCenter.order)
+            if (gci1.costCenter && gci1.costCenter.selected && gci1.costCenter.order)
                 gci1Order = gci1.costCenter.order;
 
-            if (gci2.costCenter && gci2.costCenter.order) {
+            if (gci2.costCenter && gci2.costCenter.selected && gci2.costCenter.order) {
                 gci2Order = gci2.costCenter.order;
             }
 
@@ -343,4 +336,3 @@ export class ItemRow {
         });
     }
 }
-
