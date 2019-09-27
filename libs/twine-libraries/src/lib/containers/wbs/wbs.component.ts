@@ -89,7 +89,7 @@ export class WbsComponent implements OnInit {
   }
 
   get hasWbsError(): boolean {
-    return this.allWbses.any(wbs => wbs.wbsHasError);
+    return this.allWbses.any(wbs => wbs.isNewParentWbs || wbs.wbsHasError);
   }
 
   addLevel() {
