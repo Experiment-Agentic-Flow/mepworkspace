@@ -127,7 +127,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
-    
+
     let onlineItem = new DropdownItem(LocalizationManager.getElementText("Enable WBS Table Sharing"));
     onlineItem.key = WbsMoreKeys.statusOnline;
     this.moreMenuItems.push(onlineItem);
@@ -139,7 +139,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     let deleteItem = new DropdownItem(LocalizationManager.getElementText("Generic_Delete"));
     deleteItem.key = MoreKeys.Delete;
     this.moreMenuItems.push(deleteItem);
-   
+
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
@@ -182,7 +182,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
 
     return available;
   }
-   moreClicked(key: string, wbsType: WbsTypeDto) 
+   moreClicked(key: string, wbsType: WbsTypeDto)
    {
     if (key == WbsMoreKeys.statusOnline || key == WbsMoreKeys.statusOffline) {
       wbsType.isOnline = !wbsType.isOnline;
@@ -220,7 +220,14 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
 
   onTabKey(event: KeyboardEvent, table: any, type: string) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.navigateToTable(table.route, type);
+      this.navigateToTable(table, type);
+    }
+  }
+
+  onKeyUpStatus(event: KeyboardEvent, item: any) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.status(item);
+      event.stopPropagation();
     }
   }
 }
