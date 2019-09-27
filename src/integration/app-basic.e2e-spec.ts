@@ -16,6 +16,7 @@ describe('Element Selector', async () => {
   const selectedTreeItem = 'selected-tree-item';
   const dxListItem = 'dx-list-item';
   const dxStateFocused = 'dx-state-focused';
+  const sleepTime = 1000;
 
   beforeAll(async () => {
     page = new AppPage();
@@ -54,95 +55,75 @@ describe('Element Selector', async () => {
     await page.selectFirstItemOfEveryPickbox();
     await page.getTabResetClick().click();
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
     expect(page.getFittingsFilter().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
-    expect(
-      page
-        .getSearchBox()
-        .get(0)
-        .getAttribute(classAttribute)
-    ).toContain(dxStateFocused);
+    expect(page.selectSearchBox(0)).toContain(dxStateFocused);
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
     expect(page.getTreeView().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
-    expect(
-      page
-        .getSearchBox()
-        .get(1)
-        .getAttribute(classAttribute)
-    ).toContain(dxStateFocused);
+    expect(page.selectSearchBox(1)).toContain(dxStateFocused);
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
     expect(
       page.getSelectablePropertiesById(0).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
-    expect(
-      page
-        .getSearchBox()
-        .get(2)
-        .getAttribute(classAttribute)
-    ).toContain(dxStateFocused);
+    expect(page.selectSearchBox(2)).toContain(dxStateFocused);
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
     expect(
       page.getSelectablePropertiesById(1).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
-    expect(
-      page
-        .getSearchBox()
-        .get(3)
-        .getAttribute(classAttribute)
-    ).toContain(dxStateFocused);
+    expect(page.selectSearchBox(3)).toContain(dxStateFocused);
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
     expect(
       page.getSelectablePropertiesById(2).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
     expect(page.getPlaceButton().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
 
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
     await page.tabEvent();
 
     expect(page.getCancelButton().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
-    await browser.driver.sleep(1000);
+    await browser.driver.sleep(sleepTime);
   });
 
   // TREE VIEW
@@ -226,7 +207,7 @@ describe('Element Selector', async () => {
     ).toEqual(true);
   });
 
-  //LOADING SCREEN
+  // LOADING SCREEN
   it('Should check if the loading screen appears on the tree view and SP', async () => {
     await page.getFittingsFilter().click();
     await page.selectItem(1);

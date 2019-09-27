@@ -177,4 +177,10 @@ export class AppPage {
         .click();
     }
   }
+  async selectSearchBox(index) {
+    const classAttribute = 'class';
+    return this.getSearchBox()
+      .get(index)
+      .getAttribute(classAttribute);
+  }
 }
