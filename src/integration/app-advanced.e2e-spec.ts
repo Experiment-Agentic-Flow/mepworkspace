@@ -393,7 +393,7 @@ describe('Element Selector', async () => {
         .getAttribute(classAttribute)
     ).toContain(selectedItemClass);
 
-    var inputElement = await element
+    const inputElement = await element
       .all(by.className('property-container'))
       .get(0)
       .all(by.className('dx-list-select'))
@@ -406,7 +406,7 @@ describe('Element Selector', async () => {
     await page.selectManufacturer(0);
     await page.selectManufacturer(1);
     await page.selectItemFromPropiesTableList(dxListItem, 0, 1);
-    var elementName = await browser.findElements(
+    const elementName = await browser.findElements(
       by.className('dx-list-select')
     );
     await elementName[1].click();
@@ -418,7 +418,7 @@ describe('Element Selector', async () => {
         .get(1)
         .getAttribute(classAttribute)
     ).toContain(selectedItemClass);
-    var clearButton = await browser.findElements(by.className('dx-icon'));
+    const clearButton = await browser.findElements(by.className('dx-icon'));
 
     await clearButton[3].click();
 
@@ -437,13 +437,13 @@ describe('Element Selector', async () => {
     await page.selectManufacturer(1);
 
     await page.getSearchSelectBoxByID(0).click();
-    var numberOfItemsBeforeSearch = await page
+    const numberOfItemsBeforeSearch = await page
       .getSelectablePropertiesById(0)
       .all(by.className(dxListItem))
       .count();
     expect(numberOfItemsBeforeSearch).toBe(4);
     await page.sendKeyEvent('F');
-    var numberOfItemsAfterSearch = await page
+    const numberOfItemsAfterSearch = await page
       .getSelectablePropertiesById(0)
       .all(by.className(dxListItem))
       .count();
