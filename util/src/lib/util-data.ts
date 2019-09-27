@@ -217,6 +217,24 @@ export const categories: Map<string, Property[]> = new Map([
   ]
 ]);
 
+export const pipeCategories: Map<string, Property[]> = new Map([
+  [
+    'flowpath',
+    [
+      {
+        propertyName: 'Type',
+        translationKey: typeTranslateKey,
+        searchMode: searchModeContains
+      },
+      {
+        propertyName: 'Diameter1Description',
+        translationKey: diameterTranslateKey,
+        sortingPropertyName: 'Diameter1'
+      }
+    ]
+  ]
+]);
+
 /**
  * discipline list
  */
