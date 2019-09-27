@@ -25,6 +25,7 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
   showBusy$: Observable<boolean>;
   mcaaAuthDetailsSub: Subscription;
   featureToggleData$ = this.licenseService.featureFlagData$;
+  disableSaveButton = true;
 
   @Output() cancelled: EventEmitter<boolean> = new EventEmitter();
   @Output() completedSuccessfully: EventEmitter<boolean> = new EventEmitter();
@@ -47,6 +48,10 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.mcaaAuthDetailsSub.unsubscribe();
+  }
+
+  onValueChanged(e){
+    this.disableSaveButton = this.authenticationCode.trim().length < 1;
   }
 
   ngAfterViewInit() {
