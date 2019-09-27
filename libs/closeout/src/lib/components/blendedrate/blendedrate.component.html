@@ -9,12 +9,12 @@
   <!-- Column Definitions-->
 
   <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="defaultCell"
-    [allowEditing]="true" [cssClass]="'editable-cell'" [width]="95" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000'}">
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000'}">
     <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
   </dxi-column>
 
   <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell"
-    [allowEditing]="true" [cssClass]="'editable-cell'" [width]="95" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000%'}">
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000%'}">
     <dxo-format type="percent" [precision]="3"></dxo-format>
     <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
       message="Burden must be a number between 0.000 and 100.000"></dxi-validation-rule>
@@ -22,12 +22,12 @@
   </dxi-column>
 
   <dxi-column dataField="fringe" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="defaultCell" 
-    [allowEditing]="true" [cssClass]="'editable-cell'" [width]="95" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000'}">
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000'}">
     <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
   </dxi-column>
 
   <dxi-column dataField="total" headerCellTemplate="totalGlobalHoursHeader" cellTemplate="defaultCell"
-    [allowEditing]="false" [width]="130">
+    [allowEditing]="false" >
     <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
   </dxi-column>
 
