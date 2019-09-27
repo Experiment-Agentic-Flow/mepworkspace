@@ -41,7 +41,7 @@ export class FiltersComponent implements OnInit {
   noResults = 'noResults';
   disciplineLabel = 'Filters.discipline';
   fittings = 'Filters.fittings';
-
+  isFitting: boolean;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly utilsService: util.UtilsService,
@@ -52,8 +52,10 @@ export class FiltersComponent implements OnInit {
     console.log(UserConfig.category);
     if (UserConfig.category === 'Flowpath') {
       this.categories = this.utilsService.addPipesCategories();
+      this.isFitting = false;
     } else {
       this.categories = this.utilsService.addFittingsCategories();
+      this.isFitting = true;
     }
 
     if (this.categories && this.categories.length > 0) {

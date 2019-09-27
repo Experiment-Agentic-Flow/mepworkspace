@@ -30,7 +30,7 @@
     ></dx-select-box>
   </div>
 </div>
-<div class="dx-field">
+<div class="dx-field" *ngIf="isFitting">
   <div
     class="dx-field-label"
     [ngClass]="{ 'text-disabled': categories.length === 1 }"
