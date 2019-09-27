@@ -19,7 +19,7 @@
           </div>
 
           <div *featureToggle="'TruEst_MCAA_Labor'">
-            <button data-test="mcaa-token-button" id="mcaaTokenButton" type="button" (click)="getMCAAToken()" class="btn"
+            <button data-test="mcaa-token-button" id="mcaaTokenButton" type="button" (click)="addMcaaToken()" class="btn"
               [ngClass]="(mcaaToken$ | async) === undefined ? 'btn-special' : 'update-mcaa-token-button'">
               <div *ngIf="(mcaaToken$ | async) === undefined">Add MCAA Token</div>
               <div *ngIf="(mcaaToken$ | async) !== undefined">Update MCAA Token</div>
