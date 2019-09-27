@@ -1,20 +1,12 @@
-import { Component, OnInit, Input, EventEmitter, Output, ViewChild, SimpleChanges } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
-import {
-  TextInputLogic,
-  TextInputValidator,
-  TextInputLogicMode
-} from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
+import { TextInputLogic, TextInputLogicMode } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { SystemwbsesFacade, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { FocusHelper } from 'libs/twine-libraries/src/lib/utils/focus-helper/focus-helper';
 import { Key } from 'wijmo/wijmo';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 import { PlusMinusTextInputComponent } from 'libs/twine-libraries/src/lib/common/PlusMinusTextInputComponent';
-import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 export const WbsCreationComponentConsts = {
   maxLengths: {
     WbsName: 35,
@@ -35,9 +27,32 @@ export const WbsCreationComponentConsts = {
 })
 export class WbsSettingsComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
-  @Input() wbsType: WbsTypeVM;
-  @Input() wbsHierarchies: WbsTypeVM[];
-  @Output() wbsUpdated = new EventEmitter<{ wbs: WbsTypeDto; fieldName: string; extra?: any }>();
+  wbsType: WbsTypeVM;
+  wbsHierarchies: WbsTypeVM[];
+  @Input('wbsSettingsData') set setWbsSettingsData(value: WbsSettingsVM) {
+    if (value != null) {
+      this.wbsType = value.wbsTypeData;
+      this.wbsHierarchies = value.wbsHierarchies;
+      this.lastModified = value.lastModified;
+      this.lastModifiedBy = value.lastModifiedBy;
+
+      if (this.wbsType && this.wbsType.name) {
+        this.name.setInitialValue(this.wbsType.name);
+      }
+
+      if (this.wbsHierarchies && this.wbsHierarchies.length > 0) {
+        this.durationLogic.setInitialValue(this.wbsHierarchies.length);
+        this.levels = (this.wbsHierarchies as WbsTypeVM[]).map((wt, index) => {
+          let hierarchyLevel = new HierarchyLevel();
+          hierarchyLevel.id = wt.id;
+          hierarchyLevel.nameLogic.setInitialValue(wt.name);
+          hierarchyLevel.levelNo = index + 1;
+          return hierarchyLevel;
+        });
+      }
+    }
+  }
+  disabled : boolean = true;
   public name = new TextInputLogic();
   public durationLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
   public levels: HierarchyLevel[] = [];
@@ -52,9 +67,9 @@ export class WbsSettingsComponent implements OnInit {
 
   constructor(
     public readonly dateTimeFormats: DateTimeFormats,
-    public systemWbsesFacade: SystemwbsesFacade
-  ) {
-  }
+    public systemWbsesFacade: SystemwbsesFacade,
+    public wbsItemsFacade: WbsItemsFacade
+  ) {}
 
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(
@@ -66,6 +81,37 @@ export class WbsSettingsComponent implements OnInit {
       error => console.log('Error grtting Wbs Types', error)
     );
 
+    this.systemWbsesFacade.getUpdated$.subscribe(updatedWbsType => {
+      if (updatedWbsType) {
+        this.lastModified = updatedWbsType.lastModified;
+        this.lastModifiedBy = updatedWbsType.lastModifiedBy;
+        this.wbsType.isOnline = updatedWbsType.isOnline;
+
+        if (this.wbsType.id === updatedWbsType.id) {
+          this.wbsType.name = updatedWbsType.name;
+          this.wbsType.isOnline = updatedWbsType.isOnline;
+          this.name.setInitialValue(this.wbsType.name);
+        } else {
+          let index = this.wbsHierarchies.findIndex(wh => wh.id === updatedWbsType.id);
+          if (index > -1) {
+            this.wbsHierarchies[index].name = updatedWbsType.name;
+            this.levels[index].nameLogic.setInitialValue(updatedWbsType.name);
+          }
+        }
+
+        let updateWbsHierarchy = [...this.wbsHierarchies, this.wbsType].find(wh => wh.id === updatedWbsType.id);
+        updateWbsHierarchy.name = updatedWbsType.name;
+      }
+    });
+
+    this.wbsItemsFacade.getUpdated$.subscribe(updatedWbs => {
+      if (updatedWbs) {
+        this.lastModified = updatedWbs.lastModified;
+        this.lastModifiedBy = updatedWbs.lastModifiedBy;
+        this.wbsItemsFacade.clearUpdatedWbsItem();
+      }
+    });
+
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
   }
@@ -74,49 +120,22 @@ export class WbsSettingsComponent implements OnInit {
     this.focusHelper.setFocusOnPendingId();
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    console.log(changes);
-    if (changes.wbsType && changes.wbsType.currentValue && changes.wbsType.currentValue.name) {
-      this.name.setInitialValue(changes.wbsType.currentValue.name);
-    }
-
-    if (changes.wbsHierarchies && changes.wbsHierarchies.currentValue && changes.wbsHierarchies.currentValue.length > 0) {
-      this.durationLogic.setInitialValue(changes.wbsHierarchies.currentValue.length);
-      this.levels = (changes.wbsHierarchies.currentValue as WbsTypeVM[]).map((wt, index) => {
-        let hierarchyLevel = new HierarchyLevel();
-        hierarchyLevel.id = wt.id;
-        hierarchyLevel.nameLogic.setInitialValue(wt.name);
-        hierarchyLevel.levelNo = index + 1;
-        return hierarchyLevel;
-      });
-    }
-
-    let levels: WbsTypeVM[] = [changes.wbsType.currentValue, ...changes.wbsHierarchies.currentValue];
-    let level = levels.max((level1, level2) => {
-      if (level1.lastModified > level2.lastModified) {
-        return 1;
-      } else if (level1.lastModified < level2.lastModified) {
-        return -1;
-      }
-      return 0;
-    });
-
-    this.lastModified = level.lastModified;
-    this.lastModifiedBy = level.lastModifiedBy;
-  }
-
   get toolTipWbsName() {
     return this.name.hasValue ? this.name.value : '';
   }
 
   beginEdit() {
-    if (this.getErrorLevel == null) {
-      this.name.focused = true;
-      this.focusHelper.requestFocusOnId('name-');
-    }
+    this.disabled = false;
+
+    setTimeout(()=>{
+      if (this.getErrorLevel == null) {
+        this.name.focused = true;
+        this.focusHelper.requestFocusOnId('name-');
+      }
+    })
   }
 
-  onTabKeyEsc(event: KeyboardEvent) {
+  onTabKeyEvent(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.beginEdit();
     }
@@ -180,8 +199,9 @@ export class WbsSettingsComponent implements OnInit {
       //Set it Back
       this.name.value = this.name.value.trim();
     }
-
+    this.disabled =  true;
     return !nameInUse1;
+    
   }
 
   changeName() {
@@ -189,10 +209,8 @@ export class WbsSettingsComponent implements OnInit {
       const patch = new JsonPatch();
       patch.replace('/name', this.name.value.trim());
 
-      const self = this;
       this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
-      this.wbsType.name = this.name.value;
-      this.wbsUpdated.emit({ wbs: null, fieldName: 'name' });
+      this.disabled= true;
     }
   }
 
@@ -209,7 +227,7 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   get getErrorLevel(): HierarchyLevel {
-    return this.levels.find(level => level.nameLogic.hasError)
+    return this.levels.find(level => level.nameLogic.hasError);
   }
 
   isLevelDisabled(levelNo: number): boolean {
@@ -228,10 +246,17 @@ export class HierarchyLevel {
   id: string;
   levelNo: number;
   get label(): string {
-    return "Hierarchy Level " + this.levelNo;
+    return 'Hierarchy Level ' + this.levelNo;
   }
 
   get name() {
     return this.nameLogic.hasValue ? this.nameLogic.value.trim() : undefined;
   }
+}
+
+export class WbsSettingsVM {
+  wbsTypeData: WbsTypeVM;
+  wbsHierarchies: WbsTypeVM[];
+  lastModified: Date;
+  lastModifiedBy: string;
 }

@@ -16,7 +16,8 @@ import { PicklistsEffects } from './picklists.effects';
 import { LoadPicklists, PicklistsLoaded } from './picklists.actions';
 import { ItemService } from '../../item/services/item.service';
 import { PersistConfigService } from '../../config/services/persist-config.service';
-
+import { LoggerConfigService } from '@hcworkspace/logger';
+ 
 describe('PicklistsEffects', () => {
   let actions: Observable<any>;
   let state: any;
@@ -36,6 +37,7 @@ describe('PicklistsEffects', () => {
       providers: [
         {provide: ItemService, useFactory: () => itemServiceStub},
         { provide: PersistConfigService, useValue: {} },
+        { provide: LoggerConfigService, useValue: {}},
         PicklistsEffects, 
         DataPersistence, 
         provideMockActions(() => actions)]

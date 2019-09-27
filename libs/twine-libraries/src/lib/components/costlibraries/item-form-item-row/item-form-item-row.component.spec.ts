@@ -26,6 +26,7 @@ import { DataEntryMode } from "../../../common/DataEntryLogic";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { nameof } from "../../../utils/nameof";
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
@@ -33,7 +34,6 @@ describe(ItemFormItemRowComponent.name, () => {
   const descriptionText = "Concrete Slab";
 
   beforeEach(async(() => {
-
     const createComponentStub = <any>{}
 
     TestBed.configureTestingModule({
@@ -61,8 +61,8 @@ describe(ItemFormItemRowComponent.name, () => {
     const fieldChanged = new EventEmitter<object>();
     const systemCostTypes = mockCostTypes;//: CostType[] = [];
     const itemColumnInfos = undefined; // yes, undefined
-    const costItemAdded = new EventEmitter<CostType>();
-    const costItemRemoved = new EventEmitter<CostType>();
+    //const costItemAdded = new EventEmitter<CostType>();
+    //const costItemRemoved = new EventEmitter<CostType>();
 
     const wbsTypes = [];
     const costCenters = [];
@@ -91,8 +91,8 @@ describe(ItemFormItemRowComponent.name, () => {
     //component.systemCostTypes = systemCostTypes;
     component.itemColumnInfos = itemColumnInfos;
     component.fieldChanged = fieldChanged;
-    component.costItemAdded = costItemAdded;
-    component.costItemRemoved = costItemRemoved;
+    //component.costItemAdded = costItemAdded;
+    //component.costItemRemoved = costItemRemoved;
 
     // simulate angular reporting changes to inputs
     component.ngOnChanges({
@@ -106,45 +106,37 @@ describe(ItemFormItemRowComponent.name, () => {
     expect(component).toBeDefined();
   });
 
-  it("should display required UI items", () => {
-    
+  it("should display required UI items", () => {    
     fixture.detectChanges();
     
     const helper = new TestHelper(fixture.debugElement);
 
-      component.dataEntryLogics.forEach(logic => {
-        let lid = logic.id;
-        let elem = helper.getById(logic.id);
-        expect(elem).toBeDefined();
-      });
+    component.dataEntryLogics.forEach(logic => {
+      let elem = helper.getById(logic.id);
+      expect(elem).toBeDefined();
+    });
   });
 
   it("should publish changes to parent", () => {
-    const helper = new TestHelper(fixture.debugElement);
-    const nameof = <T>(name: keyof T) => name;
-
     component.fieldChanged.subscribe((fg: {itemRow: ItemRow, item: Item, values: Object }) => {
-        Object.keys(fg.values).forEach(key => {
-            const expected = fg.values[key];
-            const actual = fg.item[key];
+      Object.keys(fg.values).forEach(key => {
+          const expected = fg.values[key];
+          const actual = fg.item[key];
 
-            expect(expected).toEqual(actual);
-        });
+          expect(expected).toEqual(actual);
+      });
     });
 
     fixture.detectChanges();
     
     component.dataEntryLogics.forEach(logic => {
-        if (logic.dataEntryInfo.fieldName ==   nameof<Item>("description")) {
-            const id = ItemFormItemRowComponent.generateElementId(component.itemRow, nameof<Item>("description"));
-            logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, logic.textInputLogic.value);
-        }
+      if (logic.dataEntryInfo.fieldName == nameof<Item>("description")) {
+          logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, logic.textInputLogic.value);
+      }
     });
   });
 
-  it("simulate creating data for checked Cost Type checkboxes", () => {
-    const helper = new TestHelper(fixture.debugElement);
-    const nameof = <T>(name: keyof T) => name;
+  it("simulates creating data for checked Cost Type checkboxes", () => {
     const numberOfSelectedCostCenters = 1; // no cost centers
     
     fixture.detectChanges();
@@ -173,95 +165,90 @@ describe(ItemFormItemRowComponent.name, () => {
 
     matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
     expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
+  });
 
-    });
+  it("simulates creating data for selected Cost Centers", () => {
+    fixture.detectChanges();
+    
+    // use a mock service that returns it's results immediately
+    component.itemService = new MockCostLibraryItemService() as CostLibraryItemService;
 
+    // simulate turning off all the checkboxes
+    component.changeSetOfCostsForItem([]);
 
-    it("simulate creating data for selected Cost Centers", () => {
-        const helper = new TestHelper(fixture.debugElement);
-        const nameof = <T>(name: keyof T) => name;
-        let numberOfSelectedCostCenters;
-        
-        fixture.detectChanges();
-        
-        // use a mock service that returns it's results immediately
-        component.itemService = new MockCostLibraryItemService() as CostLibraryItemService;
+    let costCenter = new CostCenter();
+    costCenter.name = "East";
+    costCenter.selected = true;
+    component.itemRow.collections.costCenters.push(costCenter);
+    costCenter = new CostCenter();
+    costCenter.name = "West";
+    costCenter.selected = true;
+    component.itemRow.collections.costCenters.push(costCenter);
+    costCenter = new CostCenter();
+    costCenter.name = "Central";
+    costCenter.selected = true;
+    component.itemRow.collections.costCenters.push(costCenter);
 
-        // simulate turning off all the checkboxes
-        component.changeSetOfCostsForItem([]);
+    const costCenters = component.itemRow.collections.costCenters.slice();
 
-        let costCenter = new CostCenter();
-        costCenter.name = "East";
-        component.itemRow.collections.costCenters.push(costCenter);
-        costCenter = new CostCenter();
-        costCenter.name = "West";
-        component.itemRow.collections.costCenters.push(costCenter);
-        costCenter = new CostCenter();
-        costCenter.name = "Central";
-        component.itemRow.collections.costCenters.push(costCenter);
+    let numberOfSelectedCostCenters = costCenters.length; 
+    component.itemRow.showTheseCostCenters();
 
-        const costCenters = component.itemRow.collections.costCenters.slice();
+    const mockCostTypes = CostTypeTemplates.getMockCostTypes();
+    const selectedIds = [mockCostTypes[0].id, mockCostTypes[1].id ];
 
-        numberOfSelectedCostCenters = costCenters.length; 
-        component.itemRow.showTheseCostCenters(costCenters);
+      // simulate turning on some of the cost checkboxes
+    component.changeSetOfCostsForItem(selectedIds);
+    
+    expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
-        const mockCostTypes = CostTypeTemplates.getMockCostTypes();
-        const selectedIds = [mockCostTypes[0].id, mockCostTypes[1].id ];
+    const matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
+    expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
+    if (matches.length) {
+        expect(matches[0].costCenter.name).toBe(costCenters[0].name);
+    }
+  });
+      
+  it("should retrieve same value from representative UI element that was loaded earlier", () => {
+    const helper = new TestHelper(fixture.debugElement);
 
-         // simulate turning on some of the cost checkboxes
-        component.changeSetOfCostsForItem(selectedIds);
-        
-        expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
+    component.dataEntryLogics.forEach(logic => {
+      const id = ItemFormItemRowComponent.generateElementId(component.itemRow, logic.dataEntryInfo.fieldName);
 
-        const matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
-        expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
-        if (matches.length) {
-            expect(matches[0].costCenter.name).toBe(costCenters[0].name);
+      if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.TextInput) {
+        const input = helper.getById<HTMLInputElement>(id);
+        expect(input).toBeDefined();
+
+        if (input) {
+          const expected = component.itemRow.item[logic.dataEntryInfo.fieldName];                 
+          //const actual = input.attributes["ng-reflect-model"].value;
+
+          if (logic.textInputLogic.logicMode === TextInputLogicMode.Integer || logic.textInputLogic.logicMode === TextInputLogicMode.FloatingPoint) {
+            const actual = logic.textInputLogic.floatingPointValue; 
+            expect(expected).toBe(actual);
+          } else if (logic.textInputLogic.logicMode === TextInputLogicMode.Text) {
+            const actual = logic.textInputLogic.value; 
+            expect(expected).toBe(actual);
+          }
         }
+      } else if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox) {
+        const input = helper.getById<HTMLElement>(id);
+        expect(input).toBeDefined();
+
+        if (input) {
+          const costTypeIds: string[] = [];
+          component.itemRow.costItems.forEach(costItem => {
+            if ( ! costTypeIds.includes(costItem.costType.id))
+                costTypeIds.push(costItem.costType.id);
+          });                
+          
+          for (let index = 0; index < costTypeIds.length; ++index) {
+            const actual = logic.checkBoxComboBoxSelectedIds[index]; 
+            const expected = costTypeIds[index]; 
+            expect(expected).toBe(actual);
+          }
+        }
+      }
     });
-
-        
-    it("should retrieve same value from representative UI element that was loaded earlier", () => {
-        const helper = new TestHelper(fixture.debugElement);
-
-        component.dataEntryLogics.forEach(logic => {
-            const id = ItemFormItemRowComponent.generateElementId(component.itemRow, logic.dataEntryInfo.fieldName);
-
-            if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.TextInput) {
-                const input = helper.getById<HTMLInputElement>(id);
-                expect(input).toBeDefined();
-
-                if (input) {
-                    const expected = component.itemRow.item[logic.dataEntryInfo.fieldName];                 
-                    //const actual = input.attributes["ng-reflect-model"].value;
-
-                    if (logic.textInputLogic.logicMode === TextInputLogicMode.Integer || logic.textInputLogic.logicMode === TextInputLogicMode.FloatingPoint) {
-                        const actual = logic.textInputLogic.floatingPointValue; 
-                        expect(expected).toBe(actual);
-                    } else if (logic.textInputLogic.logicMode === TextInputLogicMode.Text) {
-                        const actual = logic.textInputLogic.value; 
-                        expect(expected).toBe(actual);
-                    }
-                }
-            } else if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox) {
-                const input = helper.getById<HTMLElement>(id);
-                expect(input).toBeDefined();
-
-                if (input) {
-                    const costTypeIds: string[] = [];
-                    component.itemRow.costItems.forEach(costItem => {
-                        if ( ! costTypeIds.includes(costItem.costType.id))
-                            costTypeIds.push(costItem.costType.id);
-                    });                
-                    
-                    for (let index = 0; index < costTypeIds.length; ++index) {
-                        const actual = logic.checkBoxComboBoxSelectedIds[index]; 
-                        const expected = costTypeIds[index]; 
-                        expect(expected).toBe(actual);
-                    }
-                }
-            }
-        });
-
-    });
+  });
 })
