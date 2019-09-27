@@ -31,36 +31,38 @@ export class TreeViewDirective {
    * @param event any
    */
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
-    if (this.treeView) {
-      if (!event.node.expanded) {
-        event.component.expandItem(event.node.key);
-      } else {
-        event.component.collapseItem(event.node.key);
-      }
-      if (!event.itemData.productLineList) {
-        if (
-          (!this.selectedItem ||
-            !this.selectedItem.itemData ||
-            this.selectedItem.itemData.id !== event.itemData.id) &&
-          !event.itemElement.className.includes(selectedClassName)
-        ) {
-          if (this.selectedItem) {
-            this.deselectElement();
-          }
-          this.selectedItem = event;
-          this.selectedItem.itemElement.classList.add(selectedClassName);
-          this.isSelection = true;
-        } else {
-          this.deselectElement(event);
+    if (!this.treeView) {
+      return;
+    }
+
+    if (!event.node.expanded) {
+      event.component.expandItem(event.node.key);
+    } else {
+      event.component.collapseItem(event.node.key);
+    }
+
+    if (!event.itemData.productLineList) {
+      const isSelected =
+        (!this.selectedItem ||
+          !this.selectedItem.itemData ||
+          this.selectedItem.itemData.id !== event.itemData.id) &&
+        !event.itemElement.className.includes(selectedClassName);
+
+      if (isSelected) {
+        if (this.selectedItem) {
+          this.deselectElement();
         }
+        this.selectedItem = event;
+        this.selectedItem.itemElement.classList.add(selectedClassName);
+        this.isSelection = true;
       } else {
-        if (event.event.type === eventType.DxClick) {
-          // first item is on position 1 in elements list
-          const firstFocusedItem = 0;
-          const elements = document.getElementsByClassName(focusedTreeNode);
-          elements.item(firstFocusedItem).classList.remove(stateFocused);
-        }
+        this.deselectElement(event);
       }
+    } else if (event.event.type === eventType.DxClick) {
+      // first item is on position 1 in elements list
+      const firstFocusedItem = 0;
+      const elements = document.getElementsByClassName(focusedTreeNode);
+      elements.item(firstFocusedItem).classList.remove(stateFocused);
     }
   }
 
@@ -77,17 +79,19 @@ export class TreeViewDirective {
    * When items are rendered, applies the style for the selected item
    * @param event any
    */
-  @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
-    if (
+  @HostListener('onItemRendered', ['$event']) onItemRendered(event: any) {
+    const isSelected =
       (event &&
         this.selectedItem &&
         event.itemData.id === this.selectedItem.itemData.id) ||
-      (this.selectedItemId && this.selectedItemId === event.itemData.id)
-    ) {
+      (this.selectedItemId && this.selectedItemId === event.itemData.id);
+
+    if (isSelected) {
       event.itemElement.classList.add(selectedClassName);
       this.selectedItem = event;
       this.selectedItemId = undefined;
     }
+
     if (this.selectedItem) {
       this.isSelection = false;
     }
@@ -111,11 +115,13 @@ export class TreeViewDirective {
   deselectElement(event?: any): void {
     if (event && event.itemElement) {
       event.itemElement.classList.remove(selectedClassName);
+
       if (event.itemElement.parentElement) {
         event.itemElement.parentElement.classList.remove(stateFocused);
       }
     } else if (this.selectedItem && this.selectedItem.itemElement) {
       this.selectedItem.itemElement.classList.remove(selectedClassName);
+
       if (this.selectedItem.itemElement.parentElement) {
         this.selectedItem.itemElement.parentElement.classList.remove(
           stateFocused
