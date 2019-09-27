@@ -38,7 +38,7 @@ export class WbsSettingsLevelComponent {
   }
 
   validateHierarchyLevelKey(): boolean {
-    if (this.hierarchyLevel.nameLogic.hasValue && this.hierarchyLevel.name.length > this.consts.maxLengths.hierarchyLevelName) {
+    if (this.hierarchyLevel.nameLogic.value!=null && this.hierarchyLevel.nameLogic.value.length > this.consts.maxLengths.hierarchyLevelName) {
       this.hierarchyLevel.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.hierarchyLevel.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.hierarchyLevelName }
       return false;
