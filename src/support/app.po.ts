@@ -23,6 +23,17 @@ export class AppPage {
   getItems() {
     return element.all(by.className('dx-list-item'));
   }
+  getDropDownArrow() {
+    return element.all(by.className('dx-dropdowneditor-icon'));
+  }
+
+  getClearButton() {
+    return element.all(by.className('dx-clear-button-area'));
+  }
+
+  getInputFromDropdown() {
+    return element(by.tagName('input'));
+  }
 
   // TREE VIEW
   getTreeView() {
@@ -105,7 +116,7 @@ export class AppPage {
       .click();
   }
 
-  async softSelectionFlow(dxListItem: string) {
+  async softSelectionFlow(dxListItem: string, wantedItem: number) {
     await this.getTreeViewItem()
       .get(0)
       .click();
@@ -116,12 +127,12 @@ export class AppPage {
 
     await this.getSelectablePropertiesById(0)
       .all(by.className(dxListItem))
-      .first()
+      .get(wantedItem)
       .click();
 
     await this.getSelectablePropertiesById(1)
       .all(by.className(dxListItem))
-      .first()
+      .get(wantedItem)
       .click();
   }
 
@@ -139,11 +150,12 @@ export class AppPage {
 
   async selectItemFromPropiesTableList(
     dxListItem: string,
-    selectedNumber: number
+    selectedNumber: number,
+    wantedItem: number
   ) {
     await this.getSelectablePropertiesById(selectedNumber)
       .all(by.className(dxListItem))
-      .first()
+      .get(wantedItem)
       .click();
   }
 
