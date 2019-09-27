@@ -236,9 +236,13 @@ describe('NewestimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
+      component.estimateViewModel = new EstimateViewModel('test-user');
+      component.estimateViewModel.id = "testid";
+      component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+
       const emits = [];
       component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
-      expect(emits[0]).not.toContain('MCAA Labor');
+      expect(emits[0]).toContain('MCAA Labor');
     });
 
     it('should not show the MCAA Labor Units if the user does not have the feature flag and the it is a new estimate', () => {

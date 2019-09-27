@@ -53,7 +53,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
 
         if (!mcaaLaborFeatureFlag || !mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaTokenExpired) {
-          if (!this.isExistingEstimate) {
+          if (this.estimateViewModel && !this.isExistingEstimate) {
             this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
           }
         }
