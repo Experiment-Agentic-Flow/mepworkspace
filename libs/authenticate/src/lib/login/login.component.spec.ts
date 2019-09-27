@@ -150,7 +150,7 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
     it('should Not call authFacade.authenticateMcaaToken() when an invalid cookie is parsed', () => {
       fixture = TestBed.createComponent(LoginComponent);
       component = fixture.componentInstance;
-      cookieServiceMock.get.and.returnValue();
+      cookieServiceMock.get.and.returnValue('');
       
       const authFacadeSpy = authFacadeMock.authenticateMcaaToken;
       component.checkMcaaAuthDetails();
