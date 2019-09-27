@@ -164,6 +164,18 @@
         }
       }
     }
+
+    .dx-list-item:hover{
+      background:  $col_trimble_blue_light;
+      border: none;
+    }
+
+    .dx-list-item:active{
+      background: $col_trimble_blue_mid;
+      color: $col_white;
+    }
+ 
+  
   }
 
   .dx-empty-message {

@@ -20,17 +20,25 @@ import {
   categories
 } from '@contentselectorworkspacenew/es/util';
 
+<<<<<<< Updated upstream
 // ------------------------------------------- Interfaces  -------------------------------------------
 /**
  * Error state interface
  */
+=======
+//interfaces
+>>>>>>> Stashed changes
 export interface ErrorState {
   error: any;
 }
 
+<<<<<<< Updated upstream
 /**
  * Tree view state interface
  */
+=======
+
+>>>>>>> Stashed changes
 export interface TreeViewState {
   manufacturers: Manufacturer[];
   error: any;
@@ -65,17 +73,25 @@ export interface TrimbleIdState {
   trimbleId: string;
 }
 
+<<<<<<< Updated upstream
 // ------------------------------------------- Initial States  -------------------------------------------
 /**
  * Initial Error State
  */
+=======
+//initial states
+>>>>>>> Stashed changes
 export const initialErrorState: ErrorState = {
   error: null
 };
 
+<<<<<<< Updated upstream
 /**
  * Initial TreeView State
  */
+=======
+
+>>>>>>> Stashed changes
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
   error: null,
@@ -180,12 +196,19 @@ export const getSelectablePropertiesLoadingScreen = createSelector(
 
 const errorReducer = createReducer(
   initialErrorState,
+<<<<<<< Updated upstream
   on(ESActions.LoadFail, (state, { newError }) => ({
     ...state,
     error: newError
   }))
 );
 
+=======
+  on(ESActions.LoadFail, (state, { newError }) => ({ ...state, error: newError }))
+);
+
+
+>>>>>>> Stashed changes
 const treeViewReducer = createReducer(
   initialTreeViewState,
   on(
@@ -292,14 +315,25 @@ const trimbleIdReducer = createReducer(
   )
 );
 
+<<<<<<< Updated upstream
 // reducers
+=======
+//reducers
+>>>>>>> Stashed changes
 export function reducerError(
   state: ErrorState | undefined,
   action: Action
 ): ErrorState {
+<<<<<<< Updated upstream
   return errorReducer(state, action);
 }
 
+=======
+  return errorReducer(state, action)
+}
+
+
+>>>>>>> Stashed changes
 export function reducerFilters(
   state: FiltersState | undefined,
   action: Action
