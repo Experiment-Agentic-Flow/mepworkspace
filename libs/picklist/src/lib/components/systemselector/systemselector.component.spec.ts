@@ -117,22 +117,7 @@ describe('SystemselectorComponent', () => {
 
     component.onFormSubmit();
 
-    expect(spyEmit).toHaveBeenCalledWith({
-      id: '',
-      context: ContextSetting.Estimate,
-      estimateId: '',
-      name: 'system discriminator',
-      color: "#ff0000",
-      measurementSystem: undefined,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      pickLists: null,
-      update: false,
-      jobItem: false,
-      originalSeedSystemId: null,
-      discriminator: Discriminator.US
-    });
+    expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.US }));
   })
 
   it('onFormSubmit should set the discriminator to UK based on the feature flag for a new system created', () => {
@@ -146,22 +131,7 @@ describe('SystemselectorComponent', () => {
 
     component.onFormSubmit();
 
-    expect(spyEmit).toHaveBeenCalledWith({
-      id: '',
-      context: ContextSetting.Estimate,
-      estimateId: '',
-      name: 'system discriminator',
-      color: "#ff0000",
-      measurementSystem: undefined,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      pickLists: null,
-      update: false,
-      jobItem: false,
-      originalSeedSystemId: null,
-      discriminator: Discriminator.UK
-    });
+    expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.UK }));
   })
 
   it('onCreateNewSystem should set the discriminator to US based on the feature flag for a new system created', () => {
@@ -175,22 +145,7 @@ describe('SystemselectorComponent', () => {
 
     component.onCreateNewSystem(null);
 
-    expect(spyEmit).toHaveBeenCalledWith({
-      id: '',
-      context: ContextSetting.Estimate,
-      estimateId: '',
-      name: 'system discriminator',
-      color: "#ff0000",
-      measurementSystem: null,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      pickLists: null,
-      update: false,
-      jobItem: false,
-      originalSeedSystemId: null,
-      discriminator: Discriminator.US
-    });
+    expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.US }));
   })
 
   it('onCreateNewSystem should set the discriminator to UK based on the feature flag for a new system created', () => {
@@ -204,21 +159,6 @@ describe('SystemselectorComponent', () => {
 
     component.onCreateNewSystem(null);
 
-    expect(spyEmit).toHaveBeenCalledWith({
-      id: '',
-      context: ContextSetting.Estimate,
-      estimateId: '',
-      name: 'system discriminator',
-      color: "#ff0000",
-      measurementSystem: null,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      pickLists: null,
-      update: false,
-      jobItem: false,
-      originalSeedSystemId: null,
-      discriminator: Discriminator.UK
-    });
+    expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.UK }));
   })
 });
