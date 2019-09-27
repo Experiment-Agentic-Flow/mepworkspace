@@ -4,16 +4,15 @@
 
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
+import { Store, select } from '@ngrx/store';
+import { Subscription } from 'rxjs';
+
 import {
   Manufacturer,
   ProductLine
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { Store, select } from '@ngrx/store';
-import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { HttpErrorResponse } from '@angular/common/http';
-import { TranslateService } from '@ngx-translate/core';
 import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
 import {
   keyCodes,
@@ -32,12 +31,13 @@ import {
 export class TreeViewComponent implements OnInit, OnDestroy {
   @ViewChild(TreeViewDirective, { static: false })
   treeViewDirective: TreeViewDirective;
+
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
-    private readonly filtersStore: Store<fromESState.FiltersState>,
-    private translate: TranslateService
+    private readonly filtersStore: Store<fromESState.FiltersState>
   ) {}
+
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
   manufacturersSubscription: Subscription;
@@ -54,7 +54,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   };
   selectedProductLine = this.emptyProductLine;
   searchValue = this.emptyString;
-  noContentWarning: Subscription;
+
   /**
    * on init
    */
@@ -97,9 +97,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
     if (this.loadingScreenSubscription) {
       this.loadingScreenSubscription.unsubscribe();
-    }
-    if (this.noContentWarning) {
-      this.noContentWarning.unsubscribe();
     }
   }
 
@@ -154,7 +151,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;
       }
-      return manufacturers;
     }
     return manufacturers;
   }
@@ -164,7 +160,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * If only one productline is in the list, it is selected on enter press
    * @param event: any
    */
-  tryToSelect(focusOut: boolean = false) {
+  tryToSelect(focusOut = false) {
     if (this.searchValue !== this.emptyString || !focusOut) {
       if (
         this.searchValue === this.emptyString &&
@@ -238,12 +234,14 @@ export class TreeViewComponent implements OnInit, OnDestroy {
 
   /**
    * Pass focus to list items
+   * TODO Try to remove the timeout
    */
   passFocus() {
+    const timeout = 10;
     setTimeout(() => {
       const input = document.getElementById(textBoxId);
       (input.getElementsByClassName(textEditor).item(0) as HTMLElement).focus();
-    }, 10);
+    }, timeout);
   }
 
   /**
