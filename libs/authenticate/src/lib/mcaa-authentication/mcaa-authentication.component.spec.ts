@@ -222,4 +222,45 @@ describe('McaaAuthenticationComponent', () => {
     
     });
   });
+
+  describe('onValueChanged', () => {
+    it('should set the save button to disabled true if the authenticaion code is blank',async () => {
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const component = fixture.componentInstance;      
+
+      component.authenticationCode = "";
+      component.disableSaveButton = false;
+
+      component.onValueChanged("");
+            
+      expect(component.disableSaveButton).toEqual(true);
+    
+    });
+
+    it('should set the save button to disabled true if the authenticaion code is just spaces',async () => {
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const component = fixture.componentInstance;      
+
+      component.authenticationCode = "                 ";
+      component.disableSaveButton = false;
+
+      component.onValueChanged("");
+            
+      expect(component.disableSaveButton).toEqual(true);
+    
+    });
+
+    it('should set the save button to disabled false if the authenticaion code contains any characters',async () => {
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const component = fixture.componentInstance;      
+
+      component.authenticationCode = " te st  ";
+      component.disableSaveButton = true;
+
+      component.onValueChanged("");
+            
+      expect(component.disableSaveButton).toEqual(false);
+    
+    });
+  });
 });

@@ -80,7 +80,7 @@ export class AuthEffects {
             return result ? new SaveMcaaDetails(action.mcaaAuthDetails.mcaaToken, linkDate) : new ExpireMcaaToken(action.mcaaAuthDetails.mcaaToken);
           }),
           catchError(_ => {
-            this.toastService.error('MCAA authentication failed');
+            this.toastService.error('An error has occurred during MCAA authentication.');
             this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, null, true);
 
             return of(new ExpireMcaaToken(action.mcaaAuthDetails.mcaaToken));
