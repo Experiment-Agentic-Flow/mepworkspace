@@ -70,7 +70,6 @@ describe('PropertiesTableComponent', () => {
     dispatch() {}
   };
 
-  let focused = false;
   const divMock = document.createElement('div') as HTMLElement;
   const collectionMock: HTMLCollectionOf<Element> = {
     ...[
@@ -125,7 +124,6 @@ describe('PropertiesTableComponent', () => {
   });
 
   afterEach(() => {
-    focused = false;
     jasmine.clock().uninstall();
     TestBed.resetTestingModule();
   });
