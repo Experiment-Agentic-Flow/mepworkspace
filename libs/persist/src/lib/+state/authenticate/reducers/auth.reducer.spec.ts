@@ -20,6 +20,7 @@ describe('auth reducer', () => {
         accessToken: string;
         authenticated: boolean;
         sessionAcquired: boolean;
+        mcaaAuthDetails: null;
     }
 
 

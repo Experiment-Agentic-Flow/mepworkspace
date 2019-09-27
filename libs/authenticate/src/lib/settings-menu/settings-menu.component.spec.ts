@@ -4,7 +4,7 @@ import { of, BehaviorSubject } from 'rxjs';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Routes } from '@angular/router';
+import { Routes, Router } from '@angular/router';
 import * as dialog from 'devextreme/ui/dialog';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { LogsComponent } from '@hcworkspace/logger';
@@ -21,11 +21,7 @@ class FakeComponent { }
   template: ''
 })
 class MCAAAuthenticationStubComponent {
-  @Output() cancelled: EventEmitter<boolean>;
-  @Output() completedSuccessfully: EventEmitter<boolean>;
-  @Output() failedAuthorisation: EventEmitter<boolean>;
 }
-
 
 describe('SettingsMenuComponent', () => {
   let component: SettingsMenuComponent;
@@ -35,15 +31,17 @@ describe('SettingsMenuComponent', () => {
     const routes: Routes = [
       { path: 'takeoff', component: FakeComponent },
       { path: 'estimates', component: FakeComponent },
-      { path: 'other', component: FakeComponent }
+      { path: 'other', component: FakeComponent },
+      { path: 'mcaaauthentication', component: FakeComponent }
     ];
 
     const authFacadeStub = {
+      mcaaAuthDetails$: of({}),
       isAuthenticated$: of(true),
       get userName$() { return of(null); },
       logout() { }
     };
-
+ 
     const customerFacadeStub = {
       get selectedCustomer$() { return of(null); }
     };
@@ -57,7 +55,7 @@ describe('SettingsMenuComponent', () => {
       declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent),MCAAAuthenticationStubComponent],
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: AuthFacade, useFactory: () => authFacadeStub },       
         {
           provide: LicenseFacade, useValue: {
             featureFlagData$: of({ TruEst_MCAA_Labor: true })
@@ -105,6 +103,30 @@ describe('SettingsMenuComponent', () => {
   });
 
   describe('MCAA Settings', () => {
+    it('should call router.navigate when  "addMcaaToken()" is called', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+      const routerStub = TestBed.get(Router);
+      const routerSpy = spyOn(routerStub, 'navigate');
+      fixture.detectChanges();
+
+      component.addMcaaToken();
+      
+      expect(routerSpy).toHaveBeenCalledWith(['/mcaaauthentication'])
+    });
+
+    it('should set is popupvisible to false when  "addMcaaToken()" is called', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+      component.popupVisible = true;
+ 
+      fixture.detectChanges();
+
+      component.addMcaaToken();
+      
+      expect(component.popupVisible).toEqual(false);
+    });
+
     it('should display "Add MCAA Token" when no MCAA token is set', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
@@ -131,19 +153,21 @@ describe('SettingsMenuComponent', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
 
-      component.mcaaLinkDate$ = new BehaviorSubject<string>("01/01/19");
+      component.mcaaToken$ = new BehaviorSubject<string>('test-token');
+      component.mcaaLinkDate$ = new BehaviorSubject<Date>(new Date('2019-12-31'));
       component.mcaaExpired$ = new BehaviorSubject<boolean>(false);
       fixture.detectChanges();
 
       const mcaaLinkDateLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-link-date']");
-      expect(mcaaLinkDateLabel.innerHTML).toContain('Linked 01/01/19');
+      expect(mcaaLinkDateLabel.innerHTML).toContain('Linked 12/31/19');
     });
 
     it('should display linked date when an MCAA token has expired', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
 
-      component.mcaaLinkDate$ = new BehaviorSubject<string>("01/01/19");
+      component.mcaaToken$ = new BehaviorSubject<string>('test-token');
+      component.mcaaLinkDate$ = new BehaviorSubject<Date>(new Date('2018-01-01'));
       component.mcaaExpired$ = new BehaviorSubject<boolean>(true);
       fixture.detectChanges();
 
