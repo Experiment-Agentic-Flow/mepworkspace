@@ -5,12 +5,19 @@
 import { SelectableItem } from './selectable-item';
 
 declare global {
+  /**
+   * Array
+   * @template T generic
+   */
   interface Array<T> {
     addSelectableItem(value: SelectableItem): void;
     sortSelectableItem(): Array<SelectableItem>;
   }
 }
 
+/**
+ * Add in array of SelectableItem another SelectableItem
+ */
 Array.prototype.addSelectableItem = function(
   this: Array<SelectableItem>,
   value: SelectableItem
@@ -27,16 +34,24 @@ Array.prototype.addSelectableItem = function(
   }
 };
 
+/**
+ * Sort array of SelectableItem
+ */
 Array.prototype.sortSelectableItem = function(): Array<SelectableItem> {
-  const selectableItems = this.sort((a: SelectableItem, b: SelectableItem) => {
+  return this.sort((a: SelectableItem, b: SelectableItem) => {
     if (a.measureUnit === b.measureUnit) {
       return sortSameTypeItems(a, b);
     }
     return a.measureUnit < b.measureUnit ? -1 : 1;
   });
-  return selectableItems;
 };
 
+/**
+ * Sorts same type items
+ * @param a selectableItem
+ * @param b selectableItem
+ * @returns same type items
+ */
 function sortSameTypeItems(a: SelectableItem, b: SelectableItem): number {
   const firstValue = a.sortingValue ? a.sortingValue : a.value;
   const secondValue = b.sortingValue ? b.sortingValue : b.value;

@@ -2,26 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/internal/operators/map';
+
+import { SelectableProperties } from './selectable-properties';
+import './array.extend';
+import { SelectableItem } from './selectable-item';
+import { MeasureUnit } from './measure-unit';
+import { categories } from './util-data';
 import {
   Property,
   FilterItem,
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { Injectable } from '@angular/core';
-import { SelectableProperties } from './selectable-properties';
-import './array.extend';
-import { SelectableItem } from './selectable-item';
-import { categories } from './util-data';
-import { Observable, of } from 'rxjs';
-import { MeasureUnit } from './measure-unit';
-import { map } from 'rxjs/internal/operators/map';
 
 @Injectable()
 export class UtilsService {
-  private noPropValue = '-';
-  private measureUnitRegExMap: Map<MeasureUnit, any> = new Map<
+  private readonly noPropValue = '-';
+  private readonly measureUnitRegExMap: Map<MeasureUnit, RegExp> = new Map<
     MeasureUnit,
-    any
+    RegExp
   >([
     [MeasureUnit.DN, /(?<![wd])DN[0-9]+/im],
     [MeasureUnit.mm, /(?<![wd])[0-9]+MM/im],
@@ -29,7 +30,7 @@ export class UtilsService {
     [MeasureUnit.m, /(?<![wd])[0-9]+M[^M]*$/im]
   ]);
 
-  constructor(private service: DataAccessMsdsService) {}
+  constructor(private readonly service: DataAccessMsdsService) {}
 
   /**
    * Adds fittings categories
@@ -38,6 +39,7 @@ export class UtilsService {
   addFittingsCategories(): FilterItem[] {
     const categoriesList: FilterItem[] = [];
     const categoriesKeys = Array.from(categories.keys());
+
     categoriesKeys.forEach(key => {
       const category: FilterItem = {
         id: key,
