@@ -31,15 +31,11 @@ export class DataGridComponent implements OnInit {
     this.showGridSpinner$ = this.contentDataService.showGridSpinner$;
     this.searchResults$
       .pipe(
-         map(results => {
+        map(results => {
           this.contentDataService.showGridSpinner(false);
-          if ((results == null)) {           
+          if (results == null || results.length == 0) {
             this.contentDataService.setNoDataGridText('No results found');
-          } else{
-            if (results.length == 0) {
-            this.contentDataService.setNoDataGridText('No results found');
-            }
-          }      
+          }
         })
       )
       .subscribe();
