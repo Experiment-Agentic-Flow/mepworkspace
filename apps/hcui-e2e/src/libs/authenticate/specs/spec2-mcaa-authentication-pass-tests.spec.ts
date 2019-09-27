@@ -2,14 +2,14 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../utils/login-helper.util";
 import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
 import { browser } from "protractor";
 import { UserSettingsPage } from "../pages/user-settings.page";
-import { EnterMcaaTokenPopUpPage } from "../pages/enter-MCAA-token-pop-up.page";
-import { McaaAuthenticationPassPopUpPage } from "../pages/mcaa-authentication-pass-pop-up.page";
+import { EnterMcaaTokenPopUpPage } from "../pages/enter-MCAA-token.page";
+import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
 
 describe('MCAA Authentication Pass Tests', () => {
   const indexPage = new HoneycombIndexPage();
   const userSettingsPage = new UserSettingsPage();
   const enterMcaaTokenPopUpPage = new EnterMcaaTokenPopUpPage();
-  const mcaaAuthenticationPassPopUpPage = new McaaAuthenticationPassPopUpPage();
+  const mcaaAuthenticationPassPage = new McaaAuthenticationPassPage();
 
   beforeAll(async (done) => {
     await browser.waitForAngularEnabled(false);
@@ -22,11 +22,11 @@ describe('MCAA Authentication Pass Tests', () => {
     await userSettingsPage.clickMcaaTokenButton();
     await enterMcaaTokenPopUpPage.enterMcaaToken('12345678901234567890123456789012');
     await enterMcaaTokenPopUpPage.saveMcaaAuthentication();
-    expect(mcaaAuthenticationPassPopUpPage.mcaaAuthenticatedTitle.isDisplayed()).toBeTruthy();
+    expect(mcaaAuthenticationPassPage.mcaaAuthenticatedTitle.isDisplayed()).toBeTruthy();
   });
 
   it('Test 2 - ensure that user can navigate back to estimate after successful authentication', async () => {
-    await mcaaAuthenticationPassPopUpPage.clickBackToEstimating();
+    await mcaaAuthenticationPassPage.clickBackToEstimating();
     expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimates');
   });
 
