@@ -1,20 +1,15 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate } from '@hcworkspace/persist';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits } from '@hcworkspace/persist';
+import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 
 describe('NewestimateComponent', () => {
-  let component: NewestimateComponent;
-  let fixture: ComponentFixture<NewestimateComponent>;
-
   beforeEach(async(() => {
 
     const estimateFacadeStub = {
@@ -22,15 +17,25 @@ describe('NewestimateComponent', () => {
       loaded$: of(),
       createEstimate: () => { },
       editEstimate: () => { },
-      get estimateCreatePopupVisibleStatus$() {return of (false);},
-      get estimateEditPopupVisibleStatus$() {return of (false);},
+      get estimateCreatePopupVisibleStatus$() { return of(false); },
+      get estimateEditPopupVisibleStatus$() { return of(false); },
     };
+
+    const authFacadeStub = {
+      mcaaAuthDetails$: of({})
+    }
+
+    const licenseFacadeStub = {
+      featureMCAALabor$: EMPTY
+    }
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule],
       declarations: [NewestimateComponent],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: {} }
       ]
@@ -38,12 +43,11 @@ describe('NewestimateComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(NewestimateComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
@@ -66,6 +70,9 @@ describe('NewestimateComponent', () => {
     };
 
     const allEstimates = [est];
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
 
     component.alive = true;
     const facadeStub = TestBed.get(EstimatesFacade);
@@ -101,6 +108,9 @@ describe('NewestimateComponent', () => {
     };
 
     const allEstimates = [est];
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
 
     component.alive = true;
     const facadeStub = TestBed.get(EstimatesFacade);
@@ -117,6 +127,9 @@ describe('NewestimateComponent', () => {
   }));
 
   it('should create estimate on Form Submit', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
 
     component.estimateViewModel = new EstimateViewModel('smokey');
 
@@ -140,5 +153,150 @@ describe('NewestimateComponent', () => {
     expect(editstimateSpy).toHaveBeenCalled();
   });
 
- 
+  it('should display the correct Save/Create button label when editing/creating an estimate', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('test-user');
+    component.ngOnInit();
+    expect(component.buttonText).toEqual('Create estimate');
+
+    component.estimateViewModel.id = '123';
+    component.ngOnInit();
+    expect(component.buttonText).toEqual('Save estimate');
+  });
+
+  describe('MCAA Labor Units', () => {
+
+    it('should show MCAA Labor Units as an option if the user has a valid MCAA token and has the MCAA Labor feature flag enabled', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date(),
+        mcaaTokenExpired: false
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits[0]).toContain('MCAA Labor');
+    });
+
+    it('should not show MCAA Labor Units as an option if the user has never entered an MCAA token and the estimate is a new estimate', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: undefined,
+        mcaaLinkDate: undefined,
+        mcaaTokenExpired: undefined
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits[0]).not.toContain('MCAA Labor');
+    });
+
+    it('should not show MCAA Labor Units as an option if the user has an MCAA token which has expired and the estimate is a new estimate', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: undefined,
+        mcaaLinkDate: undefined,
+        mcaaTokenExpired: undefined
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits[0]).not.toContain('MCAA Labor');
+    });
+
+    it('should show MCAA Labor Units as an option if the user has an MCAA token which has expired and the estimate is an existing estimate with the MCAA labor already selected', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: undefined,
+        mcaaLinkDate: undefined,
+        mcaaTokenExpired: undefined
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateViewModel = new EstimateViewModel('test-user');
+      component.estimateViewModel.id = "testid";
+      component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits[0]).toContain('MCAA Labor');
+    });
+
+    it('should not show the MCAA Labor Units if the user does not have the feature flag and the it is a new estimate', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: undefined,
+        mcaaLinkDate: undefined,
+        mcaaTokenExpired: undefined
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(false);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits[0]).not.toContain('MCAA Labor');
+    });
+
+    it('ngOnInit - should set the default Labor units to MCAA Labor on a new estimate (no estimate ID)', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date(),
+        mcaaTokenExpired: false
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel("test");
+
+      component.ngOnInit();
+      expect(component.estimateViewModel.laborUnits).toEqual("MCAA Labor");
+    });
+
+    it('ngOnInit - should not update the Labor units to MCAA Labor on an existing estimate (with estimate ID)', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date(),
+        mcaaTokenExpired: false
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.id = "TEST-ID";
+      component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+
+      component.ngOnInit();
+      expect(component.estimateViewModel.laborUnits).toEqual("Trimble Labor");
+    });
+  });
 });

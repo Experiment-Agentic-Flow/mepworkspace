@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
@@ -23,6 +23,9 @@ export class WbsComponent implements OnInit {
   allWbses: EditingWbsRow[] = [];
   isSidePanel: false;
   wbsSettings = new WbsSettingsVM();
+  showSettings = false;
+
+  @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
 
@@ -89,7 +92,7 @@ export class WbsComponent implements OnInit {
   }
 
   get hasWbsError(): boolean {
-    return this.allWbses.any(wbs => wbs.wbsHasError);
+    return this.allWbses.any(wbs => wbs.isNewParentWbs || wbs.wbsHasError);
   }
 
   addLevel() {
@@ -163,5 +166,16 @@ export class WbsComponent implements OnInit {
 
         this.formWbes(wbses, wbsRow);
       });
+  }
+
+  openSettings() {
+    if (this.settingsPanel) {
+      this.showSettings = true;
+      this.settingsPanel.show();
+    }
+  }
+
+  onCloseSettings(){
+    this.showSettings = false;
   }
 }
