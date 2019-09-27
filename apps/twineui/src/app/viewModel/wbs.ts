@@ -75,14 +75,16 @@ export class EditingWbsRow {
   nameInput: TextInputComponent;
   levelNo: number;
   isExpanded: boolean;
+  isDuplicated: boolean;
   children: EditingWbsRow[] = [];
+  isCreateSave:boolean = false;
 
   get code(): string {
     if (this.codeLogic.hasValue) {
       return this.codeLogic.value.trim();
     }
 
-    return undefined;
+    return '';
   }
 
   get name(): string {
@@ -90,7 +92,7 @@ export class EditingWbsRow {
       return this.nameLogic.value.trim();
     }
 
-    return undefined;
+    return '';
   }
 
   get isNewParentWbs(): boolean {
