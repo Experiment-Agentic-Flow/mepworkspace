@@ -48,18 +48,22 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, of(this.laborUnits)).pipe(
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails, laborUnits]) => {
-        // Default to "Trimble Labor" if "MCAA Labour" is unavailable
+        this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
+
+        // Default new estimates to "Trimble Labor" if "MCAA Labour" is unavailable
         if (!mcaaLaborFeatureFlag || !mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaTokenExpired) {
-          if (this.estimateViewModel) {
+          if (this.estimateViewModel && !this.isExistingEstimate) {
             this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
           }
         }
 
+        const ShowMccaLaborUnits = (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !mcaaAuthDetails.mcaaTokenExpired) ||
+          (this.isExistingEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor);
+
         return laborUnits.filter(laborUnit => {
-          if (laborUnit === LaborUnits.MCAALabor &&
-            (!mcaaLaborFeatureFlag ||
-              (!mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaToken === '')
-              || mcaaAuthDetails.mcaaTokenExpired)) return false;
+          if ((laborUnit === LaborUnits.MCAALabor) && !ShowMccaLaborUnits) {
+            return false;
+          }
           return true;
         });
       }));
