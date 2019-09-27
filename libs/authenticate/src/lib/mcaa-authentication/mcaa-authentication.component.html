@@ -5,19 +5,19 @@
       <div id="mcaaAuthenticationCardBody" class="card-body">
         <div id="authenticationInputDiv">
           <div id='mcaaAuthenticationTitle'>Enter your MCAA member token</div>
-          <form (submit)="onFormSubmit()">
+          <form action="#" method="get" onsubmit="return false;">
             <div id="mcaaAuthenticationFormItem" class="form-group dx-field-item-content formMcaaAuthentication">
-              <label for="email">Authentication Code</label>
-              <dx-text-box id="authenticationCodeTextBox" #authenticationCodeTextBoxRef [(value)]="authenticationCode" 
-                 [maxLength]="40">
+              <label for="authenticationCodeTextBox">Authentication Code</label>
+              <dx-text-box id="authenticationCodeTextBox" #authenticationCodeTextBoxRef [(value)]="authenticationCode"
+                 [maxLength]="40" (onEnterKey)="onEnterKeyPressed($event)">
               </dx-text-box>
             </div>
 
             <div class="create-item-buttons">
-              <dx-button class="primary-font" text="Cancel" id="buttonCancelMcaaAuthentication" [routerLink]="['/estimates']">
+              <dx-button class="btn cancel-continue-btn" text="Cancel" id="buttonCancelMcaaAuthentication" (onClick)="onNavToEstimates()">
               </dx-button>
-              <dx-button class="primary-font" text="Save" type="default" (onClick)="onSave()"
-                id="buttonSaveMcaaAuthentication" >
+              <dx-button class="btn" text="Save" type="default" (onClick)="onSave()"
+                id="buttonSaveMcaaAuthentication">
               </dx-button>
             </div>
           </form>
@@ -40,8 +40,9 @@
           <img class="text-center green-tick" src="assets/images/green-tick.svg" />
           <div id="mcaaAuthenticatedTitle">Your MCAA account has been authenticated!</div>
           <div class="create-item-buttons">
-            <dx-button class="primary-font" text="Back to Estimating" type="default"
-              id="backToEstimatingButton" [routerLink]="['/estimates']"></dx-button>
+            <dx-button class="btn" text="Back to Estimating" type="default"
+              id="backToEstimatingButton" (onClick)="onNavToEstimates()">
+            </dx-button>
           </div>
         </div>
       </div>
@@ -59,11 +60,10 @@
           </div>
 
           <div class="create-item-buttons">
-            <dx-button class="primary-font" text="Continue without MCAA" [routerLink]="['/estimates']"
+            <dx-button class="primary-font cancel-continue-btn" text="Continue without MCAA" (onClick)="onNavToEstimates()"
               id="buttonContinueWithoutMcaa">
             </dx-button>
-            <dx-button class="primary-font" text="Try again" type="default"
-              (onClick)="onTryAgain()" id="buttonTryAgain">
+            <dx-button class="btn" text="Try again" type="default" (onClick)="onTryAgain()" id="buttonTryAgain">
             </dx-button>
           </div>
         </div>

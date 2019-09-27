@@ -21,9 +21,6 @@ class FakeComponent { }
   template: ''
 })
 class MCAAAuthenticationStubComponent {
-  @Output() cancelled: EventEmitter<boolean>;
-  @Output() completedSuccessfully: EventEmitter<boolean>;
-  @Output() failedAuthorisation: EventEmitter<boolean>;
 }
 
 describe('SettingsMenuComponent', () => {

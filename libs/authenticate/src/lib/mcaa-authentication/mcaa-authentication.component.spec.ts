@@ -6,6 +6,7 @@ import { McaaAuthenticationComponent } from './mcaa-authentication.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 
 @Component({
   // tslint:disable-next-line:component-selector
@@ -16,7 +17,6 @@ class DxButtonStubComponent {
   @Input() disabled: boolean;
   @Input() useSubmitBehavior: boolean;
   @Input() routerLink: any;
-  
 }
 
 @Component({
@@ -52,6 +52,8 @@ describe('McaaAuthenticationComponent', () => {
       authenticateMcaaToken: function() {}
     };
 
+    const router: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
+
     TestBed.configureTestingModule({
       imports: [FeatureToggleModule],
       declarations: [
@@ -67,7 +69,8 @@ describe('McaaAuthenticationComponent', () => {
           }
         },
         { provide: Store, useFactory: () => store },
-        { provide: AuthFacade, useFactory: () => authFacadeStub }
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: Router, useFactory: () => router }
       ]
     })
       .compileComponents();
@@ -92,84 +95,6 @@ describe('McaaAuthenticationComponent', () => {
       component.wizardState = 'Authenticating';
       component.resetWizard();
       expect(component.wizardState).toEqual('Initial');
-    });
-  });
-
-  describe('onCompletedSuccessfully', () => {
-    it('should call resetWizard', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
-
-      const resetWizardSpy = spyOn(component, 'resetWizard');
-      component.onCompletedSuccesfully();
-
-      expect(resetWizardSpy).toHaveBeenCalled();
-    });
-
-    it('should emit event completedSuccessfully', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
-
-      const completedSuccessfullySpy = spyOn(component.completedSuccessfully, 'emit');
-      component.onCompletedSuccesfully();
-
-      expect(completedSuccessfullySpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onContinueWithout', () => {
-    it('should call resetWizard', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
-
-      const resetWizardSpy = spyOn(component, 'resetWizard');
-      component.onContinueWithout();
-
-      expect(resetWizardSpy).toHaveBeenCalled();
-    });
-
-    it('should emit event failedAuthorisation', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
-
-      const failedAuthorisationSpy = spyOn(component.failedAuthorisation, 'emit');
-      component.onContinueWithout();
-
-      expect(failedAuthorisationSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onCancel', () => {
-    it('should call resetWizard', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
-
-      const resetWizardSpy = spyOn(component, 'resetWizard');
-      component.onContinueWithout();
-
-      expect(resetWizardSpy).toHaveBeenCalled();
-    });
-
-    it('should emit event cancelled', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
-      fixture.detectChanges();
-
-      const cancelledSpy = spyOn(component.cancelled, 'emit');
-      component.onCancel();
-
-      expect(cancelledSpy).toHaveBeenCalled();
     });
   });
 
@@ -219,7 +144,6 @@ describe('McaaAuthenticationComponent', () => {
       const authenticationCodeTextBox = fixture.debugElement.query(By.css('#authenticationCodeTextBox'));
     
       expect(authenticationCodeTextBox.componentInstance.focusCalled).toEqual(true);
-    
     });
   });
 });

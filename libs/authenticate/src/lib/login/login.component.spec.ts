@@ -132,7 +132,6 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
 
       expect(checkMcaaAuthDetailsSpy).not.toHaveBeenCalled();
     });
-
   });
 
   describe('checkMcaaAuthDetails', () => {
@@ -140,9 +139,8 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
     it('should call authFacade.authenticateMcaaToken() when a valid cookie string is parsed', () => {
       fixture = TestBed.createComponent(LoginComponent);
       component = fixture.componentInstance;
-      cookieServiceMock.get.and.returnValue('{"mcaaLinkDate":null,"mcaaTokenExpired":true}');
-    
-      
+      cookieServiceMock.get.and.returnValue('{"mcaaLinkDate":null, "mcaaTokenExpired":true}');
+
       const authFacadeSpy = authFacadeMock.authenticateMcaaToken;
       component.checkMcaaAuthDetails();
 
@@ -159,7 +157,5 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
 
       expect(authFacadeSpy).not.toHaveBeenCalled();
     });
-
   });
-
 });
