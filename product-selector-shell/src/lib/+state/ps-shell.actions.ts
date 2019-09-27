@@ -9,51 +9,88 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Product } from 'libs/ps/util/src/lib/models/product';
 
+/**
+ * Initiliaze Filters action
+ */
 export const initiliazeFilters = createAction('[Filters] Init filters');
+
+/**
+ * Initiliaze Products action
+ */
 export const initiliazeProducts = createAction('[Products] Init products');
 
+/**
+ * Load Fail action
+ */
 export const loadFail = createAction('Errors', props<{ newError: any }>());
 
+/**
+ * Load Categories Success action
+ */
 export const loadCategoriesSuccess = createAction(
   '[Filters] Load categories Success',
   props<{ categories: FilterItem[] }>()
 );
 
+/**
+ * Load Manufacturers Success action
+ */
 export const loadManufacturersSuccess = createAction(
   '[Filters] Load manufacturers Success',
   props<{ manufacturers: Manufacturer[] }>()
 );
 
+/**
+ * Load Diameters Success action
+ */
 export const loadDiametersSuccess = createAction(
   '[Filters] Load diameters Success',
   props<{ diameters: number[] }>()
 );
 
+/**
+ * Load Products Success action
+ */
 export const loadProductsSuccess = createAction(
   '[Products] Load products Success',
   props<{ products: Product[] }>()
 );
 
+/**
+ * Change Category action
+ */
 export const changeCategory = createAction(
   '[Filters] ChangeCategory',
   props<{ newCategory: string }>()
 );
 
+/**
+ * Change Manufacturers action
+ */
 export const changeManufacturers = createAction(
   '[Filters] ChangeManufacturers',
   props<{ newManufacturers: string[] }>()
 );
 
+/**
+ * Change Diameter action
+ */
 export const changeDiameter = createAction(
   '[Filters] ChangeDiameter',
   props<{ newDiameter: number }>()
 );
 
+/**
+ * Select product action
+ */
 export const selectProduct = createAction(
   '[Products] Select product',
   props<{ selectedProduct: Product }>()
 );
 
+/**
+ * Found Trimble Id action
+ */
 export const foundTrimbleId = createAction(
   '[TrimbleId] Found Trimble ID',
   props<{ trimbleId: string }>()
