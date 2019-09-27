@@ -9,6 +9,10 @@ export class AppPage {
     return browser.get(browser.baseUrl) as Promise<any>;
   }
 
+  getTabResetClick() {
+    return element(by.className('filter-list'));
+  }
+
   // FILTERS
   getDisciplineFilter() {
     return element(by.id('disciplineClearButton'));
@@ -38,7 +42,7 @@ export class AppPage {
   getTreeViewItem() {
     return element.all(by.className('dx-treeview-item'));
   }
-  getTreeViewInputField() {
+  getSearchBox() {
     return element.all(by.className('dx-list-search'));
   }
 
@@ -70,8 +74,11 @@ export class AppPage {
   }
 
   // LOADING SCREEN
-  getLoadingScreen() {
+  getLoadingScreenOnTreeView() {
     return element(by.className('show-loading-tree'));
+  }
+  getLoadingScreenOnSelectableProperties() {
+    return element(by.className('loading-selectable-properties'));
   }
 
   // TOOLTIP
@@ -150,5 +157,30 @@ export class AppPage {
       .all(by.className(dxListItem))
       .get(wantedItem)
       .click();
+  }
+
+  async selectFirstItemOfEveryPickbox() {
+    let index = 0;
+    const dxListItem = 'dx-list-item';
+    const numberOfSelectableProperties = await this.getSelectableProperties().count();
+    await this.getTreeViewItem()
+      .get(0)
+      .click();
+    await this.getTreeViewItem()
+      .get(1)
+      .click();
+
+    for (index = 0; index < numberOfSelectableProperties; index++) {
+      await this.getSelectablePropertiesById(index)
+        .all(by.className(dxListItem))
+        .first()
+        .click();
+    }
+  }
+  async selectSearchBox(index) {
+    const classAttribute = 'class';
+    return this.getSearchBox()
+      .get(index)
+      .getAttribute(classAttribute);
   }
 }
