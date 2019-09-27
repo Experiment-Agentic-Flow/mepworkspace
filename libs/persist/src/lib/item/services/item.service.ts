@@ -203,13 +203,13 @@ export class ItemService {
   }
 
   getEstimateSystemSetup(): Observable<SystemSetupViewModel[]> {
-    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + this.discriminator).pipe(
+    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/'+ this.discriminator + '?api-version=2.0').pipe(
       catchError(this.handleError('get estimate system setup, context is tenant', null)
     ));
   }
 
   getEstimateSystemSetupForEstimate(id: string): Observable<SystemSetupViewModel[]> {
-    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id + '/' + this.discriminator).pipe(
+    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id + '/' + this.discriminator + '?api-version=2.0').pipe(
       catchError(this.handleError('get estimate system setup, context is estimate', null)
       ));
   }

@@ -102,7 +102,7 @@ export class TicksheetService {
       .pipe(take(1))
       .subscribe(flag => (this.discriminator = flag ? Discriminator.UK : Discriminator.US));
     return this.httpClient.get<FlatSystemsView[]>(
-      this.env.estimateURI + '/system/listflattenedsystems/' + selectedId + '/' + this.discriminator
+      this.env.estimateURI + '/system/listflattenedsystems/' + selectedId + '/' + this.discriminator + '?api-version=2.0'
     );
   }
 
