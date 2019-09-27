@@ -92,10 +92,10 @@ export class AppPage {
   }
 
   // SELECTION FLOWS
-  async tabEvent() {
+  async sendKeyEvent(key: string) {
     await browser
       .actions()
-      .sendKeys(protractor.Key.TAB)
+      .sendKeys(key)
       .perform();
   }
 

@@ -24,6 +24,8 @@ describe('Element Selector', async () => {
   const stateFocused = 'dx-state-focused';
   const stateDisabled = 'dx-state-disabled';
   const redMarginDropdown = 'red-margins';
+  const selectedItemClass = 'dx-list-item-selected';
+  const dxItem = 'dx-item dx-list-item';
 
   beforeAll(async () => {
     page = new AppPage();
@@ -36,7 +38,7 @@ describe('Element Selector', async () => {
   it(' Test if tab working from cancel buttons', async () => {
     await page.selectManufacturer(0);
 
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(await page.getCancelButton().getAttribute(classAttribute)).toContain(
       stateFocused
@@ -57,7 +59,7 @@ describe('Element Selector', async () => {
         .click();
     }
 
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(await page.getPlaceButton().getAttribute(classAttribute)).toContain(
       stateFocused
@@ -115,9 +117,9 @@ describe('Element Selector', async () => {
   it('the hover is on soft selected element and must have text with black color ', async () => {
     await page.softSelectionFlow(dxListItem, 0);
 
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
-    await page.tabEvent();
+    await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(
       await page
@@ -184,7 +186,7 @@ describe('Element Selector', async () => {
         .getItems()
         .get(2)
         .getAttribute(classAttribute)
-    ).toContain('dx-list-item-selected');
+    ).toContain(selectedItemClass);
   });
 
   it('test if there is no available item to select to appear a red border ', async () => {
@@ -219,7 +221,41 @@ describe('Element Selector', async () => {
         .getItems()
         .get(2)
         .getAttribute(classAttribute)
-    ).toContain('dx-list-item-selected');
+    ).toContain(selectedItemClass);
+  });
+
+  it('test if we are focusing on an item it has a light blue background', async () => {
+    await page.getFittingsFilter().click();
+    await page.sendKeyEvent(protractor.Key.ARROW_DOWN);
+    expect(
+      await page
+        .getItems()
+        .get(1)
+        .getAttribute(classAttribute)
+    ).toContain(stateFocused);
+  });
+
+  it('test if there are no results after search', async () => {
+    await page.getFittingsFilter().click();
+    await page.sendKeyEvent('q');
+
+    expect(await element(by.className(dxItem)).isPresent()).toBe(false);
+  });
+
+  it('test if searched value matches any item, the first item found to be focused', async () => {
+    await page.getFittingsFilter().click();
+
+    for (index = 0; index < 4; index++) {
+      await page.sendKeyEvent(protractor.Key.BACK_SPACE);
+    }
+    await page.sendKeyEvent('c');
+
+    expect(
+      await page
+        .getItems()
+        .get(0)
+        .getAttribute(classAttribute)
+    ).toContain(stateFocused);
   });
 
   // LISTS
@@ -305,5 +341,112 @@ describe('Element Selector', async () => {
         .element(by.className(itemContent))
         .getAttribute(classAttribute)
     ).toContain(softselection);
+  });
+
+  it('test if searched value does not exist in list-a red border will appear', async () => {
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(1);
+
+    for (index = 0; index < 3; index++) {
+      await page.getSearchSelectBoxByID(index).click();
+
+      await page.sendKeyEvent('q');
+
+      expect(
+        await page.getSearchSelectBoxByID(index).getAttribute(classAttribute)
+      ).toContain('border-red');
+    }
+  });
+
+  it('test if there are no results after search', async () => {
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(1);
+
+    await page.sendKeyEvent('q');
+
+    await page.getSearchSelectBoxByID(0).click();
+
+    await page.sendKeyEvent('q');
+
+    expect(
+      await element
+        .all(by.className('dx-scrollview-content'))
+        .get(0)
+        .element(by.className(dxItem))
+        .isPresent()
+    ).toBe(false);
+  });
+
+  it('test if there is a single option in list after search and press enter to select that option and to appear in searchBox with font-weight bold', async () => {
+    await page.selectManufacturer(0);
+    await page.selectManufacturer(1);
+    await page.getSearchSelectBoxByID(0).click();
+    await page.sendKeyEvent('F');
+    await page.sendKeyEvent(protractor.Key.ENTER);
+    expect(
+      await page
+        .getSelectablePropertiesById(0)
+        .all(by.className(dxListItem))
+        .get(3)
+        .getAttribute(classAttribute)
+    ).toContain(selectedItemClass);
+
+    var inputElement = await element
+      .all(by.className('property-container'))
+      .get(0)
+      .all(by.className('dx-list-select'))
+      .get(0)
+      .all(by.className('dx-texteditor-input'));
+    expect(await inputElement[0].getCssValue('font-weight')).toBe('700');
+  });
+
+  it('test if clear button from list reset the content of the list and delete the value from list searchBox', async () => {
+    await page.selectManufacturer(0);
+    await page.selectManufacturer(1);
+    await page.selectItemFromPropiesTableList(dxListItem, 0, 1);
+    var elementName = await browser.findElements(
+      by.className('dx-list-select')
+    );
+    await elementName[1].click();
+
+    expect(
+      await page
+        .getSelectablePropertiesById(0)
+        .all(by.className(dxListItem))
+        .get(1)
+        .getAttribute(classAttribute)
+    ).toContain(selectedItemClass);
+    var clearButton = await browser.findElements(by.className('dx-icon'));
+
+    await clearButton[3].click();
+
+    expect(
+      await page
+        .getSelectablePropertiesById(0)
+        .all(by.className(dxListItem))
+        .get(1)
+        .getAttribute(classAttribute)
+    ).not.toContain(selectedItemClass);
+  });
+
+  it('test if filetering after search is working properly', async () => {
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(1);
+
+    await page.getSearchSelectBoxByID(0).click();
+    var numberOfItemsBeforeSearch = await page
+      .getSelectablePropertiesById(0)
+      .all(by.className(dxListItem))
+      .count();
+    expect(numberOfItemsBeforeSearch).toBe(4);
+    await page.sendKeyEvent('F');
+    var numberOfItemsAfterSearch = await page
+      .getSelectablePropertiesById(0)
+      .all(by.className(dxListItem))
+      .count();
+    expect(numberOfItemsAfterSearch).toBe(1);
   });
 });
