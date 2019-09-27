@@ -8,7 +8,7 @@
           <form (submit)="onFormSubmit()">
             <div id="mcaaAuthenticationFormItem" class="form-group dx-field-item-content formMcaaAuthentication">
               <label for="email">Authentication Code</label>
-              <dx-text-box id="authenticationCodeTextBox" #authenticationCodeTextBoxRef [(value)]="authenticationCode" 
+              <dx-text-box id="authenticationCodeTextBox" #authenticationCodeTextBoxRef [(value)]="authenticationCode"
                  [maxLength]="40" valueChangeEvent="input" (onValueChanged)="onValueChanged($event)">
               </dx-text-box>
             </div>
