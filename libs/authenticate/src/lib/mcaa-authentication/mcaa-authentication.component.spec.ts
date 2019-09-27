@@ -185,4 +185,26 @@ describe('McaaAuthenticationComponent', () => {
       expect(component.disableSaveButton).toEqual(false);
     });
   });
+
+  describe('onEnterKeyPressed', () => {
+    it('should call save if disableSaveButton is false', () => {
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const component = fixture.componentInstance;
+      const saveSpy =  spyOn(component, 'onSave');
+    
+      component.disableSaveButton = false;
+      component.onEnterKeyPressed("");
+      expect(saveSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call save if disableSaveButton is true', () => {
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const component = fixture.componentInstance;
+      const saveSpy =  spyOn(component, 'onSave');
+    
+      component.disableSaveButton = true;
+      component.onEnterKeyPressed("");
+      expect(saveSpy).not.toHaveBeenCalled();
+    });
+  });
 });
