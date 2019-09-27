@@ -14,17 +14,11 @@
     width: 220px;
     height: 24px;
   }
-<<<<<<< Updated upstream
 
   ::ng-deep.dx-dropdowneditor.dx-state-hover:not(.dx-dropdowneditor-active) {
     border-color: $col_trimble_blue_light !important;
-=======
-  
-  ::ng-deep.dx-dropdowneditor.dx-state-hover:not(.red-margins) {
-    border-color: $col_trimble_blue_mid !important;
->>>>>>> Stashed changes
   }
-  
+
   ::ng-deep.dx-dropdowneditor {
     .dx-dropdowneditor-icon {
       background-color: $col_white;
@@ -35,23 +29,23 @@
       text-align: center;
       font-weight: 1000;
     }
-    
+
     .dx-dropdowneditor-icon:hover {
       background-color: $col_white;
       border: none;
     }
-    
+
     .dx-dropdowneditor-icon:before {
       height: 5px;
       width: 10px;
     }
   }
-  
+
   ::ng-deep.dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered)
-  .dx-dropdowneditor-icon {
+    .dx-dropdowneditor-icon {
     background-color: $col_white !important;
   }
-  
+
   ::ng-deep.dx-field-label {
     height: 100%;
     width: 50px;
@@ -60,23 +54,12 @@
     font-size: 12px;
     line-height: 18px;
     padding: 0px;
-<<<<<<< Updated upstream
-=======
-    margin-top: 3px;
-    margin-left: 2px;
-    align-content: center;
   }
-  
-  ::ng-deep.dx-texteditor-input {
-    height: 16px !important;
-    width: 108px !important;
->>>>>>> Stashed changes
-  }
-  
+
   ::ng-deep.texteditor-input-container {
     width: 200px !important;
   }
-  
+
   ::ng-deep .input .dx-texteditor-input {
     min-height: 16px !important;
     float: left;
@@ -91,35 +74,17 @@
 ::ng-deep.dx-popup-wrapper .dx-overlay-content {
   border-radius: 0 !important;
   min-height: 24px !important;
-  
+
   .dx-popup-content {
     padding: 0;
   }
-  
+
   .dx-item {
     font-family: 'Segoe UI', 'Open Sans', sans-serif;
     font-size: 12px;
     background-color: $col_white;
-<<<<<<< Updated upstream
-=======
-    // align-content: center;
-    // height: 24px !important;
-  }
-  
-  .dx-item:hover {
-    background-color: $col_trimble_blue_light;
-    color: $col_white;
-  }
-}
-
-::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) {
-  .dx-list-item.dx-state-focused.dx-list-item-selected {
-    background-color: $col_trimble_blue_mid;
-    color: $col_white;
->>>>>>> Stashed changes
   }
 
-<<<<<<< Updated upstream
   .dx-item:hover {
     background-color: $col_trimble_blue_light;
     color: $col_white;
@@ -164,64 +129,6 @@
 ::ng-deep.dx-texteditor-input-container {
   width: calc(100% - 22px);
   height: 22px;
-=======
-// ::ng-deep.dx.scrollview-content {
-  //   .dx-item:hover {
-    //     background-color: $col_trimble_blue_light;
-    //     color: $col_white;
-    //   }
-    // }
-    
-    ::ng-deep.dx-dropdownlist-popup-wrapper {
-      .dx-list {
-        min-height: 24px !important;
-      }
-      
-      .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item-content {
-        padding: 4px 4px;
-      }
-    }
-    
-    div.dx-fieldset {
-      margin-top: 8px;
-      margin-bottom: 0px;
-      margin-right: 0px;
-      margin-left: 0px;
-      width: 257px;
-    }
-    
-    div.marginTop {
-      margin-top: 24px;
-    }
-    
-    ::ng-deep.dx-dropdownlist-popup-wrapper.dx-popup-wrapper {
-      .dx-empty-message:last-of-type {
-        border-bottom: none;
-        padding: 0px;
-        width: 55px;
-        height: 14px !important;
-        align-self: center;
-      }
-      
-      .dx-overlay-content {
-        border-color: $col_trimble_blue_mid;
-        box-shadow: none;
-        max-height: 400px !important;
-      }
-    }
-    
-    ::ng-deep.dx-empty-collection {
-      align-content: center;
-      font-weight: lighter;
-      padding-left: 5px;
-      padding-top: 0px;
-      font-size: 12px !important;
-      font-style: italic;
-    }
-
- ::ng-deep.dx-texteditor-input-container {
-  height: 24px;
->>>>>>> Stashed changes
   font-size: 12px;
   font-family: 'Segoe UI', 'Open Sans', sans-serif;
   align-self: center;
@@ -261,12 +168,9 @@
   font-family: 'Segoe UI', 'Open Sans', sans-serif;
 }
 
-<<<<<<< Updated upstream
 ::ng-deep .dx-field-value:not(.dx-switch):not(.dx-checkbox):not(.dx-button) {
   width: 100%;
 }
-=======
->>>>>>> Stashed changes
 
 ::ng-deep .dx-field-value:not(.dx-widget)::after > .dx-widget::after {
   margin: 0;
