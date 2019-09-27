@@ -16,7 +16,7 @@ class DxButtonStubComponent {
   @Input() disabled: boolean;
   @Input() useSubmitBehavior: boolean;
   @Input() routerLink: any;
-  
+
 }
 
 @Component({
@@ -28,10 +28,10 @@ class DxTextBoxStubComponent {
   @Input() value: string;
   @Input() maxLength: number;
   focusCalled = false;
-  instance = { 
+  instance = {
     focus: () => {
       this.focusCalled = true;
-     } 
+    }
   };
 }
 
@@ -40,7 +40,7 @@ class NgBusyStubDirective {
   @Input() mepBusy;
   @Input() mepBusySize;
 }
-describe('McaaAuthenticationComponent', () => { 
+describe('McaaAuthenticationComponent', () => {
 
   beforeEach(async(() => {
     const store: Store<any> = <any>{
@@ -49,7 +49,7 @@ describe('McaaAuthenticationComponent', () => {
 
     const authFacadeStub = {
       mcaaAuthDetails$: of({}),
-      authenticateMcaaToken: function() {}
+      authenticateMcaaToken: function () { }
     };
 
     TestBed.configureTestingModule({
@@ -76,7 +76,7 @@ describe('McaaAuthenticationComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
     const component = fixture.componentInstance;
-    spyOn(component,'ngAfterViewInit').and.returnValue();
+    spyOn(component, 'ngAfterViewInit').and.returnValue();
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
@@ -86,7 +86,7 @@ describe('McaaAuthenticationComponent', () => {
     it('should set wizardState to Initial on reset', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
+      spyOn(component, 'ngAfterViewInit').and.returnValue();
       fixture.detectChanges();
 
       component.wizardState = 'Authenticating';
@@ -99,7 +99,7 @@ describe('McaaAuthenticationComponent', () => {
     it('should call resetWizard', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
+      spyOn(component, 'ngAfterViewInit').and.returnValue();
       fixture.detectChanges();
 
       const resetWizardSpy = spyOn(component, 'resetWizard');
@@ -111,7 +111,7 @@ describe('McaaAuthenticationComponent', () => {
     it('should emit event completedSuccessfully', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
+      spyOn(component, 'ngAfterViewInit').and.returnValue();
       fixture.detectChanges();
 
       const completedSuccessfullySpy = spyOn(component.completedSuccessfully, 'emit');
@@ -125,7 +125,7 @@ describe('McaaAuthenticationComponent', () => {
     it('should call resetWizard', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
+      spyOn(component, 'ngAfterViewInit').and.returnValue();
       fixture.detectChanges();
 
       const resetWizardSpy = spyOn(component, 'resetWizard');
@@ -137,7 +137,7 @@ describe('McaaAuthenticationComponent', () => {
     it('should emit event failedAuthorisation', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
+      spyOn(component, 'ngAfterViewInit').and.returnValue();
       fixture.detectChanges();
 
       const failedAuthorisationSpy = spyOn(component.failedAuthorisation, 'emit');
@@ -151,7 +151,7 @@ describe('McaaAuthenticationComponent', () => {
     it('should call resetWizard', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
+      spyOn(component, 'ngAfterViewInit').and.returnValue();
       fixture.detectChanges();
 
       const resetWizardSpy = spyOn(component, 'resetWizard');
@@ -163,7 +163,7 @@ describe('McaaAuthenticationComponent', () => {
     it('should emit event cancelled', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
+      spyOn(component, 'ngAfterViewInit').and.returnValue();
       fixture.detectChanges();
 
       const cancelledSpy = spyOn(component.cancelled, 'emit');
@@ -177,17 +177,17 @@ describe('McaaAuthenticationComponent', () => {
     it('should trim whitespace on authenticationCode', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
+      spyOn(component, 'ngAfterViewInit').and.returnValue();
       fixture.detectChanges();
       component.authenticationCode = "     SPACE SPACE      "
       component.onSave();
       expect(component.authenticationCode).toEqual('SPACE SPACE');
     });
-    
+
     it('should set wizardState to Authenticating on save', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
+      spyOn(component, 'ngAfterViewInit').and.returnValue();
       fixture.detectChanges();
 
       component.onSave();
@@ -199,7 +199,7 @@ describe('McaaAuthenticationComponent', () => {
     it('should call resetWizard', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      spyOn(component,'ngAfterViewInit').and.returnValue();
+      spyOn(component, 'ngAfterViewInit').and.returnValue();
       fixture.detectChanges();
 
       const resetWizardSpy = spyOn(component, 'resetWizard');
@@ -210,57 +210,54 @@ describe('McaaAuthenticationComponent', () => {
   });
 
   describe('afterViewInit', () => {
-    it('should call focus on the authenticationCodeTextBox',async () => {
+    it('should call focus on the authenticationCodeTextBox', async () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;      
-      
+      const component = fixture.componentInstance;
+
       fixture.detectChanges();
       await fixture.whenStable();
       const authenticationCodeTextBox = fixture.debugElement.query(By.css('#authenticationCodeTextBox'));
-    
+
       expect(authenticationCodeTextBox.componentInstance.focusCalled).toEqual(true);
-    
+
     });
   });
 
   describe('onValueChanged', () => {
-    it('should set the save button to disabled true if the authenticaion code is blank',async () => {
+    it('should set the save button to disabled true if the authenticaion code is blank', async () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;      
+      const component = fixture.componentInstance;
 
       component.authenticationCode = "";
       component.disableSaveButton = false;
 
       component.onValueChanged("");
-            
+
       expect(component.disableSaveButton).toEqual(true);
-    
     });
 
-    it('should set the save button to disabled true if the authenticaion code is just spaces',async () => {
+    it('should set the save button to disabled true if the authenticaion code is just spaces', async () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;      
+      const component = fixture.componentInstance;
 
       component.authenticationCode = "                 ";
       component.disableSaveButton = false;
 
       component.onValueChanged("");
-            
+
       expect(component.disableSaveButton).toEqual(true);
-    
     });
 
-    it('should set the save button to disabled false if the authenticaion code contains any characters',async () => {
+    it('should set the save button to disabled false if the authenticaion code contains any characters', async () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
-      const component = fixture.componentInstance;      
+      const component = fixture.componentInstance;
 
       component.authenticationCode = " te st  ";
       component.disableSaveButton = true;
 
       component.onValueChanged("");
-            
+
       expect(component.disableSaveButton).toEqual(false);
-    
     });
   });
 });
