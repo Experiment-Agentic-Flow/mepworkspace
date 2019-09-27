@@ -3,13 +3,13 @@
  */
 
 import { Injectable } from '@angular/core';
-import * as actions from '../+state/ps-shell.actions';
-import { createEffect } from '@ngrx/effects';
-import { Actions, ofType } from '@ngrx/effects';
-import { switchMap, map, withLatestFrom, tap } from 'rxjs/operators';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
+import { switchMap, map, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
+
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as util from 'libs/ps/util/src/lib/util-data';
+import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
 
 @Injectable()
@@ -21,6 +21,9 @@ export class PSEffects {
     private readonly filtersService: FiltersService
   ) {}
 
+  /**
+   * Load categories$ of pseffects
+   */
   loadCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.initiliazeFilters),
@@ -37,6 +40,9 @@ export class PSEffects {
     )
   );
 
+  /**
+   * Load manufacturers$ of pseffects
+   */
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
@@ -64,6 +70,9 @@ export class PSEffects {
     )
   );
 
+  /**
+   * Load diameters$ of pseffects
+   */
   loadDiameters$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
@@ -91,6 +100,9 @@ export class PSEffects {
     )
   );
 
+  /**
+   * Load products$ of pseffects
+   */
   loadProducts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
