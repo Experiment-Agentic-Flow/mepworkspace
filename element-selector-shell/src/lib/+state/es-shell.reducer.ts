@@ -17,8 +17,10 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import {
   SelectableProperties,
-  categories
+  categories,
+  pipeCategories
 } from '@contentselectorworkspacenew/es/util';
+import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
 /**
@@ -88,7 +90,11 @@ export const initialTreeViewState: TreeViewState = {
  */
 export const initialFiltersState: FiltersState = {
   discipline: 'Piping',
-  fitting: 'bend',
+  fitting: 'flowpath',
+  // window['inputDataBoundObject'] &&
+  // window['inputDataBoundObject']['category'].toString() === 'Flowpath'
+  //   ? 'flowpath'
+  //   : 'bend',
   selectedProductLine: undefined
 };
 
@@ -97,7 +103,11 @@ export const initialFiltersState: FiltersState = {
  */
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
   selectablePropertiesContent: {},
-  selectablePropertiesHeader: categories.get('bend'),
+  selectablePropertiesHeader: pipeCategories.get('flowpath'),
+  // window['inputDataBoundObject'] &&
+  // window['inputDataBoundObject']['category'].toString() === 'Flowpath'
+  //   ? pipeCategories.get('flowpath')
+  //   : categories.get('bend'),
   components: [],
   showSelectablePropertiesLoading: false,
   noContent: false

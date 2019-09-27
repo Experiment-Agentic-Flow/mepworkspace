@@ -7,10 +7,15 @@ import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from '../+state/es-shell.actions';
-import { categories } from '@contentselectorworkspacenew/es/util';
+import {
+  categories,
+  pipeCategories
+} from '@contentselectorworkspacenew/es/util';
 import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
+
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Injectable()
 export class ESEffects {
@@ -166,7 +171,10 @@ export class ESEffects {
       ofType(actions.changeFitting),
       map(action => {
         return actions.loadSelectablePropertiesHeaderSuccess({
-          selectablePropertiesHeader: categories.get(action.newFitting)
+          selectablePropertiesHeader:
+            UserConfig.category === 'Flowpath'
+              ? pipeCategories.get(action.newFitting)
+              : categories.get(action.newFitting)
         });
       }),
       catchError(err => of(actions.LoadFail({ newError: err })))
