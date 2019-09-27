@@ -27,7 +27,7 @@
   display: inline-block;
 }
 
-::ng-deep #buttonContinueWithoutMcaa .dx-button-content {
+::ng-deep .cancel-continue-btn .dx-button-content {
   color: #363545;
   font-family: 'Open Sans';
   font-size: 14px;
@@ -70,8 +70,6 @@
 }
 
 .flex-container {
-  // display: flex; /* or inline-flex */
-  // align-content: center;
   text-align: center;
 }
 
@@ -113,13 +111,11 @@
 
 #buttonCancelMcaaAuthentication {
   border-radius: 2px;
-  background-color: #e2e2e7;
 }
 
 #buttonSaveMcaaAuthentication {
   margin-left: auto;
   border-radius: 2px;
-  background-color: #0d6aa8;
 }
 
 #buttonTryAgain {

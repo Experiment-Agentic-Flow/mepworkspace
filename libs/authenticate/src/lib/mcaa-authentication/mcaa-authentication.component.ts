@@ -3,6 +3,7 @@ import { DxTextBoxComponent } from 'devextreme-angular';
 import { Observable, of, Subscription } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/persist';
 import { LicenseFacade } from '@hcworkspace/persist';
+import { Router } from '@angular/router';
 
 type WizardState =
 | 'Initial'
@@ -26,11 +27,7 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
   mcaaAuthDetailsSub: Subscription;
   featureToggleData$ = this.licenseService.featureFlagData$;
 
-  @Output() cancelled: EventEmitter<boolean> = new EventEmitter();
-  @Output() completedSuccessfully: EventEmitter<boolean> = new EventEmitter();
-  @Output() failedAuthorisation: EventEmitter<boolean> = new EventEmitter();
-
-  constructor(private licenseService: LicenseFacade, private authFacade: AuthFacade) {
+  constructor(private licenseService: LicenseFacade, private authFacade: AuthFacade, private router: Router) {
     this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
     ).subscribe(mcaaDetails => {
       if (this.wizardState === 'Authenticating') {
@@ -57,21 +54,6 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
     this.wizardState = 'Initial';
   }
 
-  onCompletedSuccesfully() {
-    this.resetWizard();
-    this.completedSuccessfully.emit(true);
-  }
-
-  onContinueWithout() {
-    this.resetWizard();
-    this.failedAuthorisation.emit(true);
-  }
-
-  onCancel() {
-    this.resetWizard();
-    this.cancelled.emit(true);
-  }
-
   onSave() {
     this.authenticationCode = this.authenticationCode.trim();
     this.wizardState = 'Authenticating';
@@ -83,7 +65,15 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  onNavToEstimates() {
+    this.router.navigate(['/estimates']);
+  }
+
   onTryAgain() {
     this.resetWizard();
+  }
+
+  onEnterKeyPressed(event: any) {
+    this.onSave();
   }
 }
