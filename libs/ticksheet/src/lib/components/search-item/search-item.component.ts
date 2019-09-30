@@ -3,6 +3,7 @@ import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
 import { SearchResultsViewModel, FittingDataFilter, ContentDataService } from '@hcworkspace/content-data';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
+import { take } from 'rxjs/operators';
 
 //import { flatMap } from 'rxjs/operators';
 
@@ -70,7 +71,7 @@ export class SearchItemComponent implements OnInit {
       productDisciplineID: 2
     }
 
-    this.ticksheetService.getContentData(catalogBody).subscribe(results => {
+    this.ticksheetService.getContentData(catalogBody).pipe(take(1)).subscribe(results => {
       results.forEach(x=>{
         x.base64Image = 'data:image/png;base64,'+x.base64Image;
       });

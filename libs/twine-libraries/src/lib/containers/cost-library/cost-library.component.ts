@@ -30,7 +30,6 @@ import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
-import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -394,26 +393,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onSelectCostCenter(selection: ChipSelection) {
-    if (selection.addedToDeselected) {
-      selection.addedToDeselected.forEach(chipId => {
-        let index = chipId.indexOf("-");
-        let id = chipId.substr(index + 1);
-        let vm = this.library.costCenters.firstOrDefault(wt => wt.id == id);
-        if (vm)
-          vm.selected = false;
-      });
-    }
-    if (selection.addedToSelected) {
-      selection.addedToSelected.forEach(chipId => {
-        let index = chipId.indexOf("-");
-        let id = chipId.substr(index + 1);
-        let vm = this.library.costCenters.firstOrDefault(wt => wt.id == id);
-        if (vm)
-          vm.selected = true;
-      });
-    }
+    let newSelection: CostCenterVM[] = [];
+    selection.selected.forEach(chipId => {
+      let index = chipId.indexOf("-");
+      let id = chipId.substr(index + 1);
 
-    this.itemsContainerComponent.filterCostCenters();
+      let vm = this.library.costCenters.firstOrDefault(wt => wt.id == id);
+      if (vm)
+        newSelection.push(vm);
+    });
+
+    this.itemsContainerComponent.filterCostCenters(newSelection);
   }
 
   removeCostCenter(id: string) {
@@ -700,12 +690,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.updateItemCostTypesForFilter();
       }
     }
-    else if (fieldName === ItemFieldNames.code){
+    else if (fieldName == "code"){
       const filter = this.dataItemCode.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
       if (filter) {
-          filter.text = values[ItemFieldNames.code];
+          filter.text = values["code"];
       }
-    } else if (fieldName === ItemFieldNames.costTypes) {
+    } else if (fieldName == "costTypes") {
       this.updateItemCostTypesForFilter();
     }
   }
