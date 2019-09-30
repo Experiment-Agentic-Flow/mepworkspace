@@ -1,21 +1,26 @@
+import { LuckinsHttpClientService } from './../httpclient/luckins-http-client.service';
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { LuckinsHttpClientService } from 'libs/luckinsmodule/src/lib/httpclient/luckins-http-client.service';
 import { LuckinsConfig } from '../config/luckins.config';
-import { FittingDataFilter, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
+import { LuckinsSearchResultsViewModel, LuckinsFittingViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LuckinsSearchService {
-  getContentData(searchTerm: FittingDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
-    searchTerm.recordCount = 10; //TODO: change this when we have it optimised
+  getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
     return this.httpClient
-      .post<LuckinsSearchResultsViewModel[]>(this.luckinsConfig.luckinsURI + '/consumer', searchTerm)
-      .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
+      .get<LuckinsFittingViewModel>(this.luckinsConfig.luckinsURI + '/luckins/itemdetail/' + itemId)
+      .pipe(catchError(this.handleError('get Luckins ItemDetails', null)));
+  }
+
+  getContentData(searchTerm: LuckinsDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
+    return this.httpClient
+      .post<LuckinsSearchResultsViewModel[]>(this.luckinsConfig.luckinsURI + '/luckins', searchTerm)
+      .pipe(catchError(this.handleError('get Luckins ContentData', null)));
   }
 
   getColumns(): Observable<GridColumn[]> {

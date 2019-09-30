@@ -143,7 +143,6 @@ describe(ItemRowContainerComponent.name, () => {
       let ccvm = new CostCenterVM();
       ccvm.id = cc.id;
       ccvm.name = cc.name;
-      ccvm.selected = true;
       comp.library.costCenters.push(ccvm);
     });
 
@@ -195,7 +194,7 @@ describe(ItemRowContainerComponent.name, () => {
     
     // Reselect the type but deselect centers
     comp.itemRow.loadItemRowCostItems(costItems);
-    comp.itemRow.showTheseCostCenters();
+    comp.itemRow.showTheseCostCenters(undefined);
 
     fixture.detectChanges();
     helper.mustHaveIds([`${comp.id}-nocost`]);
