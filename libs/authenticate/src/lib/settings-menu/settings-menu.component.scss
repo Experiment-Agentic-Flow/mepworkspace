@@ -40,7 +40,7 @@
 
 .settings-user {
   display: flex;
-  border-bottom: 3px solid #07599b;
+  border-bottom: 3px solid $col_blue_dark;
   background-color: #f9f9fb;
 }
 
@@ -67,6 +67,15 @@
 
 #mcaaTokenButton {
   height: 36px;
+}
+
+.update-mcaa-token-button {
+  color: $col_blue_dark;
+  background-color: $col_blue_pale_2;
+  border: 1px solid $col_blue_dark;
+  &:hover:enabled {
+    background-color: $col_blue_pale;
+  }
 }
 
 .mcaa-link-date {
@@ -117,16 +126,16 @@
   }
 }
 
-.settings-logout i.ticons-power{
-    font-size: 24px;
-    margin-right: 8px;
+.settings-logout i.ticons-power {
+  font-size: 24px;
+  margin-right: 8px;
 }
 
-#mcaaAuthenticationTitle{
-    text-align: center;
-    font-style: normal;
-    font-size: 22px;
-    height: 35px;   
-    margin-top: 8px;
-    margin-bottom: 13px;
+#mcaaAuthenticationTitle {
+  text-align: center;
+  font-style: normal;
+  font-size: 22px;
+  height: 35px;
+  margin-top: 8px;
+  margin-bottom: 13px;
 }
