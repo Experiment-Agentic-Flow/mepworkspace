@@ -69,6 +69,7 @@ export class EstimatesEffects {
         return combineLatest([this.restestimateService.getEstimate(action.payload), this.restestimateService.getFirstDrawingForEstimate(action.payload)]).pipe(
           map(([estimate, drawingThumb]) => {
             estimate.firstDrawingThumbUri = drawingThumb.thumbnailPath;
+            estimate.firstDrawingRotation = drawingThumb.rotation;
             return new LoadEstimateSuccess(estimate);
           })
         )

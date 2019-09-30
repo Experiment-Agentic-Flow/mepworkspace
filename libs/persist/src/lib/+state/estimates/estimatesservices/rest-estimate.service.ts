@@ -25,8 +25,8 @@ export class RestEstimateService {
   }
 
   getFirstDrawingForEstimate(estimateId: string) {
-    return this.httpClient.get<[{ estimateId: string, thumbnailPath: string }]>(`${this.env.drawingsURI}/drawing/list/${estimateId}/1`).pipe(
-      map(drawings => drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null })
+    return this.httpClient.get<[{ estimateId: string, thumbnailPath: string, rotation: number }]>(`${this.env.drawingsURI}/drawing/list/${estimateId}/1`).pipe(
+      map(drawings => drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null, rotation: null })
     );
   }
 
