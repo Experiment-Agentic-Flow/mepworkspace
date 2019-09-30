@@ -634,7 +634,6 @@
               "node_modules/lodash/lodash.min.js",
               "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
               "canvaslib/mep.canvas.js",
-              "node_modules/popper.js/dist/popper.min.js",
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
             ],
             "es5BrowserSupport": true
@@ -795,7 +794,6 @@
               "node_modules/lodash/lodash.min.js",
               "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
               "canvaslib/mep.canvas.js",
-              "node_modules/popper.js/dist/popper.min.js",
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
             ],
             "es5BrowserSupport": true
