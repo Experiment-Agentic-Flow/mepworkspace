@@ -86,7 +86,7 @@ describe('Element Selector', async () => {
     );
   });
 
-  //ALERTS
+  // ALERTS
   it('Display noData warning with correct icon', async () => {
     await page.getFittingsFilter().click();
 
