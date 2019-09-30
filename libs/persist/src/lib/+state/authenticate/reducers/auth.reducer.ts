@@ -20,8 +20,7 @@ export const initialState: AuthState = {
   mcaaAuthDetails: {
     mcaaToken: undefined,
     mcaaLinkDate: undefined,
-    mcaaTokenExpired: undefined,
-    mcaaTokenInvalid: false
+    mcaaTokenExpired: undefined
   }
 };
 
@@ -61,6 +60,18 @@ export function authreducer(
         mcaaAuthDetails: action.mcaaAuthDetails
         }
       }
+      case AuthActions.AuthActionTypes.ExpireMcaaToken: {
+        return {
+          ...state,
+          mcaaAuthDetails: {
+            mcaaToken: action.mcaaAuthDetails.mcaaToken,
+            mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
+            mcaaTokenExpired: true
+          }
+        }
+        break;
+      }
+  
     default: {
       return state;
     }

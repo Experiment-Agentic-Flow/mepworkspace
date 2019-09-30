@@ -1,4 +1,4 @@
-import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails } from '../actions/actions';
+import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails, FailedMcaaAuthentication, ExpireMcaaToken } from '../actions/actions';
 import { Injectable } from "@angular/core";
 import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map, catchError, take } from "rxjs/operators";
@@ -76,52 +76,41 @@ export class AuthEffects {
           map(result => {
             const linkDate = action.mcaaAuthDetails.mcaaLinkDate ? action.mcaaAuthDetails.mcaaLinkDate : new Date();
             if (result === true){
-              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate);
+              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate,false);
 
               return new SaveMcaaDetails({
                 mcaaToken: action.mcaaAuthDetails.mcaaToken, 
                 mcaaLinkDate: linkDate,
-                mcaaTokenExpired: false,
-                mcaaTokenInvalid: false
+                mcaaTokenExpired: false  
               });
             }
-
-            if (action.authenticationCheck){
-              return new SaveMcaaDetails({
+            
+            if (action.isAuthenticationCheck){
+              //Can assume the token has expired
+              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate,true);
+              return new ExpireMcaaToken({
                 mcaaToken: action.mcaaAuthDetails.mcaaToken, 
                 mcaaLinkDate: linkDate,
-                mcaaTokenExpired: true,
-                mcaaTokenInvalid: false
-              });
+                mcaaTokenExpired: true  
+              });              
             }
             else {
-              return new SaveMcaaDetails({
-                mcaaToken: action.existingMcaaToken,  
-                mcaaLinkDate: linkDate,
-                mcaaTokenExpired: false,
-                mcaaTokenInvalid: true
-              });
+              return new FailedMcaaAuthentication();
             }
           }),
           catchError(_ => {
             this.toastService.error('An error has occurred during MCAA authentication.');
 
-            return of(new SaveMcaaDetails({
-              mcaaToken: action.existingMcaaToken,  
-              mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
-              mcaaTokenExpired: action.mcaaAuthDetails.mcaaTokenExpired,
-              mcaaTokenInvalid: action.mcaaAuthDetails.mcaaTokenInvalid
-            }));
+            return of(new FailedMcaaAuthentication());
           })
         );
       }));
 
-  setMcaaAuthCookie(mcaaToken, mcaaLinkDate) {
+  setMcaaAuthCookie(mcaaToken, mcaaLinkDate, mcaaTokenExpired) {
     const mcaaAuthDetails = {
       mcaaToken: mcaaToken,
       mcaaLinkDate: mcaaLinkDate,
-      mcaaTokenExpired: false,
-      mcaaTokenInvalid: false
+      mcaaTokenExpired: mcaaTokenExpired
     }
 
     this.cookieService.set('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90);
