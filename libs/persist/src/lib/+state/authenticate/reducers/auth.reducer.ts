@@ -1,7 +1,6 @@
 import * as AuthActions from '../actions/actions';
 import { SessionToken } from '../../../authenticate/model/sessionToken.model';
 import { McaaAuthDetails } from '../../../authenticate/model/mcaa-auth-details.model';
-import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 
 export const AUTH_FEATURE_KEY = 'auth';
 
@@ -21,7 +20,8 @@ export const initialState: AuthState = {
   mcaaAuthDetails: {
     mcaaToken: undefined,
     mcaaLinkDate: undefined,
-    mcaaTokenExpired: undefined
+    mcaaTokenExpired: undefined,
+    mcaaTokenInvalid: false
   }
 };
 
