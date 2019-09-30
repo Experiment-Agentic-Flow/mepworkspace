@@ -1,7 +1,7 @@
 <div [ngClass]="[(isCssMedium)?'text-input-div-medium':'text-input-div', (isCssNoBorder)?'text-input-div-noborder':'text-input-div-border']"
     [style.border-bottom]="textInput.borderBottom" id="{{id}}Bar">
     <button class="plus-minus-button" [disabled]="minusButtonDisabled">
-        <i class="ticons ticons-subtract" tabindex="0" alt="Decrement"
+        <i class="ticons ticons-subtract" alt="Decrement"
             i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
             (focus)="onFocus()" (focusout)="onFocusOut()"
             [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'" (click)="onClickMinus($event)"
@@ -18,7 +18,7 @@
             class="flexColumnFill centerVertical">{{'&nbsp;' + unitTextForNumber}}</div>
     </div>
     <button class="plus-minus-button" [disabled]="plusButtonDisabled">
-        <i class="ticons ticons-add" tabindex="0" alt="Decrement"
+        <i class="ticons ticons-add" alt="Decrement"
             i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
             (focus)="onFocus()" (focusout)="onFocusOut()" (keyup)="onKeyUpPlus($event)"
             [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'" (click)="onClickPlus($event)"

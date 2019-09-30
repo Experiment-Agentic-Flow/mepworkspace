@@ -1,5 +1,5 @@
 // TODO: Move this and related files to folder bootstrap?
-import { Input, Output, EventEmitter } from "@angular/core";
+import { Input, Output, EventEmitter, HostListener } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 
 // Base class for Bootstrap 4 menu item
@@ -116,4 +116,53 @@ export class BaseDropdown {
 
     protected useTemplate = false;
     protected _iconClass = "add-icon";
+
+    @HostListener('document:wheel', ['$event'])
+    onWheel(event: WheelEvent) {
+        this.hide(event);
+    }
+
+    @HostListener('document:mousedown', ['$event'])
+    onMouseDown(event: MouseEvent) {
+        this.hide(event);
+    }
+
+    private hide(event: WheelEvent | MouseEvent) {
+        let dropdownListElements = document.getElementsByClassName('dropdown-list show');
+        let dropdownElements = document.getElementsByClassName('dropdown show');
+
+        if (dropdownListElements && dropdownListElements.length > 0) {
+            let dropdownElement = (dropdownElements.item(0) as HTMLElement);
+            let dropdownListElement = (dropdownListElements.item(0) as HTMLElement);
+
+            let targetElement = (event.target as HTMLElement);
+
+            if ((event.type == 'wheel' && dropdownListElement.scrollHeight <= (dropdownListElement.offsetHeight + dropdownListElement.scrollTop)) || (targetElement !== dropdownListElement && !this.checkIsChildrenElement(dropdownListElement, targetElement) && !this.checkIsChildrenElement(dropdownElement, targetElement))) {
+                dropdownListElement.classList.remove('show');
+                dropdownElement.classList.remove('show');
+
+                let buttonElements = dropdownElement.getElementsByTagName('button');
+                buttonElements.item(0).blur();
+            }
+        }
+    }
+
+    checkIsChildrenElement(element: HTMLElement, searchElement: HTMLElement): boolean {
+        if (element.children != null && element.children.length > 0) {
+            let i;
+            for (i = 0; i < element.children.length; i++) {
+                let childElement = (element.children.item(i) as HTMLElement);
+                if (childElement === searchElement) {
+                    return true;
+                }
+                else {
+                    if(this.checkIsChildrenElement(childElement, searchElement)){
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
 }
