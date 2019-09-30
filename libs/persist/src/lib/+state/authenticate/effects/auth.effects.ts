@@ -95,13 +95,13 @@ export class AuthEffects {
               });              
             }
             else {
-              return new FailedMcaaAuthentication();
+              return new FailedMcaaAuthentication(action.existingMcaaAuthDetails);
             }
           }),
           catchError(_ => {
             this.toastService.error('An error has occurred during MCAA authentication.');
 
-            return of(new FailedMcaaAuthentication());
+            return of(new FailedMcaaAuthentication(action.existingMcaaAuthDetails));
           })
         );
       }));
