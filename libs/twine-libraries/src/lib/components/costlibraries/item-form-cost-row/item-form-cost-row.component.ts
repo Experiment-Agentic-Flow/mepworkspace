@@ -18,6 +18,7 @@ import { map } from "rxjs-compat/operator/map";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
+import { nameof } from "../../../utils/nameof";
 
 @Component({
     selector: "item-form-cost-row", // [] is required in selector for the component to be used as table row
@@ -39,18 +40,22 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     public columnInfos: any[];// TODO: find a place for ColumnInfo[];
     public includeJcc = true; 
     public dataEntryLogics: DataEntryLogic[];
-    public label: string;
+    public get label(): string {
+        let label = "";
+        if (this.costType) {
+            label = this.costType.name;
+            if (this.costItem && this.costItem.costCenter && this.costItem.costCenter.selected)
+                label += " (" + this.costItem.costCenter.name + ")";
+        }
+        return label;
+    }
     public iconName: string;
     public hasProductivity: boolean;
     public prodUnits:  {id: string, name: string}[]; 
     private _updatedSubscription: Subscription;
-    private _item: Item;
-    private _costItem: CostItem;
-    private nameof = <T>(name: keyof T) => name;
 
     constructor(private itemService: CostLibraryItemService) {
         this.prodUnits = ProductivityUnits.list;
-        this.label = "";
         this.iconName = "";
         this.columnInfos = [];
         this.dataEntryLogics = [];
@@ -59,10 +64,10 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     ngOnChanges(changes: SimpleChanges) {
         const keys = Object.keys(changes);
         //console.log("ItemFormCostRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-        if (keys.any(key => key == this.nameof<ItemFormCostRowComponent>("item") || key == this.nameof<ItemFormCostRowComponent>("costItem")))
+        if (keys.any(key => key == nameof<ItemFormCostRowComponent>("item") || key == nameof<ItemFormCostRowComponent>("costItem")))
             this.initFromInputs();
         
-        if (this.costItem && keys.any(key => key === this.nameof<ItemFormCostRowComponent>("updated$"))) 
+        if (this.costItem && keys.any(key => key === nameof<ItemFormCostRowComponent>("updated$"))) 
             this.initFromUpdated();
     }
 
@@ -93,21 +98,11 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
                     if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName)
                         logic.update(this.costItem[logic.dataEntryInfo.fieldName]);
                 });
-                
-                if (update.fieldName === Item.KeyCostCenterId) {
-                    this.setLabel();
-                }
             }
         },
         error => {
             console.log(error);
         });
-    }
-
-    private setLabel() {
-        this.label = this.costType.name;
-        if (this.costItem && this.costItem.costCenter)
-            this.label += " (" + this.costItem.costCenter.name + ")";
     }
 
     initFromInputs() {
@@ -121,7 +116,6 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
             this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.costType);
             this.hasProductivity = this.costTypeHasProductivity(this.costType);
 
-            this.setLabel();
             this.iconName = this.costType.iconName;
 
             const entries: DataEntryInfo[] = [];
@@ -135,7 +129,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
             // create the DataEntryLogic from each of the entries that describe a control
             entries.forEach(entry => {
                 const elementId = this.generateElementId(entry.fieldName);
-                const isJcc = this.nameof<CostItem>("jobCostCategory") === entry.fieldName;
+                const isJcc = nameof<CostItem>("jobCostCategory") === entry.fieldName;
                 const addThisColumn = isJcc ? this.includeJcc : true; // we won't show JCC  combos if the user has no jcc defined
                 
                 if (addThisColumn) {
@@ -151,7 +145,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
 
                     if (isJcc)
                         this.setupJobCostCategory(logic);
-                    else if (entry.fieldName === this.nameof<CostItem>("unit")) {
+                    else if (entry.fieldName === nameof<CostItem>("unit")) {
                         if (this.hasProductivity) 
                             this.setupProdUnits(logic);
                         else
@@ -168,7 +162,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
      private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
 
         // is unit is a produnit, then newValue is id of combobox entries
-        if (fieldName === this.nameof<CostItem>("unit") && this.hasProductivity) {
+        if (fieldName === nameof<CostItem>("unit") && this.hasProductivity) {
             const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
             if (match)
                 newValue = match.name;
