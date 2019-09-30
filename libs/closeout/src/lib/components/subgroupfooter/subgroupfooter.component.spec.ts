@@ -1,8 +1,11 @@
  import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubgroupfooterComponent } from './subgroupfooter.component';
-import { SubContractorGroup } from '@hcworkspace/persist';
+import { SubContractorGroup, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { of } from 'rxjs';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { By } from '@angular/platform-browser';
 
 describe('SubgroupfooterComponent', () => {
   let component: SubgroupfooterComponent;
@@ -21,17 +24,30 @@ describe('SubgroupfooterComponent', () => {
     total: 0,
     deleted: false
   };
-  
+
+  const featureToggleData: any = {
+    TruEst_UKLicense: false
+  };
+
+  const licenseFacadeStub = {
+    get featureFlagData$() {
+      return of(featureToggleData);
+    }
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports:[DevextremeTestDoublesModule],
-      declarations: [ SubgroupfooterComponent ]
+      imports:[DevextremeTestDoublesModule, FeatureToggleModule],
+      declarations: [ SubgroupfooterComponent ],
+      providers: [
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+      ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    
+
     fixture = TestBed.createComponent(SubgroupfooterComponent);
     component = fixture.componentInstance;
     component.subContractorGroup = foo;
@@ -63,4 +79,39 @@ describe('SubgroupfooterComponent', () => {
     expect(mockEl.selectionStart).toEqual(0);
     expect(mockEl.selectionEnd).toEqual(8);
   });
+
+  it('should display "Tax" when using an US license (TruEst_UKLicense flag is false)', () => {
+    expect(component.featureFlagData$).toBeDefined;
+
+    const emits = [];
+    component.featureFlagData$.subscribe(data => {
+      emits.push(data);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits[0]).toEqual({ TruEst_UKLicense: false });
+
+    const tax = fixture.debugElement.query(By.css('#tax'));
+
+    expect(tax).toBeDefined();
+    expect(tax).not.toBe(null);
+  });
+
+  it('should display "Overhead" when using an US license (TruEst_UKLicense flag is false)', () => {
+    expect(component.featureFlagData$).toBeDefined;
+
+    const emits = [];
+    component.featureFlagData$.subscribe(data => {
+      emits.push(data);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits[0]).toEqual({ TruEst_UKLicense: false });
+
+    const overhead = fixture.debugElement.query(By.css('#overhead'));
+
+    expect(overhead).toBeDefined();
+    expect(overhead).not.toBe(null);
+  });
+
 });

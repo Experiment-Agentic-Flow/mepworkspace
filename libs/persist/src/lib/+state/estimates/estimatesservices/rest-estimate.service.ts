@@ -1,11 +1,9 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
-
 import { LogsFacade } from '@hcworkspace/logger';
 import { Estimate, DuplicateEstimateViewModel } from '../estimates/models/estimate';
 
@@ -33,7 +31,6 @@ export class RestEstimateService {
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
     return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate', estimate);
-    
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {

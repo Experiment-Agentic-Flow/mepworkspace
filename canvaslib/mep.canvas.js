@@ -33767,18 +33767,18 @@ var MEPCanvas = (function(self) {
         var delta;
 
         switch (event.keyCode) {
-          case 37:
+          case 39: //pan left on right arrow
             delta = new fabric.Point(-self.PANSTEP * self.canvas.getZoom(), 0);
             break;
-          case 38:
+          case 40: //pan up on down arrow
             delta = new fabric.Point(0, -self.PANSTEP * self.canvas.getZoom());
             break;
 
-          case 39:
+          case 37: //pan right on left arrow
             delta = new fabric.Point(self.PANSTEP * self.canvas.getZoom(), 0);
             break;
 
-          case 40:
+          case 38: //pan down on up arrow
             delta = new fabric.Point(0, self.PANSTEP * self.canvas.getZoom());
             break;
 
