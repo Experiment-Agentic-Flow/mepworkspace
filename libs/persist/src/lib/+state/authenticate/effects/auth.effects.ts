@@ -1,4 +1,4 @@
-import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails, ExpireMcaaToken, InvalidMcaaToken } from '../actions/actions';
+import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails } from '../actions/actions';
 import { Injectable } from "@angular/core";
 import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map, catchError, take } from "rxjs/operators";
@@ -76,7 +76,7 @@ export class AuthEffects {
           map(result => {
             const linkDate = action.mcaaAuthDetails.mcaaLinkDate ? action.mcaaAuthDetails.mcaaLinkDate : new Date();
             if (result === true){
-              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate, false);
+              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate);
 
               return new SaveMcaaDetails({
                 mcaaToken: action.mcaaAuthDetails.mcaaToken, 
@@ -116,7 +116,7 @@ export class AuthEffects {
         );
       }));
 
-  setMcaaAuthCookie(mcaaToken, mcaaLinkDate, mcaaTokenExpired) {
+  setMcaaAuthCookie(mcaaToken, mcaaLinkDate) {
     const mcaaAuthDetails = {
       mcaaToken: mcaaToken,
       mcaaLinkDate: mcaaLinkDate,
