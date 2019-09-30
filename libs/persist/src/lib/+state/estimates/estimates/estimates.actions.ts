@@ -52,7 +52,7 @@ export class EstimatesLoaded implements Action {
 
 export class EstimateFirstDrawingLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimateFirstDrawingLoaded;
-  constructor(public drawing: { estimateId: string, thumbnailPath: string }) { }
+  constructor(public drawing: { estimateId: string, thumbnailPath: string, rotation: number }) { }
 }
 
 export class EstimatesLoadError implements Action {
