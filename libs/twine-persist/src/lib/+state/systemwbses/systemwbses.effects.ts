@@ -18,6 +18,7 @@ import {
 } from './systemwbses.actions';
 import { map, mergeMap } from 'rxjs/operators';
 import { WbsTypeService } from '../../wbses/services/wbstype.service';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 @Injectable()
 export class SystemwbsesEffects {
@@ -51,7 +52,7 @@ export class SystemwbsesEffects {
   @Effect()
   updateWbsType$ = this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.UpdateWbsType, {
     run: (action: UpdateWbsType) => {
-      return this.wbsTypesService.update(action.id, action.patch).pipe(mergeMap(data => [new WbsTypeUpdated()])
+      return this.wbsTypesService.update<WbsTypeDto>(action.id, action.patch).pipe(mergeMap(data =>[new WbsTypeUpdated(data)])
       );
     },
     onError: (action: UpdateWbsType, error) => {

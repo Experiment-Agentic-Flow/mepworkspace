@@ -5,13 +5,13 @@
       <text-input [id]="'name-'" [textInput]="name" bind-placeHolder="'Enter a name...'"
         i18n-bind-placeHolder="Placeholder for Header Name@@WbsSettingsComponent_WbsNamePlaceholder"
         [isCssMedium]="true" [maxLength]="consts.maxLengths.WbsName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
-        [escapeKeyReverts]="true" (editingComplete)="changeName()" [disabled]="getErrorLevel!=null">
+        [escapeKeyReverts]="true" (editingComplete)="changeName()"[restoreFocusOnError]="false" [disabled]="disabled">
       </text-input>
     </h1>
   </div>
   <div class="col-xs-6 m-0" id="edit-btn" style="padding-top: 8px; padding-left: 3px">
     <i class="ticons ticons-edit wbs-settings-edit" tabindex="0" (click)="beginEdit()"
-      (keyup)="onTabKeyEsc($event)"></i>
+      (keyup)="onTabKeyEvent($event)"></i>
   </div>
 </div>
 <!-- Details row -->
@@ -35,15 +35,16 @@
       <div class="col card">
         <div class="card-body">
           <h1 class="card-title" i18n="Title for sharing in Wbs settings@@WbsSettingsComponent_SharingTitle">
-            Wbs Table Sharing
+            WBS Table Sharing
           </h1>
+          
           <div class="d-flex flex-row justify-content-between">
             <div>Allow sharing of Wbs Table</div>
             <div class="custom-control custom-switch align-self-end" [ngClass]="{ 'toggle-focused' : onlineFocused }">
               <input id="toggleOnlineSwitch" type="checkbox" class="custom-control-input" tabindex="0"
-                [disabled]="name.hasError || getErrorLevel!=null" [ngModel]="wbsType.isOnline" (change)="toggleOnline()"
+                 [ngModel]="wbsType.isOnline" (change)="toggleOnline()"
                 (keyup)="onKeyUpOnline($event)" (focus)="onlineFocused=true" (focusout)="onlineFocused=false" />
-              <label class="custom-control-label" for="toggleOnlineSwitch">
+              <label class="custom-control-label" for="toggleOnlineSwitch" style="cursor:pointer;">
                 <!-- No label here.  It always goes on the right and we want a left lable. -->
               </label>
             </div>
@@ -65,11 +66,12 @@
     <div class="flex-column">
       <div id="wbs-hierarchy" class="wbs-create-hierarchy"></div>
       <div id="wbs-hierarchy-input-box" class="row w-100 ml-0 mr-0" style="margin-top: 5px;">
-        <label id="wbs-hierarchy-field-label" class="field-name"
+        <label id="wbs-hierarchy-field-label" class="field-name"  style="font-size: 14px"
           i18n="WBS Hierarchy Levels Label@@WbsSettingsComponent_WBS Hierarchy Levels">WBS
           Hierarchy Levels</label>
+          <div class="total-hierarchy">Total Number of Hierarchies</div>
         <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="durationLogic" [minimumValue]="1" minusButtonDisabled="true" plusButtonDisabled="true" inputDisabled="true"
-          style="cursor:pointer;width:70%;opacity:0.5;">
+          style="width:70%;opacity:0.5;">
         </plusminus-text-input>
       </div>
     </div>
