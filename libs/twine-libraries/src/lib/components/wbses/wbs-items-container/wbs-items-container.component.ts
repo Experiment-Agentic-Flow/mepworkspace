@@ -168,7 +168,7 @@ export class WbsItemsContainerComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
-    if (this.level.isNewParentWbs) {
+    if (this.level.isNewParentWbs || this.level.wbsHasError) {
       return false;
     } else {
       return this.allLevels.any(level => level.wbs.id !== this.level.wbs.id && (level.isNewParentWbs || level.wbsHasError));

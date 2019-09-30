@@ -20,6 +20,7 @@ import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { nameof } from "../../../utils/nameof";
+import { ItemFieldNames } from "apps/twineui/src/app/dto/item";
 
 @Component({
     selector: "items-container",
@@ -44,7 +45,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemDeleted = new EventEmitter<Item>();
 
-    public currentCostCentersSelected: CostCenter[];
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode: TestCollectionField<Item>
     public jobCostCategoryWbsItems: WbsItem[] = [];
@@ -52,11 +52,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     // Total width = 1300px; paddings include 40 (left) and 36 (right)
     public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: string}[] = [
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
-        {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
+        {fieldName: ItemFieldNames.code, fieldDisplayName: "Item Code", width: "12%"},//150
         {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
         {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
-        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: "19%"},//250
+        {fieldName: ItemFieldNames.costTypes, fieldDisplayName: "Cost Category", width: "19%"},//250
     ];
   
     public focusHelper = new FocusHelper();
@@ -212,7 +212,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             //this.expanded.itemRow.isExpanded = true;
             //this.itemRowService.expandedItemRow = this.expanded.itemRow;
 
-            itemRowNew.showTheseCostCenters(this.currentCostCentersSelected);
+            itemRowNew.showTheseCostCenters();
             
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
@@ -418,11 +418,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         */
     }
 
-    public filterCostCenters(costCenters?: CostCenter[]) {
-        this.currentCostCentersSelected = costCenters;
-
+    public filterCostCenters() {
         this.itemRows.forEach( itemRow => {
-            itemRow.showTheseCostCenters(costCenters);
+            itemRow.showTheseCostCenters();
         });
     }
     
@@ -437,11 +435,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public costCenterAdded(costCenter: CostCenter) {
-        if (this.currentCostCentersSelected)
-            this.currentCostCentersSelected.push(costCenter);
-        else
-            this.currentCostCentersSelected = [costCenter];
-        
         this.itemRows.forEach( itemRow => {
             if (!itemRow.item.isNewRow)
                 this.costCenterAddToItem(itemRow, costCenter);    
@@ -547,12 +540,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public costCenterDeleted(name: string) {
-        if (this.currentCostCentersSelected && name) {
-            let costCenter = this.currentCostCentersSelected.firstOrDefault(ct => ct.name == name);
-            if (costCenter)
-                this.currentCostCentersSelected.remove(costCenter);
-        }
-
         this.itemRows.forEach( itemRow => {
             this.costCenterDeleteFromItem(itemRow, name);
         });

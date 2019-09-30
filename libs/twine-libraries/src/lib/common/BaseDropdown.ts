@@ -1,5 +1,5 @@
 // TODO: Move this and related files to folder bootstrap?
-import { Input, Output, EventEmitter } from "@angular/core";
+import { Input, Output, EventEmitter, HostListener } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 
 // Base class for Bootstrap 4 menu item
@@ -21,23 +21,23 @@ export class BsBaseItem {
             const first = itemsSource[0];
             let type = typeof first;
             //console.log(`sourceToItems: type=${type}, textPath=${this.textPath}`);
-    
+
             if (type == "string" || type == "number" || first instanceof Date) {
                 itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item, item)));
                 return items;
             }
-    
+
             if (!textPath || !keyPath)
                 throw "textPath and keyPath are required";
             if (!first.hasOwnProperty(textPath) || !first.hasOwnProperty(keyPath))
                 throw `Properties ${textPath} and ${keyPath} not found`;
-    
+
             if (textPath && keyPath) {
                 // Object must have textPath and keyPath
                 itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item[textPath], item[keyPath])));
             }
         }
-        
+
         return items;
     }
 
@@ -62,7 +62,7 @@ export class BaseDropdown {
     // Required
     // Callers must set it
     @Input() icon: string;
-    
+
     // Optional
     @Input() id: string;
     @Input() fontIcon = false;
@@ -99,8 +99,8 @@ export class BaseDropdown {
         this._iconClass = value;
     }
 
-    get visibleItems(){
-        return this.items? this.items.filter(i => i.visible) : [];
+    get visibleItems() {
+        return this.items ? this.items.filter(i => i.visible) : [];
     }
 
     itemClicked(item: BsBaseItem) { }
@@ -116,4 +116,53 @@ export class BaseDropdown {
 
     protected useTemplate = false;
     protected _iconClass = "add-icon";
+
+    @HostListener('document:wheel', ['$event'])
+    onWheel(event: WheelEvent) {
+        this.hide(event);
+    }
+
+    @HostListener('document:mousedown', ['$event'])
+    onMouseDown(event: MouseEvent) {
+        this.hide(event);
+    }
+
+    private hide(event: WheelEvent | MouseEvent) {
+        let dropdownListElements = document.getElementsByClassName('dropdown-list show');
+        let dropdownElements = document.getElementsByClassName('dropdown show');
+
+        if (dropdownListElements && dropdownListElements.length > 0) {
+            let dropdownElement = (dropdownElements.item(0) as HTMLElement);
+            let dropdownListElement = (dropdownListElements.item(0) as HTMLElement);
+
+            let targetElement = (event.target as HTMLElement);
+
+            if ((event.type == 'wheel' && dropdownListElement.scrollHeight <= (dropdownListElement.offsetHeight + dropdownListElement.scrollTop)) || (targetElement !== dropdownListElement && !this.checkIsChildrenElement(dropdownListElement, targetElement) && !this.checkIsChildrenElement(dropdownElement, targetElement))) {
+                dropdownListElement.classList.remove('show');
+                dropdownElement.classList.remove('show');
+
+                let buttonElements = dropdownElement.getElementsByTagName('button');
+                buttonElements.item(0).blur();
+            }
+        }
+    }
+
+    checkIsChildrenElement(element: HTMLElement, searchElement: HTMLElement): boolean {
+        if (element.children != null && element.children.length > 0) {
+            let i;
+            for (i = 0; i < element.children.length; i++) {
+                let childElement = (element.children.item(i) as HTMLElement);
+                if (childElement === searchElement) {
+                    return true;
+                }
+                else {
+                    if(this.checkIsChildrenElement(childElement, searchElement)){
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
 }
