@@ -32,7 +32,7 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
     this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
     ).subscribe(mcaaDetails => {
       if (this.wizardState === 'Authenticating') {
-        if (mcaaDetails && mcaaDetails.mcaaToken && !mcaaDetails.mcaaTokenExpired) {
+        if (mcaaDetails && mcaaDetails.mcaaToken && !mcaaDetails.mcaaTokenInvalid) {
           this.wizardState = 'AuthPassed';
         }
         else {
@@ -66,7 +66,8 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
     this.authFacade.authenticateMcaaToken({
       mcaaToken: this.authenticationCode,
       mcaaLinkDate: null,
-      mcaaTokenExpired: false
+      mcaaTokenExpired: false,
+      mcaaTokenInvalid: false
     },false);
   }
 
