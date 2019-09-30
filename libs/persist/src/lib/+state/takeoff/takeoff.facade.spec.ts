@@ -166,8 +166,8 @@ describe('TakeoffFacade', () => {
 
 
         expect(takeoffViewMock).toBeDefined;
-        expect(Number(footerPriceTotal)).toEqual(0.00);
-        expect(Number(footerLaborTotal)).toEqual(0.000);
+        expect(Number(footerPriceTotal)).toEqual(2.00);
+        expect(Number(footerLaborTotal)).toEqual(2.000);
         done();
       } catch (err) {
         done.fail(err);
@@ -399,7 +399,7 @@ secondaryPayload1.laborTotal=  0;
     groupId: string;
     itemId: string;
     auditType: string;
-    primaryPayload: '{}';
+    primaryPayload: '[{}]';
     secondaryPayload: '{}'
   }
 
@@ -407,7 +407,7 @@ secondaryPayload1.laborTotal=  0;
     createTakeoffModelMock1.groupId = '123',
     createTakeoffModelMock1.itemId = '123',
     createTakeoffModelMock1.auditType = '123',
-    createTakeoffModelMock1.primaryPayload = '{}',
+    createTakeoffModelMock1.primaryPayload = '[{}]',
     createTakeoffModelMock1.secondaryPayload = '{}';
 
   const createTakeoffModelMock2 = new CreateTakeoffModel();
@@ -415,7 +415,7 @@ secondaryPayload1.laborTotal=  0;
     createTakeoffModelMock2.groupId = '123',
     createTakeoffModelMock2.itemId = '123',
     createTakeoffModelMock2.auditType = '123',
-    createTakeoffModelMock2.primaryPayload = '{}'
+    createTakeoffModelMock2.primaryPayload = '[{}]'
     createTakeoffModelMock2.secondaryPayload = '{}'
 
   const takeoffViewModelList: TakeoffDataModel [] = new Array<TakeoffDataModel >();

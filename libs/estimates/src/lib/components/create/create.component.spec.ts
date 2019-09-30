@@ -5,15 +5,26 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/persist';
 
 describe('CreateComponent', () => {
   let component: CreateComponent;
   let fixture: ComponentFixture<CreateComponent>;
+  let estimateFacadeStub: EstimatesFacade;
+ 
+      estimateFacadeStub = <any>{
+        get searchItemStatus$() {return of (false);},
+        setEstimateCreatePopupVisibleStatus: () => {}
+      };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, RouterTestingModule, UiCommonModule],
-      declarations: [CreateComponent, MockComponent(NewestimateComponent)]
+      declarations: [CreateComponent, MockComponent(NewestimateComponent)],
+      providers: [
+        { provide: EstimatesFacade, useValue: estimateFacadeStub }
+      ]
     }).compileComponents();
   }));
 
@@ -28,28 +39,36 @@ describe('CreateComponent', () => {
   });
 
   it('should set popup visible false', () => {
-    component.popupVisible = true;
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateCreatePopupVisibleStatus$ = of(false);
+    const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
+
     component.onEstimateCreated();
-    fixture.detectChanges();
-    expect(component.popupVisible).toBeFalsy();
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isEstimatePopupVisible$).toBeUndefined();
   });
 
   it('should set popup visible false on cancel', () => {
-    component.popupVisible = true;
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateCreatePopupVisibleStatus$ = of(false);
+    const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
+
     component.onEstimateSaveCanceled();
-    fixture.detectChanges();
-    expect(component.popupVisible).toBeFalsy();
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isEstimatePopupVisible$).toBeUndefined();
   });
 
   it('should set popup visible true on create', () => {
-    component.popupVisible = false;
-    component.user = 'smokey';
+    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    service.estimateCreatePopupVisibleStatus$ = of(true);
+    const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
+
     component.createEstimate();
-    fixture.detectChanges();
-    expect(component.popupVisible).toBeTruthy();
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isEstimatePopupVisible$).toBeDefined();
+
+    let isVisible = false;
+    component.isEstimatePopupVisible$.subscribe(data => (isVisible = data));
+    expect(isVisible).toBeTruthy();
   });
-
-
-
-
 });

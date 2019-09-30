@@ -1,4 +1,4 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
 
@@ -18,6 +18,19 @@ import { LaborLoaded, LoadLabor } from './closeout.actions';
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
+  let closeoutServiceStub: CloseoutService;
+
+
+
+  closeoutServiceStub = <any>{
+    getAllLaborTotals() {
+      return of();
+    },
+    getLabor() {},
+    getColumns() {
+      return of();
+    }
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -26,20 +39,20 @@ describe('CloseoutEffects', () => {
         CloseoutEffects,
         DataPersistence,
         { provide: ToastService, useFactory: () => {}},
-        { provide: CloseoutService, useFactory: () => ({ getAllLaborTotals() { return of(); }  })},
+        { provide: CloseoutService, useValue: closeoutServiceStub },
         provideMockActions(() => actions)]
     });
 
     effects = TestBed.get(CloseoutEffects);
   });
 
-  xdescribe('loadCloseout$', () => {
+  describe('loadCloseout$', () => {
     it('should work', () => {
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'getLabor').and.returnValue(of({ id: 'mock' }));
 
       actions = hot('-a-|', { a: new LoadLabor() });
-     // expect(effects.loadLabor$).toBeObservable(hot('-a-|', { a: new LaborLoaded({id: 'mock'}) }));
+      expect(effects.loadLabor$).toBeObservable(hot('-a-|', { a: new LaborLoaded(<any>{id: 'mock'}) }));
     });
   });
 });

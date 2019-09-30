@@ -23,7 +23,7 @@ export class ContentDataService {
   }
 
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
-  onItemToSearch = this.itemToSearch.asObservable();
+  onItemToSearch$ = this.itemToSearch.asObservable();
 
   private jobItemSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   jobItemStatus$ = this.jobItemSource.asObservable();

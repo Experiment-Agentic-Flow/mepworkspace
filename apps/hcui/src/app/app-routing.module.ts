@@ -19,6 +19,7 @@ import { TakeoffResolverService } from '@hcworkspace/persist';
 import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { PhysicalDrawingsGuard } from './services/physical.drawings.guard';
+import { McaaAuthenticationComponent } from 'libs/authenticate/src/lib/mcaa-authentication/mcaa-authentication.component';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -30,6 +31,7 @@ const appRoutes: Routes = [
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
     {path: 'eula', component: EulaComponent},
+    {path: 'mcaaauthentication', component: McaaAuthenticationComponent,canActivate: [MepAuthGuard, EulaGuardService] },
     {path: 'apiError', component: ApierrorComponent},
     { path: 'login/:code', component: LoginComponent },
     { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
