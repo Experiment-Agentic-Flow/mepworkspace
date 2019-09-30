@@ -891,6 +891,18 @@ endRun() {
     return (itemData.itemName.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0 || itemData.product.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0);
   }
 
+  itemSearchEnterClick(){
+    if(document.getElementsByClassName('ng-option-marked').length == 0){
+      document.getElementById('createNewItemDiv').click();
+    }
+  }
+
+  sizeSearchEnterClick(){
+    if(document.getElementsByClassName('ng-option-marked').length == 0){
+      document.getElementById('createNewSizeDiv').click();
+    }
+  }
+
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
     this.alive = false;
