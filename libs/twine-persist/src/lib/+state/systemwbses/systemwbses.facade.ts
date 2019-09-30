@@ -16,6 +16,7 @@ export class SystemwbsesFacade {
   allSystemWbses$ = this.store.pipe(select(systemwbsesQuery.getAllSystemwbses));
   error$ = this.store.pipe(select(systemwbsesQuery.getError))
   getSelectedWbsTypes$ = this.store.pipe(select(systemwbsesQuery.getSelectedWbsTypes));
+  getUpdated$ = this.store.pipe(select(systemwbsesQuery.getUpdated));
   constructor(private store: Store<SystemwbsesPartialState>) {}
 
   loadAllSystemWbses() {

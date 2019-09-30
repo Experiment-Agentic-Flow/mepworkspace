@@ -1,17 +1,11 @@
-<div #panel id="panel" 
-    [class.side-panel-show]="isVisible"
-    [style.width.px]="isVisible ? width : '0'">
-    <div #content id="content" 
-        class="d-flex flex-column"
-        [style.width.px]="width">
+<div #panel id="panel" [class.side-panel-show]="isVisible" [style.width.px]="isVisible ? width : '0'">
+    <div #content id="content" class="d-flex flex-column" [style.width.px]="width">
         <div class="row m-0 p-0 justify-content-end">
             <div class="col-auto p-0">
-                <i #close id="close" 
-                    class="ticons ticons-content_close twine-icon-button" 
-                    (click)="hide()" 
-                    tabindex="0"
-                    (keyup)="onTabKeyClose($event)"
-                    data-toggle="tooltip" data-placement="top" title="Close"></i>
+                <icon-button #close id="close" icon="content_close" (click)="hide()" (keyup)="onTabKeyClose($event)"
+                    data-toggle="tooltip" data-placement="top" title="Close" fontIcon="true" [shouldShowCircle]="true"
+                    style="position: relative">
+                </icon-button>
             </div>
         </div>
         <div class="row m-0 flex-grow-1">
