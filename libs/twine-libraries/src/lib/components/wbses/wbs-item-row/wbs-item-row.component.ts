@@ -90,6 +90,21 @@ export class WbsItemRowComponent implements OnInit {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
+
+    this.wbsItemsFacade.getCreated$.subscribe(createdRecord => {
+      if (createdRecord != null) {
+        console.log('created id' + createdRecord.id);
+        let wbs = this.allWbses.find(w => { return (w.code + w.name === createdRecord.code + createdRecord.name) && w.wbs.id == null });
+
+        if (wbs != null) {
+          wbs.wbs.id = createdRecord.id.toString();
+          wbs.codeLogic.setInitialValue(createdRecord.code);
+          wbs.nameLogic.setInitialValue(createdRecord.name);
+          wbs.isCreateSave = false;
+          this.wbsItemsFacade.clearCreatedWbsItem();
+        }
+      }
+    })
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
@@ -131,22 +146,6 @@ export class WbsItemRowComponent implements OnInit {
     if (wbs.isNewParentWbs) {
       wbs.isCreateSave = true;
       this.wbsItemsFacade.createWbsItem(wbs.toWbsVM().toDto());
-      let subscription = new Subscription();
-
-      let createdObservable = this.wbsItemsFacade.getCreated$;
-      subscription.add(
-        createdObservable.subscribe(createdRecord => {
-          if (createdRecord) {
-            console.log('created id' + createdRecord.id);
-            let wbs = this.allWbses.find(w => { return (w.code + w.name === createdRecord.code + createdRecord.name) });
-            wbs.wbs.id = createdRecord.id.toString();
-            wbs.codeLogic.setInitialValue(createdRecord.code);
-            wbs.nameLogic.setInitialValue(createdRecord.name);
-            wbs.isCreateSave = false;
-            subscription.unsubscribe();
-          }
-        })
-      );
     } else {
       this.applyChanges(wbs);
     }
