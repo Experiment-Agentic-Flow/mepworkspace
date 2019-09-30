@@ -1,7 +1,7 @@
 <dx-data-grid id="gridContainerGlobalFactor" [dataSource]="dataSource$ | async" showRowLines="true"
   [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)">
 
-  <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
+  <dxo-filter-row [visible]="false">
   </dxo-filter-row>
   <dxo-scrolling mode="virtual"></dxo-scrolling>
   <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
@@ -9,12 +9,12 @@
   <!-- Column Definitions-->
 
   <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="defaultCell"
-    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000'}">
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{step:0, format: '#0.000'}">
     <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
   </dxi-column>
 
   <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell"
-    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000%'}">
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{step:0, format: '#0.000%'}">
     <dxo-format type="percent" [precision]="3"></dxo-format>
     <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
       message="Burden must be a number between 0.000 and 100.000"></dxi-validation-rule>
@@ -22,7 +22,7 @@
   </dxi-column>
 
   <dxi-column dataField="fringe" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="defaultCell" 
-    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000'}">
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{step:0, format: '#0.000'}">
     <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
   </dxi-column>
 
