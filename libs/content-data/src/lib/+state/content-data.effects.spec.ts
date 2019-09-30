@@ -1,5 +1,5 @@
 import { cold, hot } from 'jasmine-marbles';
-import { FittingDataFilter, SearchResultsViewModel } from '@hcworkspace/content-data';
+import { SearchResultsViewModel, DataFilter } from '@hcworkspace/content-data';
 import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
@@ -48,8 +48,8 @@ describe('ContentDataEffects', () => {
 
   describe('loadContentData$', () => {
     it('should return a ContentDataLoaded action with the payload that includes SearchResultsViewModel', () => {
-      const fittingDataFilter: FittingDataFilter = <any>{};
-      actions$ = of(new LoadContentData(fittingDataFilter));
+      const dataFilter: DataFilter = <any>{};
+      actions$ = of(new LoadContentData(dataFilter));
 
       const contentDataServiceStub = TestBed.get(ContentDataService);
       const initialData: SearchResultsViewModel = <any>{};
@@ -67,8 +67,8 @@ describe('ContentDataEffects', () => {
     });
 
     it('should emit a ContentDataLoadError when an error occurs', () => {
-      const fittingDataFilter: FittingDataFilter = <any>{};
-      actions$ = hot('a', { a: new LoadContentData(fittingDataFilter) });
+      const dataFilter: DataFilter = <any>{};
+      actions$ = hot('a', { a: new LoadContentData(dataFilter) });
 
       const contentDataServiceStub = TestBed.get(ContentDataService);
       spyOn(contentDataServiceStub, 'getContentData').and.returnValue(cold('#', {}, 'error!'));

@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
 import { ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService } from '@hcworkspace/persist';
-import { SearchResultsViewModel, FittingDataFilter, ContentDataService } from '@hcworkspace/content-data';
+import { SearchResultsViewModel, ContentDataService, DataFilter } from '@hcworkspace/content-data';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -39,7 +39,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   alive = true;
   @ViewChild(DxFormComponent, { static: true }) searchBDForm: DxFormComponent;
 
-  constructor(private ticksheetService: ContentDataService, private picklistService: ItemService,
+  constructor(private contentDataService: ContentDataService, private picklistService: ItemService,
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
@@ -98,19 +98,13 @@ export class SearchItemComponent implements OnInit, OnDestroy {
 
   onSearch() {
     //devnote: unitsOriginId 1 --Imperial / 2 --Metric
-    const catalogBody: FittingDataFilter = {
+    const catalogBody: DataFilter = {
       searchWords: this.searchItem.searchTerm,
-      startRecordIndex: 0,
-      recordCount: 1000,
       unitsOriginID:  this.searchItem.unitsOriginID ? 1: null,
-      manufacturerID: this.searchItem.manufacturerID,
-      productDisciplineID: 2
+      manufacturerID: this.searchItem.manufacturerID
     }
 
-    this.ticksheetService.getContentData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
-      results.forEach(x => {
-        x.base64Image = 'data:image/png;base64,' + x.base64Image;
-      });
+    this.contentDataService.getContentData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
         this.searchResults = results as SearchResultsViewModel[];
     });
     this.showSearchResults = true;

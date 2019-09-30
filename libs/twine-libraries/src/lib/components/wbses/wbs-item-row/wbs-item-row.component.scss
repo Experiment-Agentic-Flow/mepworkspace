@@ -35,6 +35,16 @@
   background-color: #ffffff;
 }
 
+.enableAddLevel{
+  opacity: 1;
+  cursor: pointer;
+}
+
+.disableAddLevel{
+  opacity: 0.5;
+  cursor: default;
+}
+
 .wbs-row {
   height: 56px;
   font-size: 14px;

@@ -7,7 +7,7 @@ import {
   ContentDataLoadError,
   ContentDataActionTypes
 } from './content-data.actions';
-import { map, switchMap, catchError } from 'rxjs/operators';
+import { map, switchMap, catchError, take } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
 import { of } from 'rxjs';
 @Injectable()
@@ -18,6 +18,7 @@ export class ContentDataEffects {
     map((action: LoadContentData) => action),
     switchMap(action =>
       this.contentDataService.getContentData(action.payload).pipe(
+        take(1),
         map(data => {
           return new ContentDataLoaded(data);
         }),
