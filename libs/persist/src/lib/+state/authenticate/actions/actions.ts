@@ -13,7 +13,8 @@ export enum AuthActionTypes {
   ClearSession = '[Auth] ClearSession',
   AuthenticateMcaaToken = '[Auth] AuthenticateMcaaToken',
   SaveMcaaDetails = '[Auth] SaveMcaaDetails',
-  ExpireMcaaToken = '[Auth] ExpireMcaaToken'
+  ExpireMcaaToken = '[Auth] ExpireMcaaToken',
+  InvalidMcaaToken = '[Auth] InvalidMcaaToken'
 }
 
 export class SetToken implements Action {
@@ -54,7 +55,7 @@ export class GetSessionError implements Action {
 
 export class AuthenticateMcaaToken implements Action {
   readonly type = AuthActionTypes.AuthenticateMcaaToken;
-  constructor(public mcaaAuthDetails: McaaAuthDetails) {}
+  constructor(public mcaaAuthDetails: McaaAuthDetails, public authenticationCheck: boolean) {}
 }
 
 export class SaveMcaaDetails implements Action {
@@ -65,6 +66,11 @@ export class SaveMcaaDetails implements Action {
 export class ExpireMcaaToken implements Action {
   readonly type = AuthActionTypes.ExpireMcaaToken;
   constructor(public mcaaToken: string) {}
+}
+
+export class InvalidMcaaToken implements Action {
+  readonly type = AuthActionTypes.InvalidMcaaToken;
+  constructor() {}
 }
 
 export type AuthActionsUnion =
@@ -78,4 +84,5 @@ export type AuthActionsUnion =
   | AuthenticateMcaaToken
   | SaveMcaaDetails
   | ExpireMcaaToken
+  | InvalidMcaaToken
   ;
