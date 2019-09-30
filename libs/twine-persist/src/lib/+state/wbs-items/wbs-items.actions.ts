@@ -13,7 +13,8 @@ export enum WbsItemsActionTypes {
   WbsItemDelete = '[WbsItems] WbsItems Delete',
   WbsItemDeleted = '[WbsItems] WbsItems Deleted',
   WbsItemDeleteError = '[WbsItems] WbsItems Delete Error',
-  ClearUpdatedWbsItem = "[WbsItems] Clear Updated WbsItems"
+  ClearUpdatedWbsItem = "[WbsItems] Clear Updated WbsItems",
+  ClearCreatedWbsItem = "[WBsItems] Clear Created WbsItems"
 }
 
 export class LoadWbsItems implements Action {
@@ -73,7 +74,13 @@ export class ClearUpdatedWbsItem implements Action{
   constructor() {}
 }
 
-export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError | CreateWbsItem | WbsItemCreated | WbsItemDelete | WbsItemDeleted | WbsItemDeleteError | WbsItemEdit | WbsItemEdited | ClearUpdatedWbsItem;
+export class ClearCreatedWbsItem implements Action{
+  readonly type = WbsItemsActionTypes.ClearCreatedWbsItem
+  ;
+  constructor() {}
+}
+
+export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError | CreateWbsItem | WbsItemCreated | WbsItemDelete | WbsItemDeleted | WbsItemDeleteError | WbsItemEdit | WbsItemEdited | ClearUpdatedWbsItem | ClearCreatedWbsItem;
 
 export const fromWbsItemsActions = {
   LoadWbsItems,
@@ -86,5 +93,6 @@ export const fromWbsItemsActions = {
   WbsItemDelete,
   WbsItemDeleted,
   WbsItemDeleteError,
-  ClearUpdatedWbsItem
+  ClearUpdatedWbsItem,
+  ClearCreatedWbsItem
 };

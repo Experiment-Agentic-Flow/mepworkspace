@@ -1,5 +1,5 @@
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/persist';
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
@@ -7,7 +7,6 @@ import { ActivatedRoute } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
- 
 
 @Component({
   selector: 'mep-view',
@@ -33,8 +32,7 @@ export class ViewComponent implements OnInit {
   estimateViewModel: EstimateViewModel;
   dupEstimateViewModel: DuplicateEstimateViewModel;
 
-  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute) {
-  }
+  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute) { }
 
   ngOnInit() {
     this.user = this.route.snapshot.data['user'];
@@ -47,7 +45,6 @@ export class ViewComponent implements OnInit {
   }
 
   createEstimate() {
-    //console.log("user b = " + this.user);
     this.estimateViewModel = new EstimateViewModel(this.user);
     this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
     this.isCreateEstimatePopupVisible$ = this.estimatesFacade.estimateCreatePopupVisibleStatus$;
@@ -55,15 +52,15 @@ export class ViewComponent implements OnInit {
 
   deleteEstimate(estimate: Estimate) {
     const result = custom({
-      title: "Delete estimate",
-      message: "Are you sure you want to delete the estimate <strong>" + estimate.name + "</strong>? This cannot be undone.",
+      title: 'Delete Estimate',
+      message: 'Are you sure you want to delete the estimate <strong>' + estimate.name + '</strong>? This cannot be undone.',
       buttons: [{
-        text: "Cancel",
+        text: 'Cancel',
         onClick: (e) => {
           return false;
         }
       }, {
-        text: "Delete",
+        text: 'Delete',
         elementAttr: { class: 'modal-delete-button' },
         onClick: (e) => {
           return true;
@@ -112,6 +109,7 @@ export class ViewComponent implements OnInit {
     }
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
   }
+
   onEstimateDuplicateCanceled() {
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
   }
@@ -119,6 +117,4 @@ export class ViewComponent implements OnInit {
   onFilterChanged(searchTerm: string) {
     this.estimatesFilter = { name: searchTerm };
   }
-
-
 }

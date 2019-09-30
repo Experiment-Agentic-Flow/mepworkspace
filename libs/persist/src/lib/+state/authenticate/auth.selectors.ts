@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { AuthState } from "./reducers/auth.reducer";
+import { AuthState, initialState } from "./reducers/auth.reducer";
 import { SessionToken } from "../../authenticate/model/sessionToken.model";
 
 const getAuthState = createFeatureSelector<AuthState>('auth');
@@ -14,10 +14,16 @@ const getSessionToken = createSelector(
     (state: AuthState) => state ? state.token : null
 );
 
+const getMcaaAuthDetails = createSelector(
+    getAuthState,
+    (state: AuthState) => state ? (state.mcaaAuthDetails ? state.mcaaAuthDetails : initialState.mcaaAuthDetails ) : null
+ );
+
 const getUserId = createSelector(
     getSessionToken,
     (token: SessionToken) => token ? token.uuid : undefined
 );
+
 const sessionAcquired = createSelector(
     getAuthState,
     (state: AuthState) => state.sessionAcquired
@@ -31,7 +37,6 @@ const getAccessToken = createSelector(
 const isTrimbleAdmin = createSelector(
     getSessionToken,
     (token: SessionToken) => token  && token.roles.findIndex( x => x === 'theron-admin') !== -1 ? true : false
-
 )
 
 const expiration = createSelector(
@@ -80,5 +85,6 @@ export const authQuery = {
     expiration,
     validAuthentication,
     getUserName,
-    getUserEmail
+    getUserEmail,
+    getMcaaAuthDetails
 }

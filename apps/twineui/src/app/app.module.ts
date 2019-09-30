@@ -33,6 +33,9 @@ import { loggerConfig } from './module-configs/loggerConfig';
 import { TwineCommonDirectivesModule } from 'libs/twine-libraries/src/lib/common/directives/twine-common-directives.module';
 import { TwineCommonSimpleControlsModule } from 'libs/twine-libraries/src/lib/common/simple-controls/twine-common-simple-controls.module';
 import { UiCommonModule } from '@hcworkspace/ui-common'
+// TEMP fix for blocking issue of NullInjectorError for McaaAuthService
+// HCUI TODO: Put in the right fix
+import { AuthConfig } from "libs/authenticate/src/lib/config/auth.config";
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -49,7 +52,7 @@ const env = browserWindow['__environment'] || {}
     HttpClientModule,
     DxPopoverModule,
     NxModule.forRoot(),
-    AuthenticateModule,
+    AuthenticateModule.forRoot(<AuthConfig>{}),
     MatIconModule,
     PersistModule.forRoot(persistConfig),
     LoggerModule.forRoot(loggerConfig),

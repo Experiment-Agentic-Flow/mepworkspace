@@ -52,6 +52,7 @@ export class WbsSettingsComponent implements OnInit {
       }
     }
   }
+  disabled: boolean = true;
   public name = new TextInputLogic();
   public durationLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
   public levels: HierarchyLevel[] = [];
@@ -124,10 +125,14 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   beginEdit() {
-    if (this.getErrorLevel == null) {
-      this.name.focused = true;
-      this.focusHelper.requestFocusOnId('name-');
-    }
+    this.disabled = false;
+
+    setTimeout(() => {
+      if (this.getErrorLevel == null) {
+        this.name.focused = true;
+        this.focusHelper.requestFocusOnId('name-');
+      }
+    });
   }
 
   onTabKeyEvent(event: KeyboardEvent) {
@@ -149,6 +154,7 @@ export class WbsSettingsComponent implements OnInit {
 
   validateNameBlur(): boolean {
     if (!this.name.hasValue) {
+      this.name.setValueDirect(this.name.value != null ? this.name.value.trim() : '');
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
@@ -194,7 +200,7 @@ export class WbsSettingsComponent implements OnInit {
       //Set it Back
       this.name.value = this.name.value.trim();
     }
-
+    this.disabled = true;
     return !nameInUse1;
   }
 
@@ -204,6 +210,7 @@ export class WbsSettingsComponent implements OnInit {
       patch.replace('/name', this.name.value.trim());
 
       this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
+      this.disabled = true;
     }
   }
 
