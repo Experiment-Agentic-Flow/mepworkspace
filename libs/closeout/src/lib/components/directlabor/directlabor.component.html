@@ -1,0 +1,41 @@
+<div class="col-12">
+  <div class="direct-labor-container">
+    <div class="direct-labor-header">
+      Direct Labor
+    </div>
+
+    <div class="direct-labor-content">
+      <div class="rate-type-toggle">
+        <div class="rate-select-label">Rate table</div>
+
+        <ng-select [items]="typeOptions" bindLabel="name" bindValue="value" [(ngModel)]="laborModel.rateType"
+          id="rateTypeSelect" (change)="switchLaborRate($event)" [clearable]='false'>
+          <!-- <ng-template ng-option-tmp let-item="item">
+            <div class="system-select-option">
+              <span class="system-select-name">{{item.name}}</span>
+              <span class="system-select-color" [ngStyle]="{'background-color': item.color }"></span>
+            </div>
+          </ng-template>
+
+          <ng-template ng-footer-tmp let-search="searchTerm">
+            <div class="system-select-create">
+              <a [routerLink]="" (click)="onCreateNewSystem($event)">
+                <i class="ticons ticons-add_circle_outline"></i>
+                <span>Create New System {{search != null && search.length > 0 ? '"' : ''}}{{search}}{{search != null && search.length > 0 ? '"' : ''}}</span>
+              </a>
+            </div>
+          </ng-template> -->
+        </ng-select>
+      </div>
+
+      
+    <mep-blendedrate *ngIf="laborModel.rateType == 1" [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
+      (saveLabor)="onSaveLabor($event)"></mep-blendedrate>
+
+    <mep-crewrate *ngIf="laborModel.rateType == 0" [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
+      (saveLabor)="onSaveLabor($event)"></mep-crewrate>
+      
+    </div>
+
+  </div>
+</div>
