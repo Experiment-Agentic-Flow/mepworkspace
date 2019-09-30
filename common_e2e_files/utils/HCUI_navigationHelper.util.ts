@@ -112,8 +112,10 @@ export class HCUI_NavigationHelperUtil {
         const menuPage = new MenuPage();
 
         await this.navigateToCreateEstimate();
-
+        await browser.sleep(5000);
         await menuPage.clickCloseoutLink();
+
+        await browser.sleep(8000);
 
     };
 

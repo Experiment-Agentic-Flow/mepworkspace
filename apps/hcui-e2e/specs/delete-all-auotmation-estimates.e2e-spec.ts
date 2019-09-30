@@ -8,9 +8,13 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Delete all automation estimates', () => {
 
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const estimateHelper = new EstimateHelper();
+    const retryHelper = new RetryHelper();
+
     beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
@@ -29,7 +33,7 @@ describe('Delete all automation estimates', () => {
 
     afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -38,7 +42,7 @@ describe('Delete all automation estimates', () => {
     it('Test01 should delete all automation estimates',
         async () => {
             
-            let estimateHelper = await new EstimateHelper();
+            //let estimateHelper = await new EstimateHelper();
 
             await estimateHelper.deleteAllAuotmationEstimates();
             
@@ -51,7 +55,7 @@ describe('Delete all automation estimates', () => {
     
             if (result.status === 'failed') {
 
-                let retryHelper = new RetryHelper();
+                //let retryHelper = new RetryHelper();
                 let logonSpec = 'delete-all-auotmation-estimates.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(logonSpec);

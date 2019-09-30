@@ -8,10 +8,14 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor', () => {
 
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
+
     beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-        let closeoutHelper = await new CloseoutHelper();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let closeoutHelper = await new CloseoutHelper();
 
         await hcui_navigationHelperUtil.navigateToCreateEstimate();
                    
@@ -32,7 +36,7 @@ describe('Closeout Labor', () => {
 
     afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -42,9 +46,12 @@ describe('Closeout Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();
+            //let closeoutHelper = await new CloseoutHelper();
 
-            expect(await closeoutHelper.verifyCloseoutLabor()[0]).toBe('Labor');
+            //expect(await closeoutHelper.verifyCloseoutLabor()[0]).toBe('Labor');
+
+            let result1 = await closeoutHelper.verifyCloseoutLabor();
+            expect(result1[0]).toBe('Labor');
              
     });
 
@@ -52,9 +59,12 @@ describe('Closeout Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();          
+            //let closeoutHelper = await new CloseoutHelper();          
 
-            expect(await closeoutHelper.verifyCloseoutLabor()[1]).toBe('Rental Equipment');
+            //expect(await closeoutHelper.verifyCloseoutLabor()[1]).toBe('Rental Equipment');
+
+            let result2 = await closeoutHelper.verifyCloseoutLabor();
+            expect(result2[1]).toBe('Rental Equipment');
              
     });
 
@@ -62,9 +72,12 @@ describe('Closeout Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();          
+            //let closeoutHelper = await new CloseoutHelper();          
 
-            expect(await closeoutHelper.verifyCloseoutLabor()[2]).toBe('General Expenses');
+            //expect(await closeoutHelper.verifyCloseoutLabor()[2]).toBe('General Expenses');
+
+            let result3 = await closeoutHelper.verifyCloseoutLabor();
+            expect(result3[2]).toBe('General Expenses');
              
     });
 
@@ -72,9 +85,12 @@ describe('Closeout Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();          
+            //let closeoutHelper = await new CloseoutHelper();          
 
-            expect(await closeoutHelper.verifyCloseoutLabor()[3]).toBe('Sub-contractors');
+            //expect(await closeoutHelper.verifyCloseoutLabor()[3]).toBe('Sub-contractors');
+
+            let result4 = await closeoutHelper.verifyCloseoutLabor();
+            expect(result4[3]).toBe('Sub-contractors');
              
     });
 
@@ -82,9 +98,12 @@ describe('Closeout Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();          
+            //let closeoutHelper = await new CloseoutHelper();          
 
-            expect(await closeoutHelper.verifyCloseoutLabor()[4]).toBe('Final Pricing');
+            //expect(await closeoutHelper.verifyCloseoutLabor()[4]).toBe('Final Pricing');
+
+            let result5 = await closeoutHelper.verifyCloseoutLabor();
+            expect(result5[4]).toBe('Final Pricing');
              
     });
 
@@ -92,9 +111,12 @@ describe('Closeout Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();          
+            //let closeoutHelper = await new CloseoutHelper();          
 
-            expect(await closeoutHelper.verifyCloseoutLabor()[5]).toBe('Direct Labor');
+            //expect(await closeoutHelper.verifyCloseoutLabor()[5]).toBe('Direct Labor');
+
+            let result6 = await closeoutHelper.verifyCloseoutLabor();
+            expect(result6[5]).toBe('Direct Labor');
              
     });
 
@@ -102,9 +124,12 @@ describe('Closeout Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();          
+            //let closeoutHelper = await new CloseoutHelper();          
 
-            expect(await closeoutHelper.verifyCloseoutLabor()[6]).toBe('Breakdown Factoring');
+            //expect(await closeoutHelper.verifyCloseoutLabor()[6]).toBe('Breakdown Factoring');
+
+            let result7 = await closeoutHelper.verifyCloseoutLabor();
+            expect(result7[6]).toBe('Breakdown Factoring');
              
     });
 
@@ -112,9 +137,12 @@ describe('Closeout Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();          
+            //let closeoutHelper = await new CloseoutHelper();          
 
-            expect(await closeoutHelper.verifyCloseoutLabor()[7]).toBe('Indirect Labor');
+            //expect(await closeoutHelper.verifyCloseoutLabor()[7]).toBe('Indirect Labor');
+
+            let result8 = await closeoutHelper.verifyCloseoutLabor();
+            expect(result8[7]).toBe('Indirect Labor');
              
     });
 
@@ -136,7 +164,7 @@ describe('Closeout Labor', () => {
 
             let specFileName = 'closeout-labor.e2e-spec.ts';
 
-            let retryHelper = new RetryHelper();
+            //let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 

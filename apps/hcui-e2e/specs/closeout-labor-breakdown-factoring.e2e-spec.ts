@@ -8,9 +8,13 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Breakdown Factoring', () => {
 
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
+
     beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToSummaryAfterCreatingTakeoff();
 
@@ -29,7 +33,7 @@ describe('Closeout Labor Breakdown Factoring', () => {
 
     afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -39,7 +43,7 @@ describe('Closeout Labor Breakdown Factoring', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();
+            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborBreakdownFactoring();
 
@@ -52,7 +56,7 @@ describe('Closeout Labor Breakdown Factoring', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
+                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

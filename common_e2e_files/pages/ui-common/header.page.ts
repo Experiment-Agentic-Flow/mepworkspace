@@ -18,7 +18,7 @@ export class HeaderPage {
 
     
 
-    static timeout = 5000;
+    static timeout = 15000;
 
 
 

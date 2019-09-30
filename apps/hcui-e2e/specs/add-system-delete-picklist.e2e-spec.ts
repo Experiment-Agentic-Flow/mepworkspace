@@ -8,10 +8,14 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Delete Picklist', () => {
 
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
+
     beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-        let systemsHelper = await new SystemsHelper(); 
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let systemsHelper = await new SystemsHelper(); 
 
         await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
@@ -34,7 +38,7 @@ describe('Add System Delete Picklist', () => {
 
     afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -44,10 +48,13 @@ describe('Add System Delete Picklist', () => {
         async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = await new SystemsHelper();
+            //let systemsHelper = await new SystemsHelper();
 
             // access the first item in the array
-            expect(await systemsHelper.verifyAddSystemDeletePicklist()[0]).toBe('PEX, Crimp/Expansion Ring, Plastic Fittings');
+            //expect(await systemsHelper.verifyAddSystemDeletePicklist()[0]).toBe('PEX, Crimp/Expansion Ring, Plastic Fittings');
+
+            let result1 = await systemsHelper.verifyAddSystemDeletePicklist();
+            expect(result1[0]).toBe('PEX, Crimp/Expansion Ring, Plastic Fittings');
              
     });
 
@@ -55,11 +62,14 @@ describe('Add System Delete Picklist', () => {
         async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = await new SystemsHelper();
+            //let systemsHelper = await new SystemsHelper();
 
             // access the second item in the array
-            expect(await systemsHelper.verifyAddSystemDeletePicklist()[1]).toBe('PEX, Crimp/Expansion Ring, Brass Fittings');
-            
+            //expect(await systemsHelper.verifyAddSystemDeletePicklist()[1]).toBe('PEX, Crimp/Expansion Ring, Brass Fittings');
+
+            let result2 = await systemsHelper.verifyAddSystemDeletePicklist();
+            expect(result2[1]).toBe('PEX, Crimp/Expansion Ring, Brass Fittings');
+                        
     });
     
     let nameOfFailedItStatementsArray = [];
@@ -80,7 +90,7 @@ describe('Add System Delete Picklist', () => {
 
             let specFileName = 'add-system-delete-picklist.e2e-spec.ts';
 
-            let retryHelper = new RetryHelper();
+            //let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 
