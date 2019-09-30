@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { EstimateViewModel } from '@hcworkspace/persist';
+import { EstimateViewModel, EstimatesFacade } from '@hcworkspace/persist';
 import { ActivatedRoute } from '@angular/router';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-create',
@@ -10,25 +11,25 @@ import { ActivatedRoute } from '@angular/router';
 export class CreateComponent implements OnInit {
   estimateViewModel: EstimateViewModel;
   user: string;
-
-  popupVisible: boolean;
-
-  constructor(private route: ActivatedRoute) {}
+  isEstimatePopupVisible$: Observable<boolean>;
+   
+  constructor(private route: ActivatedRoute, private estimateFacade: EstimatesFacade) {}
 
   ngOnInit() {
     this.user  = this.route.snapshot.data['user'];
   }
 
   onEstimateCreated() {
-    this.popupVisible = false;
+    this.estimateFacade.setEstimateCreatePopupVisibleStatus(false);  
   }
 
   onEstimateSaveCanceled() {
-    this.popupVisible = false;
+    this.estimateFacade.setEstimateCreatePopupVisibleStatus(false);
   }
 
   createEstimate() {
     this.estimateViewModel = new EstimateViewModel(this.user);
-    this.popupVisible = true;
+    this.estimateFacade.setEstimateCreatePopupVisibleStatus(true);
+    this.isEstimatePopupVisible$ = this.estimateFacade.estimateCreatePopupVisibleStatus$;
   }
 }

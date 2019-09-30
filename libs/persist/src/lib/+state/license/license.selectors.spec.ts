@@ -1,4 +1,4 @@
-import { License } from './license.reducer';
+import { License, FeatureToggleData } from './license.reducer';
 import { licenseQuery } from './license.selectors';
 
 describe('License Selectors', () => {
@@ -22,7 +22,8 @@ describe('License Selectors', () => {
         single: createLicense('PRODUCT-AAA', 'uid', 'email', 'cid', 'sku'),
         selectedId: 'PRODUCT-AAA',
         error: ERROR_MSG,
-        loaded: true
+        loaded: true,
+        featureFlags: undefined
       }
     };
   });
@@ -53,6 +54,15 @@ describe('License Selectors', () => {
       const result = licenseQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
+    });
+
+    it('featureFlagData should return the feature flags for the current user', () => {
+
+      storeState.license.featureFlags = ['feature_flag'];
+      storeState.license.flagsLoaded = true;
+      const result = licenseQuery.featureFlagData(storeState);
+      expect(result['feature_flag']).toBe(true);
+
     });
   });
 });

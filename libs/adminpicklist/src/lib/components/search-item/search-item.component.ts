@@ -26,7 +26,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   select = 'Select';
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
-  createItemText: string;
+  
 
   searchResults: SearchResultsViewModel[];//todo make this observable and add busy indicator when loading, the grid portion of the html may have to be it's own component to leverage busy indicator
   currentKey = -1;
@@ -43,7 +43,6 @@ export class SearchItemComponent implements OnInit, OnDestroy {
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
-
     this.initSystemUpdate();
   }
 

@@ -64,7 +64,7 @@ describe(ChipWbsBoxComponent.name, () => {
         expect(component.textInput.value).toBeUndefined;
         expect(component.textInput.hasError).toBeFalsy();
     });
-
+/*
     it("should be focused or focused out", () => {
         component.onFocus();
         fixture.detectChanges();
@@ -74,7 +74,7 @@ describe(ChipWbsBoxComponent.name, () => {
         fixture.detectChanges();
         expect(component.textInput.focused).toBeTruthy;
     });
-
+*/
     it("should not create with chip-wbs more than 30 char length", () => {
         const longText = "012345678901234567890123456789a";
 
