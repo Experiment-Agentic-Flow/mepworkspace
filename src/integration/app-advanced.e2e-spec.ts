@@ -26,6 +26,15 @@ describe('Element Selector', async () => {
   const redMarginDropdown = 'red-margins';
   const selectedItemClass = 'dx-list-item-selected';
   const dxItem = 'dx-item dx-list-item';
+  const wrongString = 'qyzkw';
+  const fontWeightClass = 'font-weight';
+  const dxIcon = 'dx-icon';
+  const borderRedClass = 'border-red';
+  const treeviewLeaf = 'dx-treeview-node-is-leaf';
+  const treeviewNodeContainer = 'dx-treeview-node-container';
+  const dxDropdownEditorActive = 'dx-dropdowneditor-active';
+  const dxListSelect = 'dx-list-select';
+  const dxTexteditorInput = 'dx-texteditor-input';
 
   beforeAll(async () => {
     page = new AppPage();
@@ -35,6 +44,7 @@ describe('Element Selector', async () => {
     browser.waitForAngular();
   });
 
+  // BUTTONS
   it(' Test if tab working from cancel buttons', async () => {
     await page.selectManufacturer(0);
 
@@ -42,6 +52,16 @@ describe('Element Selector', async () => {
 
     expect(await page.getCancelButton().getAttribute(classAttribute)).toContain(
       stateFocused
+    );
+  });
+
+  it('Test if Place button is enabled when one item is soft-selected and the others are selected', async () => {
+    await page.selectManufacturer(0);
+    await page.selectManufacturer(1);
+    await page.selectItemFromPropiesTableList(dxListItem, 0, 0);
+    await page.selectItemFromPropiesTableList(dxListItem, 1, 0);
+    expect(await page.getPlaceButton().getAttribute(disabledAttribute)).toBe(
+      'false'
     );
   });
 
@@ -66,6 +86,130 @@ describe('Element Selector', async () => {
     );
   });
 
+  //ALERTS
+  it('Display noData warning with correct icon', async () => {
+    await page.getFittingsFilter().click();
+
+    await page.selectItem(1);
+
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(2);
+
+    expect(await browser.isElementPresent(page.getAllert()));
+    expect(
+      await element
+        .all(by.tagName('i'))
+        .get(1)
+        .getAttribute(classAttribute)
+    ).toContain('fa-exclamation-triangle');
+  });
+
+  // DROPDOWNS
+  it('Test initial state of dropdowns', async () => {
+    expect(
+      await page.getDisciplineFilter().getAttribute(classAttribute)
+    ).toContain(stateDisabled);
+    expect(
+      await page.getFittingsFilter().getAttribute(classAttribute)
+    ).not.toContain(stateDisabled);
+  });
+
+  it('Test the open of the dropdown', async () => {
+    await page
+      .getDropDownArrow()
+      .get(1)
+      .click();
+    expect(
+      await page.getFittingsFilter().getAttribute(classAttribute)
+    ).toContain(dxDropdownEditorActive);
+  });
+
+  it('Test if element remains selected after the dropdown is closed', async () => {
+    await page.getFittingsFilter().click();
+    await page.selectItem(2);
+
+    expect(
+      await page.getFittingsFilter().getAttribute(classAttribute)
+    ).not.toContain(dxDropdownEditorActive);
+    expect(
+      await page
+        .getItems()
+        .get(2)
+        .getAttribute(classAttribute)
+    ).toContain(selectedItemClass);
+  });
+
+  it('Test if there is a red border when no item can be selected from dropdown after search', async () => {
+    await page.getFittingsFilter().click();
+
+    await browser
+      .actions()
+      .sendKeys(wrongString)
+      .perform();
+
+    expect(
+      await page.getFittingsFilter().getAttribute(classAttribute)
+    ).toContain(redMarginDropdown);
+  });
+
+  it('Test if after a wrong search there is a selected item in dropdown', async () => {
+    await page.getFittingsFilter().click();
+    await page.selectItem(2);
+    await page.getFittingsFilter().click();
+    await browser
+      .actions()
+      .sendKeys(wrongString)
+      .perform();
+    await browser
+      .actions()
+      .mouseMove(page.getFittingsFilter(), { x: 500, y: 500 })
+      .click()
+      .perform();
+    await page.getFittingsFilter().click();
+    expect(
+      await page
+        .getItems()
+        .get(2)
+        .getAttribute(classAttribute)
+    ).toContain(selectedItemClass);
+  });
+
+  it('Test if we are focusing on an item it has a light blue background', async () => {
+    await page.getFittingsFilter().click();
+    await page.sendKeyEvent(protractor.Key.ARROW_DOWN);
+    expect(
+      await page
+        .getItems()
+        .get(1)
+        .getAttribute(classAttribute)
+    ).toContain(stateFocused);
+  });
+
+  it('Test if there are no results after search', async () => {
+    await page.getFittingsFilter().click();
+    await page.sendKeyEvent(wrongString);
+
+    expect(await element(by.className(dxItem)).isPresent()).toBe(false);
+  });
+
+  it('Test if searched value matches any item, the first item found must be focused', async () => {
+    await page.getFittingsFilter().click();
+
+    for (index = 0; index < 4; index++) {
+      await page.sendKeyEvent(protractor.Key.BACK_SPACE);
+    }
+    await page.sendKeyEvent('c');
+
+    expect(
+      await page
+        .getItems()
+        .get(0)
+        .getAttribute(classAttribute)
+    ).toContain(stateFocused);
+  });
+
+  // LISTS
   it('Test that the user cannot write in a disabled search from the lists', async () => {
     const numberOfSearchBox = (await page.getSearchSelectBox().count()) - 1;
 
@@ -82,7 +226,7 @@ describe('Element Selector', async () => {
     }
   });
 
-  it('Deselecting a soft selected value shouldn’t make the value white', async () => {
+  it('Deselecting a soft selected value shouldn’t make the text value white', async () => {
     await page.softSelectionFlow(dxListItem, 0);
 
     await page.selectItemFromPropiesTableList(dxListItem, 2, 0);
@@ -114,7 +258,7 @@ describe('Element Selector', async () => {
     ).not.toContain(stateFocused);
   });
 
-  it('the hover is on soft selected element and must have text with black color ', async () => {
+  it('In casa of soft-selection the hover should be on the available item at its text value shoud be black ', async () => {
     await page.softSelectionFlow(dxListItem, 0);
 
     await page.sendKeyEvent(protractor.Key.TAB);
@@ -130,136 +274,7 @@ describe('Element Selector', async () => {
     ).toBe('rgba(255, 255, 255, 1)');
   });
 
-  it('display noData warning with correct icon', async () => {
-    await page.getFittingsFilter().click();
-
-    await page.selectItem(1);
-
-    await page.selectManufacturer(0);
-
-    await page.selectManufacturer(2);
-
-    expect(await browser.isElementPresent(page.getAllert()));
-    expect(
-      await element
-        .all(by.tagName('i'))
-        .get(1)
-        .getAttribute('class')
-    ).toContain('fa-exclamation-triangle');
-  });
-
-  it('no border-red class on treeView when open the app', async () => {
-    expect(await page.getTreeView().getAttribute(classAttribute)).not.toContain(
-      'border-red'
-    );
-  });
-
-  // DROPDOWNS
-  it('test initial state of dropdowns', async () => {
-    expect(
-      await page.getDisciplineFilter().getAttribute(classAttribute)
-    ).toContain(stateDisabled);
-    expect(
-      await page.getFittingsFilter().getAttribute(classAttribute)
-    ).not.toContain(stateDisabled);
-  });
-
-  it('test the open of the dropdown', async () => {
-    await page
-      .getDropDownArrow()
-      .get(1)
-      .click();
-    expect(
-      await page.getFittingsFilter().getAttribute(classAttribute)
-    ).toContain('dx-dropdowneditor-active');
-  });
-
-  it('element remains selected after the dropdown is closed', async () => {
-    await page.getFittingsFilter().click();
-    await page.selectItem(2);
-
-    expect(
-      await page.getFittingsFilter().getAttribute(classAttribute)
-    ).not.toContain('dx-dropdowneditor-active');
-    expect(
-      await page
-        .getItems()
-        .get(2)
-        .getAttribute(classAttribute)
-    ).toContain(selectedItemClass);
-  });
-
-  it('test if there is no available item to select to appear a red border ', async () => {
-    await page.getFittingsFilter().click();
-
-    await browser
-      .actions()
-      .sendKeys('sadsadad')
-      .perform();
-
-    expect(
-      await page.getFittingsFilter().getAttribute(classAttribute)
-    ).toContain(redMarginDropdown);
-  });
-
-  it('test if after a wrong search there is still exist a selected item', async () => {
-    await page.getFittingsFilter().click();
-    await page.selectItem(2);
-    await page.getFittingsFilter().click();
-    await browser
-      .actions()
-      .sendKeys('sadsadad')
-      .perform();
-    await browser
-      .actions()
-      .mouseMove(page.getFittingsFilter(), { x: 500, y: 500 })
-      .click()
-      .perform();
-    await page.getFittingsFilter().click();
-    expect(
-      await page
-        .getItems()
-        .get(2)
-        .getAttribute(classAttribute)
-    ).toContain(selectedItemClass);
-  });
-
-  it('test if we are focusing on an item it has a light blue background', async () => {
-    await page.getFittingsFilter().click();
-    await page.sendKeyEvent(protractor.Key.ARROW_DOWN);
-    expect(
-      await page
-        .getItems()
-        .get(1)
-        .getAttribute(classAttribute)
-    ).toContain(stateFocused);
-  });
-
-  it('test if there are no results after search', async () => {
-    await page.getFittingsFilter().click();
-    await page.sendKeyEvent('q');
-
-    expect(await element(by.className(dxItem)).isPresent()).toBe(false);
-  });
-
-  it('test if searched value matches any item, the first item found to be focused', async () => {
-    await page.getFittingsFilter().click();
-
-    for (index = 0; index < 4; index++) {
-      await page.sendKeyEvent(protractor.Key.BACK_SPACE);
-    }
-    await page.sendKeyEvent('c');
-
-    expect(
-      await page
-        .getItems()
-        .get(0)
-        .getAttribute(classAttribute)
-    ).toContain(stateFocused);
-  });
-
-  // LISTS
-  it('test if softselection is working good', async () => {
+  it('Test if softselection is working good', async () => {
     await page.softSelectionFlow(dxListItem, 1);
     expect(
       await page
@@ -271,7 +286,7 @@ describe('Element Selector', async () => {
     ).toContain(softselection);
   });
 
-  it('test if items that are not soft selected are disabled', async () => {
+  it('Test if items that are not soft selected are disabled', async () => {
     await page.softSelectionFlow(dxListItem, 1);
     expect(
       await page
@@ -282,7 +297,7 @@ describe('Element Selector', async () => {
     ).toContain(stateDisabled);
   });
 
-  it('test if an item is soft selected and we change the productline, the item is not soft selected anymore', async () => {
+  it('Test if an item is soft selected and we change the productline, the item is not soft selected anymore', async () => {
     await page.softSelectionFlow(dxListItem, 1);
     expect(
       await page
@@ -303,7 +318,7 @@ describe('Element Selector', async () => {
     ).not.toContain(softselection);
   });
 
-  it('test if an item is soft selected and we change the a previous selection, the item is not soft selected anymore', async () => {
+  it('Test if an item is soft selected and we change the previous selection, the item is not soft selected anymore', async () => {
     await page.softSelectionFlow(dxListItem, 1);
     expect(
       await page
@@ -324,7 +339,7 @@ describe('Element Selector', async () => {
     ).not.toContain(softselection);
   });
 
-  it('test if soft selection is made both from left to right on list and right to left', async () => {
+  it('Test if soft selection is made both from left to right and right to left on lists', async () => {
     await page.selectManufacturer(0);
 
     await page.selectManufacturer(1);
@@ -343,7 +358,7 @@ describe('Element Selector', async () => {
     ).toContain(softselection);
   });
 
-  it('test if searched value does not exist in list-a red border will appear', async () => {
+  it('Test if searched value does not exist in list a red border will appear', async () => {
     await page.selectManufacturer(0);
 
     await page.selectManufacturer(1);
@@ -351,24 +366,24 @@ describe('Element Selector', async () => {
     for (index = 0; index < 3; index++) {
       await page.getSearchSelectBoxByID(index).click();
 
-      await page.sendKeyEvent('q');
+      await page.sendKeyEvent(wrongString);
 
       expect(
         await page.getSearchSelectBoxByID(index).getAttribute(classAttribute)
-      ).toContain('border-red');
+      ).toContain(borderRedClass);
     }
   });
 
-  it('test if there are no results after search', async () => {
+  it('Test if there are no results after search', async () => {
     await page.selectManufacturer(0);
 
     await page.selectManufacturer(1);
 
-    await page.sendKeyEvent('q');
+    await page.sendKeyEvent(wrongString);
 
     await page.getSearchSelectBoxByID(0).click();
 
-    await page.sendKeyEvent('q');
+    await page.sendKeyEvent(wrongString);
 
     expect(
       await element
@@ -379,7 +394,7 @@ describe('Element Selector', async () => {
     ).toBe(false);
   });
 
-  it('test if there is a single option in list after search and press enter to select that option and to appear in searchBox with font-weight bold', async () => {
+  it('Test if there is a single option in list after search and press enter to select that option it must be displayed in searchBox with font-weight bold', async () => {
     await page.selectManufacturer(0);
     await page.selectManufacturer(1);
     await page.getSearchSelectBoxByID(0).click();
@@ -396,19 +411,17 @@ describe('Element Selector', async () => {
     const inputElement = await element
       .all(by.className('property-container'))
       .get(0)
-      .all(by.className('dx-list-select'))
+      .all(by.className(dxListSelect))
       .get(0)
-      .all(by.className('dx-texteditor-input'));
-    expect(await inputElement[0].getCssValue('font-weight')).toBe('700');
+      .all(by.className(dxTexteditorInput));
+    expect(await inputElement[0].getCssValue(fontWeightClass)).toBe('700');
   });
 
-  it('test if clear button from list reset the content of the list and delete the value from list searchBox', async () => {
+  it('Test if clear button from list resets the content of the list and deletes the value from list searchBox', async () => {
     await page.selectManufacturer(0);
     await page.selectManufacturer(1);
     await page.selectItemFromPropiesTableList(dxListItem, 0, 1);
-    const elementName = await browser.findElements(
-      by.className('dx-list-select')
-    );
+    const elementName = await browser.findElements(by.className(dxListSelect));
     await elementName[1].click();
 
     expect(
@@ -418,7 +431,7 @@ describe('Element Selector', async () => {
         .get(1)
         .getAttribute(classAttribute)
     ).toContain(selectedItemClass);
-    const clearButton = await browser.findElements(by.className('dx-icon'));
+    const clearButton = await browser.findElements(by.className(dxIcon));
 
     await clearButton[3].click();
 
@@ -431,7 +444,7 @@ describe('Element Selector', async () => {
     ).not.toContain(selectedItemClass);
   });
 
-  it('test if filetering after search is working properly', async () => {
+  it('Test if filtering after search is working properly', async () => {
     await page.selectManufacturer(0);
 
     await page.selectManufacturer(1);
@@ -448,5 +461,193 @@ describe('Element Selector', async () => {
       .all(by.className(dxListItem))
       .count();
     expect(numberOfItemsAfterSearch).toBe(1);
+  });
+
+  // TREEVIEW
+  it('No border-red should exists on tree-view when opening the app', async () => {
+    expect(await page.getTreeView().getAttribute(classAttribute)).not.toContain(
+      borderRedClass
+    );
+  });
+
+  it('Check if when opening the app the are two productlined displayed', async () => {
+    const numberOfProductLine = await element(
+      by.className(treeviewNodeContainer)
+    )
+      .all(by.className('dx-treeview-item'))
+      .count();
+    expect(numberOfProductLine).toBe(2);
+  });
+
+  it('There is no child available until the tree is not expand', async () => {
+    expect(await element(by.className(treeviewLeaf)).isPresent()).toBe(false);
+  });
+
+  it('Check if when a node from product-line tree is selected there are leaves', async () => {
+    await page.selectManufacturer(0);
+    expect(
+      await element
+        .all(by.className(treeviewLeaf))
+        .first()
+        .isPresent()
+    ).toBe(true);
+  });
+
+  it('Check if filtering is working properly on tree', async () => {
+    await page.getFittingsFilter().click();
+
+    await page.selectItem(1);
+
+    await page
+      .getSearchBox()
+      .get(0)
+      .click();
+
+    await page.sendKeyEvent('co');
+
+    const numberOfProductLine = await element
+      .all(by.className(treeviewNodeContainer))
+      .first()
+      .all(by.className(treeviewLeaf))
+      .count();
+    expect(numberOfProductLine).toBe(1);
+  });
+
+  it('Check if there is a single possible match after search and press enter the available item will be selected', async () => {
+    await page.getFittingsFilter().click();
+
+    await page.selectItem(1);
+
+    await page
+      .getSearchBox()
+      .get(0)
+      .click();
+
+    await page.sendKeyEvent('co');
+
+    await page.sendKeyEvent(protractor.Key.ENTER);
+
+    expect(
+      await page
+        .getTreeViewItem()
+        .get(1)
+        .getAttribute(classAttribute)
+    ).toContain(selectedTreeItem);
+  });
+
+  it('Check if the searched element has no matches a red border to appear', async () => {
+    await page.getFittingsFilter().click();
+
+    await page.selectItem(1);
+
+    await page
+      .getSearchBox()
+      .get(0)
+      .click();
+
+    await page.sendKeyEvent(wrongString);
+
+    expect(
+      await page
+        .getSearchBox()
+        .get(0)
+        .getAttribute(classAttribute)
+    ).toContain(borderRedClass);
+  });
+
+  it('check if we selected an item from tree it has blue-mid background color', async () => {
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(1);
+
+    expect(
+      await page
+        .getTreeViewItem()
+        .get(1)
+        .getAttribute(classAttribute)
+    ).toContain(selectedTreeItem);
+  });
+
+  it('Check if we select something and the we press clear button the selection will be reset', async () => {
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(1);
+
+    expect(
+      await page
+        .getTreeViewItem()
+        .get(1)
+        .getAttribute(classAttribute)
+    ).toContain(selectedTreeItem);
+
+    const clearButton = await browser.findElements(by.className(dxIcon));
+
+    await clearButton[2].click();
+
+    expect(
+      await page
+        .getTreeViewItem()
+        .get(1)
+        .getAttribute(classAttribute)
+    ).not.toContain(selectedTreeItem);
+  });
+
+  it('Check if selected item has a font weight bold', async () => {
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(1);
+
+    const inputElement = await page
+      .getSearchBox()
+      .first()
+      .all(by.className('dx-texteditor-container'))
+      .get(0)
+      .all(by.className('dx-texteditor-input-container'))
+      .get(0)
+      .all(by.className(dxTexteditorInput));
+    expect(await inputElement[0].getCssValue(fontWeightClass)).toBe('700');
+  });
+
+  // GENERAL FLOW
+  it('Test if when we select an item from last list there is a soft-selected item in the previous list and there are filtered items in the other lists', async () => {
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(1);
+
+    await page.selectItemFromPropiesTableList(dxListItem, 2, 7);
+
+    expect(
+      await page
+        .getSelectablePropertiesById(0)
+        .all(by.className(dxListItem))
+        .get(3)
+        .getAttribute(classAttribute)
+    ).toContain(stateDisabled);
+
+    expect(
+      await page
+        .getSelectablePropertiesById(1)
+        .all(by.className(itemContent))
+        .get(7)
+        .getAttribute(classAttribute)
+    ).toContain(softselection);
+  });
+
+  it('Test if you search for a disabled item', async () => {
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(1);
+
+    await page.selectItemFromPropiesTableList(dxListItem, 0, 1);
+    await page.selectItemFromPropiesTableList(dxListItem, 1, 2);
+    await page.getSearchSelectBoxByID(2);
+    await page.sendKeyEvent('28');
+    expect(
+      await page
+        .getSelectablePropertiesById(2)
+        .all(by.className(dxListItem))
+        .get(1)
+        .getAttribute(classAttribute)
+    ).toContain(stateDisabled);
   });
 });

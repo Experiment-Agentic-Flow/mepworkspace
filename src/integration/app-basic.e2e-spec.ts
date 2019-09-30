@@ -25,6 +25,7 @@ describe('Element Selector', async () => {
     await page.navigateTo();
     browser.waitForAngular();
   });
+
   // GENERAL
   it('Page is running', () => {
     expect(browser.baseUrl).toEqual(localhost);
@@ -154,7 +155,6 @@ describe('Element Selector', async () => {
     ).toEqual(selectionText);
   });
 
-  // SELECTABLE PROPERTIES
   // OK CANCEL BUTTONS
   it('Should check if the button Place is disabled on start and Cancel is enabled', async () => {
     expect(await page.getPlaceButton().getAttribute(disabledAttribute)).toBe(
