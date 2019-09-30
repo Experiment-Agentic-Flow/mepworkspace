@@ -71,6 +71,18 @@ export function authreducer(
         }
         break;
       }
+      case AuthActions.AuthActionTypes.FailedMcaaAuthentication: {
+        return {
+          ...state,
+          mcaaAuthDetails: {
+            mcaaToken: action.mcaaAuthDetails.mcaaToken,
+            mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
+            mcaaTokenExpired: false,
+            invalidMccaToken: true
+          }
+        }
+        break;
+      }
   
     default: {
       return state;
