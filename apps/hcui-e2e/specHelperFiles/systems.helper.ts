@@ -37,6 +37,8 @@ export class SystemsHelper {
 
         await systemsPicklistPage.clickSaveSystemButton();
 
+        await browser.sleep(6000);
+
     };
 
     public async verifyAddSystem(): Promise<any> {

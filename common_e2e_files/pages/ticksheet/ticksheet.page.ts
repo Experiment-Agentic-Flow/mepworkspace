@@ -21,7 +21,8 @@ export class TicksheetPage {
     itemDescriptionsDropdown = element(by.css('[bindlabel="itemName"]')).element(by.css('[class="ng-arrow-wrapper"]'));    
     cap619AirChamberFittingX6ItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child ng-option-marked"]')).get(0);
     cap617TubeCapCItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(0);
-    sixteenthBendItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(0);
+    //sixteenthBendItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(0);
+    sixteenthBendItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(12);
     
     // Size
     sizeDropdown = element(by.css('[class="editable-cell dx-datagrid-validator dx-validator dx-visibility-change-handler dx-editor-cell dx-datagrid-invalid dx-cell-modified"]'));
@@ -30,14 +31,23 @@ export class TicksheetPage {
     oneAndOneHalfForSixteenthBendSizeDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
     
     // Quantity
-    quantityTextbox = element.all(by.css('[aria-colindex="4"]')).get(1);
+    //quantityTextbox = element.all(by.css('[aria-colindex="4"]')).get(1);
+    //quantityTextbox = element.all(by.css('[aria-colindex="4"]')).get(0);
+    //quantityTextbox = element.all(by.css('[aria-colindex="4"]')).get(2);
+    //quantityTextbox = element(by.css('[class="quantity-delete-cell dx-template-wrapper"]'));
+    //quantityTextbox = element.all(by.css('[class="editable-cell"]')).get(7);
+    //quantityTextbox = element.all(by.css('[aria-colindex="4"]')).get(1).element(by.css('[class="quantity-delete-cell dx-template-wrapper"]'));
+    //quantityTextbox = element.all(by.css('[aria-colindex="4"]')).get(0).element(by.css('[class="quantity-delete-cell dx-template-wrapper"]'));    
+    quantityTextbox = element(by.css('[class="quantity-delete-cell dx-template-wrapper"]'));
+    quantityTextbox2 = element(by.id('tbQuantity')).element(by.css('[class="dx-texteditor-input-container"]'));
+   
 
     // Checkbox
     checkbox = element(by.css('[class="fas fa-check"]'));
 
     
 
-    static timeout = 5000;
+    static timeout = 15000;
 
 
     
@@ -101,16 +111,34 @@ export class TicksheetPage {
 
     };
 
-    public async enterValueInQuantityTextbox(value): Promise<any> {
+    public async clickInQuantityTextbox(): Promise<any> {
 
         //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.quantityTextbox);
         
+        //await this.quantityTextbox.click();
+        //await this.quantityTextbox2.sendKeys(10);
+
+        
+
+    };
+
+    public async enterValueInQuantityTextbox(value): Promise<any> {
+
+        //this.clickInQuantityTextbox();
+
+        //let browserWaitHelper = await new BrowserWaitHelper();
+        //const browserWaitHelper = new BrowserWaitHelper();
+        //await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.quantityTextbox2);
+        
         await browser.actions()
             .doubleClick(this.quantityTextbox)
+            //.click(this.quantityTextbox)
             .sendKeys(value)
             .perform();
+
+            //await this.quantityTextbox2.sendKeys(value);
 
     };
 

@@ -8,9 +8,13 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Edit System Cancel', () => {
 
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
+
     beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await  hcui_navigationHelperUtil.navigateToAddSystem();
 
@@ -29,7 +33,7 @@ describe('Add System Edit System Cancel', () => {
 
     afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -39,7 +43,7 @@ describe('Add System Edit System Cancel', () => {
         async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = await new SystemsHelper();
+            //let systemsHelper = await new SystemsHelper();
 
             await systemsHelper.addSystemEditSystemCancel();
 
@@ -53,7 +57,7 @@ describe('Add System Edit System Cancel', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
+                //let retryHelper = new RetryHelper();
                 let specName = 'add-system-edit-system-cancel.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

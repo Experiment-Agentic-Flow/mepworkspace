@@ -8,10 +8,14 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System', () => {
 
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
+
     beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-        let systemsHelper = await new SystemsHelper();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let systemsHelper = await new SystemsHelper();
 
         await hcui_navigationHelperUtil.navigateToUploadDrawing();        
                       
@@ -32,7 +36,7 @@ describe('Add System', () => {
 
     afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -42,7 +46,7 @@ describe('Add System', () => {
         async () => {
             
             // Create instance of SystemsHelper page object
-            let systemsHelper = await new SystemsHelper();
+            //let systemsHelper = await new SystemsHelper();
 
             expect(await systemsHelper.verifyAddSystem()).toBe('Potable Water, Cold');
              
@@ -76,7 +80,7 @@ describe('Add System', () => {
 
             let specFileName = 'add-system.e2e-spec.ts';
 
-            let retryHelper = new RetryHelper();
+            //let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 

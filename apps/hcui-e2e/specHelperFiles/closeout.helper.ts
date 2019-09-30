@@ -770,30 +770,34 @@ export class CloseoutHelper {
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         await uploadDrawingsPage.clickContinueWithoutDrawingsLink();
-
+        
         await systemsPicklistPage.clickAddSystemsButton();
-
+        
         await systemsPicklistPage.selectChilledWaterReturnAddSystem();
-
+        
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
-
+        
         await systemsPicklistPage.clickSaveSystemButton();
+        await browser.sleep(5000);
+        
+        await systemsPicklistPage.clickNextBeginTakeoffButton();        
+        await browser.sleep(5000);
 
-        await systemsPicklistPage.clickNextBeginTakeoffButton();
-
-        await headerPage.clickMenuOnTakeoffScreenButton();
+        await headerPage.clickMenuOnTakeoffScreenButton();        
+        await browser.sleep(6000);
 
         await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
-
+        await browser.sleep(5000);
+        
         await closeoutPage.clickBreakdownFactoringStartButton();
-
+        
         await closeoutBreakdownFactoringPage.clickAddABreakdownButton()
-
+        
         await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
-
+        
         await closeoutBreakdownFactoringPage.selectDrawingBreakdown();
-
+        
     };
 
     public async closeoutLaborBreakdownFactoringAddDrawingBreakdown(): Promise<any> {
@@ -843,21 +847,23 @@ export class CloseoutHelper {
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         await this.helperToGetToBreakdownFactoringPage();
-
+        
         await closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
-
+        
         await closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
+        await browser.sleep(5000);
         
     };
 
     public async verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown(): Promise<any> {
-
+        
         //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         let result = await closeoutBreakdownFactoringPage.returnIsDrawingBreakdownTextPresent();
-
+        
         return await result;
+        
     };
 
     public async closeoutLaborBreakdownFactoringTotalGlobalHours(): Promise<any> {
@@ -881,38 +887,64 @@ export class CloseoutHelper {
         await browser.executeScript('window.scrollTo(0,10000)');
 
         await systemsPicklistPage.clickSaveSystemButton();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickNextBeginTakeoffButton();
+        await browser.sleep(5000);
 
         await ticksheetPage.clickStartTakeoffButton();
+        await browser.sleep(5000);
 
         await ticksheetPage.clickPicklistDropdown();
+        await browser.sleep(5000);
 
         await ticksheetPage.selectCastIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown();
+        await browser.sleep(5000);
 
         await ticksheetPage.clickItemDescriptionsDropdown();
+        await browser.sleep(5000);
 
         await ticksheetPage.selectSixteenthBendItemDescriptionDropdown();
+        await browser.sleep(5000);
 
         await ticksheetPage.clickSizeDropdown();
+        await browser.sleep(5000);
 
         await ticksheetPage.selectOneAndOneHalfForSixteenthBendSizeDropdown();
+        await browser.sleep(5000);
+        console.log('Here1!!!!!!');
 
         let value = '10';
         await ticksheetPage.enterValueInQuantityTextbox(value);
-
-        await ticksheetPage.clickCheckbox();        
+        await browser.sleep(15000);
+        console.log('Here2!!!!!!');
+/*
+        await ticksheetPage.clickCheckbox();
+        await browser.sleep(5000);
+        console.log('Here3!!!!!!');
 
         await headerPage.clickMenuOnTakeoffScreenButton();
+        await browser.sleep(5000);
+        console.log('Here4!!!!!!');
 
         await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await browser.sleep(5000);
+        console.log('Here5!!!!!!');
 
         await closeoutPage.clickBreakdownFactoringStartButton();
+        await browser.sleep(5000);
+        console.log('Here6!!!!!!');
 
         let globalFactorValue = '2.000';
         await closeoutBreakdownFactoringPage.enterValueInGlobalFactorTextBox(globalFactorValue);
+        await browser.sleep(5000);
+        console.log('Here7!!!!!!');
 
         await closeoutBreakdownFactoringPage.clickOpenSpaceOnPage();
+        await browser.sleep(5000);
+ */
+        //await browser.sleep(5000);
+        //console.log('Here8!!!!!!');
 
     };
 

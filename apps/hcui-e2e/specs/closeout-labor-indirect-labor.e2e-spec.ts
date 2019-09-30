@@ -8,10 +8,14 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Indirect Labor', () => {
 
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
+
     beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-        let closeoutHelper = await new CloseoutHelper();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let closeoutHelper = await new CloseoutHelper();
 
         await hcui_navigationHelperUtil.navigateToUploadDrawing();
                    
@@ -32,7 +36,7 @@ describe('Closeout Labor Indirect Labor', () => {
 
     afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -42,9 +46,12 @@ describe('Closeout Labor Indirect Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();
+            //let closeoutHelper = await new CloseoutHelper();
 
-            expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[0]).toBe('General Foreman');
+            //expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[0]).toBe('General Foreman');
+
+            let result1 = await closeoutHelper.verifyCloseoutLaborIndirectLabor();
+            expect(result1[0]).toBe('General Foreman');
              
     });    
     
@@ -52,9 +59,12 @@ describe('Closeout Labor Indirect Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();          
+            //let closeoutHelper = await new CloseoutHelper();          
 
-            expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[1]).toBe('Project Manager');
+            //expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[1]).toBe('Project Manager');
+
+            let result2 = await closeoutHelper.verifyCloseoutLaborIndirectLabor();
+            expect(result2[1]).toBe('Project Manager');
              
     });    
 
@@ -62,9 +72,12 @@ describe('Closeout Labor Indirect Labor', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();          
+            //let closeoutHelper = await new CloseoutHelper();          
 
-            expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[2]).toBe('Estimator');
+            //expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[2]).toBe('Estimator');
+
+            let result3 = await closeoutHelper.verifyCloseoutLaborIndirectLabor();
+            expect(result3[2]).toBe('Estimator');
              
     });
 
@@ -86,7 +99,7 @@ describe('Closeout Labor Indirect Labor', () => {
 
             let specFileName = 'closeout-labor-indirect-labor.e2e-spec.ts';
 
-            let retryHelper = new RetryHelper();
+            //let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 

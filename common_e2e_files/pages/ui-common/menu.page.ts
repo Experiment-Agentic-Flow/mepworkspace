@@ -69,7 +69,7 @@ export class MenuPage {
 
         //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
-        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.closeoutLink);
+        //await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.closeoutLink);
 
         await this.closeoutLink.click();
 

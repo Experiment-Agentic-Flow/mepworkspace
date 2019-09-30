@@ -66,8 +66,7 @@ describe('Add System Create System Save', () => {
 
             let result2 = await systemsHelper.verifyAddSystemCreateSystemSave();
 
-            //expect(result2[1]).toBe('Copper, Type L, 95/5 Solder');
-            expect(result2[1]).toEqual('Copper, Type L, 95/5 Solder');
+            expect(result2[1]).toEqual(['Copper, Type L, 95/5 Solder']);
              
     });
 

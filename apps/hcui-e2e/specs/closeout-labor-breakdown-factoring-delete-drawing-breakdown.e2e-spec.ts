@@ -8,11 +8,14 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
 
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
+
     beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-        let closeoutHelper = await new CloseoutHelper();
-
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        
         await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
@@ -30,7 +33,7 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
 
     afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -40,10 +43,10 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
         async () => {
             
             // Create instance of CloseoutHelper page object
-            let closeoutHelper = await new CloseoutHelper();
+            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborBreakdownFactoringDeleteDrawingBreakdown();
-
+            
             expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown()).toBe(false);
              
     });
@@ -53,7 +56,7 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
+                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

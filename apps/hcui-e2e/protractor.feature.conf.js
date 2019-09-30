@@ -28,7 +28,7 @@ exports.config = {
     //'./specs/add-system-cancel.e2e-spec.ts'    
     //'./specs/add-system-change-picklist.e2e-spec.ts'
     //'./specs/add-system-add-picklist.e2e-spec.ts'
-    './specs/add-system-create-system-save.e2e-spec.ts'
+    //'./specs/add-system-create-system-save.e2e-spec.ts'
     //'./specs/add-system-create-system-cancel.e2e-spec.ts'
     //'./specs/add-system-create-system-missing-info.e2e-spec.ts'
     //'./specs/add-system-next-begin-takeoff.e2e-spec.ts'
@@ -58,7 +58,7 @@ exports.config = {
     //'./specs/closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-delete-system-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts'
-    //'./specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts'
+    './specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts'
 
 

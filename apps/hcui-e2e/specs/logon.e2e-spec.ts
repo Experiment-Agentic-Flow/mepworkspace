@@ -16,9 +16,13 @@ let expectedValue = json.HCUI_validLogon.HCUI_expectedResult;
 
 describe('HoneycombUI Logon Page', () => {
 
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const logonHelper = new LogonHelper();
+    const retryHelper = new RetryHelper();
+
     beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToLogonPage();
 
@@ -37,7 +41,7 @@ describe('HoneycombUI Logon Page', () => {
 
     afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -47,7 +51,7 @@ describe('HoneycombUI Logon Page', () => {
         async () => {
             
             // Create instance of LogonPage page object
-            let logonHelper = await new LogonHelper();
+            //let logonHelper = await new LogonHelper();
             
             // Logon as a valid user            
             await logonHelper.logon(usr, pwd);
@@ -62,7 +66,7 @@ describe('HoneycombUI Logon Page', () => {
     
             if (result.status === 'failed') {
 
-                let retryHelper = new RetryHelper();
+                //let retryHelper = new RetryHelper();
                 let specName = 'logon.e2e-spec.ts';
                 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

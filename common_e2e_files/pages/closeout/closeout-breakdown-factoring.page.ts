@@ -34,7 +34,7 @@ export class CloseoutBreakdownFactoringPage {
     
 
         
-    static timeout = 5000;
+    static timeout = 15000;
 
 
 
@@ -132,7 +132,8 @@ export class CloseoutBreakdownFactoringPage {
 
         //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
-        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
+        //await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
+        await browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
 
         return await this.systemBreakdownText.isPresent();
 
@@ -142,7 +143,8 @@ export class CloseoutBreakdownFactoringPage {
 
         //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
-        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
+        //await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
+        await browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
 
         return await this.drawingBreakdownText.isPresent();
 
