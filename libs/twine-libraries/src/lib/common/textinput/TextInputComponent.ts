@@ -74,11 +74,11 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     get liveBackgroundColor() {
-        if (this.disabled){
-            return "#F9F9FB";
-        }
-        else if (this.inheritBackground) {
+        if (this.inheritBackground) {
             return "inherit";
+        }
+        else if (this.disabled){
+            return "#F9F9FB";
         }
 
         return "white";
