@@ -58,38 +58,9 @@ export function authreducer(
     case AuthActions.AuthActionTypes.SaveMcaaDetails: {
       return {
         ...state,
-        mcaaAuthDetails: {
-          mcaaToken: action.mcaaToken,
-          mcaaLinkDate: action.linkDate,
-          mcaaTokenExpired: false
+        mcaaAuthDetails: action.mcaaAuthDetails
         }
       }
-      break;
-    }
-
-    case AuthActions.AuthActionTypes.ExpireMcaaToken: {
-      return {
-        ...state,
-        mcaaAuthDetails: {
-          mcaaToken: action.mcaaToken,
-          mcaaLinkDate: undefined,
-          mcaaTokenExpired: true
-        }
-      }
-      break;
-    }
-    case AuthActions.AuthActionTypes.InvalidMcaaToken: {
-      return {
-        ...state,
-        mcaaAuthDetails: {
-          mcaaToken: undefined,
-          mcaaLinkDate: undefined,
-          mcaaTokenExpired: false,
-          mcaaTokenInvalid: true
-        }
-      }
-      break;
-    }
     default: {
       return state;
     }

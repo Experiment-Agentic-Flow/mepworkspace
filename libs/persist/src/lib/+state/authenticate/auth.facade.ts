@@ -46,7 +46,11 @@ export class AuthFacade {
   }
 
   authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails,authenticationCheck: boolean) {
-    this.store.dispatch(new AuthenticateMcaaToken(mcaaAuthDetails, authenticationCheck));
+    this.store.select(authQuery.getMcaaAuthDetails).pipe(
+      take(1),
+      tap((existingMcaaAuthDetails: McaaAuthDetails) => this.store.dispatch(new AuthenticateMcaaToken(mcaaAuthDetails, authenticationCheck,existingMcaaAuthDetails.mcaaToken))),
+    ).subscribe();
+    
   }
 
   constructor(private store: Store<{ auth: AuthState }>) { }

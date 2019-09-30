@@ -77,18 +77,41 @@ export class AuthEffects {
             const linkDate = action.mcaaAuthDetails.mcaaLinkDate ? action.mcaaAuthDetails.mcaaLinkDate : new Date();
             if (result === true){
               this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate, false);
-              return new SaveMcaaDetails(action.mcaaAuthDetails.mcaaToken, linkDate);
+
+              return new SaveMcaaDetails({
+                mcaaToken: action.mcaaAuthDetails.mcaaToken, 
+                mcaaLinkDate: linkDate,
+                mcaaTokenExpired: false,
+                mcaaTokenInvalid: false
+              });
             }
-           
-            //This an automatic check with an existing key that was valid, so no it is expired
-            return action.authenticationCheck ? 
-              new ExpireMcaaToken(action.mcaaAuthDetails.mcaaToken) : new InvalidMcaaToken();
+
+            if (action.authenticationCheck){
+              return new SaveMcaaDetails({
+                mcaaToken: action.mcaaAuthDetails.mcaaToken, 
+                mcaaLinkDate: linkDate,
+                mcaaTokenExpired: true,
+                mcaaTokenInvalid: false
+              });
+            }
+            else {
+              return new SaveMcaaDetails({
+                mcaaToken: action.existingMcaaToken,  
+                mcaaLinkDate: linkDate,
+                mcaaTokenExpired: false,
+                mcaaTokenInvalid: true
+              });
+            }
           }),
           catchError(_ => {
             this.toastService.error('An error has occurred during MCAA authentication.');
-            this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, null, true);
 
-            return of(new InvalidMcaaToken());
+            return of(new SaveMcaaDetails({
+              mcaaToken: action.existingMcaaToken,  
+              mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
+              mcaaTokenExpired: action.mcaaAuthDetails.mcaaTokenExpired,
+              mcaaTokenInvalid: action.mcaaAuthDetails.mcaaTokenInvalid
+            }));
           })
         );
       }));
@@ -97,7 +120,8 @@ export class AuthEffects {
     const mcaaAuthDetails = {
       mcaaToken: mcaaToken,
       mcaaLinkDate: mcaaLinkDate,
-      mcaaTokenExpired: mcaaTokenExpired
+      mcaaTokenExpired: false,
+      mcaaTokenInvalid: false
     }
 
     this.cookieService.set('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90);
