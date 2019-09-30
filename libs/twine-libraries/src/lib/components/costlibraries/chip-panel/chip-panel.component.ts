@@ -85,23 +85,10 @@ export class ChipPanelComponent {
     // Its first call is before ngOnInit's
     ngOnChanges(changes: SimpleChanges) {
         if (changes.itemsSource && changes.itemsSource.currentValue) {
-            //to preserve isSelected, save existing chips before refreshing
-            let save: ChipItem[] = [];
-            this.items.forEach(item => save.push(item));
-
             this.items.clear();
-            changes.itemsSource.currentValue.forEach(i => {
-                this.addChip(i, false);
-                let name = this.items.last().text;
-                let existing = save.firstOrDefault(i => i.text == name);
-                let justadded = this.items.last();
-                if (!existing || (existing && existing.isSelected)) {
-                    justadded.select();
-                } 
-            });
-                
+            changes.itemsSource.currentValue.forEach(i => this.addChip(i, false));
             // Select all by default (or based on config?)
-            //this.items.forEach(item => item.select());
+            this.items.forEach(item => item.select());
         }
     }
 
@@ -173,7 +160,6 @@ export class ChipPanelComponent {
 
     addChipNoNameCheck(value: any, update: boolean = true) {
         const item = this.config.createChipItem(this.makeItemId(Object.throwIfUndefined(value.id)), Object.throwIfUndefined(value.name));
-        item.select();
         this.items.push(item);
         this._isAdding = false;
     }
