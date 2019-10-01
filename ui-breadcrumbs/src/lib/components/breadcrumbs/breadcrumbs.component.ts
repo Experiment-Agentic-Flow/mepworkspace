@@ -11,6 +11,8 @@ import { Breadcrumbs } from '../../models/breadcrumbs';
   styleUrls: ['./breadcrumbs.component.scss']
 })
 export class BreadcrumbsComponent implements OnInit {
+  // This can be extended to use the routing system
+  // @validateAgainst(isValidBreadCrumbList(0, 5))
   @Input() breadcrumbs: Breadcrumbs;
 
   isListValid = false;
@@ -18,16 +20,5 @@ export class BreadcrumbsComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit() {
-    if (
-      this.breadcrumbs.breadcrumbLevels.length > 0 &&
-      this.breadcrumbs.breadcrumbLevels.length <= 5
-    ) {
-      this.isListValid = true;
-    }
-
-    if (this.breadcrumbs.overviewPage.linkName || this.isListValid) {
-      this.isVisible = true;
-    }
-  }
+  ngOnInit() {}
 }

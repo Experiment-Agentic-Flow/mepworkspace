@@ -1,30 +1,25 @@
-<div *ngIf="isVisible">
-  <div class="breadcrumb-container">
-    <div class="container">
-      <ol class="breadcrumb">
-        <div *ngIf="isListValid">
-          <div *ngFor="let breadcrumb of breadcrumbs.breadcrumbLevels">
-            <li>
-              <a *ngIf="breadcrumb.linkUrl" [routerLink]="breadcrumb.linkUrl">
-                {{ breadcrumb.linkName }}
-              </a>
+<div class="breadcrumb-container">
+  <div class="container">
+    <ol class="breadcrumb">
+      <li
+        *ngFor="let breadcrumb of breadcrumbs.breadcrumbLevels"
+        class="float-left"
+      >
+        <fa name="angle-right" size="lg" class="angle-right"></fa>
 
-              <div *ngIf="!breadcrumb.linkUrl">
-                {{ breadcrumb.linkName }}
-              </div>
-            </li>
-          </div>
-        </div>
+        <a *ngIf="breadcrumb.url" [routerLink]="breadcrumb.url">
+          {{ breadcrumb.label }}
+        </a>
 
-        <li
-          class="pull-right breadcrumb-item-right"
-          *ngIf="breadcrumbs.overviewPage.linkName"
-        >
-          <a [routerLink]="breadcrumbs.overviewPage.linkUrl">
-            {{ breadcrumbs.overviewPage.linkName }}
-          </a>
-        </li>
-      </ol>
-    </div>
+        <span *ngIf="!breadcrumb.url">
+          {{ breadcrumb.label }}
+        </span>
+      </li>
+      <li *ngIf="breadcrumbs.overviewPage.label" class="float-right ml-a">
+        <a [routerLink]="breadcrumbs.overviewPage.url">
+          {{ breadcrumbs.overviewPage.label }}
+        </a>
+      </li>
+    </ol>
   </div>
 </div>
