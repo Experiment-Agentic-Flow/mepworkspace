@@ -60,6 +60,7 @@
         cost: number;
         burden: number;
         fringe: number;
+        total: number;
     }
 
     export class NewLaborCrewItemModel implements LaborCrewItemModel {
@@ -79,6 +80,22 @@
       
         }
       }
+
+      export class NewLaborBlendedModel implements LaborBlendedModel
+    {
+        cost: number;
+        burden: number;
+        fringe: number;
+        total: number;
+
+        constructor(crewItem: Partial<LaborBlendedModel>, total: number) {
+        
+          Object.assign(this, crewItem);
+          this.total = total;
+      
+        }
+
+    }
 
       export class NewIndirectLaborCrewItemModel implements IndirectLaborCrewItemModel {
 

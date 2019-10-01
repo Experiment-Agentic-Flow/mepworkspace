@@ -69,8 +69,7 @@
         <text-input [id]="'name'" #nameEditor [textInput]="name" [includeMagicLabel]="true"
           label="Work Breakdown Structure(WBS) Name" [maxLength]="consts.maxLengths.WbsName + 1"
           i18n-bind-label="Work Breakdown Structure(WBS) Name Label@@WbsCreateComponent_Work Breakdown Structure(WBS) Name Label"
-          placeHolder="Work Breakdown Structure(WBS) Name" [isCssTextInput]="true" [restoreFocusOnError]="false"
-          (initialized)="nameEditor.autoFocus(false)">
+          placeHolder="Work Breakdown Structure(WBS) Name" [isCssTextInput]="true" [restoreFocusOnError]="false">
         </text-input>
       </div>
 
@@ -88,7 +87,6 @@
                 [maximumValue]="consts.maxLengths.hierarchyLevels" (onClickPlusEvent)="hierarchyAdd($event)"
                 (focusout)="hierarchysAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)"
                 (index)="hierarchysAdd($event)" (keyup)="hierarchysValidation($event)"
-                [plusButtonDisabled]="hierarchyLevelHasError" [inputDisabled]="hierarchyLevelHasError"
                 style="cursor:pointer;width:35%;">
               </plusminus-text-input>
             </div>

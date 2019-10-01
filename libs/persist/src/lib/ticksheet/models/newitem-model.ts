@@ -9,6 +9,7 @@ export interface CreateJobItemModel
     unitPrice?: number;
     size: string;
     shortDescription: string;
+    fittingEntryId?: string;
 }
 
 export class NewJobItemViewModel implements CreateJobItemModel {
@@ -22,8 +23,8 @@ export class NewJobItemViewModel implements CreateJobItemModel {
          this.size = null;
          this.shortDescription = null;
          this.itemType=false;
- 
-      }
+
+  }
 
   estimateId: string;
   picklistId: string;
@@ -36,6 +37,7 @@ export class NewJobItemViewModel implements CreateJobItemModel {
   sizeThree: string = null;
   shortDescription: string;
   itemType: boolean;
+  fittingEntryId?: string;
 }
 
 export class NewJobItemViewModelCopy implements CreateJobItemModel {
@@ -59,6 +61,7 @@ export class NewJobItemViewModelCopy implements CreateJobItemModel {
   size: string;
   shortDescription: string;
   itemType: boolean;
+  fittingEntryId?: string;
 }
 
 
