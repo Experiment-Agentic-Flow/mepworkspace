@@ -5,22 +5,23 @@
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
-import { Actions, ofType } from '@ngrx/effects';
-import { createEffect } from '@ngrx/effects';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from '../+state/es-shell.actions';
-import { categories } from '@contentselectorworkspacenew/es/util';
+import {
+  categories,
+  pipeCategories
+} from '@contentselectorworkspacenew/es/util';
 import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
-import {
-  switchMap,
-  map,
-  withLatestFrom,
-  catchError,
-  filter
-} from 'rxjs/operators';
+import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
+
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Injectable()
 export class ESEffects {
+  /**
+   * Load manufacturers effect
+   */
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
@@ -50,6 +51,9 @@ export class ESEffects {
     )
   );
 
+  /**
+   * Tree view show loading screen effect
+   */
   treeViewShowLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
@@ -64,6 +68,9 @@ export class ESEffects {
     )
   );
 
+  /**
+   * Tree view hide loading screen effect
+   */
   treeViewHideLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadManufacturersSuccess),
@@ -76,6 +83,27 @@ export class ESEffects {
     )
   );
 
+  /**
+   * Delete error  effect
+   */
+  deleteError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        actions.loadManufacturersSuccess,
+        actions.loadSelectablePropertiesContentSuccess
+      ),
+      withLatestFrom(this.store$.select(store => store.Errors)),
+      map(([action, store]) => {
+        return actions.LoadFail({
+          newError: undefined
+        });
+      })
+    )
+  );
+
+  /**
+   * Selectable properties show loading screen effect
+   */
   selectablePropertiesShowLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeProductLine),
@@ -88,6 +116,9 @@ export class ESEffects {
     )
   );
 
+  /**
+   * Selectable properties hide loading screen effect
+   */
   selectablePropertiesHideLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadSelectablePropertiesContentSuccess),
@@ -100,6 +131,9 @@ export class ESEffects {
     )
   );
 
+  /**
+   * Load selectable properties content effect
+   */
   loadSelectablePropertiesContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeProductLine),
@@ -129,12 +163,18 @@ export class ESEffects {
     )
   );
 
+  /**
+   * Load selectable properties header effect
+   */
   loadSelectablePropertiesHeader$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeFitting),
       map(action => {
         return actions.loadSelectablePropertiesHeaderSuccess({
-          selectablePropertiesHeader: categories.get(action.newFitting)
+          selectablePropertiesHeader:
+            UserConfig.category === 'Flowpath'
+              ? pipeCategories.get(action.newFitting)
+              : categories.get(action.newFitting)
         });
       }),
       catchError(err => of(actions.LoadFail({ newError: err })))
@@ -142,9 +182,9 @@ export class ESEffects {
   );
 
   constructor(
-    private actions$: Actions,
-    private store$: Store<any>,
-    private dataService: DataAccessMsdsService,
-    private utilService: UtilsService
+    private readonly actions$: Actions,
+    private readonly store$: Store<any>,
+    private readonly dataService: DataAccessMsdsService,
+    private readonly utilService: UtilsService
   ) {}
 }

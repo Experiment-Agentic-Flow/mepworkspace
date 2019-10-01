@@ -9,21 +9,30 @@ import {
   createFeatureSelector,
   createSelector
 } from '@ngrx/store';
-
 import * as ESActions from './es-shell.actions';
+
 import {
   Property,
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
-import { categories } from '@contentselectorworkspacenew/es/util';
+import {
+  SelectableProperties,
+  categories,
+  pipeCategories
+} from '@contentselectorworkspacenew/es/util';
+import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 
-// interfaces
+// ------------------------------------------- Interfaces  -------------------------------------------
+/**
+ * Error state interface
+ */
 export interface ErrorState {
   error: any;
 }
 
-// interfaces
+/**
+ * Tree view state interface
+ */
 export interface TreeViewState {
   manufacturers: Manufacturer[];
   error: any;
@@ -31,12 +40,18 @@ export interface TreeViewState {
   noContent: boolean;
 }
 
+/**
+ * Filters state interface
+ */
 export interface FiltersState {
   discipline: string;
   fitting: string;
   selectedProductLine: string;
 }
 
+/**
+ * Selectable properties state interface
+ */
 export interface SelectablePropertiesState {
   selectablePropertiesContent: SelectableProperties;
   selectablePropertiesHeader: Property[];
@@ -45,15 +60,24 @@ export interface SelectablePropertiesState {
   noContent: boolean;
 }
 
+/**
+ * Trimble id state interface
+ */
 export interface TrimbleIdState {
   trimbleId: string;
 }
 
-// initial states
+// ------------------------------------------- Initial States  -------------------------------------------
+/**
+ * Initial Error State
+ */
 export const initialErrorState: ErrorState = {
   error: null
 };
 
+/**
+ * Initial TreeView State
+ */
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
   error: null,
@@ -61,25 +85,42 @@ export const initialTreeViewState: TreeViewState = {
   noContent: false
 };
 
+/**
+ * Initial Filters State
+ */
 export const initialFiltersState: FiltersState = {
   discipline: 'Piping',
-  fitting: 'bend',
+  fitting: 'flowpath',
+  // window['inputDataBoundObject'] &&
+  // window['inputDataBoundObject']['category'].toString() === 'Flowpath'
+  //   ? 'flowpath'
+  //   : 'bend',
   selectedProductLine: undefined
 };
 
+/**
+ * Initial Selectable Properties State
+ */
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
   selectablePropertiesContent: {},
-  selectablePropertiesHeader: categories.get('bend'),
+  selectablePropertiesHeader: pipeCategories.get('flowpath'),
+  // window['inputDataBoundObject'] &&
+  // window['inputDataBoundObject']['category'].toString() === 'Flowpath'
+  //   ? pipeCategories.get('flowpath')
+  //   : categories.get('bend'),
   components: [],
   showSelectablePropertiesLoading: false,
   noContent: false
 };
 
+/**
+ * Initial Trimble Id State
+ */
 export const initialTrimbleIdState: TrimbleIdState = {
   trimbleId: ''
 };
 
-// SELECTORS
+// ------------------------------------------- Selectors  -------------------------------------------
 
 // FILTERS SECTION
 export const getFiltersState = createFeatureSelector<FiltersState>('Filters');

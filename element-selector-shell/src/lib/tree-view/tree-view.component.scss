@@ -2,7 +2,7 @@
 
 .property-label {
   height: 16px;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: 'Segoe UI', 'Open Sans', sans-serif;
   font-size: 12px;
   margin-bottom: 4px;
   color: $col_trimble_gray;
@@ -52,7 +52,7 @@
       font-weight: bold;
     }
     .dx-placeholder::before {
-      font-family: 'Segoe UI', sans-serif;
+      font-family: 'Segoe UI', 'Open Sans', sans-serif;
       font-size: 12px;
       padding: 0 6px;
     }
@@ -98,7 +98,7 @@
           padding: 0 6px;
           min-height: 0;
           font-size: 12px;
-          font-family: 'Segoe UI', sans-serif;
+          font-family: 'Segoe UI', 'Open Sans', sans-serif;
 
           .dx-treeview-item-content span {
             vertical-align: unset;
@@ -129,7 +129,7 @@
       width: 75%;
       white-space: normal;
       color: $col_gray_3;
-      font-family: Arial, sans-serif;
+      font-family: Arial, 'Open Sans', sans-serif;
       font-size: 12px;
       line-height: 14px;
     }

@@ -287,4 +287,34 @@ describe('ESEfects', () => {
       expect((expectedResult as any).newError.message).toEqual('err');
     });
   });
+
+  using
+    .cases(
+      [
+        actions.loadSelectablePropertiesContentSuccess({
+          selectablePropertiesContent: {},
+          components: [],
+          noContent: false
+        })
+      ],
+      [
+        actions.loadManufacturersSuccess({
+          manufacturers: [],
+          noContent: false
+        })
+      ]
+    )
+    .it('deleteError$', action => {
+      actions$ = hot('a', {
+        a: action
+      });
+
+      expect(esEffects.deleteError$).toBeObservable(
+        hot('a', {
+          a: actions.LoadFail({
+            newError: undefined
+          })
+        })
+      );
+    });
 });
