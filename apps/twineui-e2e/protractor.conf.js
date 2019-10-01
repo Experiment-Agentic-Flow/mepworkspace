@@ -10,16 +10,16 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'poovinraj_rajan@trimble.com',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
-        { 'browserName': 'chrome' },
+        // { 'browserName': 'chrome' },
         // { 'browserName' : 'MicrosoftEdge'},
-        // { 'browserName': 'firefox' }
+        { 'browserName': 'firefox' }
     ],
     framework: 'jasmine',
     specs: [
@@ -31,11 +31,11 @@ exports.config = {
         // './src/**/CreateNewEstimateSpec.ts'
         // './src/**/CostLibraryCreationWizardSpec.ts',
         // './src/**/LeftNavigationPanelSpec.ts'
-        './src/**/CostLibrarySectionSpec.ts'
+        // './src/**/CostLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts',
-        // './src/**/WBSCreationWizardSpec.ts',
+        './src/**/WBSCreationWizardSpec.ts',
     ],
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000
