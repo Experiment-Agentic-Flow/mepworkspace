@@ -2,14 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  async,
-  ComponentFixture,
-  TestBed,
-  fakeAsync
-} from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PropertiesTableComponent } from './properties-table.component';
-import { of, Subscription } from 'rxjs';
+import { of } from 'rxjs';
 import * as fromESActions from '../+state/es-shell.actions';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
@@ -27,8 +22,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   MeasureUnit,
   SelectableItem,
-  keyCodes,
-  SelectableProperties
+  keyCodes
 } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
@@ -569,9 +563,9 @@ describe('PropertiesTableComponent', () => {
         { selectedItems: [{ test: 'test' }] },
         1,
         {
-           item(index: number) {
-             return 1;
-           }
+          item(index: number) {
+            return 1;
+          }
         },
         {
           getElementsByClassName(name: string) {}
@@ -617,9 +611,9 @@ describe('PropertiesTableComponent', () => {
           getListComponentCalledTimes
         );
         if (elementsReturned && element) {
-          expect(
-            element.classList.remove
-          ).toHaveBeenCalledTimes(removeClassCalledTimes);
+          expect(element.classList.remove).toHaveBeenCalledTimes(
+            removeClassCalledTimes
+          );
         }
       }
     );
