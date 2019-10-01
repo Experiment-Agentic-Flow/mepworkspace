@@ -1,11 +1,10 @@
 <div [ngClass]="[(isCssMedium)?'text-input-div-medium':'text-input-div', (isCssNoBorder)?'text-input-div-noborder':'text-input-div-border']"
     [style.border-bottom]="textInput.borderBottom" id="{{id}}Bar">
-    <button class="plus-minus-button" [disabled]="minusButtonDisabled">
+    <button class="plus-minus-button" [disabled]="minusButtonDisabled" (focus)="onFocus()" (focusout)="onFocusOut()"
+        (click)="onClickMinus($event)" (keyup)="onKeyUpMinus($event)" (keypress)="onButtonKeyPress($event)">
         <i class="ticons ticons-subtract" alt="Decrement"
             i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
-            (focus)="onFocus()" (focusout)="onFocusOut()"
-            [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'" (click)="onClickMinus($event)"
-            (keyup)="onKeyUpMinus($event)"
+            [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'"
             style="margin-right: auto;margin-top: 1px;font-size: 24px;    color: #2A9FD8;"></i>
     </button>
     <div class="flexColumnContainer">
@@ -17,11 +16,11 @@
             [ngClass]="(isCssMedium)?'text-input-medium':'text-input'" (focus)="onFocus()" (focusout)="onFocusOut()"
             class="flexColumnFill centerVertical">{{'&nbsp;' + unitTextForNumber}}</div>
     </div>
-    <button class="plus-minus-button" [disabled]="plusButtonDisabled">
+    <button class="plus-minus-button" [disabled]="plusButtonDisabled" (click)="onClickPlus($event)" (keyup)="onKeyUpPlus($event)" (keypress)="onButtonKeyPress($event)" (focus)="onFocus()"
+        (focusout)="onFocusOut()">
         <i class="ticons ticons-add" alt="Decrement"
             i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
-            (focus)="onFocus()" (focusout)="onFocusOut()" (keyup)="onKeyUpPlus($event)"
-            [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'" (click)="onClickPlus($event)"
+            [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'"
             style="margin-right: auto;font-size: 24px;color: #2A9FD8;"></i>
     </button>
 </div>

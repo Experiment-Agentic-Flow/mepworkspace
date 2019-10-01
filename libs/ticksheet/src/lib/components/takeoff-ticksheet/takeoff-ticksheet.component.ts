@@ -197,7 +197,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.contentDataService.tsiItemCode$.pipe(takeWhile(() => this.alive), switchMap(id => {
-      if (!(id == null)) {              
+      if (!(id == null)) {
         return this.contentDataService.getItemDetails(id);
       }
       return of(null);
@@ -393,6 +393,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
      e.cancel = true;
      e.isEditing = false;
     }
+    else{
 
     this.editIndex = e.component.getRowIndexByKey(e.key);
 
@@ -410,6 +411,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           this.picklistFacade.selectTakeoffItem(target);
         }
       });
+    }
   }
 
   onSysSelContentReady(e, sys) {
@@ -887,6 +889,18 @@ endRun() {
 
   itemCustomSearch(searchTerm, itemData) {
     return (itemData.itemName.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0 || itemData.product.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0);
+  }
+
+  itemSearchEnterClick(){
+    if(document.getElementsByClassName('ng-option-marked').length == 0){
+      document.getElementById('createNewItemDiv').click();
+    }
+  }
+
+  sizeSearchEnterClick(){
+    if(document.getElementsByClassName('ng-option-marked').length == 0){
+      document.getElementById('createNewSizeDiv').click();
+    }
   }
 
   ngOnDestroy() {
