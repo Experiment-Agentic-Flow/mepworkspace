@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef,ElementRef } from "@angular/core"
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef, ElementRef } from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { TextInputComponent } from "../common/textinput/TextInputComponent"
 import { ErrorMessagesComponent } from "../common/errormessages/ErrorMessagesComponent";
@@ -146,6 +146,13 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     onKeyUpMinus(event: KeyboardEvent) {
         if ((event.keyCode === Key.Enter || event.keyCode === Key.Space) && !this.minusButtonDisabled) {
             this.onClickMinus(event);
+        }
+    }
+
+    onButtonKeyPress(event: KeyboardEvent) {
+        if ((event.keyCode === Key.Enter || event.keyCode === Key.Space)) {
+            event.stopPropagation();
+            event.preventDefault();
         }
     }
 
