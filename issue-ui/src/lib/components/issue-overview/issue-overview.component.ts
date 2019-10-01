@@ -25,8 +25,4 @@ export class IssueOverviewComponent implements OnInit {
   ngOnInit() {
 
   }
-
-  Test(bla: object): string {
-    return Object.keys(bla.row).join(',');
-  }
 }
