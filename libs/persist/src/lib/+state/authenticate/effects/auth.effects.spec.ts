@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DataPersistence } from '@nrwl/nx';
-import { Observable, throwError, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { AuthEffects } from './auth.effects';
 import { EffectsModule } from '@ngrx/effects';
 // import { StoreModule } from '@ngrx/store';
@@ -8,7 +8,6 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NxModule } from '@nrwl/nx';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from '@nrwl/nx/testing';
 import { CredentialService } from '../../../authenticate/services/credential.service';
 import { Logout, GetSession, SessionAcquired, AuthenticateMcaaToken } from '../actions/actions';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
@@ -109,7 +108,6 @@ describe('Auth Effects', () => {
 
         });
 
-
         it('should get a sessions', () => {
             actions$ = of(new GetSession());
             const credServiceStub = TestBed.get(CredentialService);
@@ -134,23 +132,18 @@ describe('Auth Effects', () => {
 
                 mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
 
-                actions$ = of(new AuthenticateMcaaToken(
-                    {
-                        mcaaToken: "zzzzzzzzzzzz",
-                        mcaaLinkDate: null,
-                        mcaaTokenExpired: false
-                    }));
+                const mcaaDetails = {
+                    mcaaToken: "zzzzzzzzzzzz",
+                    mcaaLinkDate: null,
+                    mcaaTokenExpired: false
+                };
+                actions$ = of(new AuthenticateMcaaToken(mcaaDetails, true, mcaaDetails));
 
-                    const emissions = [];
+                const emissions = [];
                 effects.authenticateMcaaToken$.subscribe((x => { emissions.push }));
 
                 expect(setMcaaAuthCookieSpy).toHaveBeenCalled();
             });
-
         });
-
     });
-
 });
-
-
