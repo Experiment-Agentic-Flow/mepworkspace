@@ -8,7 +8,7 @@
     <dxi-column dataField="affectedEntities" caption="Affected Entities"></dxi-column>
 
     <div *dxTemplate="let group of 'groupTemplate'">
-        <div title="{{Test(group)}}">{{group.value}}</div>
+        <div>{{group.value}}</div>
     </div>
     <div *dxTemplate="let issueType of 'issueTypeTemplate'">
       <i *ngIf="issueType.value == 1" class="fa fa-times-circle"></i>
