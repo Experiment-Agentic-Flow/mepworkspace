@@ -36,8 +36,8 @@ export class TakeoffPage {
         })
     }
 
-    clickMenuButton(): Promise<void> {
-        return <any>this.menuButton.click();
+    async clickMenuButton(): Promise<void> {
+        await this.menuButton.click();        
     }
 
     async clickDrawingsLink(waitForLoad = true) {
