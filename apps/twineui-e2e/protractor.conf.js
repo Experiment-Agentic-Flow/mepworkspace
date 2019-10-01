@@ -25,7 +25,7 @@ exports.config = {
     specs: [
         // './src/**/DashboardSpec.ts',
         // './src/**/CostTypesTableSpec.ts',
-        //  './src/**/SystemLevelTableSpec.ts'
+         './src/**/SystemLevelTableSpec.ts'
         // './src/**/ProjectInventorySpec.ts'
         // './src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'

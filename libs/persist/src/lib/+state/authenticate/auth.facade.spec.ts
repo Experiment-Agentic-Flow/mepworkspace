@@ -22,7 +22,7 @@ describe('AuthFacade', () => {
     });
 
     describe('logout', () => {
-        it('should dispatch an action to logout with the current session toke id', () => {
+        it('should dispatch an action to logout with the current session token id', () => {
             const storeStub = TestBed.get(Store);
             const dispatchSpy = spyOn(storeStub, 'dispatch');
             spyOn(storeStub, 'select').and.callFake((selector) => {
@@ -35,6 +35,22 @@ describe('AuthFacade', () => {
             getTestScheduler().flush();
 
             expect(dispatchSpy).toHaveBeenCalledWith(new Logout('token-uuid'));
+        });
+    });
+
+    describe('mcaaAuthDetails$', () => {
+    
+        it('should return the MCAA Auth details from the store', () => {
+
+            const storeStub = TestBed.get(Store);
+            spyOn(storeStub, 'select').and.callFake((selector) => {
+                return selector === authQuery.getMcaaAuthDetails?
+                hot('a', { a: 'mcaaDetails'  }) : hot('-');
+            });
+
+            const component = <AuthFacade>TestBed.get(AuthFacade);
+            expect(component.mcaaAuthDetails$).toBeObservable(hot('a', { a: 'mcaaDetails' }));
+
         });
     });
 
@@ -51,7 +67,7 @@ describe('AuthFacade', () => {
         });
     });
 
-    describe('isAutenticated$', () => {
+    describe('isAuthenticated$', () => {
         it('should provide the authenticated flag from state', () => {
             const storeStub = TestBed.get(Store);
 

@@ -20,13 +20,15 @@ export interface EstimatesState {
   loaded: boolean; // has the Estimates list been loaded?
   selectedEstimateLoaded: boolean; // has the selected estimate been loaded?
   error?: any; // last none error (if any)
+  estimateLaborChangeSaving: boolean //provices the busy spinner when user change labor units in editing estimate
 }
 
 export const initialStateEst: EstimatesState = {
   estimateList: [],
   loaded: false,
   selectedId: null,
-  selectedEstimateLoaded: false
+  selectedEstimateLoaded: false,
+  estimateLaborChangeSaving: false
 };
 
 export function estimatesReducer(
@@ -34,6 +36,14 @@ export function estimatesReducer(
   action: EstimatesAction
 ): EstimatesState {
   switch (action.type) {
+
+    case EstimatesActionTypes.LoadEstimates: {
+      state = {
+        ...state,
+        loaded: false
+      };
+      break;
+    };
     case EstimatesActionTypes.EstimatesLoaded: {
       state = {
         ...state,
@@ -46,12 +56,12 @@ export function estimatesReducer(
     case EstimatesActionTypes.EstimateFirstDrawingLoaded: {
       const index = state.estimateList.findIndex(estimate => estimate.id === action.drawing.estimateId);
       const estimateList = [...state.estimateList];
-      estimateList[index] = { ...estimateList[index], firstDrawingThumbUri: action.drawing.thumbnailPath };
+      estimateList[index] = { ...estimateList[index], firstDrawingThumbUri: action.drawing.thumbnailPath, firstDrawingRotation: action.drawing.rotation };
 
       state = { ...state, estimateList };
       break;
     };
-
+   
     case EstimatesActionTypes.EstimateCreated: {
       state = {
         ...state,
@@ -60,7 +70,7 @@ export function estimatesReducer(
       };
       break;
     };
-
+   
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
@@ -94,6 +104,18 @@ export function estimatesReducer(
     case EstimatesActionTypes.EditEstimate: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
+      const laborUpdated: boolean = estimate.laborUnits !== action.payload.laborUnits ? true : false;
+      state = {
+        ...state,
+        estimateLaborChangeSaving: laborUpdated
+      };
+      break;
+    };
+
+    case EstimatesActionTypes.EstimateEdited: {
+      const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
+      const estimate = state.estimateList[targetEstimateIndex];
+     
       const updatedEstimate = {
         ...estimate,
         ...action.payload
@@ -105,15 +127,24 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: estimatelist,
+       
       };
       break;
     };
 
+    case EstimatesActionTypes.EstimateLaborUpdated: {
+      state = {
+        ...state,
+        estimateLaborChangeSaving: false
+      };
+      break;
+    };
+    
     case EstimatesActionTypes.LoadEstimate: {
       state = {
         ...state,
         estimateList: [...state.estimateList],
-        selectedEstimateLoaded: false
+        selectedEstimateLoaded: false 
       };
 
       const index = state.estimateList.findIndex(estimate => estimate.id === action.payload);
@@ -126,7 +157,7 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: [...state.estimateList],
-        selectedEstimateLoaded: true
+        selectedEstimateLoaded: true,
       };
 
       const index = state.estimateList.findIndex(estimate => estimate.id === action.payload.id);

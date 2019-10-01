@@ -20,7 +20,7 @@ describe('BlendedrateComponent', () => {
     rateType: 0,
     crewItemList: [],
     indirectLaborCrewItemList: [],
-    blended: {cost: 0, fringe: 0, burden: 0},
+    blended: {cost: 0, fringe: 0, burden: 0, total: 0},
     crewCostPerHour: 0,
     directLaborTotalHours: 0,
     directLaborCostTotal: 0,
@@ -86,5 +86,14 @@ describe('BlendedrateComponent', () => {
     component.cancelRateSwitch(null);
     expect(component.popupVisible).toBe(false);
 
+  });
+
+  it('should update and emit with dataSourceUpdating', () => {
+    spyOn(component.saveLabor, 'emit');
+
+    component.dataSourceUpdating('', {'burden': 12 });
+
+    expect(component.saveLabor.emit).toHaveBeenCalled();
+    expect(component.laborModel.blended.burden).toEqual(12);
   });
 });

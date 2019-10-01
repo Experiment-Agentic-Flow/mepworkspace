@@ -42,11 +42,15 @@ const getCreated = createSelector(
   (state: WbsItemsState) => state.created
 );
 
+const getUpdated = createSelector(getWbsItemsState,
+  (state: WbsItemsState) => state.updated);
+
 export const wbsItemsQuery = {
   getLoaded,
   getError,
   getAllWbsItems,
   getSelectedWbsItems,
   getCreatedId,
-  getCreated
+  getCreated,
+  getUpdated
 };

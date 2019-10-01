@@ -18,7 +18,6 @@ export class SystemLevelTables {
     systemLevelTableRows = element.all(by.css("div[class='scroll-box'] div[class='align-items-center'] div[class='col-4']"));
     costTypesRowHeader = element(by.id("Cost Types"));
     costTypeTableSubmenu = element.all(by.css("div[class='col-4 name']")).first();
-    wbsTableSubmenu = element.all(by.id("table-name-wbs"));
     wBSRowHeader = element(by.id("Work Breakdown Structures (WBS)"));
     unitsRowHeader = element(by.id("Units"));
     formulasRowHeader = element(by.id("not-in-scope-Formulas"));
@@ -29,10 +28,9 @@ export class SystemLevelTables {
     expandCollapseIcon = element.all(by.css("div[id='grid-icon-buttonSvg'] div i"))
     wbsTableNames = element.all(by.id("table-name-wbs"));
     wbsStatus = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-2 status']"));
-    wbsLastModified = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-3 date'] span"));
-    wbsOwner = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-2 owner']"));
-    wbsRowsSystemLevelTable = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='row menuItems'] div[class='col-4 name']:nth-child(1)"));
-    wbsMoreButton = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-1 more-menu']"));
+    wbsLastModified = element.all(by.css("div[class='col-2 date'] span"));
+    wbsOwner = element.all(by.css("div[id='owner-name-wbs'] span"));
+    wbsMoreButton = element.all(by.id("wbs-more-menuButton"))
 
     //Method to verify the UX of system level table rows
     verifyUXOfSystemLevelTableRow(rowItem, rowItemIcon, expectedRowText): void {

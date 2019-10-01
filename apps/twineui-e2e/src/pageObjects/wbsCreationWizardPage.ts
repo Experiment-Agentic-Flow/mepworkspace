@@ -50,6 +50,8 @@ export class WBSCreationWizard {
     hierarchyLevelInputError = element.all(by.css("div[id*='Error']"));
     minusSpinner = element(by.className("ticons ticons-subtract plus-minus-icon"));
     plusSpinner = element(by.className("ticons ticons-add plus-minus-icon"));
+    wbsNameBreadcrumb = element(by.id("bcrumb1"));
+    breadcrumb = element(by.id("bcrumb0"));
 
     //Method to retrieve list of hierarchy level textboxes
     async retrieveExistingLevelNamesList(): Promise<any> {
@@ -383,7 +385,7 @@ export class WBSCreationWizard {
         // this.wbsNameInputText.clear();
         // this.wbsNameInputText.sendKeys(common.fnRandomChar());
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
-            this.wbsNameInputText.getText().then((text) => {
+            this.wbsNameInputText.getAttribute("ng-reflect-model").then((text) => {
                 MyGlobals.newlyCreatedWBSName = text;
             })
             return MyGlobals.newlyCreatedWBSName;
@@ -398,6 +400,11 @@ export class WBSCreationWizard {
         this.nextButton.click();
         browserWaitHelper.waitForTextToBePresentInElement(this.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
         this.nameTheWBS();
+        this.createButton.click();
+        common.retrieveCurrentSystemDate();
+        common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+        common.retrieveCurrentSysDateAndAddAMinuteToIt();
+
     }
 
     //Method to make sure that keystroke is stopped on reaching the maxlength + 1

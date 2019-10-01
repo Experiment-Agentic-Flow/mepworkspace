@@ -1,12 +1,14 @@
+import { LuckinsDataFilter } from './../models/luckins-data-filter.model';
 import { GridColumn } from './../models/grid-column.model';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
-import { TicksheetService, TakeoffFacade } from '@hcworkspace/persist';
+import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { of } from 'rxjs';
 import { FittingDataFilter } from '@hcworkspace/content-data';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 describe('ContentDataService', () => {
   let ticksheetServiceStub: TicksheetService;
@@ -14,14 +16,6 @@ describe('ContentDataService', () => {
   let logsFacadeStub: LogsFacade;
   let contentDataStateServiceStub: StateService;
 
-  const dataFilter: FittingDataFilter = {
-    searchWords: 'test',
-    startRecordIndex: 0,
-    productDisciplineID: 3,
-    recordCount: 100,
-    unitsOriginID: 8,
-    manufacturerID: 888
-  };
 
   beforeEach(() => {
     logsFacadeStub = <any>{
@@ -50,19 +44,19 @@ describe('ContentDataService', () => {
       },
       getColumns() {
         return of();
+      },
+      getItemDetails() {
+        return of();
       }
     };
 
-    
     TestBed.configureTestingModule({
       providers: [
         ContentDataService,
         { provide: LogsFacade, useValue: logsFacadeStub },
         { provide: TicksheetService, useValue: ticksheetServiceStub },
         { provide: LuckinsSearchService, useValue: luckinsSearchServiceStub },
-        { provide: StateService, useValue: contentDataStateServiceStub },
-        { provide: LogsFacade, useValue: logsFacadeStub},
-        { provide: StateService, useValue: contentDataStateServiceStub },
+        { provide: StateService, useValue: contentDataStateServiceStub }
       ]
     }).compileComponents();
   });
@@ -80,10 +74,10 @@ describe('ContentDataService', () => {
 
     const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
     const emits = [];
-    
+
     const service: ContentDataService = TestBed.get(ContentDataService);
-    
-    service.getContentData(dataFilter).subscribe((value) => {
+
+    service.getContentData(<any>{} as FittingDataFilter).subscribe((value) => {
       emits.push(value);
       expect(ticksheetServiceSpy).toHaveBeenCalled();
     });
@@ -100,7 +94,7 @@ describe('ContentDataService', () => {
     const emits = [];
 
     const service: ContentDataService = TestBed.get(ContentDataService);
-    service.getContentData(dataFilter).subscribe((value) => {
+    service.getContentData(<any>{} as LuckinsDataFilter).subscribe((value) => {
       emits.push(value);
       expect(luckinsSearchSpy).toHaveBeenCalled();
     });
@@ -147,5 +141,161 @@ describe('ContentDataService', () => {
     expect(ticksheetServiceSpy).toHaveBeenCalledTimes(1);
     expect(columns.length).toBe(1);
   });
-  
+
+  it('should getItemDetails() from LuckinsSearchService when using a UK license', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
+    const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(of(true));
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const emits = [];
+
+    service.getItemDetails('1234').subscribe(value => {
+      emits.push(value);
+      expect(luckinsServiceSpy).toHaveBeenCalled();
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits).toEqual([true]);
+  });
+
+  it('getItemDetails() should return EMPTY when using a US license ', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.isUkLicense$ = of(false);
+    const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails');
+
+    const emits = [];
+    service.getItemDetails('1234').subscribe(item => {
+      emits.push(item);
+    });
+
+    expect(emits.length).toBe(0);
+    expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('should set value to onItemToSearch when searchItemProvided is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = 'testValue';
+
+    service.searchItemProvided(ITEM);
+
+    const emits = [];
+    service.onItemToSearch$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to jobItemStatus$ when setJobItemStatus is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
+
+    service.setJobItemStatus(ITEM);
+
+    const emits = [];
+    service.jobItemStatus$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to searchItemStatus$ when setSearchItemStatus is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
+
+    service.setSearchItemStatus(ITEM);
+
+    const emits = [];
+    service.searchItemStatus$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to showItemDetails$ when showItemDetails is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
+
+    service.showItemDetails(ITEM);
+
+    const emits = [];
+    service.showItemDetails$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to showDetailsSpinner$ when showDetailsSpinner is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
+
+    service.showDetailsSpinner(ITEM);
+
+    const emits = [];
+    service.showDetailsSpinner$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to showGridSpinner$ when showGridSpinner is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
+
+    service.showGridSpinner(ITEM);
+
+    const emits = [];
+    service.showGridSpinner$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to noDataGridText$ when setNoDataGridText is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = 'testValue';
+
+    service.setNoDataGridText(ITEM);
+
+    const emits = [];
+    service.noDataGridText$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should emit a new value for fittingIdSource when there is a US license', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.isUkLicense$ = of(false);
+    const id = 'US123';
+
+    service.setItemEntryId(id);
+
+    expect(service.fittingId$).toBeDefined();
+    service.fittingId$.pipe(take(1)).subscribe(result => {
+      expect(result).toBe(id);
+    });
+  });
+
+  it('should emit a new value for tsiItemCodeSource when there is a UK license', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.isUkLicense$ = of(true);
+    const id = 'UK123';
+
+    service.setItemEntryId(id);
+
+    expect(service.tsiItemCode$).toBeDefined();
+    service.tsiItemCode$.pipe(take(1)).subscribe(result => {
+      expect(result).toBe(id);
+    });
+  });
 });

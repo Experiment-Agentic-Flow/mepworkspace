@@ -12,10 +12,22 @@ describe('SearchComponent', () => {
   let fixture: ComponentFixture<SearchComponent>;
 
   const contentDataService: ContentDataService = <any>{
-    get onItemToSearch() {
+    get onItemToSearch$() {
+      return of();
+    },
+    get searchItemStatus$() {
       return of();
     },
     searchBuildingData() {
+      return of();
+    },
+    setNoDataGridText() {
+      return of();
+    },
+    showGridSpinner() {
+      return of();
+    },
+    showItemDetails() {
       return of();
     }
   };
@@ -98,7 +110,7 @@ describe('SearchComponent', () => {
 
     expect(clearContentDataSpy).toHaveBeenCalled();
   });
-  
+
   it('should hide imperial checkbox when isUkLicenseFlag$ is true', () => {
     expect(component.isUkLicenseFlag$).toBeDefined;
 
@@ -112,5 +124,32 @@ describe('SearchComponent', () => {
 
     const unitsIDCheckbox = fixture.debugElement.nativeElement.querySelector("[dataField='unitsOriginID']");
     expect(unitsIDCheckbox).toBeNull();
+  });
+
+  it('should emit "" for noDataGridText', () => {
+    const service = TestBed.get(ContentDataService);
+    const noDataGridTextSpy = spyOn(service, 'setNoDataGridText');
+
+    component.onSearch();
+
+    expect(noDataGridTextSpy).toHaveBeenCalledWith('');
+  });
+
+  it('should call showGridSpinner with true', () => {
+    const service = TestBed.get(ContentDataService);
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+
+    component.onSearch();
+
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call showItemDetails with false', () => {
+    const service = TestBed.get(ContentDataService);
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+
+    component.onSearch();
+
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
   });
 });

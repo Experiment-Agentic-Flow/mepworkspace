@@ -1,11 +1,11 @@
 import { browser, by, ExpectedConditions } from 'protractor';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
-import { McaaAuthenticationPassPopUpPage } from './mcaa-authentication-pass-pop-up.page';
+import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { McaaAuthenticationPassPage } from './mcaa-authentication-pass.page';
 import { protractor } from 'protractor/built/ptor';
-import { McaaAuthenticationFailPopUpPage } from './mcaa-authentication-fail-pop-up.page';
+import { McaaAuthenticationFailPage } from './mcaa-authentication-fail.page';
 
 export class EnterMcaaTokenPopUpPage {
-  enterMcaaPopUpTitle = browser.element(by.id('mcaaAuthenticationTitle'));
+  enterMcaaPageTitle = browser.element(by.id('mcaaAuthenticationTitle'));
   mcaaAuthenticationCodeTextBox = browser.element(by.id('authenticationCodeTextBox')).element(by.tagName('input'));
   buttonCancelMcaaAuthentication = browser.element(by.id('buttonCancelMcaaAuthentication'));
   buttonSaveMcaaAuthentication = browser.element(by.id('buttonSaveMcaaAuthentication'));
@@ -18,24 +18,24 @@ export class EnterMcaaTokenPopUpPage {
   }
 
   async enterMcaaToken(token: string): Promise<void> {
-    await this.enterMcaaPopUpTitle.click();
+    await this.enterMcaaPageTitle.click();
     await this.clearMcaaTokenTextBox();
     await this.mcaaAuthenticationCodeTextBox.sendKeys(token);
   }
 
   async cancelMcaaAuthentication(): Promise<void> {
     await this.buttonCancelMcaaAuthentication.click();
-    await browserWaitUntilInvisibilityOf(this.enterMcaaPopUpTitle, 120000);
+    await browserWaitUntilInvisibilityOf(this.enterMcaaPageTitle, 120000);
   }
 
   async saveMcaaAuthentication(): Promise<void> {
-    const mcaaAuthenticationPassPopUpPage = new McaaAuthenticationPassPopUpPage();
-    const mcaaAuthenticationFailPopUpPage = new McaaAuthenticationFailPopUpPage();
+    const mcaaAuthenticationPassPage = new McaaAuthenticationPassPage();
+    const mcaaAuthenticationFailPage = new McaaAuthenticationFailPage();
 
     await this.buttonSaveMcaaAuthentication.click();
     await browser.wait(ExpectedConditions.or(
-      ExpectedConditions.visibilityOf(mcaaAuthenticationPassPopUpPage.mcaaAuthenticatedTitle),
-      ExpectedConditions.visibilityOf(mcaaAuthenticationFailPopUpPage.mcaaAuthenticationFailedPopUpTitle)), 12000);
+      ExpectedConditions.visibilityOf(mcaaAuthenticationPassPage.mcaaAuthenticatedTitle),
+      ExpectedConditions.visibilityOf(mcaaAuthenticationFailPage.mcaaAuthenticationFailedPageTitle)), 120000);
   }
 
   async isSaveMcaaAuthenticationButtonClickable(): Promise<boolean> {
