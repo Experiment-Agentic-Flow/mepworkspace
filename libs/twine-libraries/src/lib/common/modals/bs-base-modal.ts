@@ -1,6 +1,7 @@
 import { Input, Output, EventEmitter } from "@angular/core"
 // See JQueryEventToDomEventDirective for importing $
 import * as $ from "jquery";
+import "bootstrap";
 
 export class BaseModalData {
   // Modal classes like modal-sm/lg
@@ -38,7 +39,7 @@ export class BsBaseModal {
   }
 
   show() {
-    $(`#${this.id}`).show();
+    $(`#${this.id}`).modal('show');
   }
 
   onOk() {
@@ -47,6 +48,6 @@ export class BsBaseModal {
   }
 
   protected hide() {
-    $(`#${this.id}`).hide();
+    $(`#${this.id}`).modal('hide');
   }
 }

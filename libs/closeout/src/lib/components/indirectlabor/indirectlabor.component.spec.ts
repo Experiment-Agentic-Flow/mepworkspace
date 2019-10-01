@@ -51,7 +51,7 @@ describe('IndirectlaborComponent', () => {
     crewItemList: [],
     indirectLaborCrewItemList: [],
     
-    blended: {cost: 0, fringe: 0, burden: 0},
+    blended: {cost: 0, fringe: 0, burden: 0, total: 0},
     crewCostPerHour: 0,
     directLaborTotalHours: 0,
     directLaborCostTotal: 0,
