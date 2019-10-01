@@ -7,9 +7,9 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HttpClient } from '@angular/common/http';
 import { hot, cold } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
-import { of, EMPTY, empty } from 'rxjs';
+import { of } from 'rxjs';
 
-describe('DataAccessMsdsService', () => {
+fdescribe('DataAccessMsdsService', () => {
   let service: DataAccessMsdsService;
   let httpClient: HttpClient;
 
@@ -394,6 +394,43 @@ describe('DataAccessMsdsService', () => {
     }
   ];
 
+  const sheetQueryResult = [
+    {
+      id: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+      'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+    }
+  ];
+  const getManufacturersAndProductLinesResult = [
+    {
+      id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+      name: 'Danfoss',
+      productLineList: [
+        {
+          id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
+          name: 'Danfoss',
+          manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+        }
+      ]
+    }
+  ];
+
+  const diametersQueryResult = [
+    {
+      'attributeSets.catalogArticle.data.Diameter1': 48.3,
+      id: 'fc9eb459-b5ad-430a-abd4-6db97d1c19a4',
+      'item.data.category': 'THREEWAYVALVE',
+      'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+      ' item.data.productLine': '18c3912b-e437-41d2-8566-5e6d654ee1df'
+    },
+    {
+      'attributeSets.catalogArticle.data.Diameter1': 20,
+      id: 'fc9eb459-b5ad-430a-abd4-6db97d1c1934',
+      'item.data.category': 'THREEWAYVALVE',
+      'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99',
+      'item.data.productLine': '18c3912b-e437-41d2-8566-5e6d6543ee1df'
+    }
+  ];
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -412,25 +449,103 @@ describe('DataAccessMsdsService', () => {
     expect(service).toBeTruthy();
   });
 
-  fit('getManufacturersAndProductLines', () => {
+  using
+    .cases(
+      [
+        ['generic'],
+        ['danfoss'],
+        0,
+        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&&ItemsOnPage=500&&Filters=(item.data.manufacturer%3D%22generic%22)%26%26(item.data.category%3D%22danfoss%22)'
+      ],
+      [
+        undefined,
+        ['danfoss'],
+        25,
+        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&&ItemsOnPage=500&&Filters=attributeSets.catalogArticle.data.Diameter1%3D25%26%26(item.data.category%3D%22danfoss%22)'
+      ],
+      [
+        ['generic'],
+        undefined,
+        25,
+        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&&ItemsOnPage=500&&Filters=attributeSets.catalogArticle.data.Diameter1%3D25%26%26(item.data.manufacturer%3D%22generic%22)'
+      ],
+      [
+        undefined,
+        undefined,
+        0,
+        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list'
+      ],
+      [
+        ['generic', 'spirax'],
+        ['valve', 'ballValve'],
+        0,
+        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&&ItemsOnPage=500&&Filters=(item.data.manufacturer%3D%22generic%22%7C%7Citem.data.manufacturer%3D%22spirax%22)%26%26(item.data.category%3D%22valve%22%7C%7Citem.data.category%3D%22ballValve%22)'
+      ]
+    )
+    .it(
+      'productsUrl ',
+      (
+        manufacturers: string[],
+        categories: string[],
+        diameter: number,
+        expectedUrl
+      ) => {
+        expect(
+          service.productsUrl(manufacturers, categories, diameter)
+        ).toEqual(expectedUrl);
+      }
+    );
+
+  it('getProductList', () => {
     spyOn(service as any, 'getBatchData').and.returnValue(
       of(productLineQueryResult)
     );
-
-    expect(
-      service.getManufacturersAndProductLines('tests', ['tests'])
-    ).toBeObservable(hot('(a|)', { a: [] }));
-  });
-
-  fit('getManufacturersAndProductLines', () => {
-    spyOn(service as any, 'getBatchData').and.returnValue(
-      of(productLineQueryResult)
+    expect(service.getProductList(['generic'], ['danfoss'], 25)).toBeObservable(
+      hot('(a|)', { a: productLineQueryResult })
     );
-
-    expect(
-      service.getManufacturersAndProductLines('Piping', ['Danfoss'])
-    ).toBeObservable(hot('(a|)', { a: [] }));
   });
+
+  using
+    .cases(
+      [undefined, undefined],
+      [['bend'], ['generic']],
+      [['bend'], undefined],
+      [undefined, ['generic']]
+    )
+    .it('getDiameters', (categories, manufacturers) => {
+      spyOn(service as any, 'getBatchData').and.returnValue(
+        of(diametersQueryResult)
+      );
+      expect(service.getDiameters(categories, manufacturers)).toBeObservable(
+        hot('(a|)', { a: diametersQueryResult })
+      );
+    });
+
+  using
+    .cases(
+      [sheetQueryResult, getManufacturersAndProductLinesResult, 'piping', ['']],
+      [[], [], '', ['Generic']],
+      [[], [], undefined, undefined],
+      [[], [], 'piping', undefined]
+    )
+    .it(
+      'getManufacturersAndProductLines',
+      (actualSheetQueryResult, expectedResult, discipline, fitting) => {
+        spyOn(service as any, 'getBatchData').and.returnValues(
+          of(actualSheetQueryResult),
+          of(manufacturerQueryResult),
+          of(productLineQueryResult)
+        );
+
+        expect(
+          service.getManufacturersAndProductLines(discipline, fitting)
+        ).toBeObservable(
+          hot('(a|)', {
+            a: expectedResult
+          })
+        );
+      }
+    );
 
   using
     .cases(
@@ -487,9 +602,6 @@ describe('DataAccessMsdsService', () => {
   using
     .cases([undefined, 'generic'], ['bend', undefined])
     .it('getCollectionList - empty result', (fitting, pls) => {
-      EMPTY.subscribe(re => {
-        console.log(re);
-      });
       expect(service.getCollectionList(fitting, pls)).toBeObservable(hot('|'));
     });
 
