@@ -17,8 +17,6 @@ import { Subject, Observable, Subscription } from "rxjs";
 import { Key } from "wijmo/wijmo";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemUpdate } from "../ItemRowContainer/item-row";
-import { nameof } from "../../../utils/nameof";
-import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
 
 @Component({
     selector: "item-row-container",
@@ -27,7 +25,7 @@ import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
         "./ItemRowContainerComponent.css"
     ]
 })
-export class ItemRowContainerComponent implements OnChanges, OnDestroy {
+export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     //private itemUpdateSub: any;
 
     // Mainly for test
@@ -54,6 +52,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     public unitSearchProvider; // TODO
     public item: Item;
     private _updatedSubscription: Subscription;
+    private nameof = <T>(name: keyof T) => name;
 
     // Experiment
     public active = false;
@@ -71,7 +70,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
             this.initFromInputs();
         
-        if (changes[nameof<ItemRowContainerComponent>("updated$")])
+        if (changes[this.nameof<ItemRowContainerComponent>("updated$")])
             this.initFromUpdated();
 
         if (changes["itemRow"] && changes["itemRow"].currentValue){
@@ -88,7 +87,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
             this.menuItems.push(menuItem);
         }
     }
-
+ 
     ngOnDestroy() {
         this.unsubscribeUpdated();
     }
@@ -115,7 +114,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
         this._updatedSubscription = this.updated$.subscribe(update => {
             if (update.item === this.item) {
-                if (update.fieldName === nameof<Item>("id")) {
+                if (update.fieldName === this.nameof<Item>("id")) {
                     this.itemWasCreated();
                 }
             }
@@ -141,6 +140,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
     get isExpanded(): boolean {
         return this.expanded && this.expanded.itemRow === this.itemRow;
+    }
+
+    ngOnInit(){
     }
 
     onExpandKeyUp(event: KeyboardEvent) {
@@ -187,34 +189,10 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         }
     }
 
-    onResize() {
-        // TODO: Throttle resize events
-        if (this.isExpanded)
-            setTimeout(() => this.setTabsHeights(), 250);
-      }
-
     private setTabsHeights() {
-        let id1 = `${this.id}-tab1content`;
-        let id2 = `${this.id}-tab2content`;
-
-        if (this.tabsComp) {
-            let index = -1;
-            for (let i = 0; i < this.tabsComp.tabs.length; i++) {
-                if (this.tabsComp.tabs[i].active) {
-                    index = i;
-                    break;
-                }
-            }
-            if (index == 1) {
-                const tmp = id1;
-                id1 = id2;
-                id2 = tmp;
-            }
-        }
-
         const client = window.innerHeight;
-        let div = document.getElementById(id1);
-        
+
+        let div = document.getElementById(`${this.id}-tab1content`);
         if (div !== undefined && div !== null) {
             const top = div.getBoundingClientRect().top;
 
@@ -222,8 +200,8 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
             const height = Math.max(0, client - top - 32);
             div.style.height = height + "px";
             
-            // Apply same height to the other tab even if it's hidden
-            div = document.getElementById(id2);
+            // Apply same height to tab2 even if it's hidden
+            div = document.getElementById(`${this.id}-tab2content`);
             if (div !== undefined && div !== null) {
                 div.style.height = height + "px";
             }
@@ -374,7 +352,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
 
     itemWasCreated() {
-        this.menuItems[0].visible = true;
+        this.menuItems[0].visible = true;      
     }
 
     // looks like we will be gwtting rid of this and use the service at the source of the change instaed
@@ -424,17 +402,12 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         const values = change["values"];
         const fieldName = values["fieldName"];
         
-        if (fieldName === nameof<Item>("id")){
+        if (fieldName === this.nameof<Item>("id")){
             this.itemWasCreated();
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
             // TODO: Disable inputs if pending delete/duplicate?
         } else {
-            // Reset height, esp. when adding first CT
-            if (fieldName === ItemFieldNames.costTypes && this.isExpanded) {
-                // A bit faster than others
-                setTimeout(() => this.setTabsHeights(), 150);
-            }
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
         }
@@ -443,7 +416,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
         itemRow.item.wbses[wbsItem.wbsType.code] = wbsItem;
         // just one idea of how to pass this info back
-        const wbsesFieldName = nameof<Item>("wbses");
+        const wbsesFieldName = this.nameof<Item>("wbses");
         const values = {};
         const assign = {};
         assign[wbsItem.wbsType.code] = wbsItem;

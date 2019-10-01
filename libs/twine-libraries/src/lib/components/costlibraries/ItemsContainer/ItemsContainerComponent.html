@@ -8,6 +8,7 @@
         <item-row-container
             [useOptimize]="useOptimize"
             [class.d-none]="!expanded.isExpanded"
+            size-to-parent 
             [library]="library"
             [selectedChipWbsTypes]="selectedChipWbsTypes"
             [expanded]="expanded"
@@ -30,7 +31,7 @@
             [class.d-none]="expanded.isExpanded"
             itemSize="64"
             style="height: auto; min-height: 100%">
-            <!-- Don't use size-to-parent, but above, or layout may have subtle problem which adding more chips pushes the container across the bottom -->
+            <!-- Don't use size-to-parent, but above, or layout may have subtle problem where adding more chips pushes the container across the bottom -->
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
                     [useOptimize]="useOptimize"

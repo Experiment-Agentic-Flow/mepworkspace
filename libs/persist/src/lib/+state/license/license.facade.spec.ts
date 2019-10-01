@@ -18,12 +18,14 @@ import {
   LicenseState,
   License,
   initialStateLicense,
-  licenseReducer
+  licenseReducer,
+  FeatureToggleData
 } from './license.reducer';
 import { RestLicenseService } from '../../license/services/rest-license.service';
 import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
+import { licenseQuery } from './license.selectors';
 
 interface TestSchema {
   license: LicenseState;
@@ -49,6 +51,7 @@ describe('LicenseFacade', () => {
       customerId: cid,
       sku: sku
     });
+
   });
 
   describe('used in NgModule', () => {
@@ -72,7 +75,8 @@ describe('LicenseFacade', () => {
           LicenseFacade,
           {provide: RestLicenseService, useValue: mockRestLicenseService},
           {provide: RestEstimateService, useValue: mockRestEstimateService},
-          { provide: LogsFacade, useFactory: () => logsFacade},
+          { provide: LogsFacade, useFactory: () => logsFacade },
+          
 
           {provide: PersistConfigService, useValue: {}},
         ]
@@ -88,22 +92,61 @@ describe('LicenseFacade', () => {
           HttpClientTestingModule
         ],
         providers: [
+          LicenseFacade,
           {provide: RestLicenseService, useValue: mockRestLicenseService},
-          {provide: RestEstimateService, useValue: mockRestEstimateService}
+          { provide: RestEstimateService, useValue: mockRestEstimateService },
         ]
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule] });
+      
 
-      store = TestBed.get(Store);
-      facade = TestBed.get(LicenseFacade);
     });
 
+    it('featureFlagData$ should return an observable of the feature flags for the current user', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of({ feature_flag: true });
+        }
+      });
+
+      facade = TestBed.get(LicenseFacade);
+      
+
+      const emits = [];
+      facade.featureFlagData$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([{ feature_flag: true }]);
+        
+    });
+
+    it('featureMCAALabor$ should return whether the current user has the TruEst_MCAA_Labor feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector=> {
+        if (selector === licenseQuery.featureFlagsAcquired){
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData><unknown>{ TruEst_MCAA_Labor: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureMCAALabor$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);      
+    });
     /**
      * The initially generated facade::loadAll() returns empty array
      */
     it('loadAll() should return empty list with loaded == true', async done => {
       try {
+
+        store = TestBed.get(Store);
+        facade = TestBed.get(LicenseFacade);
+  
         let list = await readFirst(facade.allLicense$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -130,6 +173,10 @@ describe('LicenseFacade', () => {
      */
     it('allLicense$ should return the loaded list; and loaded flag == true', async done => {
       try {
+
+        store = TestBed.get(Store);
+        facade = TestBed.get(LicenseFacade);
+  
         let list = await readFirst(facade.allLicense$);
         let isLoaded = await readFirst(facade.loaded$);
 
