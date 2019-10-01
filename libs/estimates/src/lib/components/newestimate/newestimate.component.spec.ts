@@ -267,7 +267,7 @@ describe('NewestimateComponent', () => {
     expect(res).toEqual(-1);
   }));
 
-  it('should return -1 if first date > second date', async(() => {
+  it('should return 1 if first date > second date', async(() => {
     const date1 = new Date(1971, 5, 1, 0, 0, 0, 0);
     const date2 = new Date(1970, 5, 1, 0, 0, 0, 0);
     const fixture = TestBed.createComponent(NewestimateComponent);
