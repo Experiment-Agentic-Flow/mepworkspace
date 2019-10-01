@@ -1,0 +1,35 @@
+@import '../../styles/common-styles.scss';
+
+:host {
+  flex: 0 1 24px;
+}
+
+.ok_button {
+  height: 24px;
+  width: 120px;
+  border-radius: 0%;
+  border: 0;
+
+  ::ng-deep .dx-button-text {
+    height: 100%;
+    width: 100%;
+    color: $col_white;
+    font-family: 'Segoe UI';
+    font-size: 12px;
+    line-height: 10px;
+    text-align: center;
+  }
+  &.dx-button-default {
+    background-color: $col_trimble_blue_mid;
+    &.dx-state-focused,
+    &.dx-state-hover {
+      background-color: $col_trimble_blue_light;
+    }
+    &.dx-state-disabled {
+      background-color: $col_trimble_blue_mid 50%;
+    }
+    &.dx-state-active {
+      background-color: $col_trimble_blue;
+    }
+  }
+}
