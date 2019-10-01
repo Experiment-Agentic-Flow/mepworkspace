@@ -21,23 +21,23 @@ export class BsBaseItem {
             const first = itemsSource[0];
             let type = typeof first;
             //console.log(`sourceToItems: type=${type}, textPath=${this.textPath}`);
-
+    
             if (type == "string" || type == "number" || first instanceof Date) {
                 itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item, item)));
                 return items;
             }
-
+    
             if (!textPath || !keyPath)
                 throw "textPath and keyPath are required";
             if (!first.hasOwnProperty(textPath) || !first.hasOwnProperty(keyPath))
                 throw `Properties ${textPath} and ${keyPath} not found`;
-
+    
             if (textPath && keyPath) {
                 // Object must have textPath and keyPath
                 itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item[textPath], item[keyPath])));
             }
         }
-
+        
         return items;
     }
 
@@ -62,7 +62,7 @@ export class BaseDropdown {
     // Required
     // Callers must set it
     @Input() icon: string;
-
+    
     // Optional
     @Input() id: string;
     @Input() fontIcon = false;
@@ -99,8 +99,8 @@ export class BaseDropdown {
         this._iconClass = value;
     }
 
-    get visibleItems() {
-        return this.items ? this.items.filter(i => i.visible) : [];
+    get visibleItems(){
+        return this.items? this.items.filter(i => i.visible) : [];
     }
 
     itemClicked(item: BsBaseItem) { }

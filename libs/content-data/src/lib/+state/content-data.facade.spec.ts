@@ -20,6 +20,9 @@ describe('ContentDataFacade', () => {
   let contentDataService: ContentDataService = <any>{
     getGridColumns() {
       return of();
+    },
+    getItemDetails() {
+      return of();
     }
   };
 
@@ -57,7 +60,7 @@ describe('ContentDataFacade', () => {
     expect(facade.loaded$).toBeDefined;
     expect(facade.loaded$).toBeObservable;
 
-    const emits=[];
+    const emits = [];
     facade.loaded$.subscribe(loaded => {
       emits.push(loaded);
     });
@@ -80,7 +83,7 @@ describe('ContentDataFacade', () => {
     expect(facade.selectedContentId$).toBeDefined;
     expect(facade.selectedContentId$).toBeObservable;
 
-    const emits=[];
+    const emits = [];
     facade.selectedContentId$.subscribe(selectedId => {
       emits.push(selectedId);
     });
@@ -101,9 +104,9 @@ describe('ContentDataFacade', () => {
     expect(facade.allContentData$).toBeDefined;
     expect(facade.allContentData$).toBeObservable;
 
-    const emits=[];
+    const emits = [];
     facade.allContentData$.subscribe(allContentData => {
-      emits.push(allContentData)
+      emits.push(allContentData);
     });
 
     expect(emits).toEqual(['all-content-data']);
@@ -122,7 +125,7 @@ describe('ContentDataFacade', () => {
 
     expect(facade.selectedContentData$).toBeDefined;
     expect(facade.selectedContentData$).toBeObservable;
-    const emits=[];
+    const emits = [];
 
     facade.selectedContentData$.subscribe(contentData => {
       emits.push(contentData);
@@ -131,28 +134,36 @@ describe('ContentDataFacade', () => {
     expect(emits).toEqual(['selected-content-data']);
   });
 
-  it('should dispatch a RowItemSelected action', () => {
+  it('should dispatch a RowItemSelected action and get itemDetails$ as observable', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const service = TestBed.get(ContentDataService);
     const subject = new ContentDataFacade(store, service);
-    const item = 'item';
+    const itemDetail = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
 
-    subject.selectRowItem(item);
+    spyOn(service, 'getItemDetails').and.returnValue(of(itemDetail));
+
+    subject.selectRowItem('item');
     const action = dispatchSpy.calls.first().args[0];
 
+    const emits = [];
+    subject.itemDetails$.pipe(take(1)).subscribe(result => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toEqual(itemDetail);
     expect(action).toEqual(jasmine.any(RowItemSelected));
   });
 
   describe('grid Columns', () => {
     it('should load gridColumns$ on ctor', () => {
       const contentDataService = TestBed.get(ContentDataService);
-      contentDataService.getGridColumns = ()=>of(['column 1','column 2']);
+      contentDataService.getGridColumns = () => of(['column 1', 'column 2']);
       const contentDataFacade = TestBed.get(ContentDataFacade);
 
       expect(contentDataFacade.gridColumns$).toBeDefined;
 
-      const emits=[];
+      const emits = [];
       contentDataFacade.gridColumns$.pipe(take(1)).subscribe(columns => {
         emits.push(columns);
       });

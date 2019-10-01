@@ -147,7 +147,7 @@ describe('EstimatesEffects', () => {
 
       actions$ = hot('-a', { a: new LoadEstimate('estimate-id-1') });
       expect(subject.loadEstimate$).toBeObservable(
-        hot('--a', { a: new LoadEstimateSuccess(<any>{ id: 'estimate-1', firstDrawingThumbUri: 'thumb-url' }) })
+        hot('--a', { a: new LoadEstimateSuccess(<any>{ id: 'estimate-1', firstDrawingThumbUri: 'thumb-url', firstDrawingRotation: undefined }) })
       )
 
     });
