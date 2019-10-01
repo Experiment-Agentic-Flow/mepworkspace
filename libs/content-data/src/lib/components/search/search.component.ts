@@ -1,7 +1,9 @@
+import { DataFilter } from '../../models/data-filter.model';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
+import { Subscription } from 'rxjs';
 import { FittingDataFilter } from '../../models/fitting-data-filter.model';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { watch } from 'rxjs-watcher';
@@ -24,22 +26,22 @@ export class SearchComponent implements OnInit {
 
   ngOnInit() {
     this.initSearchTerm();
-    this.spySearchPopupVisible()
+    this.spySearchPopupVisible();
   }
 
   spySearchPopupVisible() {
     this.contentDataService.searchItemStatus$.pipe(
-      watch('Search Item Popup Visible', 500),
-      takeWhile(() => this.alive)
-    ).subscribe(searchPopupVisible => {
-      if (searchPopupVisible) {
-        setTimeout(() => {
-          this.searchTermTextBoxInstance.instance.focus();
-        }, 1000);
-      }
-    })
+        watch('Search Item Popup Visible', 500),
+        takeWhile(() => this.alive)
+      ).subscribe(searchPopupVisible => {
+        if (searchPopupVisible) {
+          setTimeout(() => {
+            this.searchTermTextBoxInstance.instance.focus();
+          }, 1000);
+        }
+      });
   }
-  
+
   initSearchTerm() {
     this.contentDataService.onItemToSearch$.pipe(takeWhile(() => this.alive)).subscribe(message => {
       this.searchItem.searchTerm = message;
@@ -48,25 +50,27 @@ export class SearchComponent implements OnInit {
 
   onSearch() {
     this.facade.clearContentData();
-     
-    const catalogBody: FittingDataFilter = {
+    this.contentDataService.setNoDataGridText('');
+    this.contentDataService.showGridSpinner(true);
+    this.contentDataService.showItemDetails(false);
+
+    const catalogBody: DataFilter = {
       searchWords: this.searchItem.searchTerm,
-      startRecordIndex: 0,
-      recordCount: 1000,
       unitsOriginID: this.searchItem.unitsOriginID ? 1 : null,
-      manufacturerID: this.searchItem.manufacturerID,
-      productDisciplineID: 2
+      manufacturerID: this.searchItem.manufacturerID
     };
     this.facade.loadAll(catalogBody);
   }
 
- 
-  resetForm() {   
-   this.searchForm.instance.resetValues();  
+
+  resetForm() {
+    this.searchForm.instance.resetValues();
   }
 
   ngOnDestroy() {
-      this.alive = false;
+    this.alive = false;
+    //resets tsiItemCode or fittingEntryId behaviour subjects when search is closed
+    this.contentDataService.setItemEntryId(null);
   }
 
 }

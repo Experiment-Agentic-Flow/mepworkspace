@@ -23,17 +23,13 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     @Output() fieldChanged = new EventEmitter<object>();
     
     public dataEntryLogics: DataEntryLogic[];
-    public get label(): string {
-        let label = "Grand";    // TODO: LOC
-        if (this.grandCostItem && this.grandCostItem.costCenter && this.grandCostItem.costCenter.selected)
-            label += " (" + this.grandCostItem.costCenter.name + ")";
-        return label;
-    }
+    public label: string;
     public width = 100;
     private _updatedSubscription: Subscription;
     private nameof = <T>(name: keyof T) => name;
 
     constructor() {
+        this.label = "";
         this.width = 150;
     }
 
@@ -73,6 +69,10 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
                     if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName)
                         logic.update(this.grandCostItem[logic.dataEntryInfo.fieldName]);
                 });
+                
+                if (update.fieldName === Item.KeyCostCenterId) {
+                    this.setLabel();
+                }
             }
         },
         error => {
@@ -80,9 +80,16 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
         });
     }
 
+    private setLabel() {
+        this.label = "Grand";
+        if (this.grandCostItem && this.grandCostItem.costCenter)
+            this.label += " (" + this.grandCostItem.costCenter.name + ")";
+    }
+
     initFromInputs() {
 
         if (this.grandCostItem) {
+            this.setLabel();
             this.dataEntryLogics = [];
             
             const entries: DataEntryInfo[] = [];
