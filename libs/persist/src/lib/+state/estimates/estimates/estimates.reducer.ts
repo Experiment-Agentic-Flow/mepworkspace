@@ -56,7 +56,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.EstimateFirstDrawingLoaded: {
       const index = state.estimateList.findIndex(estimate => estimate.id === action.drawing.estimateId);
       const estimateList = [...state.estimateList];
-      estimateList[index] = { ...estimateList[index], firstDrawingThumbUri: action.drawing.thumbnailPath };
+      estimateList[index] = { ...estimateList[index], firstDrawingThumbUri: action.drawing.thumbnailPath, firstDrawingRotation: action.drawing.rotation };
 
       state = { ...state, estimateList };
       break;
