@@ -1,0 +1,42 @@
+@import '../../styles/common-styles.scss';
+
+:host {
+  flex: 0 1 auto;
+  text-align: right;
+}
+
+.close_button {
+  height: 24px;
+  width: 80px;
+  background-color: $col_gray_2;
+  border-radius: 0%;
+  border: 0;
+
+  ::ng-deep .dx-button-text {
+    height: 100%;
+    width: 100%;
+    color: $col_black;
+    font-family: 'Segoe UI';
+    font-size: 12px;
+    line-height: 10px;
+  }
+  &.dx-button-normal {
+    &.dx-state-focused,
+    &.dx-state-hover {
+      background-color: $col_gray_1;
+      border-radius: 0px;
+    }
+    &.dx-state-active {
+      background-color: $col_gray_4;
+    }
+
+    &.dx-state-disabled {
+      background-color: $col_gray_2 50%;
+    }
+  }
+  &.dx-button-has-text {
+    .dx-button-content {
+      padding: 7px 17px 8px;
+    }
+  }
+}
