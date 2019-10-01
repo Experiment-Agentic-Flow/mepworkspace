@@ -182,7 +182,7 @@ export class WbsItemRowComponent implements OnInit {
       return false;
     }
 
-    if (this.wbs.nameLogic.value != null) {
+    if (this.wbs.nameLogic.value != null && this.wbs.nameLogic.value.length > 0) {
       if (this.wbs.nameLogic.value.length > this.wbsDescriptionMaxLength) {
         if (wbs) {
           wbs.codeLogic.errorCode = wbs.nameLogic.errorCode = '';
