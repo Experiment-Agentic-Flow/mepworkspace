@@ -600,7 +600,7 @@ endRun() {
 
     let key = data.key ? data.key : data.data.id;
 
-    if(this.pendingRunId && this.pendingRunId !== key){
+    if(this.editIndex !== -1 || this.pendingRunId && this.pendingRunId !== key){
       return;
      }
 
