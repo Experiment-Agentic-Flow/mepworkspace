@@ -30,14 +30,6 @@ export class CrewrateComponent implements OnInit, OnDestroy {
     this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive)).subscribe((data) => {
       this.updatedLaborPayload = _.cloneDeep(data);
 
-      if (data.rateType === LaborRateType.Blended) {
-        this.modalTitle = 'Switch to line item crew rate?';
-        this.gridDisabled = true;
-      }
-      else {
-        this.gridDisabled = false;
-      }
-
       this.dataSource = new DataSource({
         store: new ArrayStore(
           {

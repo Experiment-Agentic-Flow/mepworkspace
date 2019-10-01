@@ -32,11 +32,15 @@ describe('SearchButtonsComponent', () => {
   contentDataServiceStub = <any>{
     setSearchItemStatus: () => {},
     setJobItemStatus: () => {},
-    setFittingEntryId: () => {},
+    setItemEntryId: () => {},
     get searchItemStatus$() {
       return of(false);
     },
     get jobItemStatus$() {
+      return of(true);
+    },
+    showItemDetails: () => {},
+    get showItemDetails$() {
       return of(true);
     }
   };
@@ -80,6 +84,15 @@ describe('SearchButtonsComponent', () => {
     component.onCancel();
 
     expect(clearContentDataSpy).toHaveBeenCalled();
+  });
+
+  it('should clear itemDetails on cancel', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+    component.onCancel();
+
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
   });
 
   it('should search and create new item', () => {
@@ -146,11 +159,11 @@ describe('SearchButtonsComponent', () => {
     const setItemSpy = spyOn(service, 'setSearchItemStatus');
     const FITTING_ID = '1235';
     spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(FITTING_ID));
-    spyOn(service, 'setFittingEntryId');
+    spyOn(service, 'setItemEntryId');
 
     component.onSelectItem();
 
-    expect(service.setFittingEntryId).toHaveBeenCalledWith(FITTING_ID);
+    expect(service.setItemEntryId).toHaveBeenCalledWith(FITTING_ID);
 
     expect(setItemSpy).toHaveBeenCalledWith(false);
     expect(component.isSearchItemVisible).toBeFalsy();
