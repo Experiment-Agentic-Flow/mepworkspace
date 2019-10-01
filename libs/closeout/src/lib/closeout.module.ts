@@ -44,6 +44,7 @@ import { BreaksystemComponent } from './components/breaksystem/breaksystem.compo
 import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.component';
 import { BreakswitchComponent } from './components/breakswitch/breakswitch.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { DirectlaborComponent } from './components/directlabor/directlabor.component';
  
 
 export const closeoutRoutes: Route[] = [
@@ -105,7 +106,8 @@ export const closeoutRoutes: Route[] = [
     BreakremoveComponent,
     BreaksystemComponent,
     BreakdrawingComponent,
-    BreakswitchComponent
+    BreakswitchComponent,
+    DirectlaborComponent
 
   ]  
 })
