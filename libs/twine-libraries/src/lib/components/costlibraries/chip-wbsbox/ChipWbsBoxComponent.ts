@@ -199,8 +199,6 @@ export class ChipWbsBoxComponent {
   addChip(value: any) {
     if (value && value['name'] && value['name'].length > 0) {
       const item = this.config.createChipItem(`${value['id']}`, value['name']);
-      //item.isSelected = true;
-      item.select();
       this.items.push(item);
       this.placeHolderText();
     }
