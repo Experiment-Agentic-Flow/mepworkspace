@@ -58,32 +58,32 @@ export function authreducer(
       return {
         ...state,
         mcaaAuthDetails: action.mcaaAuthDetails
+      }
+    }
+
+    case AuthActions.AuthActionTypes.ExpireMcaaToken: {
+      return {
+        ...state,
+        mcaaAuthDetails: {
+          mcaaToken: action.mcaaAuthDetails.mcaaToken,
+          mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
+          mcaaTokenExpired: true
         }
       }
-      case AuthActions.AuthActionTypes.ExpireMcaaToken: {
-        return {
-          ...state,
-          mcaaAuthDetails: {
-            mcaaToken: action.mcaaAuthDetails.mcaaToken,
-            mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
-            mcaaTokenExpired: true
-          }
+    }
+
+    case AuthActions.AuthActionTypes.FailedMcaaAuthentication: {
+      return {
+        ...state,
+        mcaaAuthDetails: {
+          mcaaToken: action.mcaaAuthDetails.mcaaToken,
+          mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
+          mcaaTokenExpired: action.mcaaAuthDetails.mcaaTokenExpired,
+          invalidMccaToken: true
         }
-        break;
       }
-      case AuthActions.AuthActionTypes.FailedMcaaAuthentication: {
-        return {
-          ...state,
-          mcaaAuthDetails: {
-            mcaaToken: action.mcaaAuthDetails.mcaaToken,
-            mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
-            mcaaTokenExpired: action.mcaaAuthDetails.mcaaTokenExpired,
-            invalidMccaToken: true
-          }
-        }
-        break;
-      }
-  
+    }
+
     default: {
       return state;
     }
