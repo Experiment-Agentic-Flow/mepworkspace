@@ -8,6 +8,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
+import { DateutilsService } from '@hcworkspace/utils-common';
 
 describe('NewestimateComponent', () => {
   beforeEach(async(() => {
@@ -29,6 +30,10 @@ describe('NewestimateComponent', () => {
       featureMCAALabor$: EMPTY
     }
 
+    const dateUtilsServiceStub = {
+      compareDate: () => 0,
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule],
       declarations: [NewestimateComponent],
@@ -36,6 +41,7 @@ describe('NewestimateComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: {} }
       ]
@@ -126,7 +132,6 @@ describe('NewestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
-
   it('should validate CallBack Estimate date is in range when adding a newestimate', async(() => {
     
     const fixture = TestBed.createComponent(NewestimateComponent);
@@ -202,8 +207,12 @@ describe('NewestimateComponent', () => {
     const estimatesHot = hot('-a', { a: allEstimates });
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
+    const dateUiltsStub = TestBed.get(DateutilsService);
+    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake( () => {});
+
     const res = component.validateCallBackDateRangeValid({ isValid: true, value: component.estimateViewModel.dueDate });
     fixture.detectChanges();
+    expect(dateUtilsSpy).toHaveBeenCalled();
     expect(res).toBeTruthy();
   }));
 
@@ -235,6 +244,7 @@ describe('NewestimateComponent', () => {
     component.alive = true;
     component.estimateViewModel = est;
     const facadeStub = TestBed.get(EstimatesFacade);
+   
 
     const loadedHot = hot('-a', { a: true });
     spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
@@ -242,39 +252,14 @@ describe('NewestimateComponent', () => {
     const estimatesHot = hot('-a', { a: allEstimates });
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
-    const res = component.validateCallBackDateRangeValid({ isValid: true, value: est.createdDate });
-    fixture.detectChanges();
-    expect(res).toBeFalsy();
-  }));
+    const dateUiltsStub = TestBed.get(DateutilsService);
+    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake( () => {});
+    let args = { isValid: true, value: outsideMaxDate };
+    const res = component.validateCallBackDateRangeValid(args);
 
-  it('should return 0 if dates are equal', async(() => {
-    const date1 = new Date(1970, 5, 1, 0, 0, 0, 0);
-    const date2 = new Date(1970, 5, 1, 0, 0, 0, 0);
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
-    const res = component.compareDate(date1, date2);
     fixture.detectChanges();
-    expect(res).toEqual(0);
-  }));
-
-  it('should return -1 if first date < second date', async(() => {
-    const date1 = new Date(1968, 5, 1, 0, 0, 0, 0);
-    const date2 = new Date(1970, 5, 1, 0, 0, 0, 0);
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
-    const res = component.compareDate(date1, date2);
-    fixture.detectChanges();
-    expect(res).toEqual(-1);
-  }));
-
-  it('should return -1 if first date > second date', async(() => {
-    const date1 = new Date(1971, 5, 1, 0, 0, 0, 0);
-    const date2 = new Date(1970, 5, 1, 0, 0, 0, 0);
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
-    const res = component.compareDate(date1, date2);
-    fixture.detectChanges();
-    expect(res).toEqual(1);
+    expect(dateUtilsSpy).toHaveBeenCalled();
+    expect(res).toBeTruthy();
   }));
 
   it('should create estimate on Form Submit', () => {
@@ -283,7 +268,7 @@ describe('NewestimateComponent', () => {
     fixture.detectChanges();
 
     component.estimateViewModel = new EstimateViewModel('smokey');
-
+ 
     component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);

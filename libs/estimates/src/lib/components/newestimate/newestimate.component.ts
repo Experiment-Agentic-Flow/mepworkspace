@@ -6,7 +6,7 @@ import { of, combineLatest } from 'rxjs';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
-
+import { DateutilsService } from '@hcworkspace/utils-common';
 @Component({
   selector: 'mep-newestimate',
   templateUrl: './newestimate.component.html',
@@ -40,7 +40,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
 
-  constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade, private authFacade: AuthFacade, private licenseFacade: LicenseFacade) {
+  constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade, 
+    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService) {
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
@@ -123,20 +124,20 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     const dateTooLittle = "Bid date must be the estimate create date or later."
     if (e.value) {
       //verify biddate not greater than maxDate
-      if (this.compareDate(e.value, this.maxDate) === 1) {
+      if (this.dateUtilsService.compareDate(e.value, this.maxDate) === 1) {
         e.isValid = false
         this.dateInvalidMessage = "Bid date must be within 1 year of today."
       }
       //verify biddate not less than bid createDate if editing an estimate, can be equal
       if (this.estimateViewModel.id)//means we're editing an existing estimate
       {
-        if (this.compareDate(e.value, this.estimateViewModel.createdDate) === -1)  {
+        if (this.dateUtilsService.compareDate(e.value, this.estimateViewModel.createdDate) === -1)  {
           e.isValid = false;
           this.dateInvalidMessage = dateTooLittle;
         }
       }
       //verify biddate not less than minDate when creating an estimate
-      else if (this.compareDate(e.value, this.minDate) === -1) //means we're creating new estimate
+      else if (this.dateUtilsService.compareDate(e.value, this.minDate) === -1) //means we're creating new estimate
       {
         e.isValid = false;
         this.dateInvalidMessage = dateTooLittle;
@@ -145,23 +146,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     return e.isValid;
   }
 
-  compareDate(date1: Date, date2: Date) {
-    // With Date object we can compare dates them using the >, <, <= or >=.
-    // The ==, !=, ===, and !== operators require to use date.getTime(),
-    // so we need to create a new instance of Date with 'new Date()'
-    let d1 = new Date(date1); let d2 = new Date(date2);
-
-    // Check if the dates are equal
-    let same = d1.getTime() === d2.getTime();
-    if (same) return 0;
-
-    // Check if the first is greater than second
-    if (d1 > d2) return 1;
-
-    // Check if the first is less than second
-    if (d1 < d2) return -1;
-  }
-
+ 
   onFormSubmit(e) {
     const result = this.estimateForm.instance.validate().isValid;
     // UPDATE
