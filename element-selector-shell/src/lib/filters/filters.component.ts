@@ -49,7 +49,6 @@ export class FiltersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    console.log(UserConfig.category);
     if (UserConfig.category === 'Flowpath') {
       this.categories = this.utilsService.addPipesCategories();
       this.isFitting = false;
