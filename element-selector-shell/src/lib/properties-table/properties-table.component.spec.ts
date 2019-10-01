@@ -70,6 +70,28 @@ describe('PropertiesTableComponent', () => {
     dispatch() {}
   };
 
+  const divMock = document.createElement('div') as HTMLElement;
+  const collectionMock: HTMLCollectionOf<Element> = {
+    ...[
+      {
+        ...divMock,
+        getElementsByClassName: () => {
+          return {
+            item: index => {
+              return divMock;
+            }
+          };
+        }
+      }
+    ],
+    item: () => {
+      return divMock;
+    },
+    namedItem: () => {
+      return divMock;
+    }
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -221,41 +243,6 @@ describe('PropertiesTableComponent', () => {
       expect(component.isDeselection).toEqual(expectedIsDeselection);
     });
 
-  // //   using
-  // //     .cases(
-  // //       [
-  // //         1,
-  // //         [{ displayValue: 'DN 10', value: 'DN10', measureUnit: MeasureUnit.DN }]
-  // //       ],
-  // //       [
-  // //         0,
-  // //         [
-  // //           { displayValue: 'DN 10', value: 'DN10', measureUnit: MeasureUnit.DN },
-  // //           { displayValue: 'DN 11', value: 'DN11', measureUnit: MeasureUnit.DN }
-  // //         ]
-  // //       ],
-  // //       [
-  // //         1,
-  // //         [
-  // //           { displayValue: 'DN 10', value: 'DN10', measureUnit: MeasureUnit.DN },
-  // //           { displayValue: 'DN 11', value: 'DN11', measureUnit: MeasureUnit.DN }
-  // //         ]
-  // //       ]
-  // //     )
-  // // .it('test try to select on TextBox', (expectedCallTimes, listItems) => {
-  // //   component.isDeselection = !expectedCallTimes;
-  // //   spyOn(component, 'trySelectOnTextBox').and.callThrough();
-  // //   spyOn(component as any, 'hasOneItemLeft').and.returnValue(
-  // //     listItems.length === 1
-  // //   );
-  // //   spyOn(component as any, 'getListComponent').and.returnValue({
-  // //     selectedItems: undefined,
-  // //     items: listItems
-  // //   });
-  // //   const index = 0;
-  // //   const propertyName = 'Diameter';
-  // //   component.isDeselection = false;
-
   using
     .cases(
       [true, false, false, emptyString],
@@ -283,51 +270,75 @@ describe('PropertiesTableComponent', () => {
       }
     );
 
-  //   using
-  //     .cases(
-  //       [
-  //         1,
-  //         [{ displayValue: 'DN 10', value: 'DN10', measureUnit: MeasureUnit.DN }]
-  //       ],
-  //       [
-  //         0,
-  //         [
-  //           { displayValue: 'DN 10', value: 'DN10', measureUnit: MeasureUnit.DN },
-  //           { displayValue: 'DN 11', value: 'DN11', measureUnit: MeasureUnit.DN }
-  //         ]
-  //       ],
-  //       [
-  //         1,
-  //         [
-  //           { displayValue: 'DN 10', value: 'DN10', measureUnit: MeasureUnit.DN },
-  //           { displayValue: 'DN 11', value: 'DN11', measureUnit: MeasureUnit.DN }
-  //         ]
-  //       ]
-  //     )
-  // .it('test try to select on TextBox', (expectedCallTimes, listItems) => {
-  //   component.isDeselection = !expectedCallTimes;
-  //   spyOn(component, 'trySelectOnTextBox').and.callThrough();
-  //   spyOn(component as any, 'hasOneItemLeft').and.returnValue(
-  //     listItems.length === 1
-  //   );
-  //   spyOn(component as any, 'getListComponent').and.returnValue({
-  //     selectedItems: undefined,
-  //     items: listItems
-  //   });
-  //   const index = 0;
-  //   const propertyName = 'Diameter';
-  //   component.isDeselection = false;
+  using
+    .cases(
+      [
+        {
+          isDeselection: true,
+          selectionItems: [
+            {
+              displayValue: 'DN 10',
+              value: 'DN10',
+              measureUnit: MeasureUnit.DN
+            }
+          ]
+        },
+        0
+      ],
+      [
+        {
+          isDeselection: false,
+          selectionItems: [
+            {
+              displayValue: 'DN 10',
+              value: 'DN10',
+              measureUnit: MeasureUnit.DN
+            },
+            {
+              displayValue: 'DN 11',
+              value: 'DN11',
+              measureUnit: MeasureUnit.DN
+            }
+          ]
+        },
+        0
+      ],
+      [
+        {
+          isDeselection: false,
+          selectionItems: [
+            {
+              displayValue: 'DN 10',
+              value: 'DN10',
+              measureUnit: MeasureUnit.DN
+            }
+          ]
+        },
+        1
+      ]
+    )
+    .it('test try selection on textbox', (input, expectedCallTimes) => {
+      spyOn(component as any, 'hasOneItemLeft').and.returnValue(
+        input.selectionItems.length === 1
+      );
+      spyOn(component as any, 'getAvailableItems').and.returnValue(
+        input.selectionItems
+      );
+      spyOn(component as any, 'selectDeselectElement');
+      spyOn(component as any, 'getListComponent').and.returnValue({
+        selectedItems: []
+      });
+      component.isDeselection = input.isDeselection;
+      const index = 0;
+      const propertyName = 'Diameter';
 
-  //   component.trySelectOnTextBox(propertyName, index);
-  //   jasmine.clock().tick(200);
+      component.trySelectOnTextBox(propertyName, index);
+      jasmine.clock().tick(200);
 
-  //   expect((component as any).getListComponent).toHaveBeenCalledTimes(
-  //     expectedCallTimes
-  //   );
-  //   expect((component as any).hasOneItemLeft).toHaveBeenCalledTimes(
-  //     expectedCallTimes
-  //   );
-  // });
+      expect((component as any).selectDeselectElement).toHaveBeenCalledTimes(
+        expectedCallTimes
+      );
+    });
 
   using
     .cases(
@@ -7905,4 +7916,19 @@ describe('PropertiesTableComponent', () => {
         );
       }
     );
+
+  it('test if focus is passes', () => {
+    spyOn(component, 'passFocus').and.callThrough();
+    spyOn(divMock, 'focus');
+    spyOn(document, 'getElementById').and.returnValue({
+      getElementsByClassName: className => {
+        return collectionMock;
+      }
+    } as HTMLElement);
+
+    component.passFocus(0);
+    jasmine.clock().tick(50);
+
+    expect(divMock.focus).toHaveBeenCalledTimes(1);
+  });
 });

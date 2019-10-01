@@ -7,11 +7,12 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
+
 import * as util from '@contentselectorworkspacenew/es/util';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
-import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
   selector: 'app-filters',
@@ -32,24 +33,30 @@ export class FiltersComponent implements OnInit {
   currentDiscipline: FilterItem;
   currentFitting: FilterItem;
   showDataBeforeSearchOption = false;
-  currentFittingEvent: any;
-  currentDisciplineEvent: any;
-  dropdownContentDiscipline: any;
-  dropdownContentFitting: any;
+  currentFittingEvent: DOMTokenList;
+  currentDisciplineEvent: DOMTokenList;
+  dropdownContentDiscipline: DOMTokenList;
+  dropdownContentFitting: DOMTokenList;
   errorData: HttpErrorResponse;
   noResults = 'noResults';
   disciplineLabel = 'Filters.discipline';
   fittings = 'Filters.fittings';
-
+  isFitting: boolean;
   constructor(
-    private filtersStore: Store<fromESShellReducer.FiltersState>,
-    private readonly utilsService: UtilsService,
-    private translate: TranslateService,
+    private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
+    private readonly utilsService: util.UtilsService,
     private readonly translateService: TranslateService
   ) {}
 
   ngOnInit() {
-    this.categories = this.utilsService.addFittingsCategories();
+    if (UserConfig.category === 'Flowpath') {
+      this.categories = this.utilsService.addPipesCategories();
+      this.isFitting = false;
+    } else {
+      this.categories = this.utilsService.addFittingsCategories();
+      this.isFitting = true;
+    }
+
     if (this.categories && this.categories.length > 0) {
       this.currentFitting = this.categories[0];
       this.categories.forEach(category => {
@@ -65,6 +72,9 @@ export class FiltersComponent implements OnInit {
     }
   }
 
+  /**
+   * Selects discipline
+   */
   selectDiscipline(event: any) {
     if (!event.itemData) {
       return;
@@ -84,7 +94,10 @@ export class FiltersComponent implements OnInit {
     }
   }
 
-  // TO_DO RAI duplicate code with selectDiscipline
+  /**
+   * Selects fitting
+   * TO_DO RAI duplicate code with selectDiscipline
+   */
   selectFitting(event: any) {
     if (!event.itemData) {
       return;
@@ -103,6 +116,9 @@ export class FiltersComponent implements OnInit {
     }
   }
 
+  /**
+   * Inputs value changefor disciplines
+   */
   inputValueChangeforDisciplines(event: any) {
     this.currentDisciplineEvent = event.element.classList;
 
@@ -136,6 +152,9 @@ export class FiltersComponent implements OnInit {
     }
   }
 
+  /**
+   * Inputs value changefor fittings
+   */
   inputValueChangeforFittings(event: any) {
     this.currentFittingEvent = event.element.classList;
 
@@ -169,6 +188,9 @@ export class FiltersComponent implements OnInit {
     }
   }
 
+  /**
+   * Resets search text on close dropdown discipline
+   */
   resetSearchTextOnCloseDropdownDiscipline() {
     if (this.disciplineDropdown.value !== this.currentDiscipline.name) {
       this.disciplineDropdown.instance.reset();
@@ -184,6 +206,9 @@ export class FiltersComponent implements OnInit {
     }
   }
 
+  /**
+   * Resets search text on close dropdown fitting
+   */
   resetSearchTextOnCloseDropdownFitting() {
     if (this.fittingDropdown.value !== this.currentFitting.name) {
       this.fittingDropdown.instance.reset();
@@ -199,11 +224,15 @@ export class FiltersComponent implements OnInit {
     }
   }
 
+  /**
+   * Opens list
+   */
   openList(filterComponent: any) {
+    const timeout = 100;
     setTimeout(() => {
       if (!filterComponent.opened) {
         filterComponent.instance.open();
       }
-    }, 100);
+    }, timeout);
   }
 }

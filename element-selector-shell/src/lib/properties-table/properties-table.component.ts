@@ -6,26 +6,16 @@ import { Component, OnInit, ViewChildren, QueryList } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
 import * as fromESActions from '../+state/es-shell.actions';
-import * as util from '@contentselectorworkspacenew/es/util';
-
-import {
-  SelectableProperties,
-  SelectableItem,
-  SelectedItem,
-  readId,
-  readAttributeSets,
-  readCatalogArticle,
-  readData,
-  keyCodes
-} from '@contentselectorworkspacenew/es/util';
 import { Subscription } from 'rxjs';
+import { DxListComponent } from 'devextreme-angular';
+import { TranslateService } from '@ngx-translate/core';
+
+import * as util from '@contentselectorworkspacenew/es/util';
 import {
   Property,
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { DxListComponent } from 'devextreme-angular';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-properties-table',
@@ -36,9 +26,9 @@ export class PropertiesTableComponent implements OnInit {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
   showLoadingScreenOnSelectableProperties = false;
   url: string;
-  selectableProperties: SelectableProperties = {};
-  selectedItems: SelectedItem[] = [];
-  selectedItem: SelectedItem;
+  selectableProperties: util.SelectableProperties = {};
+  selectedItems: util.SelectedItem[] = [];
+  selectedItem: util.SelectedItem;
   properties: Property[];
   selectablePropertiesSubscription: Subscription;
   loadingScreenSubscription: Subscription;
@@ -60,10 +50,10 @@ export class PropertiesTableComponent implements OnInit {
       fromESState.SelectablePropertiesState
     >,
     private readonly filterStore: Store<fromESState.FiltersState>,
-    private storeTrimbleId: Store<fromESState.TrimbleIdState>,
+    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly handlerService: ErrorHandlerService,
-    private service: DataAccessMsdsService,
-    private translate: TranslateService
+    private readonly service: DataAccessMsdsService,
+    private readonly translate: TranslateService
   ) {}
 
   ngOnInit() {
@@ -131,7 +121,7 @@ export class PropertiesTableComponent implements OnInit {
       this.trySelectTimeout = undefined;
     }
     this.selectDeselectElement(
-      event.itemData as SelectableItem,
+      event.itemData as util.SelectableItem,
       property.propertyName,
       propertyIndex
     );
@@ -143,12 +133,13 @@ export class PropertiesTableComponent implements OnInit {
    * @param index number
    */
   passFocus(index: number) {
+    const timeout = 10;
     setTimeout(() => {
-      const input = document.getElementById('text-box' + index);
+      const input = document.getElementById(`text-box${index}`);
       (input
         .getElementsByClassName('dx-texteditor-input')
         .item(0) as HTMLElement).focus();
-    }, 10);
+    }, timeout);
   }
 
   /**
@@ -170,8 +161,8 @@ export class PropertiesTableComponent implements OnInit {
    */
   onTxtBoxChange(event: any, prop: string) {
     if (
-      event.event.keyCode !== keyCodes.BackSpace &&
-      event.event.keyCode !== keyCodes.Delete
+      event.event.keyCode !== util.keyCodes.BackSpace &&
+      event.event.keyCode !== util.keyCodes.Delete
     ) {
       this.isDeselection = false;
     }
@@ -183,6 +174,7 @@ export class PropertiesTableComponent implements OnInit {
    * TODO: try to remove the setTimeout call
    */
   trySelectOnTextBox(propertyName: string, index: number) {
+    const timeout = 100;
     this.trySelectTimeout = setTimeout(() => {
       if (!this.isDeselection) {
         const itemsFromAProp = this.getListComponent(index);
@@ -200,7 +192,7 @@ export class PropertiesTableComponent implements OnInit {
           );
         }
       }
-    }, 100);
+    }, timeout);
   }
 
   /**
@@ -214,7 +206,9 @@ export class PropertiesTableComponent implements OnInit {
         itemsFromAProp.selectedItems = [];
 
         const firstFocusedItem = 0;
-        const selectebaleList = document.getElementById(util.listId + index);
+        const selectebaleList = document.getElementById(
+          `${util.listId}${index}`
+        );
         if (selectebaleList) {
           const elements = selectebaleList.getElementsByClassName(
             util.focusedListItem
@@ -236,7 +230,7 @@ export class PropertiesTableComponent implements OnInit {
     const itemsFromAProp = this.getListComponent(index);
     const filteredItems = this.getAvailableItems(itemsFromAProp);
 
-    return filteredItems && filteredItems.length === 1 ? true : false;
+    return filteredItems && filteredItems.length === 1;
   }
 
   /**
@@ -270,7 +264,7 @@ export class PropertiesTableComponent implements OnInit {
    * @param propertyIndex number
    */
   private selectDeselectElement(
-    selectedItem: SelectableItem,
+    selectedItem: util.SelectableItem,
     propertyName: string,
     propertyIndex: number
   ) {
@@ -359,7 +353,9 @@ export class PropertiesTableComponent implements OnInit {
       }
       for (const dataList of this.dataLists) {
         const catalogArticle =
-          dataList[readAttributeSets][readCatalogArticle][readData];
+          dataList[util.readAttributeSets][util.readCatalogArticle][
+            util.readData
+          ];
         let validDataList = true;
         for (const selectedProperty of this.selectedProperties) {
           if (
@@ -411,7 +407,9 @@ export class PropertiesTableComponent implements OnInit {
 
         for (const dataList of this.dataLists) {
           const catalogArticle =
-            dataList[readAttributeSets][readCatalogArticle][readData];
+            dataList[util.readAttributeSets][util.readCatalogArticle][
+              util.readData
+            ];
           let validDataList = true;
           for (const selProperty of this.selectedProperties.filter(
             property => property !== selectedProperty
@@ -446,7 +444,7 @@ export class PropertiesTableComponent implements OnInit {
    */
   private makeSoftSelection() {
     let allUnselectedColumnsAreSoftSelected = true;
-    const softSelectedItems: SelectedItem[] = [];
+    const softSelectedItems: util.SelectedItem[] = [];
     for (const unselectedProperty of this.unselectedProperties) {
       if (
         this.selectableProperties[unselectedProperty].filter(
@@ -487,13 +485,15 @@ export class PropertiesTableComponent implements OnInit {
    * @returns trimble id based on properties
    */
   private findTrimbleIdBasedOnProperties(
-    softSelectedItems: SelectedItem[]
+    softSelectedItems: util.SelectedItem[]
   ): string {
     let validTrimbleId = util.emptyString;
     let validDataListCount = 0;
     for (const dataList of this.dataLists) {
       const catalogArticle =
-        dataList[readAttributeSets][readCatalogArticle][readData];
+        dataList[util.readAttributeSets][util.readCatalogArticle][
+          util.readData
+        ];
 
       let validDataList = true;
       for (const selectableProperty of this.properties) {
@@ -521,7 +521,10 @@ export class PropertiesTableComponent implements OnInit {
 
       if (validDataList) {
         validDataListCount++;
-        const foundTrimbleId = this.service.getJsonProperty(dataList, readId);
+        const foundTrimbleId = this.service.getJsonProperty(
+          dataList,
+          util.readId
+        );
         validTrimbleId =
           foundTrimbleId !== util.noPropValue
             ? foundTrimbleId
@@ -572,20 +575,23 @@ export class PropertiesTableComponent implements OnInit {
    */
   keyDownEvent(event: any) {
     if (
-      event.event.keyCode === keyCodes.ArrowUp ||
-      event.event.keyCode === keyCodes.ArrowDown
+      event.event.keyCode === util.keyCodes.ArrowUp ||
+      event.event.keyCode === util.keyCodes.ArrowDown
     ) {
       event.element.nextElementSibling.focus();
     }
   }
 
+  /**
+   * no results displayed
+   */
   noResultsDisplayed(index: number): boolean {
     const searchResult = this.getListComponent(index);
-    return searchResult &&
+    return !!(
+      searchResult &&
       searchResult.items.length === 0 &&
       searchResult.noDataText === this.translate.instant(util.noResults)
-      ? true
-      : false;
+    );
   }
 
   /**

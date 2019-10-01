@@ -4,6 +4,9 @@
 
 import { MeasureUnit } from './measure-unit';
 
+/**
+ * Selectable item class
+ */
 export class SelectableItem {
   displayValue: string;
   value: string;
