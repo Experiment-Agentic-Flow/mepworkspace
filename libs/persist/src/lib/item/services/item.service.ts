@@ -215,7 +215,7 @@ export class ItemService {
   }
 
   getEstimateTenantSetup(id: string): Observable<PickListSetupViewModel[]> {
-    return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id).pipe(
+    return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id + '/' + this.discriminator + '?api-version=2.0').pipe(
       catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
       ));
   }
