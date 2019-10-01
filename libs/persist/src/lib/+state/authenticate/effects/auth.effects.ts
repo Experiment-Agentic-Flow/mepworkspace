@@ -75,24 +75,23 @@ export class AuthEffects {
         return this.mcaaAuthService.isTokenValid(action.mcaaAuthDetails.mcaaToken).pipe(
           map(result => {
             const linkDate = action.mcaaAuthDetails.mcaaLinkDate ? action.mcaaAuthDetails.mcaaLinkDate : new Date();
-            if (result === true){
-              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate,false);
-
+            if (result === true) {
+              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate, false);
               return new SaveMcaaDetails({
-                mcaaToken: action.mcaaAuthDetails.mcaaToken, 
+                mcaaToken: action.mcaaAuthDetails.mcaaToken,
                 mcaaLinkDate: linkDate,
-                mcaaTokenExpired: false  
+                mcaaTokenExpired: false
               });
             }
-            
-            if (action.isAuthenticationCheck){
+
+            if (action.isAuthenticationCheck) {
               //Can assume the token has expired
-              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate,true);
+              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate, true);
               return new ExpireMcaaToken({
-                mcaaToken: action.mcaaAuthDetails.mcaaToken, 
+                mcaaToken: action.mcaaAuthDetails.mcaaToken,
                 mcaaLinkDate: linkDate,
-                mcaaTokenExpired: true  
-              });              
+                mcaaTokenExpired: true
+              });
             }
             else {
               return new FailedMcaaAuthentication(action.existingMcaaAuthDetails);
