@@ -1,0 +1,22 @@
+@import '../../styles/common-styles.scss';
+
+.main-container {
+  box-sizing: border-box;
+  height: 100%;
+  padding-left: 17px;
+  padding-right: 17px;
+  padding-top: 17px;
+  margin: 0;
+  background-color: $col_gray_light;
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-container {
+  padding-bottom: 17px;
+}
+
+::ng-deep .dx-widget {
+  font-size: 12px;
+  font-family: 'Segoe UI';
+}

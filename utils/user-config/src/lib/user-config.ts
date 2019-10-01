@@ -16,6 +16,8 @@ export class UserConfig {
   static inputObjectName = UserConfig.stringEmpty;
   static resultBoundObjectName: string;
 
+  readonly pipesCategory = 'Flowpath';
+
   static setBoundObject(params: URL): string {
     const inputObjectParameter = 'input_object_name';
     const accessTokenWPF = 'accessToken';
@@ -24,6 +26,8 @@ export class UserConfig {
     const languageWPF = 'uILanguage';
     const trimbleIdWPF = 'trimbleID';
     const systemTypesWPF = 'systemTypes';
+    const categoryWPF = 'category';
+
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
       : UserConfig.stringEmpty;
@@ -48,6 +52,9 @@ export class UserConfig {
       this.systemTypes = window[this.inputObjectName][systemTypesWPF]
         ? window[this.inputObjectName][systemTypesWPF]
         : undefined;
+      this.category = window[this.inputObjectName][categoryWPF].toString()
+        ? window[this.inputObjectName][categoryWPF].toString()
+        : undefined;
     } else {
       this.accessToken = undefined;
       this.region = undefined;
@@ -55,6 +62,7 @@ export class UserConfig {
       this.language = undefined;
       this.trimbleId = undefined;
       this.systemTypes = undefined;
+      this.category = undefined;
     }
 
     return this.resultBoundObjectName;

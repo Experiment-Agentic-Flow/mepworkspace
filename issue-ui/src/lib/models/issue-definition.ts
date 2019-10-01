@@ -3,10 +3,9 @@
  */
 
 export interface IssueDefinition {
-  key: string;
   id: string;
-  longName: string;
   name: string;
+  longName: string;
   description: string;
-  issueType: string;
+  tags: string[];
 }

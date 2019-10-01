@@ -1,1 +1,18 @@
-<p>issue-overview works!</p>
+<dx-data-grid
+    [dataSource]="issues"
+    [showBorders]="false"
+    [allowColumnReordering]="true">
+
+    <dxi-column dataField="type" caption="" cellTemplate="issueTypeTemplate" width="30px"></dxi-column>
+    <dxi-column dataField="name" caption="Name" [groupIndex]="0" groupCellTemplate="groupTemplate"></dxi-column>
+    <dxi-column dataField="affectedEntities" caption="Affected Entities"></dxi-column>
+
+    <div *dxTemplate="let group of 'groupTemplate'">
+        <div>{{group.value}}</div>
+    </div>
+    <div *dxTemplate="let issueType of 'issueTypeTemplate'">
+      <i *ngIf="issueType.value == 1" class="fa fa-times-circle"></i>
+      <i *ngIf="issueType.value == 2" class="fa fa-exclamation-triangle"></i>
+      <i *ngIf="issueType.value ==3" class="fa fa-info-circle"></i>
+  </div>
+</dx-data-grid>
