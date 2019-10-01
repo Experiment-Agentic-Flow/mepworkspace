@@ -9,8 +9,8 @@ export interface IssueController {
   getIssues(page: number): Issue[];
   getIssueDefinitions(page: number): IssueDefinition[];
 
-  onIssueClick(issue: Issue): void;
-  onIssueDoubleClick(issue: Issue): void;
-  onIssueDefinitionClick(issueDefinition: IssueDefinition): void;
-  onIssueDefinitionDoubleClick(issueDefinition: IssueDefinition): void;
+  getAffectedEntityDisplayName(issue: Issue): string;
+
+  onClick(issue: Issue): void;
+  onDoubleClick(issue: Issue): void;
 }
