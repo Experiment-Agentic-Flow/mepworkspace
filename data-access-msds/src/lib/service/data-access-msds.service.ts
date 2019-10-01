@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved.
  */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 
 import { of, Observable, forkJoin, EMPTY } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
@@ -179,10 +179,9 @@ export class DataAccessMsdsService {
         encodeURIComponent(
           `item.data.category="${fitting.toUpperCase()}"&&item.data.productLine="${productLine}"`
         );
-
       return this.getBatchData(url);
     }
-    return of(EMPTY);
+    return EMPTY;
   }
 
   // -----------------------------valve-----------------------------------------------
@@ -282,14 +281,6 @@ export class DataAccessMsdsService {
   // -----------------------------valve-----------------------------------------------
 
   /**
-   * Gets http headers
-   * @returns http headers
-   */
-  getHttpHeaders(): HttpHeaders {
-    return new HttpHeaders();
-  }
-
-  /**
    * Gets json property
    * @param source:any
    * @param element:any
@@ -313,15 +304,6 @@ export class DataAccessMsdsService {
       }
     }
     return source;
-  }
-
-  /**
-   * Gets data - without pagination
-   * @param url :string
-   * @returns Observable<any>
-   */
-  getData(url: string): Observable<any> {
-    return this.httpClient.get(url);
   }
 
   /**
