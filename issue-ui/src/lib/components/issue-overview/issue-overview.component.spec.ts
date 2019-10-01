@@ -5,6 +5,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { IssueOverviewComponent } from './issue-overview.component';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 
 describe('IssueOverviewComponent', () => {
   let component: IssueOverviewComponent;
@@ -12,7 +13,8 @@ describe('IssueOverviewComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ IssueOverviewComponent ]
+      declarations: [ IssueOverviewComponent ],
+      imports: [ DxDataGridModule ]
     })
     .compileComponents();
   }));
