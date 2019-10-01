@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { FittingDataFilter } from '../models/fitting-data-filter.model';
+import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 
@@ -14,7 +14,7 @@ export enum ContentDataActionTypes {
 
 export class LoadContentData implements Action {
   readonly type = ContentDataActionTypes.LoadContentData;
-  constructor(public payload: FittingDataFilter) {}
+  constructor(public payload: DataFilter) {}
 }
 
 export class ContentDataLoadError implements Action {
@@ -37,7 +37,7 @@ export class RowItemSelected implements Action {
   constructor(public payload: string) {}
 }
 
-export class ClearContentData implements Action{
+export class ClearContentData implements Action {
   readonly type = ContentDataActionTypes.ClearContentData;
   constructor() {}
 }

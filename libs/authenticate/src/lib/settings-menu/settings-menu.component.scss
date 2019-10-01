@@ -40,8 +40,17 @@
 
 .settings-user {
   display: flex;
-  border-bottom: 3px solid #07599b;
+  border-bottom: 3px solid $col_blue_dark;
   background-color: #f9f9fb;
+}
+
+.user-photo-no-mcaa {
+  font-size: 72px;
+  padding-top: 7px;
+  padding-bottom: 0;
+  padding-left: 16px;
+  padding-right: 16px;
+  color: #bfbfc6;
 }
 
 .user-photo {
@@ -50,12 +59,17 @@
   color: #bfbfc6;
 }
 
+.settings-user-info-no-mcaa {
+  padding: 27px 5px 0 0;
+  font-size: 12px;
+}
+
 .settings-user-info {
   padding: 18px 5px 12px 0;
   font-size: 12px;
 }
 
-.settings-user-info .company-name {
+.company-name {
   font-weight: bold;
 }
 
@@ -67,6 +81,15 @@
 
 #mcaaTokenButton {
   height: 36px;
+}
+
+.update-mcaa-token-button {
+  color: $col_blue_dark;
+  background-color: $col_blue_pale_2;
+  border: 1px solid $col_blue_dark;
+  &:hover:enabled {
+    background-color: $col_blue_pale;
+  }
 }
 
 .mcaa-link-date {
@@ -117,16 +140,16 @@
   }
 }
 
-.settings-logout i.ticons-power{
-    font-size: 24px;
-    margin-right: 8px;
+.settings-logout i.ticons-power {
+  font-size: 24px;
+  margin-right: 8px;
 }
 
-#mcaaAuthenticationTitle{
-    text-align: center;
-    font-style: normal;
-    font-size: 22px;
-    height: 35px;   
-    margin-top: 8px;
-    margin-bottom: 13px;
+#mcaaAuthenticationTitle {
+  text-align: center;
+  font-style: normal;
+  font-size: 22px;
+  height: 35px;
+  margin-top: 8px;
+  margin-bottom: 13px;
 }

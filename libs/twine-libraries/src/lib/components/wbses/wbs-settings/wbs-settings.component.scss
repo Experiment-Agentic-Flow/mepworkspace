@@ -42,6 +42,15 @@ p.card-text {
   line-height: 16px;
 }
 
+.total-hierarchy{
+  padding-top: 28px;
+  margin-left: -140px;
+  opacity: 2.5;
+  color: #a8a8a3;
+  font-weight: 400;
+  font-size: 14px;
+}
+
 .custom-control-input:checked ~ .custom-control-label::before {
   border-color: #005F9E;
   background-color: #005F9E;

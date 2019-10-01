@@ -54,12 +54,12 @@ describe('Estimates Reducer', () => {
         ]
       };
 
-      const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: 'http://www.example.com/image.jpg' }))
+      const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: 'http://www.example.com/image.jpg', rotation: 0 }))
 
       expect(result.estimateList.length).toBe(4);
       expect(result.estimateList).toEqual(jasmine.arrayContaining(<any[]>[
         { id: 'estimate-1' },
-        { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg' },
+        { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg', firstDrawingRotation: 0 },
         { id: 'estimate-3' },
         { id: 'estimate-4' }
       ]));
@@ -69,18 +69,18 @@ describe('Estimates Reducer', () => {
       const state: EstimatesState = <any>{
         estimateList: [
           { id: 'estimate-1' },
-          { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg' },
+          { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg', firstDrawingRotation: 0 },
           { id: 'estimate-3' },
           { id: 'estimate-4' }
         ]
       };
 
-      const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: null }));
+      const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: null, rotation: 0 }));
 
       expect(result.estimateList.length).toBe(4);
       expect(result.estimateList).toEqual(jasmine.arrayContaining(<any[]>[
         { id: 'estimate-1' },
-        { id: 'estimate-2', firstDrawingThumbUri: null },
+        { id: 'estimate-2', firstDrawingThumbUri: null, firstDrawingRotation: 0 },
         { id: 'estimate-3' },
         { id: 'estimate-4' }
       ]));

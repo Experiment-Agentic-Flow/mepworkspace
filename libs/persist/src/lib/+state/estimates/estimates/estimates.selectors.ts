@@ -69,6 +69,13 @@ const getIsSelectedEstimateImperial = createSelector(
   }
 )
 
+const getEstimateLaborChangeSaving = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => {
+    return state.estimateLaborChangeSaving;
+  }
+);
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -78,5 +85,6 @@ export const estimatesQuery = {
   getSelectedEstimate,
   getSelectedEstimatePhysicalDrawings,
   getSelectedEstimateMeasurementSystem,
-  getIsSelectedEstimateImperial
+  getIsSelectedEstimateImperial,
+  getEstimateLaborChangeSaving
 };
