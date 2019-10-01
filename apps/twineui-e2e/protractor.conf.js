@@ -10,8 +10,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'poovinraj_rajan@trimble.com',
-        password: 'Welcome@123',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -25,7 +25,7 @@ exports.config = {
     specs: [
         // './src/**/DashboardSpec.ts',
         // './src/**/CostTypesTableSpec.ts',
-         './src/**/SystemLevelTableSpec.ts'
+        //  './src/**/SystemLevelTableSpec.ts'
         // './src/**/ProjectInventorySpec.ts'
         // './src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
