@@ -7,6 +7,7 @@ import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
 import { WbsItemsFacade } from '@hcworkspace/twine-persist';
+import * as $ from "jquery";
 
 @Component({
   selector: 'wbs-items-container',
