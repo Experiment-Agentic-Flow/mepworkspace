@@ -81,7 +81,7 @@ export class WbsComponent implements OnInit {
     });
 
     this.systemWbsesFacade.getUpdated$.subscribe(updatedWbsType => {
-      if (updatedWbsType) {
+      if (this.wbsTypeData && updatedWbsType) {
         if (this.wbsTypeData.id === updatedWbsType.id) {
           this.setBreadcrumbs(updatedWbsType.name);
         }
