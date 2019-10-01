@@ -1,7 +1,7 @@
 import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, McaaAuthDetails, LicenseFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
-import { takeWhile, map  } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -16,7 +16,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   alive = true;
   @ViewChild(DxFormComponent, { static: true }) estimateForm: DxFormComponent;
   @ViewChild("nameTextBox", { static: true }) nameTextBoxInstance: DxSelectBoxComponent;
- 
+
   authState: Observable<AuthState>;
 
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
@@ -27,7 +27,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   isExistingEstimate = false;
 
   minDate = new Date(); // today!
-  maxDate = new Date();
+  maxDate = new Date(new Date().setFullYear(new Date().getFullYear() + 1));
+  dateInvalidMessage: string;
 
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
   allowedLaborUnits$: Observable<LaborUnits[]>;
@@ -43,6 +44,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
+    this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
 
@@ -114,6 +116,50 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       e.isValid = false;
     }
     return e.isValid;
+  }
+
+  validateCallBackDateRangeValid(e) {
+    e.isValid = true;
+    const dateTooLittle = "Bid date must be the estimate create date or later."
+    if (e.value) {
+      //verify biddate not greater than maxDate
+      if (this.compareDate(e.value, this.maxDate) === 1) {
+        e.isValid = false
+        this.dateInvalidMessage = "Bid date must be within 1 year of today."
+      }
+      //verify biddate not less than bid createDate if editing an estimate, can be equal
+      if (this.estimateViewModel.id)//means we're editing an existing estimate
+      {
+        if (this.compareDate(e.value, this.estimateViewModel.createdDate) === -1)  {
+          e.isValid = false;
+          this.dateInvalidMessage = dateTooLittle;
+        }
+      }
+      //verify biddate not less than minDate when creating an estimate
+      else if (this.compareDate(e.value, this.minDate) === -1) //means we're creating new estimate
+      {
+        e.isValid = false;
+        this.dateInvalidMessage = dateTooLittle;
+      }
+    }
+    return e.isValid;
+  }
+
+  compareDate(date1: Date, date2: Date) {
+    // With Date object we can compare dates them using the >, <, <= or >=.
+    // The ==, !=, ===, and !== operators require to use date.getTime(),
+    // so we need to create a new instance of Date with 'new Date()'
+    let d1 = new Date(date1); let d2 = new Date(date2);
+
+    // Check if the dates are equal
+    let same = d1.getTime() === d2.getTime();
+    if (same) return 0;
+
+    // Check if the first is greater than second
+    if (d1 > d2) return 1;
+
+    // Check if the first is less than second
+    if (d1 < d2) return -1;
   }
 
   onFormSubmit(e) {
