@@ -17,16 +17,13 @@
   </ng-template>
 </ng-select>
 
-<dx-popup [width]="400" [height]="295" [showTitle]="true" title="Create New System" [dragEnabled]="false"
+<dx-popup [width]="400" [height]="208" [showTitle]="true" title="Create New System" [dragEnabled]="false"
   [closeOnOutsideClick]="true" [(visible)]="popupVisible" >
   <div *dxTemplate="let data of 'content'">
     <form (submit)="onFormSubmit()">
       <dx-form [formData]="newSystem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true" >
         <dxi-item dataField="name">
           <dxi-validation-rule type="required" message="System name is required"></dxi-validation-rule>
-        </dxi-item>
-        <dxi-item dataField="uom" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}" [label]="{text: 'Measurement Units'}">
-          <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
         </dxi-item>
         <dxi-item itemType="button" [buttonOptions]="submitButtonOptions"></dxi-item> 
       </dx-form>
