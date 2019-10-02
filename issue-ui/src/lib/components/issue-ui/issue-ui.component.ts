@@ -20,4 +20,12 @@ export class IssueUiComponent implements OnInit {
     this.translate.setDefaultLang(this.language);
   }
 
+
+  isReloadIssuesButtonEnabled(): boolean {
+    return false;
+  }
+
+  isCloseButtonEnabled(): boolean {
+    return false;
+  }
 }
