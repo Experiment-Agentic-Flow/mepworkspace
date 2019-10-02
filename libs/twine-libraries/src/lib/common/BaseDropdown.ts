@@ -137,7 +137,7 @@ export class BaseDropdown {
 
             let targetElement = (event.target as HTMLElement);
 
-            if ((event.type == 'wheel' && dropdownListElement.scrollHeight <= (dropdownListElement.offsetHeight + dropdownListElement.scrollTop)) || (targetElement !== dropdownListElement && !this.checkIsChildrenElement(dropdownListElement, targetElement) && !this.checkIsChildrenElement(dropdownElement, targetElement))) {
+            if ((event.type == 'wheel' && dropdownListElement.scrollHeight <= (dropdownListElement.offsetHeight + dropdownListElement.scrollTop)) || (targetElement !== dropdownListElement && !this.checkIsChildrenElement(dropdownElement, targetElement))) {
                 dropdownListElement.classList.remove('show');
                 dropdownElement.classList.remove('show');
 
