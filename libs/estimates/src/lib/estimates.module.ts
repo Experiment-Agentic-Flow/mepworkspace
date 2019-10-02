@@ -1,0 +1,59 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule, Route } from '@angular/router';
+import { AngularFontAwesomeModule } from 'angular-font-awesome';
+import { EstimatesComponent } from './containers/estimates/estimates.component';
+import { CreateComponent } from './components/create/create.component';
+import { MepAuthGuard, EulaGuardService } from '@hcworkspace/authenticate';
+import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
+import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
+import { ViewComponent } from './components/view/view.component';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { NewestimateComponent } from './components/newestimate/newestimate.component';
+import { StartsWithPipe, ContainsPipe } from './components/view/list-filters.pipe';
+import { StoreModule } from '@ngrx/store';
+import { estimatesReducer, initialStateEst, EstimatesEffects } from '@hcworkspace/persist';
+import { EffectsModule } from '@ngrx/effects';
+import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
+import { UiCommonModule } from '@hcworkspace/ui-common';
+
+import { EstimatesResolverService } from './services/estimates-resolver.service';
+import { UserResolverService } from './services/user-resolver.service';
+import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
+import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
+
+export const estimatesRoutes: Route[] = [
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard],
+    resolve: {
+      EstimatesResolverService,
+      user: UserResolverService
+    }
+  }
+];
+
+@NgModule({
+  imports: [
+    FormsModule,
+    CommonModule,
+    RouterModule,
+    HttpClientModule,
+    UiCommonModule,
+    AngularFontAwesomeModule,
+    StoreModule.forFeature('estimates', estimatesReducer, {
+      initialState: initialStateEst
+    }),
+    EffectsModule.forFeature([EstimatesEffects]),
+    DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule,
+    UtilsCommonModule
+  ],
+  declarations: [
+    EstimatesComponent, CreateComponent, EstimatesnavComponent,
+    ViewComponent, NewestimateComponent, StartsWithPipe, ContainsPipe,
+    EstimateNameComponent,
+    DupestimateComponent
+  ],
+  providers: [EstimatesResolverService, UserResolverService]
+})
+export class EstimatesModule {  }

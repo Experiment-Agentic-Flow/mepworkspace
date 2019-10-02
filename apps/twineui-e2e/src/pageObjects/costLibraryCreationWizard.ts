@@ -41,7 +41,7 @@ export class CostLibraryCreationWizard {
     costCenterChipTexts = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
     removeIcon = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'] div:nth-child(3) mat-icon"));
     costCenterInEditState = element(by.css("text-input[class='chip-edtor']"));
-    ccEditBar = element(by.css("div[class='text-input-div-medium text-input-div-flat-border'][id*='editorBar']"));
+    ccEditBar = element(by.css("div[class='text-input-div-medium text-input-div-border'][id*='editorBar']"));
     ccEditBarErrMsg = element(by.css("div[class='field-error-message'][id*='editorError']"));
     clNameFieldLabel = element(by.id("nameLabel"));
     clNameInputText = element(by.id("name"));
@@ -175,7 +175,7 @@ export class CostLibraryCreationWizard {
     //Method to remove a cost center
     removeACostCenter(costCenterToBeRemoved: string): void {
         const title = costCenterToBeRemoved;
-        const removeIconCostCenter = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "'] div:nth-child(3) mat-icon"));
+        const removeIconCostCenter = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "'] div:nth-child(3) mat-icon"));
         common.clickOnElement(removeIconCostCenter);
     }
 
@@ -350,9 +350,9 @@ export class CostLibraryCreationWizard {
     //Method to ensure the presence of newly added cost center chip
     verifyPresenceOfNewlyAddedCostCenterChip(newCostCenter): void {
         const title = newCostCenter;
-        const costCenter = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "']"));
+        const costCenter = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "']"));
         expect(costCenter.isPresent()).toBeTruthy();
-        const removeIcon = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "'] div mat-icon"));
+        const removeIcon = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "'] div mat-icon"));
         expect(removeIcon.isPresent()).toBeTruthy();
     }
 
