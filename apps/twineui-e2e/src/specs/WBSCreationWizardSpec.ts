@@ -46,96 +46,96 @@ describe('WBS creation', () => {
         browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
     });
 
-    // it('Verify that the UX of step indicator in WBS creation wizard screen 1', () => {
-    //     expect(wbsCreationWizard.stepIndicatorWizard1.isDisplayed()).toBeTruthy();
-    //     common.retrieveColor(wbsCreationWizard.stepIndicatorCircleIcon.first(), "fill", jsonWBSCreationWizard.colourCodeRgb.stepIndicatorSelectedState, jsonWBSCreationWizard.colourCodeRgba.stepIndicatorSelectedState);
-    //     common.retrieveColor(wbsCreationWizard.stepIndicatorCircleIcon.last(), "fill", jsonWBSCreationWizard.colourCodeRgb.stepIndicatorDeselectedState, jsonWBSCreationWizard.colourCodeRgba.stepIndicatorDeselectedState);
-    // });
+    it('Verify that the UX of step indicator in WBS creation wizard screen 1', () => {
+        expect(wbsCreationWizard.stepIndicatorWizard1.isDisplayed()).toBeTruthy();
+        common.retrieveColor(wbsCreationWizard.stepIndicatorCircleIcon.first(), "fill", jsonWBSCreationWizard.colourCodeRgb.stepIndicatorSelectedState, jsonWBSCreationWizard.colourCodeRgba.stepIndicatorSelectedState);
+        common.retrieveColor(wbsCreationWizard.stepIndicatorCircleIcon.last(), "fill", jsonWBSCreationWizard.colourCodeRgb.stepIndicatorDeselectedState, jsonWBSCreationWizard.colourCodeRgba.stepIndicatorDeselectedState);
+    });
 
-    // it("By default, next button should be in enabled state", () => {
-    //     expect(wbsCreationWizard.nextButton.isEnabled()).toBeTruthy();
-    //     common.retrieveColor(wbsCreationWizard.nextButton, "background-color", jsonWBSCreationWizard.colourCodeRgb.ButtonEnabledState, jsonWBSCreationWizard.colourCodeRgba.ButtonEnabledState)
-    // });
+    it("By default, next button should be in enabled state", () => {
+        expect(wbsCreationWizard.nextButton.isEnabled()).toBeTruthy();
+        common.retrieveColor(wbsCreationWizard.nextButton, "background-color", jsonWBSCreationWizard.colourCodeRgb.ButtonEnabledState, jsonWBSCreationWizard.colourCodeRgba.ButtonEnabledState)
+    });
 
-    // it("User should be able to close the WBS creation wizard by clicking on Esc button and libraries landing page should be displayed", () => {
-    //     browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.escText, jsonCommon.buttonText.esc);
-    //     common.clickOnElement(wbsCreationWizard.escIcon);
-    //     browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
-    // });
+    it("User should be able to close the WBS creation wizard by clicking on Esc button and libraries landing page should be displayed", () => {
+        browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.escText, jsonCommon.buttonText.esc);
+        common.clickOnElement(wbsCreationWizard.escIcon);
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
+    });
 
-    // it("Verify that clicking on NEW TABLE button displays the drop down options", () => {
-    //     common.mouseMove(systemLevelTables.newTableButton);
-    //     common.clickOnElement(systemLevelTables.newTableButton);
-    //     expect(systemLevelTables.newTableDropDownList.isDisplayed()).toBeTruthy();
-    // });
+    it("Verify that clicking on NEW TABLE button displays the drop down options", () => {
+        common.mouseMove(systemLevelTables.newTableButton);
+        common.clickOnElement(systemLevelTables.newTableButton);
+        expect(systemLevelTables.newTableDropDownList.isDisplayed()).toBeTruthy();
+    });
 
-    // it("Verify that selecting WBS from new table drop down list navigates to WBS creation wizard screen 1", () => {
-    //     common.clickOnElement(systemLevelTables.newTableDropDownListItems.first());
-    //     browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
-    // });
+    it("Verify that selecting WBS from new table drop down list navigates to WBS creation wizard screen 1", () => {
+        common.clickOnElement(systemLevelTables.newTableDropDownListItems.first());
+        browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
+    });
 
-    // it("User should be able to close the WBS creation wizard by shifting focus to Esc button and hitting ENTER on it", () => {
-    //     wbsCreationWizard.escIcon.sendKeys(protractor.Key.ENTER);
-    //     browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
-    // });
+    it("User should be able to close the WBS creation wizard by shifting focus to Esc button and hitting ENTER on it", () => {
+        wbsCreationWizard.escIcon.sendKeys(protractor.Key.ENTER);
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
+    });
 
-    // it("Verify that clicking on NEW TABLE button displays the drop down options", () => {
-    //     common.mouseMove(systemLevelTables.newTableButton);
-    //     common.clickOnElement(systemLevelTables.newTableButton);
-    //     expect(systemLevelTables.newTableDropDownList.isDisplayed()).toBeTruthy();
-    // });
+    it("Verify that clicking on NEW TABLE button displays the drop down options", () => {
+        common.mouseMove(systemLevelTables.newTableButton);
+        common.clickOnElement(systemLevelTables.newTableButton);
+        expect(systemLevelTables.newTableDropDownList.isDisplayed()).toBeTruthy();
+    });
 
-    // it("Verify that selecting WBS from new table drop down list navigates to WBS creation wizard screen 1", () => {
-    //     common.clickOnElement(systemLevelTables.newTableDropDownListItems.first());
-    //     browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
-    // });
+    it("Verify that selecting WBS from new table drop down list navigates to WBS creation wizard screen 1", () => {
+        common.clickOnElement(systemLevelTables.newTableDropDownListItems.first());
+        browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
+    });
 
-    // it("User should be able to close the WBS creation wizard by shifting focus to Esc button and hitting SPACE on it", () => {
-    //     wbsCreationWizard.escIcon.sendKeys(protractor.Key.SPACE);
-    //     browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
-    // });
+    it("User should be able to close the WBS creation wizard by shifting focus to Esc button and hitting SPACE on it", () => {
+        wbsCreationWizard.escIcon.sendKeys(protractor.Key.SPACE);
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
+    });
 
-    // it("Verify that clicking on NEW TABLE button displays the drop down options", () => {
-    //     common.mouseMove(systemLevelTables.newTableButton);
-    //     common.clickOnElement(systemLevelTables.newTableButton);
-    //     expect(systemLevelTables.newTableDropDownList.isDisplayed()).toBeTruthy();
-    // });
+    it("Verify that clicking on NEW TABLE button displays the drop down options", () => {
+        common.mouseMove(systemLevelTables.newTableButton);
+        common.clickOnElement(systemLevelTables.newTableButton);
+        expect(systemLevelTables.newTableDropDownList.isDisplayed()).toBeTruthy();
+    });
 
-    // it("Verify that selecting WBS from new table drop down list navigates to WBS creation wizard screen 1", () => {
-    //     common.clickOnElement(systemLevelTables.newTableDropDownListItems.first());
-    //     browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
-    // });
+    it("Verify that selecting WBS from new table drop down list navigates to WBS creation wizard screen 1", () => {
+        common.clickOnElement(systemLevelTables.newTableDropDownListItems.first());
+        browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
+    });
 
-    // it("Verify the UX of Create From Template option", () => {
-    //     expect(wbsCreationWizard.createFromTemplateRadioButton.isDisplayed()).toBeTruthy();
-    //     expect(wbsCreationWizard.createFromTemplateText.getText()).toBe(jsonWBSCreationWizard.expectedText.createFromTemplate);
-    //     expect(wbsCreationWizard.createFromTemplateHintText.getText()).toBe(jsonWBSCreationWizard.hintText.createFromTemplate);
-    // });
+    it("Verify the UX of Create From Template option", () => {
+        expect(wbsCreationWizard.createFromTemplateRadioButton.isDisplayed()).toBeTruthy();
+        expect(wbsCreationWizard.createFromTemplateText.getText()).toBe(jsonWBSCreationWizard.expectedText.createFromTemplate);
+        expect(wbsCreationWizard.createFromTemplateHintText.getText()).toBe(jsonWBSCreationWizard.hintText.createFromTemplate);
+    });
 
-    // it("Verify the UX of Import Existing WBS Table option", () => {
-    //     expect(wbsCreationWizard.importExistingWBSTableRadioButton.isDisplayed()).toBeTruthy();
-    //     expect(wbsCreationWizard.importExistingWBSTableText.getText()).toBe(jsonWBSCreationWizard.expectedText.importExistingWBSTable);
-    //     expect(wbsCreationWizard.importExistingWBSTableHintText.getText()).toBe(jsonWBSCreationWizard.hintText.importExistingWBSTable);
-    // });
+    it("Verify the UX of Import Existing WBS Table option", () => {
+        expect(wbsCreationWizard.importExistingWBSTableRadioButton.isDisplayed()).toBeTruthy();
+        expect(wbsCreationWizard.importExistingWBSTableText.getText()).toBe(jsonWBSCreationWizard.expectedText.importExistingWBSTable);
+        expect(wbsCreationWizard.importExistingWBSTableHintText.getText()).toBe(jsonWBSCreationWizard.hintText.importExistingWBSTable);
+    });
 
-    // it("Verify the UX of Create Your Own option", () => {
-    //     expect(wbsCreationWizard.createYourOwnRadioButton.isDisplayed()).toBeTruthy();
-    //     expect(wbsCreationWizard.createYourOwnText.getText()).toBe(jsonWBSCreationWizard.expectedText.createYourOwn);
-    //     expect(wbsCreationWizard.createYourOwnHintText.getText()).toBe(jsonWBSCreationWizard.hintText.createYourOwn);
-    // });
+    it("Verify the UX of Create Your Own option", () => {
+        expect(wbsCreationWizard.createYourOwnRadioButton.isDisplayed()).toBeTruthy();
+        expect(wbsCreationWizard.createYourOwnText.getText()).toBe(jsonWBSCreationWizard.expectedText.createYourOwn);
+        expect(wbsCreationWizard.createYourOwnHintText.getText()).toBe(jsonWBSCreationWizard.hintText.createYourOwn);
+    });
 
-    // it("By default, Create Your Own option should be in selected and other options should be in deselected state", () => {
-    //     common.retrieveColor(wbsCreationWizard.createYourOwnRadioButton, "color", jsonWBSCreationWizard.colourCodeRgb.radioButtonSelectedState, jsonWBSCreationWizard.colourCodeRgba.radioButtonSelectedState);
-    //     common.retrieveColor(wbsCreationWizard.importExistingWBSTableRadioButton, "color", jsonWBSCreationWizard.colourCodeRgb.radioButtonDeselectedState, jsonWBSCreationWizard.colourCodeRgba.radioButtonDeselectedState);
-    //     common.retrieveColor(wbsCreationWizard.createFromTemplateRadioButton, "color", jsonWBSCreationWizard.colourCodeRgb.radioButtonDeselectedState, jsonWBSCreationWizard.colourCodeRgba.radioButtonDeselectedState);
-    // });
+    it("By default, Create Your Own option should be in selected and other options should be in deselected state", () => {
+        common.retrieveColor(wbsCreationWizard.createYourOwnRadioButton, "color", jsonWBSCreationWizard.colourCodeRgb.radioButtonSelectedState, jsonWBSCreationWizard.colourCodeRgba.radioButtonSelectedState);
+        common.retrieveColor(wbsCreationWizard.importExistingWBSTableRadioButton, "color", jsonWBSCreationWizard.colourCodeRgb.radioButtonDeselectedState, jsonWBSCreationWizard.colourCodeRgba.radioButtonDeselectedState);
+        common.retrieveColor(wbsCreationWizard.createFromTemplateRadioButton, "color", jsonWBSCreationWizard.colourCodeRgb.radioButtonDeselectedState, jsonWBSCreationWizard.colourCodeRgba.radioButtonDeselectedState);
+    });
 
-    // it('Clicking on the next button should navigate to WBS creation page 2 from WBS creation page 1', () => {
-    //     wbsCreationWizard.nextButton.click();
-    //     browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
-    // });
+    it('Clicking on the next button to WBS creation page 2 from WBS creation page 1', () => {
+        wbsCreationWizard.nextButton.click();
+        browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
+    });
 
-    // /*************************** WBS Creation Wizard 2 ************************/
+    /*************************** WBS Creation Wizard 2 ************************/
 
     it("User should be able to close the WBS creation wizard by clicking on Esc button and libraries landing page should be displayed", () => {
         common.clickOnElement(wbsCreationWizard.escIcon);
@@ -222,7 +222,7 @@ describe('WBS creation', () => {
     });
 
     it("Verify that once wizard 2 is loaded, WBS name field should have a default WBS name", () => {
-        expect(wbsCreationWizard.wbsNameInputText.getAttribute("ng-reflect-model")).toContain(jsonWBSCreationWizard.expectedText.defaultWBSName);
+        expect(wbsCreationWizard.wbsNameInputText.getAttribute("ng-reflect-model")).toContain(jsonWBSCreationWizard.textInput.defaultWBSName);
     });
 
     it("By default, create button should be in enabled state", () => {
@@ -283,11 +283,7 @@ describe('WBS creation', () => {
         common.borderBottomRed(wbsCreationWizard.wbsNameBorderBottom);
         browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wbsNameErrorMsg, jsonCommon.errorString.maxLength35char);
         expect(wbsCreationWizard.createButton.isEnabled()).toBeFalsy();
-    });
-
-    it("Keystroke should be stopped at 36 upon reaching the max length", () => {
-        wbsCreationWizard.ensureKeystrokeStopsOnReachingMaxLengthPlus1(wbsCreationWizard.wbsNameInputText, wbsCreationWizard.wbsNameBorderBottom, wbsCreationWizard.wbsNameErrorMsg, jsonCommon.errorString.maxLength35char);
-    });
+    })
 
     it("Verify that on clearing a 36th character, Error message displayed for max length under WBS name field should disappear", () => {
         common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 1);
@@ -335,7 +331,7 @@ describe('WBS creation', () => {
 
     it("By default, Hierarchy levels applied should be one", () => {
         expect(wbsCreationWizard.wbsHierarchyInput.getAttribute('ng-reflect-model')).toBe('1');
-        common.retrieveCount(wbsCreationWizard.hierarchyLevelInputText).then(() => {
+        common.retrieveCount(wbsCreationWizard.hierarchyLevelTextBoxes).then(() => {
             expect(MyGlobals.retrievedCount).toBe(1);
         })
     });
@@ -401,141 +397,19 @@ describe('WBS creation', () => {
         wbsCreationWizard.editWBSHierarchyLevels(9);
     });
 
-    // it("WBS hierarchy levels should accept only numbers", () => {
-    //     wbsCreationWizard.unsupportedCharCostCategory(wbsCreationWizard.wbsHierarchyInput, '6');
-    // });
+    it("Existing value should be retained even if the user clears the value and tabs out of the WBS hierarchy levels", () => {
+        common.clearTextUsingBackspace(wbsCreationWizard.wbsHierarchyInput, 1);
+        wbsCreationWizard.wbsNameInputText.click().then(() => {
+            expect(wbsCreationWizard.wbsHierarchyInput.getAttribute('ng-reflect-model')).toBe('6');
+        })
+    });
+
+    it("WBS hierarchy levels should accept only numbers", () => {
+        wbsCreationWizard.unsupportedCharCostCategory(wbsCreationWizard.wbsHierarchyInput, '6');
+    });
 
     it("Max length of WBS hierarchy level text input area should be 1", () => {
         wbsCreationWizard.maxLengthOFWBSHierarchyLevelsTextInputAreaIsOne();
     });
 
-    it("Existing value should be retained even if the user clears the value and tabs out of the WBS hierarchy levels", () => {
-        common.clearTextUsingBackspace(wbsCreationWizard.wbsHierarchyInput, 1);
-        common.borderBottomBlue(wbsCreationWizard.wbsHierarchyInputBar);
-        wbsCreationWizard.wbsNameInputText.click().then(() => {
-            expect(wbsCreationWizard.wbsHierarchyInput.getAttribute('ng-reflect-model')).toBe('1');
-        })
-    });
-
-    it("Newly added hierarchy level textbox should have the cursor focus", () => {
-        wbsCreationWizard.plusSpinner.click();
-        common.borderBottomBlue(wbsCreationWizard.hierarchyLevelTextBoxes.get(1));
-        expect(wbsCreationWizard.hierarchyLevelInputText.count()).toEqual(2);
-    });
-
-    it("Hierarchy level textboxes should be user editable", () => {
-        wbsCreationWizard.levelNameTextInputFieldShouldBeUserEditable(0, jsonWBSCreationWizard.expectedText.defaultLevelNames[1], jsonWBSCreationWizard.expectedText.defaultLevelNames[1], 1, 8);
-    });
-
-    it("Duplicate WBS level should not permitted", () => {
-        wbsCreationWizard.ensureDuplicateWBSLevelNotPermitted(wbsCreationWizard.hierarchyLevelTextBoxes.first(), wbsCreationWizard.hierarchyLevelInputError.first());
-    });
-
-    it("User should be allowed to decrement the hierarchy level by clicking on the minus spinner when there is an error message in any of the hierarchy level", () => {
-        wbsCreationWizard.minusSpinner.click();
-        common.borderBottomWhite(wbsCreationWizard.hierarchyLevelTextBoxes.first());
-        expect(wbsCreationWizard.hierarchyLevelInputText.count()).toEqual(1);
-        wbsCreationWizard.ensureCreateButtonAndWBSHierarchyInputAreEnabled();
-        expect(wbsCreationWizard.hierarchyLevelInputText.first().getAttribute("ng-reflect-model")).toBe(jsonWBSCreationWizard.expectedText.defaultLevelNames[1]);
-    })
-
-    it("Check for level name uniqueness has to be made as soon as the user clicks on the plus spinner", () => {
-        wbsCreationWizard.plusSpinner.click();
-        expect(wbsCreationWizard.hierarchyLevelInputText.count()).toEqual(2);
-        expect(wbsCreationWizard.hierarchyLevelInputText.get(1).getAttribute("ng-reflect-model")).toBe(jsonWBSCreationWizard.expectedText.defaultLevelNames[1]);
-        wbsCreationWizard.ensureDuplicateWBSLevelNotPermitted(wbsCreationWizard.hierarchyLevelTextBoxes.get(1), wbsCreationWizard.hierarchyLevelInputError.first());
-    })
-
-    it("User should be allowed to decrement the hierarchy level by shifting the tab focus to the minus spinner when there is an error message in any of the hierarchy level", () => {
-        // browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.ENTER)
-        wbsCreationWizard.minusSpinner.click();
-        common.borderBottomWhite(wbsCreationWizard.hierarchyLevelTextBoxes.first());
-        expect(wbsCreationWizard.hierarchyLevelInputText.count()).toEqual(1);
-        wbsCreationWizard.ensureCreateButtonAndWBSHierarchyInputAreEnabled();
-        expect(wbsCreationWizard.hierarchyLevelInputText.first().getAttribute("ng-reflect-model")).toBe(jsonWBSCreationWizard.expectedText.defaultLevelNames[1]);
-        console.log("Execute this test case manually");
-    });
-
-    it("Upon clearing the existing name, revert to the dafault level name on focus out", () => {
-        common.clearTextUsingBackspace(wbsCreationWizard.hierarchyLevelInputText.get(0), 8);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-        common.retrieveElementAttributeValueAndCompareItWithExpected(wbsCreationWizard.hierarchyLevelInputText.get(0), "ng-reflect-model", jsonWBSCreationWizard.expectedText.defaultLevelNames[0])
-    });
-
-    it("Check for level name uniqueness has to be made when the user enters a numeric input and tabs out of it", async () => {
-        await wbsCreationWizard.addNewLevel(2, 1, jsonWBSCreationWizard.expectedText.defaultLevelNames[1]);
-        wbsCreationWizard.duplicateLevelNameCheckInNumericInput();
-    });
-
-    it("User should be allowed to access other components in the page when there is an error in hierarchy level container", () => {
-        wbsCreationWizard.ensureFocusIsNotRetainedWhenThereIsAFieldError();
-    });
-
-    it("Leading and trailing spaces should be trimmed as soon as the user tabs out of hierarchy level textbox", () => {
-        wbsCreationWizard.levelNameTextInputFieldShouldBeUserEditable(1, jsonWBSCreationWizard.textInput.leadingAndTrailingSpace, jsonWBSCreationWizard.expectedText.defaultLevelNames[3], 2)
-        wbsCreationWizard.ensureDuplicateWBSLevelNotPermitted(wbsCreationWizard.hierarchyLevelTextBoxes.get(1), wbsCreationWizard.hierarchyLevelInputError.first());
-    })
-
-    it("Hierarchy level names should be case insensitive", () => {
-        common.clearTextUsingBackspace(wbsCreationWizard.hierarchyLevelInputText.get(1), 6);
-        common.borderBottomBlue(wbsCreationWizard.hierarchyLevelTextBoxes.get(1));
-        browser.driver.switchTo().activeElement().sendKeys(jsonWBSCreationWizard.textInput.caseInsensitive);
-        wbsCreationWizard.ensureDuplicateWBSLevelNotPermitted(wbsCreationWizard.hierarchyLevelTextBoxes.get(1), wbsCreationWizard.hierarchyLevelInputError.first());
-    });
-
-    it("Upon clearing the existing name, revert to the dafault level name on focus out", () => {
-        common.clearTextUsingBackspace(wbsCreationWizard.hierarchyLevelInputText.get(1), 8);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-        common.retrieveElementAttributeValueAndCompareItWithExpected(wbsCreationWizard.hierarchyLevelInputText.get(1), "ng-reflect-model", jsonWBSCreationWizard.expectedText.defaultLevelNames[1])
-        common.borderBottomBlue(wbsCreationWizard.hierarchyLevelTextBoxes.get(2));
-    });
-
-    it("User should be allowed to decrement the hierarchy level count by entering a minimum applicable value in the WBS Hierarchy Levels numeric field", () => {
-        common.clearTextUsingBackspace(wbsCreationWizard.wbsHierarchyInput, 1);
-        browser.driver.switchTo().activeElement().sendKeys(1, protractor.Key.TAB);
-        expect(wbsCreationWizard.hierarchyLevelInputText.count()).toEqual(1);
-    })
-
-    // // it("User should not be allowed to access plus spinner when there is an error in hierarchy level container", () => {
-    // //     wbsCreationWizard.plusSpinner.click();
-    // //     expect(wbsCreationWizard.hierarchyLevelInputText.count()).toEqual(4);
-    // // });
-
-    it("Each newly added hierarchy level text input box should have a default level name", () => {
-        wbsCreationWizard.newlyAddedLevelsShouldHaveDefaultLevelNames();
-    });
-
-    it("Hierarchy level text input field can be 35 characters long", () => {
-        wbsCreationWizard.hierarchyLevelInputText.first().sendKeys(protractor.Key.BACK_SPACE, jsonCommon.textBoxInput.input35Characters);
-        common.borderBottomBlue(wbsCreationWizard.hierarchyLevelTextBoxes.first());
-    });
-
-    it("Hierarchy level text input field must be no more than 35 characters long", () => {
-        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
-        common.borderBottomRed(wbsCreationWizard.hierarchyLevelTextBoxes.first());
-        browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.hierarchyLevelInputError.first(), jsonCommon.errorString.maxLength35char);
-        expect(wbsCreationWizard.createButton.isEnabled()).toBeFalsy();
-        expect(wbsCreationWizard.wbsHierarchyInput.isEnabled()).toBeFalsy();
-    });
-
-    it("Keystroke should be stopped at 36 upon reaching the max length", () => {
-        wbsCreationWizard.ensureKeystrokeStopsOnReachingMaxLengthPlus1(wbsCreationWizard.hierarchyLevelInputText.first(), wbsCreationWizard.hierarchyLevelTextBoxes.first(), wbsCreationWizard.hierarchyLevelInputError.first(), jsonCommon.errorString.maxLength35char);
-        expect(this.wbsHierarchyInput.isEnabled()).toBeFalsy();
-    });
-
-    it("Max length error message should disappear upon clearing the 36th character", () => {
-        common.clearTextUsingBackspace(wbsCreationWizard.hierarchyLevelInputText.first(), 1);
-        common.borderBottomBlue(wbsCreationWizard.hierarchyLevelTextBoxes.first());
-        wbsCreationWizard.ensureCreateButtonAndWBSHierarchyInputAreEnabled();
-    });
-
-    it("Hierarchy level text input field should accept alphanumeric text", () => {
-        wbsCreationWizard.levelNameTextInputFieldShouldBeUserEditable(1, jsonCommon.textBoxInput.inputAlphanumeric, jsonCommon.textBoxInput.inputAlphanumeric, 2, 8)
-        expect(wbsCreationWizard.hierarchyLevelInputError.count()).toBe(0);
-    });
-
-    it("Hierarchy level text input field should accept all the special characters", () => {
-        wbsCreationWizard.levelNameTextInputFieldShouldBeUserEditable(2, jsonCommon.textBoxInput.specialCharacters, jsonCommon.textBoxInput.specialCharacters, 3, 8);
-        expect(wbsCreationWizard.hierarchyLevelInputError.count()).toBe(0);
-    });
 });

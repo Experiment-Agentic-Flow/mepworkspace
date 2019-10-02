@@ -1,5 +1,16 @@
 import { Directive, Input, Renderer2, ElementRef, OnChanges, SimpleChanges } from '@angular/core';
 
+const svg =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"> ' +
+  '<circle ' +
+  'cx="50" cy="50" fill="none" stroke="#ff8b00" stroke-width="7" r="45" ' +
+  'stroke-dasharray="212 72"> ' +
+  '<animateTransform ' +
+  'attributeName="transform" type="rotate" calcMode="paced" ' +
+  'values="0 50 50;360 50 50" dur="0.8s" repeatCount="indefinite"> ' +
+  '</animateTransform> ' +
+  '</circle> ' +
+  '</svg>';
 
 @Directive({
   selector: '[mepBusy]'
@@ -29,10 +40,9 @@ export class BusyDirective implements OnChanges {
       bottom: '5px',
       right: '5px',
       zIndex: '10001',
-      backgroundImage: `url('/assets/images/yellowSpinner.gif')`,
+      backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`,
       backgroundRepeat: 'no-repeat',
-      backgroundPositionX: '50%',
-      backgroundSize: 'contain'
+      backgroundPositionX: '50%'
     });
 
     this.setSpinnerSize(this.mepBusySize);
