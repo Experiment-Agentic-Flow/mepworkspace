@@ -20,8 +20,9 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  @ViewChild('fitting', { static: true }) fittingDropdown: DxSelectBoxComponent;
-  @ViewChild('discipline', { static: true })
+  @ViewChild('fitting', { static: false })
+  fittingDropdown: DxSelectBoxComponent;
+  @ViewChild('discipline', { static: false })
   disciplineDropdown: DxSelectBoxComponent;
 
   categories: FilterItem[] = [];
