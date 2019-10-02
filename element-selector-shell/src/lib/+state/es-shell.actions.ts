@@ -6,15 +6,29 @@ import { createAction, props } from '@ngrx/store';
 
 import {
   Property,
-  Manufacturer
+  Manufacturer,
+  FilterItem
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
+
+/**
+ * Initiliaze Filters action
+ */
+export const initiliazeFilters = createAction('[Filters] Init filters');
 
 /** Initiliaze Tree View Action */
 export const InitiliazeTreeView = createAction('[TreeView] InitiliazeValues');
 
 /** Load Fail Action */
 export const LoadFail = createAction('Errors', props<{ newError: any }>());
+
+/**
+ * Load Categories Success action
+ */
+export const loadFittingsSuccess = createAction(
+  '[Filters] Load fittings Success',
+  props<{ fittingsList: FilterItem[]; newFitting: string }>()
+);
 
 /** Change Discipline Action */
 export const changeDiscipline = createAction(
