@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { JsonPatch } from '../../CrudService';
 
 export enum SystemwbsesActionTypes {
   LoadSystemwbses = '[Systemwbses] Load Systemwbses',
@@ -8,8 +9,13 @@ export enum SystemwbsesActionTypes {
 
   CreateWbsType = '[Wbses] Create Wbses',
   WbsTypeCreateError = '[Wbses] Wbses Create Error',
-  WbsTypeCreated = '[Wbses] Wbses Created',
-  SelectWbs = '[Wbs]Select Wbs'
+  WbsTypesSelected = '[Wbs]WbsTypes Selected',
+  SelectWbsTypes ='[Wbs]Select WbsTypes',
+  ClearSelectedWbsTypes = '[Wbs] Clear Selected WbsTypes',
+
+  UpdateWbsType = '[Wbs] Update WbsType',
+  WbsTypeUpdated = '[Wbs] Wbstype Updated',
+  WbsTypeUpdateError = '[Wbs] WbsType Update Error'
 }
 
 export class LoadSystemwbses implements Action {
@@ -36,16 +42,36 @@ export class WbsTypeCreateError implements Action {
   constructor(public payload: any) {}
 }
 
-export class WbsTypeCreated implements Action {
-  readonly type = SystemwbsesActionTypes.WbsTypeCreated;
-  constructor(public payload: WbsTypeDto[]) {
-    var i = 0;
+export class WbsTypesSelected implements Action {
+  readonly type = SystemwbsesActionTypes.WbsTypesSelected;
+  constructor(public payload: any[]) {
+
   }
 }
 
-export class SelectWbs implements Action {
-  readonly type = SystemwbsesActionTypes.SelectWbs;
+export class UpdateWbsType implements Action {
+  readonly type = SystemwbsesActionTypes.UpdateWbsType;
+  constructor(public id: string, public patch: JsonPatch) {}
+}
+
+export class WbsTypeUpdateError implements Action {
+  readonly type = SystemwbsesActionTypes.WbsTypeUpdateError;
+  constructor(public payload: any) {}
+}
+
+export class WbsTypeUpdated implements Action {
+  readonly type = SystemwbsesActionTypes.WbsTypeUpdated;
+  constructor(public payload: WbsTypeDto){}
+}
+
+export class SelectWbsTypes implements Action{
+  readonly type = SystemwbsesActionTypes.SelectWbsTypes;
   constructor(public payload: string) {}
+}
+
+export class ClearSelectedWbsTypes implements Action{
+  readonly type = SystemwbsesActionTypes.ClearSelectedWbsTypes;
+  constructor() {}
 }
 
 export type SystemwbsesAction =
@@ -53,9 +79,14 @@ export type SystemwbsesAction =
   | SystemwbsesLoaded
   | SystemwbsesLoadError
   | CreateWbsType
-  | WbsTypeCreated
   | WbsTypeCreateError
-  | SelectWbs;
+  | WbsTypesSelected
+  | UpdateWbsType
+  | WbsTypeUpdateError
+  | SelectWbsTypes
+  | ClearSelectedWbsTypes
+  |WbsTypeUpdated;
+
 
 export const fromSystemwbsesActions = {
   LoadSystemwbses,
@@ -63,6 +94,10 @@ export const fromSystemwbsesActions = {
   SystemwbsesLoadError,
   CreateWbsType,
   WbsTypeCreateError,
-  WbsTypeCreated,
-  SelectWbs
+  WbsTypesSelected,
+  SelectWbsTypes,
+  WbsTypeUpdateError,
+  UpdateWbsType,
+  ClearSelectedWbsTypes,
+  WbsTypeUpdated
 };

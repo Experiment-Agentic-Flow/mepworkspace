@@ -4,6 +4,7 @@ import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -20,6 +21,8 @@ export class EstimatesFacade {
   selectedEstimates$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
 
   selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));
+
+  isSelectedEstimateImperial$ = this.store.pipe(select(estimatesQuery.getIsSelectedEstimateImperial));
 
   selectedEstimatePhysicalDrawings$ = this.store.select(estimatesQuery.getSelectedEstimatePhysicalDrawings);
 
@@ -57,4 +60,26 @@ export class EstimatesFacade {
    raiseApiError(errorMessage: any) {
     this.store.dispatch(new ApiErrorEstimates(errorMessage));
   }
+
+  private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
+
+  setEstimateCreatePopupVisibleStatus(status: boolean) {
+    this.EstimateCreatePopupVisible.next(status)
+  }
+
+  private EstimateEditPopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateEditPopupVisibleStatus$ = this.EstimateEditPopupVisible.asObservable();
+
+  setEstimateEditPopupVisibleStatus(status: boolean) {
+    this.EstimateEditPopupVisible.next(status);
+  }
+
+  private EstimateDuplicatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateDuplicatePopupVisibleStatus$ = this.EstimateDuplicatePopupVisible.asObservable();
+
+  setEstimateDuplicatePopupVisibleStatus(status: boolean) {
+    this.EstimateDuplicatePopupVisible.next(status);
+  }
+
 }

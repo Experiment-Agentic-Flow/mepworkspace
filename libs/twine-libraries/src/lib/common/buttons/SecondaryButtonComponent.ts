@@ -1,4 +1,4 @@
-import { Component, Input } from "@angular/core"
+import { Component } from "@angular/core"
 import { LocalizationManager } from "../localization/LocalizationManager"
 import { TextButton } from "./TextButton"
 
@@ -12,8 +12,6 @@ import { TextButton } from "./TextButton"
     ]
 })
 export class SecondaryButtonComponent extends TextButton {
-    @Input() isButtonMedium: boolean = false;
-
     ngOnInit() {
         if (!this.text) {
             // Default button text

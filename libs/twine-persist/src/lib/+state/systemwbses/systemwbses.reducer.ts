@@ -1,4 +1,5 @@
 import { SystemwbsesAction, SystemwbsesActionTypes } from './systemwbses.actions';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 export const SYSTEMWBSES_FEATURE_KEY = 'systemwbses';
 
@@ -19,19 +20,40 @@ export interface WbsTypeEntity {
   parentWorkBreakDownTypeId: string;
   rootWorkBreakDownTypeId: string;
   isJobCostCategory: boolean;
+  wbses: WbsEntities;
+  lastModified: Date;
+  createdBy: string;
+  created: Date;
+  isOnline: boolean;
+  lastModifiedBy: string;
+}
+
+export interface WbsEntity {
+  id: string;
+  libraryId: string;
+  code: string;
+  name: string;
+  quantity: string;
+  unit: string;
+  parentWorkBreakDownId: string;
+  workBreakDownTypeId: string;
+  lastModified: Date;
+  lastModifiedBy: string;
+  cretaedBy: string;
+  created: Date;
 }
 
 export interface WbsTypeEntities extends Array<WbsTypeEntity> {}
 
+export interface WbsEntities extends Array<WbsEntity> {}
+
 export interface SystemwbsesState {
   wbsTypeList: WbsTypeEntities; // list of Systemwbses; analogous to a sql normalized table
-  selectedId?: string | number; // which Systemwbses record has been selected
   loaded: boolean; // has the Systemwbses list been loaded
   error?: any; // last none error (if any)
   // Which wbs is just created? It's different than selectedId
-  createdId?: string[] | number | string;
-  createdWbsType?: WbsTypeEntities;
-  isNew: boolean;
+  selectedWbsTypes?: WbsTypeEntities;
+  updated?: WbsTypeEntity | WbsTypeDto;
 }
 
 export interface SystemwbsesPartialState {
@@ -40,8 +62,7 @@ export interface SystemwbsesPartialState {
 
 export const initialSystemWbsesState: SystemwbsesState = {
   wbsTypeList: [],
-  loaded: false,
-  isNew: false
+  loaded: false
 };
 
 export function systemwbsesReducer(
@@ -53,35 +74,45 @@ export function systemwbsesReducer(
       state = {
         ...state,
         wbsTypeList: action.payload,
-        loaded: true
-      };
-      break;
-    }
-    case SystemwbsesActionTypes.WbsTypeCreated: {
-      state = {
-        ...state,
-        wbsTypeList: [...state.wbsTypeList, ...action.payload],
-        createdId: action.payload.map(i => i.rootWorkBreakDownTypeId)[0],
-        createdWbsType: action.payload,
-        selectedId: null
+        loaded: true,
+        selectedWbsTypes: null,
+        updated: null,
+        error: null
       };
       break;
     }
     case SystemwbsesActionTypes.WbsTypeCreateError: {
       state = {
         ...state,
-        //wbsTypeList: [...state.wbsTypeList, action.payload],
-        //createdId: action.payload.map(i => i.rootWorkBreakDownTypeId)[0],
-        error: action.payload
+        error: action.payload,
+        selectedWbsTypes: null,
+        updated: null
       };
       break;
     }
-    case SystemwbsesActionTypes.SelectWbs: {
+    case SystemwbsesActionTypes.WbsTypesSelected: {
       state = {
         ...state,
-        createdId: null,
-        createdWbsType: null,
-        selectedId: action.payload
+        selectedWbsTypes: action.payload,
+        updated: null,
+        error: null
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.WbsTypeUpdated: {
+      state = {
+        ...state,
+        updated: action.payload,
+        error: null
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.ClearSelectedWbsTypes: {
+      state = {
+        ...state,
+        selectedWbsTypes: null,
+        updated: null,
+        error: null
       };
       break;
     }

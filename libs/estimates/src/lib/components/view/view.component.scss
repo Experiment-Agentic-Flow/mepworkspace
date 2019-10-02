@@ -228,3 +228,10 @@ i.clickable {
         }
     }
 }
+
+.imageScaleContainer.rotated-image > div > img {
+    width: 60%;
+    height: 167%;
+    margin-top: -20%;
+    margin-left: 20%;
+}

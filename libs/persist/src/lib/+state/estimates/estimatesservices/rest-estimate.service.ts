@@ -1,8 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
 
@@ -26,8 +25,8 @@ export class RestEstimateService {
   }
 
   getFirstDrawingForEstimate(estimateId: string) {
-    return this.httpClient.get<[{ estimateId: string, thumbnailPath: string }]>(`${this.env.drawingsURI}/drawing/list/${estimateId}/1`).pipe(
-      map(drawings => drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null })
+    return this.httpClient.get<[{ estimateId: string, thumbnailPath: string, rotation: number }]>(`${this.env.drawingsURI}/drawing/list/${estimateId}/1`).pipe(
+      map(drawings => drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null, rotation: null })
     );
   }
 

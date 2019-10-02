@@ -12,14 +12,7 @@ const getError = createSelector(
   getSystemwbsesState,
   (state: SystemwbsesState) => state.error
 );
-const getCreatedId = createSelector(
-  getSystemwbsesState,
-  (state: SystemwbsesState) => state.createdId
-);
-const getCreatedWbsType = createSelector(
-  getSystemwbsesState,
-  (state: SystemwbsesState) => state.createdWbsType
-);
+
 const getAllSystemwbses = createSelector(
   getSystemwbsesState,
   getLoaded,
@@ -27,25 +20,19 @@ const getAllSystemwbses = createSelector(
     return isLoaded ? state.wbsTypeList : [];
   }
 );
-const getSelectedId = createSelector(
+
+const getSelectedWbsTypes = createSelector(
   getSystemwbsesState,
-  (state: SystemwbsesState) => state.selectedId
+  (state: SystemwbsesState) => state.selectedWbsTypes
 );
-const getSelectedSystemwbses = createSelector(
-  getAllSystemwbses,
-  getSelectedId,
-  (systemwbses, id) => {
-    const result:WbsTypeEntities = systemwbses.filter(it => it.rootWorkBreakDownTypeId === id);
-    return result;
-  }
-);
+
+const getUpdated = createSelector(getSystemwbsesState,
+  (state: SystemwbsesState) => state.updated);
 
 export const systemwbsesQuery = {
   getLoaded,
   getError,
   getAllSystemwbses,
-  getSelectedSystemwbses,
-  getCreatedId,
-  getCreatedWbsType,
-  getSelectedId
+  getSelectedWbsTypes,
+  getUpdated
 };
