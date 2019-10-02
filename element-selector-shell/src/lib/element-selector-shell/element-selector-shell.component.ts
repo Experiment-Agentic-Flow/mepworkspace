@@ -57,9 +57,11 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
       this.currentError = JSON.stringify(data);
       this.serializeOutputData();
       const boundObjectSetErrorMethod = 'setErrorCode';
-      window[this.boundObjectName][boundObjectSetErrorMethod](
-        this.currentError
-      );
+      if (window[this.boundObjectName]) {
+        window[this.boundObjectName][boundObjectSetErrorMethod](
+          this.currentError
+        );
+      }
       this.handlerService.handleError(data);
     });
 
