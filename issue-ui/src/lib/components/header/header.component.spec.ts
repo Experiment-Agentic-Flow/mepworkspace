@@ -5,6 +5,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { HeaderComponent } from './header.component';
+import { DxButtonModule } from 'devextreme-angular/ui/button';
+import { PipeTransform, Pipe } from '@angular/core';
 
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
@@ -12,7 +14,8 @@ describe('HeaderComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ HeaderComponent ]
+      declarations: [ HeaderComponent, TranslatePipeMock ],
+      imports: [ DxButtonModule ],
     })
     .compileComponents();
   }));
@@ -27,3 +30,12 @@ describe('HeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 });
+
+@Pipe({ name: 'translate' })
+export class TranslatePipeMock implements PipeTransform {
+  public name = 'translate';
+
+  public transform(query: string, ...args: any[]): any {
+    return query;
+  }
+}

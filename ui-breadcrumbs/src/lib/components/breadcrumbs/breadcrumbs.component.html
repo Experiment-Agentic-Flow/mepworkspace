@@ -1,0 +1,25 @@
+<div class="breadcrumb-container">
+  <div class="container">
+    <ol class="breadcrumb">
+      <li
+        *ngFor="let breadcrumb of breadcrumbs.breadcrumbLevels"
+        class="float-left"
+      >
+        <fa name="angle-right" size="lg" class="angle-right"></fa>
+
+        <a *ngIf="breadcrumb.url" [routerLink]="breadcrumb.url">
+          {{ breadcrumb.label }}
+        </a>
+
+        <span *ngIf="!breadcrumb.url">
+          {{ breadcrumb.label }}
+        </span>
+      </li>
+      <li *ngIf="breadcrumbs.overviewPage.label" class="float-right ml-a">
+        <a [routerLink]="breadcrumbs.overviewPage.url">
+          {{ breadcrumbs.overviewPage.label }}
+        </a>
+      </li>
+    </ol>
+  </div>
+</div>
