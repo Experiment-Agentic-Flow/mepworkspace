@@ -136,8 +136,6 @@ export class Common {
         })
     }
 
-    
-
     mouseDown(ele): void {
         browser.getCapabilities().then((capabilities) => {
             const browserName = capabilities.get('browserName');
@@ -298,8 +296,7 @@ export class Common {
 
     //Method to clear text using keyboard action
     clearTextUsingBackspace(ele, charCount): void {
-        for (let i = charCount; i > 0; i--) {
-            browser.sleep(2000);
+        for (let i = charCount; i >= 0; i--) {
             ele.sendKeys(protractor.Key.BACK_SPACE);
         }
     }
