@@ -20,16 +20,7 @@
     "expectedText": {
         "createFromTemplate": "Create From Template",
         "importExistingWBSTable": "Import Existing WBS Table",
-        "createYourOwn": "Create Your Own",
-        "defaultWBSName": "Work Breakdown Structure",
-        "defaultLevelNames": [ 
-            "Level 1",
-            "Level 2",
-            "Level 3",
-            "Level 4",
-            "Level 5",
-            "Level 6",
-            "Level 7" ]
+        "createYourOwn": "Create Your Own"
     },
     "hintText": {
         "createFromTemplate": "We've provided some templates of the most common types of Work Breakdown Structures to help get you started.",
@@ -43,13 +34,10 @@
         "wbsHierarchyLevel1": "Hierarchy Level 1"
     },
     "textInput": {
-        "newLevelName": "Division",
-        "caseInsensitive": "EVEL 4",
-        "leadingAndTrailingSpace": "     Level 4     "
+        "defaultWBSName": "Work Breakdown Structure"
     },
     "errorString": {
         "maxLevel": "Maximum supported levels 7 reached",
-        "duplicationErrorWBSName": "Duplicate WBS names not permitted",
-        "duplicateLevel": "Duplicate WBS level not permitted"
+        "duplicationErrorWBSName": "Duplicate WBS names not permitted"
     }
 }

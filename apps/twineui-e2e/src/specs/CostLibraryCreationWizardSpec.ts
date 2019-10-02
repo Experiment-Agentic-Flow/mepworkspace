@@ -250,7 +250,7 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("User should be allowed to access other components in the page when there is an error message in cost center field", () => {
-        common.clickOnElement(costLibraryCreationWizard.wbschips.last());
+        common.clickOnElement(wbsChip1);
         costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColorRgb, selectedChipBgColorRgba, wbsChipText1, selectedChipTextColorRgb, selectedChipTextColorRgba);
     })
 
