@@ -1,6 +1,6 @@
 <form id="formEstimate">
   <dx-form #estimateForm [formData]="estimateViewModel" [showColonAfterLabel]="false" labelLocation="top"
-    [showValidationSummary]="true" validationGroup="estimateData">
+    [showValidationSummary]="true" validationGroup="estimateData"> 
 
     <dxi-item dataField="id" [visible]="false">
       <dxo-label [visible]="false"></dxo-label>
@@ -27,8 +27,9 @@
 
     <dxi-item dataField="dueDate" cssClass="form-row" editorType="dxDateBox" [label]="{text: 'Bid date & time'}"
       [editorOptions]="{ placeholder: 'Select', type: 'datetime', width: '100%', invalidDateMessage: 'The date must have the following format: mm/dd/yyyy' }">
-      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackDateRangeValid"
-        [(message)]="dateInvalidMessage">
+      <!-- <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate" message="Bid date is out of range."></dxi-validation-rule> -->
+      <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate"
+        message="Bid date must be today or greater and within a year">
       </dxi-validation-rule>
     </dxi-item>
 

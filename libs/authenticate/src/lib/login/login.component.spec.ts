@@ -147,9 +147,7 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
       expect(authFacadeSpy).toHaveBeenCalled();
     });
 
-    // NOTE: This test is being disabled for now in order to get MCAA Phase 1 done.
-    //       Will need revisiting for Phase 2, as it occasionally fails (works when it's the only test though!)
-    xit('should Not call authFacade.authenticateMcaaToken() when an invalid cookie is parsed', () => {
+    it('should Not call authFacade.authenticateMcaaToken() when an invalid cookie is parsed', () => {
       fixture = TestBed.createComponent(LoginComponent);
       component = fixture.componentInstance;
       cookieServiceMock.get.and.returnValue('');
