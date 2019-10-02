@@ -61,8 +61,7 @@ describe('BusyDirective', () => {
         backgroundRepeat: 'no-repeat',
         backgroundPositionX: '50%',
         transform: 'translate(-50%, -50%)',
-        display: 'none', 
-        backgroundSize: 'contain'
+        display: 'none'
       });
     });
   });
