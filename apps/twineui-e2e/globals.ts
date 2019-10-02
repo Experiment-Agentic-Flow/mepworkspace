@@ -42,7 +42,7 @@ export class MyGlobals {
     static cCenterName = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
-    retrievedWBSLevelTextBoxNames = new Array();
+    existingLevelNamesList = new Array();
     sortedasc = new Array();
     sorteddsc = new Array();
     retrievedOrderAscending = new Array();
