@@ -2,7 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'mep-issue-ui',
@@ -11,9 +12,12 @@ import { Component, OnInit } from '@angular/core';
 })
 export class IssueUiComponent implements OnInit {
 
-  constructor() { }
+  @Input() language = 'en';
+
+  constructor(private translate: TranslateService) { }
 
   ngOnInit() {
+    this.translate.setDefaultLang(this.language);
   }
 
 }
