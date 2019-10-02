@@ -8,6 +8,7 @@ export class McaaAuthService {
   constructor(private authConfig: AuthConfig, private httpClient: HttpClient) { }
 
   isTokenValid(token: string): Observable<boolean> {
-    return this.httpClient.post<boolean>(`${this.authConfig.mcaaWebLemURI}/members/member/${token}`, null);
+    const encodedToken = encodeURIComponent(token);
+    return this.httpClient.post<boolean>(`${this.authConfig.mcaaWebLemURI}/members/member/${encodedToken}`, null);
   }
 }
