@@ -6,6 +6,7 @@ import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CredentialService, C
          CloseoutActionTypes, TakeoffActionTypes } from '@hcworkspace/persist';
 import { Action } from '@ngrx/store';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
+import { environment } from '../../environments/environment';
 
 
 @Injectable()
@@ -64,17 +65,11 @@ export class OrchestrationEffects {
     ofType(LicenseActionTypes.TrialRequestError),
     tap(() => {
       this.router.navigate(['licenseError']),
-        window.open('https://ecom-prd.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart', '_blank');
+      window.open(environment.trimbleEcom, '_blank');
     })
   )
 
 
-   //please keep
-  // @Effect(  {dispatch: false})
-  // createTrialError$ = this.actions$.pipe(
-  //   ofType(LicenseActionTypes.TrialRequestError),
-  //   tap(() => this.router.navigate(['licenseError']))
-  // )
 
   @Effect({ dispatch: false })
   apiError$ = this.actions$.pipe(

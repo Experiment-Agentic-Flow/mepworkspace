@@ -14,7 +14,7 @@ import { TextInputLogic } from "./TextInputLogic"
 })
 export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
-    @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static:false }) input: ElementRef;
+    @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: false }) input: ElementRef;
 
     @Input() id: string;
     // TODO: Wrap A6's FormControl inside TIL
@@ -24,7 +24,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() maxLength: number;
     @Input() disabled: boolean;
     @Input() isReadOnly: boolean = false;
-    
+
     // Event
     @Input() escapeKeyReverts: boolean = false;
     @Input() restoreFocusOnError: boolean = true;
@@ -63,8 +63,10 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     get liveBorderBottom() {
         if (this.textInput.hasError)
             return "2px solid #E72B2D";
-        else if (this.textInput.focused)
+        else if (this.textInput.focused && ! this.isReadOnly)
             return "2px solid #009AD9";
+        else if (this.textInput.focused && this.isReadOnly)
+            return "2px solid #C0D9D9";
         else if (!this.isCssNoBorder)
             return "1px solid #EAEAEF";
 
@@ -72,8 +74,12 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     get liveBackgroundColor() {
-        if (this.disabled)
+        if (this.disabled){
             return "#F9F9FB";
+        }
+        else if (this.inheritBackground) {
+            return "inherit";
+        }
 
         return "white";
     }
@@ -120,17 +126,17 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         // For ellipsis input to work on Edge
         // https://github.com/OfficeDev/office-ui-fabric-react/issues/831
         const input = document.getElementById(this.id) as HTMLInputElement;
-        input.readOnly = ! newFocusState || this.isReadOnly;
+        input.readOnly = !newFocusState || this.isReadOnly;
     }
 
     autoFocus(initValue: boolean) {
-        if (initValue){
+        if (initValue) {
             this.textInput.setInitialValue("");
         }
 
         setTimeout(() => {
             const input = document.getElementById(this.id) as HTMLInputElement;
-            if (input){
+            if (input) {
                 input.focus();
             }
         }, 250);
@@ -183,14 +189,11 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             this.textInput.tabDown = true;
             this.validateBlurAndClearFocus();
 
-            if (this.textInput.hasError) {
+            if (this.textInput.hasError && this.restoreFocusOnError) {
                 // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
-                // if (this.restoreFocusOnError) {
-                //     setTimeout(() => me.focus(), 100);
-                // }
-                event.preventDefault();
-                event.stopPropagation();
-                this.onFocus();
+                    event.preventDefault();
+                    event.stopPropagation();
+                    this.onFocus();
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted

@@ -37,6 +37,7 @@
         "defaultWBSName": "Work Breakdown Structure"
     },
     "errorString": {
-        "maxLevel": "Maximum supported levels 7 reached"
+        "maxLevel": "Maximum supported levels 7 reached",
+        "duplicationErrorWBSName": "Duplicate WBS names not permitted"
     }
 }

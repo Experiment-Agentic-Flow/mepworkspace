@@ -3,13 +3,16 @@ import { protractor } from 'protractor/built/ptor';
 import { Common } from '../utils/common.util';
 import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
+import { SystemLevelTables } from './systemLevelTable';
 
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const myGlobals = new MyGlobals();
+const systemLevelTables = new SystemLevelTables();
 
 const jsonWBSCreationWizard = require('../testData/wbsCreationWizardData.json')
 const firefoxSupport = require('../../../../node_modules/protractor-firefox-support/support.js')
+
 
 export class WBSCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
@@ -31,7 +34,7 @@ export class WBSCreationWizard {
     wizard2Header = element(by.id("wizard2-title"));
     stepIndicatorWizard2 = element(by.id("wizard2-step-indicator"));
     wbsNameFieldLabel = element(by.id("name-undefinedLabel"));
-    wbsNameInputText = element(by.css("input[id='name-undefined']"));
+    wbsNameInputText = element(by.id("name"));
     createButton = element(by.id("createButton"));
     previousButton = element(by.id("previousButton"));
     wbsNameBorderBottom = element(by.id("name-undefinedBar"));
@@ -44,6 +47,8 @@ export class WBSCreationWizard {
     hierarchyLevelTextBoxes = element.all(by.css("input[placeholder*='Hierarchy Level']"));
     minusSpinner = element(by.className("ticons ticons-subtract plus-minus-icon"));
     plusSpinner = element(by.className("ticons ticons-add plus-minus-icon"));
+    wbsNameBreadcrumb = element(by.id("bcrumb1"));
+    breadcrumb = element(by.id("bcrumb0"));
 
     //Method to retrieve list of hierarchy level textboxes
     async retrieveListOfHierarchyLevelTextboxes(): Promise<any> {
@@ -276,10 +281,25 @@ export class WBSCreationWizard {
     nameTheWBS(): any {
         common.clearTextFieldAndInputText(this.wbsNameInputText, common.fnRandomChar());
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
-            this.wbsNameInputText.getText().then((text) => {
+            this.wbsNameInputText.getAttribute("ng-reflect-model").then((text) => {
                 MyGlobals.newlyCreatedWBSName = text;
             })
             return MyGlobals.newlyCreatedWBSName;
         })
+    }
+
+    //Method to create new WBS
+    createNewWBS(): any {
+        systemLevelTables.newTableButton.click();
+        systemLevelTables.newTableDropDownListItems.get(0).click();
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
+        this.nextButton.click();
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
+        this.nameTheWBS();
+        this.createButton.click();
+        common.retrieveCurrentSystemDate();
+        common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+        common.retrieveCurrentSysDateAndAddAMinuteToIt();
+
     }
 }

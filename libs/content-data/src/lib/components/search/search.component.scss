@@ -1,0 +1,62 @@
+#searchForm {
+  width: 1000px;
+}
+
+::ng-deep #searchForm span.dx-field-item-label-text {
+  font-size: 10px;
+  color: #8C8B96;
+}
+
+dx-button {
+  height: 32px;
+  border-radius: 2px;
+  border: none;
+}
+
+.search-holder {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+
+#btnSearchItemDB{
+  margin-left: 16px;
+  margin-top:26px;
+ // padding-right: 20px;
+}
+
+#btnClearSearchItemDB{
+  margin-top:26px;
+  margin-left: 16px;
+  //padding-left: 20px;
+}
+
+::ng-deep .dx-first-row.dx-flex-layout.add-padding-left {
+  padding-left: 200px;
+}
+
+::ng-deep #searchForm .dx-field-item-content{
+  height:32px;
+  outline: none;
+
+  & .dx-texteditor.dx-textbox {
+      height:32px;
+      border: none;
+
+      & .dx-texteditor-container {
+        height: 32px;
+
+        & input.dx-texteditor-input {
+          height:32px;
+          min-height: 32px;
+
+          border: 1px solid #E2E2E7;
+          border-radius: 0px;
+
+          &:focus{
+              border-bottom: 2px solid #197CB6;
+          }
+      }
+    }
+  }
+}

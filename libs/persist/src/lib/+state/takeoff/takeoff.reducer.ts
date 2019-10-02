@@ -27,6 +27,8 @@ export interface TakeoffState {
   footerLaborTotal?: number; //sum of secondaryPayload laborTotal
   takeoffSaving: boolean; //provides the busy spinner when saving takeoff
   takeoffDeleting: boolean; //provides the busy spinner when deleting takeoff
+  runActive: boolean;
+  runValid: boolean;
 }
 
 export const TAKEOFF_FEATURE_KEY = 'takeoff';
@@ -43,7 +45,9 @@ export const initialTakeoffState: TakeoffState = {
   footerPriceTotal: null,
   footerLaborTotal: null,
   takeoffSaving: false,
-  takeoffDeleting: false
+  takeoffDeleting: false,
+  runActive: false,
+  runValid: false
 };
 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
@@ -73,49 +77,23 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         auditTrail: null,
         canvasCommands: [],
         activeCommand: null,
-        loaded: false
+        loaded: false,
+        takeoffSaving: false
       };
       break;
     }
     case TakeoffActionTypes.AddTakeoffCanvasCommand: {
-      let activeCommand = state.activeCommand;
-      let newCommandList = [...state.canvasCommands];
-
-      //if current active command is blocking and incoming command executeImmediately, remove block and set new command
-      if (state.activeCommand && state.activeCommand.blocking && action.payload.executeImmediately) {
-        activeCommand = action.payload;
-        newCommandList = newCommandList.slice(1);
-      } //if command isnt to be executed immediately add it to the pending commmands
-      else if (!action.payload.executeImmediately) {
-        newCommandList.push(action.payload);
-      } else {
-        //if execute immediately make command the current active
-        activeCommand = action.payload;
-      }
-
-      //if no active command pull first from the stack
-      if (!activeCommand && !state.activeCommand) {
-        activeCommand = newCommandList.length > 0 ? newCommandList[0] : null;
-      }
-
       state = {
         ...state,
-        canvasCommands: newCommandList,
-        activeCommand: activeCommand
+        activeCommand: action.payload
       };
       break;
     }
     case TakeoffActionTypes.ClearTakeoffCanvasCommand: {
-      //removes item from array by filtering by the command id and returning all items that dont match, filter returns a new array so no mutants
-      let activeCommand = state.activeCommand;
-      const updatedCommands = state.canvasCommands.filter(item => item.id !== action.payload);
-      if (!activeCommand || (activeCommand && activeCommand.id === action.payload)) {
-        activeCommand = updatedCommands[0]; // if we cleared the same command as active we need to update active to the next command in queue
-      }
+
       state = {
         ...state,
-        canvasCommands: updatedCommands,
-        activeCommand: activeCommand
+        activeCommand: null
       };
       break;
     }
@@ -154,7 +132,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
     case TakeoffActionTypes.TakeoffDeleted: {
-        
+
       // DEVNOTE: takeoff API returns the notification messaage and the DeleteTakeoff
       //effect renders the success toast
       //const canvasMetrics = rehydrateCanvasData(action.payload.canvasRecords);
@@ -172,6 +150,34 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       };
       break;
     }
+
+    case TakeoffActionTypes.RunStarted: {
+      state = {
+        ...state,
+        runActive: true
+      };
+
+      break;
+    }
+    case TakeoffActionTypes.RunEnded: {
+      state = {
+        ...state,
+        runActive: false
+      };
+
+      break;
+    }
+    case TakeoffActionTypes.RunCancelled: {
+      state = {
+        ...state,
+        runActive: false
+      };
+
+      break;
+    }
+
+
+
   }
   return state;
 }
@@ -211,7 +217,7 @@ function buildTakeoffData(data: TakeoffDataModel[]): TakeoffViewModel[] {
       if (takeoff.primaryPayload !== 'null') {
         const pp: string[] = JSON.parse(takeoff.primaryPayload);
         pp.forEach(x => {
-          const pkp = typeof x === 'string';  // limited sample size -- x in never a string 
+          const pkp = typeof x === 'string';  // limited sample size -- x in never a string
           const foo = typeof x === 'string' ? JSON.parse(x) : x;
           takeoffData.unshift(foo);
         });

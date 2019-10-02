@@ -28,7 +28,8 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
+import { nameof } from "../../utils/nameof";
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -37,8 +38,9 @@ import { ItemDto } from 'apps/twineui/src/app/dto/item';
   host: { class: "h-100" }
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
-  
+
   @ViewChild(ItemsContainerComponent, { static: true }) itemsContainerComponent: ItemsContainerComponent;
+  @ViewChild("filter", { static: true }) filterButton: IconButtonComponent;
 
   @Input() id: string;
 
@@ -49,7 +51,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   costLibraryId: string;
   private sub: any;
-  
+
   // Use settings panel to rename or remove
   readonly wbsTypeChipConfig = new FilterChipConfig();
   readonly costCenterChipConfig = new FilterChipConfig();
@@ -63,7 +65,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private route: ActivatedRoute, 
+    private route: ActivatedRoute,
     private costLibraryService: CostLibraryService,
     private costCenterService: CostCenterService,
     private costTypeService: CosttypeService,
@@ -73,6 +75,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.library = new LibraryDataVM();
 
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
+    this.costCenterInput.validatorBlur = () => this.validateCostCenterInputBlur();
     this.costCenterInput.showError = false;
   }
 
@@ -106,7 +109,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
-        this.library = this.createMockLibrary(costLibraryId);
+        this.library = LibraryMock.createMockLibrary(costLibraryId);
         this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
         this.setBreadcrumbs(this.library.name);
       }
@@ -129,13 +132,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // May not needed if receiving SignalR for ME
   onLibraryUpdated(value: {library: LibraryDataDto, fieldName: string, extra?: any}){
     switch (value.fieldName) {
-      case this.nameof<LibraryDataDto>("name"):
+      case nameof<LibraryDataDto>("name"):
         this.library.name = this.breadcrumbItems[1][0] = value.library.name;
         break;
-      case this.nameof<LibraryDataDto>("isOnline"):
+      case nameof<LibraryDataDto>("isOnline"):
         this.library.isOnline = value.library.isOnline;
         break;
-      case this.nameof<LibraryDataDto>("costCenters"):
+      case nameof<LibraryDataDto>("costCenters"):
         if (!this.library.isSampleLib && value.extra) {
           let ccDto = new CostCenterDto();
           ccDto.name = value.extra as string;
@@ -154,6 +157,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               {
                 this.itemsContainerComponent.costCenterSwitched(ccVM, undefined);
               }
+              this.getLastModified();
             },
             error => {
               // TODO: Show error to user?
@@ -163,19 +167,36 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         }
         break;
     }
-    
+
     if (value.library){
       this.library.lastModified = value.library.lastModified;
       this.library.lastModifiedBy = value.library.lastModifiedBy;
     }
   }
 
+  private getLastModified() {
+    this.costLibraryService.getById(this.library.id).subscribe(
+      (data: LibraryDataDto) => {
+        this.library.lastModified = data.lastModified;
+        this.library.lastModifiedBy = data.lastModifiedBy;
+      }
+    );
+  }
+
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
   // the item a unique code, so that is handled in the ItemFormItemRowComponent
   addItem() {
+    // Filtering and adding item are kind of exclusive: It makes no sense to filter the only expanded item, and new item added from expansion
+    // may be filtered out if filter condition isn't met. So for adding item, filtering must be turned off; but for filtering, collapsing expanded item
+    // may hide errors (like duplicate code) returned from server after collapsing. 
+    if (this.showFilter) {
+      this.filterButton.buttonClicked();
+    }
+
     const item = new ItemVM();
     item.libraryId = this.library.id;
-    item.id = undefined;//Guid.create().toString(); 
+    item.library = this.library;
+    item.id = undefined;
     item.code = undefined;
     item.takeoffUnit = "";
     item.formulaId = "";
@@ -261,10 +282,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
       .update(this.library.id, patch)
       .subscribe(
-        () => {
+        (data: LibraryDataDto) => {
           library.addWbsType(addMe);
           this.chipPanelService.chipAdded.emit({panelId: "panelWbsTypes", vm: addMe});
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
@@ -276,7 +299,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   onRemoveWbsType(id: string) {
     const ids: string[] = [];
     const tmp: WbsTypeVM[] = [];
-    
+
     this.library.wbsTypes.forEach(vm => {
       if (vm.id !== id) {
         ids.push(vm.id);
@@ -292,9 +315,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
     .update(this.library.id, patch)
     .subscribe(
-        () => {
+        // TODO: Uncomment when removing WBS is ready
+        (/*data: LibraryDataDto*/) => {
           this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
           this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
+          //this.library.lastModified = data.lastModified;
+          //this.library.lastModifiedBy = data.lastModifiedBy;
         },
         err => console.log(err) // TODO: Handle error correctly.
     );
@@ -337,6 +363,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterService.add(dto).subscribe(
         data => {
           this.costCenterAdded(data);
+          this.getLastModified();
         },
         error => {
           // TODO: Show error to user?
@@ -359,7 +386,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costCenterAdded(dto: CostCenterDto){
     let vm = CostCenterVM.fromDto(dto);
     this.library.costCenters.push(vm);
-    
+
     this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: vm});
     this.addingCostCenter = false;
     this.itemsContainerComponent.costCenterAdded(vm);
@@ -370,7 +397,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     selection.selected.forEach(chipId => {
       let index = chipId.indexOf("-");
       let id = chipId.substr(index + 1);
-      
+
       let vm = this.library.costCenters.firstOrDefault(wt => wt.id == id);
       if (vm)
         newSelection.push(vm);
@@ -378,7 +405,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     this.itemsContainerComponent.filterCostCenters(newSelection);
   }
-  
+
   removeCostCenter(id: string) {
     const cc = this.library.costCenters.mustFind(c => c.id === id);
 
@@ -387,8 +414,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         () => {
           this.library.costCenters.remove(cc);
           this.itemsContainerComponent.costCenterDeleted(cc.name);
-          
+
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
+          this.getLastModified();
         },
         error => console.log("Error deleting cost center", error)
       );
@@ -399,10 +427,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.library.costCenters.remove(cc);
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
           this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
+          this.getLastModified();
         },
         error => console.log("Error deleting cost center", error)
       );
-    }    
+    }
   }
 
   validateCostCenterInputKey(){
@@ -411,7 +440,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
+    this.costCenterInput.errorCode = '';
+    return true;
+  }
 
+  validateCostCenterInputBlur() {
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.trim().toLowerCase();
       if (this.library.costCenters.any(p => p.name.toLowerCase() === ln)) {
@@ -419,7 +452,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         return false;
       }
     }
-    this.costCenterInput.errorCode = '';
     return true;
   }
 
@@ -477,7 +509,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  importTestData () { 
+  importTestData () {
     this.wbsTypeService.get().subscribe(
       data => {
         let wbsTypes = data as WbsTypeDto[];
@@ -534,8 +566,165 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //library.systemWbsTypes.push(csiWbsType);
   }
 
+  // Filtering stuff
+  toggleFilter() {
+    this.showFilter = !this.showFilter;
+  }
+
+  updateSearchResult(result: any[]) {
+    this.itemsContainerComponent.itemsFiltered(result);
+  }
+
+  private dataItemCode: FilterSource;
+  private dataCostCategory: FilterSource;
+  // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
+  private costTypesWithNone: CostTypeVM[] = [];
+  private static readonly noneCtId = "0";
+
+  private setFilterSource(){
+    // Library is loaded already
+    this.dataItemCode = new FilterSource("code", LocalizationManager.getElementText("Filter_Item_Code"));
+    // May just use item codes now that they're unique in a library
+    this.dataItemCode.source = this.library.items;
+    // Use ItemVM.code as display
+    this.dataItemCode.textName = "code";
+    this.dataItemCode.filterFunc = CostLibraryComponent.filterByItemCode;
+    this.dataItemCode.useCondition = true;
+    this.dataItemCode.condition = new fc.NoneCondition();
+    this.dataItemCode.isDataNullable = false;
+    
+    this.dataCostCategory = new FilterSource("costs", LocalizationManager.getElementText("Filter_Cost_Category"));
+    // Use CostType.name as display by default
+    this.dataCostCategory.filterFunc = CostLibraryComponent.filterByCostCategory;
+    // Enable condition in future
+    this.filterSource = [this.dataItemCode, this.dataCostCategory];
+
+    this.updateItemCostTypesForFilter(false);
+  }
+
+  private updateItemCostTypesForFilter(initSource: boolean = true) {
+    this.library.updateItemCostTypes();
+
+    // Use library's cost types that are used by its items (costs)
+    this.costTypesWithNone = [];
+
+    const ctNone = new CostTypeVM();
+    ctNone.id = CostLibraryComponent.noneCtId;
+    ctNone.name = LocalizationManager.getElementText("CostType_Name_Blanks");
+    this.costTypesWithNone.push(ctNone);
+
+    this.library.systemCostTypes.forEach(ct => {
+      if (this.library.itemUsesCostTypeById(ct.id)) {
+        this.costTypesWithNone.push(ct);
+      }
+    });
+
+    this.dataCostCategory.source = this.costTypesWithNone;
+    if (initSource) {
+      this.dataCostCategory.initDisplaySource(); 
+    }
+  }
+
+  static filterByItemCode(item: any, columnName: string, filterColumnValues: any[], condition: fc.FilterCondition): boolean {
+    if (item[columnName]) {
+      // ItemVM.code is string, so check item id; can't do so if code isn't unique
+      let result: boolean;
+      if (item["id"]) {
+        result = filterColumnValues.includes(item["id"].toString());
+      }
+      else {
+        const prop = item[columnName];
+        result = filterColumnValues.includes(prop.toString());
+      }
+
+      // Apply condition to above true results
+      if (result && condition && condition.type != fc.FilterConditionTypes.None){
+        result = result && condition.eval(item["code"]);
+      }
+
+      return result;
+    }
+    else {
+      return false;
+    }
+  }
+
+  static filterByCostCategory(item: any, columnName: string, filterColumnValues: any[]): boolean {
+    let costs: {[costTypeCode: string] : CostVM} = item[columnName];
+
+    if (Object.keys(costs).length > 0) {
+      // ItemVM.costs is a dictionary, so loop thru it. Example:
+      // filterColumnValues has CT ID 3 and 5, and costs has 3 and 4
+      // then found
+      for (let prop in costs){
+        let cost: CostVM = costs[prop];
+        if (filterColumnValues.includes(cost.costType.id)){
+          return true;
+        }
+      }
+      return false;
+    }
+    else {
+      return filterColumnValues.includes(CostLibraryComponent.noneCtId);
+    }
+  }
+
+  onItemFieldChanged(change: object)
+  {
+    this.getLastModified();
+    const values = change["values"];
+    const fieldName = values["fieldName"];
+
+    if (fieldName == "id"){
+      const item = change["item"];
+      this.dataItemCode.addItem(item);
+
+      // Since dataItemCode uses library.items as its source, add the item to recordSrc backup
+      if (this.dataItemCode.filterComponent && this.dataItemCode.filterComponent.originalRecordSrc){
+        const target = this.dataItemCode.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
+        if (!target)
+            this.dataItemCode.filterComponent.originalRecordSrc.push(item);
+      }
+
+      if (values["restored"] != undefined) {
+        this.updateItemCostTypesForFilter();
+      }
+    }
+    else if (fieldName == "code"){
+      const filter = this.dataItemCode.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
+      if (filter) {
+          filter.text = values["code"];
+      }
+    } else if (fieldName == "costTypes") {
+      this.updateItemCostTypesForFilter();
+    }
+  }
+
+  onItemDeleted(item: ItemVM){
+    this.getLastModified();
+    this.updateItemCostTypesForFilter();
+
+    const filter = this.dataItemCode.dispalySource.firstOrDefault(f => f.text === item.code);
+    if (filter){
+      // Remove its filter
+      this.dataItemCode.dispalySource.remove(filter);
+
+      // Since data1 uses library.items as its source, remove the item from recordSrc backup
+      if (this.dataItemCode.filterComponent && this.dataItemCode.filterComponent.originalRecordSrc){
+        const target = this.dataItemCode.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
+        if (target){
+          this.dataItemCode.filterComponent.originalRecordSrc.remove(target);
+        }
+      }
+    }
+  }
+  // End Filtering stuff
+}
+
+export class LibraryMock {
   // public for testing; the function can be used to setup data
-  createMockLibrary (libId: string) : LibraryDataVM {
+  // Put the long function here
+  static createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
     var library = new LibraryDataVM;
     library.id = libId;
@@ -546,7 +735,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.systemCostTypes = [];
     library.costCenters = [];
     library.name = "Sample Cost Library";
-    
+
     //cost types
     let costType = new CostTypeVM();
     costType.id = "1";
@@ -558,7 +747,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameCode = "Mix"
     costType.displayNameRate = "Rate"
     costType.displayNameUnitCost = "Unit Cost"
-  
+    costType.iconName = CostTypeVM.iconNames.Labor
+    
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
@@ -571,6 +761,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameCode = "Mix"
     costType.displayNameRate = "Rate"
     costType.displayNameUnitCost = "Unit Cost"
+    costType.iconName = CostTypeVM.iconNames.Labor
   
     library.systemCostTypes.push(costType);
 
@@ -585,6 +776,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameRate = "Price";
     costType.displayNameUnitCost = "Unit Cost";
     costType.displayNameQuantityAdjustment = "Waste";
+    costType.iconName = CostTypeVM.iconNames.Material;
 
     library.systemCostTypes.push(costType);
 
@@ -599,6 +791,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameRate = "Price";
     costType.displayNameUnitCost = "Unit Cost";
     costType.displayNameQuantityAdjustment = "Waste";
+    costType.iconName = CostTypeVM.iconNames.Material;
 
     library.systemCostTypes.push(costType);
 
@@ -613,6 +806,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameRate = "Rate";
     costType.displayNameUnitCost = "Unit Cost";
     library.systemCostTypes.push(costType);
+    costType.iconName = CostTypeVM.iconNames.Equipment;
 
     costType = new CostTypeVM();
     costType.id = "6";
@@ -622,6 +816,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.displayNameConversion = "Productivity";
     costType.displayNameUnit = "Productivity Unit";
     costType.displayNameUnitCost = "Unit Cost";
+    costType.iconName = CostTypeVM.iconNames.Subcontractor;
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
@@ -630,6 +825,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType.code = "Other";
     costType.name = "Other";
     costType.displayNameUnitCost = "Unit Cost"
+    costType.iconName = CostTypeVM.iconNames.Other;
     library.systemCostTypes.push(costType);
 
     //wbs types
@@ -875,6 +1071,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //first item
     var item = new ItemVM();
     library.items.push(item);
+    item.libraryId = library.id;
+    item.library = library;
     item.id = "1";
     item.code = "0010";
     item.description = "4 inch concrete slab";
@@ -919,6 +1117,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       //second item
       item = new ItemVM();
       library.items.push(item);
+      item.libraryId = library.id;
+      item.library = library;
       item.id = "" + (ix + 2);
       item.code = "00" + ((ix + 2) * 10);
       item.description = "Concrete slab finishing with id=" + (ix + 2);
@@ -927,7 +1127,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       item.wbses = {};
       item.costs = {};
       //item.costCenterCosts = {};
-      
+
       //second item costs
       cost = new CostVM();
       cost.costType = library.systemCostTypes[0];
@@ -947,10 +1147,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       item.wbses[wbs9WbsType.code] = wbs9;
       }
 
-    //TODO remove this temp
     library.items.forEach(i => {
         library.costCenters.forEach(cc => {
-            this.cloneCostsToCostCenter(i.costs, cc);
+          LibraryMock.cloneCostsToCostCenter(i.costs, cc);
         });
 
         Object.keys(i.costs).forEach(costTypeCode => {
@@ -964,164 +1163,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
       // TODO: remove, this supports temporary code now, although
-    cloneCostsToCostCenter(costs:  { [costTypeCode: string] : CostVM }, costCenter: CostCenterVM): { [costTypeCode: string] : CostVM }{
-        const cloned = {};
+  static cloneCostsToCostCenter(costs:  { [costTypeCode: string] : CostVM }, costCenter: CostCenterVM): { [costTypeCode: string] : CostVM }{
+      const cloned = {};
 
-        Object.keys(costs).forEach(costTypeCode => {
-            if (costTypeCode.indexOf("@") < 0) {
-                const costItem = costs[costTypeCode];
-                const copy = new CostVM();
-                Object.assign(copy, costItem); 
-                copy.costCenter = costCenter;
-                const key = FieldUtils.composeCostKey(costTypeCode, costCenter);
-                costs[key] = copy;
-            }
-        });
-
-        return cloned;
-    }
-
-    // Filtering stuff
-    toggleFilter() {
-      this.showFilter = !this.showFilter;
-    }
-  
-    updateSearchResult(result: any[]) {
-      this.itemsContainerComponent.itemsFiltered(result);
-    }
-
-    private data1: FilterSource;
-    // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
-    private costTypesWithNone: {id: string, name: string}[] = [];
-    private static readonly noneCtId = "0";
-
-    private setFilterSource(){
-      // Library is loaded already
-      this.data1 = new FilterSource();
-      // May just use item codes now that they're unique in a library
-      this.data1.source = this.library.items;
-      this.data1.displayName = LocalizationManager.getElementText("Filter_Item_Code");
-      this.data1.columnName = "code";
-      // Use ItemVM.code as display
-      this.data1.textName = "code";
-      this.data1.filterFunc = CostLibraryComponent.filterByItemCode;
-      this.data1.useCondition = true;
-      this.data1.condition = new fc.NoneCondition();
-      this.data1.isDataNullable = false;
-      
-      // Just use library's cost types for now, may get those in use
-      this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_Blanks")});
-      this.library.systemCostTypes.forEach(ct => {
-        this.costTypesWithNone.push({id: ct.id, name: ct.name});
+      Object.keys(costs).forEach(costTypeCode => {
+          if (costTypeCode.indexOf("@") < 0) {
+              const costItem = costs[costTypeCode];
+              const copy = new CostVM();
+              Object.assign(copy, costItem);
+              copy.costCenter = costCenter;
+              const key = FieldUtils.composeCostKey(costTypeCode, costCenter);
+              costs[key] = copy;
+          }
       });
 
-      const data2 = new FilterSource();
-      data2.source = this.costTypesWithNone;
-      data2.displayName = LocalizationManager.getElementText("Filter_Cost_Category");
-      data2.columnName = "costs";
-      // Use CostType.name as display by default
-      data2.filterFunc = CostLibraryComponent.filterByCostCategory;
-      // Enable condition in future
-  
-      this.filterSource = [this.data1, data2];
-    }
-
-    static filterByItemCode(item: any, columnName: string, filterColumnValues: any[], condition: fc.FilterCondition): boolean {
-      if (item[columnName]) {
-        // ItemVM.code is string, so check item id; can't do so if code isn't unique
-        let result: boolean;
-        if (item["id"]) {
-          result = filterColumnValues.includes(item["id"].toString());
-        }
-        else {
-          const prop = item[columnName];
-          result = filterColumnValues.includes(prop.toString());
-        }
-
-        // Apply condition to above true results
-        if (result && condition && condition.type != fc.FilterConditionTypes.None){
-          result = result && condition.eval(item["code"]);
-        }
-
-        return result;
-      }
-      else {
-        return false;
-      }
-    }
-  
-    static filterByCostCategory(item: any, columnName: string, filterColumnValues: any[]): boolean {
-      let costs: {[costTypeCode: string] : CostVM} = item[columnName];
-
-      if (Object.keys(costs).length > 0) {
-        // ItemVM.costs is a dictionary, so loop thru it. Example:
-        // filterColumnValues has CT ID 3 and 5, and costs has 3 and 4
-        // then found
-        for (let prop in costs){
-          let cost: CostVM = costs[prop];
-          if (filterColumnValues.includes(cost.costType.id)){
-            return true;
-          }
-        }
-        return false;
-      }
-      else {
-        return filterColumnValues.includes(CostLibraryComponent.noneCtId);
-      }
-    }
-
-    onItemFieldChanged(change: object)
-    {
-      this.updateLastModified();
-      const values = change["values"];
-      const fieldName = values ["fieldName"];
-      
-      if (fieldName == "id"){
-        const item = change["item"];
-        this.data1.addItem(item);
-
-        // Since data1 uses library.items as its source, add the item to recordSrc backup
-        if (this.data1.filterComponent && this.data1.filterComponent.originalRecordSrc){
-          const target = this.data1.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
-          if (!target)
-              this.data1.filterComponent.originalRecordSrc.push(item);
-        }
-      } 
-      else if (fieldName == "code"){
-        const filter = this.data1.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
-        if (filter) {
-            filter.text = values["code"];
-        }
-      }
-    }
-
-    onItemDeleted(item: ItemVM){
-      this.updateLastModified();
-      const filter = this.data1.dispalySource.firstOrDefault(f => f.text === item.code);
-      if (filter){
-        // Remove its filter
-        this.data1.dispalySource.remove(filter);
-
-        // Since data1 uses library.items as its source, remove the item from recordSrc backup
-        if (this.data1.filterComponent && this.data1.filterComponent.originalRecordSrc){
-          const target = this.data1.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
-          if (target)
-              this.data1.filterComponent.originalRecordSrc.remove(target);
-        }
-      }
-    }
-
-    // End Filtering stuff
-
-    private updateLastModified() {
-      this.costLibraryService.getById(this.library.id).subscribe(
-        (data: LibraryDataDto) => {
-          this.library.lastModified = data.lastModified;
-          this.library.lastModifiedBy = data.lastModifiedBy;
-        },
-        error => console.log("Error getting library", error)
-      );
-    }
-
-    private nameof = <T>(name: keyof T) => name;
+      return cloned;
+  }
 }

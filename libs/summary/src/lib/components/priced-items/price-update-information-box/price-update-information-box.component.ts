@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryFacade } from '../../../+state/summary.facade';
-import { map, filter, distinctUntilChanged, tap, delay, delayWhen } from 'rxjs/operators';
+import { map, filter } from 'rxjs/operators';
 import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 
 @Component({
@@ -17,14 +17,14 @@ export class PriceUpdateInformationBoxComponent {
 
   isPriceUpdateAvailable$ = this.applicationStateService.isPriceUpdateAvailable$.pipe(filter(Boolean));    
 
-  priceUpdateSuccess$ = this.summaryFacade.summary$.pipe(
-    filter((summary) => summary.priceUpdateStatus !== undefined),
-    map(summary => summary.priceUpdateStatus === PriceUpdateStatus.Success)
+  priceUpdateSuccess$ = this.summaryFacade.priceUpdateStatus$.pipe(
+    filter(status => status !== PriceUpdateStatus.Undefined),
+    map(status => status === PriceUpdateStatus.Success)
   );
 
-  priceUpdateFailure$ = this.summaryFacade.summary$.pipe(
-    filter((summary) => summary.priceUpdateStatus !== undefined),
-    map(summary => summary.priceUpdateStatus === PriceUpdateStatus.Failed)
+  priceUpdateFailure$ = this.summaryFacade.priceUpdateStatus$.pipe(
+    filter(status => status !== PriceUpdateStatus.Undefined),
+    map(status => status === PriceUpdateStatus.Failed)
   );
 
   constructor(private summaryFacade: SummaryFacade, private applicationStateService: StateService) {

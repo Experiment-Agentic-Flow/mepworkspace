@@ -1,0 +1,161 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { SearchButtonsComponent } from './search-buttons.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { ContentDataFacade } from '@hcworkspace/content-data';
+import { of } from 'rxjs';
+import { ContentDataService } from '../../services/content-data.service';
+
+describe('SearchButtonsComponent', () => {
+  let component: SearchButtonsComponent;
+  let fixture: ComponentFixture<SearchButtonsComponent>;
+  let contentDataServiceStub: ContentDataService;
+
+  const contentDataFacade: ContentDataFacade = <any>{
+    get loaded$() {
+      return;
+    },
+    get allContentData$() {
+      return;
+    },
+    get selectedContentData$() {
+      return;
+    },
+    get selectedContentId$() {
+      return of();
+    },
+    loadAll(contentData) {},
+    selectRowItem(item) {},
+    onAddNewBDItem(item) {},
+    clearContentData() {}
+  };
+
+  contentDataServiceStub = <any>{
+    setSearchItemStatus: () => {},
+    setJobItemStatus: () => {},
+    setFittingEntryId: () => {},
+    get searchItemStatus$() {
+      return of(false);
+    },
+    get jobItemStatus$() {
+      return of(true);
+    }
+  };
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule],
+      declarations: [SearchButtonsComponent],
+      providers: [
+        { provide: ContentDataFacade, useFactory: () => contentDataFacade },
+        { provide: ContentDataService, useFactory: () => contentDataServiceStub }
+      ]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SearchButtonsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should cancel search', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const setItemSpy = spyOn(service, 'setSearchItemStatus');
+    component.onCancel();
+
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isSearchItemVisible).toBeDefined();
+    expect(component.isSearchItemVisible).toBeFalsy();
+  });
+
+  it('should clear the grid on cancel', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+
+    const clearContentDataSpy = spyOn(facade, 'clearContentData');
+    component.onCancel();
+
+    expect(clearContentDataSpy).toHaveBeenCalled();
+  });
+
+  it('should search and create new item', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const setItemSpy = spyOn(service, 'setSearchItemStatus');
+    const setJobSpy = spyOn(service, 'setJobItemStatus');
+
+    component.onCreateJobItem();
+
+    expect(setItemSpy).toHaveBeenCalledWith(false);
+    expect(setJobSpy).toHaveBeenCalledWith(true);
+
+    expect(component.isSearchItemVisible).toBeDefined();
+    expect(component.isSearchItemVisible).toBeFalsy();
+
+    expect(component.isJobItemVisible).toBeDefined();
+    expect(component.isJobItemVisible).toBeTruthy();
+  });
+
+  it('btnSelectItem should be disabled initially, selectedContentId$ value is null', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(null));
+
+    //create component in order to test ngOnInit
+    fixture = TestBed.createComponent(SearchButtonsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.btnSelectItem).toBeDefined();
+    expect(component.btnSelectItem.disabled).toBe(true);
+  });
+
+  it('btnSelectItem should be disabled initially, selectedContentId$ value is undefined', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(undefined));
+
+    //create component in order to test ngOnInit
+    fixture = TestBed.createComponent(SearchButtonsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.btnSelectItem).toBeDefined();
+    expect(component.btnSelectItem.disabled).toBe(true);
+  });
+
+  it('btnSelectItem should be enabled when an item is selected', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'selectedContentId$').and.returnValue(of('123'));
+
+    //create component in order to test ngOnInit
+    fixture = TestBed.createComponent(SearchButtonsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.btnSelectItem).toBeDefined();
+    expect(component.btnSelectItem.disabled).toBe(false);
+  });
+
+  it('should disable button after selected item is used', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+
+    const setItemSpy = spyOn(service, 'setSearchItemStatus');
+    const FITTING_ID = '1235';
+    spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(FITTING_ID));
+    spyOn(service, 'setFittingEntryId');
+
+    component.onSelectItem();
+
+    expect(service.setFittingEntryId).toHaveBeenCalledWith(FITTING_ID);
+
+    expect(setItemSpy).toHaveBeenCalledWith(false);
+    expect(component.isSearchItemVisible).toBeFalsy();
+
+    expect(component.btnSelectItem).toBeDefined();
+    expect(component.btnSelectItem.disabled).toBe(true);
+  });
+});

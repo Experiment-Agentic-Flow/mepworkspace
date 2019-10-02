@@ -13,7 +13,9 @@ export class ExpandoRowComponent implements OnInit, AfterViewInit {
     /* The height of a single row.  Unit must be specified. */
     @Input() rowHeight: string;
 
-    private _calculatedRowHeight: number;
+    @Input() maxHeight = "auto";
+
+    //private _calculatedRowHeight: number;
 
     isExpanded: boolean = false;
 
@@ -24,7 +26,7 @@ export class ExpandoRowComponent implements OnInit, AfterViewInit {
     ngAfterViewInit() {
         // Get calculated row height for use later.
         // The "rowHeight" value could be in relative units which we can't compare against.
-        this._calculatedRowHeight = this._container.nativeElement.clientHeight;
+        //this._calculatedRowHeight = this._container.nativeElement.clientHeight;
     }
 
     checkRowHeightSpecified(input: string) {
@@ -33,12 +35,29 @@ export class ExpandoRowComponent implements OnInit, AfterViewInit {
         }
     }
 
+    getMaxScrollHeightOfChildren(children: any, max: number) : number {
+        for (let ix = 0; ix < children.length; ix++) {
+            let child = children[ix];
+            max = Math.max(max, child.scrollHeight);
+
+            if (child.children.length) {
+                max = this.getMaxScrollHeightOfChildren(child.children, max);
+            }
+        };
+
+        return max;
+    }
+
     shouldHideExpandCollapse() {
-        
-        if(this.isExpanded){
-            return this._calculatedRowHeight == this._container.nativeElement.clientHeight;
+        var max = this.getMaxScrollHeightOfChildren(this._container.nativeElement.children, 0);
+
+        //if a max height has been specified but the scroll height is less, use auto height so the container will not be bigger than needed
+        if (this.maxHeight.endsWith("px")) {
+            let h = parseFloat(this.maxHeight.substr(0, this.maxHeight.length - 2));
+            if (max <= h)
+                this.maxHeight = "auto";
         }
-        
-        return this._container.nativeElement.clientHeight >= this._container.nativeElement.scrollHeight;
+
+        return max <= 40;
     }
 }

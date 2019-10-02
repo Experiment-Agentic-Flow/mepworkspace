@@ -70,6 +70,10 @@ tr.dx-header-row td {
   }
 }
 
+.dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-row-inserted td div.dx-template-wrapper{
+    background-color: white;
+}
+
 // Highlight rows on hover
 .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td {
   background-color: $col_yellow_pale_darkened;
@@ -140,6 +144,11 @@ tr.dx-row.dx-group-row {
 
 .dx-datagrid .dx-datagrid-content tr.dx-data-row td div.warning-cell-value {
   border-left: 2px solid $warning-border-color;
+  margin-left: -8px;
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td div.info-cell-value {
+  border-left: 2px solid $col_green;
   margin-left: -8px;
 }
 

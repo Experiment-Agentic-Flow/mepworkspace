@@ -1,5 +1,5 @@
-import { browser, by, protractor } from 'protractor';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
+import { browser, by, protractor, ElementFinder } from 'protractor';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilExpression, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { DeleteDrawingPopUpPage } from './delete-drawing-pop-up.page';
 const path = require('path');
@@ -8,9 +8,10 @@ const pathToDrawings = '../../../../test-data/pdf-drawings/';
 
 export class DrawingsPage {
     static pageURL = browser.baseUrl + '/drawings';
-    
+
     drawingList = browser.element(by.id('drawing-list'));
     searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
+    clearSearchBoxIcon = this.drawingList.element(by.className('dx-icon dx-icon-clear'));
     allDrawings = this.drawingList.all(by.css('[id*="drawing_"]'));
     selectSystemsButton = browser.element(by.id('select-systems-button'));
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
@@ -25,7 +26,7 @@ export class DrawingsPage {
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
     getDrawingNameElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-name"]')); };
-    getDrawingUploadedDateElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-upload-date"]'));}
+    getDrawingUploadedDateElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-upload-date"]')); }
     getEditDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-begin-edit-button"]')); };
     getEditDrawingNameInputBoxElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-name-input"]')); };
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-delete-button"]')); };
@@ -34,14 +35,14 @@ export class DrawingsPage {
     getPreviewContainer(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="preview-container"]')); }
     getPreviewImageExpandIcon(rowNumber) { return this.getPreviewContainer(rowNumber).element(by.css('i[class$="thumbnail-expand"]')) }
 
-    async navigate() {
-       await browser.get(DrawingsPage.pageURL);
-       await this.hasPageLoaded();
+    async clickContinueWithoutDrawingLink(): Promise<void> {
+        await this.continueWithoutDrawingsLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 120000);
     }
 
     async hasPageLoaded() {
         await browserWaitUntilVisibilityOf(this.browseFilesButton, 20000)
-     }
+    }
 
     isBlankDrawingErrorMessageDisplayed(rowNumber): Promise<boolean> {
         return this.getBlankDrawingNameErrorMessageElement(rowNumber).isDisplayed().then(() => {
@@ -79,7 +80,7 @@ export class DrawingsPage {
     async dragAndDropFromTo(sourceRowNo, destinationRowNo) {
         await browser.executeScript('arguments[0].scrollIntoView()', await this.allReorderDrawingHandles.get(sourceRowNo));
         await browser.actions().dragAndDrop(
-            await this.allReorderDrawingHandles.get(sourceRowNo), 
+            await this.allReorderDrawingHandles.get(sourceRowNo),
             await this.allReorderDrawingHandles.get(destinationRowNo)
         ).perform();
 
@@ -102,7 +103,7 @@ export class DrawingsPage {
         await this.getDrawingNameElement(rowNumber).click();
         await browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
     }
-   
+
     async clickEditDrawingButton(rowNumber) {
         await this.getEditDrawingButtonElement(rowNumber).click();
         await browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
@@ -126,7 +127,7 @@ export class DrawingsPage {
     }
 
     async clearDrawingNameInEditDrawingBox(rowNumber) {
-        await this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(protractor.Key.CONTROL +  protractor.Key.DELETE);
+        await this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(protractor.Key.CONTROL + protractor.Key.DELETE);
     }
 
     async enterNewDrawingName(rowNumber, newDrawingName) {
@@ -148,8 +149,7 @@ export class DrawingsPage {
     }
 
     async clearSearchBox() {
-        await this.searchBox.click();
-        await this.searchBox.clear();
+        await this.clearSearchBoxIcon.click();
     }
 
     async enterTextInSearchBox(text, sendEnterKey: boolean = false) {
@@ -175,7 +175,7 @@ export class DrawingsPage {
         const noOfDrawings = await this.getNumberOfDrawingsInTheList();
         let noOfDrawingsDisplayed = 0;
         for (let i = 0; i <= noOfDrawings - 1; i++) {
-            if (await this.getDrawingRowElement(i).isDisplayed().then(() => true, ()=> false)) {
+            if (await this.getDrawingRowElement(i).isDisplayed().then(() => true, () => false)) {
                 noOfDrawingsDisplayed = noOfDrawingsDisplayed + 1;
             }
         }
@@ -183,11 +183,8 @@ export class DrawingsPage {
     }
 
     async clickSelectSystemButton() {
-        return await this.selectSystemsButton.click().then(() => {
-            return true;
-        }, () => {
-            return false;
-        });
+        await this.selectSystemsButton.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 75000);
     }
 
     async clickDrawingThumbnail(rowNumber) {
@@ -198,18 +195,18 @@ export class DrawingsPage {
     async uploadSingleFile(drawingName: string, numberOfpages = 1, retryCount = 1) {
         const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
         await browser.waitForAngularEnabled(false);
-        
+
         const drawingsCountBeforeUpload = await this.allUploadedDrawings.count();
         const drawingFilePath = path.resolve(__dirname, pathToDrawings + this.ensureFileExtension(drawingName));
         await this.uploadSelectedFilesInput.clear();
         await this.uploadSelectedFilesInput.sendKeys(drawingFilePath);
-        
+
         const uploaded = await browserWaitUntilExpression(
-            async ()=> (await this.allUploadedDrawings.count()) === drawingsCountBeforeUpload + numberOfpages
+            async () => (await this.allUploadedDrawings.count()) === drawingsCountBeforeUpload + numberOfpages
             , 60000
         );
 
-        if(!uploaded && retryCount > 0) {
+        if (!uploaded && retryCount > 0) {
             await this.uploadSingleFile(drawingName, numberOfpages, --retryCount);
         }
 
@@ -217,21 +214,21 @@ export class DrawingsPage {
     }
 
     async uploadMultipleFiles(...fileNames) {
-        
+
         const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
         await browser.waitForAngularEnabled(false);
-        
+
         const drawingsCountBeforeUpload = await this.allUploadedDrawings.count();
 
-        for(let i = 0; i <= fileNames.length -1; i++) {
+        for (let i = 0; i <= fileNames.length - 1; i++) {
             const drawingFilePath = path.resolve(__dirname, pathToDrawings + this.ensureFileExtension(fileNames[i]));
             await this.uploadSelectedFilesInput.clear();
             await this.uploadSelectedFilesInput.sendKeys(drawingFilePath);
             await new Promise(resolve => setTimeout(() => resolve(true), 1000));
         }
-        
-        await browserWaitUntilExpression(async ()=> (await this.allUploadedDrawings.count()) === drawingsCountBeforeUpload + fileNames.length);
-        
+
+        await browserWaitUntilExpression(async () => (await this.allUploadedDrawings.count()) === drawingsCountBeforeUpload + fileNames.length);
+
         await browser.waitForAngularEnabled(isWaitForAngularEnabled);
     }
 
@@ -244,12 +241,12 @@ export class DrawingsPage {
 
         await browser.executeScript('window.scrollTo(0,100000);')
         await this.getDeleteDrawingButtonElement(rowNumber).click();
-        await browserWaitUntilVisibilityOf(deleteDrawingPopUpPage.deleteDrawingPopUp,10000);
+        await browserWaitUntilVisibilityOf(deleteDrawingPopUpPage.deleteDrawingPopUp, 10000);
         await deleteDrawingPopUpPage.clickDeleteDrawing();
     }
-    
+
     async deleteAllDrawings() {
-        const drawingCount = await this.getNumberOfDrawingsInTheList() -1;
+        const drawingCount = await this.getNumberOfDrawingsInTheList() - 1;
         for (let i = drawingCount; i >= 0; i--) {
             await this.deleteDrawing(i);
         }

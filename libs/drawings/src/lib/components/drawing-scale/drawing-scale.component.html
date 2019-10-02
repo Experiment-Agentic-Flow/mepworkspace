@@ -1,6 +1,6 @@
 <!-- Instructions Block -->
 <div class="row" *ngIf="showInstructions">
-  <div class="px-4">
+  <div class="px-4" style="padding-bottom: 16px;">
     <span *ngIf="!customScale">
       <strong>You must set your drawing scale before you <br>can begin takeoff.</strong><br><br>
       You may annotate on the drawing anytime, without <br> needing to set your scale.<br>
@@ -48,15 +48,8 @@
   <!-- presets -->
   <div *ngIf="!customScale" class="row align-items-start">
     <div class="col-8">
-      <dx-select-box
-        #scaleSelectBox
-        [dataSource]="scales$ | async"
-        displayExpr="name"
-        valueExpr="id"
-        placeholder="Choose a Scale"
-        [value]="activeDrawing?.scaleId"
-        (onValueChanged)="onScaleChanged($event)"
-      >
+      <dx-select-box #scaleSelectBox [dataSource]="scales$ | async" displayExpr="name" valueExpr="id"
+        placeholder="Choose a Scale" [value]="activeDrawing?.scaleId" (onValueChanged)="onScaleChanged($event)">
       </dx-select-box>
     </div>
     <div class="col-4">
@@ -68,22 +61,14 @@
   <div *ngIf="customScale" class="row align-items-start">
     <div class="col-6">
       Dimension
-      <input
-        type="number"
-        class="form-control"
-        [(ngModel)]="knownLength.value"
-        (ngModelChange)="calibrationValuesChanged()"
-      />
+      <input type="number" class="form-control" [(ngModel)]="knownLength.value"
+        (ngModelChange)="calibrationValuesChanged()" min="0" />
+        
     </div>
     <div class="col-6">
       Unit of Measurement
-      <dx-select-box
-        [dataSource]="unitOfMeasure"
-        displayExpr="name"
-        placeholder="Choose unit"
-        valueExpr="id"
-        (onSelectionChanged)="onUomChanged($event)"
-      >
+      <dx-select-box readOnly="false" [value]="knownLengthId" [dataSource]="unitOfMeasure" displayExpr="name"
+        placeholder="Choose unit" valueExpr="id" (onSelectionChanged)="onUomChanged($event)">
       </dx-select-box>
     </div>
     <!-- <div class="col-3">
@@ -120,17 +105,20 @@
   <div class="row">
     <div class="col">
 
-      <button *ngIf="customScale" class="btn btn-primary btn-block --small" id="btnSetCalibratedScale2" [disabled]="!calculatedScale" (click)="setCalibratedScale()">Set Scale</button>
+      <button *ngIf="customScale" class="btn btn-primary btn-block --small" id="btnSetCalibratedScale2"
+        [disabled]="!calculatedScale" (click)="setCalibratedScale()">Set Scale</button>
 
       <button *ngIf="customScale" id="btnSelectPresetScale" class="btn btn-secondary btn-block --small" (click)="customScale = false; cancelCalibrate()">Cancel</button>
 
-      <button *ngIf="!customScale" id="btnMeasureScale" class="btn btn-primary btn-block --small" (click)="customScale = true">Draw Scale</button>
+      <button *ngIf="!customScale" id="btnMeasureScale" class="btn btn-primary btn-block --small"
+        (click)="customScale = true">Draw Scale</button>
     </div>
   </div>
 
-  <div *ngIf="!customScale" class="row">
+  <div *ngIf="!customScale && !showInstructions" class="row">
     <div class="col">
       <button *ngIf="!customScale" id="btnCancelEditScale" class="btn btn-secondary btn-block --small" (click)="customScale = false; cancelEditScale();">Cancel</button>
     </div>
   </div>
 </div>
+ 

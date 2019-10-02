@@ -4,20 +4,19 @@ import { select, Store } from '@ngrx/store';
 
 import { systemwbsesQuery } from './systemwbses.selectors';
 import { SystemwbsesPartialState } from './systemwbses.reducer';
-import { LoadSystemwbses, CreateWbsType, SelectWbs } from './systemwbses.actions';
+import { LoadSystemwbses, CreateWbsType, SelectWbsTypes, ClearSelectedWbsTypes, UpdateWbsType } from './systemwbses.actions';
 import { WbsTypeDto } from '../../../../../../apps/twineui/src/app/dto/wbstype';
+import { JsonPatch } from '../../CrudService';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class SystemwbsesFacade {
   allSystemWbses$ = this.store.pipe(select(systemwbsesQuery.getAllSystemwbses));
-  createdId$ = this.store.pipe(select(systemwbsesQuery.getCreatedId));
-  selectedId$ = this.store.pipe(select(systemwbsesQuery.getSelectedId));
-  createdWbsType$ = this.store.pipe(select(systemwbsesQuery.getCreatedWbsType));
   error$ = this.store.pipe(select(systemwbsesQuery.getError))
-  selectedWbsType$ = this.store.pipe(select(systemwbsesQuery.getSelectedSystemwbses));
-
+  getSelectedWbsTypes$ = this.store.pipe(select(systemwbsesQuery.getSelectedWbsTypes));
+  getUpdated$ = this.store.pipe(select(systemwbsesQuery.getUpdated));
   constructor(private store: Store<SystemwbsesPartialState>) {}
 
   loadAllSystemWbses() {
@@ -28,7 +27,15 @@ export class SystemwbsesFacade {
     this.store.dispatch(new CreateWbsType(wbsType));
   }
 
-  selectWbs(selectedId:string){
-    this.store.dispatch(new SelectWbs(selectedId));
+  selectWbsTypes(selectedId:string){
+    this.store.dispatch(new SelectWbsTypes(selectedId));
+  }
+ 
+  updateWbsType(id: string, patch: JsonPatch){
+    this.store.dispatch(new UpdateWbsType(id, patch));
+  }
+
+  clearSelectedWbsTypes(){
+    this.store.dispatch(new ClearSelectedWbsTypes());
   }
 }

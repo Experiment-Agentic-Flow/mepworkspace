@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
@@ -138,15 +138,14 @@ describe('Ungrouped Priced Items - Search Tests', () => {
         }]
 
     beforeAll(async (done) => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.login();
         await seeder.seedData(
             estimateName,
             '0000001',
             fileName,
             dataArray);
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
@@ -155,8 +154,9 @@ describe('Ungrouped Priced Items - Search Tests', () => {
         done();
     })
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName);
+        done();
     })
 
     it('Test01 - ensure that no data is displayed when searching on "System" column', async () => {
@@ -191,7 +191,7 @@ describe('Ungrouped Priced Items - Search Tests', () => {
         expect(noOfDisplayedRows).toEqual(1);
     })
 
-    xit('FAILING !! - Test06 - correct number of rows are displayed when searching on "Item Description" column', async () => {
+    it('FAILING !! - Test06 - correct number of rows are displayed when searching on "Item Description" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('1')
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
@@ -211,7 +211,7 @@ describe('Ungrouped Priced Items - Search Tests', () => {
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
     })    
 
-    xit('FAILING !! - Test09 - ensure that no data is displayed when searched on "Quantity" column', async () => {
+    it('FAILING !! - Test09 - ensure that no data is displayed when searched on "Quantity" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('163')
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
@@ -219,7 +219,7 @@ describe('Ungrouped Priced Items - Search Tests', () => {
         pricedItemsPage.clearTextInSearchBox();
     })
 
-    xit('FAILING !! - Test10 - ensure that no data is displayed when searched on "Discount Multiplier" column', async () => {
+    it('FAILING !! - Test10 - ensure that no data is displayed when searched on "Discount Multiplier" column', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, 45.000);
         pricedItemsPage.enterTextInSearchBox('45.00');
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
@@ -228,7 +228,7 @@ describe('Ungrouped Priced Items - Search Tests', () => {
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, 1.000);
     })
 
-    xit('FAILING !! - Test11 - ensure that no data is displayed when searched on "Price" column', async () => {
+    it('FAILING !! - Test11 - ensure that no data is displayed when searched on "Price" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('49.99')
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
@@ -236,14 +236,14 @@ describe('Ungrouped Priced Items - Search Tests', () => {
         pricedItemsPage.clearTextInSearchBox();
     })
 
-    xit('FAILING !! - Test12 - ensure that no data is displayed when searched on "Net price" column', async () => {
+    it('FAILING !! - Test12 - ensure that no data is displayed when searched on "Net price" column', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, 89.99);
         pricedItemsPage.enterTextInSearchBox('89.99');
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
         expect(noOfDisplayedRows).toEqual(0);
     })
 
-    xit('FAILING !! - Test13 - ensure that no data is displayed when searched on "Labor" column', async () => {
+    it('FAILING !! - Test13 - ensure that no data is displayed when searched on "Labor" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('0.333')
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();

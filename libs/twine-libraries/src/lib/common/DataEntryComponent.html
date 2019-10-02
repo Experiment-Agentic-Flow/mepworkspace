@@ -2,10 +2,12 @@
     <span *ngIf="useOptimize && !active" class="data-span" [ngClass]="{'data-holder': !logic.textInputLogic.value}">
         {{logic.textInputLogic.hasValue? logic.textInputLogic.value : logic.label}}
     </span>
+    <!-- Text inputs no longer retain focus upon error to avoid "fighting" for focus -->
     <text-input id="{{id}}" *ngIf="!useOptimize || active"
                 [textInput]="logic.textInputLogic"
                 [alwaysShowLabel]="logic.alwaysShowLabel"
-                [disabled]="isLocked"
+                [disabled]="disabled"
+                [isReadOnly]="isReadOnly"
                 [maxLength]="logic.maxLength ? logic.maxLength + 1 : undefined"
                 [includeMagicLabel]="logic.includeMagicLabel"
                 [placeHolder]="logic.showPlaceholders ? logic.label : ''"
@@ -13,7 +15,7 @@
                 [isCssMedium]="true"
                 [isCssNoBorder]="logic.noBorder"
                 [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
-                [restoreFocusOnError]="logic.textInputRestoreFocusOnError"
+                [restoreFocusOnError]="false"
                 (editingComplete)="logic.onEditCompleted(id, $event)"
                 (onFocusEvent)="onFocusEvent.next()">
     </text-input>
@@ -42,7 +44,7 @@
             <bs-combo-box [id]="id"
                         [fontSize]="'14px'"
                         [placeholder]="logic.showPlaceholders ? logic.label : ''"
-                        [disabled]="isLocked"
+                        [disabled]="disabled"
                         [isCssNoBorder]="logic.noBorder"
                         fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                         height="37px" width="100%" menuWidth="100%"
@@ -70,12 +72,12 @@
     
     <div [ngClass]="'combo-box-no-border'" *ngIf="!useOptimize || active">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
-        <check-box-combo-box id="{{id}}"
+        <check-box-combo-box id="{{id}}" *ngIf="!useBs4"
                    [fontSize]="'14px'"
                    magicLabelHack="{{id}}-Label"
                    [includeMagicLabel]="logic.includeMagicLabel"
                    [alwaysShowLabel]="logic.alwaysShowLabel"
-                   [disabled]="isLocked"
+                   [disabled]="disabled"
                    [isCssNoBorder]="logic.noBorder"
                    [label]="logic.label"
                    fontIcon="true"
@@ -89,15 +91,16 @@
                    (onClosed)="logic.onCheckboxComboClosed($event)"
                    (onChecked)="logic.onCheckboxComboChanged($event)">
         </check-box-combo-box>
-        <!-- TODO: Switch when ready 
-        <bs-check-box-combo-box id="{{id}}"
-                   fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+        <!-- TODO: Switch when ready -->
+        <bs-check-box-combo-box id="{{id}}" *ngIf="useBs4"
+                   fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" [fontSize]="'14px'"
                    height="36px" width="100%" menuWidth="100%"
+                   [disabled]="disabled" [isCssNoBorder]="logic.noBorder"
                    [placeholder]="logic.showPlaceholders ? logic.label : ''"
                    [itemsSource]="logic.comboBoxSource" [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
                    [includeOkCancel]="false" [required]="logic.dataEntryInfo.isRequired"
                    (onClosed)="logic.onCheckboxComboClosed($event)" (onChecked)="logic.onCheckboxComboChanged($event)">
-        </bs-check-box-combo-box>-->
+        </bs-check-box-combo-box>
     </div>
 </div>
 <div *ngIf="isSpacer" [style.width]="logic.width" class="data-ctrl">
@@ -105,3 +108,6 @@
         <!--SPACER-->
     </span>
 </div>
+<!-- DEBUG only 
+<span>disabled={{disabled}}</span>
+-->

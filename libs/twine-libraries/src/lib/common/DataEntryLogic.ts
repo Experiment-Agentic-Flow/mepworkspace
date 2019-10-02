@@ -33,6 +33,8 @@ export class DataEntryLogic {
     showPlaceholders: boolean;
     disabled: boolean;
     errorStateChanged: (elementId: string, inErrorState: boolean) => void;
+    required?: boolean;
+    isNewItem?: boolean;
 
     constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
         const dataEntryMode = dataEntryInfo.dataEntryMode;
@@ -285,7 +287,7 @@ export class DataEntryLogic {
     }
 
     get isLocked(): boolean {
-        return this.dataEntryInfo.isReadOnly || this.dataEntryInfo.locked;
+        return this.dataEntryInfo.locked;
     }
 
     get hasValue(): boolean {
@@ -307,7 +309,8 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     locked: boolean; // has the user locked out editing, even though the data type allows it
     dataEntryMode: DataEntryMode;
     textInputRules?: TextInputRules;
-
+    required?: boolean;
+    
     constructor(
         dataEntryMode: DataEntryMode,
         fieldName: string,

@@ -1,5 +1,5 @@
 import { SystemwbsesLoaded } from './systemwbses.actions';
-import { SystemwbsesState, WbsTypeEntity, initialSystemWbsesState, systemwbsesReducer } from './systemwbses.reducer';
+import { SystemwbsesState, WbsTypeEntity, initialSystemWbsesState, systemwbsesReducer, WbsEntities } from './systemwbses.reducer';
 
 xdescribe('Systemwbses Reducer', () => {
   const getSystemwbsesId = it => it['id'];
@@ -13,7 +13,13 @@ xdescribe('Systemwbses Reducer', () => {
       isJobCostCategory: boolean,
       order: number,
       parentWorkBreakDownTypeId: string,
-      rootWorkBreakDownTypeId: string
+      rootWorkBreakDownTypeId: string,
+      lastModified: Date,
+      createdBy: string,
+      created: Date,
+      isOnline: boolean,
+      wbses: WbsEntities,
+      lastModifiedBy: string
     ): WbsTypeEntity => ({
       id,
       name: name || `name-${id}`,
@@ -21,7 +27,13 @@ xdescribe('Systemwbses Reducer', () => {
       isJobCostCategory,
       order,
       parentWorkBreakDownTypeId,
-      rootWorkBreakDownTypeId
+      rootWorkBreakDownTypeId,
+      wbses,
+      lastModified,
+      createdBy,
+      created,
+      isOnline,
+      lastModifiedBy
     });
   });
 
