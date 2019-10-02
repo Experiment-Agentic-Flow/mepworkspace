@@ -103,17 +103,27 @@ describe('ESEfects', () => {
 
   using
     .cases(
-      [[], actions.loadManufacturersSuccess(loadManufacturersEmptyResult)],
       [
+        actions.changeDiscipline({ newDiscipline: 'test' }),
+        [],
+        actions.loadManufacturersSuccess(loadManufacturersEmptyResult)
+      ],
+      [
+        actions.InitiliazeTreeView(),
+        [],
+        actions.loadManufacturersSuccess(loadManufacturersEmptyResult)
+      ],
+      [
+        actions.changeFitting({ newFitting: 'test' }),
         [{ id: 'id_test', name: 'test', productLineList: [] }],
         actions.loadManufacturersSuccess(loadManufacturersResult)
       ]
     )
     .it(
       'loadManufacturers$',
-      (getManufacturersAndProductLinesResult, expectedAction) => {
+      (action, getManufacturersAndProductLinesResult, expectedAction) => {
         actions$ = hot('-a', {
-          a: actions.changeDiscipline({ newDiscipline: 'test' })
+          a: action
         });
         const service = TestBed.get(DataAccessMsdsService);
 
@@ -146,19 +156,25 @@ describe('ESEfects', () => {
     );
   });
 
-  it('treeViewShowLoading$', () => {
-    actions$ = hot('-a', {
-      a: actions.InitiliazeTreeView()
-    });
+  using
+    .cases(
+      [actions.InitiliazeTreeView()],
+      [actions.changeFitting({ newFitting: 'test' })],
+      [actions.changeDiscipline({ newDiscipline: 'test' })]
+    )
+    .it('treeViewShowLoading$', action => {
+      actions$ = hot('-a', {
+        a: action
+      });
 
-    expect(esEffects.treeViewShowLoading$).toBeObservable(
-      hot('-a', {
-        a: actions.showTreeViewLoadingScreen({
-          showTreeViewLoading: true
+      expect(esEffects.treeViewShowLoading$).toBeObservable(
+        hot('-a', {
+          a: actions.showTreeViewLoadingScreen({
+            showTreeViewLoading: true
+          })
         })
-      })
-    );
-  });
+      );
+    });
 
   it('treeViewHideLoading$', () => {
     actions$ = hot('-a', {
