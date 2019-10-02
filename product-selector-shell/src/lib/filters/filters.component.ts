@@ -60,11 +60,7 @@ export class FiltersComponent implements OnInit {
           diametersSet.add(d1);
         }
       });
-      this.diameters = Array.from(diametersSet).sort((a, b) => {
-        if (a < b) { return -1; }
-        if (a > b) { return 1; }
-        return 0;
-      });
+      this.diameters = Array.from(diametersSet).sort();
     });
   }
 
