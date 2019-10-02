@@ -16,7 +16,7 @@ export class UserConfig {
   static inputObjectName = UserConfig.stringEmpty;
   static resultBoundObjectName: string;
 
-  readonly pipesCategory = 'Flowpath';
+  static readonly pipesCategory = 'flowpath';
 
   static setBoundObject(params: URL): string {
     const inputObjectParameter = 'input_object_name';
@@ -53,7 +53,7 @@ export class UserConfig {
         ? window[this.inputObjectName][systemTypesWPF]
         : undefined;
       this.category = window[this.inputObjectName][categoryWPF].toString()
-        ? window[this.inputObjectName][categoryWPF].toString()
+        ? window[this.inputObjectName][categoryWPF].toString().toLowerCase()
         : undefined;
     } else {
       this.accessToken = undefined;
