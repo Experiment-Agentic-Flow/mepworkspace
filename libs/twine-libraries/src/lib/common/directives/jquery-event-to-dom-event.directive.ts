@@ -7,8 +7,7 @@ import {
     OnDestroy
   } from "@angular/core";
   
-  import "jquery";
-  declare var $: any;
+  import * as $ from "jquery";
   
   /**
    * A directive that maps a JQuery event to a DOM event.
