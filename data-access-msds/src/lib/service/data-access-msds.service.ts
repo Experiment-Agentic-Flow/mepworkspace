@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved.
  */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 
 import { of, Observable, forkJoin, EMPTY } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
@@ -60,21 +60,23 @@ export class DataAccessMsdsService {
   private readonly sheetUrl = (discipline: string, categories: string[]) => {
     let newUrl = `${this.baseUrl}SheetCollections/list?CurrentPage=${this.firstPage}&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer`;
 
-    if (categories.length > 0) {
-      let filterUrl = this.stringEmpty;
+    let filterUrl = this.stringEmpty;
+    if (categories && categories.length > 0) {
       categories.forEach(category => {
         filterUrl += `MEPInformation.data.category="${category.toUpperCase()}"||`;
       });
-
-      if (filterUrl.endsWith('||')) {
-        filterUrl = filterUrl.substring(0, filterUrl.length - 2);
-      }
-
-      if (discipline) {
-        filterUrl += `&&MEPInformation.data.module="${discipline}"`;
-      }
-      newUrl += `&&Filters=` + encodeURIComponent(filterUrl);
     }
+
+    if (filterUrl.endsWith('||')) {
+      filterUrl = filterUrl.substring(0, filterUrl.length - 2);
+    }
+
+    if (discipline) {
+      const opperator = filterUrl ? '&&' : '';
+      filterUrl += opperator + `MEPInformation.data.module="${discipline}"`;
+    }
+    newUrl += `&&Filters=` + encodeURIComponent(filterUrl);
+
     return newUrl;
     // tslint:disable-next-line: semicolon
   };
@@ -179,11 +181,29 @@ export class DataAccessMsdsService {
         encodeURIComponent(
           `item.data.category="${fitting.toUpperCase()}"&&item.data.productLine="${productLine}"`
         );
-
       return this.getBatchData(url);
     }
-    return of(EMPTY);
+    return EMPTY;
   }
+
+  private setUrlAttribute = (
+    listOfAttributes: string[],
+    attributePath: string
+  ) => {
+    let url = this.stringEmpty;
+    if (listOfAttributes && listOfAttributes.length > 0) {
+      url += '(';
+      listOfAttributes.forEach(manufacturer => {
+        url += `${attributePath}="${manufacturer}"||`;
+      });
+
+      url = url.substring(0, url.length - 2);
+
+      url += ')';
+    }
+    return url;
+    // tslint:disable-next-line: semicolon
+  };
 
   // -----------------------------valve-----------------------------------------------
 
@@ -194,33 +214,33 @@ export class DataAccessMsdsService {
     currentPage = this.firstPage,
     itemsOnPage = this.maxStep
   ) => {
-    let filters = '';
+    let filters = this.stringEmpty;
+
+    // set diameter filter
     if (diameter) {
       filters += `attributeSets.catalogArticle.data.Diameter1=${diameter}&&`;
     }
-    if (manufacturers && manufacturers.length > 0) {
-      filters += filters ? '(' : '';
-      manufacturers.forEach(manufacturer => {
-        filters += `item.data.manufacturer="${manufacturer}"||`;
-      });
-      if (filters.endsWith('||')) {
-        filters = filters.substring(0, filters.length - 2);
-      }
-      filters += filters.includes('(') ? ')' : '';
-      filters += '&&';
+
+    // set manufacturer filter
+    const manufacturersUrl = this.setUrlAttribute(
+      manufacturers,
+      'item.data.manufacturer'
+    );
+    if (manufacturersUrl) {
+      filters += `${manufacturersUrl}&&`;
     }
 
-    if (categories && categories.length > 0) {
-      filters += filters ? '(' : '';
-      categories.forEach(category => {
-        filters += `item.data.category="${category}"||`;
-      });
+    // set categories filter
+    const categoriesUrl = this.setUrlAttribute(
+      categories,
+      'item.data.category'
+    );
+    if (categoriesUrl) {
+      filters += `${categoriesUrl}`;
     }
-
-    if (filters.endsWith('&&') || filters.endsWith('||')) {
+    if (filters.endsWith('&&')) {
       filters = filters.substring(0, filters.length - 2);
     }
-    filters += filters.includes('(') ? ')' : '';
 
     if (filters) {
       return (
@@ -253,26 +273,28 @@ export class DataAccessMsdsService {
     let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}
     &Fields=attributeSets.catalogArticle.data.Diameter1,item.data.category,item.data.manufacturer,item.data.productLine&Filters=`;
 
-    let filters = '';
+    let filters = this.stringEmpty;
 
-    if (manufacturers && manufacturers.length > 0) {
-      filters += filters ? '(' : '';
-      manufacturers.forEach(manufacturer => {
-        filters += `item.data.manufacturer="${manufacturer}"||`;
-      });
+    // set manufacturer filter
+    const manufacturersUrl = this.setUrlAttribute(
+      manufacturers,
+      'item.data.manufacturer'
+    );
+    if (manufacturersUrl) {
+      filters += `${manufacturersUrl}&&`;
     }
 
-    if (categories && categories.length > 0) {
-      filters += filters ? '(' : '';
-      categories.forEach(category => {
-        filters += `item.data.category="${category}"||`;
-      });
+    // set categories filter
+    const categoriesUrl = this.setUrlAttribute(
+      categories,
+      'item.data.category'
+    );
+    if (categoriesUrl) {
+      filters += `${categoriesUrl}`;
     }
-
-    if (filters.endsWith('&&') || filters.endsWith('||')) {
+    if (filters.endsWith('&&')) {
       filters = filters.substring(0, filters.length - 2);
     }
-    filters += filters.includes('(') ? ')' : '';
 
     url += encodeURIComponent(filters);
 
@@ -280,14 +302,6 @@ export class DataAccessMsdsService {
   }
 
   // -----------------------------valve-----------------------------------------------
-
-  /**
-   * Gets http headers
-   * @returns http headers
-   */
-  getHttpHeaders(): HttpHeaders {
-    return new HttpHeaders();
-  }
 
   /**
    * Gets json property
@@ -313,15 +327,6 @@ export class DataAccessMsdsService {
       }
     }
     return source;
-  }
-
-  /**
-   * Gets data - without pagination
-   * @param url :string
-   * @returns Observable<any>
-   */
-  getData(url: string): Observable<any> {
-    return this.httpClient.get(url);
   }
 
   /**
