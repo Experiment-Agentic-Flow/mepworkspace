@@ -91,10 +91,11 @@ export class UtilsService {
     fitting: string,
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const properties =
-      fitting === 'flowpath'
-        ? pipeCategories.get(fitting)
-        : categories.get(fitting);
+    const properties = pipeCategories.get(fitting)
+      ? pipeCategories.get(fitting)
+      : categories.get(fitting)
+      ? categories.get(fitting)
+      : categories[0];
     let components = [];
     const selectableItems: SelectableProperties = {};
 

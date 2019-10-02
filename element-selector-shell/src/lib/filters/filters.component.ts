@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Store } from '@ngrx/store';
+import { Store, select } from '@ngrx/store';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -24,7 +24,8 @@ export class FiltersComponent implements OnInit {
   @ViewChild('discipline', { static: true })
   disciplineDropdown: DxSelectBoxComponent;
 
-  categories: FilterItem[] = [];
+  categories = new Array<FilterItem>();
+
   disciplines: FilterItem[] = [];
   searchModeOption = 'startsWith';
   searchExprOption = 'name';
@@ -41,32 +42,25 @@ export class FiltersComponent implements OnInit {
   noResults = 'noResults';
   disciplineLabel = 'Filters.discipline';
   fittings = 'Filters.fittings';
-  isFitting: boolean;
+  isFitting = true;
   constructor(
-    private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
-    private readonly utilsService: util.UtilsService,
-    private readonly translateService: TranslateService
+    private readonly filtersStore: Store<fromESShellReducer.FiltersState>
   ) {}
 
   ngOnInit() {
-    console.log(UserConfig.category);
-    if (UserConfig.category === 'Flowpath') {
-      this.categories = this.utilsService.addPipesCategories();
-      this.isFitting = false;
-    } else {
-      this.categories = this.utilsService.addFittingsCategories();
-      this.isFitting = true;
-    }
+    this.filtersStore.dispatch(fromESShellAction.initiliazeFilters());
 
-    if (this.categories && this.categories.length > 0) {
-      this.currentFitting = this.categories[0];
-      this.categories.forEach(category => {
-        this.translateService
-          .get(category.name)
-          .subscribe((res: string) => (category.name = res));
+    this.filtersStore
+      .pipe(select(fromESShellReducer.getFittings))
+      .subscribe(data => {
+        (this.categories = data.fittingsList),
+          (this.currentFitting =
+            data.fittingsList.find(f => f.id === data.fitting.toLowerCase()) ||
+            data.fittingsList[0]);
+        if (UserConfig.category.toLowerCase() === data.fitting) {
+          this.isFitting = false;
+        }
       });
-    }
-
     if (util.disciplines && util.disciplines.length > 0) {
       this.disciplines = util.disciplines;
       this.currentDiscipline = util.disciplines[0];

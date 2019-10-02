@@ -13,14 +13,10 @@ import * as ESActions from './es-shell.actions';
 
 import {
   Property,
-  Manufacturer
+  Manufacturer,
+  FilterItem
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import {
-  SelectableProperties,
-  categories,
-  pipeCategories
-} from '@contentselectorworkspacenew/es/util';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
 /**
@@ -44,6 +40,7 @@ export interface TreeViewState {
  * Filters state interface
  */
 export interface FiltersState {
+  fittingsList: FilterItem[];
   discipline: string;
   fitting: string;
   selectedProductLine: string;
@@ -89,12 +86,9 @@ export const initialTreeViewState: TreeViewState = {
  * Initial Filters State
  */
 export const initialFiltersState: FiltersState = {
+  fittingsList: [],
   discipline: 'Piping',
-  fitting: 'flowpath',
-  // window['inputDataBoundObject'] &&
-  // window['inputDataBoundObject']['category'].toString() === 'Flowpath'
-  //   ? 'flowpath'
-  //   : 'bend',
+  fitting: '',
   selectedProductLine: undefined
 };
 
@@ -103,11 +97,7 @@ export const initialFiltersState: FiltersState = {
  */
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
   selectablePropertiesContent: {},
-  selectablePropertiesHeader: pipeCategories.get('flowpath'),
-  // window['inputDataBoundObject'] &&
-  // window['inputDataBoundObject']['category'].toString() === 'Flowpath'
-  //   ? pipeCategories.get('flowpath')
-  //   : categories.get('bend'),
+  selectablePropertiesHeader: [],
   components: [],
   showSelectablePropertiesLoading: false,
   noContent: false
@@ -123,7 +113,19 @@ export const initialTrimbleIdState: TrimbleIdState = {
 // ------------------------------------------- Selectors  -------------------------------------------
 
 // FILTERS SECTION
+
 export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
+
+/**
+ * categories selector
+ */
+export const getFittings = createSelector(
+  getFiltersState,
+  (state: FiltersState) => ({
+    fittingsList: state.fittingsList,
+    fitting: state.fitting
+  })
+);
 
 export const getCurrentFitting = createSelector(
   getFiltersState,
@@ -226,6 +228,14 @@ const treeViewReducer = createReducer(
 
 const filtersReducer = createReducer(
   initialFiltersState,
+  on(
+    ESActions.loadFittingsSuccess,
+    (state, { fittingsList, newFitting }): FiltersState => ({
+      ...state,
+      fittingsList: fittingsList ? fittingsList : [],
+      fitting: newFitting
+    })
+  ),
   on(
     ESActions.changeDiscipline,
     (state, { newDiscipline }): FiltersState => ({
