@@ -98,9 +98,17 @@ export class AuthEffects {
             }
           }),
           catchError(_ => {
-            this.toastService.error('An error has occurred during MCAA authentication.');
-
-            return of(new FailedMcaaAuthentication(action.existingMcaaAuthDetails));
+            // this.toastService.error('An error has occurred during MCAA authentication.');
+            // return of(new FailedMcaaAuthentication(action.existingMcaaAuthDetails));
+            // HON-2040 MW 01/10/19 : [MCAA] Backstop for WebLem service unavailability
+            //                        The commented lines above can be reinstated once MCAA services are stabilised.
+            const linkDate = action.mcaaAuthDetails.mcaaLinkDate ? action.mcaaAuthDetails.mcaaLinkDate : new Date();
+            this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate, false);
+            return of(new SaveMcaaDetails({
+              mcaaToken: action.mcaaAuthDetails.mcaaToken,
+              mcaaLinkDate: linkDate,
+              mcaaTokenExpired: false
+            }));
           })
         );
       }));

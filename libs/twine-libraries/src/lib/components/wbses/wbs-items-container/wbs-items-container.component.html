@@ -4,14 +4,14 @@
 
   <div class="col h-100">
     <wbs-item-row class="w-100" [wbs]="level" [allWbses]="allLevels"
-      [hierarchies]="wbsHierarchies" [moreMenuItems]="moreMenuItems" [isDeleteConfirmationOpen]="isDeleteConfirmationOpen" (onMoreMenu)="moreClicked($event)"
+      [hierarchies]="wbsHierarchies" [moreMenuItems]="moreMenuItems" (onMoreMenu)="moreClicked($event)"
       (childLevels)="childLevelsEventHander()" (onExpandOrCollapse)="onExpandOrCollapse()"
       [isDisabled]="isDisabled">
     </wbs-item-row>
   </div>
 </div>
 <div [ngClass]="childContainerClass">
-  <wbs-items-container *ngFor="let child of level.children" [level]="child"
+  <wbs-items-container *ngFor="let child of level?.children" [level]="child"
     [wbsHierarchies]="wbsHierarchies" [allLevels]="allLevels" (wbsLevelDeleted)="onWbsLevelDeleted($event)">
   </wbs-items-container>
 </div>
