@@ -86,7 +86,7 @@ xdescribe('WbsCreateComponent', () => {
     expect(component.step).toBe(2);
   });
 
-  it('should not create wbs with less than 3 char length', () => {
+  xit('should not create wbs with less than 3 char length', () => {
     component.next();
     component.name.value = 'AB';
     component.validateNameKey();
