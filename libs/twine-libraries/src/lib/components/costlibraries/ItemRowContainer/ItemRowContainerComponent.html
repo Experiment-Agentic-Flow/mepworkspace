@@ -28,7 +28,7 @@
     </div> 
     <div *ngIf="isExpanded" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;" [style.display]="isExpanded ? 'block' : 'none'">
         <div [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'" style="box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);">
-            <twn-tabs tabWidth="350px" linePadding="16px">
+            <twn-tabs tabWidth="350px" linePadding="16px" [reselectTab]="isExpanded && item && item.isNewRow">
                 <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white"
                     [disabled]="itemRow.item.isNewRow">
                     <div *ngIf="isExpanded && itemRow.costItems.length; else noCost">
