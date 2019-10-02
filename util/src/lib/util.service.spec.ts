@@ -25,8 +25,24 @@ describe('UtilsService', () => {
       displayValue: '16',
       measureUnit: 0,
       softSelected: false,
-      sortingValue: 16,
+      sortingValue: undefined,
       value: '16'
+    },
+    {
+      disabled: false,
+      displayValue: '50',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: 50,
+      value: '50'
+    },
+    {
+      disabled: false,
+      displayValue: '60',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: '60'
     },
     {
       disabled: false,
@@ -35,6 +51,38 @@ describe('UtilsService', () => {
       softSelected: false,
       sortingValue: 89,
       value: '89'
+    },
+    {
+      disabled: false,
+      displayValue: 'Flexible Pipe',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: 'Flexible Pipe'
+    },
+    {
+      disabled: false,
+      displayValue: 'Pipe',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: 'Pipe'
+    },
+    {
+      disabled: false,
+      displayValue: '1mm',
+      measureUnit: 2,
+      softSelected: false,
+      sortingValue: 1,
+      value: '1mm'
+    },
+    {
+      disabled: false,
+      displayValue: 'DN 15',
+      measureUnit: 4,
+      softSelected: false,
+      sortingValue: 15,
+      value: 'DN15'
     }
   ];
 
@@ -82,7 +130,7 @@ describe('UtilsService', () => {
             ArticleProviderName: 'Unspecified',
             BodyOuterDiameter: 0,
             ConnectionType1: 15,
-            Diameter1: 16,
+            Diameter1: undefined,
             Diameter1Description: '16',
             ExternalLength1: 11,
             InsulationThickness: 0,
@@ -112,6 +160,146 @@ describe('UtilsService', () => {
             ConnectionType1: 15,
             Diameter1: 89,
             Diameter1Description: '89',
+            ExternalLength1: 38,
+            InsulationThickness: 0,
+            Language: 'EN-EN',
+            Length1: 0,
+            Length2: 39,
+            Length3: 0,
+            NormId: 0,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            ProductSeries: '1M',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'ROUNDED',
+            Type: 'Cover'
+          }
+        }
+      }
+    },
+    {
+      id: 'cbc06130-3e39-43f2-b3bf-bb90dacf8f26',
+      attributeSets: {
+        catalogArticle: {
+          data: {
+            ArticleProviderName: 'Unspecified',
+            Diameter1: undefined,
+            Diameter1Description: 'Pipe',
+            Language: 'EN-EN',
+            Type: 'Cover'
+          }
+        }
+      }
+    },
+    {
+      id: 'cbc06130-3e39-43f2-b3bf-bb90dacf8f26',
+      attributeSets: {
+        catalogArticle: {
+          data: {
+            ArticleProviderName: 'Unspecified',
+            Diameter1: undefined,
+            Diameter1Description: 'Flexible Pipe',
+            Language: 'EN-EN',
+            Type: 'Cover'
+          }
+        }
+      }
+    },
+    {
+      id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
+      attributeSets: {
+        catalogArticle: {
+          data: {
+            ArticleProviderName: 'Unspecified',
+            BodyOuterDiameter: 0,
+            ConnectionType1: 15,
+            Diameter1: undefined,
+            Diameter1Description: '60',
+            ExternalLength1: 11,
+            InsulationThickness: 0,
+            Language: 'EN-EN',
+            Length1: 0,
+            Length2: 15,
+            Length3: 0,
+            NormId: 0,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            ProductSeries: '1M',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'ROUNDED',
+            Type: 'Cover'
+          }
+        }
+      }
+    },
+    {
+      id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+      attributeSets: {
+        catalogArticle: {
+          data: {
+            ArticleProviderName: 'Unspecified',
+            BodyOuterDiameter: 0,
+            ConnectionType1: 15,
+            Diameter1: 50,
+            Diameter1Description: '50',
+            ExternalLength1: 38,
+            InsulationThickness: 0,
+            Language: 'EN-EN',
+            Length1: 0,
+            Length2: 39,
+            Length3: 0,
+            NormId: 0,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            ProductSeries: '1M',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'ROUNDED',
+            Type: 'Cover'
+          }
+        }
+      }
+    },
+    {
+      id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+      attributeSets: {
+        catalogArticle: {
+          data: {
+            ArticleProviderName: 'Unspecified',
+            BodyOuterDiameter: 0,
+            ConnectionType1: 15,
+            Diameter1: 15,
+            Diameter1Description: 'DN15',
+            ExternalLength1: 38,
+            InsulationThickness: 0,
+            Language: 'EN-EN',
+            Length1: 0,
+            Length2: 39,
+            Length3: 0,
+            NormId: 0,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            ProductSeries: '1M',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'ROUNDED',
+            Type: 'Cover'
+          }
+        }
+      }
+    },
+    {
+      id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+      attributeSets: {
+        catalogArticle: {
+          data: {
+            ArticleProviderName: 'Unspecified',
+            BodyOuterDiameter: 0,
+            ConnectionType1: 15,
+            Diameter1: 1,
+            Diameter1Description: '1mm',
             ExternalLength1: 38,
             InsulationThickness: 0,
             Language: 'EN-EN',
