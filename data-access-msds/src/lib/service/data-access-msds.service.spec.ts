@@ -17,7 +17,7 @@ fdescribe('DataAccessMsdsService', () => {
     return of(param);
   };
 
-  const componentJsonMock: object = {
+  const componentJsonResult = {
     id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
     attributeSets: {
       item: {
@@ -498,7 +498,7 @@ fdescribe('DataAccessMsdsService', () => {
 
   it('getProductList', () => {
     spyOn(service as any, 'getBatchData').and.returnValue(
-      of(productLineQueryResult)
+      hot('(a|)', { a: productLineQueryResult })
     );
     expect(service.getProductList(['generic'], ['danfoss'], 25)).toBeObservable(
       hot('(a|)', { a: productLineQueryResult })
@@ -514,7 +514,7 @@ fdescribe('DataAccessMsdsService', () => {
     )
     .it('getDiameters', (categories, manufacturers) => {
       spyOn(service as any, 'getBatchData').and.returnValue(
-        of(diametersQueryResult)
+        hot('(a|)', { a: diametersQueryResult })
       );
       expect(service.getDiameters(categories, manufacturers)).toBeObservable(
         hot('(a|)', { a: diametersQueryResult })
@@ -532,9 +532,9 @@ fdescribe('DataAccessMsdsService', () => {
       'getManufacturersAndProductLines',
       (actualSheetQueryResult, expectedResult, discipline, fitting) => {
         spyOn(service as any, 'getBatchData').and.returnValues(
-          of(actualSheetQueryResult),
-          of(manufacturerQueryResult),
-          of(productLineQueryResult)
+          hot('(a|)', { a: actualSheetQueryResult }),
+          hot('(a|)', { a: manufacturerQueryResult }),
+          hot('(a|)', { a: productLineQueryResult })
         );
 
         expect(
@@ -613,14 +613,14 @@ fdescribe('DataAccessMsdsService', () => {
       [undefined, '-']
     )
     .it('getJsonProperty', (toRead, read) => {
-      const result = service.getJsonProperty(componentJsonMock, toRead);
+      const result = service.getJsonProperty(componentJsonResult, toRead);
 
       expect(result).toBeDefined();
       expect(result).toBe(read);
     });
 
   using
-    .cases([{ data: [] }, { data: [] }] /* [{ accumulated: undefined }, []]*/)
+    .cases([{ data: [] }, { data: [] }])
     .it('getBatchData', (firstObservable, secondObservable) => {
       spyOn(service as any, 'batchGet').and.returnValue(
         cold('(ab|)', { a: firstObservable, b: secondObservable })
