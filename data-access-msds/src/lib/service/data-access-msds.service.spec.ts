@@ -9,7 +9,7 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 
-fdescribe('DataAccessMsdsService', () => {
+describe('DataAccessMsdsService', () => {
   let service: DataAccessMsdsService;
   let httpClient: HttpClient;
 
