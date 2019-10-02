@@ -104,6 +104,7 @@ export class WbsComponent implements OnInit {
 
     let wbs = new WbsVM();
     wbs.workBreakDownTypeId = this.hierarchies[0].id;
+    wbs.parentWorkBreakDownId = null;
     wbs.wbsType = this.hierarchies[0];
 
     let wbsRow = EditingWbsRow.fromWbsVM(wbs);

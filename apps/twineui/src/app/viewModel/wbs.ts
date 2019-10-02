@@ -75,6 +75,7 @@ export class EditingWbsRow {
   nameInput: TextInputComponent;
   levelNo: number;
   isExpanded: boolean;
+  isRowSelected: boolean;
   isDuplicated: boolean;
   dirty: boolean = false;
   children: EditingWbsRow[] = [];
