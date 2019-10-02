@@ -6,7 +6,7 @@ import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
 import { MepAuthGuard, EulaGuardService } from '@hcworkspace/authenticate';
 import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
-import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -45,7 +45,7 @@ export const estimatesRoutes: Route[] = [
       initialState: initialStateEst
     }),
     EffectsModule.forFeature([EstimatesEffects]),
-    DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule,
+    DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule,
     UtilsCommonModule
   ],
   declarations: [
