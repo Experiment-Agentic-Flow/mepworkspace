@@ -188,6 +188,9 @@ export class WbsItemsContainerComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
+    if(this.level.isRowSelected){
+      return false;
+    }
     if (this.level.isNewParentWbs || this.level.wbsHasError) {
       if(this.level.isDuplicated){
         let duplicatedLevel = this.allLevels.find(level => level.isDuplicated && level.wbs.parentWorkBreakDownId === this.level.wbs.parentWorkBreakDownId && level.wbs.id !== this.level.wbs.id);
@@ -196,7 +199,7 @@ export class WbsItemsContainerComponent implements OnInit {
         }
       }
       
-      return false;
+      return (this.level.isNewParentWbs && !this.level.wbsHasError && this.level.isCreateSave);
     } else {
       return this.allLevels.any(level => level.wbs.id !== this.level.wbs.id && (level.isNewParentWbs || level.wbsHasError));
     }
