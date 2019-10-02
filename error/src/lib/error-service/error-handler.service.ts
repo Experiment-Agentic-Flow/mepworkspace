@@ -38,9 +38,9 @@ export class ErrorHandlerService implements ErrorHandler {
           case error.status === FORBIDDEN:
             this.keyError.next(util.logInNeeded);
             break;
-          case (error.status >= INTERNAL_SERVER_ERROR &&
-            error.status <= util.MAX_SERVER_ERROR_STATUS) ||
-            error.status === util.NO_INTERNET_STATUS_CODE:
+          case error.status >= INTERNAL_SERVER_ERROR &&
+            error.status <= util.MAX_SERVER_ERROR_STATUS:
+          case error.status === util.NO_INTERNET_STATUS_CODE:
             this.keyError.next(util.serverError);
             break;
           case error.status >= NOT_FOUND &&
