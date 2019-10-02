@@ -9,7 +9,6 @@ import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { CanvasCommand } from './models/canvasCommand';
 import { TakeoffViewModel } from './models/takeoff-model'
 import { BehaviorSubject, Observable } from 'rxjs';
-import { DateutilsService } from '@hcworkspace/utils-common';
 
 @Injectable({
   providedIn: 'root'
@@ -36,7 +35,7 @@ export class TakeoffFacade {
   private _isTicksheetCollapsed$ = new BehaviorSubject(false);
   isTicksheetCollapsed$: Observable<boolean> = this._isTicksheetCollapsed$;
 
-  constructor(private store: Store<{ takeoff: TakeoffState }>, private dateUtilsService: DateutilsService) { }
+  constructor(private store: Store<{ takeoff: TakeoffState }>) { }
 
   collapseTicksheetPanel(ticksheetPanelCollapsed: boolean) {
     this._isTicksheetCollapsed$.next(ticksheetPanelCollapsed);
@@ -59,7 +58,7 @@ export class TakeoffFacade {
     //devnote: means we have an annotation vs count or length like an arrow
     else if (!takeoffModel.primaryPayload) {
       this.payloadCache.set(takeoffModel.itemId, takeoffModel);
-      if (takeoffModel.secondaryPayload.quantity > 0 || this.dateUtilsService.compareDate(takeoffModel.secondaryPayload.sortOrder, this.sortDate) !== 0) {
+      if (takeoffModel.secondaryPayload.quantity > 0 || this.compareDate(takeoffModel.secondaryPayload.sortOrder, this.sortDate) !== 0) {
         this.saveManualTakeoff(takeoffModel, counts);
       }
     }
@@ -79,7 +78,7 @@ export class TakeoffFacade {
 
   saveManualTakeoff(takeoffModel: TakeoffViewModel, counts: any) {
     //devnote: we already checked for
-    //(takeoffModel.secondaryPayload.quantity > 0 || this.dateUtilsService.compareDate(takeoffModel.secondaryPayload.sortOrder, this.sortDate) !== 0) {
+    //(takeoffModel.secondaryPayload.quantity > 0 || this.compareDate(takeoffModel.secondaryPayload.sortOrder, this.sortDate) !== 0) {
     //in call to this method to avoid premature saves
     this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
   }
@@ -101,6 +100,23 @@ export class TakeoffFacade {
       n = (n * -1).toFixed(digits);
     }
     return n;
+  }
+
+  compareDate(date1: Date, date2: Date) {
+    // With Date object we can compare dates them using the >, <, <= or >=.
+    // The ==, !=, ===, and !== operators require to use date.getTime(),
+    // so we need to create a new instance of Date with 'new Date()'
+    let d1 = new Date(date1); let d2 = new Date(date2);
+
+    // Check if the dates are equal
+    let same = d1.getTime() === d2.getTime();
+    if (same) return 0;
+
+    // Check if the first is greater than second
+    if (d1 > d2) return 1;
+
+    // Check if the first is less than second
+    if (d1 < d2) return -1;
   }
 
   addCanvasCommand(command: CanvasCommand) {

@@ -32,10 +32,8 @@
 <dx-popup [width]="400" [height]="664" [showTitle]="true" title="Create Estimate" [dragEnabled]="true"
   [closeOnOutsideClick]="false" [visible]="isEstimatePopupVisible$ | async" id="popupCreateEstimate" [showCloseButton]="false"
   [resizeEnabled]="true" [shading]="false">
-  <div id="createEstimateContent" *dxTemplate="let data of 'content'">
-    <dx-scroll-view [useNative]='false'>
-      <mep-newestimate [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated($event)"
-        (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
-    </dx-scroll-view>
+  <div *dxTemplate="let data of 'content'">
+    <mep-newestimate [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated($event)"
+      (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>
