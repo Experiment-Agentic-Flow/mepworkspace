@@ -1,5 +1,5 @@
 import { GridColumn } from './../models/grid-column.model';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ContentDataPartialState } from './content-data.reducer';
@@ -17,6 +17,13 @@ export class ContentDataFacade {
   selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
   itemDetails$: Observable<LuckinsFittingViewModel> = new Observable<LuckinsFittingViewModel>();
+  
+  private IsSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isSearchingStatus$ = this.IsSearching.asObservable();
+
+  setIsSearchingStatus(status: boolean) {
+    this.IsSearching.next(status)
+  }
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
     this.loadGridColumns();

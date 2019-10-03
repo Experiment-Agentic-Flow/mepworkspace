@@ -21,12 +21,20 @@ export class SearchComponent implements OnInit {
   isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
   private alive = true;
   searchItemStatus: boolean;
+  hasSearched: boolean = false;
+
   constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade, private licenseFacade: LicenseFacade) {
   }
 
   ngOnInit() {
     this.initSearchTerm();
     this.spySearchPopupVisible();
+
+    this.facade.loaded$.subscribe(x => {
+      if(this.hasSearched){
+        this.facade.setIsSearchingStatus(!x);
+      }
+    });
   }
 
   spySearchPopupVisible() {
@@ -49,6 +57,11 @@ export class SearchComponent implements OnInit {
   }
 
   onSearch() {
+    if(!this.hasSearched){
+      this.facade.setIsSearchingStatus(true);
+      this.hasSearched = true;
+    }
+
     this.facade.clearContentData();
     this.contentDataService.setNoDataGridText('');
     this.contentDataService.showGridSpinner(true);
