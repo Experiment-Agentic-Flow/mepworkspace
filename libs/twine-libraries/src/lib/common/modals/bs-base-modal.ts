@@ -1,5 +1,4 @@
 import { Input, Output, EventEmitter } from "@angular/core"
-// See JQueryEventToDomEventDirective for importing $
 import * as $ from "jquery";
 import "bootstrap";
 
