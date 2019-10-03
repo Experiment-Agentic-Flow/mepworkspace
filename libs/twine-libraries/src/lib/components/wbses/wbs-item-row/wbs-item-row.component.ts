@@ -64,7 +64,6 @@ export class WbsItemRowComponent implements OnInit {
   enableOrDisableLevel: boolean = false;
   lastModified: Date;
   lastModifiedBy: string;
-  rowSelected: boolean = false;
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
     // Mock units data
@@ -159,6 +158,9 @@ export class WbsItemRowComponent implements OnInit {
 
   validateCodeKey(): boolean {
     this.wbs.dirty = true;
+    if (this.wbs.nameLogic.errorCode === 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried' && ((this.wbs.nameLogic.value != null && this.wbs.nameLogic.value != '') || (this.wbs.codeLogic.value != null && this.wbs.codeLogic.value != ''))) {
+      this.wbs.nameLogic.errorCode = '';
+    }
     this.hasDuplication('code');
 
     if (this.wbs.codeLogic.value != null && this.wbs.codeLogic.value.length > this.wbsCodeMaxLength) {
@@ -173,6 +175,7 @@ export class WbsItemRowComponent implements OnInit {
 
   validateNameKey(): boolean {
     this.wbs.dirty = true;
+    this.wbs.nameLogic.errorCode = '';
     this.hasDuplication('name');
 
     if (this.wbs.nameLogic.value != null && this.wbs.nameLogic.value.length > this.wbsDescriptionMaxLength) {
@@ -188,7 +191,7 @@ export class WbsItemRowComponent implements OnInit {
   validateCodeBlur(): boolean {
     if (this.isDisabled) {
       this.wbs.codeLogic.focused = false;
-      this.rowSelected = false;
+      this.wbs.isRowSelected = false;
       return true;
     }
 
@@ -202,7 +205,7 @@ export class WbsItemRowComponent implements OnInit {
   validateNameBlur(): boolean {
     if (this.isDisabled) {
       this.wbs.nameLogic.focused = false;
-      this.rowSelected = false;
+      this.wbs.isRowSelected = false;
       return true;
     }
 
@@ -221,11 +224,11 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   onFocus() {
-    this.rowSelected = true;
+    this.wbs.isRowSelected = true;
   }
 
   onFocusOut() {
-    this.rowSelected = false;
+    this.wbs.isRowSelected = false;
   }
 
   get toolTipWbsDescription() {
@@ -240,21 +243,21 @@ export class WbsItemRowComponent implements OnInit {
     return this.wbs == null || this.wbs.isNewParentWbs;
   }
 
-  hasDuplication(field: string): void {
+  hasDuplication(field: string): boolean {
     let wbses: EditingWbsRow[];
 
     if (this.wbs.editingWbsRowParent != null) {
-      wbses = this.wbs.editingWbsRowParent.children.filter(w => w.wbs.id !== null && w.wbs.id !== this.wbs.wbs.id);
+      wbses = this.wbs.editingWbsRowParent.children.filter(w => w.wbs.id != this.wbs.wbs.id);
     }
     else {
-      wbses = this.allWbses.filter(w => w.editingWbsRowParent == null && w.wbs.id !== null && w.wbs.id !== this.wbs.wbs.id);
+      wbses = this.allWbses.filter(w => w.editingWbsRowParent == null && w.wbs.id != this.wbs.wbs.id);
     }
 
     if (this.wbs.isDuplicated) {
       let wbs = wbses.find(w => w.isDuplicated);
       if (wbs) {
         if (this.checkDuplication(wbs, field)) {
-          return;
+          return true;
         }
       }
       else {
@@ -262,7 +265,7 @@ export class WbsItemRowComponent implements OnInit {
       }
     }
 
-    wbses.forEach(w => this.checkDuplication(w, field));
+    return wbses.any(w => this.checkDuplication(w, field));
   }
 
   checkDuplication(wbs: EditingWbsRow, field: string): boolean {
@@ -283,6 +286,11 @@ export class WbsItemRowComponent implements OnInit {
 
     this.wbs.isDuplicated = wbs.isDuplicated = false;
 
+    if (wbs.dirty) {
+      wbs.dirty = false;
+      this.SaveOrUpdate(wbs);
+    }
+
     if (field === 'code') {
       this.wbs.codeLogic.errorCode = wbs.codeLogic.errorCode = '';
     }
@@ -294,7 +302,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   getBackgroundColor(levelNo: number): string {
-    if (this.rowSelected || ((this.isNewRow || this.wbs.wbsHasError) && !this.isDisabled)) {
+    if (this.wbs.isRowSelected || ((this.isNewRow || this.wbs.wbsHasError) && !this.isDisabled)) {
       return 'white';
     } else {
       switch (levelNo) {
@@ -350,9 +358,10 @@ export class WbsItemRowComponent implements OnInit {
 
     if ((relatedTarget == null || (relatedTarget !== this.wbs.codeInput.input.nativeElement && relatedTarget !== this.wbs.nameInput.input.nativeElement))) {
       this.checkCodeAndDescriptionEmpty();
-
+      this.wbs.isRowSelected = false;
       let wbses = this.allWbses.filter(w => w.dirty);
       for (let wbs of wbses) {
+        wbs.isRowSelected = false;
         if (!wbs.wbsHasError && (!wbs.isNewParentWbs || !wbs.isCreateSave)) {
           wbs.dirty = false;
           this.SaveOrUpdate(wbs);
@@ -365,12 +374,6 @@ export class WbsItemRowComponent implements OnInit {
     if (!this.wbs.codeLogic.hasValue && !this.wbs.nameLogic.hasValue) {
       this.wbs.codeLogic.errorCode = '';
       this.wbs.nameLogic.errorCode = 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried';
-
-      this.allWbses.forEach(w => {
-        if (this.wbs.wbs.id !== w.wbs.id) {
-          w.codeLogic.errorCode = w.nameLogic.errorCode = '';
-        }
-      });
     }
   }
 
