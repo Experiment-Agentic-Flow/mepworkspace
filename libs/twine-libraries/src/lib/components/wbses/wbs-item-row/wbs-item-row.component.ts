@@ -286,6 +286,11 @@ export class WbsItemRowComponent implements OnInit {
 
     this.wbs.isDuplicated = wbs.isDuplicated = false;
 
+    if (wbs.dirty) {
+      wbs.dirty = false;
+      this.SaveOrUpdate(wbs);
+    }
+
     if (field === 'code') {
       this.wbs.codeLogic.errorCode = wbs.codeLogic.errorCode = '';
     }
@@ -356,9 +361,9 @@ export class WbsItemRowComponent implements OnInit {
       this.wbs.isRowSelected = false;
       let wbses = this.allWbses.filter(w => w.dirty);
       for (let wbs of wbses) {
+        wbs.isRowSelected = false;
         if (!wbs.wbsHasError && (!wbs.isNewParentWbs || !wbs.isCreateSave)) {
           wbs.dirty = false;
-          wbs.isRowSelected = false;
           this.SaveOrUpdate(wbs);
         }
       }
