@@ -128,6 +128,10 @@ export class WbsComponent implements OnInit {
         if (duplicatedLevel.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists') {
           duplicatedLevel.nameLogic.errorCode = '';
         }
+
+        setTimeout(()=>{
+          duplicatedLevel.codeInput.input.nativeElement.focus();
+        })
       }
       this.wbses.remove(wbs);
       this.allWbses.remove(wbs);
