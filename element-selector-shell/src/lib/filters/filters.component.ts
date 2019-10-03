@@ -4,7 +4,6 @@
 
 import { Store, select } from '@ngrx/store';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
 
