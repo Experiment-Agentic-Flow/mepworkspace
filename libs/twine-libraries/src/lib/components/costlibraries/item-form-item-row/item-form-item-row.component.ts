@@ -227,7 +227,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     logic.includeMagicLabel = false;
                     logic.alwaysShowLabel = false;
                     logic.noBorder = true;
-                    logic.isNewItem = this.item.isNewRow;
+                    logic.item = this.item;
                     logic.required = entry.required;
                     this.dataEntryLogics.push(logic);
                 }
@@ -345,7 +345,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 this.itemRow.itemUpdated(itemKeyFieldName);                
                 this.itemRow.itemUpdated(idFieldName);
                 
-                this.dataEntryLogics.forEach(logic => logic.isNewItem = false);
                 // Since focus may be given to other input when Description is still disabled, so give it time and then focus
                 /* DVR: Changed TextInputs to readOnly rather than disabled, removes the issue this code below solves
                 setTimeout(() => {
