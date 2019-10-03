@@ -1,11 +1,9 @@
 import { browser, by, promise } from 'protractor';
-import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
-
 
 export class TakeoffPage {
     static pageUrl = browser.baseUrl + '/takeoff';
-
     menuButton = browser.element(by.id('verticalMenuOpen'));
     drawingsDropDownLink = browser.element(by.css('[data-test="drawings-link"]'));
     systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
@@ -13,16 +11,26 @@ export class TakeoffPage {
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     navigateSummaryButton = browser.element(by.id('btnNavigateSummary'));
-    beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
+    setScaleButton = browser.element(by.id('btnSetScale2'));
+    setScaleDropdownEditorIcon = browser.element.all(by.css('[class="dx-dropdowneditor-icon"]')).first();
+    lastScaleInSetScaleDropDownList = browser.element.all(by.css('[class="dx-item-content dx-list-item-content"]')).last();
+    startTakeoffButton = browser.element(by.id('btnAddItem'));
 
-    async clickBeginTakeoffButton(): Promise<void> {
-        await this.beginTakeoffButton.click();
-        const ec = browser.ExpectedConditions;
-        await browser.wait(ec.or(
-            ec.urlIs(browser.baseUrl + '/ticksheet'),
-            ec.urlIs(browser.baseUrl + '/takeoff')), 120000);
+    async clickSetScaleEditorIcon(): Promise<void> {
+        await this.setScaleDropdownEditorIcon.click();
+        await browserWaitUntilElementIsClickable(this.lastScaleInSetScaleDropDownList, 120000);
     }
 
+    async selectLastScaleInSetScaleDropDownList(): Promise<void> {
+        await this.lastScaleInSetScaleDropDownList.click();
+        await browserWaitUntilInvisibilityOf(this.lastScaleInSetScaleDropDownList, 120000);
+    }
+
+    async clickSetScaleButton(): Promise<void> {
+        await this.setScaleButton.click();
+        await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
+    }
+    
     async hasPageLoaded() {
         const ec = browser.ExpectedConditions;
         await <any>browser.wait(ec.or(ec.urlIs(TakeoffPage.pageUrl), ec.urlContains('ticksheet')), 120000);

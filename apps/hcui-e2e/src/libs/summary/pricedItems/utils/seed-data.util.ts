@@ -103,9 +103,8 @@ export class SeedDataUtils {
         estimatorName: 'qa.solihull qa.solihull',
         laborUnits: 'MCAA Labor',
         measurementSystem: 'US customary units (feet, inches)',
-        priceUpdateAvailable: true,
         physicalDrawings: [],
-        name
+        name: name
       });
   }
 

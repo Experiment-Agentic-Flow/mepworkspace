@@ -34,7 +34,7 @@ describe('Estimates awith MCAA labor unit and MCAA Authentication tests', () => 
   const dataArray = [
     {
         id: '0',
-        fittingEntryId: "5",
+        fittingEntryId: "184671",
         systemName: 'Chilled Water (Return)',
         materialName: 'Copper',
         manufacturerName: 'Cambridge-Lee',
