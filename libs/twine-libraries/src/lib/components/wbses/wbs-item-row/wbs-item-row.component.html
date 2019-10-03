@@ -28,8 +28,7 @@
             bind-placeHolder="'Specify code...'" [disabled]="isDisabled"
             i18n-bind-placeHolder="Placeholder for wbs code@@WbsItemRowComponent_wbsCodePlaceholder"
             [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true" [cssBorderBottom]="borderBottom"
-            [title]="toolTipWbsCode" [isCssNoBorder]="true" [escapeKeyReverts]="true" (focus)="onFocus()"
-            (focusout)="onFocusOut()" [restoreFocusOnError]="false" [inheritBackground]="!(isNewRow || rowSelected)"
+            [title]="toolTipWbsCode" [isCssNoBorder]="true" [escapeKeyReverts]="true" (focus)="onFocus()" [restoreFocusOnError]="false" [inheritBackground]="true"
             data-role="tagsinput">
           </text-input>
         </div>
@@ -40,8 +39,7 @@
             bind-placeHolder="'Add description...'" [disabled]="isDisabled"
             i18n-bind-placeHolder="Placeholder for wbs description@@WbsItemRowComponent_wbsDescriptionPlaceholder"
             [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true" [cssBorderBottom]="borderBottom"
-            [title]="toolTipWbsDescription" [isCssNoBorder]="true" [escapeKeyReverts]="true" (focus)="onFocus()"
-            (focusout)="onFocusOut()" [restoreFocusOnError]="false" [inheritBackground]="!(isNewRow || rowSelected)"
+            [title]="toolTipWbsDescription" [isCssNoBorder]="true" [escapeKeyReverts]="true" (focus)="onFocus()" [restoreFocusOnError]="false" [inheritBackground]="true"
             data-role="tagsinput">
           </text-input>
         </div>

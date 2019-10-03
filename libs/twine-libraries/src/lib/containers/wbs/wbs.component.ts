@@ -27,7 +27,7 @@ export class WbsComponent implements OnInit {
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
 
   ngOnInit() {
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
@@ -96,8 +96,15 @@ export class WbsComponent implements OnInit {
   }
 
   addLevel() {
+    this.wbses.forEach(wbs => {
+      if (wbs.isExpanded && wbs.onExpandOrCollapse) {
+        wbs.onExpandOrCollapse();
+      }
+    })
+
     let wbs = new WbsVM();
     wbs.workBreakDownTypeId = this.hierarchies[0].id;
+    wbs.parentWorkBreakDownId = null;
     wbs.wbsType = this.hierarchies[0];
 
     let wbsRow = EditingWbsRow.fromWbsVM(wbs);
@@ -113,8 +120,22 @@ export class WbsComponent implements OnInit {
   }
 
   onWbsLevelDeleted(wbs: EditingWbsRow) {
-    this.wbses.remove(wbs);
-    this.allWbses.remove(wbs);
+    if (wbs) {
+      if (wbs.isDuplicated) {
+        let duplicatedLevel = this.wbses.find(l => l.isDuplicated && l.wbs.id !== wbs.wbs.id);
+        duplicatedLevel.isDuplicated = false;
+        duplicatedLevel.codeLogic.errorCode = '';
+        if (duplicatedLevel.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists') {
+          duplicatedLevel.nameLogic.errorCode = '';
+        }
+
+        setTimeout(()=>{
+          duplicatedLevel.codeInput.input.nativeElement.focus();
+        })
+      }
+      this.wbses.remove(wbs);
+      this.allWbses.remove(wbs);
+    }
   }
 
   get gridContainerHeight(): string {
@@ -175,7 +196,7 @@ export class WbsComponent implements OnInit {
     }
   }
 
-  onCloseSettings(){
+  onCloseSettings() {
     this.showSettings = false;
   }
 }

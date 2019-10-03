@@ -75,9 +75,12 @@ export class EditingWbsRow {
   nameInput: TextInputComponent;
   levelNo: number;
   isExpanded: boolean;
+  isRowSelected: boolean;
   isDuplicated: boolean;
+  dirty: boolean = false;
   children: EditingWbsRow[] = [];
-  isCreateSave:boolean = false;
+  isCreateSave: boolean = false;
+  onExpandOrCollapse: (focusLevel?: EditingWbsRow) => void;
 
   get code(): string {
     if (this.codeLogic.hasValue) {
