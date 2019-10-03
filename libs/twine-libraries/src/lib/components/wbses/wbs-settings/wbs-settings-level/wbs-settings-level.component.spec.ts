@@ -12,9 +12,6 @@ import { WbsItemRowComponent } from '../../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../../wbs-items-container/wbs-items-container.component';
 import { WbsItemsFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
-
 
 xdescribe('WbsSettingsLevelComponent', () => {
   let component: WbsSettingsLevelComponent;
@@ -26,7 +23,7 @@ xdescribe('WbsSettingsLevelComponent', () => {
       get allSystemWbses$() {
         return of([]);
       },
-      loadAllSystemWbses(){} 
+      loadAllSystemWbses(){}
     };
 
     const wbsItemsFacadeStub = <any>{
@@ -52,9 +49,6 @@ xdescribe('WbsSettingsLevelComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsSettingsLevelComponent);
     component = fixture.componentInstance;
-    // component.hierarchyLevel = new WbsTypeVM();
-    // component.hierarchyName.value = "Test";
-   
     fixture.detectChanges();
   });
 
