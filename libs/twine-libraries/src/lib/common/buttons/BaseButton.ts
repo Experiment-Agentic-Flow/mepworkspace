@@ -12,7 +12,7 @@ export class BaseButton {
     }
 
     onKeyUp(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        if (event.keyCode === Key.Enter) {
             this.buttonClicked();
         }
     }
