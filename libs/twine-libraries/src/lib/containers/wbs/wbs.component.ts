@@ -104,6 +104,7 @@ export class WbsComponent implements OnInit {
 
     let wbs = new WbsVM();
     wbs.workBreakDownTypeId = this.hierarchies[0].id;
+    wbs.parentWorkBreakDownId = null;
     wbs.wbsType = this.hierarchies[0];
 
     let wbsRow = EditingWbsRow.fromWbsVM(wbs);
@@ -127,6 +128,10 @@ export class WbsComponent implements OnInit {
         if (duplicatedLevel.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists') {
           duplicatedLevel.nameLogic.errorCode = '';
         }
+
+        setTimeout(()=>{
+          duplicatedLevel.codeInput.input.nativeElement.focus();
+        })
       }
       this.wbses.remove(wbs);
       this.allWbses.remove(wbs);
