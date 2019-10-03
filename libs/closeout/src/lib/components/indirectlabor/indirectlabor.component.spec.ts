@@ -356,4 +356,4 @@ describe('IndirectlaborComponent', () => {
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
-});
+}); 
