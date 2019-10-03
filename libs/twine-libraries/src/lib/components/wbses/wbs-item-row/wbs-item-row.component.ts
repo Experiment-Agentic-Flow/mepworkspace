@@ -25,10 +25,10 @@ export class WbsItemRowComponent implements OnInit {
   @Input('wbs') set setWbs(value: EditingWbsRow) {
     if (value != null) {
       this.wbs = value;
-      this.wbs.codeLogic.validateKey = () => this.validateKey();
-      this.wbs.nameLogic.validateKey = () => this.validateKey();
-      this.wbs.codeLogic.validateBlur = () => this.validateBlur();
-      this.wbs.nameLogic.validateBlur = () => this.validateBlur();
+      this.wbs.codeLogic.validateKey = () => this.validateCodeKey();
+      this.wbs.nameLogic.validateKey = () => this.validateNameKey();
+      this.wbs.codeLogic.validateBlur = () => this.validateCodeBlur();
+      this.wbs.nameLogic.validateBlur = () => this.validateNameBlur();
     }
   }
   @Input() allWbses: EditingWbsRow[];
@@ -37,15 +37,6 @@ export class WbsItemRowComponent implements OnInit {
   // childLevels to notify parent event (wbsItemsContainer)
   @Output() childLevels = new EventEmitter();
   @Output() onExpandOrCollapse = new EventEmitter();
-
-  @Input('isDeleteConfirmationOpen')
-  set setIsDeleteConfirmationOpen(value: boolean) {
-    if (this.wbs && this.isDeleteConfirmationOpen && !value) {
-      this.isDeleteConfirmationOpen = value;
-    } else {
-      this.isDeleteConfirmationOpen = value;
-    }
-  }
 
   @ViewChild('textCode', { static: false })
   set setTextCode(value: TextInputComponent) {
@@ -74,7 +65,6 @@ export class WbsItemRowComponent implements OnInit {
   lastModified: Date;
   lastModifiedBy: string;
   rowSelected: boolean = false;
-  isDeleteConfirmationOpen: boolean;
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
     // Mock units data
@@ -167,71 +157,64 @@ export class WbsItemRowComponent implements OnInit {
     }
   }
 
-  validateKey(): boolean {
-    let wbs = this.hasDuplication();
+  validateCodeKey(): boolean {
+    this.wbs.dirty = true;
+    this.hasDuplication('code');
 
     if (this.wbs.codeLogic.value != null && this.wbs.codeLogic.value.length > this.wbsCodeMaxLength) {
-      if (wbs) {
-        wbs.codeLogic.errorCode = wbs.nameLogic.errorCode = '';
-      }
-
-      this.wbs.codeLogic.errorCode = this.wbs.nameLogic.errorCode = '';
       this.wbs.codeLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.wbs.codeLogic.errorArgs = { maxLength: this.wbsCodeMaxLength };
 
       return false;
     }
 
-    if (this.wbs.nameLogic.value != null && this.wbs.nameLogic.value.length > 0) {
-      if (this.wbs.nameLogic.value.length > this.wbsDescriptionMaxLength) {
-        if (wbs) {
-          wbs.codeLogic.errorCode = wbs.nameLogic.errorCode = '';
-        }
+    return true;
+  }
 
-        this.wbs.codeLogic.errorCode = this.wbs.nameLogic.errorCode = '';
-        this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.wbs.nameLogic.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
+  validateNameKey(): boolean {
+    this.wbs.dirty = true;
+    this.hasDuplication('name');
 
-        return false;
-      }
+    if (this.wbs.nameLogic.value != null && this.wbs.nameLogic.value.length > this.wbsDescriptionMaxLength) {
+      this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.wbs.nameLogic.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
 
-      if (this.wbs.nameLogic.value.length < this.wbsDescriptionMinLength) {
-        if (wbs) {
-          wbs.codeLogic.errorCode = wbs.nameLogic.errorCode = '';
-        }
-
-        this.wbs.codeLogic.errorCode = this.wbs.nameLogic.errorCode = '';
-        this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-        this.wbs.nameLogic.errorArgs = { minLength: this.wbsDescriptionMinLength };
-
-        return false;
-      }
-    }
-
-    if (this.wbs.nameLogic.errorCode !== 'FieldDataError_WbsItemDescriptionAlreadyExists') {
-      if (this.wbs.codeLogic.hasValue || this.wbs.nameLogic.hasValue) {
-        this.wbs.nameLogic.errorCode = '';
-      }
+      return false;
     }
 
     return true;
   }
 
-  validateBlur(): boolean {
+  validateCodeBlur(): boolean {
     if (this.isDisabled) {
       this.wbs.codeLogic.focused = false;
+      this.rowSelected = false;
+      return true;
+    }
+
+    if (this.wbs.codeLogic.value !== this.wbs.code) {
+      this.wbs.codeLogic.setValueDirect(this.wbs.code);
+    }
+
+    return true;
+  }
+
+  validateNameBlur(): boolean {
+    if (this.isDisabled) {
       this.wbs.nameLogic.focused = false;
       this.rowSelected = false;
       return true;
     }
 
-    if (this.wbs.wbsHasError) {
-      return true;
+    if (this.wbs.nameLogic.value !== this.wbs.name) {
+      this.wbs.nameLogic.setValueDirect(this.wbs.name);
     }
 
-    if ((this.wbs.codeLogic.hasValue || this.wbs.nameLogic.hasValue)) {
-      let wbs = this.hasDuplication();
-      return wbs == null || wbs.wbsHasError;
+    if (this.wbs.nameLogic.hasValue && this.wbs.nameLogic.value.length < this.wbsDescriptionMinLength) {
+      this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.wbs.nameLogic.errorArgs = { minLength: this.wbsDescriptionMinLength };
+
+      return false;
     }
 
     return true;
@@ -257,7 +240,7 @@ export class WbsItemRowComponent implements OnInit {
     return this.wbs == null || this.wbs.isNewParentWbs;
   }
 
-  hasDuplication(): EditingWbsRow {
+  hasDuplication(field: string): void {
     let wbses: EditingWbsRow[];
 
     if (this.wbs.editingWbsRowParent != null) {
@@ -270,8 +253,8 @@ export class WbsItemRowComponent implements OnInit {
     if (this.wbs.isDuplicated) {
       let wbs = wbses.find(w => w.isDuplicated);
       if (wbs) {
-        if (this.checkDuplication(wbs)) {
-          return wbs;
+        if (this.checkDuplication(wbs, field)) {
+          return;
         }
       }
       else {
@@ -279,18 +262,18 @@ export class WbsItemRowComponent implements OnInit {
       }
     }
 
-    return wbses.find(w => this.checkDuplication(w));
+    wbses.forEach(w => this.checkDuplication(w, field));
   }
 
-  checkDuplication(wbs: EditingWbsRow) {
-    if (this.wbs.code === wbs.code) {
-      if (this.wbs.code !== '') {
+  checkDuplication(wbs: EditingWbsRow, field: string): boolean {
+    if (this.wbs.codeLogic.value === wbs.codeLogic.value) {
+      if (this.wbs.codeLogic.value !== '') {
         this.wbs.isDuplicated = wbs.isDuplicated = true;
         this.wbs.codeLogic.errorCode = wbs.codeLogic.errorCode = 'FieldDataError_WbsItemCodeAlreadyExists';
         return true;
       }
       else {
-        if (this.wbs.name === wbs.name) {
+        if (this.wbs.nameLogic.value === wbs.nameLogic.value) {
           this.wbs.isDuplicated = wbs.isDuplicated = true;
           this.wbs.nameLogic.errorCode = wbs.nameLogic.errorCode = 'FieldDataError_WbsItemDescriptionAlreadyExists';
           return true;
@@ -298,14 +281,20 @@ export class WbsItemRowComponent implements OnInit {
       }
     }
 
-    this.wbs.codeLogic.errorCode = wbs.codeLogic.errorCode = '';
-    this.wbs.nameLogic.errorCode = wbs.nameLogic.errorCode = '';
+    this.wbs.isDuplicated = wbs.isDuplicated = false;
+
+    if (field === 'code') {
+      this.wbs.codeLogic.errorCode = wbs.codeLogic.errorCode = '';
+    }
+    else if (field === 'name') {
+      this.wbs.nameLogic.errorCode = wbs.nameLogic.errorCode = '';
+    }
 
     return false;
   }
 
   getBackgroundColor(levelNo: number): string {
-    if (this.isNewRow || this.rowSelected || this.wbs.wbsHasError) {
+    if (this.rowSelected || ((this.isNewRow || this.wbs.wbsHasError) && !this.isDisabled)) {
       return 'white';
     } else {
       switch (levelNo) {
@@ -360,14 +349,12 @@ export class WbsItemRowComponent implements OnInit {
     let relatedTarget = (event.relatedTarget as HTMLElement);
 
     if ((relatedTarget == null || (relatedTarget !== this.wbs.codeInput.input.nativeElement && relatedTarget !== this.wbs.nameInput.input.nativeElement))) {
-      let wbses = this.allWbses.filter(w => w.isDuplicated);
-      wbses.push(this.wbs);
-
       this.checkCodeAndDescriptionEmpty();
 
+      let wbses = this.allWbses.filter(w => w.dirty);
       for (let wbs of wbses) {
         if (!wbs.wbsHasError && (!wbs.isNewParentWbs || !wbs.isCreateSave)) {
-          wbs.isDuplicated = false;
+          wbs.dirty = false;
           this.SaveOrUpdate(wbs);
         }
       }
