@@ -41,7 +41,7 @@
 
           <div class="d-flex flex-row justify-content-between">
             <div>Allow sharing of Wbs Table</div>
-            <div class="custom-control custom-switch align-self-end" [ngClass]="{ 'toggle-focused' : onlineFocused }">
+            <div class="custom-control custom-switch align-self-end" style="height: 20px !important" [ngClass]="{ 'toggle-focused' : onlineFocused }">
               <input id="toggleOnlineSwitch" type="checkbox" class="custom-control-input" tabindex="0"
                 [ngModel]="wbsType.isOnline" (ngModelChange)="toggleOnline($event)" (keyup)="onKeyUpOnline($event)"
                 (focus)="onlineFocused=true" (focusout)="onlineFocused=false" />
