@@ -158,9 +158,6 @@ export class WbsItemRowComponent implements OnInit {
 
   validateCodeKey(): boolean {
     this.wbs.dirty = true;
-    if (this.wbs.nameLogic.errorCode === 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried' && ((this.wbs.nameLogic.value != null && this.wbs.nameLogic.value != '') || (this.wbs.codeLogic.value != null && this.wbs.codeLogic.value != ''))) {
-      this.wbs.nameLogic.errorCode = '';
-    }
     this.hasDuplication('code');
 
     if (this.wbs.codeLogic.value != null && this.wbs.codeLogic.value.length > this.wbsCodeMaxLength) {
@@ -170,12 +167,19 @@ export class WbsItemRowComponent implements OnInit {
       return false;
     }
 
+    if (this.wbs.codeLogic.errorCode !== 'FieldDataError_WbsItemCodeAlreadyExists') {
+      this.wbs.codeLogic.errorCode = '';
+    }
+
+    if (this.wbs.nameLogic.errorCode === 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried' && ((this.wbs.nameLogic.value != null && this.wbs.nameLogic.value != '') || (this.wbs.codeLogic.value != null && this.wbs.codeLogic.value != ''))) {
+      this.wbs.nameLogic.errorCode = '';
+    }
+
     return true;
   }
 
   validateNameKey(): boolean {
     this.wbs.dirty = true;
-    this.wbs.nameLogic.errorCode = '';
     this.hasDuplication('name');
 
     if (this.wbs.nameLogic.value != null && this.wbs.nameLogic.value.length > this.wbsDescriptionMaxLength) {
@@ -183,6 +187,10 @@ export class WbsItemRowComponent implements OnInit {
       this.wbs.nameLogic.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
 
       return false;
+    }
+
+    if (this.wbs.nameLogic.errorCode !== 'FieldDataError_WbsItemDescriptionAlreadyExists') {
+      this.wbs.nameLogic.errorCode = '';
     }
 
     return true;
@@ -291,10 +299,11 @@ export class WbsItemRowComponent implements OnInit {
       this.SaveOrUpdate(wbs);
     }
 
-    if (field === 'code') {
+    if (this.wbs.codeLogic.errorCode === 'FieldDataError_WbsItemCodeAlreadyExists') {
       this.wbs.codeLogic.errorCode = wbs.codeLogic.errorCode = '';
     }
-    else if (field === 'name') {
+
+    if (this.wbs.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists') {
       this.wbs.nameLogic.errorCode = wbs.nameLogic.errorCode = '';
     }
 
