@@ -1,3 +1,4 @@
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,21 +11,23 @@ import { WbsComponent } from './wbs.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { WbsItemsContainerComponent } from '../../components/wbses/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from '../../components/wbses/wbs-item-row/wbs-item-row.component';
-import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-settings.component';
+import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 
-
-//TODO: Fix this
+//Can't measure the dynamic height using get property 'gridContainerHeight' in spec
+//TODO: Remove x after fixing test to pass
 xdescribe('WbsComponent', () => {
   let component: WbsComponent;
   let fixture: ComponentFixture<WbsComponent>;
 
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
-      get createdWbsType$() {
+      get getSelectedWbsTypes$() {
         return of([]);
       },
-
+      get getUpdated$() {
+        return of([]);
+      },
       loadAllSystemWbses() {}
     };
 
@@ -37,7 +40,8 @@ xdescribe('WbsComponent', () => {
         TwineCommonModule,
         StoreModule.forRoot({})
       ],
-      declarations: [WbsComponent, WbsItemsContainerComponent, WbsItemRowComponent,SidePanelComponent,WbsSettingsComponent],
+      declarations: [WbsComponent, WbsItemsContainerComponent, WbsItemRowComponent, WbsSettingsComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
     }).compileComponents();
   }));
