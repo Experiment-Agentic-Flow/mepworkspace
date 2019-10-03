@@ -414,7 +414,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   describe('isStartTakeoffAllowed$', () => {
-    it('should emit true when in fullscreen takeoff', () => {
+    it('should emit false when in fullscreen takeoff without a scale set', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
@@ -429,7 +429,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       const emissions = [];
       subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
-      expect(emissions).toEqual([true]);
+      expect(emissions).toEqual([false]);
     });
 
     //devnote: fails inconsistently
