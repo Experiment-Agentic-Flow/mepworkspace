@@ -15,11 +15,12 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
     //  './src/**/spec1-select-group-box-tests.e2e-spec.ts'
-    './src/**/spec1-cancel-mcaa-authentication-test.e2e-spec.ts',
-    './src/**/spec2-mcaa-authentication-pass-tests.e2e-spec.ts',
-    './src/**/spec3-mcaa-authentication-fail-tests.e2e-spec.ts',
-    './src/**/spec4-estimate-with-mcaa-labour-unit-and-takeoff-items-tests.e2e-spec.ts',
-    './src/**/spec5-estimate-with-trimble-labour-unit-and-takeoff-items-tests.e2e-spec.ts'
+    // './src/**/spec1-cancel-mcaa-authentication-test.e2e-spec.ts',
+    // './src/**/spec2-mcaa-authentication-pass-tests.e2e-spec.ts',
+    // './src/**/spec3-mcaa-authentication-fail-tests.e2e-spec.ts',
+    // './src/**/spec4-estimate-with-mcaa-labour-unit-and-takeoff-items-tests.e2e-spec.ts',
+    // './src/**/spec5-estimate-with-trimble-labour-unit-and-takeoff-items-tests.e2e-spec.ts',
+    './src/**/spec6-changing-labor-unit-tests.e2e-spec.ts'
     // './src/**/spec5-estimate-with-mcaa-labour-unit-and-takeoff-items-tests.e2e-spec.ts'
   ],
 
