@@ -77,11 +77,20 @@ describe('Changing labor units and update to labor value tests', () => {
     await ticksheetPage.selectSize1();
 
     await ticksheetPage.clickEndTakeoffButton();
-    await ticksheetPage.clickNextSummaryButton();
+
+    await ticksheetPage.clickBackToEstimateButton(estimateName);
+
+    await editEstimate(estimateName);
+    await createEstimatePopUpPage.clickLaborUnitsComboBox();
+    await createEstimatePopUpPage.mcaaLaborUnit.click();
+    await createEstimatePopUpPage.saveEstimate();
+
+    await estimatesPage.clickOnEstimate(estimateName);
+
+    await takeoffPage.clickMenuButton();
+    await takeoffPage.clickSummaryLink();
 
     await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Labor, 0)).toEqual('0.070')
-
-  
   });
 });
 
