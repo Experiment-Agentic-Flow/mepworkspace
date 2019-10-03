@@ -1,9 +1,11 @@
 import { browser, by, Key, protractor } from 'protractor';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { PricedItemsPage } from '../../summary/pricedItems/pages/priced-items.page';
+import { EstimatesPage } from '../../estimates/pages/estimates.page';
 
 export class TicksheetPage {
   menuButton = browser.element(by.id('verticalMenuOpen'));
+
   drawingSelectBox = browser.element(by.id('drawingSelect'));
   manageDrawingsListOption = this.drawingSelectBox.element(by.css('[data-test="manage-drawings-option"]'));
   cancelChangesButton = browser.element(by.css('[data-test="cancel-changes"]'));
@@ -11,10 +13,12 @@ export class TicksheetPage {
   manageDrawingsPopUp = browser.element(by.css('div[class^="dx-overlay-content dx-popup-normal dx-resizable"]'))
   dropDowList = this.drawingSelectBox.element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ng-select-bottom"]'));
   drawingDropDown = browser.element(by.className('ng-arrow-wrapper'));
+
   startTakeoffButton = browser.element(by.id('btnAddItem'));
   endTakeoffButton = browser.element(by.id('btnSaveData'));
 
   nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
+  backToEstimateButton = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));
 
   picklistDropDown = browser.element(by.id('groupedSystemsSelectBox'));
   picklistDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).all(by.css('[class^="dx-list-group"]')).first();
@@ -97,6 +101,12 @@ export class TicksheetPage {
     
     await this.nextSummaryButton.click();
     await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 1200000);
+  }
+
+  async clickBackToEstimateButton(estimateName): Promise<void> {
+    const estimatesPage = new EstimatesPage();
+    await this.backToEstimateButton.click();
+    await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName),120000);
   }
 }
 
