@@ -114,7 +114,7 @@
     </div>
 
     <div *ngIf="indirectLaborVisible" class="row">
-      <div class="col-12">
+      <div class="col-12 center-content">
         <mep-indirectlabor [currencyCode]="currencyCode" (saveLabor)="onSaveLabor($event)"></mep-indirectlabor>
       </div>
     </div>
@@ -158,8 +158,8 @@
   <div class="closeout-footer-labor">
     <div class="closeout-footer-title">Total Labor Cost</div>
     <div class="closeout-footer-value">
-      {{ ( (laborAsync | async)?.directLaborCostTotal + ( (laborAsync | async)?.crewCostPerHour  *  
-        ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ) )    
+      {{ ( (laborAsync | async)?.directLaborCostTotal + ( (laborAsync | async)?.crewCostPerHour  *
+        ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ) )
         + (laborAsync | async)?.indirectLaborCostTotal | currency ) }}
     </div>
   </div>
