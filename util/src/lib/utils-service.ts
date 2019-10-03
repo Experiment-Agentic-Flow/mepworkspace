@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/internal/operators/map';
 
 import { SelectableProperties } from './selectable-properties';
@@ -99,32 +99,38 @@ export class UtilsService {
     let components = [];
     const selectableItems: SelectableProperties = {};
 
-    return this.service.getCollectionList(fitting, productLine).pipe(
-      map(data => {
-        components = data;
+    return !productLine || !fitting
+      ? of({ components, selectableItems: {} })
+      : this.service.getCollectionList(fitting, productLine).pipe(
+          map(data => {
+            components = data;
 
-        if (
-          components &&
-          components.length > 0 &&
-          properties &&
-          properties.length > 0
-        ) {
-          components.forEach((component: any) => {
-            properties.forEach(property => {
-              this.populatePropertySet(property, component, selectableItems);
-            });
-          });
+            if (
+              components &&
+              components.length > 0 &&
+              properties &&
+              properties.length > 0
+            ) {
+              components.forEach((component: any) => {
+                properties.forEach(property => {
+                  this.populatePropertySet(
+                    property,
+                    component,
+                    selectableItems
+                  );
+                });
+              });
 
-          properties.forEach(prop => {
-            selectableItems[prop.propertyName] = Array.from(
-              selectableItems[prop.propertyName]
-            ).sortSelectableItem();
-          });
-        }
+              properties.forEach(prop => {
+                selectableItems[prop.propertyName] = Array.from(
+                  selectableItems[prop.propertyName]
+                ).sortSelectableItem();
+              });
+            }
 
-        return { selectableItems, components };
-      })
-    );
+            return { selectableItems, components };
+          })
+        );
   }
 
   /**
