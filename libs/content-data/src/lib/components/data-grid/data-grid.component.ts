@@ -18,6 +18,7 @@ export class DataGridComponent implements OnInit {
   selectedItemId: string;
   searchResults$ = this.contentDataFacade.allContentData$;
   gridColumns$ = this.contentDataFacade.gridColumns$;
+  searchingGrid$ = this.contentDataFacade.isSearchingStatus$;
   itemDetails: LuckinsFittingViewModel;
 
   constructor(
