@@ -10,7 +10,7 @@
     [filterSyncEnabled]="true"
     (onRowClick)="rowClicked($event)"
     [hoverStateEnabled]="true"
-    [noDataText]="noDataGridText$ | async"
+    [noDataText]="(searchingGrid$ | async) ? 'Searching...' : 'No results found'"
     [columnAutoWidth]="true"
     [columns]="gridColumns$ | async"
   >
