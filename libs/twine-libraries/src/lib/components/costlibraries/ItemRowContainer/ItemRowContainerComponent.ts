@@ -50,7 +50,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
 
     public menuItems: DropdownItem[] = [];
     public unitSearchProvider; // TODO
-    public item: Item;
     private _updatedSubscription: Subscription;
     private nameof = <T>(name: keyof T) => name;
 
@@ -92,10 +91,13 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         this.unsubscribeUpdated();
     }
 
+    // convenient property via getter
+    public get item(): Item {
+      return this.itemRow ? this.itemRow.item : undefined; 
+    }
+
+
     initFromInputs() {
-        this.item = undefined;
-        if (this.itemRow)
-            this.item = this.itemRow.item;
     }
 
     unsubscribeUpdated() {
