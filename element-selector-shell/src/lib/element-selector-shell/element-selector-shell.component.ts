@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs';
 import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import {Breadcrumbs} from '@contentselectorworkspacenew/shared/ui-breadcrumbs';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -30,6 +31,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   numberOfColumns: number;
   currentError: string;
   readonly totalColumnsNumberRef = 4;
+  breadcrumbs: Breadcrumbs;
 
   constructor(
     private readonly translateService: TranslateService,
@@ -78,6 +80,31 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
       .subscribe(data => {
         this.numberOfColumns = data.selectablePropertiesHeader.length + 1;
       });
+
+    this.breadcrumbs = {
+      breadcrumbLevels: [
+        {
+          label: 'BIM Files',
+          url: '/test'
+        },
+        {
+          label: 'Mechanical',
+          url: '/test'
+        },
+        {
+          label: 'Chiller',
+          url: '/test'
+        },
+        {
+          label: 'City Multi PUHY-P (Model 2018)',
+          url: undefined
+        }
+      ],
+      overviewPage: {
+        label: 'Back to search results',
+        url: '/test'
+      }
+    };
   }
 
   /**
