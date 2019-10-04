@@ -1,4 +1,3 @@
-
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
@@ -9,7 +8,7 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../karma.conf');
 
-module.exports = function (config) {
+module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
@@ -19,10 +18,10 @@ module.exports = function (config) {
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 0,
-          branches: 0,
-          functions: 0,
-          lines: 0
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
         }
       }
     }
