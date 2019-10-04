@@ -1,15 +1,9 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
-import {
-  Component,
-  OnInit,
-  Input,
-  SimpleChanges,
-  OnChanges
-} from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
+
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-ok-cancel-buttons',
@@ -26,7 +20,8 @@ export class OkCancelButtonsComponent implements OnInit {
   @Input() boundMethodNamePrimaryButton = '';
   @Input() boundMethodNameSecondaryButton = '';
 
-  constructor(private translate: TranslateService) {}
+  constructor() {}
+
   ngOnInit() {
     if (UserConfig.trimbleId) {
       this.primaryButtonTextName = 'edit';
@@ -39,12 +34,18 @@ export class OkCancelButtonsComponent implements OnInit {
     }
   }
 
+  /**
+   * Primarys bound method
+   */
   primaryBoundMethod() {
     window[this.boundObjectName][this.boundMethodNamePrimaryButton](
       this.parsedSerializedValue
     );
   }
 
+  /**
+   * Secondarys bound method
+   */
   secondaryBoundMethod() {
     window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
   }
