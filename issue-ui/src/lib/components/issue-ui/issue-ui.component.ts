@@ -16,4 +16,12 @@ export class IssueUiComponent implements OnInit {
   ngOnInit() {
   }
 
+
+  isReloadIssuesButtonEnabled(): boolean {
+    return false;
+  }
+
+  isCloseButtonEnabled(): boolean {
+    return false;
+  }
 }
