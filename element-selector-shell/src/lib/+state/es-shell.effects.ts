@@ -15,8 +15,8 @@ import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
 
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { FiltersService } from '../filters/filters.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable()
 export class ESEffects {
@@ -208,6 +208,7 @@ export class ESEffects {
     private readonly store$: Store<any>,
     private readonly dataService: DataAccessMsdsService,
     private readonly utilService: UtilsService,
-    private readonly filtersService: FiltersService
+    private readonly filtersService: FiltersService,
+    private readonly translateService: TranslateService
   ) {}
 }

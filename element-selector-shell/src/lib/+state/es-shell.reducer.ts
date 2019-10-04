@@ -232,7 +232,7 @@ const filtersReducer = createReducer(
     ESActions.loadFittingsSuccess,
     (state, { fittingsList, newFitting }): FiltersState => ({
       ...state,
-      fittingsList: fittingsList ? fittingsList : [],
+      fittingsList,
       fitting: newFitting
     })
   ),

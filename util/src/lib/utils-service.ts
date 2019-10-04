@@ -16,7 +16,6 @@ import {
   FilterItem,
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 
 @Injectable()
 export class UtilsService {
