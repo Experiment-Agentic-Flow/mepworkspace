@@ -12,6 +12,7 @@ import * as fromESShellAction from './../+state/es-shell.actions';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-filters',
@@ -44,7 +45,8 @@ export class FiltersComponent implements OnInit {
   fittings = 'Filters.fittings';
   isFitting = true;
   constructor(
-    private readonly filtersStore: Store<fromESShellReducer.FiltersState>
+    private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
+    private readonly translateService: TranslateService
   ) {}
 
   ngOnInit() {
@@ -55,12 +57,14 @@ export class FiltersComponent implements OnInit {
       .subscribe(data => {
         (this.categories = data.fittingsList),
           (this.currentFitting =
-            data.fittingsList.find(f => f.id === data.fitting.toLowerCase()) ||
-            data.fittingsList[0]);
-        if (UserConfig.category.toLowerCase() === data.fitting) {
+            this.categories.find(f => f.id === data.fitting) ||
+            this.categories[0]);
+
+        if (UserConfig.category === data.fitting) {
           this.isFitting = false;
         }
       });
+
     if (util.disciplines && util.disciplines.length > 0) {
       this.disciplines = util.disciplines;
       this.currentDiscipline = util.disciplines[0];
@@ -187,9 +191,9 @@ export class FiltersComponent implements OnInit {
    * Resets search text on close dropdown discipline
    */
   resetSearchTextOnCloseDropdownDiscipline() {
-    if (this.disciplineDropdown.value !== this.currentDiscipline.name) {
+    if (this.disciplineDropdown.value !== this.currentDiscipline.id) {
       this.disciplineDropdown.instance.reset();
-      this.disciplineDropdown.value = this.currentDiscipline.name;
+      this.disciplineDropdown.value = this.currentDiscipline.id;
       this.disciplineDropdown.selectedItem = this.currentDiscipline;
     }
     if (this.currentDisciplineEvent) {
@@ -205,9 +209,9 @@ export class FiltersComponent implements OnInit {
    * Resets search text on close dropdown fitting
    */
   resetSearchTextOnCloseDropdownFitting() {
-    if (this.fittingDropdown.value !== this.currentFitting.name) {
+    if (this.fittingDropdown.value !== this.currentFitting.id) {
       this.fittingDropdown.instance.reset();
-      this.fittingDropdown.value = this.currentFitting.name;
+      this.fittingDropdown.value = this.currentFitting.id;
       this.fittingDropdown.selectedItem = this.currentFitting;
     }
     if (this.currentFittingEvent) {

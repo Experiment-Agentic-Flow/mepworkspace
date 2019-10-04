@@ -12,7 +12,7 @@ import {
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
-import { ignoreElements } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -23,10 +23,7 @@ export class FiltersService {
   loadCategories(): Observable<any> {
     const categories = new Array<FilterItem>();
     let defaultFitting = null;
-    // const fittingsMap =
-    //   UserConfig.category !== UserConfig.pipesCategory || !UserConfig.category
-    //     ? util.categories
-    //     : util.pipeCategories;
+
     let fittingsMap = new Map<string, Property[]>();
     if (
       !UserConfig.category ||
@@ -44,18 +41,17 @@ export class FiltersService {
     fittingsKeys.forEach(key => {
       const category: FilterItem = {
         id: key,
-        name: key
+        name: ''
       };
       categories.push(category);
     });
-
+    console.log('translate');
     // translate the categories
     categories.forEach(category => {
       this.translateService
-        .get(category.name)
-        .subscribe((res: string) => (category.name = res));
+        .get(category.id)
+        .subscribe(res => (category.name = res));
     });
-
     // sort the categories
     if (categories.length > 1) {
       categories.sort((x, y) => {
