@@ -145,7 +145,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.isDigitalDrawing$]).pipe(
       map(([scale, isDigitalDrawing]) => {
-        return this.enableOST && isDigitalDrawing && !!scale || !this.enableOST
+        return (isDigitalDrawing && !!scale) || !isDigitalDrawing
       })
     );
 

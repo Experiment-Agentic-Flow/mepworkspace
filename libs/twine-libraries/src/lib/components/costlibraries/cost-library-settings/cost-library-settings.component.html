@@ -42,26 +42,17 @@
                     <h1 class="card-title" i18n="Title for sharing in cost library settings@@CostLibrarySettingsComponent_SharingTitle">
                         Cost Library Sharing
                     </h1>
-                    <div class="d-flex flex-row justify-content-between">
-                        <div>Allow sharing of cost library</div>
-                        <div class="custom-control custom-switch align-self-end" [ngClass]="{ 'toggle-focused' : onlineFocused }">
-                            <input id="toggleOnlineSwitch" 
-                                type="checkbox" 
-                                class="custom-control-input" 
-                                tabindex="0" 
-                                [disabled]="!library"
-                                [ngModel]="library.isOnline"
-                                (change)="toggleOnline()"
-                                (keyup)="onKeyUpOnline($event)"
-                                (focus)="onlineFocused=true" 
-                                (focusout)="onlineFocused=false"/>
-                            <label class="custom-control-label" for="toggleOnlineSwitch">
-                                <!-- No label here.  It always goes on the right and we want a left lable. -->
-                            </label>
+                    <div class="d-flex flex-row justify-content-between align-items-center">
+                        <div i18n="Label for sharing in cost library settings@@CostLibrarySettingsComponent_SharingLabel">
+                            Allow sharing of cost library
+                        </div>
+                        <div id="toggleOnlineSwitch" tabindex="0" style="height: 24px"
+                            (click)="toggleOnline()" (keyup)="onKeyUpOnline($event)">
+                            <i *ngIf="library.isOnline" class="ticons ticons-toggle_on" style="color: #005f9e;font-size:26px"></i>
+                            <i *ngIf="!library.isOnline" class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:26px"></i>
                         </div>
                     </div>
-                    <!-- But put label here -->
-                    <div style="text-align: right; padding-top: 3px">
+                    <div style="text-align: right">
                         <span style="margin-right: 5px" *ngIf="library.isOnline" i18n="Online@@CostLibrarySettingsComponent_SharingText1" id="online-text">Online</span>
                         <span style="margin-right: 5px" *ngIf="!library.isOnline" i18n="Offline@@CostLibrarySettingsComponent_SharingText2" id="online-text">Offline</span>
                     </div>
@@ -92,25 +83,16 @@
                         Multi-Dimensional Pricing
                     </h1>
                     <div class="d-flex flex-row justify-content-between">
-                        <div>Allow items to support multiple prices</div>
-                        <div class="custom-control custom-switch align-self-end" [ngClass]="{ 'toggle-focused' : pricingFocused }">
-                            <input id="togglePricingSwitch"
-                                type="checkbox" 
-                                class="custom-control-input" 
-                                tabindex="0" 
-                                [disabled]="!library"
-                                [checked]="hasCostCenters"
-                                (change)="togglePricing()"
-                                (keyup)="onKeyUpPricing($event)"
-                                (focus)="pricingFocused=true" 
-                                (focusout)="pricingFocused=false"/>
-                            <label class="custom-control-label" for="togglePricingSwitch">
-                                <!-- No label here.  It always goes on the right and we want a left lable. -->
-                            </label>
+                        <div i18n="Label for princing in cost library settings@@CostLibrarySettingsComponent_PricingLabel">
+                            Allow items to support multiple prices
+                        </div>
+                        <div id="togglePricingSwitch" tabindex="0" style="height: 24px"
+                            (click)="togglePricing()" (keyup)="onKeyUpPricing($event)">
+                            <i *ngIf="hasCostCenters" class="ticons ticons-toggle_on" style="color: #005f9e;font-size:26px"></i>
+                            <i *ngIf="!hasCostCenters" class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:26px"></i>
                         </div>
                     </div>
-                    <!-- But put label here -->
-                    <div style="text-align: right; padding-top: 3px">
+                    <div style="text-align: right">
                         <span style="margin-right: 5px" *ngIf="hasCostCenters" i18n="Enabled@@CostLibrarySettingsComponent_PricingText1" id="enabled-text">Enabled</span>
                         <span style="margin-right: 5px" *ngIf="!hasCostCenters" i18n="Disabled@@CostLibrarySettingsComponent_PricingText2" id="enabled-text">Disabled</span>
                     </div>
