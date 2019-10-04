@@ -51,6 +51,7 @@ import { MoreComponent } from "./ribbonbar/MoreComponent"
 import { BsSimpleModalComponent } from "./modals/bs-simple-modal.component"
 import { BsConfirmModalComponent } from "./modals/bs-confirm-modal.component"
 import { WaitingTextComponent } from "./WaitingTextComponent";
+import { HeaderComponent } from "./HeaderComponent";
 
 @NgModule({
   imports: [
@@ -107,7 +108,8 @@ import { WaitingTextComponent } from "./WaitingTextComponent";
     RibbonDropDownComponent,
     RibbonColorPickerComponent,
     MoreComponent,
-    WaitingTextComponent
+    WaitingTextComponent,
+    HeaderComponent
   ],
   exports: [
     ChipLiteModule,
@@ -156,7 +158,8 @@ import { WaitingTextComponent } from "./WaitingTextComponent";
     RibbonDropDownComponent,
     RibbonColorPickerComponent,
     MoreComponent,
-    WaitingTextComponent
+    WaitingTextComponent,
+    HeaderComponent
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [
