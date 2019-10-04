@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
@@ -23,6 +23,8 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   costLibraryCollection: CostLibraryDto[];
   deleteText: string = '';
   public name: TextInputLogic;
+
+  @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
 
   constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService, private readonly router: Router) {
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
@@ -95,9 +97,15 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   //To display popup 
   showDeletePopup(costLibrary: CostLibraryDto) {
+    debugger;
     this._keyCantDeleteModal = "#cantDeleteModal";
     this._keyCantDeleteModal = this._keyCantDeleteModal + costLibrary.id;
     $(this._keyCantDeleteModal).show();
+    setTimeout(() => {
+      if (this.deleteInput) {
+        this.deleteInput.nativeElement.focus();
+      }
+    });
   }
 
   //To hide delete popup 
