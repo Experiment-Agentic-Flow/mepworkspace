@@ -97,7 +97,6 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   //To display popup 
   showDeletePopup(costLibrary: CostLibraryDto) {
-    debugger;
     this._keyCantDeleteModal = "#cantDeleteModal";
     this._keyCantDeleteModal = this._keyCantDeleteModal + costLibrary.id;
     $(this._keyCantDeleteModal).show();
