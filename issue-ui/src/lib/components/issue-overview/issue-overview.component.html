@@ -1,18 +1,23 @@
 <dx-data-grid
     [dataSource]="issues"
     [showBorders]="false"
+    [hoverStateEnabled]="true"
     [allowColumnReordering]="true">
 
-    <dxi-column dataField="type" caption="" cellTemplate="issueTypeTemplate" width="30px"></dxi-column>
-    <dxi-column dataField="name" caption="Name" [groupIndex]="0" groupCellTemplate="groupTemplate"></dxi-column>
+    <dxo-grouping [contextMenuEnabled]="true"></dxo-grouping>
+    <dxo-group-panel [visible]="true"></dxo-group-panel>
+    <dxo-header-filter [visible]="true"></dxo-header-filter>
+
+    <dxi-column dataField="type" caption="" fixed="true" [allowGrouping]="false" cellTemplate="issueTypeTemplate" width="30px"></dxi-column>
+    <dxi-column dataField="name" caption="Name" [groupIndex]="0"></dxi-column>
     <dxi-column dataField="affectedEntities" caption="Affected Entities"></dxi-column>
 
-    <div *dxTemplate="let group of 'groupTemplate'">
+    <!--<div *dxTemplate="let group of 'groupTemplate'">
         <div>{{group.value}}</div>
-    </div>
+    </div>-->
     <div *dxTemplate="let issueType of 'issueTypeTemplate'">
       <i *ngIf="issueType.value == 1" class="fa fa-times-circle"></i>
       <i *ngIf="issueType.value == 2" class="fa fa-exclamation-triangle"></i>
       <i *ngIf="issueType.value ==3" class="fa fa-info-circle"></i>
-  </div>
+    </div>
 </dx-data-grid>
