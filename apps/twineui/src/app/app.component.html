@@ -2,28 +2,47 @@
   class='row h-100 min-width' 
   [mepBusy]="showBusy$ | async" mepBusySize="large">
   <div class="col d-flex flex-column h-100">
-    <!-- min-height is needed or the row will compress slightly when the window shrinks too small. -->
-    <div id="header" class="row" *ngIf="!isModal" style="background-color: white; height: 50px; min-height: 50px;">
+    <div id="header" class="row" *ngIf="!isModal">
       <div class="col">
-        <!-- <twine-header></twine-header> -->
-        <mat-icon class="trimble-icon" fontSet="twine" fontIcon="icon-trimble-blue-icon">Trimble</mat-icon>
-        <!-- Header here -->
+        <div class="hamburger float-left" (click)="clickMenuExpandCollapse()">
+          <i class="ticons ticons-menu"></i>
+        </div>
+        <div style="display: inline-block; width:44px; overflow: hidden; padding-top:4px;">
+          <!-- <twine-header></twine-header> -->
+          <mat-icon class="trimble-icon" fontSet="twine" fontIcon="icon-trimble-blue-icon">Trimble</mat-icon>
+          <!-- Header here -->
+        </div>
+        <div style="display: inline-block; color: #015796; font-family: 'Arial Black', sans-serif; font-size:26px; font-weight: 900; vertical-align: top; padding-top: 4px; transform: scaleY(1.3);">
+          T
+        </div>
+        <div style="display: inline-block; color: #015796; font-family: 'Arial Black', sans-serif; font-size:26px; font-weight: 900; vertical-align: top; padding-top: 4px; transform: scaleY(1.3); margin-left:-4px;">
+          rimble
+        </div>
+        </div>
+      <div class="col">
+        <div class="account float-right">
+          <i class="ticons ticons-account_circle"></i>
+        </div>
       </div>
     </div>
     <div class="row flex-grow-1 flex-nowrap overflow-hidden">
-        <div id="menu" class="col-auto" *ngIf="!isModal" style="background-color: #363545; width: 160px;">
-            <!-- <nav-menu></nav-menu> -->
-            <ul *ngFor="let item of menuItems">
-              <li><a routerLink="{{item.link}}" class="btn btn-link">{{item.text}}</a> </li>
-          </ul>
+      <div id="menu" class="col-auto" *ngIf="!isModal" style="background-color: #363545" [style.width]="menuWidth">
+        <div><img src="../assets/images/default-company.png"/></div>
+        <!-- <nav-menu></nav-menu> -->
+        <div *ngFor="let item of menuItems">
+          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}" (click)="clickMenu(item.text)">
+            <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
+            <div class="menu-link">{{item.text}}</div>
+          </div>
         </div>
-        <!-- general.css controls overflow -->
-        <!-- Snackbar requires relative position -->
-        <div id="content" class="col overflow-hidden">
-          <!-- <banner></banner> -->
-          <router-outlet></router-outlet>
-          <snackbar></snackbar>
-        </div>
+      </div>
+      <!-- general.css controls overflow -->
+      <!-- Snackbar requires relative position -->
+      <div id="content" class="col overflow-hidden">
+        <!-- <banner></banner> -->
+        <router-outlet></router-outlet>
+        <snackbar></snackbar>
+      </div>
     </div>
   </div>
 </div>

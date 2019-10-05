@@ -66,16 +66,15 @@ describe(ItemRowContainerComponent.name, () => {
     comp.library = new LibraryDataVM();
     comp.expanded = new Expanded();
 
-    comp.item = new ItemVM();
-    comp.item.id = "1";
+    const item = new ItemVM();
+    item.id = "1";
  
     const wbsTypes = [];
     // TODO: Finish
     const collections = {} as ItemRowCollections;
-    const itemRow = new ItemRow(comp.item, collections, wbsTypes);
+    comp.itemRow = new ItemRow(item, collections, wbsTypes);
  
     comp.item.description = descriptionText;
-    comp.itemRow = itemRow;
  
     fixture.detectChanges(); 
   });

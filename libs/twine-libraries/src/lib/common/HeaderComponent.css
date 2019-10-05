@@ -92,6 +92,18 @@
     font-size: 24px;
 }
 
-.hamburgerIcon {
-    margin-left: -7px;
+.trimble-icon{
+    width: 130px;
+    height: 30px;
+    font-size: 24px;
+    color: #015796;   
+}
+
+/* min-height is needed or the row will compress slightly when the window shrinks too small. */
+.top-bar {
+    background-color: #f3f3f7;
+    height: 56px;
+    min-height: 56px;
+    padding-left: 1em; 
+    padding-right: 1em;
 }
