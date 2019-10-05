@@ -50,7 +50,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     //@Output() costItemRemoved = new EventEmitter<CostType>();
     @Output() focusChanged = new EventEmitter<boolean>();
 
-    public item: Item;
     //public formulas: {id: string, name: string}[];
     public columnInfos: any[];//ColumnInfo[];
     //public includeJcc = true;
@@ -119,6 +118,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 
+    // Whenever the inputs change, we reload the relevant data.  Because we are using virtual scrolling,
+    // it is not enough to do this just on ngInit.  Here we are dealing with an Observable call updated$
+    // and we need to handle it specially so we can subscribe and unsubscribe appropriately
     initFromUpdated() {
         this.unsubscribeUpdated();
 
@@ -151,12 +153,19 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         });
     }
 
+    // convenient property via getter
+    public get item(): Item {
+      return this.itemRow ? this.itemRow.item : undefined; 
+    }
+
+    // Whenever the inputs change, we reload the relevant data.  Because we are using virtual scrolling,
+    // it is not enough to do this just on ngInit.  
     initFromInputs() {
-        this.item = undefined;
-        if (this.itemRow) {
-            this.item = this.itemRow.item;
+        //this.item = undefined;
+        //if (this.itemRow) {
+        //    this.item = this.itemRow.item;
             //this.formulas = this.itemRow.collections.formulas;
-        }
+        //}
 
         if (this.item) {
             const entries: DataEntryInfo[] = [];
@@ -275,7 +284,20 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 newValue = newValue.trim();
             }
 
-            if (oldValue != newValue) {
+            let applyChange = oldValue != newValue; 
+
+            // TODO remove this when formulas are working
+            if (fieldName == this.nameof<Item>("formulaId")) {
+                let formulaLogic = this.dataEntryLogics.firstOrDefault(fl =>fl.dataEntryInfo.fieldName == fieldName);
+                applyChange = false;
+                this.item.formulaId = undefined;
+
+                //we put a little delay here so the combobox value can settle before we change it back
+                if (formulaLogic)
+                    setTimeout(() => formulaLogic.update(this.item.formulaId), 0);
+            }
+
+            if (applyChange) {
                 // if we have an undefined key for the item and we enter the key field, we create the record
                 if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
                     this.addItem(this.itemKeyFieldName, newValue);

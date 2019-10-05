@@ -10,7 +10,7 @@
                 [isReadOnly]="isReadOnly"
                 [maxLength]="logic.maxLength ? logic.maxLength + 1 : undefined"
                 [includeMagicLabel]="logic.includeMagicLabel"
-                [placeHolder]="logic.showPlaceholders ? logic.label : ''"
+                [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
                 [label]="logic.label"
                 [isCssMedium]="true"
                 [isCssNoBorder]="logic.noBorder"
