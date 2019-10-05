@@ -31,7 +31,8 @@ export class DataEntryLogic {
     includeMagicLabel: boolean;
     alwaysShowLabel: boolean;
     noBorder: boolean = false;
-    showPlaceholders: boolean;
+    showPlaceHolders: boolean;
+    placeHolder: string;
     disabled: boolean;
     errorStateChanged: (elementId: string, inErrorState: boolean) => void;
     required: boolean;
@@ -70,7 +71,7 @@ export class DataEntryLogic {
         this.includeMagicLabel = true;
         this.alwaysShowLabel = true;
         this.noBorder = false;
-        this.showPlaceholders = true;
+        this.showPlaceHolders = true;
 
         //if (dataEntryMode === DataEntryMode.AutoComplete) {
         //    this.autoCompleteProvider = new SearchProvider();
