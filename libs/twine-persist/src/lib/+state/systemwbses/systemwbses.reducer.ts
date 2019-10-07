@@ -116,6 +116,17 @@ export function systemwbsesReducer(
       };
       break;
     }
+    case SystemwbsesActionTypes.WbsTypeDeleted: {
+      const index = state.wbsTypeList.findIndex(wt => wt.id === action.id);
+      const oldWbsTypes = [...state.wbsTypeList];
+      oldWbsTypes.splice(index, 1);
+
+      state = {
+        ...state,
+        wbsTypeList: oldWbsTypes,
+      };
+      break;
+    }
   }
   return state;
 }
