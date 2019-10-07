@@ -136,7 +136,11 @@ describe('NewestimateComponent', () => {
     
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    const minDate =   component.minDate
+
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const minDate =   mindate
     const est: Estimate = {
       id: null,
       name: 'def',
@@ -175,7 +179,11 @@ describe('NewestimateComponent', () => {
   it('should validate CallBack Estimate date is in range when editing an estimate', async(() => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    const minDate = component.minDate; // today!
+
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const minDate = mindate; // today!
     const est: Estimate = {
       id: 'abc',
       name: 'def',
@@ -218,7 +226,13 @@ describe('NewestimateComponent', () => {
 
 
   it('should validate CallBack Estimate date is outside range when editing or creating a new estimate', async(() => {
-    const outsideMaxDate = new Date(new Date().setFullYear(new Date().getFullYear() + 5));
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+
+    let maxdate = component.addDays(mindate, 365);
     const est: Estimate = {
       id: 'abc',
       name: 'def',
@@ -227,7 +241,7 @@ describe('NewestimateComponent', () => {
       estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
       estimatorName: 'string',
       dueDate: null,
-      createdDate: outsideMaxDate,
+      createdDate: maxdate,
       firstDrawingThumbUri: 'string',
       measurementSystem: null,
       laborUnits: null,
@@ -235,17 +249,14 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: []
     };
-
+        
     const allEstimates = [est];
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
     fixture.detectChanges();
 
     component.alive = true;
     component.estimateViewModel = est;
     const facadeStub = TestBed.get(EstimatesFacade);
    
-
     const loadedHot = hot('-a', { a: true });
     spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
 
@@ -254,7 +265,7 @@ describe('NewestimateComponent', () => {
 
     const dateUiltsStub = TestBed.get(DateutilsService);
     const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake( () => {});
-    let args = { isValid: true, value: outsideMaxDate };
+    let args = { isValid: true, value: maxdate };
     const res = component.validateCallBackDateRangeValid(args);
 
     fixture.detectChanges();
