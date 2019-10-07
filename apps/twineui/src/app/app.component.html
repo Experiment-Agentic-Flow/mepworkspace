@@ -4,13 +4,14 @@
   <div class="col d-flex flex-column h-100">
     <div id="header" class="row" *ngIf="!isModal">
       <div class="col">
-        <div class="hamburger float-left" (click)="clickMenuExpandCollapse()">
+        <!-- <twine-header></twine-header> -->
+        <div class="hamburger float-left" (click)="clickMenuExpandCollapse()" 
+          i18n-title="Hamburger Tooltip Expand the Navigation panel@@Hamburger_Tooltip_Expand_the_Navigation_panel" 
+          title="Expand the Navigation panel">
           <i class="ticons ticons-menu"></i>
         </div>
         <div style="display: inline-block; width:44px; overflow: hidden; padding-top:4px;">
-          <!-- <twine-header></twine-header> -->
           <mat-icon class="trimble-icon" fontSet="twine" fontIcon="icon-trimble-blue-icon">Trimble</mat-icon>
-          <!-- Header here -->
         </div>
         <div style="display: inline-block; color: #015796; font-family: 'Arial Black', sans-serif; font-size:26px; font-weight: 900; vertical-align: top; padding-top: 4px; transform: scaleY(1.3);">
           T
