@@ -9,7 +9,8 @@ export enum ContentDataActionTypes {
   ContentDataLoadError = '[ContentData] ContentData Load Error',
   RowItemSelected = '[ContentData] Row Item Selected',
   RowItemSelectedError = '[ContentData] Row Item Selected Error',
-  ClearContentData = '[ContentData] Clear Content Data'
+  ClearContentData = '[ContentData] Clear Content Data',
+  ClearSelectedId = '[ContentData] Clear Selected Id'
 }
 
 export class LoadContentData implements Action {
@@ -42,13 +43,19 @@ export class ClearContentData implements Action {
   constructor() {}
 }
 
+export class ClearSelectedId implements Action {
+  readonly type = ContentDataActionTypes.ClearSelectedId;
+  constructor() {}
+}
+
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
   | ContentDataLoaded
   | RowItemSelected
   | RowItemSelectedError
-  | ClearContentData;
+  | ClearContentData
+  | ClearSelectedId;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -56,5 +63,6 @@ export const fromContentDataActions = {
   ContentDataLoaded,
   RowItemSelected,
   RowItemSelectedError,
-  ClearContentData
+  ClearContentData,
+  ClearSelectedId
 };

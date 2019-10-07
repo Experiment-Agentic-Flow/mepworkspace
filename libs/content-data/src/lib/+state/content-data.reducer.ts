@@ -61,6 +61,13 @@ export function contentDataReducer(
       };
       break;
     }
+    case ContentDataActionTypes.ClearSelectedId: {
+        state = {
+          ...state,
+          selectedId: null
+        };
+        break;
+      }
   }
   return state;
 }
