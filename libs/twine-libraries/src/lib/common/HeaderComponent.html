@@ -6,7 +6,10 @@
         <!--<mat-icon svgIcon="common:trimblelogo" class="logo" aria-label="Trimble, Inc."></mat-icon>-->
         <mat-icon class="trimble-icon centerVertical" fontSet="twine" fontIcon="icon-trimble-blue-icon">Trimble</mat-icon>
     </div>
-    <div class="col-auto" style="justify-content: flex-end; border: 1px solid blue">TODO: user-icon</div>
+    <div class="col-auto" style="justify-content: flex-end">
+        <!-- TODO: user-icon  [avatar]="avatar"-->
+        <user-avatar [firstLetter]="'U'"></user-avatar>
+    </div>
     <!--<ul class="header-icon-panel" style="float: right">
         <li>
             <i class="ticons ticons-notifications_none alerts svg-size"
