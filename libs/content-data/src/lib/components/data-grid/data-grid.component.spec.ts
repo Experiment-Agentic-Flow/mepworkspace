@@ -174,7 +174,7 @@ describe('DataGridComponent', () => {
   it('should display text "No results found" when results.length = 0', () => {
     const service = TestBed.get(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
-    
+
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -208,5 +208,40 @@ describe('DataGridComponent', () => {
     fixture.detectChanges();
 
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('gridSpinner$ should be hidden when an error happened when trying to get the search results', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'allContentData$').and.returnValue(of([<any>{}]));
+    spyOnProperty(facade, 'error$').and.returnValue(of(<any>{ message: 'error Message' }));
+
+    const service = TestBed.get(ContentDataService);
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+    const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(setNoDataGridTextSpy).toHaveBeenCalledWith('Server error happened when search was applied!');
+  });
+
+  it('showDetailsSpinner should be hidden when an error happened when trying to get item details', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'itemDetails$').and.returnValue(of(<any>{}));
+    spyOnProperty(facade, 'error$').and.returnValue(of(<any>{}));
+
+    const service = TestBed.get(ContentDataService);
+    const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+
+    spyOn(component.itemDetailsEvent, 'emit');
+
+    component.rowClicked({ data: { tsiItemCode: 'id' } });
+
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledTimes(3);
+    expect(showDetailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
+    expect(showDetailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
+    expect(showDetailsSpinnerSpy.calls.all()[2].args[0]).toEqual(false);
   });
 });
