@@ -228,7 +228,7 @@ describe('ESShell Reducer', () => {
         ],
         [
           // initiaize tree view
-          ESActions.InitiliazeTreeView,
+
           initialFiltersState.discipline,
           initialFiltersState.fitting,
           initialFiltersState.selectedProductLine
