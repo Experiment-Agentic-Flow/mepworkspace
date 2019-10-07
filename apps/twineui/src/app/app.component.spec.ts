@@ -12,6 +12,7 @@ import { SnackbarComponent } from "../../../../libs/twine-libraries/src/lib/comm
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { HttpClientModule } from '@angular/common/http';
 import { HeaderComponent } from "../../../../libs/twine-libraries/src/lib/common/HeaderComponent";
+import { UserAvatarComponent } from "../../../../libs/twine-libraries/src/lib/common/UserAvatarComponent";
 import { IconButtonComponent } from "../../../../libs/twine-libraries/src/lib/common/buttons/IconButtonComponent";
 import "../../../../libs/twine-libraries/src/lib/components/extensions/ArrayExtensions";
 
@@ -55,7 +56,7 @@ describe('AppComponent', () => {
       imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent, 
-        SnackbarComponent, HeaderComponent, IconButtonComponent],
+        SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent],
       providers: [
         { provide: Store, useFactory: () => storeStub }
       ]
