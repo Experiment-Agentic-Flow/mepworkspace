@@ -11,7 +11,6 @@ import {
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
-import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-filters',
@@ -19,10 +18,7 @@ import { TranslateService } from '@ngx-translate/core';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  constructor(
-    private readonly filtersStore: Store<fromPSState.FiltersState>,
-    private readonly translateService: TranslateService
-  ) {}
+  constructor(private readonly filtersStore: Store<fromPSState.FiltersState>) {}
 
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
