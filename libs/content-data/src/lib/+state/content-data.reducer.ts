@@ -28,7 +28,8 @@ export interface ContentDataPartialState {
 export const initialState: ContentDataState = {
   list: [],
   showSearchResults: false,
-  loaded: false
+  loaded: false,
+  error: null
 };
 
 export function contentDataReducer(
@@ -42,14 +43,16 @@ export function contentDataReducer(
         list: action.payload,
         loaded: true,
         showSearchResults: true,
-        selectedId: null
+        selectedId: null,
+        error: null
       };
       break;
     }
     case ContentDataActionTypes.RowItemSelected: {
       state = {
         ...state,
-        selectedId: action.payload
+        selectedId: action.payload,
+        error: null
       };
       break;
     }
@@ -57,7 +60,15 @@ export function contentDataReducer(
       state = {
         ...state,
         loaded: false,
-        list: []
+        list: [],
+        error: null
+      };
+      break;
+    }
+    case ContentDataActionTypes.ContentDataLoadError: {
+      state = {
+        ...state,
+        error: action.payload
       };
       break;
     }
