@@ -2,7 +2,7 @@ import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
-import { map } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
 
@@ -37,7 +37,19 @@ export class DataGridComponent implements OnInit {
           if (results == null || results.length == 0) {
             this.contentDataService.setNoDataGridText('No results found');
           }
-        })
+        }),
+        switchMap(() =>
+          this.contentDataFacade.error$.pipe(
+            map(error => {
+              if (!(error == null)) {
+                this.contentDataService.showGridSpinner(false);
+                if (error.message) {
+                  this.contentDataService.setNoDataGridText('Server error happened when search was applied!');
+                }
+              }
+            })
+          )
+        )
       )
       .subscribe();
   }
@@ -62,7 +74,16 @@ export class DataGridComponent implements OnInit {
             this.contentDataService.showDetailsSpinner(false);
             this.contentDataService.showItemDetails(false);
           }
-        })
+        }),
+        switchMap(() =>
+          this.contentDataFacade.error$.pipe(
+            map(error => {
+              if (!(error == null)) {
+                this.contentDataService.showDetailsSpinner(false);
+              }
+            })
+          )
+        )
       )
       .subscribe();
   }
