@@ -46,9 +46,9 @@ export class ESEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
+        actions.loadFittingsSuccess,
         actions.changeFitting,
-        actions.changeDiscipline,
-        actions.InitiliazeTreeView
+        actions.changeDiscipline
       ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
@@ -78,9 +78,9 @@ export class ESEffects {
   treeViewShowLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
+        actions.loadFittingsSuccess,
         actions.changeFitting,
-        actions.changeDiscipline,
-        actions.InitiliazeTreeView
+        actions.changeDiscipline
       ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       map(([action, store]) => {

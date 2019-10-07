@@ -16,9 +16,6 @@ import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
  */
 export const initiliazeFilters = createAction('[Filters] Init filters');
 
-/** Initiliaze Tree View Action */
-export const InitiliazeTreeView = createAction('[TreeView] InitiliazeValues');
-
 /** Load Fail Action */
 export const LoadFail = createAction('Errors', props<{ newError: any }>());
 

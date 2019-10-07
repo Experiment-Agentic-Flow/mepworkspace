@@ -259,8 +259,7 @@ const filtersReducer = createReducer(
         ? newSelectedProductLine
         : undefined
     })
-  ),
-  on(ESActions.InitiliazeTreeView, (state): FiltersState => ({ ...state }))
+  )
 );
 
 const selectablePropertiesReducer = createReducer(

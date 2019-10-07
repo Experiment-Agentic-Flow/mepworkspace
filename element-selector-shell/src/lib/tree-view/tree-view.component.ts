@@ -59,7 +59,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * on init
    */
   ngOnInit() {
-    this.filtersStore.dispatch(fromESShellAction.InitiliazeTreeView());
     this.manufacturersSubscription = this.productsStore
       .pipe(select(fromESState.getManufacturers))
       .subscribe(data => {

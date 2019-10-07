@@ -46,13 +46,6 @@ export class FiltersService {
       };
       categories.push(category);
     });
-    console.log('translate');
-    // translate the categories
-    categories.forEach(category => {
-      this.translateService
-        .get(category.id)
-        .subscribe(res => (category.name = res));
-    });
 
     const allObs = forkJoin([
       ...categories.map(r => this.translateService.get(r.id))
