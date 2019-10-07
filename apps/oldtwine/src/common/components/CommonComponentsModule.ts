@@ -11,7 +11,6 @@ import { AutoCompleteComponent } from "./AutoCompleteComponent"
 import { BannerComponent } from "../../common/banner/BannerComponent"
 import { BaseComboComponent } from "./BaseComboComponent"
 import { TwineLocComponent } from "./TwineLocComponent"
-import { UserAvatarComponent } from "./UserAvatarComponent"
 import { SortingColumnHeaderComponent } from './SortingColumnHeaderComponent'
 
 // This module defines the components that make up the spreadsheet's context menu.
@@ -28,16 +27,14 @@ import { SortingColumnHeaderComponent } from './SortingColumnHeaderComponent'
         BannerComponent,
         BaseComboComponent,
         SortingColumnHeaderComponent,
-        TwineLocComponent,
-        UserAvatarComponent
+        TwineLocComponent
     ],
     exports: [
         AutoCompleteComponent,
         BannerComponent,
         BaseComboComponent,
         SortingColumnHeaderComponent,
-        TwineLocComponent,
-        UserAvatarComponent
+        TwineLocComponent
     ],
     bootstrap: [
     ]
