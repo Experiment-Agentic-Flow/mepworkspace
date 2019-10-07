@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { of, Observable } from 'rxjs';
+import { of, Observable, forkJoin, Subject } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
 import * as util from 'libs/es/util/src/lib/util-data';
@@ -21,6 +21,7 @@ export class FiltersService {
   constructor(private readonly translateService: TranslateService) {}
 
   loadCategories(): Observable<any> {
+    const subject = new Subject<any>();
     const categories = new Array<FilterItem>();
     let defaultFitting = null;
 
@@ -52,16 +53,28 @@ export class FiltersService {
         .get(category.id)
         .subscribe(res => (category.name = res));
     });
-    // sort the categories
-    if (categories.length > 1) {
-      categories.sort((x, y) => {
-        return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-          ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : 0;
+
+    const allObs = forkJoin([
+      ...categories.map(r => this.translateService.get(r.id))
+    ]);
+    allObs.subscribe(res => {
+      categories.map((element, index) => {
+        element.name = res[index];
       });
-    }
-    return of({ categories, defaultFitting });
+      subject.next({ categories, defaultFitting });
+
+      // sort the categories
+      if (categories.length > 1) {
+        categories.sort((x, y) => {
+          return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+            ? 1
+            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+            ? -1
+            : 0;
+        });
+      }
+    });
+
+    return subject.asObservable();
   }
 }
