@@ -7,7 +7,7 @@ import {
   ContentDataLoadError,
   ContentDataActionTypes
 } from './content-data.actions';
-import { map, switchMap, catchError, take } from 'rxjs/operators';
+import { map, switchMap, catchError, take, takeUntil } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
 import { of } from 'rxjs';
 @Injectable()
@@ -22,7 +22,8 @@ export class ContentDataEffects {
         map(data => {
           return new ContentDataLoaded(data);
         }),
-        catchError(error => of(new ContentDataLoadError(error)))
+        catchError(error => of(new ContentDataLoadError(error))),
+        takeUntil(this.actions$.pipe(ofType(ContentDataActionTypes.ClearContentData)))
       )
     )
   );

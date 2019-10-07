@@ -1,16 +1,18 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
-import { switchMap, catchError, take } from 'rxjs/operators';
+import { switchMap, catchError, take, takeUntil } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TicksheetService, CreateJobItemModel } from '@hcworkspace/persist';
+import { TicksheetService } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
 import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { DataFilter } from '../models/data-filter.model';
+import { Actions, ofType } from '@ngrx/effects';
+import { ContentDataActionTypes } from '../+state/content-data.actions';
 
 @Injectable({
   providedIn: 'root'
@@ -20,7 +22,8 @@ export class ContentDataService {
     private ticksheetService: TicksheetService,
     private luckinsSearchService: LuckinsSearchService,
     private contentDataStateService: StateService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private actions$: Actions
   ) {}
 
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
@@ -73,7 +76,14 @@ export class ContentDataService {
   }
 
   showItemDetails(status: boolean) {
-    this.showItemDetailsSource.next(status);
+    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUkLicense => {
+      if (isUkLicense) {
+        this.showItemDetailsSource.next(status);
+      } else {
+        //we don't have details panel for US
+        this.showItemDetailsSource.next(!status);
+      }
+    }, catchError(this.handleError('setItemEntryId', null)));
   }
 
   showDetailsSpinner(status: boolean) {
@@ -98,7 +108,8 @@ export class ContentDataService {
           return EMPTY;
         }
       }),
-      catchError(this.handleError('getItemDetails', null))
+      catchError(this.handleError('getItemDetails', null)),
+      takeUntil(this.actions$.pipe(ofType(ContentDataActionTypes.ClearContentData)))
     );
   }
 

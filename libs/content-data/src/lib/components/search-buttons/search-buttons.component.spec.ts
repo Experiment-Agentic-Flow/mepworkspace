@@ -26,7 +26,9 @@ describe('SearchButtonsComponent', () => {
     loadAll(contentData) {},
     selectRowItem(item) {},
     onAddNewBDItem(item) {},
-    clearContentData() {}
+    clearContentData() {},
+    setIsSearchingStatus() {},
+    clearSelectedId() {}
   };
 
   contentDataServiceStub = <any>{
@@ -42,6 +44,9 @@ describe('SearchButtonsComponent', () => {
     showItemDetails: () => {},
     get showItemDetails$() {
       return of(true);
+    },
+    showDetailsSpinner(){
+      return;
     }
   };
 

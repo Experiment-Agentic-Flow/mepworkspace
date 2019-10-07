@@ -1,9 +1,8 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { take, map } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { take, map, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-search-buttons',
@@ -12,45 +11,68 @@ import { Observable } from 'rxjs';
 })
 export class SearchButtonsComponent implements OnInit {
   @ViewChild('btnSelectItem', { static: true }) btnSelectItem: DxButtonComponent;
-  selectedContentId$: Observable<boolean>;
   isSearchItemVisible: boolean;
   isJobItemVisible: boolean;
   isItemDetailsVisible: boolean;
 
-  constructor(private facade: ContentDataFacade, private contentDataService: ContentDataService) {}
+  constructor(
+    private facade: ContentDataFacade,
+    private contentDataService: ContentDataService
+  ) {}
 
   ngOnInit() {
-    this.selectedContentId$ = this.facade.selectedContentId$.pipe(
-      map((selectedId: string) => {
-        if (selectedId !== null && selectedId !== undefined) {
-          return (this.btnSelectItem.disabled = false);
-        }
-        return (this.btnSelectItem.disabled = true);
-      })
-    );
+
+    this.facade.selectedContentId$
+      .pipe(
+        map((selectedId: string) => selectedId),
+        switchMap(selectedId =>
+          this.contentDataService.showItemDetails$.pipe(
+            map(isItemDetailsDisplayed => {
+              if (!(selectedId == null) && isItemDetailsDisplayed) {
+                this.btnSelectItem.disabled = false;
+              } else {
+                this.btnSelectItem.disabled = true;
+              }
+            })
+          )
+        )
+      ).subscribe();
   }
 
   onCancel() {
     this.contentDataService.setSearchItemStatus(false);
     this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
+    this.clearData();
+    this.facade.clearSelectedId();
+    this.facade.setIsSearchingStatus(false);
 
-    this.facade.clearContentData();
-    this.contentDataService.showItemDetails(false);
   }
 
   onSelectItem() {
+    this.clearData();
     this.facade.selectedContentId$.pipe(take(1)).subscribe((selectedId: string) => {
       this.contentDataService.setItemEntryId(selectedId);
     });
     this.contentDataService.setSearchItemStatus(false);
-    this.btnSelectItem.disabled = true;
   }
 
   onCreateJobItem() {
+    this.clearData();
+    this.facade.clearSelectedId();
+    this.facade.setIsSearchingStatus(false);
+
     this.contentDataService.setJobItemStatus(true);
     this.contentDataService.setSearchItemStatus(false);
 
     this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
     this.contentDataService.jobItemStatus$.pipe(take(1)).subscribe(data => (this.isJobItemVisible = data));
   }
+
+  clearData(){
+    this.facade.clearContentData();
+    this.contentDataService.showItemDetails(false);
+    this.contentDataService.showDetailsSpinner(false);
+    this.btnSelectItem.disabled = true;
+  }
+
 }

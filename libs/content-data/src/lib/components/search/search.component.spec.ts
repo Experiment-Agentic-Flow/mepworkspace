@@ -32,6 +32,9 @@ describe('SearchComponent', () => {
     },
     setItemEntryId() {
       return;
+    },
+    showDetailsSpinner(){
+      return;
     }
   };
 
@@ -55,7 +58,8 @@ describe('SearchComponent', () => {
     selectRowItem(item) {},
     onAddNewBDItem(item) {},
     clearContentData() {},
-    setIsSearchingStatus() {}
+    setIsSearchingStatus() {},
+    clearSelectedId() {}
   };
 
   const licenseFacadeStub = {

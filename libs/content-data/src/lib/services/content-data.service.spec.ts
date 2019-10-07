@@ -4,17 +4,19 @@ import { TestBed, inject } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
 import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 import { FittingDataFilter } from '@hcworkspace/content-data';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ContentDataService', () => {
   let ticksheetServiceStub: TicksheetService;
   let luckinsSearchServiceStub: LuckinsSearchService;
   let logsFacadeStub: LogsFacade;
   let contentDataStateServiceStub: StateService;
+  let actions$: Observable<any>;
 
 
   beforeEach(() => {
@@ -56,7 +58,8 @@ describe('ContentDataService', () => {
         { provide: LogsFacade, useValue: logsFacadeStub },
         { provide: TicksheetService, useValue: ticksheetServiceStub },
         { provide: LuckinsSearchService, useValue: luckinsSearchServiceStub },
-        { provide: StateService, useValue: contentDataStateServiceStub }
+        { provide: StateService, useValue: contentDataStateServiceStub },
+        provideMockActions(() => actions$)
       ]
     }).compileComponents();
   });
@@ -219,8 +222,10 @@ describe('ContentDataService', () => {
 
   it('should set value to showItemDetails$ when showItemDetails is called', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
     const ITEM = true;
 
+    stateService.isUkLicense$ = of(true);
     service.showItemDetails(ITEM);
 
     const emits = [];
