@@ -38,7 +38,6 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>
   ) {
-    console.log('lang');
     translateService.addLangs(['en']);
     translateService.setDefaultLang('en');
     const browserLang = translateService.getBrowserLang();

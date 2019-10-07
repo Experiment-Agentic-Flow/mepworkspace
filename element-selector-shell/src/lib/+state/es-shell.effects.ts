@@ -208,7 +208,6 @@ export class ESEffects {
     private readonly store$: Store<any>,
     private readonly dataService: DataAccessMsdsService,
     private readonly utilService: UtilsService,
-    private readonly filtersService: FiltersService,
-    private readonly translateService: TranslateService
+    private readonly filtersService: FiltersService
   ) {}
 }
