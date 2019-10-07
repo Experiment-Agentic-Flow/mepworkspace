@@ -14,7 +14,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../coverage/libs/es/element-selector-shell')
+      dir: join(__dirname, '../../../coverage/libs/es/element-selector-shell'),
+      thresholds: {
+        emitWarning: true,
+        global: {
+          statements: 89,
+          branches: 85,
+          functions: 93,
+          lines: 88
+        }
+      }
     }
   });
 };
