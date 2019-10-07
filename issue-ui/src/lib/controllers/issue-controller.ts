@@ -5,12 +5,12 @@
 import { IssueDefinition } from './../models/issue-definition';
 import { Issue } from '../models/issue';
 
-export interface IssueController {
-  getIssues(page: number): Issue[];
-  getIssueDefinitions(page: number): IssueDefinition[];
+export abstract class IssueController {
+  abstract getIssues(page: number): Issue[];
+  abstract getIssueDefinitions(page: number): IssueDefinition[];
 
-  getAffectedEntityDisplayName(issue: Issue): string;
+  abstract getAffectedEntityDisplayName(issue: Issue): string;
 
-  onClick(issue: Issue): void;
-  onDoubleClick(issue: Issue): void;
+  abstract onClick(issue: Issue): void;
+  abstract onDoubleClick(issue: Issue): void;
 }
