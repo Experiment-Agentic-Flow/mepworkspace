@@ -51,22 +51,19 @@ export class FiltersComponent implements OnInit {
 
   ngOnInit() {
     this.filtersStore.dispatch(fromESShellAction.initiliazeFilters());
-    setTimeout(
-      () =>
-        this.filtersStore
-          .pipe(select(fromESShellReducer.getFittings))
-          .subscribe(data => {
-            (this.categories = data.fittingsList),
-              (this.currentFitting =
-                this.categories.find(f => f.id === data.fitting) ||
-                this.categories[0]);
 
-            if (UserConfig.category === data.fitting) {
-              this.isFitting = false;
-            }
-          }),
-      10
-    );
+    this.filtersStore
+      .pipe(select(fromESShellReducer.getFittings))
+      .subscribe(data => {
+        (this.categories = data.fittingsList),
+          (this.currentFitting =
+            this.categories.find(f => f.id === data.fitting) ||
+            this.categories[0]);
+
+        if (UserConfig.category === data.fitting) {
+          this.isFitting = false;
+        }
+      });
 
     if (util.disciplines && util.disciplines.length > 0) {
       this.disciplines = util.disciplines;
