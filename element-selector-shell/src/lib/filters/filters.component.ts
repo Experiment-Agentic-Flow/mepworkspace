@@ -45,8 +45,7 @@ export class FiltersComponent implements OnInit {
   fittings = 'Filters.fittings';
   isFitting = true;
   constructor(
-    private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
-    private readonly translateService: TranslateService
+    private readonly filtersStore: Store<fromESShellReducer.FiltersState>
   ) {}
 
   ngOnInit() {
