@@ -1,23 +1,42 @@
-<dx-data-grid
-    [dataSource]="issues"
-    [showBorders]="false"
-    [hoverStateEnabled]="true"
-    [allowColumnReordering]="true">
+<div class="issue-overview-container">
+  <dx-data-grid
+      #grid
+      [dataSource]="store"
+      [showBorders]="false"
+      [hoverStateEnabled]="true"
+      [allowColumnReordering]="true"
+      [selectedRowKeys]="[]">
 
-    <dxo-grouping [contextMenuEnabled]="true"></dxo-grouping>
-    <dxo-group-panel [visible]="true"></dxo-group-panel>
-    <dxo-header-filter [visible]="true"></dxo-header-filter>
+      <dxo-selection mode="single"></dxo-selection>
+      <dxo-grouping [contextMenuEnabled]="true"></dxo-grouping>
+      <dxo-group-panel [visible]="true"></dxo-group-panel>
+      <dxo-header-filter [visible]="true"></dxo-header-filter>
 
-    <dxi-column dataField="type" caption="" fixed="true" [allowGrouping]="false" cellTemplate="issueTypeTemplate" width="30px"></dxi-column>
-    <dxi-column dataField="name" caption="Name" [groupIndex]="0"></dxi-column>
-    <dxi-column dataField="affectedEntities" caption="Affected Entities"></dxi-column>
+      <dxi-column dataField="type" caption="" fixed="true" [allowGrouping]="false" cellTemplate="issueTypeTemplate" width="30px"></dxi-column>
+      <dxi-column dataField="name" caption="Name" [groupIndex]="0"></dxi-column>
+      <dxi-column dataField="affectedEntities" caption="Affected Entities"></dxi-column>
 
-    <!--<div *dxTemplate="let group of 'groupTemplate'">
-        <div>{{group.value}}</div>
-    </div>-->
-    <div *dxTemplate="let issueType of 'issueTypeTemplate'">
-      <i *ngIf="issueType.value == 1" class="fa fa-times-circle"></i>
-      <i *ngIf="issueType.value == 2" class="fa fa-exclamation-triangle"></i>
-      <i *ngIf="issueType.value ==3" class="fa fa-info-circle"></i>
+      <div *dxTemplate="let issueType of 'issueTypeTemplate'">
+        <i *ngIf="issueType.value == 1" class="fa fa-times-circle"></i>
+        <i *ngIf="issueType.value == 2" class="fa fa-exclamation-triangle"></i>
+        <i *ngIf="issueType.value ==3" class="fa fa-info-circle"></i>
+      </div>
+  </dx-data-grid>
+  <div class="extended-info-container">
+    <div class="extended-info-title" (click)="onExtendedInfoClick()">
+      <span
+      [ngClass]="{
+        'dx-icon-spindown': showExtendedInformation,
+        'dx-icon-spinnext': !showExtendedInformation,
+        'icon': true}"></span>
+      Extended information
     </div>
-</dx-data-grid>
+    <div [ngStyle]="{'display': showExtendedInformation ? 'block' : 'none' }" class="extended-info-box">
+      <ng-template [ngIf]="grid.selectedRowKeys.length == 0">No issue selected</ng-template>
+      <ng-template [ngIf]="grid.selectedRowKeys.length > 0">
+        <strong>Long Name:</strong> {{grid.instance.getSelectedRowsData()[0].longName}}<br />
+        <strong>Description:</strong> {{grid.instance.getSelectedRowsData()[0].description}}
+      </ng-template>
+    </div>
+  </div>
+</div>

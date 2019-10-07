@@ -2,8 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, ViewChild, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DisplayIssue, IssueType } from '../../models/display-issue';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-issue-overview',
@@ -11,8 +13,14 @@ import { DisplayIssue, IssueType } from '../../models/display-issue';
   styleUrls: ['./issue-overview.component.scss'],
 })
 export class IssueOverviewComponent implements OnInit {
+  @ViewChild(DxDataGridComponent, {static: false}) dataGrid: DxDataGridComponent;
+
+  store: ArrayStore;
+  showExtendedInformation = true;
+
   issues: DisplayIssue[] = [
     {
+      id: 1,
       type: IssueType.Error,
       name: 'NotConnectedEntity',
       longName: 'A disconnected bend',
@@ -20,6 +28,7 @@ export class IssueOverviewComponent implements OnInit {
       affectedEntities: 'Bend 12'
     },
     {
+      id: 2,
       type: IssueType.Error,
       name: 'NotConnectedEntity',
       longName: 'A disconnected bend',
@@ -27,6 +36,7 @@ export class IssueOverviewComponent implements OnInit {
       affectedEntities: 'Bend 15'
     },
     {
+      id: 3,
       type: IssueType.Warning,
       name: 'NotConnectedEntity',
       longName: 'A disconnected Pipe',
@@ -34,6 +44,7 @@ export class IssueOverviewComponent implements OnInit {
       affectedEntities: 'Pipe 14, 16'
     },
     {
+      id: 4,
       type: IssueType.Information,
       name: 'NoConsumer',
       longName: 'No consumer',
@@ -41,6 +52,7 @@ export class IssueOverviewComponent implements OnInit {
       affectedEntities: 'Model start points'
     },
     {
+      id: 5,
       type: IssueType.Error,
       name: 'NoStartPoint',
       longName: 'No start point defined',
@@ -48,11 +60,20 @@ export class IssueOverviewComponent implements OnInit {
       affectedEntities: 'Multiple consumers'
     }];
 
-  constructor() {
-
+  constructor(private cd: ChangeDetectorRef) {
+    this.store = new ArrayStore({
+        key: 'id',
+        data: this.issues
+    });
   }
 
   ngOnInit() {
 
+  }
+
+  onExtendedInfoClick() {
+    this.showExtendedInformation = !this.showExtendedInformation;
+    this.cd.detectChanges();
+    this.dataGrid.instance.repaint();
   }
 }
