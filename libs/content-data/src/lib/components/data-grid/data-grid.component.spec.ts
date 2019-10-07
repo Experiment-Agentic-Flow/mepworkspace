@@ -37,6 +37,9 @@ describe('DataGridComponent', () => {
     get itemDetails$() {
       return;
     },
+    get error$() {
+      return of();
+    },
     loadAll() {},
     selectRowItem: function() {},
     onAddNewBDItem() {},
