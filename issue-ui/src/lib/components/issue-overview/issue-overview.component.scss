@@ -4,17 +4,24 @@
   flex: 1 1 auto;
 }
 
+.issue-overview-container {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
 .fa {
   font-size: 15px;
   line-height: 24px;
 
   &.fa-times-circle {
-    color: #D52A33;
+    color: $col_red_light;
     padding-right: 1px;
   }
 
   &.fa-exclamation-triangle {
-    color: #FFA500;
+    color: $col_orange_light;
 
   }
 
@@ -29,7 +36,7 @@
 }
 
 ::ng-deep dx-data-grid {
-  height: 100%;
+  flex: 1 1 auto;
 }
 
 ::ng-deep .dx-datagrid.dx-gridbase-container  {
@@ -89,6 +96,7 @@
     border-top-style: none;
 
     .dx-row {
+      background-color: $col_gray_half;
       border-bottom-style: solid;
       border-bottom-width: 1px;
       border-bottom-color: $col_gray_1;
@@ -98,7 +106,11 @@
       }
 
       &.dx-state-hover:not(.dx-selection):not(.dx-freespace-row):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
-        background-color: $col_trimble_blue_light;
+        background-color: $col_gray_1;
+      }
+
+      &.dx-selection > td {
+        background-color: $col_trimble_blue_mid;
         color: white;
 
         .fa {
@@ -113,4 +125,28 @@
       font-weight: normal;
     }
   }
+}
+
+.extended-info-container {
+  flex: 0 1 auto;
+  width: 100%;
+  flex-direction: column;
+}
+
+.extended-info-title {
+  cursor: pointer;
+  line-height: 30px;
+  height: 30px;
+
+  .icon {
+    vertical-align: middle;
+    font-size: 18px;
+  }
+}
+
+.extended-info-box {
+  height: 120px;
+  padding: 5px;
+  border: 2px solid $col_gray_3;
+  background-color: $col_gray_half;
 }
