@@ -1,10 +1,10 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, ViewChild } from '@angular/core';
-import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel } from '@hcworkspace/persist';
+import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel, LicenseFacade, FeatureToggleData } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { map, takeWhile } from "rxjs/operators";
+import { map, takeWhile, take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
 
 
@@ -42,8 +42,15 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number;
-
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  featureFlagData: FeatureToggleData;
+  
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) { 
+    this.licenseFacade.featureFlagData$.pipe(     
+      take(1))
+      .subscribe(data => {
+        this.featureFlagData = data
+      });
+  }
 
   ngOnInit() {
     //devnote: reference: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/CRUDOperations/Angular/Light/
