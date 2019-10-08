@@ -42,10 +42,10 @@ import { reducerIssueUI } from './+state/issue-ui.reducers';
 })
 
 export class SharedIssueUiModule {
-  public static forRoot(controller: Type<any>): ModuleWithProviders {
+  public static forRoot(issueController: Type<IssueController>): ModuleWithProviders {
     return {
       ngModule: SharedIssueUiModule,
-      providers: [{provide: IssueController , useClass: controller}]
+      providers: [{provide: IssueController , useClass: issueController}]
     };
   }
 }
