@@ -52,9 +52,11 @@ export class UserConfig {
       this.systemTypes = window[this.inputObjectName][systemTypesWPF]
         ? window[this.inputObjectName][systemTypesWPF]
         : undefined;
-      this.category = window[this.inputObjectName][categoryWPF].toString()
-        ? window[this.inputObjectName][categoryWPF].toString().toLowerCase()
-        : undefined;
+      this.category =
+        window[this.inputObjectName][categoryWPF] &&
+        window[this.inputObjectName][categoryWPF].toString()
+          ? window[this.inputObjectName][categoryWPF].toString().toLowerCase()
+          : undefined;
     } else {
       this.accessToken = undefined;
       this.region = undefined;
