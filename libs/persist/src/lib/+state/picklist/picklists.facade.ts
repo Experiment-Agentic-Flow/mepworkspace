@@ -39,7 +39,8 @@ export class PicklistsFacade {
 
   customItem$ = this.store.pipe(select(picklistsQuery.getCustomItemAvailable));
   isCreatingJobItem$ = this.store.pipe(select(picklistsQuery.getIsCreatingJobItem));
-
+  isGettingPricing$ = this.store.pipe(select(picklistsQuery.getIsGettingPricing));
+  
   constructor(private store: Store<PicklistsPartialState>) { }
 
   loadAll() {
