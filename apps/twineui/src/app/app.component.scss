@@ -26,7 +26,6 @@
 
   .menu-item:hover {
     background-color: black;
-    border-left: 4px solid #009AD9;
   }
 
 .menu-item-selected {
@@ -61,9 +60,14 @@
   font-family: "Open Sans", Arial, sans-serif;
   font-size: 24px;
   padding: 12px;
+  border-radius: 24px;
   padding-bottom: 0px;
   display: inline-block;
 }
+
+  .hamburger:hover {
+    background-color: #009AD922;
+  }
 
 .account {
   cursor: pointer;
