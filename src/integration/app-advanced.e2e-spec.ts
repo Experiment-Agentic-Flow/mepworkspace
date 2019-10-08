@@ -90,7 +90,7 @@ describe('Element Selector', async () => {
   it('Display noData warning with correct icon', async () => {
     await page.getFittingsFilter().click();
 
-    await page.selectItem(1);
+    await page.selectItem(2);
 
     await page.selectManufacturer(0);
 
@@ -496,7 +496,7 @@ describe('Element Selector', async () => {
   it('Check if filtering is working properly on tree', async () => {
     await page.getFittingsFilter().click();
 
-    await page.selectItem(1);
+    await page.selectItem(2);
 
     await page
       .getSearchBox()
@@ -516,7 +516,7 @@ describe('Element Selector', async () => {
   it('Check if there is a single possible match after search and press enter the available item will be selected', async () => {
     await page.getFittingsFilter().click();
 
-    await page.selectItem(1);
+    await page.selectItem(2);
 
     await page
       .getSearchBox()
@@ -538,7 +538,7 @@ describe('Element Selector', async () => {
   it('Check if the searched element has no matches a red border to appear', async () => {
     await page.getFittingsFilter().click();
 
-    await page.selectItem(1);
+    await page.selectItem(2);
 
     await page
       .getSearchBox()
