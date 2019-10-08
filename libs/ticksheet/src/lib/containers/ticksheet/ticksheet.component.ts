@@ -33,6 +33,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
   takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
+  isGettingPricing$ = this.picklistFacade.isGettingPricing$;
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
   constructor(
