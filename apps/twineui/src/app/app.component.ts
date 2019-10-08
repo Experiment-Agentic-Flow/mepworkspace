@@ -16,15 +16,19 @@ export class AppComponent implements OnInit {
   menuData= null;
   menuItems: any[]= null;
   showBusy$: Observable<boolean>;
-  menuWidth = '256px';
 
-  clickMenuExpandCollapse()
-  {
+  isMenuExpanded = true;
+  menuWidths = ['256px', '48px'];
+  menuWidth = this.menuWidths[0];
+
+  clickMenuExpandCollapse() {
     //toggle menu width
-    if (this.menuWidth == '256px')
-      this.menuWidth = '48px';
+    this.isMenuExpanded = !this.isMenuExpanded;
+
+    if (this.isMenuExpanded)
+      this.menuWidth = this.menuWidths[0];
     else
-      this.menuWidth = '256px';
+      this.menuWidth = this.menuWidths[1];
   }
 
   constructor(
