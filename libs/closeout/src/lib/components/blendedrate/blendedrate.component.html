@@ -9,8 +9,8 @@
   <!-- Column Definitions-->
 
   <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="defaultCell"
-    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{step:0, format: '#0.000'}">
-    <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{step:0, format: '#0.00'}">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
   </dxi-column>
 
   <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell"
@@ -22,13 +22,13 @@
   </dxi-column>
 
   <dxi-column dataField="fringe" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="defaultCell" 
-    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{step:0, format: '#0.000'}">
-    <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{step:0, format: '#0.00'}">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
   </dxi-column>
 
   <dxi-column dataField="total" headerCellTemplate="totalGlobalHoursHeader" cellTemplate="defaultCell"
-    [allowEditing]="false" >
-    <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
+    [allowEditing]="false" format='$#0.00'>
+    <!-- <dxo-format type="fixedPoint" [precision]="2"></dxo-format> -->
   </dxi-column>
 
   <!-- Column Header Templates-->
@@ -54,60 +54,3 @@
   </div>
 
 </dx-data-grid>
-
-
-<!-- <div class="row">
-  <div class="col">
-    <div class="card" style="max-width: 100%;border-top:3px solid #00437B; border-radius: 0px;">
-      <div class="card-body">
-        <div class="row">
-          <div class="col-3 direct-labor-title">
-            Direct Labor
-          </div>
-          <div class="col-9" (click)="activate()" [ngStyle]="fetchOpacity()">
-            <div class="row">
-              <div class="col-3 rate-section-title">
-                Blended Rate
-              </div>
-              <div class="col-3">
-                <h5>Cost</h5>  
-                <dx-number-box id="cost" [(value)]="laborModel.blended.cost" format= "$#,##0.00" class="numberAlign"
-                  (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" type="fixedPoint"
-                  precision="2" dataType="number">
-                </dx-number-box>
-              </div>
-              <div class="col-3">
-                <h5>Burden</h5>  
-                <dx-number-box id="burden" [(value)]="laborModel.blended.burden" format="#0.000%" [value]="0.000" class="numberAlign"
-                  (change)="onDataChange($event)" type="fixedPoint" [step]="0" (onFocusIn)="onFocusInAction($event)"
-                  dataType="number" precision="3">
-                </dx-number-box>
-              </div>
-              <div class="col-3">
-                <h5>Fringe </h5>  
-                <dx-number-box id="fringe" [(value)]="laborModel.blended.fringe" format="$#,##0.00" class="numberAlign"
-                  (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" dataType="number"
-                  type="fixedPoint" precision="2">
-                </dx-number-box>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<dx-popup [width]="400" [height]="160" [showTitle]="true" [title]="modalTitle" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="mdlSwitchRateType" [showCloseButton]="false"
-  [elementAttr]="{ class: 'breakdown-popup'}" titleTemplate="title">
-
-  <div class="crewrate-popup-title" *dxTemplate="let data of 'title'">
-    {{modalTitle}}
-  </div>
-
-  <div *dxTemplate="let data of 'content'">
-    <mep-switch-rate (cancelSwitch)="cancelRateSwitch($event)" (switchRate)="switchLaborRate($event)"
-      [showBlended]="true"></mep-switch-rate>
-  </div>
-</dx-popup> -->

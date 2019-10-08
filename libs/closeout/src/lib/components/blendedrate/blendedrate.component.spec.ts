@@ -62,30 +62,10 @@ describe('BlendedrateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit on save', () => {
-    spyOn(component.saveLabor, 'emit');
-    component.switchLaborRate(null);
-    fixture.detectChanges();
-    expect(component.saveLabor.emit).toHaveBeenCalled();
-  });
-
   it('should emit on data change', () => {
     const spy = spyOn(component.saveLabor, 'emit');
     component.onDataChange(null);
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('should set flag on activate', () => {
-    component.laborModel.rateType = LaborRateType.Crew;
-    component.activate();
-    expect(component.popupVisible).toBe(true);
-  });
-
-  it('should clear flag on cancel', () => {
-    component.popupVisible = true;
-    component.cancelRateSwitch(null);
-    expect(component.popupVisible).toBe(false);
-
   });
 
   it('should update and emit with dataSourceUpdating', () => {
