@@ -14,11 +14,29 @@ import { IssueDefinition } from '../models/issue-definition';
 export class IssueUIEffects {
     loadIssues = createEffect(() => this.actions$.pipe(
         ofType(actions.LoadIssues), map(action => {
-            const issues: Issue[] = this.issueController.getIssues(0);
-            const issueDefinitions: IssueDefinition[] = this.issueController.getIssueDefinitions(0);
-
-            return actions.LoadIssuesSuccess({issues, issueDefinitions});
+            const issues: Issue[] = this.issueController.getIssues(action.page);
+            return issues !== null ? actions.LoadIssuesSuccess({issues}) : actions.LoadIssuesFailed();
         })
+    ));
+
+    loadIssueDefinitions = createEffect(() => this.actions$.pipe(
+       ofType(actions.LoadIssueDefinitions), map(action => {
+            let issueDefinitions: IssueDefinition[] = [];
+            let i = 0;
+            while (true) {
+                const controllerDefinitions = this.issueController.getIssueDefinitions(i);
+                if (controllerDefinitions == null) {
+                    break;
+                }
+
+                issueDefinitions = issueDefinitions.concat(controllerDefinitions);
+                i++;
+            }
+
+            return issueDefinitions !== null ?
+             actions.LoadIssueDefinitionsSuccess({issueDefinitions}) :
+             actions.LoadIssueDefinitionsFailed();
+       })
     ));
 
     constructor(
