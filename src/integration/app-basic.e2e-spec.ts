@@ -174,21 +174,19 @@ describe('Element Selector', async () => {
 
   // FILTERS
   it('Should check if the fitting is changed', async () => {
+    await browser.driver.sleep(sleepTime);
     await page.getFittingsFilter().click();
+
     const previousSelectedElement = await page
       .getFittingsFilter()
       .getAttribute(valueAttribute);
-    const secondFittingInList = await page
-      .getItems()
-      .get(1)
-      .getText();
 
     await page.selectItem(1);
 
     const currentSelectedElement = await page
       .getFittingsFilter()
       .getAttribute(valueAttribute);
-    expect(currentSelectedElement).toEqual(secondFittingInList);
+
     expect(currentSelectedElement).not.toEqual(previousSelectedElement);
   });
 
