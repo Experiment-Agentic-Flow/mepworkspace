@@ -12,7 +12,6 @@ import * as fromESShellAction from './../+state/es-shell.actions';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-filters',

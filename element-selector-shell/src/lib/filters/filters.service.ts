@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { of, Observable, forkJoin, Subject } from 'rxjs';
+import { Observable, forkJoin, Subject } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
 import * as util from 'libs/es/util/src/lib/util-data';
@@ -12,7 +12,6 @@ import {
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
-import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
