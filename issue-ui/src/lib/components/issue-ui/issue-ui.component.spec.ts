@@ -9,6 +9,7 @@ import { FooterComponent } from './../footer/footer.component';
 import { HeaderComponent } from './../header/header.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { DxDataGridModule } from 'devextreme-angular';
+import { TranslateModule, TranslateLoader, TranslateFakeLoader, TranslateService } from '@ngx-translate/core';
 
 describe('IssueUiComponent', () => {
   let component: IssueUiComponent;
@@ -16,8 +17,11 @@ describe('IssueUiComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ IssueUiComponent, HeaderComponent, FooterComponent, IssueOverviewComponent ],
-      imports: [ DxButtonModule, DxDataGridModule ]
+      declarations: [ IssueUiComponent, HeaderComponent, FooterComponent, IssueOverviewComponent],
+      imports: [ DxButtonModule, DxDataGridModule,
+        TranslateModule.forRoot({
+          loader: { provide: TranslateLoader, useClass: TranslateFakeLoader }
+        })],
     })
     .compileComponents();
   }));
@@ -30,5 +34,17 @@ describe('IssueUiComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('Default language should be set to english', () => {
+    // Arrange
+    const translateService = fixture.debugElement.injector.get(TranslateService);
+    const translationSpy = spyOn(translateService, 'setDefaultLang');
+
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    expect(translationSpy).toHaveBeenCalledWith('en');
   });
 });

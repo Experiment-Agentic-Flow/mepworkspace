@@ -8,13 +8,22 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../karma.conf');
 
-module.exports = function (config) {
+module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../coverage/libs/shared/error')
+      dir: join(__dirname, '../../../coverage/libs/shared/error'),
+      thresholds: {
+        emitWarning: true,
+        global: {
+          statements: 92,
+          branches: 100,
+          functions: 85,
+          lines: 90
+        }
+      }
     }
   });
 };
