@@ -2,9 +2,10 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of } from 'rxjs';
-import { CloseoutFacade, EquipmentPayloadModel, EquipmentViewModel, RateType, UpdatablePropertyNamesEquipment } from '@hcworkspace/persist';
+import { CloseoutFacade, EquipmentPayloadModel, EquipmentViewModel, RateType, UpdatablePropertyNamesEquipment, LicenseFacade } from '@hcworkspace/persist';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
-describe('EquipmenttabComponent', () => {
+fdescribe('EquipmenttabComponent', () => {
 
   let component: EquipmenttabComponent;
   let fixture: ComponentFixture<EquipmenttabComponent>;
@@ -16,13 +17,23 @@ describe('EquipmenttabComponent', () => {
       }
     };
 
+    const featureToggleData: any = {
+      TruEst_UKLicense: true
+    };
+  
+    const licenseFacadeStub = <any> {
+      get featureFlagData$() {
+        return of(featureToggleData);
+      }
+    };
 
     TestBed.configureTestingModule({
       declarations: [EquipmenttabComponent],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, FeatureToggleModule],
       providers: [
         EquipmenttabComponent,
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade }
+        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     })
       .compileComponents();
