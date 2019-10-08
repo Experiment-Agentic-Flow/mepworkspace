@@ -13,8 +13,9 @@ import ArrayStore from 'devextreme/data/array_store';
   styleUrls: ['./issue-overview.component.scss'],
 })
 export class IssueOverviewComponent implements OnInit {
-  @ViewChild(DxDataGridComponent, {static: false}) dataGrid: DxDataGridComponent;
+  typeHeaderFilters = [{text: 'Error', value: 1}, {text: 'Warning', value: 2}, {text: 'Information', value: 3}];
 
+  @ViewChild(DxDataGridComponent, {static: false}) dataGrid: DxDataGridComponent;
   store: ArrayStore;
   showExtendedInformation = true;
 
@@ -69,6 +70,12 @@ export class IssueOverviewComponent implements OnInit {
 
   ngOnInit() {
 
+  }
+
+  onRowPrepared(e) {
+    if (e.rowType === 'data') {
+      e.rowElement.title = e.data.longName;
+    }
   }
 
   onExtendedInfoClick() {
