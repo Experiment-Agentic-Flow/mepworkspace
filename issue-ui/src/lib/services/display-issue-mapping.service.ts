@@ -18,7 +18,7 @@ export class DisplayIssueMapping {
             issues.filter(e => e.id === issueDefinition.id).forEach(issue => {
                 displayIssues.push(this.Convert(issue, issueDefinition));
             });
-        }); 
+        });
         return displayIssues;
     }
 

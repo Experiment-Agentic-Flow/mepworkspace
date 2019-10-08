@@ -62,13 +62,26 @@ fdescribe('DisplayIssueMapping', () => {
         // Assert
         expect(displayIssue.type).toBeUndefined();
     });
+
+    it('Should map multiple entities', () => {
+        // Arrange
+        const issues: Issue[] = [createDefaultIssue('Test2'), createDefaultIssue('Test1')];
+        const issueDefintions: IssueDefinition[] = [createDefaultIssueDefinition('Test1'), createDefaultIssueDefinition('Test2')];
+        const service: DisplayIssueMapping = TestBed.get(DisplayIssueMapping);
+
+        // Act
+        const displayIssues: DisplayIssue[] = service.ConvertAll(issues, issueDefintions);
+
+        // Assert
+        expect(displayIssues.length).toEqual(2);
+    });
 });
 
 
 
-function createDefaultIssue(): Issue {
+function createDefaultIssue(id: string = 'id'): Issue {
     const issue: Issue = {
-        id: '1',
+        id,
         affectedEntities: [],
         issueType: 'Error'
     };
@@ -76,9 +89,9 @@ function createDefaultIssue(): Issue {
 }
 
 
-function createDefaultIssueDefinition(): IssueDefinition {
+function createDefaultIssueDefinition(id: string = 'id'): IssueDefinition {
     const issueDefintion: IssueDefinition = {
-        id: '1',
+        id,
         name: 'Name',
         longName: 'LongName',
         description: 'Description',
