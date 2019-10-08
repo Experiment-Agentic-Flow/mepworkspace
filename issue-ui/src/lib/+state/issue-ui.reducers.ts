@@ -2,19 +2,28 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { createReducer, on, Action, createFeatureSelector, createSelector } from '@ngrx/store';
+import { createReducer, on, Action } from '@ngrx/store';
 import { initialIssueUIState, IssueUIState } from './issue-ui.states';
-import { LoadIssues, LoadIssuesSuccess } from './issue-ui.actions';
+import { LoadIssues, LoadIssuesSuccess, LoadIssueDefinitions, LoadIssueDefinitionsSuccess, LoadIssuesFailed } from './issue-ui.actions';
 
 const loadIssuesReducer = createReducer(
   initialIssueUIState,
-  on(LoadIssues, state => ({
+  on(LoadIssues, (state) => ({
+    ...state,
+  })),
+  on(LoadIssueDefinitions, state => ({
     ...state
   })),
-  on(LoadIssuesSuccess, (state, { issues, issueDefinitions }) => ({
+  on(LoadIssueDefinitionsSuccess, (state, { issueDefinitions }) => ({
     ...state,
-    issues,
     issueDefinitions
+  })),
+  on(LoadIssuesSuccess, (state, { issues }) => ({
+    ...state,
+    issues: state.issues.concat(issues)
+  })),
+  on(LoadIssuesFailed, state => ({
+    ...state
   }))
 );
 

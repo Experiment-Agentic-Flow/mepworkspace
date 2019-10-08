@@ -4,7 +4,6 @@
 
 import { Component, OnInit, Input } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { IssueController } from '../../controllers/issue-controller';
 
 @Component({
   selector: 'mep-issue-ui',
