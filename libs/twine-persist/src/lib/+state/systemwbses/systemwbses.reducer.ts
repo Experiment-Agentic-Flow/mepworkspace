@@ -43,7 +43,7 @@ export interface WbsEntity {
   created: Date;
 }
 
-export interface WbsTypeEntities extends Array<WbsTypeEntity> {}
+export interface WbsTypeEntities extends Array<WbsTypeEntity | WbsTypeDto> {}
 
 export interface WbsEntities extends Array<WbsEntity> {}
 
@@ -100,6 +100,8 @@ export function systemwbsesReducer(
       break;
     }
     case SystemwbsesActionTypes.WbsTypeUpdated: {
+      let index = state.wbsTypeList.findIndex(wt => wt.id === action.payload.id);
+      state.wbsTypeList[index] = action.payload;
       state = {
         ...state,
         updated: action.payload,
@@ -123,7 +125,7 @@ export function systemwbsesReducer(
 
       state = {
         ...state,
-        wbsTypeList: oldWbsTypes,
+        wbsTypeList: oldWbsTypes
       };
       break;
     }

@@ -9,6 +9,7 @@ import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
+import { FormsModule } from '@angular/forms';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
@@ -23,9 +24,9 @@ describe('SystemlevelTablesComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ SystemlevelTablesComponent],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule,HttpClientModule,StoreModule.forRoot({})],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, FormsModule, HttpClientModule,StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
-    }).compileComponents();  
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -51,7 +52,7 @@ describe('SystemlevelTablesComponent', () => {
     let sectionTitle = helper.getElementById("system-level-tables");
     expect(sectionTitle.textContent).toContain(component.nomenclature.title);
  });
- 
+
  it('should have required UI items', () => {
   const helper = new TestHelper(fixture.debugElement);
   helper.mustHaveIds([ "grid-icon-button"]);
