@@ -7,7 +7,7 @@ import { ContentDataFacade } from '../../+state/content-data.facade';
 import { BusyDirective } from 'libs/utils-common/src/lib/directives/busy.directive';
 import { ContentDataService } from '../../services/content-data.service';
 
-describe('DataGridComponent', () => {
+xdescribe('DataGridComponent', () => {
   let component: DataGridComponent;
   let fixture: ComponentFixture<DataGridComponent>;
 
@@ -171,7 +171,7 @@ describe('DataGridComponent', () => {
   it('should display text "No results found" when results.length = 0', () => {
     const service = TestBed.get(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
-    
+
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

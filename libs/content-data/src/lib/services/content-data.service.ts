@@ -108,8 +108,7 @@ export class ContentDataService {
           return EMPTY;
         }
       }),
-      catchError(this.handleError('getItemDetails', null)),
-      takeUntil(this.actions$.pipe(ofType(ContentDataActionTypes.ClearContentData)))
+      catchError(this.handleError('getItemDetails', null))
     );
   }
 

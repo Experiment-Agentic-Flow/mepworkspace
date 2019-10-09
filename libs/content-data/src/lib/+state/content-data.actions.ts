@@ -2,6 +2,7 @@ import { Action } from '@ngrx/store';
 import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 
 export enum ContentDataActionTypes {
   LoadContentData = '[ContentData] Load ContentData',
@@ -10,7 +11,9 @@ export enum ContentDataActionTypes {
   RowItemSelected = '[ContentData] Row Item Selected',
   RowItemSelectedError = '[ContentData] Row Item Selected Error',
   ClearContentData = '[ContentData] Clear Content Data',
-  ClearSelectedId = '[ContentData] Clear Selected Id'
+  ClearSelectedId = '[ContentData] Clear Selected Id',
+  LoadItemDetails = '[ContentData] Load Item Details',
+  ItemDetailsLoaded = '[ContentData] Item Details Loaded'
 }
 
 export class LoadContentData implements Action {
@@ -48,6 +51,16 @@ export class ClearSelectedId implements Action {
   constructor() {}
 }
 
+export class LoadItemDetails implements Action {
+  readonly type = ContentDataActionTypes.LoadItemDetails;
+  constructor(public payload: string) {}
+}
+
+export class ItemDetailsLoaded implements Action {
+  readonly type = ContentDataActionTypes.ItemDetailsLoaded;
+  constructor(public payload: LuckinsFittingViewModel) {}
+}
+
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
@@ -55,7 +68,9 @@ export type ContentDataAction =
   | RowItemSelected
   | RowItemSelectedError
   | ClearContentData
-  | ClearSelectedId;
+  | ClearSelectedId
+  | LoadItemDetails
+  | ItemDetailsLoaded;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -64,5 +79,7 @@ export const fromContentDataActions = {
   RowItemSelected,
   RowItemSelectedError,
   ClearContentData,
-  ClearSelectedId
+  ClearSelectedId,
+  LoadItemDetails,
+  ItemDetailsLoaded
 };

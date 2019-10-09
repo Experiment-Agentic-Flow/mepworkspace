@@ -134,26 +134,26 @@ describe('ContentDataFacade', () => {
     expect(emits).toEqual(['selected-content-data']);
   });
 
-  it('should dispatch a RowItemSelected action and get itemDetails$ as observable', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+  // it('should dispatch a RowItemSelected action and get itemDetails$ as observable', () => {
+  //   const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-    const service = TestBed.get(ContentDataService);
-    const subject = new ContentDataFacade(store, service);
-    const itemDetail = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
+  //   const service = TestBed.get(ContentDataService);
+  //   const subject = new ContentDataFacade(store, service);
+  //   const itemDetail = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
 
-    spyOn(service, 'getItemDetails').and.returnValue(of(itemDetail));
+  //   spyOn(service, 'getItemDetails').and.returnValue(of(itemDetail));
 
-    subject.selectRowItem('item');
-    const action = dispatchSpy.calls.first().args[0];
+  //   subject.selectRowItem('item');
+  //   const action = dispatchSpy.calls.first().args[0];
 
-    const emits = [];
-    subject.itemDetails$.pipe(take(1)).subscribe(result => {
-      emits.push(result);
-    });
+  //   const emits = [];
+  //   subject.itemDetails$.pipe(take(1)).subscribe(result => {
+  //     emits.push(result);
+  //   });
 
-    expect(emits[0]).toEqual(itemDetail);
-    expect(action).toEqual(jasmine.any(RowItemSelected));
-  });
+  //   expect(emits[0]).toEqual(itemDetail);
+  //   expect(action).toEqual(jasmine.any(RowItemSelected));
+  // });
 
   describe('grid Columns', () => {
     it('should load gridColumns$ on ctor', () => {
