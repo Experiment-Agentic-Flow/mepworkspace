@@ -1,5 +1,22 @@
 {
-    "CheckForIssueButton" : "",
-    "CloseButton" : "",
-    "AffectedEntities" : ""
+  "Button_CheckForIssue" : "",
+  "Button_Close" : "",
+  "Column_AffectedEntities" : "",
+  "Column_Name" : "",
+  "ExtendedInfo_Title" : "",
+  "ExtendedInfo_NoIssueSelected" : "",
+  "ExtendedInfo_LongName" : "",
+  "ExtendedInfo_Description" : "",
+  "Filter_Ok" : "",
+  "Filter_Cancel" : "",
+  "Filter_EmptyValue" : "",
+  "GroupPanel_EmptyPanelText" : "",
+  "Group_GroupByThisColumn" : "",
+  "Group_GroupContinuedMessage" : "",
+  "Group_GroupContinuesMessage" : "",
+  "Group_Ungroup" : "",
+  "Group_UngroupAll" : "",
+  "Sorting_AscendingText" : "",
+  "Sorting_DescendingText" : "",
+  "Sorting_ClearText" : ""
 }
