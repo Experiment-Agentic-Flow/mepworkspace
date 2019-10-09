@@ -20,6 +20,7 @@ import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { nameof } from "../../../utils/nameof";
+import { TwineCommon } from "../../../utils/common/common";
 
 @Component({
     selector: "items-container",
@@ -676,6 +677,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 this.contentWrapper.style.minHeight = (total + 200) + "px"; // 200 = height of CT dropdown
             }
         }
+    }
+
+    onScroll(){
+        TwineCommon.hideDropdownOnScroll();
     }
 }
 
