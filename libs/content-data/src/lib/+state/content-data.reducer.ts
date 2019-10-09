@@ -1,6 +1,7 @@
 import { ContentDataAction, ContentDataActionTypes } from './content-data.actions';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 
 export const CONTENTDATA_FEATURE_KEY = 'contentData';
 
@@ -19,6 +20,8 @@ export interface ContentDataState {
   selectedId?: string | number; // which ContentData record has been selected
   loaded: boolean; // has the ContentData list been loaded
   error?: any; // last none error (if any)
+  itemDetailsLoaded?: boolean;
+  itemDetails?: LuckinsFittingViewModel;
 }
 
 export interface ContentDataPartialState {
@@ -28,7 +31,9 @@ export interface ContentDataPartialState {
 export const initialState: ContentDataState = {
   list: [],
   showSearchResults: false,
-  loaded: false
+  loaded: false,
+  itemDetailsLoaded:false,
+  itemDetails: null
 };
 
 export function contentDataReducer(
@@ -57,7 +62,8 @@ export function contentDataReducer(
       state = {
         ...state,
         loaded: false,
-        list: []
+        list: [],
+        itemDetailsLoaded: false
       };
       break;
     }
@@ -68,6 +74,13 @@ export function contentDataReducer(
         };
         break;
       }
+    case ContentDataActionTypes.ItemDetailsLoaded: {
+      state = {
+        ...state,
+        itemDetailsLoaded: true,
+        itemDetails: action.payload
+      }
+    }
   }
   return state;
 }
