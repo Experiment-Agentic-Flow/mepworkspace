@@ -75,7 +75,8 @@ export interface PicklistsState {
   takeoffItemPricing: PricingViewModel;
   creating: boolean;
   customItemId: string;
-  isCreatingJobItem: boolean;
+  isCreatingJobItem: boolean; //for spinner
+  isGettingPricing: boolean; //for spinner
 
 }
 
@@ -99,7 +100,8 @@ export const initialPicklistState: PicklistsState = {
   takeoffItemPricing: null,
   creating: false,
   customItemId: null,
-  isCreatingJobItem: false
+  isCreatingJobItem: false,
+  isGettingPricing: false
 };
 
 export function picklistsReducer(state: PicklistsState = initialPicklistState, action: PicklistsAction): PicklistsState {
@@ -197,6 +199,22 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     };
+    case PicklistsActionTypes.ItemSizeSelected: {
+      state = {
+        ...state,
+        isGettingPricing: true
+      };
+      break;
+    };
+    case PicklistsActionTypes.SelectedItemPriceLoaded: {
+      state = {
+        ...state,
+        takeoffItemPricing: action.priceData,
+        selectedItemSize: action.size,
+        isGettingPricing: false
+      }
+      break;
+    };
     case PicklistsActionTypes.CreateNewBDItem: {
       state = {
         ...state,
@@ -212,15 +230,6 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
-
-    case PicklistsActionTypes.SelectedItemPriceLoaded: {
-      state = {
-        ...state,
-        takeoffItemPricing: action.priceData,
-        selectedItemSize: action.size
-      }
-      break;
-    };
     case PicklistsActionTypes.InitializeSize: {
         state = {
           ...state,

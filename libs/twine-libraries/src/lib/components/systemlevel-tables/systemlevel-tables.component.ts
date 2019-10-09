@@ -17,6 +17,9 @@ import * as _ from 'lodash';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { TwineCommon } from '../../utils/common/common';
+import { SnackbarService } from '../../common/snackbar/SnackbarService';
+import * as $ from "jquery";
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -24,7 +27,14 @@ import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
   styleUrls: ['./systemlevel-tables.component.scss']
 })
 export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
-  @ViewChild('scroll', { static: false }) private myScrollContainer: ElementRef;
+  private myScrollContainer: ElementRef;
+  @ViewChild('scroll', { static: false }) set setScrollContainer(value: ElementRef) {
+    if (value) {
+      this.myScrollContainer = value;
+      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener("scroll", this.onScroll);
+    }
+  }
+  @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
     systemWbses: null
@@ -89,7 +99,8 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade
+    private systemWbsesFacade: SystemwbsesFacade,
+    private readonly _snackbarService: SnackbarService
   ) {}
   ngOnInit() {
     this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
@@ -153,11 +164,11 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     this.menuItems.push(item);
     if (this.route.snapshot.url[0] !== undefined) {
       const path = this.route.snapshot.url[0].path;
-      const ltype = _.find(this.libraryTypes, function(lt) {
+      const ltype = _.find(this.libraryTypes, function (lt) {
         return lt.type === path;
       });
       ltype.status = false;
-      if (ltype.type === "wbs") {
+      if (ltype.type === 'wbs') {
         this.setFocusOnId = 'table-name-wbs';
       }
     }
@@ -199,15 +210,74 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       patch.replace('isOnline', wdto.IsOnline);
       this.systemWbsesFacade.updateWbsType(wdto.id, patch);
     }
+
+    if (key == WbsMoreKeys.deleteWbsType) {
+      this.showDeletePopup(wbsType);
+    }
+  }
+
+  private _keyCantDeleteModal: string = '#cantDeleteModal';
+
+  //To display popup
+  showDeletePopup(wbsType: WbsTypeDto) {
+    this._keyCantDeleteModal = '#cantDeleteModal';
+    this._keyCantDeleteModal = this._keyCantDeleteModal + wbsType.id;
+    $(this._keyCantDeleteModal).show();
+    setTimeout(() => {
+      if (this.deleteInput) {
+        this.deleteInput.nativeElement.focus();
+      }
+    });
+  }
+
+  //To hide delete popup
+  hideDeletePopup() {
+    $(this._keyCantDeleteModal).hide();
+    this.value = '';
+  }
+
+   //Enable or disable delete button in the popup
+   get deleteButtonDisabled() {
+    // TODO: LOC
+    if (this.value == 'delete')
+      return false;
+    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '')
+      return true;
+  }
+
+   // To hold value from inputs
+   get value() {
+    return this.deleteText.toLowerCase();
+  }
+  set value(val: string) {
+    this.deleteText = val;
+  }
+
+  get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
+
+  // Also used as snackbar id
+  static readonly constRouter = "Wbs";
+
+  //Deleting Wbs Type
+  deleteWbsType(wbsType: WbsTypeDto) {
+    if (this.deleteText.toLowerCase() == 'delete') {
+      this.systemWbsesFacade.deleteWbsType(wbsType.id);
+      this.deleteText = "";
+    }
+    this.hideDeletePopup();
+    this.showSnackbar("SystemLevelTablesComponent_WbsTypeDeleted", [], SnackbarEntryActionType.None, undefined);
+  }
+
+
+  // Snackbar stuff
+  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+    this._snackbarService.show(SystemlevelTablesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
   }
 
   private scrollToBottom() {
     // Scroll to div's bottom
     this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
   }
-
-  // Also used as snackbar id
-  static readonly constRouter = 'Wbs';
 
   navigateToTable(table: any, type: string) {
     if (type === 'wbs') {
@@ -236,9 +306,25 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       event.stopPropagation();
     }
   }
+
+  onScroll() {
+    TwineCommon.hideDropdownOnScroll();
+  }
 }
 
 enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
-  statusOffline = 'Disable WBS Table Sharing'
+  statusOffline = 'Disable WBS Table Sharing',
+  deleteWbsType = 'delete'
+}
+
+export enum SnackbarEntryActionType {
+  None,
+  Undo,
+  Retry
+}
+
+export enum SnackbarEntryMessageType {
+  Success,
+  Error
 }

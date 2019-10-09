@@ -24,7 +24,9 @@
         "newTableButtonSelectedState": "rgb(23, 125, 182)",
         "defaultColourIcon": "rgb(255, 255, 255)",
         "changedColourIcon": "rgb(0, 154, 217)",
-        "greyedOutListItem": "rgb(211, 211, 211)"
+        "greyedOutListItem": "rgb(211, 211, 211)",
+        "onlineState": "rgb(54, 129, 36)",
+        "offlineState": "rgb(211, 211, 211)"
     },
     "colourCodeRgba": {
         "panelBorderColour": "4px solid rgba(0, 154, 217, 1)",
@@ -32,7 +34,9 @@
         "newTableButtonSelectedState": "rgba(23, 125, 182, 1)",
         "defaultColourIcon": "rgba(255, 255, 255, 1)",
         "changedColourIcon": "rgba(0, 154, 217, 1)",
-        "greyedOutListItem": "rgba(211, 211, 211, 1)"
+        "greyedOutListItem": "rgba(211, 211, 211, 1)",
+        "onlineState": "rgba(54, 129, 36, 1)",
+        "offlineState": "rgba(211, 211, 211, 1)"
     },
     "expandCollapseIcon": {
         "collapse": "ticons ticons-chevron_right",
@@ -42,6 +46,10 @@
         "newTable": "Create New Table",
         "newTableButtonText": "NEW TABLE"
     },
+    "statusText": {
+        "online": "Online",
+        "offline": "Offline"
+    },
     "dropDownListItems": {
         "newTable": [
             "Work Breakdown Structure (WBS)",
@@ -49,6 +57,14 @@
             "Labor Definition and Rates",
             "Equipment Definition and Rates",
             "Markups, Taxes, and Bonds"
+        ],
+        "sharedTableMoreMenu": [
+            "Disable WBS Table Sharing",
+            "Delete"
+        ],
+        "unsharedTableMoreMenu": [
+            "Enable WBS Table Sharing",
+            "Delete"
         ]
     },
     "toolTips": {
