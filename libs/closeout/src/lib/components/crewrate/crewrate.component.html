@@ -23,7 +23,7 @@
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
       </dxo-filter-row>
 
-      <dxo-scrolling mode="virtual"></dxo-scrolling>
+      <dxo-scrolling mode="virtual" useNative='false' showScrollbar="false"></dxo-scrolling>
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
       <!-- Column Definitions-->
@@ -98,10 +98,10 @@
 
     </dx-data-grid>
   </div>
-  <div class="direct-labor-footer">
+  <!-- <div class="direct-labor-footer">
     <div class="crew-cost">
       <div class="crew-cost-title"> Average Cost per Hour</div>
       <div class="crew-cost-value"> {{(laborAsync | async)?.crewCostPerHour | currency}}</div>
     </div>
-  </div>
+  </div> -->
 </div>

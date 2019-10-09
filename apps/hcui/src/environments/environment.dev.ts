@@ -21,6 +21,7 @@ export const environment = {
     drawingConvertURI : "https://dev-services.trimbleplatform.ninja/conversions",
     summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
+    mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
 
     socketsURI : "wss://dev-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
@@ -33,13 +34,5 @@ export const environment = {
     trialproductSKU : "SOF-TRUEST-TRIAL",
 
     luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
-    trimbleEcom: "https://ecom-dev.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart"
-
+    trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja"
 };
-
-// (function (window) {
-//     window.__environment : window.__environment || {},
-
-
-
-// }(this)),

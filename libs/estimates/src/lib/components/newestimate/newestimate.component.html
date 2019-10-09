@@ -1,12 +1,12 @@
 <form id="formEstimate">
   <dx-form #estimateForm [formData]="estimateViewModel" [showColonAfterLabel]="false" labelLocation="top"
-    [showValidationSummary]="true" validationGroup="estimateData"> 
+    [showValidationSummary]="true" validationGroup="estimateData">
 
     <dxi-item dataField="id" [visible]="false">
       <dxo-label [visible]="false"></dxo-label>
     </dxi-item>
 
-    <dxi-item dataField="name" cssClass="form-row" [label]="{text: 'Estimate name'}" id="txtEstimateName">
+    <dxi-item dataField="name" cssClass="form-row" [label]="{text: 'Estimate name'}" id="txtEstimateName" #nameTextBox>
       <dxi-validation-rule type="required" message="Estimate name is required"></dxi-validation-rule>
       <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateNameNotTaken"
         message="This is in use.  Enter a unique Estimate name.">
@@ -26,15 +26,16 @@
     </dxi-item>
 
     <dxi-item dataField="dueDate" cssClass="form-row" editorType="dxDateBox" [label]="{text: 'Bid date & time'}"
-      [editorOptions]="{ placeholder: 'Select', type: 'datetime', width: '100%', invalidDateMessage: 'The date must have the following format: mm/dd/yyyy' }">
-      <!-- <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate" message="Bid date is out of range."></dxi-validation-rule> -->
-      <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate"
-        message="Bid date must be today or greater and within a year">
+      [editorOptions]="{ placeholder: 'Select', type: 'datetime', width: '100%', 
+      invalidDateMessage: 'The date must have the following format: mm/dd/yyyy'}">
+      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackDateRangeValid"
+        [(message)]="dateInvalidMessage" >
       </dxi-validation-rule>
     </dxi-item>
 
     <dxi-item dataField="laborUnits" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Labor Units'}"
-      [editorOptions]="{ items: laborUnits }"></dxi-item>
+      [editorOptions]="{ items: allowedLaborUnits$ | async }">
+    </dxi-item>
 
     <dxi-item dataField="measurementSystem" cssClass="form-row" editorType="dxRadioGroup"
       [editorOptions]="{ items: uoms, layout:'vertical'}" [label]="{text: 'Measurement Units'}">
@@ -42,7 +43,6 @@
     </dxi-item>
     <dx-validation-summary id="summary" validationGroup="estimateData"></dx-validation-summary>
   </dx-form>
-
 
   <div class="create-estimate-buttons">
     <div>
@@ -56,5 +56,4 @@
       </dx-button>
     </div>
   </div>
-
 </form>

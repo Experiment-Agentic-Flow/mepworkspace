@@ -1,4 +1,5 @@
 import { SystemwbsesAction, SystemwbsesActionTypes } from './systemwbses.actions';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 export const SYSTEMWBSES_FEATURE_KEY = 'systemwbses';
 
@@ -37,6 +38,7 @@ export interface WbsEntity {
   parentWorkBreakDownId: string;
   workBreakDownTypeId: string;
   lastModified: Date;
+  lastModifiedBy: string;
   cretaedBy: string;
   created: Date;
 }
@@ -51,6 +53,7 @@ export interface SystemwbsesState {
   error?: any; // last none error (if any)
   // Which wbs is just created? It's different than selectedId
   selectedWbsTypes?: WbsTypeEntities;
+  updated?: WbsTypeEntity | WbsTypeDto;
 }
 
 export interface SystemwbsesPartialState {
@@ -73,6 +76,7 @@ export function systemwbsesReducer(
         wbsTypeList: action.payload,
         loaded: true,
         selectedWbsTypes: null,
+        updated: null,
         error: null
       };
       break;
@@ -81,7 +85,8 @@ export function systemwbsesReducer(
       state = {
         ...state,
         error: action.payload,
-        selectedWbsTypes: null
+        selectedWbsTypes: null,
+        updated: null
       };
       break;
     }
@@ -89,6 +94,15 @@ export function systemwbsesReducer(
       state = {
         ...state,
         selectedWbsTypes: action.payload,
+        updated: null,
+        error: null
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.WbsTypeUpdated: {
+      state = {
+        ...state,
+        updated: action.payload,
         error: null
       };
       break;
@@ -97,6 +111,7 @@ export function systemwbsesReducer(
       state = {
         ...state,
         selectedWbsTypes: null,
+        updated: null,
         error: null
       };
       break;

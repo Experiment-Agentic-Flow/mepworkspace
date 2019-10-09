@@ -2,6 +2,7 @@ import { TextInputLogicMode } from "./textinput/TextInputLogic";
 import { TextInputLogic } from "./textinput/TextInputLogic";
 import { DataType } from 'wijmo/wijmo';
 import { TextInputRules, TextInputRulesCharacterTest } from "../utils/textinputrules/textinputrules"
+import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 //TODO: add autocomplete stuff back
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 
@@ -30,11 +31,16 @@ export class DataEntryLogic {
     includeMagicLabel: boolean;
     alwaysShowLabel: boolean;
     noBorder: boolean = false;
-    showPlaceholders: boolean;
+    showPlaceHolders: boolean;
+    placeHolder: string;
     disabled: boolean;
     errorStateChanged: (elementId: string, inErrorState: boolean) => void;
-    required?: boolean;
-    isNewItem?: boolean;
+    required: boolean;
+    item: ItemVM;
+
+    get isNewItem(): boolean {
+        return this.item && this.item.isNewRow;
+    }
 
     constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
         const dataEntryMode = dataEntryInfo.dataEntryMode;
@@ -65,7 +71,7 @@ export class DataEntryLogic {
         this.includeMagicLabel = true;
         this.alwaysShowLabel = true;
         this.noBorder = false;
-        this.showPlaceholders = true;
+        this.showPlaceHolders = true;
 
         //if (dataEntryMode === DataEntryMode.AutoComplete) {
         //    this.autoCompleteProvider = new SearchProvider();
@@ -309,7 +315,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     locked: boolean; // has the user locked out editing, even though the data type allows it
     dataEntryMode: DataEntryMode;
     textInputRules?: TextInputRules;
-    required?: boolean;
+    required: boolean;
     
     constructor(
         dataEntryMode: DataEntryMode,

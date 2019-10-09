@@ -1,11 +1,13 @@
+import { DataFilter } from '../../models/data-filter.model';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { DxFormComponent } from 'devextreme-angular';
+import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { FittingDataFilter } from '../../models/fitting-data-filter.model';
 import { Subscription } from 'rxjs';
+import { FittingDataFilter } from '../../models/fitting-data-filter.model';
 import { LicenseFacade } from '@hcworkspace/persist';
-
+import { watch } from 'rxjs-watcher';
+import { takeWhile } from 'rxjs/operators';
 @Component({
   selector: 'mep-search',
   templateUrl: './search.component.html',
@@ -13,45 +15,75 @@ import { LicenseFacade } from '@hcworkspace/persist';
 })
 export class SearchComponent implements OnInit {
   @ViewChild('searchForm', { static: true }) searchForm: DxFormComponent;
+  @ViewChild("searchTermTextBox", { static: true }) searchTermTextBoxInstance: DxSelectBoxComponent;
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
-  createItemText: string;
-  searchTermSubscription: Subscription;
-  manufacturers:[];
+  manufacturers: [];
   isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
+  private alive = true;
+  searchItemStatus: boolean;
+  hasSearched: boolean = false;
 
-  constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade, private licenseFacade: LicenseFacade) {}
+  constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade, private licenseFacade: LicenseFacade) {
+  }
 
   ngOnInit() {
     this.initSearchTerm();
-  }
+    this.spySearchPopupVisible();
 
-  initSearchTerm() {
-    this.searchTermSubscription = this.contentDataService.onItemToSearch.subscribe(message => {
-      this.searchItem.searchTerm = message;
-      this.createItemText = this.searchItem.searchTerm;
+    this.facade.loaded$.subscribe(x => {
+      if(this.hasSearched){
+        this.facade.setIsSearchingStatus(!x);
+      }
     });
   }
 
-  ngOnDestroy() {
-    if (this.searchTermSubscription) {
-      this.searchTermSubscription.unsubscribe();
-    }
+  spySearchPopupVisible() {
+    this.contentDataService.searchItemStatus$.pipe(
+        watch('Search Item Popup Visible', 500),
+        takeWhile(() => this.alive)
+      ).subscribe(searchPopupVisible => {
+        if (searchPopupVisible) {
+          setTimeout(() => {
+            this.searchTermTextBoxInstance.instance.focus();
+          }, 1000);
+        }
+      });
+  }
+
+  initSearchTerm() {
+    this.contentDataService.onItemToSearch$.pipe(takeWhile(() => this.alive)).subscribe(message => {
+      this.searchItem.searchTerm = message;
+    });
   }
 
   onSearch() {
+    if(!this.hasSearched){
+      this.facade.setIsSearchingStatus(true);
+      this.hasSearched = true;
+    }
+
     this.facade.clearContentData();
-    const catalogBody: FittingDataFilter = {
+    this.contentDataService.setNoDataGridText('');
+    this.contentDataService.showGridSpinner(true);
+    this.contentDataService.showItemDetails(false);
+
+    const catalogBody: DataFilter = {
       searchWords: this.searchItem.searchTerm,
-      startRecordIndex: 0,
-      recordCount: 1000,
       unitsOriginID: this.searchItem.unitsOriginID ? 1 : null,
-      manufacturerID: this.searchItem.manufacturerID,
-      productDisciplineID: 2
+      manufacturerID: this.searchItem.manufacturerID
     };
     this.facade.loadAll(catalogBody);
   }
 
+
   resetForm() {
     this.searchForm.instance.resetValues();
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+    //resets tsiItemCode or fittingEntryId behaviour subjects when search is closed
+    this.contentDataService.setItemEntryId(null);
+  }
+
 }

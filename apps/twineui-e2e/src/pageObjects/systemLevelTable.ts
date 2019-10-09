@@ -1,5 +1,6 @@
 import { element, by } from 'protractor';
 import { Common } from '../utils/common.util';
+import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
 
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 const common = new Common();
@@ -88,5 +89,19 @@ export class SystemLevelTables {
             const trimmedText = text.trim();
             expect(trimmedText).toContain(expectedString);
         })
+    }
+
+     //Method to retrive list of WBS tables displayed under WBS section of system level tables
+     async retrieveListOfAvailableWBSTables(): Promise<any> {
+        const arr = [];
+        await this.wbsTableNames.each((wbsTableName) => {
+            common.mouseMove(wbsTableName);
+            wbsTableName.getText().then((name) => {
+                const wbsNames = name.toUpperCase();
+                arr.push(wbsNames);
+                MyGlobals.availableWBSTablesList = arr.sort();
+            })
+        })
+        return MyGlobals.availableWBSTablesList;
     }
 }
