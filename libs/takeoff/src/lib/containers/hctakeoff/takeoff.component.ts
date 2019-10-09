@@ -113,6 +113,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
   takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
+  isGettingPricing$ = this.picklistFacade.isGettingPricing$;
 
   collapseVisible = true;
 

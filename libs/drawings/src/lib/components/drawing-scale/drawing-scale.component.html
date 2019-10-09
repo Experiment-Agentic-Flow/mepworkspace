@@ -62,7 +62,7 @@
     <div class="col-6">
       Dimension
       <input type="number" class="form-control" [(ngModel)]="knownLength.value"
-        (ngModelChange)="calibrationValuesChanged()" min="0" />
+        (ngModelChange)="calibrationValuesChanged()" min="1" />
         
     </div>
     <div class="col-6">
@@ -71,42 +71,14 @@
         placeholder="Choose unit" valueExpr="id" (onSelectionChanged)="onUomChanged($event)">
       </dx-select-box>
     </div>
-    <!-- <div class="col-3">
-      <br />
-      <button class="btn btn-primary btn-block" id="btnDrawScale" (click)="calibrateScale()">Draw Scale</button>
-    </div> -->
   </div>
-
-  <!-- <div *ngIf="customScale && calculatedScale" class="row align-items-start">
-    <div class="col p-2 m-2" style="background-color: #F3F3F7;">
-      <div *ngIf="(suggestedScale$ | async)">
-        <h3>Suggested Scale</h3>
-        <p>
-          The scale you have entered is close to '{{ (suggestedScale$ | async).name }}'. Would you like to set this as
-          your scale?
-          The drawing will be calibrated to this scale.
-          <button class="btn btn-default" id="btnSetCalibratedScale" (click)="setCalibratedScale()">Use my
-            scale</button>
-          <button class="btn btn-primary" id="btnSetSuggestedScale" (click)="setSuggestedScale()">Calibrate</button>
-        </p>
-      </div>
-      <div *ngIf="(!suggestedScale$ | async)">
-        <h3>Calibrated Scale</h3>
-        <p>
-          {{ calculatedScale.drawingLength }} = {{ knownLength.value }} <br />
-          Drawing successfully calibrated, would you like to use this scale?
-          <button *ngIf="customScale && calculatedScale" class="btn btn-default btn-block" id="btnSetCalibratedScale2" (click)="setCalibratedScale()">Set Scale</button>
-        </p>
-      </div>
-    </div>
-  </div> -->
 
   <div class="row py-2" *ngIf="!customScale"><div class="col text-center">- OR -</div></div>
   <div class="row">
     <div class="col">
 
       <button *ngIf="customScale" class="btn btn-primary btn-block --small" id="btnSetCalibratedScale2"
-        [disabled]="!calculatedScale || (knownLength.value < 0)" (click)="setCalibratedScale()">Set Scale</button>
+        [disabled]="!calculatedScale || (knownLength.value <= 0)" (click)="setCalibratedScale()">Set Scale</button>
 
       <button *ngIf="customScale" id="btnSelectPresetScale" class="btn btn-secondary btn-block --small" (click)="customScale = false; cancelCalibrate()">Cancel</button>
 
