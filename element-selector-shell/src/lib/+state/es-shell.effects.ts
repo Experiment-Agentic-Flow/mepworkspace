@@ -16,10 +16,17 @@ import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-
 import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
 
 import { FiltersService } from '../filters/filters.service';
-import { TranslateService } from '@ngx-translate/core';
 
 @Injectable()
 export class ESEffects {
+  constructor(
+    private readonly actions$: Actions,
+    private readonly store$: Store<any>,
+    private readonly dataService: DataAccessMsdsService,
+    private readonly utilService: UtilsService,
+    private readonly filtersService: FiltersService
+  ) {}
+
   /**
    * Load categories$ of pseffects
    */
@@ -202,12 +209,4 @@ export class ESEffects {
       catchError(err => of(actions.LoadFail({ newError: err })))
     )
   );
-
-  constructor(
-    private readonly actions$: Actions,
-    private readonly store$: Store<any>,
-    private readonly dataService: DataAccessMsdsService,
-    private readonly utilService: UtilsService,
-    private readonly filtersService: FiltersService
-  ) {}
 }

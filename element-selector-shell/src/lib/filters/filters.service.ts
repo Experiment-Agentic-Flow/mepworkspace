@@ -53,7 +53,6 @@ export class FiltersService {
       categories.map((element, index) => {
         element.name = res[index];
       });
-      subject.next({ categories, defaultFitting });
 
       // sort the categories
       if (categories.length > 1) {
@@ -65,6 +64,7 @@ export class FiltersService {
             : 0;
         });
       }
+      subject.next({ categories, defaultFitting });
     });
 
     return subject.asObservable();
