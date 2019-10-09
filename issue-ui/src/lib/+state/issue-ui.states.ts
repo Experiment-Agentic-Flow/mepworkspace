@@ -2,15 +2,17 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Issue } from '../models/issue';
 import { IssueDefinition } from '../models/issue-definition';
+import { UniqueIssue } from '../models/unique-issue';
+import { EntityDisplayName } from '../models/entity-display-name';
 
 /*
     IssueUIState interface
 */
 export interface IssueUIState {
-    issues: Issue[];
+    issues: UniqueIssue[];
     issueDefinitions: IssueDefinition[];
+    entityDisplayNames: EntityDisplayName[];
 }
 
 /*
@@ -18,5 +20,6 @@ export interface IssueUIState {
 */
 export const initialIssueUIState: IssueUIState = {
     issues: [],
+    entityDisplayNames: [],
     issueDefinitions: [],
 };

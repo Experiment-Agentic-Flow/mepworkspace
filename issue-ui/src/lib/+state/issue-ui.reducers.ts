@@ -18,9 +18,10 @@ const loadIssuesReducer = createReducer(
     ...state,
     issueDefinitions
   })),
-  on(LoadIssuesSuccess, (state, { issues }) => ({
+  on(LoadIssuesSuccess, (state, { issues, entityDisplayNames }) => ({
     ...state,
-    issues: state.issues.concat(issues)
+    issues,
+    entityDisplayNames
   })),
   on(LoadIssuesFailed, state => ({
     ...state

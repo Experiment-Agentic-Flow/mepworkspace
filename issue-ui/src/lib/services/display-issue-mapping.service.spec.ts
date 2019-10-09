@@ -5,9 +5,10 @@
 import { TestBed } from '@angular/core/testing';
 
 import { DisplayIssueMapping } from './display-issue-mapping.service';
-import { Issue } from '../models/issue';
 import { IssueDefinition } from '../models/issue-definition';
 import { DisplayIssue, IssueType } from '../models/display-issue';
+import { UniqueIssue } from '../models/unique-issue';
+import { EntityDisplayName } from '../models/entity-display-name';
 
 fdescribe('DisplayIssueMapping', () => {
     beforeEach(() => TestBed.configureTestingModule({}));
@@ -19,68 +20,95 @@ fdescribe('DisplayIssueMapping', () => {
 
     it('Should map string entities', () => {
         // Arrange
-        const issue: Issue = createDefaultIssue();
-        const issueDefintion: IssueDefinition = createDefaultIssueDefinition();
+        const issue = createDefaultIssue();
         issue.affectedEntities = ['Entitya', 'EntityB', 'EntityC'];
+        const issues: UniqueIssue[] = [issue];
+        const issueDefintions: IssueDefinition[] = [createDefaultIssueDefinition()];
+        const displayNames: EntityDisplayName[] = [{
+            issueId: 1,
+            name: 'Entitya, EntityB, EntityC'
+        }];
+
         const service: DisplayIssueMapping = TestBed.get(DisplayIssueMapping);
 
         // Act
-        const displayIssue: DisplayIssue = service.Convert(issue, issueDefintion);
+        const displayIssues: DisplayIssue[] = service.ConvertAll(issues, issueDefintions, displayNames);
 
         // Assert
-        issue.affectedEntities.forEach(entity => {
-            expect(displayIssue.affectedEntities).toContain(entity);
+        displayIssues.forEach(displayIssue => {
+            assertIssue(issues[0], issueDefintions[0], displayIssue);
+            expect(displayIssue.affectedEntities).toEqual(displayNames[0].name);
         });
     });
 
     it('Should map int entities', () => {
         // Arrange
-        const issue: Issue = createDefaultIssue();
-        const issueDefintion: IssueDefinition = createDefaultIssueDefinition();
+        const issue = createDefaultIssue();
         issue.affectedEntities = [1, 2, 3];
+        const issues: UniqueIssue[] = [issue];
+        const issueDefintions: IssueDefinition[] = [createDefaultIssueDefinition()];
+        const displayNames: EntityDisplayName[] = [{
+            issueId: 1,
+            name: '1,2,3'
+        }];
+
         const service: DisplayIssueMapping = TestBed.get(DisplayIssueMapping);
 
         // Act
-        const displayIssue: DisplayIssue = service.Convert(issue, issueDefintion);
+        const displayIssues: DisplayIssue[] = service.ConvertAll(issues, issueDefintions, displayNames);
 
         // Assert
-        issue.affectedEntities.forEach(entity => {
-            expect(displayIssue.affectedEntities).toContain(entity);
+        displayIssues.forEach(displayIssue => {
+            assertIssue(issues[0], issueDefintions[0], displayIssue);
+            expect(displayIssue.affectedEntities).toEqual(displayNames[0].name);
         });
     });
 
     it('Should not map entities with invalid issueType', () => {
         // Arrange
-        const issue: Issue = createDefaultIssue();
-        const issueDefintion: IssueDefinition = createDefaultIssueDefinition();
+        const issue = createDefaultIssue();
         issue.issueType = 'invalidIssue';
+        const issues: UniqueIssue[] = [issue];
+        const issueDefintions: IssueDefinition[] = [createDefaultIssueDefinition()];
+        const displayNames: EntityDisplayName[] = [{
+            issueId: 1,
+            name: '1,2,3'
+        }];
+
         const service: DisplayIssueMapping = TestBed.get(DisplayIssueMapping);
 
         // Act
-        const displayIssue: DisplayIssue = service.Convert(issue, issueDefintion);
+        const displayIssue: DisplayIssue[] = service.ConvertAll(issues, issueDefintions, displayNames);
 
         // Assert
-        expect(displayIssue.type).toBeUndefined();
+        expect(displayIssue[0].type).toBeUndefined();
     });
 
     it('Should map multiple entities', () => {
         // Arrange
-        const issues: Issue[] = [createDefaultIssue('Test2'), createDefaultIssue('Test1')];
+        const issues: UniqueIssue[] = [createDefaultIssue('Test2', 2), createDefaultIssue('Test1', 1)];
         const issueDefintions: IssueDefinition[] = [createDefaultIssueDefinition('Test1'), createDefaultIssueDefinition('Test2')];
+        const displayName: EntityDisplayName[] = [createDefaultEntityDisplayName(1), createDefaultEntityDisplayName(2)];
         const service: DisplayIssueMapping = TestBed.get(DisplayIssueMapping);
 
         // Act
-        const displayIssues: DisplayIssue[] = service.ConvertAll(issues, issueDefintions);
+        const displayIssues: DisplayIssue[] = service.ConvertAll(issues, issueDefintions, displayName);
 
         // Assert
         expect(displayIssues.length).toEqual(2);
     });
 });
 
+function assertIssue(expectedIssue: UniqueIssue, expectedIssueDefinition: IssueDefinition, actualIssue: DisplayIssue) {
+    expect(expectedIssueDefinition.name).toEqual(actualIssue.name);
+    expect(expectedIssueDefinition.longName).toEqual(actualIssue.longName);
+    expect(expectedIssueDefinition.description).toEqual(actualIssue.description);
+    expect(expectedIssue.issueType).toEqual(IssueType[actualIssue.type]);
+}
 
-
-function createDefaultIssue(id: string = 'id'): Issue {
-    const issue: Issue = {
+function createDefaultIssue(id: string = 'id', uniqueId: number = 1): UniqueIssue {
+    const issue: UniqueIssue = {
+        uniqueId,
         id,
         affectedEntities: [],
         issueType: 'Error'
@@ -98,4 +126,12 @@ function createDefaultIssueDefinition(id: string = 'id'): IssueDefinition {
         tags: []
     };
     return issueDefintion;
+}
+
+function createDefaultEntityDisplayName(issueId: number = 1) {
+    const entityDisplayName: EntityDisplayName = {
+        issueId,
+        name: 'Test a'
+    };
+    return entityDisplayName;
 }
