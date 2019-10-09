@@ -16,7 +16,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/nx';
 import { using } from 'jasmine-test-cases';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
-//import { TranslateModule } from '@ngx-translate/core';
 
 describe('ESEfects', () => {
   let esEffects: ESEffects;
@@ -87,7 +86,6 @@ describe('ESEfects', () => {
         HttpClientTestingModule,
         NxModule.forRoot(),
         EffectsModule.forRoot([])
-        //TranslateModule.forRoot()
       ],
       providers: [
         ESEffects,
