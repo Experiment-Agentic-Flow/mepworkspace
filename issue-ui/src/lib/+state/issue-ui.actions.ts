@@ -3,8 +3,9 @@
  */
 
 import { createAction, props } from '@ngrx/store';
-import { Issue } from '../..';
 import { IssueDefinition } from '../models/issue-definition';
+import { UniqueIssue } from '../models/unique-issue';
+import { EntityDisplayName } from '../models/entity-display-name';
 
 /**
  * Issue actions
@@ -20,7 +21,7 @@ export const LoadIssuesFailed = createAction(
 
 export const LoadIssuesSuccess = createAction(
     'LoadIssuesSuccess',
-     props<{issues: Issue[]}>()
+     props<{issues: UniqueIssue[], entityDisplayNames: EntityDisplayName[] }>()
 );
 
 /**

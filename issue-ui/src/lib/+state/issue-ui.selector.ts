@@ -10,7 +10,6 @@ export const getIssueUiState = createFeatureSelector<IssueUIState>('IssueUi');
 export const getIssueUi = createSelector(
   getIssueUiState,
   (state: IssueUIState) => ({
-    issueDefinitions: state.issueDefinitions,
-    issues: state.issues
+    ...state
   })
 );

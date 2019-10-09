@@ -28,7 +28,7 @@ export class IssueOverviewComponent implements OnInit {
     this.storeIssues
       .pipe(
         select(getIssueUi),
-        map(e => this.displayIssueMapping.ConvertAll(e.issues, e.issueDefinitions))
+        map(e => this.displayIssueMapping.ConvertAll(e.issues, e.issueDefinitions, e.entityDisplayNames))
       ).subscribe(displayIssues => {
         this.issues = displayIssues;
       });
