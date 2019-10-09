@@ -49,6 +49,11 @@ export class WBSCreationWizard {
     plusSpinner = element(by.className("ticons ticons-add plus-minus-icon"));
     wbsNameBreadcrumb = element(by.id("bcrumb1"));
     breadcrumb = element(by.id("bcrumb0"));
+    settingsIcon = element(by.id("wbs-settings"));
+    settingsPanel = element(by.id("panel"));
+    wbsStatusButton = element(by.css("div[class='custom-control custom-switch align-self-end']"));
+    wbsStatus = element(by.css("input[id='toggleOnlineSwitch']"));
+    wbsStatusText = element(by.id("online-text"));
 
     //Method to retrieve list of hierarchy level textboxes
     async retrieveListOfHierarchyLevelTextboxes(): Promise<any> {
