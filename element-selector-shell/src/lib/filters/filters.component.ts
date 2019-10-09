@@ -54,12 +54,12 @@ export class FiltersComponent implements OnInit {
       .pipe(select(fromESShellReducer.getFittings))
       .subscribe(data => {
         if (data.fittingsList && data.fitting) {
-          (this.categories = data.fittingsList),
-            (this.currentFitting =
-              this.categories.find(f => f.id === data.fitting) ||
-              this.categories[0]);
+          this.categories = data.fittingsList;
+          this.currentFitting =
+            this.categories.find(f => f.id === data.fitting) ||
+            this.categories[0];
 
-          if (UserConfig.category === data.fitting) {
+          if (UserConfig.pipesCategory === data.fitting) {
             this.isFitting = false;
           }
         }
