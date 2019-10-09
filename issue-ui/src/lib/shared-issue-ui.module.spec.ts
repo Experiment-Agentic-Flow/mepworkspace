@@ -3,7 +3,7 @@
  */
 
 import { async, TestBed } from '@angular/core/testing';
-import { SharedIssueUiModule } from './shared-issue-ui.module';
+import { SharedIssueUiModule, HttpLoaderFactory } from './shared-issue-ui.module';
 
 describe('SharedIssueUiModule', () => {
   beforeEach(async(() => {
@@ -14,5 +14,11 @@ describe('SharedIssueUiModule', () => {
 
   it('should create', () => {
     expect(SharedIssueUiModule).toBeDefined();
+  });
+
+  describe('HttpLoaderFactory', () => {
+    it('should create TranslateHttpLoader', () => {
+      expect(HttpLoaderFactory(null)).toBeDefined();
+    });
   });
 });
