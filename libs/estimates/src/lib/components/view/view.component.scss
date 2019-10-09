@@ -228,3 +228,21 @@ i.clickable {
         }
     }
 }
+
+.imageScaleContainer.rotated-image > div > img {
+    width: 60%;
+    height: 167%;
+    margin-top: -20%;
+    margin-left: 20%;
+}
+
+::ng-deep #createEstimateContent ,
+::ng-deep #editEstimateContent ,
+::ng-deep #dupeEstimateContent {
+    height: calc(100% + 24px);
+    padding-bottom: 8px;
+
+    & .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-vertical.dx-scrollbar-hoverable {
+        right: -20px;
+    }
+}

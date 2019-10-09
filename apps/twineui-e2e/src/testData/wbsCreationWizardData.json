@@ -20,7 +20,16 @@
     "expectedText": {
         "createFromTemplate": "Create From Template",
         "importExistingWBSTable": "Import Existing WBS Table",
-        "createYourOwn": "Create Your Own"
+        "createYourOwn": "Create Your Own",
+        "defaultWBSName": "Work Breakdown Structure",
+        "defaultLevelNames": [ 
+            "Level 1",
+            "Level 2",
+            "Level 3",
+            "Level 4",
+            "Level 5",
+            "Level 6",
+            "Level 7" ]
     },
     "hintText": {
         "createFromTemplate": "We've provided some templates of the most common types of Work Breakdown Structures to help get you started.",
@@ -36,14 +45,13 @@
         "wbsHierarchyLevel1": "Hierarchy Level 1"
     },
     "textInput": {
-        "defaultWBSName": "Work Breakdown Structure"
+        "newLevelName": "Division",
+        "caseInsensitive": "EVEL 4",
+        "leadingAndTrailingSpace": "     Level 4     "
     },
     "errorString": {
         "maxLevel": "Maximum supported levels 7 reached",
-        "duplicationErrorWBSName": "Duplicate WBS names not permitted"
-    },
-    "HTMLAttributeValues": {
-        "ngReflectModelTrue": "true",
-        "ngReflectModelFalse": "false"
+        "duplicationErrorWBSName": "Duplicate WBS names not permitted",
+        "duplicateLevel": "Duplicate WBS level not permitted"
     }
 }

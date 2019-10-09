@@ -15,7 +15,21 @@ export class AppComponent implements OnInit {
   showVerticalMenu = false;
   menuData= null;
   menuItems: any[]= null;
-  showBusy$: Observable<boolean>
+  showBusy$: Observable<boolean>;
+
+  isMenuExpanded = true;
+  menuWidths = ['256px', '48px'];
+  menuWidth = this.menuWidths[0];
+
+  clickMenuExpandCollapse() {
+    //toggle menu width
+    this.isMenuExpanded = !this.isMenuExpanded;
+
+    if (this.isMenuExpanded)
+      this.menuWidth = this.menuWidths[0];
+    else
+      this.menuWidth = this.menuWidths[1];
+  }
 
   constructor(
     private router: Router,
@@ -46,16 +60,28 @@ export class AppComponent implements OnInit {
     });
 
     this.menuItems = [
-      { text: 'Dashboard', link: '/dashboard', dataTest: 'drawings-link' },
-      { text: 'Projects', link: '/dashboard', dataTest: 'systems-link' },
-      { text: 'Estimates', link: '/estimates', dataTest: 'takeoff-link' },
-      { text: 'Libraries', link: '/libraries', dataTest: 'ticksheet-link' },
-      { text: 'Settings', link: '/dashboard', dataTest: 'summary-link' }
+      //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
+      //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
+      { text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
+      { text: 'Cost Libraries', link: '/libraries', icon: 'monetization_on', selected: true },
+      //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
     ];
 
     this.menuData = [
       { text: 'Dashboard', link: '/dashboard', dataTest : 'dashboard-link' }
     ];
+  }
+
+  clickMenu(menuText) {
+    let match = this.menuItems.firstOrDefault(mi => mi.text == menuText);
+
+    if (match) {
+      //de-select all
+      this.menuItems.forEach(mi => mi.selected = false);
+
+      //select this one
+      match.selected = true;
+    }
   }
 
   isModal = false;

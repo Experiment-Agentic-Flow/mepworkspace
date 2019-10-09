@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, EventEmitter, Output } from "@angular/core"
+import { Component, Input, SimpleChanges, EventEmitter, Output } from "@angular/core"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
@@ -60,6 +60,14 @@ export class WbsRowComponent {
                 this.droplists[ix] = null;
             }
         });
+    }
+
+    ngOnChanges(changes: SimpleChanges) {
+        if (changes.item && changes.item.currentValue){
+            // Reset WBS data
+            this._wbses = undefined;
+            this.getWbses();
+        }
     }
 
     // Snackbar stuff

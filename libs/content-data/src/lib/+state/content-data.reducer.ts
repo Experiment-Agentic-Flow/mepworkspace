@@ -41,7 +41,8 @@ export function contentDataReducer(
         ...state,
         list: action.payload,
         loaded: true,
-        showSearchResults: true
+        showSearchResults: true,
+        selectedId: null
       };
       break;
     }

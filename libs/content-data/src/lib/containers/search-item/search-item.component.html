@@ -2,10 +2,10 @@
 <feature-toggle-provider [features]="featureFlagData$ | async">
   <div *featureToggle="'TruEst_UKLicense'" class="row grid-row">
     <div class="col-sm-8 full-height">
-      <mep-data-grid></mep-data-grid>
+      <mep-data-grid (itemDetailsEvent)="showItemDetails($event)"></mep-data-grid>
     </div>
     <div class="col-sm-4 full-height">
-      <mep-item-details></mep-item-details>
+      <mep-item-details [selectedItemDetails]="selectedItemDetails"></mep-item-details>
     </div>
   </div>
 

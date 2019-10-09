@@ -7,6 +7,7 @@ import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
 import { WbsItemsFacade } from '@hcworkspace/twine-persist';
+import * as $ from "jquery";
 
 @Component({
   selector: 'wbs-items-container',
@@ -15,7 +16,13 @@ import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 })
 export class WbsItemsContainerComponent implements OnInit {
   @Input() wbsHierarchies;
-  @Input() level: EditingWbsRow;
+  public level: EditingWbsRow;
+  @Input('level') set setLevel(value: EditingWbsRow) {
+    if (value != null) {
+      this.level = value;
+      this.level.onExpandOrCollapse = this.onExpandOrCollapse.bind(this);
+    }
+  }
   @Input() allLevels: EditingWbsRow[];
   @Output() wbsLevelDeleted = new EventEmitter<EditingWbsRow>();
   @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
@@ -24,10 +31,9 @@ export class WbsItemsContainerComponent implements OnInit {
   moreMenuItems: DropdownItem[] = [];
   deleteText: string = '';
   childContainerClass: string = 'collapse';
-  isDeleteConfirmationOpen: boolean = false;
-  deleteLevels:EditingWbsRow[] = [];
+  deleteLevels: EditingWbsRow[] = [];
 
-  constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {}
+  constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) { }
 
   ngOnInit() {
     const moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -36,6 +42,12 @@ export class WbsItemsContainerComponent implements OnInit {
   }
 
   childLevelsEventHander() {
+    this.level.children.forEach(wbs => {
+      if (wbs.isExpanded && wbs.onExpandOrCollapse) {
+        wbs.onExpandOrCollapse();
+      }
+    })
+
     let hierarchy = this.wbsHierarchies[this.level.levelNo];
     let wbsVM = new WbsVM();
     wbsVM.wbsType = hierarchy;
@@ -68,8 +80,22 @@ export class WbsItemsContainerComponent implements OnInit {
   }
 
   onWbsLevelDeleted(wbs: EditingWbsRow) {
-    this.level.children.remove(wbs);
-    this.allLevels.remove(wbs);
+    if (wbs) {
+      if (wbs.isDuplicated) {
+        let duplicatedLevel = this.level.children.find(l => l.isDuplicated && l.wbs.id !== wbs.wbs.id);
+        duplicatedLevel.isDuplicated = false;
+        duplicatedLevel.codeLogic.errorCode = '';
+        if (duplicatedLevel.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists') {
+          duplicatedLevel.nameLogic.errorCode = '';
+        }
+
+        setTimeout(()=>{
+          duplicatedLevel.codeInput.input.nativeElement.focus();
+        })
+      }
+      this.level.children.remove(wbs);
+      this.allLevels.remove(wbs);
+    }
   }
 
   moreClicked(key: string) {
@@ -88,7 +114,6 @@ export class WbsItemsContainerComponent implements OnInit {
   showDeletePopup() {
     this._keyCantDeleteModal = '#cantDeleteModal';
     this._keyCantDeleteModal = this._keyCantDeleteModal + this.level.wbs.id;
-    this.isDeleteConfirmationOpen = true;
     $(this._keyCantDeleteModal).show();
     setTimeout(() => {
       if (this.deleteInput) {
@@ -99,7 +124,6 @@ export class WbsItemsContainerComponent implements OnInit {
 
   //To hide delete popup
   hideDeletePopup() {
-    this.isDeleteConfirmationOpen = false;
     $(this._keyCantDeleteModal).hide();
     this.value = '';
   }
@@ -168,8 +192,18 @@ export class WbsItemsContainerComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
-    if (this.level.isNewParentWbs) {
+    if(this.level.isRowSelected){
       return false;
+    }
+    if (this.level.isNewParentWbs || this.level.wbsHasError) {
+      if(this.level.isDuplicated){
+        let duplicatedLevel = this.allLevels.find(level => level.isDuplicated && level.wbs.parentWorkBreakDownId === this.level.wbs.parentWorkBreakDownId && level.wbs.id !== this.level.wbs.id);
+        if(duplicatedLevel){
+          return duplicatedLevel.nameLogic.hasError && duplicatedLevel.nameLogic.errorCode !== 'FieldDataError_WbsItemDescriptionAlreadyExists';
+        }
+      }
+      
+      return (this.level.isNewParentWbs && !this.level.wbsHasError && this.level.isCreateSave);
     } else {
       return this.allLevels.any(level => level.wbs.id !== this.level.wbs.id && (level.isNewParentWbs || level.wbsHasError));
     }
@@ -187,19 +221,17 @@ export class WbsItemsContainerComponent implements OnInit {
       this.childContainerClass = `collapse ${this.level.isExpanded ? 'show' : ''}`;
 
       if (focusLevel) {
-        focusLevel.codeInput.input.nativeElement.focus();
+        setTimeout(() => {
+          focusLevel.codeInput.input.nativeElement.focus();
+        })
       }
     }, 100);
   }
 
   childrenHasError(level: EditingWbsRow): boolean {
-    if (level.wbsHasError) {
-      return true;
-    }
-
     if (level.children != null && level.children.length > 0) {
       for (let childLevel of level.children) {
-        if (this.childrenHasError(childLevel)) {
+        if (childLevel.wbsHasError || this.childrenHasError(childLevel)) {
           return true;
         }
       }

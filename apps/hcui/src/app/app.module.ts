@@ -46,6 +46,7 @@ import { luckinsConfig } from './module-configs/luckinsConfig';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
+import { authConfig } from './module-configs/authConfig';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
@@ -80,6 +81,7 @@ import { LuckinsModule } from '@hcworkspace/luckinsmodule';
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),
+    AuthenticateModule.forRoot(authConfig),
     LicenseModule,
     ContentDataModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
@@ -89,7 +91,6 @@ import { LuckinsModule } from '@hcworkspace/luckinsmodule';
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
     AppRoutingModule
-
   ],
   bootstrap: [AppComponent]
 })

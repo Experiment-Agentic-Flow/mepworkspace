@@ -15,11 +15,10 @@ import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 
-// TODO: Remove skip when tests getting pass.
-xdescribe('WbsCreateComponent', () => {
+describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
   let fixture: ComponentFixture<WbsCreateComponent>;
-
+  
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
@@ -67,6 +66,23 @@ xdescribe('WbsCreateComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('onInit', () => {
+    it('should assign systemwbses observables.', () => {
+      const systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
+      spyOnProperty(systemWbsesFacadeStub, 'allSystemWbses$').and.returnValue(of([]));
+    });
+    it('should assign wbses observables.', () => {
+      const systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
+      spyOnProperty(systemWbsesFacadeStub, 'allSystemWbses$').and.returnValue(of([]));
+
+      const testFixture = TestBed.createComponent(WbsCreateComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(subject.wbs).toBeTruthy();
+    });
   });
 
   it('should go to steps 1', () => {
@@ -117,4 +133,10 @@ xdescribe('WbsCreateComponent', () => {
     expect(component.step).toBe(1);
     expect(component.enableOrDisableButtons).toBeFalsy();
   });
+
+it("should be focused out", () => {
+  component.validateNameBlur();
+  fixture.detectChanges();
+  expect(component.name.errorCode).toBeTruthy;
+});
 });
