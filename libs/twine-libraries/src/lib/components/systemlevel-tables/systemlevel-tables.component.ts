@@ -17,6 +17,7 @@ import * as _ from 'lodash';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { TwineCommon } from '../../utils/common/common';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import * as $ from "jquery";
 
@@ -26,7 +27,13 @@ import * as $ from "jquery";
   styleUrls: ['./systemlevel-tables.component.scss']
 })
 export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
-  @ViewChild('scroll', { static: false }) private myScrollContainer: ElementRef;
+  private myScrollContainer: ElementRef;
+  @ViewChild('scroll', { static: false }) set setScrollContainer(value: ElementRef) {
+    if (value) {
+      this.myScrollContainer = value;
+      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener("scroll", this.onScroll);
+    }
+  }
   @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
@@ -157,7 +164,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     this.menuItems.push(item);
     if (this.route.snapshot.url[0] !== undefined) {
       const path = this.route.snapshot.url[0].path;
-      const ltype = _.find(this.libraryTypes, function(lt) {
+      const ltype = _.find(this.libraryTypes, function (lt) {
         return lt.type === path;
       });
       ltype.status = false;
@@ -298,6 +305,10 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       this.status(item);
       event.stopPropagation();
     }
+  }
+
+  onScroll() {
+    TwineCommon.hideDropdownOnScroll();
   }
 }
 
