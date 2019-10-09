@@ -12,7 +12,7 @@
     <div class="equipment-grid-holder">
       <dx-data-grid id="gridContainerEquipment" [dataSource]="dataSource$ | async" showRowLines="true"
         [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)"
-        (onContentReady)="onContentReady($event)">
+        (onContentReady)="onContentReady($event)" data-test="dxDataGrid">
 
         <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
         </dxo-filter-row>
@@ -64,7 +64,7 @@
         </dxi-column>
 
         <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell" [width]="60"
-          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }"
+          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }" 
           [visible]="!featureFlagData.TruEst_UKLicense">
           <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"

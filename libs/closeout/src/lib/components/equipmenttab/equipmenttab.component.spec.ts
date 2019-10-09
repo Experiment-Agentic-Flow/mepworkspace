@@ -4,8 +4,12 @@ import { EquipmenttabComponent } from './equipmenttab.component';
 import { of } from 'rxjs';
 import { CloseoutFacade, EquipmentPayloadModel, EquipmentViewModel, RateType, UpdatablePropertyNamesEquipment, LicenseFacade } from '@hcworkspace/persist';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { DxiColumnComponent } from 'devextreme-angular/ui/nested/column-dxi';
+// Modular approach
+import DevExpress from 'devextreme/bundles/dx.all';
 
-fdescribe('EquipmenttabComponent', () => {
+describe('EquipmenttabComponent', () => {
 
   let component: EquipmenttabComponent;
   let fixture: ComponentFixture<EquipmenttabComponent>;
@@ -729,6 +733,77 @@ fdescribe('EquipmenttabComponent', () => {
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
+
+  xit('should hide DxDataGrid tax column', () => {
+    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
+    expect(subject).toBeTruthy();
+    
+    const facade: CloseoutFacade = TestBed.get(CloseoutFacade);
+    const equip1 : EquipmentViewModel ={
+      id: "id",
+      equipment: "equipment name",
+      quantity: 1,
+      rentalLength: 0,
+      rateType: RateType.Daily,
+      rentalRate: 1,
+      initialTotal: 2,
+      tax: 2,           
+      overhead: 3,
+      markup: 2,
+      adjustedTotal: 1,
+      delete: false
+    };
+    const dataSource :EquipmentPayloadModel = {
+      id : "id",
+      estimateId:"estimateId",
+      equipmentInitialCost:1,
+      equipmentTotalCost:10,
+      equipmentList:[
+        equip1
+      ]
+    }
+    spyOnProperty(facade,"equipment$").and.returnValue(of(dataSource));
+    
+    jasmine.clock().uninstall();
+    jasmine.clock().install();
+
+    fixture = TestBed.createComponent(EquipmenttabComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    jasmine.clock().tick(101);
+
+    const gridElement = fixture.debugElement.nativeElement.querySelector("[data-test='dxDataGrid']");
+    expect(gridElement).toBeTruthy();
+
+    //expect(dxDataGrid.innerHTML).toContain('dataField="tax"');
+
+    gridElement.componentInstance.instance.option( 'loadingTimeout', undefined );
+    gridElement.componentInstance.instance.getDataSource().load();
+   // const source: Item[] = dxDataGrid.componentInstance.dataSource as Item[];
+
+    const rows = gridElement.nativeElement.querySelectorAll( 'tr.dx-data-row' );
+    expect(rows).toBeDefined()
+
+    jasmine.clock().uninstall();
+  });
+
+  xit('should hide somedxDataGrid column', async(() => {  
+    const fixture = TestBed.get(EquipmenttabComponent);      
+   
+    const gridElement = fixture.debugElement.nativeElement.querySelector("[data-test='dxDataGrid']");
+    const dxGrid = <DxDataGridComponent>gridElement.componentInstance; 
+  
+    dxGrid.instance.option('loadingTimeout', undefined);  
+    dxGrid.instance.getDataSource().load();     
+   
+    fixture.detectChanges();  
+
+    const gridColumns = <DevExpress.ui.dxDataGridColumn[]>dxGrid.columns;  
+    expect(gridColumns.find(col => col.dataField === 'tax').visible).toBeFalsy();  
+    expect(gridColumns.find(col => col.dataField === 'overhead').visible).toBeTruthy();  
+
+  }));
 });
 
 
