@@ -161,12 +161,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     // Whenever the inputs change, we reload the relevant data.  Because we are using virtual scrolling,
     // it is not enough to do this just on ngInit.  
     initFromInputs() {
-        //this.item = undefined;
-        //if (this.itemRow) {
-        //    this.item = this.itemRow.item;
-            //this.formulas = this.itemRow.collections.formulas;
-        //}
-
         if (this.item) {
             const entries: DataEntryInfo[] = [];
  
@@ -176,10 +170,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.rules);
                 entry.required = column.required;
                 entries.push(entry);
-
-                if (ItemFormItemRowComponent.dataEntryPlaceHolders) {
-                    entry.fieldDisplayName = ItemFormItemRowComponent.dataEntryPlaceHolders[entry.fieldName];
-                }
             });
 
             entries.forEach(entry => {
@@ -238,6 +228,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     logic.noBorder = true;
                     logic.item = this.item;
                     logic.required = entry.required;
+
+                    if (ItemFormItemRowComponent.dataEntryPlaceHolders) {
+                        logic.placeHolder = ItemFormItemRowComponent.dataEntryPlaceHolders[entry.fieldName];
+                    }
+  
                     this.dataEntryLogics.push(logic);
                 }
             });
@@ -287,6 +282,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             let applyChange = oldValue != newValue; 
 
             // TODO remove this when formulas are working
+            // This code basically undoes any change the user might make to the formula combo
             if (fieldName == this.nameof<Item>("formulaId")) {
                 let formulaLogic = this.dataEntryLogics.firstOrDefault(fl =>fl.dataEntryInfo.fieldName == fieldName);
                 applyChange = false;

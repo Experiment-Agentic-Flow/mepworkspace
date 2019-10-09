@@ -111,7 +111,8 @@ describe('TakeoffComponent', () => {
   };
 
   picklistsStub = <any> {
-    isCreatingJobItem$: of()
+    isCreatingJobItem$: of(),
+    isGettingPricing$: of(),
   }
 
 
