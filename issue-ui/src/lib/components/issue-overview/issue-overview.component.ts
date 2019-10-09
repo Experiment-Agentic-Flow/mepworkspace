@@ -72,7 +72,7 @@ export class IssueOverviewComponent implements OnInit {
 
   }
 
-  onRowPrepared(e) {
+  onRowPrepared(e: any) {
     if (e.rowType === 'data') {
       e.rowElement.title = e.data.longName;
     }
