@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, withLatestFrom, combineLatest } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, combineLatest } from 'rxjs/operators';
 import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes, LoadEstimate, 
          CloseoutActionTypes, TakeoffActionTypes } from '@hcworkspace/persist';
 import { Action } from '@ngrx/store';
