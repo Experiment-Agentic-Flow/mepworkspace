@@ -127,6 +127,22 @@
   </div>
 </div>
 
+<!-- Modal based on bootstrap's -->
+<div class="modal" id="cantRemoveModal">
+  <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
+      <!-- BS4 requires modal-content -->
+      <div class="modal-content flex-column" style="padding: 1.5em">
+          <div class="modal-title flex-column" style="padding-bottom: 15px"  i18n="Modal dialog title for unable delete WBS@@SystemLevelTablesComponent_ModalTitle_UnableToDelete">Cannot Delete WBS System-Level Table</div>
+          <div class="flex-column" style="color: #6A6976; padding-bottom: 45px">
+              <span i18n="Modal dialog text 3 for unable delete WBS@@SystemLevelTablesComponent_UnableToDelete">The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted.</span>
+          </div>
+          <div class="modal-footer flex-row d-flex justify-content">
+              <primary-button text="OK" i18n-text="@@Generic_OK" (onButton)="cancelDelete()" style="float: right" isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
+          </div>
+      </div>
+  </div>
+</div>
+
 <ng-container>
   <span hidden id="Generic_NewTable" i18n="@@Generic_NewTable">NEW TABLE</span>
   <span hidden id="SystemLevelTableComponent_WorkBreakdownStructure(WBS)"
