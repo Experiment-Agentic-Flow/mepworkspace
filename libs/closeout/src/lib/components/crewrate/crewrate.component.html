@@ -1,20 +1,5 @@
-<dx-popup [width]="400" [height]="160" [showTitle]="true" [title]="modalTitle" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="mdlSwitchRateType" [showCloseButton]="false"
-  [elementAttr]="{ class: 'breakdown-popup'}" titleTemplate="title">
-
-  <div class="crewrate-popup-title" *dxTemplate="let data of 'title'">
-    {{modalTitle}}
-  </div>
-
-  <div class="crewrate-popup-content" *dxTemplate="let data of 'content'">
-    <mep-switch-rate (cancelSwitch)="cancelRateSwitch($event)" (switchRate)="switchLaborRate($event)"
-      [showBlended]="false"></mep-switch-rate>
-  </div>
-</dx-popup>
-
-
 <div> 
-  <div (click)="activate()" class="center-grid">
+  <div class="center-grid">
     <dx-data-grid id="gridContainerCrewRate" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
       (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
       (onEditorPreparing)="onEditorPreparing($event)" [(disabled)]="gridDisabled">
