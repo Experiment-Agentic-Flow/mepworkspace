@@ -168,9 +168,7 @@ export class SystemlevelTablesComponent implements OnInit {
   resetToSeletedWbs() {
     if (this.route.snapshot.url[0] !== undefined && this.myScrollContainer) {
       const path = this.route.snapshot.url[0].path;
-      const ltype = _.find(this.libraryTypes, function(lt) {
-        return lt.type === path;
-      });
+      const ltype = this.libraryTypes.find(lt => lt.type === path);
       ltype.status = false;
       if (ltype.type === 'wbs' && ltype.elements && ltype.elements.length > 0) {
         this.myScrollContainer.nativeElement.focus();
