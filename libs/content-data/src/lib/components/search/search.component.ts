@@ -27,6 +27,7 @@ export class SearchComponent implements OnInit {
   ngOnInit() {
     this.initSearchTerm();
     this.spySearchPopupVisible();
+    this.hasSearched = false;
 
     this.facade.loaded$.subscribe(x => {
       if(this.hasSearched){
