@@ -36,6 +36,7 @@ import { WbsItemsContainerComponent } from './components/wbses/wbs-items-contain
 import { WbsItemRowComponent } from './components/wbses/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from './components/wbses/wbs-settings/wbs-settings.component';
 import { WbsSettingsLevelComponent } from './components/wbses/wbs-settings/wbs-settings-level/wbs-settings-level.component';
+import { UnitsComponent } from './containers/units/units.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -45,7 +46,9 @@ export const librariesRoutes: Route[] = [
   { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService] },
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [AuthguardService] },
   { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService] },
-  { path: 'wbs', component: LibrariesComponent, canActivate: [AuthguardService] }
+  { path: 'wbs', component: LibrariesComponent, canActivate: [AuthguardService] },
+  { path: 'units', component: LibrariesComponent, canActivate: [AuthguardService] },
+  { path: 'units/unitstable', component: UnitsComponent, canActivate: [AuthguardService] }
 ];
 
 @NgModule({
@@ -83,7 +86,8 @@ export const librariesRoutes: Route[] = [
     WbsItemsContainerComponent,
     WbsItemRowComponent,
     WbsSettingsComponent,
-    WbsSettingsLevelComponent
+    WbsSettingsLevelComponent,
+    UnitsComponent
   ],
   providers: [CreateComponent]
 })
