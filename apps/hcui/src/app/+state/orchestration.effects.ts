@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, withLatestFrom, combineLatest } from 'rxjs/operators';
 import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes, LoadEstimate, 
          CloseoutActionTypes, TakeoffActionTypes } from '@hcworkspace/persist';
 import { Action } from '@ngrx/store';
@@ -69,16 +69,15 @@ export class OrchestrationEffects {
     })
   )
 
-
-
   @Effect({ dispatch: false })
   apiError$ = this.actions$.pipe(
-   ofType(CloseoutActionTypes.ApiErrorCloseout,EstimatesActionTypes.ApiErrorEstimates,TakeoffActionTypes.ApiErrorTakeoff),
-    tap((errorString: any) => {
+    ofType(CloseoutActionTypes.ApiErrorCloseout,EstimatesActionTypes.ApiErrorEstimates,TakeoffActionTypes.ApiErrorTakeoff),
+    combineLatest(this.authFacade.isAuthenticated$),
+    filter(([action, authed]) => authed == true),
+    tap(([errorString, auth] : [any, boolean]) => {
       this.navigateApiError(errorString);
     })
   )
-
 
 
   @Effect()
