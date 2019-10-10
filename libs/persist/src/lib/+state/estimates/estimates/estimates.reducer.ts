@@ -1,5 +1,5 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
-import { Estimate } from './models/estimate';
+import { Estimate, Currency } from './models/estimate';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -21,6 +21,7 @@ export interface EstimatesState {
   selectedEstimateLoaded: boolean; // has the selected estimate been loaded?
   error?: any; // last none error (if any)
   estimateLaborChangeSaving: boolean //provices the busy spinner when user change labor units in editing estimate
+  currency: Currency;
 }
 
 export const initialStateEst: EstimatesState = {
@@ -28,7 +29,8 @@ export const initialStateEst: EstimatesState = {
   loaded: false,
   selectedId: null,
   selectedEstimateLoaded: false,
-  estimateLaborChangeSaving: false
+  estimateLaborChangeSaving: false,
+  currency: Currency.USD
 };
 
 export function estimatesReducer(
@@ -61,16 +63,17 @@ export function estimatesReducer(
       state = { ...state, estimateList };
       break;
     };
-   
+
     case EstimatesActionTypes.EstimateCreated: {
       state = {
         ...state,
         estimateList: [...state.estimateList, action.payload],
-        selectedId: action.payload.id
+        selectedId: action.payload.id,
+        currency: action.payload.currency
       };
       break;
     };
-   
+
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
@@ -115,7 +118,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.EstimateEdited: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
-     
+
       const updatedEstimate = {
         ...estimate,
         ...action.payload
@@ -127,7 +130,7 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: estimatelist,
-       
+
       };
       break;
     };
@@ -139,12 +142,12 @@ export function estimatesReducer(
       };
       break;
     };
-    
+
     case EstimatesActionTypes.LoadEstimate: {
       state = {
         ...state,
         estimateList: [...state.estimateList],
-        selectedEstimateLoaded: false 
+        selectedEstimateLoaded: false
       };
 
       const index = state.estimateList.findIndex(estimate => estimate.id === action.payload);
