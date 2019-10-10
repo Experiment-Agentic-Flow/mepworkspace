@@ -15,6 +15,8 @@ import { HeaderComponent } from "../../../../libs/twine-libraries/src/lib/common
 import { UserAvatarComponent } from "../../../../libs/twine-libraries/src/lib/common/UserAvatarComponent";
 import { IconButtonComponent } from "../../../../libs/twine-libraries/src/lib/common/buttons/IconButtonComponent";
 import "../../../../libs/twine-libraries/src/lib/components/extensions/ArrayExtensions";
+import { PersistConfigService } from '@hcworkspace/persist';
+import { LoggerConfigService } from '@hcworkspace/logger';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -49,16 +51,19 @@ describe('AppComponent', () => {
   beforeEach(async(() => {
 
     const storeStub = {
-      select() { return empty(); }
+      select() { return empty(); },
+      pipe() { return empty(); }
     }
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
-        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent, 
+        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent,
         SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent],
       providers: [
-        { provide: Store, useFactory: () => storeStub }
+        { provide: Store, useFactory: () => storeStub },
+        { provide: PersistConfigService, useValue: {}},
+        { provide: LoggerConfigService, useValue: {}}
       ]
     }).compileComponents();
   }));
