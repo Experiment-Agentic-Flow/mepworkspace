@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Actions, ofType, createEffect } from '@ngrx/effects';
+import { Actions, ofType, createEffect, act } from '@ngrx/effects';
 import { IssueController } from '../controllers/issue-controller';
 import { map, withLatestFrom, max } from 'rxjs/operators';
 import * as actions from '../+state/issue-ui.actions';
@@ -19,28 +19,29 @@ import { getIssueUi } from './issue-ui.selector';
 export class IssueUIEffects {
     loadIssues = createEffect(() => this.actions$.pipe(
         ofType(actions.LoadIssues),
-        withLatestFrom(this.store$.select(getIssueUi)),
-        map(([action, store]) => {
+        map((action) => {
 
-            const controllerIssues: Issue[] = this.issueController.getIssues(action.page);
-            if (controllerIssues == null) {
-                return actions.LoadIssuesFailed();
+            const issues: Issue[] = this.issueController.getIssues(action.page);
+            if (issues == null) {
+                return actions.LoadIssuesNoContent();
             }
 
-            const issues: UniqueIssue[] = [...store.issues];
-            const entityDisplayNames: EntityDisplayName[] = [...store.entityDisplayNames];
-            let issueId: number = Math.max(...issues.map(e => e.uniqueId), 0);
-
-            controllerIssues.forEach(controllerIssue => {
-                issueId++;
-
-                issues.push(this.CreateIssue(controllerIssue, issueId));
-                entityDisplayNames.push(this.CreateEntityDisplayName(controllerIssue, issueId));
-            });
-
-            return issues !== null ? actions.LoadIssuesSuccess({issues, entityDisplayNames}) : actions.LoadIssuesFailed();
+            return issues !== null ? actions.LoadEntityDisplayNames({issues}) : actions.LoadIssuesNoContent();
         })
     ));
+
+    loadEntityDisplayNames = createEffect(() => this.actions$.pipe(
+        ofType(actions.LoadEntityDisplayNames),
+        map((action) => {
+
+            const issueMap: {issue: Issue, displayName: string}[] = [];
+            action.issues.forEach(issue => {
+                issueMap.push({issue, displayName: this.issueController.getAffectedEntityDisplayName(issue)});
+            });
+            return actions.LoadIssuesSuccess({issueMap});
+        })
+    ));
+
 
     loadIssueDefinitions = createEffect(() => this.actions$.pipe(
        ofType(actions.LoadIssueDefinitions), map(action => {
@@ -56,28 +57,12 @@ export class IssueUIEffects {
                 i++;
             }
 
-            return issueDefinitions !== null ?
-             actions.LoadIssueDefinitionsSuccess({issueDefinitions}) :
-             actions.LoadIssueDefinitionsFailed();
+            return actions.LoadIssueDefinitionsSuccess({issueDefinitions});
        })
     ));
-
-    CreateIssue(controllerIssue: Issue, issueId: number): UniqueIssue  {
-        const uniqueIssue: UniqueIssue = {...controllerIssue, uniqueId: issueId };
-
-        return uniqueIssue;
-    }
-
-    CreateEntityDisplayName(controllerIssue: Issue, issueId: number): EntityDisplayName {
-        const displayName: string = this.issueController.getAffectedEntityDisplayName(controllerIssue);
-        const entityDisplayName: EntityDisplayName = {issueId, name: displayName};
-
-        return entityDisplayName;
-    }
 
     constructor(
         private readonly actions$: Actions,
         private readonly issueController: IssueController,
-        private readonly store$: Store<IssueUIState>,
     ) {}
 }

@@ -10,7 +10,7 @@ import { DisplayIssue, IssueType } from '../models/display-issue';
 import { UniqueIssue } from '../models/unique-issue';
 import { EntityDisplayName } from '../models/entity-display-name';
 
-fdescribe('DisplayIssueMapping', () => {
+describe('DisplayIssueMapping', () => {
     beforeEach(() => TestBed.configureTestingModule({}));
 
     it('should be created', () => {
