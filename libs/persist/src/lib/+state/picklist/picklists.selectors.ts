@@ -162,6 +162,11 @@ const getIsCreatingJobItem = createSelector(
   (state: PicklistsState) => state.isCreatingJobItem
 );
 
+const getIsGettingPricing = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => state.isGettingPricing
+);
+
 export const picklistsQuery = {
   getLoaded,
   getPicklistCreating,
@@ -184,5 +189,6 @@ export const picklistsQuery = {
   getNonJobItemPicklists,
   getAllJobItemPicklists,
   getCustomItemAvailable,
-  getIsCreatingJobItem
+  getIsCreatingJobItem,
+  getIsGettingPricing
 };

@@ -48,7 +48,7 @@ describe("Verify Cost Types page and table ", () => {
     })
 
     it('Click on cost type table to navigate to its respective page', () => {
-        systemLevelTables.tableRow1Submenu.click();
+        systemLevelTables.costTypeTableSubmenu.click();
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
         expect(costTypeTable.costTypesBreadCrumb.getText()).toBe(jsonCostTypesTable.costTypeTable.crumbTitle);
     });
@@ -122,12 +122,12 @@ describe("Verify Cost Types page and table ", () => {
     it('On clicking "COST TYPES" breadcrumb, it should take the user to libraries landing page with cost type row under system level table section in expanded state', () => {
         common.clickOnElement(costTypeTable.costTypesBreadCrumb);
         expect(libraries.costLibrarySectionHeader.getText()).toBe(jsonCostLibrarySectionData.headers.CLSectionHeader);
-        common.mouseMove(systemLevelTables.tableRow1Submenu);
+        common.mouseMove(systemLevelTables.costTypeTableSubmenu);
         expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
     })
 
     it('Click on cost type table to navigate to its respective page', () => {
-        systemLevelTables.tableRow1Submenu.click();
+        systemLevelTables.costTypeTableSubmenu.click();
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
         expect(costTypeTable.costTypesBreadCrumb.getText()).toBe(jsonCostTypesTable.costTypeTable.crumbTitle);
     });
@@ -708,14 +708,14 @@ describe("Verify Cost Types page and table ", () => {
     it('On clicking "COST TYPES" breadcrumb, it should take the user to libraries landing page with cost type row under system level table section in expanded state', () => {
         common.clickOnElement(costTypeTable.costTypesBreadCrumb);
         expect(libraries.costLibrarySectionHeader.getText()).toBe(jsonCostLibrarySectionData.headers.CLSectionHeader);
-        common.mouseMove(systemLevelTables.tableRow1Submenu);
+        common.mouseMove(systemLevelTables.costTypeTableSubmenu);
         expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
     })
 
     it('Make sure that the edited cost type table name gets reflected in cost types sub menu', () => {
-        expect(systemLevelTables.tableRow1Submenu.getText()).toBe(jsonCommonData.textBoxInput.inputAlphanumeric);
-        common.mouseMove(systemLevelTables.tableRow1Submenu);
-        systemLevelTables.tableRow1Submenu.click();
+        expect(systemLevelTables.costTypeTableSubmenu.getText()).toBe(jsonCommonData.textBoxInput.inputAlphanumeric);
+        common.mouseMove(systemLevelTables.costTypeTableSubmenu);
+        systemLevelTables.costTypeTableSubmenu.click();
     })
 
     it('Error message should display when user clicks cost type drop down for the newly added row before entering cost category name', () => {
@@ -819,6 +819,7 @@ describe("Verify Cost Types page and table ", () => {
         })
     })
 
+    
     
 
 })
