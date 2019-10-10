@@ -43,7 +43,7 @@ export interface WbsEntity {
   created: Date;
 }
 
-export interface WbsTypeEntities extends Array<WbsTypeEntity> {}
+export interface WbsTypeEntities extends Array<WbsTypeEntity | WbsTypeDto> {}
 
 export interface WbsEntities extends Array<WbsEntity> {}
 
@@ -75,8 +75,6 @@ export function systemwbsesReducer(
         ...state,
         wbsTypeList: action.payload,
         loaded: true,
-        selectedWbsTypes: null,
-        updated: null,
         error: null
       };
       break;
@@ -85,7 +83,6 @@ export function systemwbsesReducer(
       state = {
         ...state,
         error: action.payload,
-        selectedWbsTypes: null,
         updated: null
       };
       break;
@@ -100,10 +97,13 @@ export function systemwbsesReducer(
       break;
     }
     case SystemwbsesActionTypes.WbsTypeUpdated: {
+      let index = state.wbsTypeList.findIndex(wt => wt.id === action.payload.id);
+      state.wbsTypeList[index] = action.payload;
       state = {
         ...state,
         updated: action.payload,
-        error: null
+        error: null,
+        selectedWbsTypes: null
       };
       break;
     }
@@ -113,6 +113,18 @@ export function systemwbsesReducer(
         selectedWbsTypes: null,
         updated: null,
         error: null
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.WbsTypeDeleted: {
+      const index = state.wbsTypeList.findIndex(wt => wt.id === action.id);
+      const oldWbsTypes = [...state.wbsTypeList];
+      oldWbsTypes.splice(index, 1);
+
+      state = {
+        ...state,
+        wbsTypeList: oldWbsTypes,
+        selectedWbsTypes: null
       };
       break;
     }

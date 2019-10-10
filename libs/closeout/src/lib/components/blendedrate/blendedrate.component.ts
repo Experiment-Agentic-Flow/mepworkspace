@@ -73,24 +73,8 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
     this.saveLabor.emit(this.laborModel);
   }
 
-  activate() {
-    if (this.laborModel.rateType === LaborRateType.Crew) {
-      this.popupVisible = true;
-    }
-  }
-
   fetchOpacity() {
     return this.currentOpacity;
-  }
-
-  cancelRateSwitch(e) {
-    this.popupVisible = false;
-  }
-
-  switchLaborRate(e) {
-    this.popupVisible = false;
-    this.laborModel.rateType = LaborRateType.Blended;
-    this.saveLabor.emit(this.laborModel);
   }
 
   ngOnDestroy() {
