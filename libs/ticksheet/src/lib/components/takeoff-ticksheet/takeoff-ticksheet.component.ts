@@ -30,7 +30,7 @@ import {
   CustomSizeData,
   TakeoffFacade
 } from '@hcworkspace/persist';
-import { ContentDataService, LuckinsFittingViewModel } from '@hcworkspace/content-data';
+import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -124,6 +124,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
     public contentDataService: ContentDataService,
+    private contentDataFacade: ContentDataFacade,
     private logsFacade: LogsFacade,
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
@@ -302,7 +303,25 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.contentDataService.searchItemProvided(itemName);
     this.contentDataService.setSearchItemStatus(true);
+
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
+    
+    if(itemName && itemName.length > 0) {
+      this.contentDataFacade.setIsSearchingStatus(true);
+      this.contentDataService.showGridSpinner(true);
+      // Set off search
+      const catalogBody: DataFilter = {
+        searchWords: itemName,
+        unitsOriginID: null,
+        manufacturerID: null
+      };
+      this.contentDataFacade.loadAll(catalogBody);
+    }
+    else {
+      this.contentDataFacade.setIsSearchingStatus(false);
+      this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
+    }
+
   }
 
   loadPicklistParts() {
