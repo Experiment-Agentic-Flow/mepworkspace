@@ -16,12 +16,13 @@ import * as $ from 'jquery';
   templateUrl: './systemlevel-tables.component.html',
   styleUrls: ['./systemlevel-tables.component.scss']
 })
-export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
+export class SystemlevelTablesComponent implements OnInit {
   private myScrollContainer: ElementRef;
   @ViewChild('scroll', { static: false }) set setScrollContainer(value: ElementRef) {
     if (value) {
       this.myScrollContainer = value;
-      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener('scroll', this.onScroll);
+      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener("scroll", this.onScroll);
+      this.resetToSeletedWbs();
     }
   }
   @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
@@ -44,6 +45,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       status: true,
       elements: [
         {
+          id: '',
           name: 'Cost Type Table',
           createdBy: '',
           lastModified: '',
@@ -72,7 +74,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       type: 'units',
       status: true,
       name: 'Units',
-      elements: [{ name: 'Units Table', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/units' }]
+      elements: [{ id: '', name: 'Units Table', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/units/unitstable' }]
     }
   ];
 
@@ -94,22 +96,25 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   ngOnInit() {
     this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
     this.systemWbsesFacade.loadAllSystemWbses();
-    this.libraryTypes.forEach(element => {
-      if (element.type === 'wbs') {
-        this.systemWbses.subscribe(data => {
-          element.elements.clear();
-          data.forEach(wbs => {
-            element.elements.push({
-              id: wbs['id'],
-              name: wbs['name'],
-              createdBy: wbs['createdBy'],
-              lastModified: wbs['lastModified'],
-              action: 'newPage',
-              isOnline: wbs['isOnline'],
-              route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
-            });
+
+    this.systemWbses.subscribe(data => {
+      let libraryType = this.libraryTypes.find(element => element.type === 'wbs');
+      if (libraryType) {
+        libraryType.elements.clear();
+        data.forEach(wbs => {
+          libraryType.elements.push({
+            id: wbs['id'],
+            name: wbs['name'],
+            createdBy: wbs['createdBy'],
+            lastModified: wbs['lastModified'],
+            action: 'newPage',
+            isOnline: wbs['isOnline'],
+            route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
           });
         });
+        setTimeout(() => {
+          this.resetToSeletedWbs();
+        })
       }
     });
 
@@ -158,31 +163,38 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
-    if (this.route.snapshot.url[0] !== undefined) {
+  }
+
+  resetToSeletedWbs() {
+    if (this.route.snapshot.url[0] !== undefined && this.myScrollContainer) {
       const path = this.route.snapshot.url[0].path;
       const ltype = _.find(this.libraryTypes, function(lt) {
         return lt.type === path;
       });
       ltype.status = false;
-      if (ltype.type === 'wbs') {
-        this.setFocusOnId = 'table-name-wbs';
+      if (ltype.type === 'wbs' && ltype.elements && ltype.elements.length > 0) {
+        this.myScrollContainer.nativeElement.focus();
+        let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+          if (selectedWbsTypes && selectedWbsTypes.length > 0) {
+            let wbs = selectedWbsTypes.find(wt => wt.parentWorkBreakDownTypeId === null);
+
+            if (wbs) {
+              let element = document.getElementById('wbs' + wbs.id);
+
+              if (element) {
+                element.focus();
+              }
+            }
+          }
+
+          if (selectionSubscription) {
+            selectionSubscription.unsubscribe();
+          }
+        });
       }
     }
   }
-  public setFocusOnId: string;
 
-  ngAfterViewChecked() {
-    if (this.setFocusOnId) {
-      let id = this.setFocusOnId;
-
-      let element = document.getElementById(id);
-      if (element) {
-        this.scrollToBottom();
-        this.setFocusOnId = '';
-        element.focus();
-      }
-    }
-  }
   getMoreItems(wbsT: WbsTypeDto): DropdownItem[] {
     const available: DropdownItem[] = [];
     if (wbsT.isOnline) {
@@ -265,16 +277,12 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     $(this._keyCantRemoveModal).hide();
   }
 
-  private scrollToBottom() {
-    // Scroll to div's bottom
-    this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
-  }
-
   navigateToTable(table: any, type: string) {
     if (type === 'wbs') {
       let splitRoute = table.route.split('/');
       let selectedId = splitRoute[3];
 
+      this.systemWbsesFacade.clearSelectedWbsTypes();
       this.systemWbsesFacade.selectWbsTypes(selectedId);
     }
 
@@ -300,6 +308,13 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
 
   onScroll() {
     TwineCommon.hideDropdownOnScroll();
+  }
+
+  onKeyPress(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
   }
 }
 

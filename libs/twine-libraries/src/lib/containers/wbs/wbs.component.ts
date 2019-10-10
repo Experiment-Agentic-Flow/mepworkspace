@@ -96,27 +96,29 @@ export class WbsComponent implements OnInit {
   }
 
   addLevel() {
-    this.wbses.forEach(wbs => {
-      if (wbs.isExpanded && wbs.onExpandOrCollapse) {
-        wbs.onExpandOrCollapse();
-      }
-    })
+    if (!this.hasWbsError) {
+      this.wbses.forEach(wbs => {
+        if (wbs.isExpanded && wbs.onExpandOrCollapse) {
+          wbs.onExpandOrCollapse();
+        }
+      })
 
-    let wbs = new WbsVM();
-    wbs.workBreakDownTypeId = this.hierarchies[0].id;
-    wbs.parentWorkBreakDownId = null;
-    wbs.wbsType = this.hierarchies[0];
+      let wbs = new WbsVM();
+      wbs.workBreakDownTypeId = this.hierarchies[0].id;
+      wbs.parentWorkBreakDownId = null;
+      wbs.wbsType = this.hierarchies[0];
 
-    let wbsRow = EditingWbsRow.fromWbsVM(wbs);
-    wbsRow.levelNo = 1;
-    this.wbses.push(wbsRow);
-    this.allWbses.push(wbsRow);
+      let wbsRow = EditingWbsRow.fromWbsVM(wbs);
+      wbsRow.levelNo = 1;
+      this.wbses.push(wbsRow);
+      this.allWbses.push(wbsRow);
 
-    setTimeout(() => {
-      if (wbsRow.codeInput) {
-        wbsRow.codeInput.input.nativeElement.focus();
-      }
-    });
+      setTimeout(() => {
+        if (wbsRow.codeInput) {
+          wbsRow.codeInput.input.nativeElement.focus();
+        }
+      });
+    }
   }
 
   onWbsLevelDeleted(wbs: EditingWbsRow) {
@@ -129,7 +131,7 @@ export class WbsComponent implements OnInit {
           duplicatedLevel.nameLogic.errorCode = '';
         }
 
-        setTimeout(()=>{
+        setTimeout(() => {
           duplicatedLevel.codeInput.input.nativeElement.focus();
         })
       }

@@ -75,8 +75,6 @@ export function systemwbsesReducer(
         ...state,
         wbsTypeList: action.payload,
         loaded: true,
-        selectedWbsTypes: null,
-        updated: null,
         error: null
       };
       break;
@@ -85,7 +83,6 @@ export function systemwbsesReducer(
       state = {
         ...state,
         error: action.payload,
-        selectedWbsTypes: null,
         updated: null
       };
       break;
@@ -105,7 +102,8 @@ export function systemwbsesReducer(
       state = {
         ...state,
         updated: action.payload,
-        error: null
+        error: null,
+        selectedWbsTypes: null
       };
       break;
     }
@@ -125,7 +123,8 @@ export function systemwbsesReducer(
 
       state = {
         ...state,
-        wbsTypeList: oldWbsTypes
+        wbsTypeList: oldWbsTypes,
+        selectedWbsTypes: null
       };
       break;
     }
