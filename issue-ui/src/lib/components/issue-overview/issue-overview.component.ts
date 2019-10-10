@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, ViewChild, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DisplayIssue, IssueType } from '../../models/display-issue';
 import { IssueUIState } from '../../+state/issue-ui.states';
 import { Store, select } from '@ngrx/store';
@@ -10,6 +10,8 @@ import { LoadIssues, LoadIssueDefinitions } from '../../+state/issue-ui.actions'
 import { map } from 'rxjs/operators';
 import { DisplayIssueMapping } from '../../services/display-issue-mapping.service';
 import { getIssueUi } from '../../+state/issue-ui.selector';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-issue-overview',
@@ -19,10 +21,16 @@ import { getIssueUi } from '../../+state/issue-ui.selector';
 export class IssueOverviewComponent implements OnInit {
   issues: DisplayIssue[];
   issuePage = 0;
-  constructor(
-    private readonly storeIssues: Store<IssueUIState>,
-    private readonly displayIssueMapping: DisplayIssueMapping
-  ) {}
+  typeHeaderFilters = [{ text: 'Error', value: 1 }, { text: 'Warning', value: 2 }, { text: 'Information', value: 3 }];
+
+  @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
+  store: ArrayStore;
+  showExtendedInformation = true;
+
+  constructor(private cd: ChangeDetectorRef,
+              private readonly storeIssues: Store<IssueUIState>,
+              private readonly displayIssueMapping: DisplayIssueMapping) {
+  }
 
   ngOnInit() {
     this.storeIssues
@@ -30,15 +38,30 @@ export class IssueOverviewComponent implements OnInit {
         select(getIssueUi),
         map(e => this.displayIssueMapping.ConvertAll(e.issues, e.issueDefinitions, e.entityDisplayNames))
       ).subscribe(displayIssues => {
-        this.issues = displayIssues;
+        this.store = new ArrayStore({
+          key: 'uniqueId',
+          data: displayIssues
+        });
       });
 
     this.storeIssues.dispatch(LoadIssueDefinitions());
-    this.storeIssues.dispatch(LoadIssues({page: this.issuePage}));
+    this.storeIssues.dispatch(LoadIssues({ page: this.issuePage }));
   }
 
   loadMoreIssues() {
     this.issuePage++;
-    this.storeIssues.dispatch(LoadIssues({page: this.issuePage}));
+    this.storeIssues.dispatch(LoadIssues({ page: this.issuePage }));
+  }
+
+  onRowPrepared(e: any) {
+    if (e.rowType === 'data') {
+      e.rowElement.title = e.data.longName;
+    }
+  }
+
+  onExtendedInfoClick() {
+    this.showExtendedInformation = !this.showExtendedInformation;
+    this.cd.detectChanges();
+    this.dataGrid.instance.repaint();
   }
 }

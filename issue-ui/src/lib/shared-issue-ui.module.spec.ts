@@ -36,33 +36,31 @@ describe('SharedIssueUiModule', () => {
   it('Test forRoot method', () => {
     const expected = {
       ngModule: SharedIssueUiModule,
-      providers: [{provide: IssueController , useClass: IssueControllerMock}]
+      providers: [{ provide: IssueController, useClass: IssueControllerMock }]
     };
 
     const actual = SharedIssueUiModule.forRoot(IssueControllerMock);
 
     expect(actual).toEqual(expected);
-
   });
-});
 
-class IssueControllerMock extends IssueController {
-  getIssues(page: number): import('..').Issue[] {
-    throw new Error('Method not implemented.');
-  }  getIssueDefinitions(page: number): import('..').IssueDefinition[] {
-    throw new Error('Method not implemented.');
-  }
-  getAffectedEntityDisplayName(issue: import('..').Issue): string {
-    throw new Error('Method not implemented.');
-  }
-  onClick(issue: import('..').Issue): void {
-    throw new Error('Method not implemented.');
-  }
-  onDoubleClick(issue: import('..').Issue): void {
-    throw new Error('Method not implemented.');
-  }
+  class IssueControllerMock extends IssueController {
+    getIssues(page: number): import('..').Issue[] {
+      throw new Error('Method not implemented.');
+    } getIssueDefinitions(page: number): import('..').IssueDefinition[] {
+      throw new Error('Method not implemented.');
+    }
+    getAffectedEntityDisplayName(issue: import('..').Issue): string {
+      throw new Error('Method not implemented.');
+    }
+    onClick(issue: import('..').Issue): void {
+      throw new Error('Method not implemented.');
+    }
+    onDoubleClick(issue: import('..').Issue): void {
+      throw new Error('Method not implemented.');
+    }
 
 
-}
+  }
 
 
