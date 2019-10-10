@@ -132,28 +132,4 @@ describe('CrewrateComponent', () => {
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
-
-  it('should show popup when activate() is called with correct rate type', () => {
-    component.updatedLaborPayload.rateType = LaborRateType.Blended;
-    component.popupVisible = false;
-    component.activate();
-    expect(component.popupVisible).toBeTruthy();
-  });
-
-  it('should hide popup with cancelRateSwitch', () => {
-    component.popupVisible = true;
-    component.cancelRateSwitch({});
-    expect(component.popupVisible).toBeFalsy();
-  });
-
-  it('should update rate correctly with switchLaborRate call', () => {
-    component.popupVisible = true;
-    dummyPayload.rateType = LaborRateType.Blended;
-    component.updatedLaborPayload = dummyPayload;
-
-    spyOn(component.saveLabor, 'emit');
-    component.switchLaborRate({});
-    expect(component.popupVisible).toBeFalsy();
-    expect(component.saveLabor.emit).toHaveBeenCalledWith(dummyPayload);
-  });
 });
