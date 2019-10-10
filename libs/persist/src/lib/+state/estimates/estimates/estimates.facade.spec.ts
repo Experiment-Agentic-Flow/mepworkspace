@@ -22,6 +22,7 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY, Observable } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
+import { Currency } from './models/estimate';
 
 
 interface TestSchema {
@@ -52,7 +53,8 @@ describe('EstimatesFacade', () => {
       laborUnits: null,
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     });
   });
 
@@ -116,7 +118,7 @@ describe('EstimatesFacade', () => {
       it('should provide the selected estimate physical Drawings from state', () => {
 
         spyOn(store, 'select').and.callFake((selector) => {
-          if(selector === estimatesQuery.getSelectedEstimatePhysicalDrawings) { 
+          if(selector === estimatesQuery.getSelectedEstimatePhysicalDrawings) {
             return of(['drawing1', 'drawing2']);
           };
 
@@ -161,10 +163,10 @@ describe('EstimatesFacade', () => {
 
     it('LoadEstimate should dispatch a load estimate action', () => {
         const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-        
+
         facade.loadEstimate('estimate-id');
         const action = dispatchSpy.calls.first().args[0];
-  
+
         expect(action).toEqual(jasmine.any(LoadEstimate));
     });
 

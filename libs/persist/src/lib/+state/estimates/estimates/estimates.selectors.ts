@@ -37,7 +37,7 @@ const getSelectedEstimate = createSelector(
   getAllEstimates,
   getSelectedId,
   (estimates, id) => {
-    const result = estimates.find(it => it['id'] === id);    
+    const result = estimates.find(it => it['id'] === id);
     return result ? Object.assign({}, result) : undefined;
   }
 );
@@ -50,7 +50,7 @@ const getSelectedEstimatePhysicalDrawings = createSelector(
     else
       return []
   }
-   
+
 );
 
 const getSelectedEstimateMeasurementSystem = createSelector(
@@ -65,7 +65,7 @@ const getSelectedEstimateMeasurementSystem = createSelector(
 const getIsSelectedEstimateImperial = createSelector(
   getSelectedEstimateMeasurementSystem,
   (uom) => {
-    return uom === MeasurementSystem.UsScale ? true : false; 
+    return uom === MeasurementSystem.UsScale ? true : false;
   }
 )
 
@@ -74,6 +74,11 @@ const getEstimateLaborChangeSaving = createSelector(
   (state: EstimatesState) => {
     return state.estimateLaborChangeSaving;
   }
+);
+
+const getCurrency = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => state.currency
 );
 
 export const estimatesQuery = {
@@ -86,5 +91,6 @@ export const estimatesQuery = {
   getSelectedEstimatePhysicalDrawings,
   getSelectedEstimateMeasurementSystem,
   getIsSelectedEstimateImperial,
-  getEstimateLaborChangeSaving
+  getEstimateLaborChangeSaving,
+  getCurrency
 };
