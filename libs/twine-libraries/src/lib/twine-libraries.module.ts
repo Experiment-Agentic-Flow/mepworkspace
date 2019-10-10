@@ -47,7 +47,8 @@ export const librariesRoutes: Route[] = [
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [AuthguardService] },
   { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService] },
   { path: 'wbs', component: LibrariesComponent, canActivate: [AuthguardService] },
-  { path: 'units', component: UnitsComponent, canActivate: [AuthguardService] }
+  { path: 'units', component: LibrariesComponent, canActivate: [AuthguardService] },
+  { path: 'units/unitstable', component: UnitsComponent, canActivate: [AuthguardService] }
 ];
 
 @NgModule({
