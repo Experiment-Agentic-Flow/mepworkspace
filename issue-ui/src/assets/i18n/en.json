@@ -1,5 +1,22 @@
 {
-    "CheckForIssueButton" : "Check for Issues",
-    "CloseButton" : "Close",
-    "AffectedEntities" : "Affected entities"
+  "Button_CheckForIssue" : "Check for Issues",
+  "Button_Close" : "Close",
+  "Column_AffectedEntities" : "Affected entities",
+  "Column_Name" : "Name",
+  "ExtendedInfo_Title" : "Extended information",
+  "ExtendedInfo_NoIssueSelected" : "No issue selected",
+  "ExtendedInfo_LongName" : "Long Name",
+  "ExtendedInfo_Description" : "Description",
+  "Filter_Ok" : "Ok",
+  "Filter_Cancel" : "Cancel",
+  "Filter_EmptyValue" : "(Blanks)",
+  "GroupPanel_EmptyPanelText" : "Drag a column header here to group by that column",
+  "Group_GroupByThisColumn" : "Group by This Column",
+  "Group_GroupContinuedMessage" : "Continued from the previous page",
+  "Group_GroupContinuesMessage" : "Continues on the next page",
+  "Group_Ungroup" : "Ungroup",
+  "Group_UngroupAll" : "Ungroup All",
+  "Sorting_AscendingText" : "Sort Ascending",
+  "Sorting_DescendingText" : "Sort Descending",
+  "Sorting_ClearText" : "Clear Sorting"
 }
