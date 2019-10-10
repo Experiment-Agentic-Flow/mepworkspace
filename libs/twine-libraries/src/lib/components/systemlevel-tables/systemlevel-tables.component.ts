@@ -82,7 +82,7 @@ export class SystemlevelTablesComponent implements OnInit {
       type: 'units',
       status: true,
       name: 'Units',
-      elements: [{ id: '', name: 'Units Table', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/units' }]
+      elements: [{ id: '', name: 'Units Table', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/units/unitstable' }]
     }
   ];
 
