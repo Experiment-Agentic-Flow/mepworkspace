@@ -49,47 +49,49 @@ describe('IssueOverviewComponent', () => {
         component.loadMoreIssues();
 
         expect(spy).toHaveBeenCalledTimes(1);
-
-        it('should add title to data row', () => {
-            // Arrange
-            const longName = 'TestName';
-            const eventData = { data: { longName }, rowType: 'data', rowElement: { title: '' } };
-
-            // Act
-            component.onRowPrepared(eventData);
-
-            // Assert
-            expect(eventData.rowElement.title).toBe(longName);
-        });
-
-        it('should not add title to non data rows', () => {
-            // Arrange
-            const eventData = { data: { longName: 'TestName', rowType: 'header' }, rowElement: { title: 'default' } };
-
-            // Act
-            component.onRowPrepared(eventData);
-
-            // Assert
-            expect(eventData.rowElement.title).toBe('default');
-        });
-
-        it('should toggle extended data panel', () => {
-            // Arrange
-            const detectChangesSpy = spyOn((component as any).cd, 'detectChanges');
-            const repaintSpy = spyOn(component.dataGrid.instance, 'repaint');
-
-            // Act
-            const isExpanded = component.showExtendedInformation;
-            component.onExtendedInfoClick();
-
-            // Assert
-            expect(component.showExtendedInformation).toBe(!isExpanded);
-            expect(detectChangesSpy).toHaveBeenCalled();
-            expect(repaintSpy).toHaveBeenCalled();
-        });
     });
 
-    @Pipe({ name: 'translate' })
+    it('should add title to data row', () => {
+        // Arrange
+        const longName = 'TestName';
+        const eventData = { data: { longName }, rowType: 'data', rowElement: { title: '' } };
+
+        // Act
+        component.onRowPrepared(eventData);
+
+        // Assert
+        expect(eventData.rowElement.title).toBe(longName);
+    });
+
+    it('should not add title to non data rows', () => {
+        // Arrange
+        const eventData = { data: { longName: 'TestName', rowType: 'header' }, rowElement: { title: 'default' } };
+
+        // Act
+        component.onRowPrepared(eventData);
+
+        // Assert
+        expect(eventData.rowElement.title).toBe('default');
+    });
+
+    it('should toggle extended data panel', () => {
+        // Arrange
+        const detectChangesSpy = spyOn((component as any).cd, 'detectChanges');
+        const repaintSpy = spyOn(component.dataGrid.instance, 'repaint');
+
+        // Act
+        const isExpanded = component.showExtendedInformation;
+        component.onExtendedInfoClick();
+
+        // Assert
+        expect(component.showExtendedInformation).toBe(!isExpanded);
+        expect(detectChangesSpy).toHaveBeenCalled();
+        expect(repaintSpy).toHaveBeenCalled();
+    });
+
+});
+
+@Pipe({ name: 'translate' })
     export class TranslatePipeMock implements PipeTransform {
         public name = 'translate';
 
@@ -97,4 +99,3 @@ describe('IssueOverviewComponent', () => {
             return query;
         }
     }
-
