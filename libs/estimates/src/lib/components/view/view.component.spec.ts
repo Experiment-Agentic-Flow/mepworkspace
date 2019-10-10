@@ -1,5 +1,5 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel, Currency } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -63,7 +63,7 @@ describe('ViewComponent', () => {
       saveEstimates() { },
     };
 
-  
+
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
@@ -159,7 +159,7 @@ describe('ViewComponent', () => {
     expect(component.isCreateEstimatePopupVisible$).toBeUndefined();
   });
 
- 
+
   it('should set popup visible to false when onEstimateDuplicate() is called', () => {
     const service: EstimatesFacade = TestBed.get(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(false);
@@ -254,7 +254,8 @@ describe('ViewComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
     const index = 1;
 
@@ -262,7 +263,7 @@ describe('ViewComponent', () => {
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
 
     component.selectEstimate("1");
-    
+
     expect(estimateFacadeStub.selectedEstimates$).toBeTruthy();
     component.selectedEstimate = estimate;
     component.selectedIndex = index;

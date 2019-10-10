@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency } from '@hcworkspace/persist';
 import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -72,7 +72,8 @@ describe('NewestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
 
     const allEstimates = [est];
@@ -110,7 +111,8 @@ describe('NewestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
 
     const allEstimates = [est];
@@ -133,7 +135,7 @@ describe('NewestimateComponent', () => {
   }));
 
   it('should validate CallBack Estimate date is in range when adding a newestimate', async(() => {
-    
+
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
 
@@ -155,10 +157,11 @@ describe('NewestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
     const allEstimates = [est];
-    
+
     fixture.detectChanges();
 
     component.alive = true;
@@ -198,11 +201,12 @@ describe('NewestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
 
     const allEstimates = [est];
-   
+
     fixture.detectChanges();
 
     component.alive = true;
@@ -247,16 +251,17 @@ describe('NewestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
-        
+
     const allEstimates = [est];
     fixture.detectChanges();
 
     component.alive = true;
     component.estimateViewModel = est;
     const facadeStub = TestBed.get(EstimatesFacade);
-   
+
     const loadedHot = hot('-a', { a: true });
     spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
 
@@ -279,7 +284,7 @@ describe('NewestimateComponent', () => {
     fixture.detectChanges();
 
     component.estimateViewModel = new EstimateViewModel('smokey');
- 
+
     component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
