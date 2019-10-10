@@ -1,8 +1,8 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { hot, cold } from '@nrwl/nx/testing';
-import { Observable, ReplaySubject } from 'rxjs';
+import { hot } from '@nrwl/nx/testing';
+import { Observable } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { IssueUIEffects } from './issue-ui.effects';
 import { IssueUIState } from './issue-ui.states';
