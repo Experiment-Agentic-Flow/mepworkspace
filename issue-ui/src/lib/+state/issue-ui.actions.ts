@@ -6,6 +6,7 @@ import { createAction, props } from '@ngrx/store';
 import { IssueDefinition } from '../models/issue-definition';
 import { UniqueIssue } from '../models/unique-issue';
 import { EntityDisplayName } from '../models/entity-display-name';
+import { Issue } from '../..';
 
 /**
  * Issue actions
@@ -15,13 +16,18 @@ export const LoadIssues = createAction(
     props<{page: number}>()
 );
 
-export const LoadIssuesFailed = createAction(
-    'LoadIssuesFailed'
+export const LoadEntityDisplayNames = createAction(
+    'LoadEntityDisplayNames',
+    props<{issues: Issue[]}>()
+);
+
+export const LoadIssuesNoContent = createAction(
+    'LoadIssuesNoContent'
 );
 
 export const LoadIssuesSuccess = createAction(
     'LoadIssuesSuccess',
-     props<{issues: UniqueIssue[], entityDisplayNames: EntityDisplayName[] }>()
+     props<{ issueMap: {issue: Issue, displayName: string}[] }>()
 );
 
 /**
@@ -32,8 +38,8 @@ export const LoadIssueDefinitions = createAction(
     'LoadIssueDefinitions'
 );
 
-export const LoadIssueDefinitionsFailed = createAction(
-    'LoadIssueDefinitionsFailed'
+export const LoadIssueDefinitionsNoContent = createAction(
+    'LoadIssueDefinitionsNoContent'
 );
 
 export const LoadIssueDefinitionsSuccess = createAction(
