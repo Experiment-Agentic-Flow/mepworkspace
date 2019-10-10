@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { BusyDirective } from 'libs/utils-common/src/lib/directives/busy.directive';
 import { ContentDataService } from '../../services/content-data.service';
+import { hot, getTestScheduler } from 'jasmine-marbles';
 
 describe('DataGridComponent', () => {
   let component: DataGridComponent;
@@ -23,7 +24,7 @@ describe('DataGridComponent', () => {
       return;
     },
     get allContentData$() {
-      return of([]);
+      return hot("^a--b", {a: [], b: []});
     },
     get selectedContentData$() {
       return;
@@ -172,11 +173,15 @@ describe('DataGridComponent', () => {
   });
 
   it('should display text "No results found" when results.length = 0', () => {
+
     const service = TestBed.get(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
     fixture.detectChanges();
 
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
@@ -193,6 +198,9 @@ describe('DataGridComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
   });
 
@@ -205,6 +213,9 @@ describe('DataGridComponent', () => {
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
     fixture.detectChanges();
 
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);

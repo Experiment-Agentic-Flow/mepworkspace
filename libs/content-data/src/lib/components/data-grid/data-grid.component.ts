@@ -20,6 +20,7 @@ export class DataGridComponent implements OnInit {
   gridColumns$ = this.contentDataFacade.gridColumns$;
   searchingGrid$ = this.contentDataFacade.isSearchingStatus$;
   itemDetails: LuckinsFittingViewModel;
+  firstInit: boolean = true;
 
   constructor(
     public sanitizer: DomSanitizer,
@@ -33,9 +34,17 @@ export class DataGridComponent implements OnInit {
     this.searchResults$
       .pipe(
         map(results => {
-          this.contentDataService.showGridSpinner(false);
+          if(!this.firstInit) {
+            this.contentDataService.showGridSpinner(false);
+          }
+
           if (results == null || results.length == 0) {
-            this.contentDataService.setNoDataGridText('No results found');
+            if(this.firstInit) {
+              this.firstInit = false;
+            }
+            else {
+              this.contentDataService.setNoDataGridText('No results found');
+            }
           }
         }),
         switchMap(() =>

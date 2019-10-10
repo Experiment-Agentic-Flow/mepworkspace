@@ -4,6 +4,7 @@ import { Storage, AppState } from './+state/app.reducer';
 import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable } from 'rxjs';
+import { CredentialService } from '@hcworkspace/persist';
 
 @Component({
   selector: 'twine-root',
@@ -16,18 +17,23 @@ export class AppComponent implements OnInit {
   menuData= null;
   menuItems: any[]= null;
   showBusy$: Observable<boolean>;
-  menuWidth = '256px';
 
-  clickMenuExpandCollapse()
-  {
+  isMenuExpanded = true;
+  menuWidths = ['256px', '48px'];
+  menuWidth = this.menuWidths[0];
+
+  clickMenuExpandCollapse() {
     //toggle menu width
-    if (this.menuWidth == '256px')
-      this.menuWidth = '48px';
+    this.isMenuExpanded = !this.isMenuExpanded;
+
+    if (this.isMenuExpanded)
+      this.menuWidth = this.menuWidths[0];
     else
-      this.menuWidth = '256px';
+      this.menuWidth = this.menuWidths[1];
   }
 
   constructor(
+    private readonly credentialsService: CredentialService,
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>
@@ -84,4 +90,8 @@ export class AppComponent implements OnInit {
 
   // This module's modal paths
   private static modalPaths = ["libraries/costs/create", "libraries/wbs/create"];
+
+  signOut() {
+    this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
+  }
 }
