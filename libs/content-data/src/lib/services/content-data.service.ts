@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
-import { switchMap, catchError, take, takeUntil } from 'rxjs/operators';
+import { switchMap, catchError, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
@@ -11,8 +11,6 @@ import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworksp
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { DataFilter } from '../models/data-filter.model';
-import { Actions, ofType } from '@ngrx/effects';
-import { ContentDataActionTypes } from '../+state/content-data.actions';
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +21,6 @@ export class ContentDataService {
     private luckinsSearchService: LuckinsSearchService,
     private contentDataStateService: StateService,
     private logsFacade: LogsFacade,
-    private actions$: Actions
   ) {}
 
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
