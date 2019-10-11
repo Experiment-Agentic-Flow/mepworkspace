@@ -60,18 +60,16 @@ export class FiltersComponent implements OnInit {
         const d1SortingValue = diam[readD1];
         const d1Value = diam[readD1Description];
 
-        //if (d1SortingValue && d1Value) {
-        const value = {
-          value: d1Value,
-          sortingValue: d1SortingValue
-        };
-        console.log(value);
-        diametersSet.addValue(value);
-        //}
+        if (d1SortingValue && d1Value) {
+          const value = {
+            value: d1Value,
+            sortingValue: d1SortingValue
+          };
+          diametersSet.addValue(value);
+        }
       });
 
-      this.diameters = Array.from(diametersSet);
-      console.log(this.diameters);
+      this.diameters = Array.from(diametersSet.sort());
       this.groupDiams(this.diameters);
 
       this.fromUngroupedData = new DataSource({
@@ -79,7 +77,7 @@ export class FiltersComponent implements OnInit {
           data: this.diameters,
           key: 'value'
         }),
-        group: 'type'
+        group: [{ getter: 'type', desc: true }]
       });
     });
   }
@@ -93,14 +91,6 @@ export class FiltersComponent implements OnInit {
         element.type = 'Milimeters';
       }
     });
-    console.log(diameters);
-    diameters.sort((a, b) =>
-      a.sortingValue < b.sortingValue
-        ? -1
-        : a.sortingValue > b.sortingValue
-        ? 1
-        : 0
-    );
   }
 
   /**
