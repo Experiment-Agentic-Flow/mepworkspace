@@ -68,7 +68,7 @@
               <div id="type-delete" class="flex-column align-self-center"
                 style="color: #6A6976;	font-size: 12px; margin: 0px 18px 0px 20px;">Type "delete" to confirm </div>
               <div id="delete-text" class="flex-column"><input type="text" #deleteInput class="delete-textinput"
-                  [(ngModel)]="deleteText"></div>
+                  [(ngModel)]="deleteText">{{ deleteInput.focus() }}</div>
             </div>
 
             <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">

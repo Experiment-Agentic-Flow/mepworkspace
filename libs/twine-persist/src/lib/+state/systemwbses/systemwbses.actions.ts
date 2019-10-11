@@ -75,7 +75,6 @@ export class SelectWbsTypes implements Action{
 
 export class ClearSelectedWbsTypes implements Action{
   readonly type = SystemwbsesActionTypes.ClearSelectedWbsTypes;
-  constructor() {}
 }
 
 export class DeleteWbsType implements Action {

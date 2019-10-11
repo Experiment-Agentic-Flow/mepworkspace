@@ -14,17 +14,28 @@ import { FormsModule } from '@angular/forms';
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
     return of([]);
-    },
-    loadAllSystemWbses() {},
-}
+  },
+  get error$() {
+    return of([]);
+  },
+  clearSelectedWbsTypes() {},
+  loadAllSystemWbses() {}
+};
 describe('SystemlevelTablesComponent', () => {
   let component: SystemlevelTablesComponent;
   let fixture: ComponentFixture<SystemlevelTablesComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SystemlevelTablesComponent],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, FormsModule, HttpClientModule,StoreModule.forRoot({})],
+      declarations: [SystemlevelTablesComponent],
+      imports: [
+        RouterTestingModule,
+        MatIconModule,
+        TwineCommonModule,
+        FormsModule,
+        HttpClientModule,
+        StoreModule.forRoot({})
+      ],
       providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
     }).compileComponents();
   }));
@@ -39,23 +50,22 @@ describe('SystemlevelTablesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it("should display required section UI items", () => {
+  it('should display required section UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
-    let elementBsDropdown = helper.getElementById("new-library-text-button");
+    let elementBsDropdown = helper.getElementById('new-library-text-button');
     expect(elementBsDropdown.textContent).toContain(component.menuItems[0].text);
     expect(elementBsDropdown.textContent).toContain(component.menuItems[1].text);
     expect(elementBsDropdown.textContent).toContain(component.menuItems[2].text);
     expect(elementBsDropdown.textContent).toContain(component.menuItems[3].text);
     expect(elementBsDropdown.textContent).toContain(component.menuItems[4].text);
-    expect(elementBsDropdown.textContent).toContain(component.getElementText("Generic_NewTable"));
+    expect(elementBsDropdown.textContent).toContain(component.getElementText('Generic_NewTable'));
 
-    let sectionTitle = helper.getElementById("system-level-tables");
+    let sectionTitle = helper.getElementById('system-level-tables');
     expect(sectionTitle.textContent).toContain(component.nomenclature.title);
- });
+  });
 
- it('should have required UI items', () => {
-  const helper = new TestHelper(fixture.debugElement);
-  helper.mustHaveIds([ "grid-icon-button"]);
-});
-
+  it('should have required UI items', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds(['grid-icon-button']);
+  });
 });
