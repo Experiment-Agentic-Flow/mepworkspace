@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Direct Labor Calculations Line Totals', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,23 +29,18 @@ describe('Closeout Labor Direct Labor Calculations Line Totals', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have a Total($) for Foreman labor = 4.46',
-        () => {
-            
-            // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+        async () => {
 
-            closeoutHelper.closeoutLaborDirectLaborCalculationsLineTotals();
+            await closeoutHelper.closeoutLaborDirectLaborCalculationsLineTotals();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsLineTotals()).toBe('4.46');
+            expect(await closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsLineTotals()).toBe('4.46');
              
     });
 
@@ -52,7 +49,6 @@ describe('Closeout Labor Direct Labor Calculations Line Totals', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-calculations-line-totals.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

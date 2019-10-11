@@ -8,20 +8,21 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Remove System', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let systemsHelper = new SystemsHelper();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
-        systemsHelper.addSystemRemoveSystem();
+        await systemsHelper.addSystemRemoveSystem();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -30,35 +31,29 @@ describe('Add System Remove System', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should Add System Potable Water Cold and then remove it',
-        () => {
-            
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+        async () => {
 
             // only the default Job Items should be present
             let numberOfSystems = 1;
 
-            expect(systemsHelper.verifyAddSystemRemoveSystem()[0]).toBe(numberOfSystems);
+            let result1 = await systemsHelper.verifyAddSystemRemoveSystem();
+            expect(result1[0]).toBe(numberOfSystems);
              
     });
 
     it('Test02 should have default system Job Items',
-        () => {
-            
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+        async () => {
 
             // after cancel the only system that should be displayed is Job Items
-            expect(systemsHelper.verifyAddSystemRemoveSystem()[1]).toBe('Job Items');
+            let result2 = await systemsHelper.verifyAddSystemRemoveSystem();
+            expect(result2[1]).toBe('Job Items');
              
     });
 
@@ -79,8 +74,6 @@ describe('Add System Remove System', () => {
         suiteDone: function() {
 
             let specFileName = 'add-system-remove-system.e2e-spec.ts';
-
-            let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 

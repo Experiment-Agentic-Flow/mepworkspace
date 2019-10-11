@@ -7,18 +7,20 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 
 describe('Add System Color picker', () => {
+    
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-    beforeAll(() => {
+    beforeAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToAddSystem();
+        await hcui_navigationHelperUtil.navigateToAddSystem();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,24 +29,19 @@ describe('Add System Color picker', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should change the color for Potable Water Cold to Navy Blue',
-        () => {
+        async () => {
             
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
-
-            systemsHelper.addSystemColor();
+            await systemsHelper.addSystemColor();
 
             // rgba(0, 11, 105, 1) = Navy Blue
-            expect(systemsHelper.verifyAddSystemColor()).toBe('rgba(0, 11, 105, 1)');
+            expect(await systemsHelper.verifyAddSystemColor()).toBe('rgba(0, 11, 105, 1)');
              
     });
     
@@ -53,7 +50,6 @@ describe('Add System Color picker', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'add-system-color-picker.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);
