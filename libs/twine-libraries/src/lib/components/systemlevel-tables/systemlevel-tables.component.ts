@@ -1,11 +1,4 @@
-import {
-  Component,
-  OnInit,
-  Input,
-  AfterViewChecked,
-  ViewChild,
-  ElementRef
-} from '@angular/core';
+import { Component, OnInit, Input, AfterViewChecked, ViewChild, ElementRef } from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -16,8 +9,7 @@ import { MoreKeys } from '../../common/MoreMenuComponent';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TwineCommon } from '../../utils/common/common';
-import { SnackbarService } from '../../common/snackbar/SnackbarService';
-import * as $ from "jquery";
+import * as $ from 'jquery';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -30,7 +22,7 @@ export class SystemlevelTablesComponent implements OnInit {
     if (value) {
       this.myScrollContainer = value;
       (this.myScrollContainer.nativeElement as HTMLElement).addEventListener("scroll", this.onScroll);
-      this.resetToSeletedWbs();
+      this.resetToSelectedWbs();
     }
   }
   @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
@@ -46,7 +38,7 @@ export class SystemlevelTablesComponent implements OnInit {
   getElementText = LocalizationManager.getElementText;
   deleteText: string = '';
 
-  libraryTypes = [
+  libraryTypes: LibraryType[] = [
     {
       type: 'cost',
       name: 'Cost Types',
@@ -58,7 +50,8 @@ export class SystemlevelTablesComponent implements OnInit {
           createdBy: '',
           lastModified: '',
           action: 'newPage',
-          route: '/libraries/cost/costtypetable'
+          route: '/libraries/cost/costtypetable',
+          isOnline: false
         }
       ]
     },
@@ -66,23 +59,23 @@ export class SystemlevelTablesComponent implements OnInit {
       type: 'wbs',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
-      elements: [
-        {
-          id: '',
-          name: 'WBS',
-          createdBy: '',
-          lastModified: '',
-          action: 'newPage',
-          route: '/libraries/wbs',
-          isOnline: false
-        }
-      ]
+      elements: []
     },
     {
       type: 'units',
       status: true,
       name: 'Units',
-      elements: [{ id: '', name: 'Units Table', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/units/unitstable' }]
+      elements: [
+        {
+          id: '',
+          name: 'Units Table',
+          createdBy: '',
+          lastModified: '',
+          action: 'newPage',
+          route: '/libraries/units/unitstable',
+          isOnline: false
+        }
+      ]
     }
   ];
 
@@ -96,36 +89,50 @@ export class SystemlevelTablesComponent implements OnInit {
   ];
   systemWbses: any;
   wbs: any;
+  isResetedToSelectedRow: boolean = false;
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade,
-    private readonly _snackbarService: SnackbarService
-  ) { }
+    private systemWbsesFacade: SystemwbsesFacade
+  ) {}
   ngOnInit() {
-    this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
-    this.systemWbsesFacade.loadAllSystemWbses();
-
-    this.systemWbses.subscribe(data => {
-      let libraryType = this.libraryTypes.find(element => element.type === 'wbs');
-      if (libraryType) {
-        libraryType.elements.clear();
-        data.forEach(wbs => {
-          libraryType.elements.push({
-            id: wbs['id'],
-            name: wbs['name'],
-            createdBy: wbs['createdBy'],
-            lastModified: wbs['lastModified'],
-            action: 'newPage',
-            isOnline: wbs['isOnline'],
-            route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
+    this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
+      if (data && data.length > 0) {
+        let libraryType = this.libraryTypes.find(element => element.type === 'wbs');
+        if (libraryType) {
+          let elements: LibraryElement[] = [];
+          data.forEach(wbs => {
+            elements.push({
+              id: wbs['id'],
+              name: wbs['name'],
+              createdBy: wbs['createdBy'],
+              lastModified: wbs['lastModified'].toString(),
+              action: 'newPage',
+              isOnline: wbs['isOnline'],
+              route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
+            });
           });
-        });
-        setTimeout(() => {
-          this.resetToSeletedWbs();
-        })
+
+          libraryType.elements = elements;
+
+          setTimeout(() => {
+            if (this.route.snapshot.url[0] != null && this.route.snapshot.url[0].path === 'wbs') {
+              this.isResetedToSelectedRow = false;
+              this.resetToSelectedWbs();
+            }
+          })
+        }
       }
     });
+
+    this.systemWbsesFacade.error$.subscribe(error => {
+      if (error != null) {
+        $(this._keyCantRemoveModal).show();
+        this.systemWbsesFacade.clearSelectedWbsTypes();
+      }
+    });
+
+    this.systemWbsesFacade.loadAllSystemWbses();
 
     let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
     item.action = () => {
@@ -167,30 +174,42 @@ export class SystemlevelTablesComponent implements OnInit {
     this.menuItems.push(item);
   }
 
-  resetToSeletedWbs() {
-    if (this.route.snapshot.url[0] !== undefined && this.myScrollContainer) {
+  resetToSelectedWbs() {
+    if (this.route.snapshot.url[0] != null && this.myScrollContainer && !this.isResetedToSelectedRow) {
       const path = this.route.snapshot.url[0].path;
       const ltype = this.libraryTypes.find(lt => lt.type === path);
       ltype.status = false;
-      if (ltype.type === 'wbs' && ltype.elements && ltype.elements.length > 0) {
-        this.myScrollContainer.nativeElement.focus();
-        let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
-          if (selectedWbsTypes && selectedWbsTypes.length > 0) {
-            let wbs = selectedWbsTypes.find(wt => wt.parentWorkBreakDownTypeId === null);
+      this.myScrollContainer.nativeElement.focus();
 
-            if (wbs) {
-              let element = document.getElementById('wbs' + wbs.id);
+      if (ltype.type === 'wbs') {
+        if (ltype.elements && ltype.elements.length > 0) {
+          let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+            if (selectedWbsTypes && selectedWbsTypes.length > 0) {
+              let wbs = selectedWbsTypes.find(wt => wt.parentWorkBreakDownTypeId === null);
 
-              if (element) {
-                element.focus();
+              if (wbs) {
+                let element = document.getElementById('wbs' + wbs.id);
+
+                if (element) {
+                  element.focus();
+                  this.isResetedToSelectedRow = true;
+                }
               }
             }
-          }
 
-          if (selectionSubscription) {
-            selectionSubscription.unsubscribe();
-          }
-        });
+            if (selectionSubscription) {
+              selectionSubscription.unsubscribe();
+            }
+          });
+        }
+      }
+      else {
+        let element = document.getElementById(ltype.type);
+
+        if (element) {
+          element.focus();
+          this.isResetedToSelectedRow = true;
+        }
       }
     }
   }
@@ -225,6 +244,7 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   private _keyCantDeleteModal: string = '#cantDeleteModal';
+  private readonly _keyCantRemoveModal = '#cantRemoveModal';
 
   //To display popup
   showDeletePopup(wbsType: WbsTypeDto) {
@@ -247,10 +267,8 @@ export class SystemlevelTablesComponent implements OnInit {
   //Enable or disable delete button in the popup
   get deleteButtonDisabled() {
     // TODO: LOC
-    if (this.value == 'delete')
-      return false;
-    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '')
-      return true;
+    if (this.value == 'delete') return false;
+    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '') return true;
   }
 
   // To hold value from inputs
@@ -261,25 +279,21 @@ export class SystemlevelTablesComponent implements OnInit {
     this.deleteText = val;
   }
 
-  get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
-
-  // Also used as snackbar id
-  static readonly constRouter = "Wbs";
+  get hasValue(): boolean {
+    return this.value != undefined && this.value.length > 0;
+  }
 
   //Deleting Wbs Type
   deleteWbsType(wbsType: WbsTypeDto) {
     if (this.deleteText.toLowerCase() == 'delete') {
       this.systemWbsesFacade.deleteWbsType(wbsType.id);
-      this.deleteText = "";
+      this.deleteText = '';
     }
     this.hideDeletePopup();
-    this.showSnackbar("SystemLevelTablesComponent_WbsTypeDeleted", [], SnackbarEntryActionType.None, undefined);
   }
 
-
-  // Snackbar stuff
-  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
-    this._snackbarService.show(SystemlevelTablesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
+  cancelDelete() {
+    $(this._keyCantRemoveModal).hide();
   }
 
   navigateToTable(table: any, type: string) {
@@ -329,13 +343,19 @@ enum WbsMoreKeys {
   deleteWbsType = 'delete'
 }
 
-export enum SnackbarEntryActionType {
-  None,
-  Undo,
-  Retry
+export class LibraryType {
+  type: string;
+  status: boolean;
+  name: string;
+  elements: LibraryElement[];
 }
 
-export enum SnackbarEntryMessageType {
-  Success,
-  Error
+export class LibraryElement {
+  id: string;
+  name: string;
+  createdBy: string;
+  lastModified: string;
+  action: string;
+  route: string;
+  isOnline: boolean;
 }

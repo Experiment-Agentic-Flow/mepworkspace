@@ -1,5 +1,4 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
@@ -8,7 +7,6 @@ import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { Key } from 'wijmo/wijmo';
-import { Subscription } from 'rxjs';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 
 @Component({
@@ -29,6 +27,7 @@ export class WbsItemRowComponent implements OnInit {
       this.wbs.nameLogic.validateKey = () => this.validateNameKey();
       this.wbs.codeLogic.validateBlur = () => this.validateCodeBlur();
       this.wbs.nameLogic.validateBlur = () => this.validateNameBlur();
+      this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
     }
   }
   @Input() allWbses: EditingWbsRow[];
@@ -60,10 +59,19 @@ export class WbsItemRowComponent implements OnInit {
   public wbsCodeMinLength = WbsDto.constraints.code.maxLength;
 
   moreItems: DropdownItem[] = [];
-  deleteText: string = '';
+  _deleteText: string = '';
+
+  get deleteText(): string {
+    return this._deleteText.trim();
+  }
+  set deleteText(value: string) {
+    this._deleteText = value;
+  }
+
   enableOrDisableLevel: boolean = false;
   lastModified: Date;
   lastModifiedBy: string;
+  backgroundColor: string;
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
     // Mock units data
@@ -158,7 +166,7 @@ export class WbsItemRowComponent implements OnInit {
 
   validateCodeKey(): boolean {
     this.wbs.dirty = true;
-    this.hasDuplication('code');
+    this.hasDuplication();
 
     if (this.wbs.codeLogic.value != null && this.wbs.codeLogic.value.length > this.wbsCodeMaxLength) {
       this.wbs.codeLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
@@ -180,7 +188,7 @@ export class WbsItemRowComponent implements OnInit {
 
   validateNameKey(): boolean {
     this.wbs.dirty = true;
-    this.hasDuplication('name');
+    this.hasDuplication();
 
     if (this.wbs.nameLogic.value != null && this.wbs.nameLogic.value.length > this.wbsDescriptionMaxLength) {
       this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
@@ -239,19 +247,7 @@ export class WbsItemRowComponent implements OnInit {
     this.wbs.isRowSelected = false;
   }
 
-  get toolTipWbsDescription() {
-    return this.wbs.name || '';
-  }
-
-  get toolTipWbsCode() {
-    return this.wbs.code || '';
-  }
-
-  get isNewRow(): boolean {
-    return this.wbs == null || this.wbs.isNewParentWbs;
-  }
-
-  hasDuplication(field: string): boolean {
+  hasDuplication(): boolean {
     let wbses: EditingWbsRow[];
 
     if (this.wbs.editingWbsRowParent != null) {
@@ -264,7 +260,7 @@ export class WbsItemRowComponent implements OnInit {
     if (this.wbs.isDuplicated) {
       let wbs = wbses.find(w => w.isDuplicated);
       if (wbs) {
-        if (this.checkDuplication(wbs, field)) {
+        if (this.checkDuplication(wbs)) {
           return true;
         }
       }
@@ -273,18 +269,18 @@ export class WbsItemRowComponent implements OnInit {
       }
     }
 
-    return wbses.any(w => this.checkDuplication(w, field));
+    return wbses.any(w => this.checkDuplication(w));
   }
 
-  checkDuplication(wbs: EditingWbsRow, field: string): boolean {
-    if (this.wbs.codeLogic.value === wbs.codeLogic.value) {
+  checkDuplication(wbs: EditingWbsRow): boolean {
+    if ((!wbs.codeLogic.hasError || wbs.codeLogic.errorCode === 'FieldDataError_WbsItemCodeAlreadyExists') && this.wbs.codeLogic.value === wbs.codeLogic.value) {
       if (this.wbs.codeLogic.value !== '') {
         this.wbs.isDuplicated = wbs.isDuplicated = true;
         this.wbs.codeLogic.errorCode = wbs.codeLogic.errorCode = 'FieldDataError_WbsItemCodeAlreadyExists';
         return true;
       }
       else {
-        if (this.wbs.nameLogic.value === wbs.nameLogic.value) {
+        if ((!wbs.nameLogic.hasError || wbs.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists') && this.wbs.nameLogic.value === wbs.nameLogic.value) {
           this.wbs.isDuplicated = wbs.isDuplicated = true;
           this.wbs.nameLogic.errorCode = wbs.nameLogic.errorCode = 'FieldDataError_WbsItemDescriptionAlreadyExists';
           return true;
@@ -311,38 +307,26 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   getBackgroundColor(levelNo: number): string {
-    if (this.wbs.isRowSelected || ((this.isNewRow || this.wbs.wbsHasError) && !this.isDisabled)) {
-      return 'white';
-    } else {
-      switch (levelNo) {
-        case 1:
-          return '#E0E0E0';
-        case 2:
-          return '#E5E5E5';
-        case 3:
-          return '#E8E8E8';
-        case 4:
-          return '#F0F0F0';
-        case 5:
-          return '#F5F5F5';
-        case 6:
-          return '#F8F8F8';
-        case 7:
-          return '#FFFFFF';
-      }
-    }
-  }
-
-  get borderBottom() {
-    if (this.isNewRow) {
-      return 'none';
-    } else {
-      return null;
+    switch (levelNo) {
+      case 1:
+        return '#E0E0E0';
+      case 2:
+        return '#E5E5E5';
+      case 3:
+        return '#E8E8E8';
+      case 4:
+        return '#F0F0F0';
+      case 5:
+        return '#F5F5F5';
+      case 6:
+        return '#F8F8F8';
+      case 7:
+        return '#FFFFFF';
     }
   }
 
   addChildLevels() {
-    if (this.isNewRow || this.wbs.wbsHasError || this.isDisabled) return;
+    if (this.wbs.isNewParentWbs || this.wbs.wbsHasError || this.isDisabled) return;
 
     this.childLevels.emit();
   }
