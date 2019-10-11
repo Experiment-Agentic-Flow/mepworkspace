@@ -3,18 +3,20 @@
  */
 
 import { Component, OnInit } from '@angular/core';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
+import { Store, select } from '@ngrx/store';
 
 import {
   Manufacturer,
   FilterItem,
   Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { Store, select } from '@ngrx/store';
+
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import { readD1Description, readD1 } from 'libs/ps/util/src/lib/util-data';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
+
 import '@contentselectorworkspacenew/shared/set-extend';
 
 @Component({
@@ -27,7 +29,7 @@ export class FiltersComponent implements OnInit {
 
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
-  diameters = new Array<Value>();
+  groupedDiameters: DataSource;
 
   currentCategory: FilterItem;
   currentManufacturers = new Array<string>();
@@ -37,7 +39,7 @@ export class FiltersComponent implements OnInit {
   searchExprOption: any = 'name';
   searchTimeoutOption = 200;
   minSearchLengthOption = 0;
-  fromUngroupedData: DataSource;
+
   ngOnInit() {
     this.filtersStore.dispatch(fromPSShellAction.initiliazeFilters());
 
@@ -69,27 +71,9 @@ export class FiltersComponent implements OnInit {
         }
       });
 
-      this.diameters = Array.from(diametersSet.sort());
-      this.groupDiams(this.diameters);
-
-      this.fromUngroupedData = new DataSource({
-        store: new ArrayStore({
-          data: this.diameters,
-          key: 'value'
-        }),
-        group: [{ getter: 'type', desc: true }]
-      });
-    });
-  }
-  groupDiams(diameters: Array<Value>) {
-    diameters.forEach(element => {
-      if (element.value && element.value.toUpperCase().includes('DN')) {
-        element.type = 'DN';
-      } else if (element.value && element.value.includes("''")) {
-        element.type = 'Inches';
-      } else {
-        element.type = 'Milimeters';
-      }
+      this.groupedDiameters = this.groupDiameters(
+        Array.from(diametersSet.sort())
+      );
     });
   }
 
@@ -130,5 +114,29 @@ export class FiltersComponent implements OnInit {
         })
       );
     }
+  }
+
+  /**
+   * Groups diameters
+   * @param diameters from state
+   */
+  private groupDiameters(diameters: Array<Value>): DataSource {
+    diameters.forEach(element => {
+      if (element.value && element.value.toUpperCase().includes('DN')) {
+        element.type = 'DN';
+      } else if (element.value && element.value.includes("''")) {
+        element.type = 'Inches';
+      } else {
+        element.type = 'Milimeters';
+      }
+    });
+
+    return new DataSource({
+      store: new ArrayStore({
+        data: diameters,
+        key: 'value'
+      }),
+      group: [{ getter: 'type', desc: true }]
+    });
   }
 }

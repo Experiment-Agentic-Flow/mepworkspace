@@ -50,7 +50,7 @@
     <div class="filter-label">{{ 'diameters' | translate }}</div>
     <div>
       <dx-select-box
-        [dataSource]="fromUngroupedData"
+        [dataSource]="groupedDiameters"
         placeholder="{{ 'search/select' | translate }}"
         showClearButton="true"
         noDataText="No results"
