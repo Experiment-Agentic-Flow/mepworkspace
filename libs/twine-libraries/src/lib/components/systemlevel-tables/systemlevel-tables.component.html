@@ -37,7 +37,7 @@
           style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; cursor: pointer; ">
           <span class="centerVertical" style="padding: 10px; float: right">
             <i id="grid-icon-button" [ngClass]="x.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'"
-              style="position: relative; font-size: 24px" tabindex="0">
+              style="position: relative; font-size: 24px" tabindex="0" (keypress)="onKeyPress($event)">
             </i>
           </span>
           <div id="{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
