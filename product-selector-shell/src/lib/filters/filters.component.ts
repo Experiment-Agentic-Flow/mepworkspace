@@ -16,6 +16,7 @@ import { readD1Description, readD1 } from 'libs/ps/util/src/lib/util-data';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import '@contentselectorworkspacenew/shared/set-extend';
+
 @Component({
   selector: 'app-filters',
   templateUrl: './filters.component.html',
