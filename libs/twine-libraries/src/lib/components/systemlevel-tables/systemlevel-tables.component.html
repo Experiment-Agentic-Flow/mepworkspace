@@ -37,7 +37,7 @@
           style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; cursor: pointer; ">
           <span class="centerVertical" style="padding: 10px; float: right">
             <i id="grid-icon-button" [ngClass]="x.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'"
-              style="position: relative; font-size: 24px" tabindex="0">
+              style="position: relative; font-size: 24px" tabindex="0" (keypress)="onKeyPress($event)">
             </i>
           </span>
           <div id="{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
@@ -126,6 +126,22 @@
       </div>
     </div>
     <div class="col-auto cover-bar"></div>
+  </div>
+</div>
+
+<!-- Modal based on bootstrap's -->
+<div class="modal" id="cantRemoveModal">
+  <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
+      <!-- BS4 requires modal-content -->
+      <div class="modal-content flex-column" style="padding: 1.5em">
+          <div class="modal-title flex-column" style="padding-bottom: 15px"  i18n="Modal dialog title for unable delete WBS@@SystemLevelTablesComponent_ModalTitle_UnableToDelete">Cannot Delete WBS System-Level Table</div>
+          <div class="flex-column" style="color: #6A6976; padding-bottom: 45px">
+              <span i18n="Modal dialog text 3 for unable delete WBS@@SystemLevelTablesComponent_UnableToDelete">The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted.</span>
+          </div>
+          <div class="modal-footer flex-row d-flex justify-content">
+              <primary-button text="OK" i18n-text="@@Generic_OK" (onButton)="cancelDelete()" style="float: right" isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
+          </div>
+      </div>
   </div>
 </div>
 

@@ -8,21 +8,21 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let systemsHelper = new SystemsHelper();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();        
-            
-        // upload single file            
-        systemsHelper.addSystem();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();        
+                      
+        await systemsHelper.addSystem();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -31,31 +31,23 @@ describe('Add System', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should Add System Potable Water Cold',
-        () => {
-            
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+        async () => {
 
-            expect(systemsHelper.verifyAddSystem()).toBe('Potable Water, Cold');
+            expect(await systemsHelper.verifyAddSystem()).toBe('Potable Water, Cold');
              
     });
 
     it('Test02 should Have Picklist Copper Type L Press',
-        () => {
-            
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();          
+        async () => {         
 
-            expect(systemsHelper.verifyPicklistCopperTypeLPressResult()).toBe('Copper, Type L, Press');
+            expect(await systemsHelper.verifyPicklistCopperTypeLPressResult()).toBe('Copper, Type L, Press');
              
     });
 
@@ -76,8 +68,6 @@ describe('Add System', () => {
         suiteDone: function() {
 
             let specFileName = 'add-system.e2e-spec.ts';
-
-            let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 
