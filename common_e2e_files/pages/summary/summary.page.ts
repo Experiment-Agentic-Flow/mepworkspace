@@ -18,32 +18,32 @@ export class SummaryPage {
 
 
     public async clickPricedItemsLink() : Promise<any> {
-
-        //let browserWaitHelper = await new BrowserWaitHelper();
+        
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.pricedItemsLink);
 
         await this.pricedItemsLink.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickQuotedItemsLink() : Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.quotedItemsLink);
 
         await this.quotedItemsLink.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickNextCloseoutButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.nextCloseoutButton);
 
         await this.nextCloseoutButton.click();
+        await browser.sleep(5000);
 
     };
 

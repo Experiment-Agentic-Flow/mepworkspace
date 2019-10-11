@@ -14,8 +14,6 @@ describe('Create estimate', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
@@ -31,9 +29,7 @@ describe('Create estimate', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,8 +37,6 @@ describe('Create estimate', () => {
 
     it('Test01 should create estimate',
         async () => {
-            
-            //let estimateHelper = await new EstimateHelper();
 
             // need the captial E EstimateHelper to use the static variable estimateName
             let estimateNameUsedInTest = await EstimateHelper.estimateName;
@@ -57,8 +51,7 @@ describe('Create estimate', () => {
         specDone: function(result) {
                 
             if (result.status === 'failed') {
-                
-                //let retryHelper = new RetryHelper();
+
                 let specName = 'create-estimate.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

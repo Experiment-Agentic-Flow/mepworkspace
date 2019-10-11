@@ -14,8 +14,6 @@ describe('Closeout Labor Breakdown Factoring Add Drawing Breakdown', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
@@ -33,17 +31,12 @@ describe('Closeout Labor Breakdown Factoring Add Drawing Breakdown', () => {
 
     afterAll(async () => {        
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have display Drawing Breakdown',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborBreakdownFactoringAddDrawingBreakdown();
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring Add Drawing Breakdown', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

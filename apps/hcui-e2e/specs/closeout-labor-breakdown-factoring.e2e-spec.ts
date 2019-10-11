@@ -14,8 +14,6 @@ describe('Closeout Labor Breakdown Factoring', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToSummaryAfterCreatingTakeoff();
 
     });
@@ -31,9 +29,7 @@ describe('Closeout Labor Breakdown Factoring', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Closeout Labor Breakdown Factoring', () => {
 
     it('Test01 should have Defining Breakdowns text',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborBreakdownFactoring();
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

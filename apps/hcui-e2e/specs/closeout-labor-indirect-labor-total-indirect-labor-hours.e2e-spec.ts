@@ -14,8 +14,6 @@ describe('Closeout Labor Indirect Labor Edit Description HON-1698', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
     });
@@ -31,9 +29,7 @@ describe('Closeout Labor Indirect Labor Edit Description HON-1698', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Closeout Labor Indirect Labor Edit Description HON-1698', () => {
 
     it('Test01 should have display the new name for Estimator under Description = NewName',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborIndirectLaborTotalIndirectLaborHours();
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Indirect Labor Edit Description HON-1698', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-indirect-labor-total-indirect-labor-hours.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

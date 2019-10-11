@@ -24,6 +24,7 @@ export class CloseoutHelper {
         const menuPage = new MenuPage();
 
         await menuPage.clickCloseoutLink();
+        await browser.sleep(5000);
 
     };
     
@@ -60,6 +61,7 @@ export class CloseoutHelper {
         const closeoutPage = new CloseoutPage();
 
         await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
 
     };
 
@@ -84,38 +86,42 @@ export class CloseoutHelper {
 
     public async closeoutLaborDirectLaborBlendedRateSwitchUse(): Promise<any> {
 
-        //let menuPage = await new MenuPage();
         const menuPage = new MenuPage();
-        //let headerPage = await new HeaderPage();
         const headerPage = new HeaderPage();
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await menuPage.clickTakeoffLink();
+        await browser.sleep(5000);
 
         await headerPage.clickMenuOnTakeoffScreenButton();
+        await browser.sleep(5000);
 
         await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await browser.sleep(5000);
 
         await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
 
-        await closeoutDirectLaborPage.clickBlendedRateLink();
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
 
-        await closeoutDirectLaborPage.clickUseBlendedRateOnPopupButton();
-
+        await closeoutDirectLaborPage.clickAverageCrewRateDropdown();
+        
         let value = 123;
-        await closeoutDirectLaborPage.enterValueInBlendedRateCostTextBox(value);
+        await closeoutDirectLaborPage.enterValueInAverageCrewRateCostTextBox(value);
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickOutsideGrid();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborDirectLaborBlendedRateSwitchUse(): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        let result = await closeoutDirectLaborPage.returnValueInBlendedRateCostTextBox();
+        let result = await closeoutDirectLaborPage.returnValueInAverageCrewRateCostTextBox();
 
         return await result;
 
@@ -123,38 +129,39 @@ export class CloseoutHelper {
 
     private async sharedStepsForCloseoutDirectLaborCrewRate(): Promise<any> {
 
-        //let menuPage = await new MenuPage();
         const menuPage = new MenuPage();
-        //let summaryPage = await new SummaryPage();
-        const summaryPage = new SummaryPage();
-        //let closeoutPage = await new CloseoutPage();        
+        const summaryPage = new SummaryPage();       
         const closeoutPage = new CloseoutPage();        
 
         await menuPage.clickSummaryLink();
+        await browser.sleep(15000);
 
         await summaryPage.clickNextCloseoutButton();
+        await browser.sleep(15000);
 
         await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
 
     };
 
     public async closeoutLaborDirectLaborCrewRateDefaultOption(): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        await this.sharedStepsForCloseoutDirectLaborCrewRate();        
+        await this.sharedStepsForCloseoutDirectLaborCrewRate();
+        await browser.sleep(5000);
 
         let value = '123';
         await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
+        await browser.sleep(5000);
 
-        await closeoutDirectLaborPage.clickForemanCostTextBox();
+        await closeoutDirectLaborPage.clickCenterGrid();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborDirectLaborCrewRateDefaultOption(): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         let result = await closeoutDirectLaborPage.returnValueInForemanQuantityTextBox();
@@ -165,23 +172,17 @@ export class CloseoutHelper {
 
     public async closeoutLaborDirectLaborCrewRateSwitchUse(): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await this.sharedStepsForCloseoutDirectLaborCrewRate();
-
-        await closeoutDirectLaborPage.clickBlendedRateLink();
-
-        await closeoutDirectLaborPage.clickUseBlendedRateOnPopupButton();
-
-        await closeoutDirectLaborPage.clickCenterGrid();
-
-        await closeoutDirectLaborPage.clickUseLineItemCrewRateOnPopupButton();
+        await browser.sleep(5000);
 
         let value = '123';
         await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
+        await browser.sleep(5000);
 
-        await closeoutDirectLaborPage.clickForemanCostTextBox();
+        await closeoutDirectLaborPage.clickCenterGrid();
+        await browser.sleep(5000);
 
     };
 
@@ -195,35 +196,50 @@ export class CloseoutHelper {
 
     public async closeoutLaborDirectLaborCrewRateSwitchCancel(): Promise<any> {
 
-        //let menuPage = await new MenuPage();
         const menuPage = new MenuPage();
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
 
         await menuPage.clickSystemsLink();
+        await browser.sleep(5000);
 
         await menuPage.clickCloseoutLink();
+        await browser.sleep(5000);
 
         await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
 
-        await closeoutDirectLaborPage.clickBlendedRateLink();
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
 
-        await closeoutDirectLaborPage.clickUseBlendedRateOnPopupButton();
-
-        let value = '123';
-        await closeoutDirectLaborPage.enterValueInBlendedRateCostTextBox(value);
+        await closeoutDirectLaborPage.clickAverageCrewRateDropdown();
+        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCenterGrid();
+        await browser.sleep(5000);
 
-        await closeoutDirectLaborPage.clickUseLineItemCrewRateCancelOnPopupButton();
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRate();
+        await browser.sleep(5000);
+
+
+        let value = '123';
+
+        await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCenterGrid();
+        await browser.sleep(5000);
 
     };
 
-    public async verifyCloseoutLaborDirectLaborCrewRateSwitchCancel(): Promise<any> {        
+    public async verifyCloseoutLaborDirectLaborCrewRateSwitchCancel(): Promise<any> {
 
-        let result = await this.verifyCloseoutLaborDirectLaborBlendedRateSwitchUse();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = await closeoutDirectLaborPage.returnValueInForemanQuantityTextBox();
 
         return await result;
 
@@ -231,66 +247,76 @@ export class CloseoutHelper {
 
     public async helperMethodToCreateTakeoff(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
-        //let takeoffSideMenuPage = await new TakeoffSideMenuPage();
-        const takeoffSideMenuPage = new TakeoffSideMenuPage();
-        //let annotationHelper = await new AnnotationHelper();        
-        const annotationHelper = new AnnotationHelper();        
+        const takeoffSideMenuPage = new TakeoffSideMenuPage();        
+        const annotationHelper = new AnnotationHelper();
 
         await systemsPicklistPage.clickNextBeginTakeoffButton();
+        await browser.sleep(5000);
 
         await takeoffSideMenuPage.clickSetScaleDropdownEditorIcon();
+        await browser.sleep(5000);
 
         await takeoffSideMenuPage.clickOneEigthEqualOneFootScaleDropdown();
+        await browser.sleep(5000);
 
         await takeoffSideMenuPage.clickSetScaleButton();
+        await browser.sleep(5000);
 
         await takeoffSideMenuPage.clickStartTakeoffButton();
+        await browser.sleep(5000);
 
         await takeoffSideMenuPage.clickPicklistLink();
-
+        
         await takeoffSideMenuPage.clickCopperTypeLPressDropdownItem();
-
+        
         await takeoffSideMenuPage.clickItemDescriptionDropdown();
-
-        await takeoffSideMenuPage.clickUnionPxPM2960ZLDropdownItem();
-
+        
+        await takeoffSideMenuPage.clickUnionPxPM2960DropdownItem();
+        
         await takeoffSideMenuPage.clickSizeDropdownEditorIcon();
-
+        
         await takeoffSideMenuPage.clickSizeOfOneAndOneHalfDropdownItem();
+        await browser.sleep(5000);
 
+        // ERROR: first click on the canvas does not appear
+        await annotationHelper.moveMouseToXYCoordLeftClick(480, 200);
+        
         await annotationHelper.moveMouseToXYCoordLeftClick(500, 200);
+        
         await annotationHelper.moveMouseToXYCoordLeftClick(600, 200);
+        
         await annotationHelper.endRun();
-
+        await browser.sleep(5000);
+        
         await takeoffSideMenuPage.clickNextSummaryButton();
+        await browser.sleep(5000);
 
     };
 
     public async closeoutLaborDirectLaborCrewRateEditValues(): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let summaryPage = await new SummaryPage();
         const summaryPage = new SummaryPage();
 
         await this.helperMethodToCreateTakeoff();
+        await browser.sleep(5000);
 
         await summaryPage.clickNextCloseoutButton();
+        await browser.sleep(5000);
 
         await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
 
         let value = 'Foreman New Name';
         await closeoutDirectLaborPage.enterValueInEditForemanTitleTextBox(value);
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborDirectLaborCrewRateEditValues(): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         let result = await closeoutDirectLaborPage.returnForemanTitleTextBoxName();
@@ -301,53 +327,49 @@ export class CloseoutHelper {
 
     private async helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
         
         await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(foremanQuantity);
-
-        await closeoutDirectLaborPage.clickOutsideGrid();
+        await browser.sleep(5000);       
         
         await closeoutDirectLaborPage.enterValueInForemanCostTextBox(foremanCost);
-
-        await closeoutDirectLaborPage.clickOutsideGrid();
-       
+        await browser.sleep(15000);
+        
         await closeoutDirectLaborPage.enterValueInForemanBurdenTextBox(foremanBurden);
-
-        await closeoutDirectLaborPage.clickOutsideGrid();
+        await browser.sleep(5000);        
         
         await closeoutDirectLaborPage.enterValueInForemanFringeTextBox(foremanFringe);
-
+        await browser.sleep(5000);
+        
         await closeoutDirectLaborPage.clickOutsideGrid();
-
+        await browser.sleep(5000);
+        
+        
     };
 
     private async helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await closeoutDirectLaborPage.enterValueInJourneymanQuantityTextBox(journeymanQuantity);
-
-        await closeoutDirectLaborPage.clickOutsideGrid();
-
+        await browser.sleep(5000);        
+        
         await closeoutDirectLaborPage.enterValueInJourneymanCostTextBox(journeymanCost);
-
-        await closeoutDirectLaborPage.clickOutsideGrid();
-
+        await browser.sleep(5000);
+        
         await closeoutDirectLaborPage.enterValueInJourneymanBurdenTextBox(journeymanBurden);
-
-        await closeoutDirectLaborPage.clickOutsideGrid();
-
+        await browser.sleep(5000);
+        
         await closeoutDirectLaborPage.enterValueInJourneymanFringeTextBox(journeymanFringe);
-
+        await browser.sleep(5000);
+        
         await closeoutDirectLaborPage.clickOutsideGrid();
-
+        await browser.sleep(5000);
+        
     };
 
     public async closeoutLaborDirectLaborCalculationsLineTotals(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
 
         await closeoutPage.clickDirectLaborStartButton();
@@ -363,7 +385,6 @@ export class CloseoutHelper {
 
     public async verifyCloseoutLaborDirectLaborCalculationsLineTotals(): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         let result = await closeoutDirectLaborPage.returnForemanTotal();
@@ -374,10 +395,10 @@ export class CloseoutHelper {
 
     public async closeoutLaborDirectLaborCalculationsCrewCostPerHour(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
 
         await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
 
         let foremanQuantity = '1';  
         let foremanCost = '2.22';
@@ -397,10 +418,9 @@ export class CloseoutHelper {
 
     public async verifyCloseoutLaborDirectLaborCalculationsCrewCostPerHour(): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        let result = await closeoutDirectLaborPage.returnCrewCostPerHour();
+        let result = await closeoutDirectLaborPage.returnAverageRatePerManHour();
 
         return await result;
 
@@ -408,83 +428,90 @@ export class CloseoutHelper {
 
     public async helperMethodToCreateTickSheet(quantityValue, quantityValue2): Promise<any> {
 
-        //let uploadDrawingsPage = await new UploadDrawingsPage();
         const uploadDrawingsPage = new UploadDrawingsPage();
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
-        //let ticksheetPage = await new TicksheetPage();
         const ticksheetPage = new TicksheetPage();
                 
         await uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickAddSystemsButton();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.selectChilledWaterReturnAddSystem();
+        await browser.sleep(5000);
 
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
 
         await systemsPicklistPage.clickSaveSystemButton();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickNextBeginTakeoffButton();
+        await browser.sleep(8000);
 
         await ticksheetPage.clickStartTakeoffButton();
+        await browser.sleep(5000);
 
         await ticksheetPage.clickPicklistDropdown();
+        await browser.sleep(5000);
 
         await ticksheetPage.selectCopperTypeL955SolderedPicklistDropdown();
+        await browser.sleep(5000);
 
         await ticksheetPage.clickItemDescriptionsDropdown();
+        await browser.sleep(5000);
         
         await ticksheetPage.selectCap619AirChamberFittingX6ItemDescriptionDropdown();
-                
-        await ticksheetPage.clickSizeDropdown();
-
-        await ticksheetPage.selectOneHalfFor619AirChamberFittingX6SizeDropdown();
+        await browser.sleep(5000);
 
         await ticksheetPage.enterValueInQuantityTextbox(quantityValue);
-
+        await browser.sleep(5000);
+        
         await ticksheetPage.clickCheckbox();
-
-        await ticksheetPage.clickEndTakeoffButton();
-
+        await browser.sleep(5000);
+        
         await ticksheetPage.clickStartTakeoffButton();
-
+        await browser.sleep(5000);
+        
         await ticksheetPage.clickItemDescriptionsDropdown();
-
+        await browser.sleep(5000);
+        
         await ticksheetPage.selectCap617TubeCapCItemDescriptionDropdown();
-
+        await browser.sleep(5000);        
+        
         await ticksheetPage.enterValueInQuantityTextbox(quantityValue2);
+        await await browser.sleep(5000);
 
         await ticksheetPage.clickCheckbox();
-
-        await ticksheetPage.clickEndTakeoffButton();   
+        await browser.sleep(5000);        
         
     };
 
     public async closeoutLaborDirectLaborCalculationsHoursTotal(): Promise<any> {
 
-        //let headerPage = await new HeaderPage();
         const headerPage = new HeaderPage();
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
 
         let quantityValue = '123';
-        let quantityValue2 = '01234';
+        let quantityValue2 = '1234';
        
         await this.helperMethodToCreateTickSheet(quantityValue, quantityValue2);
+        await browser.sleep(5000);
 
         await headerPage.clickMenuOnTakeoffScreenButton();
+        await browser.sleep(5000);
 
         await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
-        
+        await browser.sleep(5000);
+
         await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborDirectLaborCalculationsHoursTotal(): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         let result = await closeoutDirectLaborPage.returnTotalHours();
@@ -509,12 +536,11 @@ export class CloseoutHelper {
         let journeymanFringe = '1';
 
         await this.helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe);
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborDirectLaborCalculationsLaborCostTotal(): Promise<any> {
-
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         let result = await closeoutDirectLaborPage.returnTotalLaborCost();
@@ -525,25 +551,24 @@ export class CloseoutHelper {
 
     public async closeoutLaborDirectLaborFooterNavigationLabor(): Promise<any> {
 
-        //let menuPage = await new MenuPage();
         const menuPage = new MenuPage();
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
 
         await menuPage.clickCloseoutLink();
+        await browser.sleep(5000);
 
         await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickLaborButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborDirectLaborFooterNavigationLabor(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
         
         let result = await closeoutPage.returnDirectLaborTitleName();
@@ -553,12 +578,9 @@ export class CloseoutHelper {
 
     public async closeoutLaborIndirectLabor(): Promise<any> {
 
-        //let uploadDrawingsPage = await new UploadDrawingsPage();
         const uploadDrawingsPage = new UploadDrawingsPage();
-        //let systemsPicklistPage = await new SystemsPicklistPage();        
-        const systemsPicklistPage = new SystemsPicklistPage();        
-        let headerPage = await new HeaderPage();        
-        //let closeoutPage = await new CloseoutPage();
+        const systemsPicklistPage = new SystemsPicklistPage();
+        const headerPage = new HeaderPage();
         const closeoutPage = new CloseoutPage();
 
         await uploadDrawingsPage.clickNextSelectSystemsButton();
@@ -575,7 +597,6 @@ export class CloseoutHelper {
 
     public async verifyCloseoutLaborIndirectLabor(): Promise<any> {
 
-        //let closeoutIndirectLaborPage = await new CloseoutIndirectLaborPage();
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         let result = [];
@@ -592,9 +613,7 @@ export class CloseoutHelper {
 
     public async closeoutLaborBreakdownFactoring(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let summaryPage = await new SummaryPage();
         const summaryPage = new SummaryPage();
 
         await summaryPage.clickNextCloseoutButton();
@@ -605,7 +624,6 @@ export class CloseoutHelper {
 
     public async verifyCloseoutLaborBreakdownFactoring(): Promise<any> {
 
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         let result = await closeoutBreakdownFactoringPage.returnDefiningBreakdownsText();
@@ -616,22 +634,22 @@ export class CloseoutHelper {
 
     public async closeoutLaborIndirectLaborAddIndirectLabor(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let closeoutIndirectLaborPage = await new CloseoutIndirectLaborPage();
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         await closeoutPage.clickIndirectLaborStartButton();
+        await browser.sleep(5000);
 
         await closeoutIndirectLaborPage.clickAddIndirectLaborButton();
+        await browser.sleep(5000);
 
         await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborIndirectLaborAddIndirectLabor(): Promise<any> {
 
-        //let closeoutIndirectLaborPage = await new CloseoutIndirectLaborPage();
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         let result = await closeoutIndirectLaborPage.returnNewAddIndirectLaborDescription();
@@ -642,20 +660,19 @@ export class CloseoutHelper {
 
     public async closeoutLaborIndirectLaborDeleteIndirectLabor(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let closeoutIndirectLaborPage = await new CloseoutIndirectLaborPage();
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         await closeoutPage.clickIndirectLaborStartButton();
+        await browser.sleep(5000);
 
         await closeoutIndirectLaborPage.clickDeleteEstimatorTrashCan();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborIndirectLaborDeleteIndirectLabor(): Promise<any> {
 
-        //let closeoutIndirectLaborPage = await new CloseoutIndirectLaborPage();
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
         
         let result = await closeoutIndirectLaborPage.returnIsEstimatorDescriptionPresent();
@@ -666,23 +683,23 @@ export class CloseoutHelper {
 
     public async closeoutLaborIndirectLaborEditDescription(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let closeoutIndirectLaborPage = await new CloseoutIndirectLaborPage();
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         await closeoutPage.clickIndirectLaborStartButton();
+        await browser.sleep(5000);
 
         let value = 'NewName'
         await closeoutIndirectLaborPage.enterValueInEstimatorDescription(value);
+        await browser.sleep(5000);
 
         await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborIndirectLaborEditDescription(): Promise<any> {
 
-        //let closeoutIndirectLaborPage = await new CloseoutIndirectLaborPage();
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
         
         let result = await closeoutIndirectLaborPage.returnEstimatorDescription();
@@ -693,33 +710,31 @@ export class CloseoutHelper {
 
     public async closeoutLaborIndirectLaborTotalIndirectLaborHours(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let closeoutIndirectLaborPage = await new CloseoutIndirectLaborPage();
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         await closeoutPage.clickIndirectLaborStartButton();
+        await browser.sleep(5000);
 
         let generalForemanHours = '11.111';
         await closeoutIndirectLaborPage.enterValueInGeneralForemanHours(generalForemanHours);
-
-        await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
 
         let projectManagerHours = '22.222';
         await closeoutIndirectLaborPage.enterValueInProjectManagerHours(projectManagerHours);
-
-        await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
 
         let estimatorHours = '33.333';
         await closeoutIndirectLaborPage.enterValueInEstimatorHours(estimatorHours);
+        await browser.sleep(5000);
 
         await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborIndirectLaborTotalIndirectLaborHours(): Promise<any> {
 
-        //let closeoutIndirectLaborPage = await new CloseoutIndirectLaborPage();
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
         
         let result = await closeoutIndirectLaborPage.returnTotalIndirectLaborHours();
@@ -730,24 +745,25 @@ export class CloseoutHelper {
 
     public async closeoutLaborBreakdownFactoringAddSystemBreakdown(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
 
         await closeoutPage.clickBreakdownFactoringStartButton();
+        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickAddABreakdownButton();
+        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.selectSystemBreakdown();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborBreakdownFactoringAddSystemBreakdown(): Promise<any> {
 
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         let result = await closeoutBreakdownFactoringPage.returnSystemBreakdownText();
@@ -758,22 +774,20 @@ export class CloseoutHelper {
 
     private async helperToGetToBreakdownFactoringPage(): Promise<any> {
 
-        //let uploadDrawingsPage = await new UploadDrawingsPage();
         const uploadDrawingsPage = await new UploadDrawingsPage();
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
-        //let headerPage = await new HeaderPage();
         const headerPage = new HeaderPage();
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         await uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+        await browser.sleep(5000);
         
         await systemsPicklistPage.clickAddSystemsButton();
+        await browser.sleep(5000);
         
         await systemsPicklistPage.selectChilledWaterReturnAddSystem();
+        await browser.sleep(5000);
         
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
@@ -791,24 +805,28 @@ export class CloseoutHelper {
         await browser.sleep(5000);
         
         await closeoutPage.clickBreakdownFactoringStartButton();
+        await browser.sleep(5000);
         
-        await closeoutBreakdownFactoringPage.clickAddABreakdownButton()
+        await closeoutBreakdownFactoringPage.clickAddABreakdownButton();
+        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.selectDrawingBreakdown();
+        await browser.sleep(5000);
         
     };
 
     public async closeoutLaborBreakdownFactoringAddDrawingBreakdown(): Promise<any> {
       
-        await this.helperToGetToBreakdownFactoringPage();        
+        await this.helperToGetToBreakdownFactoringPage();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborBreakdownFactoringAddDrawingBreakdown(): Promise<any> {
 
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         let result = await closeoutBreakdownFactoringPage.returnDrawingBreakdownText();
@@ -819,20 +837,21 @@ export class CloseoutHelper {
 
     public async closeoutLaborBreakdownFactoringDeleteSystemBreakdown(): Promise<any> {
 
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
 
         await this.closeoutLaborBreakdownFactoringAddSystemBreakdown();
+        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
+        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborBreakdownFactoringDeleteSystemBreakdown(): Promise<any> {
 
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         let result = await closeoutBreakdownFactoringPage.returnIsSystemBreakdownTextPresent();
@@ -843,12 +862,13 @@ export class CloseoutHelper {
 
     public async closeoutLaborBreakdownFactoringDeleteDrawingBreakdown(): Promise<any> {
 
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         await this.helperToGetToBreakdownFactoringPage();
+        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
+        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
         await browser.sleep(5000);
@@ -857,7 +877,6 @@ export class CloseoutHelper {
 
     public async verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown(): Promise<any> {
         
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         let result = await closeoutBreakdownFactoringPage.returnIsDrawingBreakdownTextPresent();
@@ -868,20 +887,17 @@ export class CloseoutHelper {
 
     public async closeoutLaborBreakdownFactoringTotalGlobalHours(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
-        //let ticksheetPage = await new TicksheetPage();
         const ticksheetPage = new TicksheetPage();
-        //let headerPage = await new HeaderPage();
         const headerPage = new HeaderPage();
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
 
         await systemsPicklistPage.clickAddSystemsButton();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.selectSanitaryWasteUnderGroundAddSystem();
+        await browser.sleep(5000);
 
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
@@ -912,45 +928,34 @@ export class CloseoutHelper {
 
         await ticksheetPage.selectOneAndOneHalfForSixteenthBendSizeDropdown();
         await browser.sleep(5000);
-        console.log('Here1!!!!!!');
 
         let value = '10';
         await ticksheetPage.enterValueInQuantityTextbox(value);
-        await browser.sleep(15000);
-        console.log('Here2!!!!!!');
-/*
+        await browser.sleep(5000);
+
         await ticksheetPage.clickCheckbox();
         await browser.sleep(5000);
-        console.log('Here3!!!!!!');
 
         await headerPage.clickMenuOnTakeoffScreenButton();
-        await browser.sleep(5000);
-        console.log('Here4!!!!!!');
+        await browser.sleep(6000);
 
         await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
-        await browser.sleep(5000);
-        console.log('Here5!!!!!!');
+        await browser.sleep(10000);
 
         await closeoutPage.clickBreakdownFactoringStartButton();
         await browser.sleep(5000);
-        console.log('Here6!!!!!!');
 
         let globalFactorValue = '2.000';
         await closeoutBreakdownFactoringPage.enterValueInGlobalFactorTextBox(globalFactorValue);
         await browser.sleep(5000);
-        console.log('Here7!!!!!!');
 
         await closeoutBreakdownFactoringPage.clickOpenSpaceOnPage();
         await browser.sleep(5000);
- */
-        //await browser.sleep(5000);
-        //console.log('Here8!!!!!!');
 
     };
 
     public async verifyCloseoutLaborBreakdownFactoringTotalGlobalHours(): Promise<any> {
 
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         let result = await closeoutBreakdownFactoringPage.returnTotalGlobalHours();
@@ -961,30 +966,34 @@ export class CloseoutHelper {
 
     public async closeoutLaborBreakdownFactoringSwitchSystemDrawing(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
 
         await closeoutPage.clickBreakdownFactoringStartButton();
+        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.clickAddABreakdownButton();
+        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.selectSystemBreakdown();
+        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.selectDrawingBreakdown();
+        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickSwitchBreakdownButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborBreakdownFactoringSwitchSystemDrawing(): Promise<any> {
 
-        //let closeoutBreakdownFactoringPage = await new CloseoutBreakdownFactoringPage();
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         let result = await closeoutBreakdownFactoringPage.returnDrawingBreakdownText();

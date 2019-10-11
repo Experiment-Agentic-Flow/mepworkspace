@@ -14,8 +14,6 @@ describe('Add System Edit System Cancel', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await  hcui_navigationHelperUtil.navigateToAddSystem();
 
     });
@@ -33,18 +31,13 @@ describe('Add System Edit System Cancel', () => {
 
     afterAll(async () => {        
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should cancel editing a system name and keep the original name of Potable Water, Cold',
-        async () => {
+        async () => {            
             
-            // Create instance of SystemsHelper page object
-            //let systemsHelper = await new SystemsHelper();
-
             await systemsHelper.addSystemEditSystemCancel();
 
             // the cancel causes the system to not be present
@@ -57,7 +50,6 @@ describe('Add System Edit System Cancel', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'add-system-edit-system-cancel.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

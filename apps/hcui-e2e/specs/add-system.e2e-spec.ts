@@ -14,9 +14,6 @@ describe('Add System', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-        //let systemsHelper = await new SystemsHelper();
-
         await hcui_navigationHelperUtil.navigateToUploadDrawing();        
                       
         await systemsHelper.addSystem();
@@ -36,27 +33,19 @@ describe('Add System', () => {
 
     afterAll(async () => {        
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should Add System Potable Water Cold',
         async () => {
-            
-            // Create instance of SystemsHelper page object
-            //let systemsHelper = await new SystemsHelper();
 
             expect(await systemsHelper.verifyAddSystem()).toBe('Potable Water, Cold');
              
     });
 
     it('Test02 should Have Picklist Copper Type L Press',
-        async () => {
-            
-            // Create instance of SystemsHelper page object
-            let systemsHelper = await new SystemsHelper();          
+        async () => {         
 
             expect(await systemsHelper.verifyPicklistCopperTypeLPressResult()).toBe('Copper, Type L, Press');
              
@@ -79,8 +68,6 @@ describe('Add System', () => {
         suiteDone: function() {
 
             let specFileName = 'add-system.e2e-spec.ts';
-
-            //let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 

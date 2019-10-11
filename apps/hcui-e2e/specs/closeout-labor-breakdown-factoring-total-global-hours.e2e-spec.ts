@@ -14,8 +14,6 @@ describe('Closeout Labor Breakdown Factoring Total Global Hours', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigatToSystemWithoutDrawing();
 
     });
@@ -31,23 +29,18 @@ describe('Closeout Labor Breakdown Factoring Total Global Hours', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
-    it('Test01 should have Total Global Hours = 4.360 on dev 3.780 on stage',
+    it('Test01 should have Total Global Hours = 4.360',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborBreakdownFactoringTotalGlobalHours();
 
-            expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringTotalGlobalHours()).toBe('3.780');
+            expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringTotalGlobalHours()).toBe('4.360');
              
     });
     
@@ -56,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring Total Global Hours', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

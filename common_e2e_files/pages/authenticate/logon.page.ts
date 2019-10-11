@@ -6,13 +6,10 @@ import {browser, by, element, $, $$} from 'protractor/built';
 export class LogonPage {
  
 
- 
-    //userName = element(by.id('user')); 
     userName = element(by.id('email'));
     password = element(by.id('password')); 
-    //signIn = element(by.id('signin'));
     signIn = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));    
-    failedLogonMessage = element(by.id('error'));
+    failedLogonMessage = element(by.css('[class="alert alert-info"]'));
     nextButton = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));
     
 
@@ -36,8 +33,6 @@ export class LogonPage {
     // this allows me to use the element(...) syntax  
     // instead of browser.driver.findElement(...) since this isn't an angular.js page 
     browser.ignoreSynchronization = true;
-    //browser.waitForAngularEnabled(false);
-    //browser.waitForAngularEnabled(true);
     
     await browser.driver.get(url);
 

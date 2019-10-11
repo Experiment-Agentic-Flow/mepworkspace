@@ -14,8 +14,6 @@ describe('Closeout Labor Indirect Labor Add Indirect Labor', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCloseoutAfterGettingToTakeoffPage();
 
     });
@@ -31,9 +29,7 @@ describe('Closeout Labor Indirect Labor Add Indirect Labor', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Closeout Labor Indirect Labor Add Indirect Labor', () => {
 
     it('Test01 should have [Add Indirect Labor] in new row',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborIndirectLaborAddIndirectLabor();
 
@@ -55,8 +48,7 @@ describe('Closeout Labor Indirect Labor Add Indirect Labor', () => {
         specDone: function(result) {
                 
             if (result.status === 'failed') {
-                
-                //let retryHelper = new RetryHelper();
+
                 let specName = 'closeout-labor-indirect-labor-add-indirect-labor.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

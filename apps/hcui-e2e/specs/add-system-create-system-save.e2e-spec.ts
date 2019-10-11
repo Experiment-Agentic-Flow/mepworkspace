@@ -14,9 +14,6 @@ describe('Add System Create System Save', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-        //let systemsHelper = await new SystemsHelper();
-
         await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
         await systemsHelper.addSystemCreateSystemSave();
@@ -36,8 +33,6 @@ describe('Add System Create System Save', () => {
 
     afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
@@ -45,25 +40,17 @@ describe('Add System Create System Save', () => {
     it('Test01 should create system and save Test System Name',
         async () => {
             
-            // Create instance of SystemsHelper page object
-            //let systemsHelper = await new SystemsHelper();
             let result = await systemsHelper.verifyAddSystemCreateSystemSave();
 
             // access the first item in the array
-            //expect(await systemsHelper.verifyAddSystemCreateSystemSave()[0]).toBe('Test System Name');
             expect(result[0]).toBe('Test System Name');
              
     });
 
     it('Test02 should have picklist Copper, Type L, 95/5 Soldered',
-        async () => {
-            
-            // Create instance of SystemsHelper page object
-            //let systemsHelper = await new SystemsHelper();
+        async () => {            
 
             // access the second item in the array
-            //expect(await systemsHelper.verifyAddSystemCreateSystemSave()[1]).toBe('Copper, Type L, 95/5 Solder');
-
             let result2 = await systemsHelper.verifyAddSystemCreateSystemSave();
 
             expect(result2[1]).toEqual(['Copper, Type L, 95/5 Solder']);
@@ -87,8 +74,6 @@ describe('Add System Create System Save', () => {
         suiteDone: function() {
 
             let specFileName = 'add-system-create-system-save.e2e-spec.ts';
-
-            //let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 

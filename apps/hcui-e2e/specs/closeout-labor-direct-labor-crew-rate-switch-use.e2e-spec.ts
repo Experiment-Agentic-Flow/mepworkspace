@@ -14,8 +14,6 @@ describe('Closeout Labor Direct Labor Crew Rate Switch Use', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
@@ -31,9 +29,7 @@ describe('Closeout Labor Direct Labor Crew Rate Switch Use', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Closeout Labor Direct Labor Crew Rate Switch Use', () => {
 
     it('Test01 should have a new Direct Labor Blended Rate Foreman Quantity = 123',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborDirectLaborCrewRateSwitchUse();
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Direct Labor Crew Rate Switch Use', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

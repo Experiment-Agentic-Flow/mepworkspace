@@ -14,8 +14,6 @@ describe('Closeout Labor Direct Labor Crew Rate Edit Values', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToAddSystem();
 
     });
@@ -31,9 +29,7 @@ describe('Closeout Labor Direct Labor Crew Rate Edit Values', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Closeout Labor Direct Labor Crew Rate Edit Values', () => {
 
     it('Test01 should have a renamed Description for Foreman that is now Foreman New Name',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborDirectLaborCrewRateEditValues();
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Direct Labor Crew Rate Edit Values', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-crew-rate-edit-values.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

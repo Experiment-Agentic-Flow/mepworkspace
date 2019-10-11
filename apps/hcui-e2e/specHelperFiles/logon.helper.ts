@@ -7,15 +7,13 @@ export class LogonHelper {
 
     public async logon(email, password): Promise<any> {
 
-        //let logonPage = await new LogonPage();
         const logonPage = new LogonPage();
  
         // Enter Email address 
         await logonPage.enterEmail(email);
 
         await logonPage.clickNextButton();
-
-        await browser.sleep(1000);
+        await browser.sleep(5000);
  
         // Enter Password 
         await logonPage.enterPassword(password);
@@ -34,13 +32,18 @@ export class LogonHelper {
 
     public async invalidLogon(email, password): Promise<any> {
 
-        await this.logon(email, password);
+        const logonPage = new LogonPage();
+ 
+        // Enter Email address 
+        await logonPage.enterEmail(email);
+
+        await logonPage.clickNextButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyInvalidLogon(): Promise<any> {        
  
-        //let logonPage = await new LogonPage();
         const logonPage = new LogonPage();
 
         let result = await logonPage.returnFailedLogonMessage();

@@ -10,17 +10,16 @@ export class UploadDrawingsHelper {
 
     public async uploadSingleFileDrawingName(): Promise<any> {
 
-        //let uploadDrawingsPage = await new UploadDrawingsPage();
         const uploadDrawingsPage = new UploadDrawingsPage();
         let drawingName = 'AutoCountDrawingPDF.pdf';        
 
         await uploadDrawingsPage.uploadFile(drawingName);
+        await browser.sleep(5000);
 
     };
 
     public  async verifyUploadSingleFileDrawingName(): Promise<any> {
 
-        //let uploadDrawingsPage = new UploadDrawingsPage();
         const uploadDrawingsPage = new UploadDrawingsPage();
         let rowNumber = 0;
                 

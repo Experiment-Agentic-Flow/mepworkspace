@@ -11,24 +11,24 @@ export class SystemsHelper {
 
     private async commonStepsToAddSystem(): Promise<any> {
 
-        //let uploadDrawingsPage = await new UploadDrawingsPage();
         const uploadDrawingsPage = new UploadDrawingsPage();
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await uploadDrawingsPage.clickNextSelectSystemsButton();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickAddSystemsButton();
+        await browser.sleep(5000);
 
     };
     
     
     public async addSystem(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.commonStepsToAddSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.selectPotableWaterColdAddSystem();
 
@@ -36,14 +36,12 @@ export class SystemsHelper {
         await browser.executeScript('window.scrollTo(0,10000)');
 
         await systemsPicklistPage.clickSaveSystemButton();
-
         await browser.sleep(6000);
 
     };
 
     public async verifyAddSystem(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let result = await systemsPicklistPage.returnPotableWaterColdSystemDisplayed();
@@ -54,7 +52,6 @@ export class SystemsHelper {
     
     public async verifyPicklistCopperTypeLPressResult(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let result = await systemsPicklistPage.returnCopperTypeLPressAddedPicklist();
@@ -65,17 +62,14 @@ export class SystemsHelper {
 
     public async addSystemColor(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
-        const systemsPicklistPage = new SystemsPicklistPage();
-
-        await browser.sleep(5000);      
+        const systemsPicklistPage = new SystemsPicklistPage();      
        
         let rowNumber = 0;
         await systemsPicklistPage.clickEditPencilIcon(rowNumber);
-        await browser.sleep(1000);
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickColorDisplayedPotableWaterColdSystem();
-        await browser.sleep(1000);
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickColorSelectorPopupNavyBlue();
 
@@ -83,12 +77,12 @@ export class SystemsHelper {
         await browser.executeScript('window.scrollTo(0,10000)');
         
         await systemsPicklistPage.clickSaveButton();
+        await browser.sleep(5000);
         
     };
 
     public async verifyAddSystemColor(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let result = await systemsPicklistPage.returnNewColorDisplayedPotableWaterColdNavyBlue();
@@ -98,18 +92,20 @@ export class SystemsHelper {
 
     public async addSystemRename(name): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
         
         let rowNumber = 0;
         await systemsPicklistPage.clickEditPencilIcon(rowNumber);
+        await browser.sleep(5000);
         
         await systemsPicklistPage.changeTextOnSystemNameEditField(name);
+        await browser.sleep(5000);
 
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
 
         await systemsPicklistPage.clickSaveButton();
+        await browser.sleep(5000);
 
     };
 
@@ -123,12 +119,13 @@ export class SystemsHelper {
 
     public async addSystemDeletePicklist(saveOrCancel): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.commonStepsToAddSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.selectHeatingHotWaterReturnAddSystem();
+        await browser.sleep(5000);
 
         let rowNumberToDelete = 0;
         let numberOfPicklistItemsToRemove = 5;
@@ -137,21 +134,19 @@ export class SystemsHelper {
         for (let i = 0; i < numberOfPicklistItemsToRemove; i++) {
             
             await systemsPicklistPage.clickTrashCanIcon(rowNumberToDelete);
+            await browser.sleep(5000);
 
         };
-
-        //let lastRowNumberToDelete = 0;
-
-        // delete last non-PEX picklist
-        //systemsPicklistPage.clickTrashCanIcon(lastRowNumberToDelete);
 
         if (saveOrCancel === 'save') {
 
             await systemsPicklistPage.clickSaveSystemButton();
+            await browser.sleep(5000);
 
         } else if (saveOrCancel === 'cancel') {
 
             await systemsPicklistPage.clickCancelAddSystemButton();
+            await browser.sleep(5000);
 
         };        
         
@@ -159,7 +154,6 @@ export class SystemsHelper {
 
     public async verifyAddSystemDeletePicklist(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let result = [];
@@ -173,15 +167,16 @@ export class SystemsHelper {
 
     public async addSystemCancel(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.commonStepsToAddSystem();
+        await browser.sleep(5000);
 
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
 
         await systemsPicklistPage.clickCancelAddSystemButton();
+        await browser.sleep(5000);
 
     };
 
@@ -189,72 +184,74 @@ export class SystemsHelper {
 
         const systemsPicklistPage = new SystemsPicklistPage();
 
-        //const result = await systemsPicklistPage.countOfAllStaticEstimateNames();
         let result = [];
+
         result[0] = await systemsPicklistPage.countOfAllStaticEstimateNames();
-        result[1] = await systemsPicklistPage.returnJobItemsSystemDisplayed();
-        
-        //result[0] = await systemsPicklistPage.returnJobItemsSystemDisplayed();
+        result[1] = await systemsPicklistPage.returnJobItemsSystemDisplayed();        
 
         return result;
-        //return Promise.all(result);
 
     };
 
     public async addSystemChangePicklist(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.commonStepsToAddSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.selectCondenserWaterAddSystem();
+        await browser.sleep(5000);
 
         let rowNumber = 0;
         await systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
         await browser.sleep(10000);
-        await systemsPicklistPage.selectCopperTypeL955SolderPicklistDropdown();
-        //await browser.sleep(10000);
 
-        //await systemsPicklistPage.clickSaveButton();
+        await systemsPicklistPage.selectCopperTypeL955SolderPicklistDropdown();
+        await browser.sleep(5000);
+
+        await systemsPicklistPage.clickSaveButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyAddSystemChangePicklist(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
-        //let result = await systemsPicklistPage.returnCopperTypeL955SolderedAddedPicklist();
-        let result = 'test';
-
+        let result = await systemsPicklistPage.returnCopperTypeL955SolderedAddedPicklist();
+        
         return await result;
 
     };
 
     public async addSystemAddPicklist(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.commonStepsToAddSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.selectCondensateSteamAddSytem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickAddPicklistButton();
+        await browser.sleep(5000);
 
         let rowNumber = 2;
         await systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
+        await browser.sleep(5000);
 
         await systemsPicklistPage.selectForgedSteel3000ThreadPicklistDropdown();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickSaveButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyAddSystemAddPicklist(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let result = await systemsPicklistPage.returnForgedSteel3000ThreadAddedPicklistt();
@@ -265,46 +262,47 @@ export class SystemsHelper {
 
     private async commonStepsToCreateSystem(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.commonStepsToAddSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickCreateNewSystemButton();
+        await browser.sleep(5000);
 
         let name = 'Test System Name';
         await systemsPicklistPage.enterNameTextBoxCreateNewSystem(name);
-
-        // click US and then Metric - to make sure both work
-        await systemsPicklistPage.selectUSCustomaryUnitsFeetInchesRadioButton();
-
-        await systemsPicklistPage.selectMetricCentimetersMetersRadioButton();
+        await browser.sleep(5000);
 
     };
 
     public async addSystemCreateSystemSave(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.commonStepsToCreateSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickAddPicklistButton();
+        await browser.sleep(5000);
 
         let rowNumber = 0;
         await systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
+        await browser.sleep(5000);
 
         await systemsPicklistPage.selectCopperTypeL955SolderPicklistDropdown();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickSaveSystemButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyAddSystemCreateSystemSave(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let result = [];
@@ -318,20 +316,21 @@ export class SystemsHelper {
 
     public async addSystemCreateSystemCancel(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.commonStepsToCreateSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickCancelAddSystemButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyAddSystemCreateSystemCancel(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let result = [];
@@ -346,46 +345,44 @@ export class SystemsHelper {
 
     public async addSystemCreateSystemMissingInfo(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.commonStepsToAddSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickCreateNewSystemButton();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+        await browser.sleep(5000);
 
     };
 
     public async verifyAddSystemCreateSystemMissingInfo(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
-        let result = [];
+        let result = await systemsPicklistPage.returnSystemNameIsRequiredNewSystem();
 
-        result[0] = await systemsPicklistPage.returnSystemNameIsRequiredNewSystem();
-        result[1] = await systemsPicklistPage.returnUnitsIsRequiredNewSystem();
-
-        return result;
+        return await result;
 
     };
 
     public async addSystemNextBeginTakeoff(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.addSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickNextBeginTakeoffButton();
+        await browser.sleep(5000);
 
 
     };
 
     public async verifyAddSystemNextBeginTakeoff(): Promise<any> {
-
-        //let takeoffSideMenuPage = await new TakeoffSideMenuPage();        
+       
         const takeoffSideMenuPage = new TakeoffSideMenuPage();
         
         let result = await takeoffSideMenuPage.getTextFromStartTakeoffButton();
@@ -396,22 +393,24 @@ export class SystemsHelper {
 
     public async addSystemDeletePicklistCancel(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let cancelPicklist = 'cancel';
         
         await this.addSystemDeletePicklist(cancelPicklist);
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickAddSystemsButton();
+        await browser.sleep(5000);
 
-        await systemsPicklistPage.selectHeatingHotWaterReturnAddSystem();        
+        await systemsPicklistPage.selectHeatingHotWaterReturnAddSystem();
+        await browser.sleep(5000);
 
     };
 
     public async verifyAddSystemDeletePicklistCancel(): Promise<any> {
 
-        let systemsPicklistPage = await new SystemsPicklistPage();
+        const systemsPicklistPage = new SystemsPicklistPage();
 
         let result = [];
 
@@ -432,39 +431,37 @@ export class SystemsHelper {
 
     public async commonStepsToRemoveSystem(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
-        console.log('Here111!!!!!!!!');
         await this.commonStepsToAddSystem();
-        console.log('Here222!!!!!!!!');
+        await browser.sleep(5000);
 
         await systemsPicklistPage.selectPotableWaterColdAddSystem();
-        console.log('Here333!!!!!!!!');
+        await browser.sleep(5000);
 
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
-        console.log('Here444!!!!!!!!');
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickRemoveThisSystemButton();
-        console.log('Here555!!!!!!!!');
+        await browser.sleep(5000);
 
     };
 
     public async addSystemRemoveSystem(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         await this.commonStepsToRemoveSystem();
+        await browser.sleep(5000);
         
         await systemsPicklistPage.clickRemoveSystemOnPopupButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyAddSystemRemoveSystem(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let result = [];
@@ -479,15 +476,16 @@ export class SystemsHelper {
 
     public async addSystemCancelRemoveSystem(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();        
 
         await this.commonStepsToRemoveSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickCancelRemoveSystemOnPopupButton();
+        await browser.sleep(5000);
 
-        await browser.sleep(2000);
         await systemsPicklistPage.clickSaveSystemButton();
+        await browser.sleep(5000);
 
     };
 
@@ -501,26 +499,27 @@ export class SystemsHelper {
 
     public async addSystemEditSystemCancel(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let rowNumber = 0;
 
         await systemsPicklistPage.clickEditPencilIcon(rowNumber);
+        await browser.sleep(5000);
 
         let name = 'New Name'
         await systemsPicklistPage.changeTextOnSystemNameEditField(name);
+        await browser.sleep(5000);
 
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
 
-        await systemsPicklistPage.clickCancelAddSystemButton();        
+        await systemsPicklistPage.clickCancelAddSystemButton();
+        await browser.sleep(5000);
 
     };
 
     public async verifyAddSystemEditSystemCancel(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
 
         let result = await systemsPicklistPage.returnPotableWaterColdSystemDisplayed();

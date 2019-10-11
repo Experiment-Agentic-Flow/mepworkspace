@@ -14,8 +14,6 @@ describe('Delete all automation estimates', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
@@ -31,9 +29,7 @@ describe('Delete all automation estimates', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,8 +37,6 @@ describe('Delete all automation estimates', () => {
 
     it('Test01 should delete all automation estimates',
         async () => {
-            
-            //let estimateHelper = await new EstimateHelper();
 
             await estimateHelper.deleteAllAuotmationEstimates();
             
@@ -55,7 +49,6 @@ describe('Delete all automation estimates', () => {
     
             if (result.status === 'failed') {
 
-                //let retryHelper = new RetryHelper();
                 let logonSpec = 'delete-all-auotmation-estimates.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(logonSpec);

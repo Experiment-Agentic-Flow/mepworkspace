@@ -14,8 +14,6 @@ describe('Closeout Labor Direct Labor Blended Rate Switch Use', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
@@ -31,23 +29,18 @@ describe('Closeout Labor Direct Labor Blended Rate Switch Use', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
-    it('Test01 should have a new Direct Labor Blended Rate Cost = $123.00',
+    it('Test01 should have a new Direct Labor Blended Rate Cost = 123.00',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborDirectLaborBlendedRateSwitchUse();
 
-            expect(await closeoutHelper.verifyCloseoutLaborDirectLaborBlendedRateSwitchUse()).toBe('$123.00');
+            expect(await closeoutHelper.verifyCloseoutLaborDirectLaborBlendedRateSwitchUse()).toBe('123.00');
              
     });
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Direct Labor Blended Rate Switch Use', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

@@ -25,7 +25,6 @@ export class CloseoutPage {
     breakdownFactoringStartButton = element(by.id('breakBtn'));
     
     
-
     
     static timeout = 5000;
 
@@ -33,7 +32,6 @@ export class CloseoutPage {
     
     public async returnLaborTabName(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.laborTab);
 
@@ -43,7 +41,6 @@ export class CloseoutPage {
 
     public async returnRentalEquipmentTabName(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.rentalEquipmentTab);
 
@@ -53,7 +50,6 @@ export class CloseoutPage {
 
     public async returnGeneralExpensesTabName(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.generalExpensesTab);
 
@@ -63,7 +59,6 @@ export class CloseoutPage {
 
     public async returnSubContractorsTabName(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.subContractorsTab);
 
@@ -73,7 +68,6 @@ export class CloseoutPage {
 
     public async returnFinalPricingTabName(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.finalPricingTab);
 
@@ -83,7 +77,6 @@ export class CloseoutPage {
 
     public async returnDirectLaborTitleName(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.directLaborTitle);
 
@@ -93,7 +86,6 @@ export class CloseoutPage {
 
     public async returnBreakdownFactoringTitleName(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.breakdownFactoringTitle);
 
@@ -103,7 +95,6 @@ export class CloseoutPage {
 
     public async returnIndirectLaborTitleName(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.indirectLaborTitle);
 
@@ -113,33 +104,32 @@ export class CloseoutPage {
 
     public async clickDirectLaborStartButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.directLaborStartButton);
 
         await this.directLaborStartButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickIndirectLaborStartButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.indirectLaborStartButton);
 
         await this.indirectLaborStartButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickBreakdownFactoringStartButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.breakdownFactoringStartButton);
 
         await this.breakdownFactoringStartButton.click();
+        await browser.sleep(5000);
 
     };
-
  
 }; // end CloseoutPage

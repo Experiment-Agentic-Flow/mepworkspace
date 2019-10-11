@@ -27,11 +27,11 @@ export class CreateEstimatePage {
     
     public async clickCreateYourFirstEstimatePageButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createYourFirstEstimatePageButton);
 
         await this.createYourFirstEstimatePageButton.click();
+        await browser.sleep(5000);
 
     };
 
@@ -40,101 +40,101 @@ export class CreateEstimatePage {
         await browser.sleep(100);
 
         for (let i = 0; i < estimateName.length; i++) {
-            //await browser.sleep(10);
+
             await element.sendKeys(estimateName.charAt(i));
+
         };
 
     };
 
     public async enterNameInEstimateNameTextbox(estimateName): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.estimateNameTextbox);
 
         await this.estimateNameTextbox.clear();
+        await browser.sleep(5000);
 
-        //await this.estimateNameTextbox.sendKeys(estimateName);
         await this.sendKeysOneCharAtATime(estimateName, this.estimateNameTextbox);
+        await browser.sleep(5000);
 
     };
 
     public async enterEstimateIdInEstimateIDTextbox(estimateId): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.estimateIDTextbox);
 
         await this.estimateIDTextbox.clear();
+        await browser.sleep(5000);
 
-        //await this.estimateIDTextbox.sendKeys(estimateId);
         await this.sendKeysOneCharAtATime(estimateId, this.estimateIDTextbox);
+        await browser.sleep(5000);
 
     };
 
     public async clickBidDateTimeCalendarIcon(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.bidDateTimeCalendarIcon);
 
         await this.bidDateTimeCalendarIcon.click();
+        await browser.sleep(5000);
         
     };
 
     public async clickTodayButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.todayButton);
 
         await this.todayButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickDoneButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.doneButton);
 
         await this.doneButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickUsCustomaryUnitsRadioButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.usCustomaryUnitsRadioButton);
 
         await this.usCustomaryUnitsRadioButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickMetricUnitsRadioButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.metricUnitsRadioButton);
 
         await this.metricUnitsRadioButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickCreateEstimateButtonOnPopup(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createEstimateButtonOnPopup);
 
         await this.createEstimateButtonOnPopup.click();
+        await browser.sleep(5000);
         
     };
 
     public async returnDateTimeValue(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.dateTimeValue);
 
@@ -143,12 +143,12 @@ export class CreateEstimatePage {
 
     public async clickCreateEstimateButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
 
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createEstimateButton);
 
         await this.createEstimateButton.click();
+        await browser.sleep(5000);
 
     };
  

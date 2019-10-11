@@ -14,8 +14,6 @@ describe('Closeout Labor Direct Labor Calculations Labor Cost Total', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
@@ -31,9 +29,7 @@ describe('Closeout Labor Direct Labor Calculations Labor Cost Total', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Closeout Labor Direct Labor Calculations Labor Cost Total', () => {
 
     it('Test01 should have a Labor Cost Total = $13,005.76',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborDirectLaborCalculationsLaborCostTotal();
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Direct Labor Calculations Labor Cost Total', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-calculations-labor-cost-total.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

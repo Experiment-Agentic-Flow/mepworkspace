@@ -17,22 +17,16 @@ export class UploadDrawingsPage {
     drawingUploadDateTime = element(by.css('[data-test="drawing-upload-date"]'));
     allDrawingsInTheDrawingList = element(by.id('drawing-list')).all(by.className('dx-item dx-list-item'));
     nextSelectSystemsButton = element(by.id('select-systems-button'));
-    //continueWithoutDrawingsLink = element(by.id('systems-link')); // stage
-    continueWithoutDrawingsLink = element(by.id('no-drawings-systems-link')); // dev
-
+    continueWithoutDrawingsLink = element(by.id('no-drawings-systems-link'));
 
     
 
     static timeout = 10000;
-
-
     
     
     public async uploadFile(filePath : string) : Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
-
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.continueWithoutDrawingsLink);
 
         let path = await require('path');
@@ -49,7 +43,6 @@ export class UploadDrawingsPage {
 
     public async getNumberOfDrawingsInTheList() : Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.allDrawingsInTheDrawingList);
 
@@ -59,7 +52,6 @@ export class UploadDrawingsPage {
 
     public async getFileUploaderFileName(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileName);
 
@@ -69,7 +61,6 @@ export class UploadDrawingsPage {
 
     public async getFileUploaderFileSize(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileSize);
 
@@ -79,7 +70,6 @@ export class UploadDrawingsPage {
 
     public async getFileUploaderFileStatusMessage(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileStatusMessage);
 
@@ -89,7 +79,6 @@ export class UploadDrawingsPage {
 
     public async getDrawingName(rowNumber): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingName);
 
@@ -99,7 +88,6 @@ export class UploadDrawingsPage {
 
     public async getDrawingScale(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingScale);
 
@@ -109,7 +97,6 @@ export class UploadDrawingsPage {
 
     public async getDrawingUploadDateTime(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingUploadDateTime);
 
@@ -119,23 +106,22 @@ export class UploadDrawingsPage {
 
     public async clickNextSelectSystemsButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilVisibilityOf(UploadDrawingsPage.timeout, this.nextSelectSystemsButton);
 
         await this.nextSelectSystemsButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickContinueWithoutDrawingsLink(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilVisibilityOf(UploadDrawingsPage.timeout, this.continueWithoutDrawingsLink);
 
         await this.continueWithoutDrawingsLink.click();
+        await browser.sleep(5000);
 
-    };
-    
+    };    
      
 }; // end UploadDrawingsPage

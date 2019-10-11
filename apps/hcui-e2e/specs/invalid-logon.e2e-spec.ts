@@ -21,8 +21,6 @@ describe('HoneycombUI Logon Page', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogonPage();
 
     });
@@ -41,9 +39,6 @@ describe('HoneycombUI Logon Page', () => {
     it('Test01 should attempt to logon to Honeycomb web site with invalid credentials',
         async () => {
             
-            // Create instance of LogonPage page object
-            //let logonHelper = await new LogonHelper();
-            
             // Logon as an invalid user            
             await logonHelper.invalidLogon(usr, pwd);
 
@@ -57,7 +52,6 @@ describe('HoneycombUI Logon Page', () => {
     
             if (result.status === 'failed') {
 
-                //let retryHelper = new RetryHelper();
                 let specName = 'invalid-logon.e2e-spec.ts';
                 
                 retryHelper.retryHelperAddFailedSpecFile(specName);
