@@ -1,6 +1,4 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved.
- */
+// Copyright (c) Trimble Inc. All rights reserved.
 
 import { Value } from './value.entity';
 
@@ -30,20 +28,15 @@ Set.prototype.sort = function(this: Set<any>): Set<any> {
       }
       if (isNaN(Number(a)) === false && isNaN(Number(b)) === false) {
         return Number(a) - Number(b);
-      } else {
-        return a < b ? -1 : a > b ? 1 : 0;
-      }
+      } else return a < b ? -1 : a > b ? 1 : 0;
     })
   );
 };
 
 Set.prototype.addValue = function(this: Set<Value>, value: Value): Set<Value> {
   let validObjectToAdd = true;
-  console.log('1');
   this.forEach(item => {
-    if (item.value === value.value) {
-      validObjectToAdd = false;
-    }
+    if (item.value === value.value) validObjectToAdd = false;
   });
   if (validObjectToAdd) {
     this.add(value);
