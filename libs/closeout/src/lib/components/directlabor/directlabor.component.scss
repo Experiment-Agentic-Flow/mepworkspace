@@ -53,10 +53,11 @@
   & .ng-dropdown-panel.ng-select-bottom {
     width: 200px;
     box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
+    border-radius: 0px;
   }
 
   & .ng-dropdown-panel-items.scroll-host {
-    padding: 10px 0; 
+    padding: 0px; 
   }
 
   & .ng-dropdown-panel-items.scroll-host div.ng-option {
@@ -64,7 +65,10 @@
   }
 
   & .ng-dropdown-panel-items.scroll-host div.ng-option.ng-option-marked {
-    background-color: #F3F3F7;
+    background-color:white;
+    &:hover{
+      background-color: #F3F3F7;
+    }
   }
 
   & .ng-dropdown-panel .ng-dropdown-footer {
@@ -77,5 +81,9 @@
 
   & .ng-value {
     font-size: 12px;
+  }
+
+  & .ng-input input {
+    color: transparent;
   }
 }
