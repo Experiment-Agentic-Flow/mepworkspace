@@ -13,8 +13,6 @@ describe('Closeout Labor Breakdown Factoring Add System Breakdown', () => {
     const retryHelper = new RetryHelper();
 
     beforeAll(async () => {
-
-        //let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
         
         await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
@@ -33,17 +31,12 @@ describe('Closeout Labor Breakdown Factoring Add System Breakdown', () => {
 
     afterAll(async () => {        
 
-        //let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have display System Breakdown',
     async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborBreakdownFactoringAddSystemBreakdown();
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring Add System Breakdown', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring-add-system-breakdown.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

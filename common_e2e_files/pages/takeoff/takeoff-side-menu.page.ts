@@ -18,14 +18,14 @@ export class TakeoffSideMenuPage {
 
     // dropdown menus
     setScaleDropdownEditorIcon = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(0);
-    oneEigthEqualOneFootScaleDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(7);            
+    oneEigthEqualOneFootScaleDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(6);
     copperTypeLPressDropdownItem = element(by.css('[title="Copper, Type L, Press-Potable Water, Cold"]'));
-    itemDescriptionDropdown = element(by.css('[addtagtext="Search and Create:"]'));
+    itemDescriptionDropdown = element(by.css('[ng-reflect-bind-label="itemName"]'));
     sizeDropdownEditorIcon = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(1);
 
 
     // dropdown menu for item description - Copper, Type L, Press-Potable Water, Cold
-    unionPxPM2960ZLDropdownItem = element.all(by.css('[class="ng-option ng-option-child"]')).get(0);
+    unionPxPM2960DropdownItem = element.all(by.css('[class="ng-option ng-option-child"]')).get(33);
     sizeOfOneAndOneHalfDropdownItem = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(4);
     
     
@@ -36,7 +36,6 @@ export class TakeoffSideMenuPage {
 
     public async getTextFromStartTakeoffButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.startTakeoffButton);
 
@@ -46,111 +45,111 @@ export class TakeoffSideMenuPage {
 
     public async clickSetScaleDropdownEditorIcon(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.setScaleDropdownEditorIcon);
 
         await this.setScaleDropdownEditorIcon.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickOneEigthEqualOneFootScaleDropdown(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.oneEigthEqualOneFootScaleDropdown);
 
         await this.oneEigthEqualOneFootScaleDropdown.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickSetScaleButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.setScaleButton);
 
         await this.setScaleButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickPicklistLink(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.picklistLink);
 
         await this.picklistLink.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickStartTakeoffButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.startTakeoffButton);
 
         await this.startTakeoffButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickCopperTypeLPressDropdownItem(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.copperTypeLPressDropdownItem);
         
         await this.copperTypeLPressDropdownItem.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickItemDescriptionDropdown(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.itemDescriptionDropdown);
         
         await this.itemDescriptionDropdown.click();
+        await browser.sleep(5000);
 
     };
 
-    public async clickUnionPxPM2960ZLDropdownItem(): Promise<any> {
+    public async clickUnionPxPM2960DropdownItem(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
-        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.unionPxPM2960ZLDropdownItem);
+        await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.unionPxPM2960DropdownItem);
         
-        await this.unionPxPM2960ZLDropdownItem.click();
+        await this.unionPxPM2960DropdownItem.click();
+        await browser.sleep(5000);
         
     };
     
     public async clickSizeDropdownEditorIcon(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.sizeDropdownEditorIcon);
         
         await this.sizeDropdownEditorIcon.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickSizeOfOneAndOneHalfDropdownItem(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.sizeOfOneAndOneHalfDropdownItem);
        
         await this.sizeOfOneAndOneHalfDropdownItem.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickNextSummaryButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.nextSummaryButton);
        
         await this.nextSummaryButton.click();
+        await browser.sleep(5000);
 
     };
     

@@ -14,8 +14,6 @@ describe('Upload single file verify drawing name', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
@@ -31,9 +29,7 @@ describe('Upload single file verify drawing name', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Upload single file verify drawing name', () => {
 
     it('Test01 should upload single file and verify drawing name',
         async () => {
-            
-            // Create instance of UploadDrawingsHelper page object
-            //let uploadDrawingsHelper = await new UploadDrawingsHelper();
             
             // upload single file            
             await uploadDrawingsHelper.uploadSingleFileDrawingName();
@@ -57,7 +50,6 @@ describe('Upload single file verify drawing name', () => {
     
             if (result.status === 'failed') {
 
-                //let retryHelper = new RetryHelper();
                 let specName = 'upload-single-drawing.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

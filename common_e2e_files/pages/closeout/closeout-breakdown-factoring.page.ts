@@ -27,6 +27,7 @@ export class CloseoutBreakdownFactoringPage {
 
     // Global Factor section
     globalFactorTextBox = element(by.css('[data-test-field="globalFactor"]'));
+    globalFactorTextBox2 = element(by.css('[class="dx-texteditor-container"]')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.css('[class="dx-texteditor-input"]'));
     totalGlobalHours = element(by.css('[data-test-field="totalGlobalHours"]'));
 
     // Other
@@ -40,7 +41,6 @@ export class CloseoutBreakdownFactoringPage {
 
     public async returnDefiningBreakdownsText(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.definingBreakdownsText);
 
@@ -50,37 +50,36 @@ export class CloseoutBreakdownFactoringPage {
 
     public async clickAddABreakdownButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.addABreakdownButton);
 
         await this.addABreakdownButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickBreakdownDropdown(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.breakdownDropdown);
 
         await this.breakdownDropdown.click();
+        await browser.sleep(5000);
 
     };
 
     public async selectSystemBreakdown(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdown);
 
         await this.systemBreakdown.click();
+        await browser.sleep(5000);
 
     };
 
     public async returnSystemBreakdownText(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
 
@@ -90,17 +89,16 @@ export class CloseoutBreakdownFactoringPage {
 
     public async selectDrawingBreakdown(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdown);
 
         await this.drawingBreakdown.click();
+        await browser.sleep(5000);
 
     };
 
     public async returnDrawingBreakdownText(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
 
@@ -110,29 +108,27 @@ export class CloseoutBreakdownFactoringPage {
 
     public async clickDeleteBreakdownTrashCanButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.deleteBreakdownTrashCanButton);
 
         await this.deleteBreakdownTrashCanButton.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickRemoveBreakdownConfirmationButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.removeBreakdownConfirmationButton);
 
         await this.removeBreakdownConfirmationButton.click();
+        await browser.sleep(5000);
 
     };
     
     public async returnIsSystemBreakdownTextPresent(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
-        //await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
         await browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
 
         return await this.systemBreakdownText.isPresent();
@@ -141,9 +137,7 @@ export class CloseoutBreakdownFactoringPage {
 
     public async returnIsDrawingBreakdownTextPresent(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
-        //await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
         await browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
 
         return await this.drawingBreakdownText.isPresent();
@@ -152,20 +146,19 @@ export class CloseoutBreakdownFactoringPage {
 
     public async enterValueInGlobalFactorTextBox(value): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.globalFactorTextBox);
-        
-        await browser.actions()
-            .doubleClick(this.globalFactorTextBox)
-            .sendKeys(value)
-            .perform();
+
+        await this.globalFactorTextBox.click();
+        await browser.sleep(5000);
+
+        await this.globalFactorTextBox2.sendKeys(value);
+        await browser.sleep(5000);
 
     };
 
     public async returnTotalGlobalHours(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.totalGlobalHours);
 
@@ -175,21 +168,21 @@ export class CloseoutBreakdownFactoringPage {
 
     public async clickOpenSpaceOnPage(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.openSpaceOnPage);
 
         await this.openSpaceOnPage.click();
+        await browser.sleep(5000);
 
     };
 
     public async clickSwitchBreakdownButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.switchBreakdownButton);
 
         await this.switchBreakdownButton.click();
+        await browser.sleep(5000);
 
     };
  

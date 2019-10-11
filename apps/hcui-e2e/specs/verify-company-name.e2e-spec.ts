@@ -14,8 +14,6 @@ describe('Verify Company Name', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
@@ -31,9 +29,7 @@ describe('Verify Company Name', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,8 +37,6 @@ describe('Verify Company Name', () => {
 
     it('Test01 should verify company name',
         async () => {
-            
-            //let estimateHelper = await new EstimateHelper();
 
             await estimateHelper.findCompanyName();
             
@@ -55,7 +49,6 @@ describe('Verify Company Name', () => {
     
             if (result.status === 'failed') {
 
-                //let retryHelper = new RetryHelper();
                 let specName = 'verify-company-name.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

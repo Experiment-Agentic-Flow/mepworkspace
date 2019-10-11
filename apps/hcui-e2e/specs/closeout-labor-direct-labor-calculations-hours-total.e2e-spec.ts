@@ -14,8 +14,6 @@ describe('Closeout Labor Direct Labor Calculations Hours Total', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
@@ -31,9 +29,7 @@ describe('Closeout Labor Direct Labor Calculations Hours Total', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Closeout Labor Direct Labor Calculations Hours Total', () => {
 
     it('Test01 should have a Total Hours = 234.761',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborDirectLaborCalculationsHoursTotal();
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Direct Labor Calculations Hours Total', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

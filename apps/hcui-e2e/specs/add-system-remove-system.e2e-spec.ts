@@ -14,9 +14,6 @@ describe('Add System Remove System', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-        //let systemsHelper = await new SystemsHelper();
-
         await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
         await systemsHelper.addSystemRemoveSystem();
@@ -36,22 +33,15 @@ describe('Add System Remove System', () => {
 
     afterAll(async () => {        
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should Add System Potable Water Cold and then remove it',
         async () => {
-            
-            // Create instance of SystemsHelper page object
-            //let systemsHelper = await new SystemsHelper();
 
             // only the default Job Items should be present
             let numberOfSystems = 1;
-
-            //expect(await systemsHelper.verifyAddSystemRemoveSystem()[0]).toBe(numberOfSystems);
 
             let result1 = await systemsHelper.verifyAddSystemRemoveSystem();
             expect(result1[0]).toBe(numberOfSystems);
@@ -60,13 +50,8 @@ describe('Add System Remove System', () => {
 
     it('Test02 should have default system Job Items',
         async () => {
-            
-            // Create instance of SystemsHelper page object
-            //let systemsHelper = await new SystemsHelper();
 
             // after cancel the only system that should be displayed is Job Items
-            //expect(await systemsHelper.verifyAddSystemRemoveSystem()[1]).toBe('Job Items');
-
             let result2 = await systemsHelper.verifyAddSystemRemoveSystem();
             expect(result2[1]).toBe('Job Items');
              
@@ -89,8 +74,6 @@ describe('Add System Remove System', () => {
         suiteDone: function() {
 
             let specFileName = 'add-system-remove-system.e2e-spec.ts';
-
-            //let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 

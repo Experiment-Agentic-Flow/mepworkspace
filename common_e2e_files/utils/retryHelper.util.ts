@@ -13,7 +13,6 @@ export class RetryHelper {
         const fs = await require("fs");
         const path = './apps/hcui-e2e/retryTests.bat';
 
-        //let data = 'call protractor protractor.conf.js --specs=.tmp/serve/app/Apps/'+ system + '/specs/' + specFile + '\r\n';
         const data = 'call npm run e2e:feature -- --specs=./specs/' + specFile + '\r\n';
 
         await fs.appendFile(path, data, function(error) {

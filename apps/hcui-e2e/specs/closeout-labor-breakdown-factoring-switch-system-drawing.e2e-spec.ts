@@ -14,8 +14,6 @@ describe('Closeout Labor Breakdown Factoring Switch - System Drawing', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
     });
@@ -33,17 +31,12 @@ describe('Closeout Labor Breakdown Factoring Switch - System Drawing', () => {
 
     afterAll(async () => {        
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should display Drawing Breakdown',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborBreakdownFactoringSwitchSystemDrawing();
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring Switch - System Drawing', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

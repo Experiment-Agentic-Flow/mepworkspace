@@ -14,8 +14,6 @@ describe('Closeout Labor Indirect Labor Delete Indirect Labor', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCloseoutAfterGettingToTakeoffPage();
 
     });
@@ -31,9 +29,7 @@ describe('Closeout Labor Indirect Labor Delete Indirect Labor', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Closeout Labor Indirect Labor Delete Indirect Labor', () => {
 
     it('Test01 should have Estimator removed and the isPresent() method returns false',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborIndirectLaborDeleteIndirectLabor();
 
@@ -55,8 +48,7 @@ describe('Closeout Labor Indirect Labor Delete Indirect Labor', () => {
         specDone: function(result) {
                 
             if (result.status === 'failed') {
-                
-                //let retryHelper = new RetryHelper();
+
                 let specName = 'closeout-labor-indirect-labor-delete-indirect-labor.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

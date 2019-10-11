@@ -14,8 +14,6 @@ describe('Add System Rename', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToAddSystem();
 
     });
@@ -33,23 +31,17 @@ describe('Add System Rename', () => {
 
     afterAll(async () => {        
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should rename system to TEST Potable Water Cold',
         async () => {
-            
-            // Create instance of SystemsHelper page object
-            //let systemsHelper = await new SystemsHelper();
 
             let name = 'TEST Potable Water, Cold';
 
             await systemsHelper.addSystemRename(name);
 
-            // rgba(0, 11, 105, 1) = Navy Blue
             expect(await systemsHelper.verifyAddSystemRename()).toBe('TEST Potable Water, Cold');
              
     });
@@ -59,7 +51,6 @@ describe('Add System Rename', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'add-system-rename.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

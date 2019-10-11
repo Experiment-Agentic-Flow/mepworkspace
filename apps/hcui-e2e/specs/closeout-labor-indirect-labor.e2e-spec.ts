@@ -14,9 +14,6 @@ describe('Closeout Labor Indirect Labor', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-        //let closeoutHelper = await new CloseoutHelper();
-
         await hcui_navigationHelperUtil.navigateToUploadDrawing();
                    
         await closeoutHelper.closeoutLaborIndirectLabor();
@@ -34,9 +31,7 @@ describe('Closeout Labor Indirect Labor', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -44,11 +39,6 @@ describe('Closeout Labor Indirect Labor', () => {
 
     it('Test01 should have General Foreman Description',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
-
-            //expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[0]).toBe('General Foreman');
 
             let result1 = await closeoutHelper.verifyCloseoutLaborIndirectLabor();
             expect(result1[0]).toBe('General Foreman');
@@ -57,11 +47,6 @@ describe('Closeout Labor Indirect Labor', () => {
     
     it('Test02 should have Project Manager Description',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();          
-
-            //expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[1]).toBe('Project Manager');
 
             let result2 = await closeoutHelper.verifyCloseoutLaborIndirectLabor();
             expect(result2[1]).toBe('Project Manager');
@@ -70,11 +55,6 @@ describe('Closeout Labor Indirect Labor', () => {
 
     it('Test03 should have Estimator Description',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();          
-
-            //expect(await closeoutHelper.verifyCloseoutLaborIndirectLabor()[2]).toBe('Estimator');
 
             let result3 = await closeoutHelper.verifyCloseoutLaborIndirectLabor();
             expect(result3[2]).toBe('Estimator');
@@ -98,8 +78,6 @@ describe('Closeout Labor Indirect Labor', () => {
         suiteDone: function() {
 
             let specFileName = 'closeout-labor-indirect-labor.e2e-spec.ts';
-
-            //let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 

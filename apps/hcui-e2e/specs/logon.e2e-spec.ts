@@ -22,8 +22,6 @@ describe('HoneycombUI Logon Page', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogonPage();
 
     });
@@ -39,9 +37,7 @@ describe('HoneycombUI Logon Page', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -49,9 +45,6 @@ describe('HoneycombUI Logon Page', () => {
 
     it('Test01 should logon to Honeycomb web site',
         async () => {
-            
-            // Create instance of LogonPage page object
-            //let logonHelper = await new LogonHelper();
             
             // Logon as a valid user            
             await logonHelper.logon(usr, pwd);
@@ -66,7 +59,6 @@ describe('HoneycombUI Logon Page', () => {
     
             if (result.status === 'failed') {
 
-                //let retryHelper = new RetryHelper();
                 let specName = 'logon.e2e-spec.ts';
                 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

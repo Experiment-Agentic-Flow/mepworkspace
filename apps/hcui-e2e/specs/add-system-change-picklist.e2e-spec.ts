@@ -40,7 +40,9 @@ describe('Add System Change Picklist', () => {
             
             await systemsHelper.addSystemChangePicklist();
 
-            expect(await systemsHelper.verifyAddSystemChangePicklist()).toBe('Copper, Type L, 95/5 Solder');
+            let result = await systemsHelper.verifyAddSystemChangePicklist();
+
+            expect(result[0]).toBe('Copper, Type L, 95/5 Solder');
              
     });
 

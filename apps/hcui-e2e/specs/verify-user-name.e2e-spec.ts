@@ -14,8 +14,6 @@ describe('Verify User Name', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
@@ -31,9 +29,7 @@ describe('Verify User Name', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,8 +37,6 @@ describe('Verify User Name', () => {
 
     it('Test01 should verify user name',
         async () => {
-            
-            //let estimateHelper = await new EstimateHelper();
 
             await estimateHelper.findUserName();
             
@@ -55,7 +49,6 @@ describe('Verify User Name', () => {
     
             if (result.status === 'failed') {
 
-                //let retryHelper = new RetryHelper();
                 let specName = 'verify-user-name.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

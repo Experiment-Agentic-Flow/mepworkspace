@@ -14,8 +14,6 @@ describe('Delete estimate', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
@@ -31,9 +29,7 @@ describe('Delete estimate', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,8 +37,6 @@ describe('Delete estimate', () => {
 
     it('Test01 should delete estimate',
         async () => {
-            
-            //let estimateHelper = await new EstimateHelper();
 
             await estimateHelper.deleteEstimate();
             
@@ -55,7 +49,6 @@ describe('Delete estimate', () => {
     
             if (result.status === 'failed') {
 
-                //let retryHelper = new RetryHelper();
                 let specName = 'delete-estimate.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

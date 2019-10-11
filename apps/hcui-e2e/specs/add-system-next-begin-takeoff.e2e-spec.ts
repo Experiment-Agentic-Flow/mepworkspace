@@ -14,8 +14,6 @@ describe('Add System Next Begin Takeoff', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
     });
@@ -33,17 +31,12 @@ describe('Add System Next Begin Takeoff', () => {
 
     afterAll(async () => {        
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should Add System Potable Water Cold and your taken to the takoff canvas',
         async () => {
-            
-            // Create instance of SystemsHelper page object
-            //let systemsHelper = await new SystemsHelper();
 
             await systemsHelper.addSystemNextBeginTakeoff();
 
@@ -56,7 +49,6 @@ describe('Add System Next Begin Takeoff', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'add-system-next-begin-takeoff.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

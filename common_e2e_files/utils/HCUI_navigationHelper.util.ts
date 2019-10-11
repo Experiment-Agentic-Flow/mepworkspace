@@ -22,7 +22,6 @@ export class HCUI_NavigationHelperUtil {
     public async navigateToLogonPage(): Promise<any> {
         
         // Create instance of LogonPage page object
-        //let logonPage = await new LogonPage();
         const logonPage = new LogonPage();
 
         let url =  await browser.baseUrl;
@@ -42,119 +41,122 @@ export class HCUI_NavigationHelperUtil {
         let pwd = await json.HCUI_validLogon.HCUI_password;
 
         // Create instance of LogonPage page object
-        //let logonHelper = await new LogonHelper();
         const logonHelper = new LogonHelper();
-        //let allEstimatesPage = await new AllEstimatesPage();
         const allEstimatesPage = new AllEstimatesPage();
 
         // Logon as a valid user
-        await logonHelper.logon(usr, pwd);        
+        await logonHelper.logon(usr, pwd);
+        await browser.sleep(5000);
 
         await allEstimatesPage.clickAcceptCookieForTermsOfService();
-        //await browser.sleep(1000);
-        //await browser.manage().addCookie({name: 'MEPEula', value: 'yes'});
-
-        //browser.ignoreSynchronization = false;
-        //browser.waitForAngularEnabled(true);
-
+        await browser.sleep(5000);
+        
     };
 
     
     public async navigateToCreateEstimate(): Promise<any> {
 
-        //let estimateHelper = await new EstimateHelper();
         const estimateHelper = new EstimateHelper();
         
         await this.navigateToAllEstimatesPage();
+        await browser.sleep(5000);
 
         await estimateHelper.createEstimate();
+        await browser.sleep(10000);
         
     };
 
     public async navigateToUploadDrawing(): Promise<any> {
 
-        //let uploadDrawingsHelper = await new UploadDrawingsHelper();
         const uploadDrawingsHelper = new UploadDrawingsHelper();
 
-        await this.navigateToCreateEstimate();        
+        await this.navigateToCreateEstimate();
+        await browser.sleep(5000);
                    
         await uploadDrawingsHelper.uploadSingleFileDrawingName();
+        await browser.sleep(5000);
 
     };
 
     public async navigateToAddSystem(): Promise<any> {
 
-        //let systemsHelper = await new SystemsHelper();
         const systemsHelper = new SystemsHelper();
 
         await this.navigateToUploadDrawing();
+        await browser.sleep(5000);
 
         await systemsHelper.addSystem();
+        await browser.sleep(5000);
 
     };
 
     public async navigateToLogout(): Promise<any> {
 
-        //let headerPage = await new HeaderPage();
         const headerPage = new HeaderPage();
 
         await headerPage.clickUserSettings();
+        await browser.sleep(5000);
 
         await headerPage.clickSignOutButton();
+        await browser.sleep(5000);
 
         await headerPage.clickSignOutPopupButton();
+        await browser.sleep(5000);
 
     };
 
     public async navigateToCloseoutAfterCreatingEstimate(): Promise<any> {
 
-        //let menuPage = await new MenuPage();
         const menuPage = new MenuPage();
 
         await this.navigateToCreateEstimate();
-        await browser.sleep(5000);
-        await menuPage.clickCloseoutLink();
+        await browser.sleep(10000);
 
-        await browser.sleep(8000);
+        await menuPage.clickCloseoutLink();
+        await browser.sleep(10000);
 
     };
 
     public async navigateToSummaryAfterCreatingTakeoff(): Promise<any> {
 
-        //let closeoutHelper = await new CloseoutHelper();
         const closeoutHelper = new CloseoutHelper();
 
         await this.navigateToAddSystem();
+        await browser.sleep(5000);
 
         await closeoutHelper.helperMethodToCreateTakeoff();
+        await browser.sleep(5000);
 
     };
 
     public async navigateToCloseoutAfterGettingToTakeoffPage(): Promise<any> {
 
-        //let systemsPicklistPage = await new SystemsPicklistPage();
         const systemsPicklistPage = new SystemsPicklistPage();
-        //let headerPage = await new HeaderPage();
         const headerPage = new HeaderPage();
 
         await this.navigateToAddSystem();
+        await browser.sleep(5000);
 
         await systemsPicklistPage.clickNextBeginTakeoffButton();
+        await browser.sleep(5000);
 
         await headerPage.clickMenuOnTakeoffScreenButton();
+        await browser.sleep(5000);
 
         await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await browser.sleep(5000);
 
     };
 
     public async navigatToSystemWithoutDrawing(): Promise<any> {
 
-        //let uploadDrawingsPage = await new UploadDrawingsPage();
         const uploadDrawingsPage = new UploadDrawingsPage();
 
         await this.navigateToCreateEstimate();
+        await browser.sleep(5000);
 
         await uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+        await browser.sleep(5000);
 
     };
     

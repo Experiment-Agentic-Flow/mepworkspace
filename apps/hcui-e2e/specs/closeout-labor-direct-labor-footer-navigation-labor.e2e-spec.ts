@@ -14,8 +14,6 @@ describe('Closeout Labor Direct Labor Footer Navigation Labor', () => {
 
     beforeAll(async () => {
 
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
-
         await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
@@ -31,9 +29,7 @@ describe('Closeout Labor Direct Labor Footer Navigation Labor', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Closeout Labor Direct Labor Footer Navigation Labor', () => {
 
     it('Test01 should navigate back to the main labor screen and verify Direct Labor is displayed',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborDirectLaborFooterNavigationLabor();
 
@@ -56,7 +49,6 @@ describe('Closeout Labor Direct Labor Footer Navigation Labor', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-footer-navigation-labor.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

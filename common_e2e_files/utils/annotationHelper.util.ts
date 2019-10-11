@@ -71,7 +71,6 @@ export class AnnotationHelper {
 
     public async clickEndRunButton(): Promise<any> {
 
-        //let browserWaitHelper = await new BrowserWaitHelper();
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(AnnotationHelper.timeout, this.endRunButton);
 

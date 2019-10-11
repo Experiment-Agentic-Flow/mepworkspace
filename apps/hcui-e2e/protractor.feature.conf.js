@@ -13,7 +13,7 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
     // Rich new
-    //'./specs/logon.e2e-spec.ts'
+    './specs/logon.e2e-spec.ts'
     //'./specs/create-estimate.e2e-spec.ts'
     //'./specs/edit-estimate.e2e-spec.ts'
     //'./specs/delete-estimate.e2e-spec.ts'
@@ -58,7 +58,7 @@ exports.config = {
     //'./specs/closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-delete-system-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts'
-    './specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts'
 
 
@@ -144,13 +144,13 @@ exports.config = {
     'browserName': 'chrome',
     'shardTestFiles': true,
     'maxInstances': 1,
-    //chromeOptions: {
     'goog:chromeOptions': {
       w3c: false,
       //w3c: true,
       args: [
         "--disable-gpu",
         '--start-maximized'
+        //'--headless'
       ]
     },
   },
@@ -163,7 +163,7 @@ exports.config = {
 
   jasmineNodeOpts: {
     showColors: true,
-    defaultTimeoutInterval: 250000,
+    defaultTimeoutInterval: 2500000,
     print: function () {
 
     }

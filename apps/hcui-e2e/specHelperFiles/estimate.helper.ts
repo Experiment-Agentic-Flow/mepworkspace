@@ -19,7 +19,6 @@ export class EstimateHelper {
     
     public async createFirstEstimate(): Promise<any> {
 
-        //let createEstimatePage = await new CreateEstimatePage();
         const createEstimatePage = new CreateEstimatePage();
 
         let todaysDateTime2 = await new Date();
@@ -27,46 +26,45 @@ export class EstimateHelper {
         let estimateName = await jobNameUsedForTests + ' : ' + await todaysDateTime2.toLocaleString();
 
         await createEstimatePage.clickCreateYourFirstEstimatePageButton();
+        await browser.sleep(5000);
         
         await this.helperForCreatingEstimate(estimateName);
+        await browser.sleep(5000);
 
     };
 
     private async helperForCreatingEstimate(estimateName): Promise<any> {
 
-        //let createEstimatePage = await new CreateEstimatePage();
         const createEstimatePage = new CreateEstimatePage();
         
         await createEstimatePage.enterNameInEstimateNameTextbox(estimateName);
+        await browser.sleep(5000);
 
-        await createEstimatePage.enterEstimateIdInEstimateIDTextbox(estimateName);        
-        
-        //createEstimatePage.clickBidDateTimeCalendarIcon();
-
-        //createEstimatePage.clickTodayButton();
-
-        //createEstimatePage.clickDoneButton();        
+        await createEstimatePage.enterEstimateIdInEstimateIDTextbox(estimateName);
+        await browser.sleep(5000);             
 
         await createEstimatePage.clickUsCustomaryUnitsRadioButton();
+        await browser.sleep(5000);
 
         await createEstimatePage.clickCreateEstimateButtonOnPopup();
+        await browser.sleep(5000);
 
     };
 
     public async createEstimate(): Promise<any> {
-
-        //let createEstimatePage = await new CreateEstimatePage();       
+      
         const createEstimatePage = new CreateEstimatePage();
 
         await createEstimatePage.clickCreateEstimateButton();
+        await browser.sleep(5000);
 
         await this.helperForCreatingEstimate(EstimateHelper.estimateName);
+        await browser.sleep(5000);
 
     };
 
     public async verifyCreateEstimate(): Promise<any> {
 
-        //let headerPage = await new HeaderPage();
         const headerPage =  new HeaderPage();
 
         return await headerPage.getEstimateName();
@@ -75,50 +73,50 @@ export class EstimateHelper {
 
     private async sharedStepsForDuplicateDeleteEditEstimate(): Promise<any> {
 
-        //let allEstimatesPage = await new AllEstimatesPage();
         const allEstimatesPage = new AllEstimatesPage();
-        //let menuPage = await new MenuPage();
         const menuPage = new MenuPage();
 
         // need the captial E EstimateHelper to use the static variable estimateName
-        //let estimateNameUsedInTest = await EstimateHelper.estimateName;
         const estimateNameUsedInTest = EstimateHelper.estimateName;
 
         await this.createEstimate();
+        await browser.sleep(5000);
 
         await menuPage.clickBackToEstimatesLink();
+        await browser.sleep(200000);
 
         await allEstimatesPage.enterTextInfilterEstimatesTextbox(estimateNameUsedInTest);
+        await browser.sleep(5000);
         
-        await allEstimatesPage.clickElipsisIcon();        
+        await allEstimatesPage.clickElipsisIcon();
+        await browser.sleep(5000);
 
     };
 
     public async deleteEstimate(): Promise<any> {
 
-        //let allEstimatesPage = await new AllEstimatesPage();
         const allEstimatesPage = new AllEstimatesPage();
 
         await this.sharedStepsForDuplicateDeleteEditEstimate();
+        await browser.sleep(5000);
 
         await allEstimatesPage.clickDeleteButton();
-        
-        await browser.sleep(1000);
+        await browser.sleep(5000);
 
-        await allEstimatesPage.clickAreYouSureDeleteButton();
-        
-        //await browser.sleep(5000);
+        await allEstimatesPage.clickAreYouSureDeleteButton();        
+        await browser.sleep(5000);
 
     };
 
     private async filterEstimateAndReturnCount(estimateName): Promise<any> {
 
-        //let allEstimatesPage = await new AllEstimatesPage();
         const allEstimatesPage = new AllEstimatesPage();
 
         await allEstimatesPage.enterTextInfilterEstimatesTextbox(estimateName);
+        await browser.sleep(5000);
 
         let countOfAllDrawingNames = await allEstimatesPage.returnCountOfAllDrawingNames();
+        await browser.sleep(5000);
 
         return await countOfAllDrawingNames;
 
@@ -127,7 +125,6 @@ export class EstimateHelper {
     public async verifyDeleteEstimate(): Promise<any> {
 
         // need the captial E EstimateHelper to use the static variable estimateName
-        //let estimateNameUsedInTest = await EstimateHelper.estimateName;
         const estimateNameUsedInTest = EstimateHelper.estimateName;
 
         let countOfAllDrawingNames = await this.filterEstimateAndReturnCount(estimateNameUsedInTest);
@@ -138,29 +135,29 @@ export class EstimateHelper {
 
     public async editEstimate(): Promise<any> {
 
-        //let allEstimatesPage = await new AllEstimatesPage();
         const allEstimatesPage = new AllEstimatesPage();
-        //let createEstimatePage = await new CreateEstimatePage();
         const createEstimatePage = new CreateEstimatePage();
 
         // need the captial E EstimateHelper to use the static variable estimateName
-        //let estimateNameUsedInTest = await EstimateHelper.estimateName + ' Edited Name';
         const estimateNameUsedInTest = EstimateHelper.estimateName + ' Edited Name';
 
         await this.sharedStepsForDuplicateDeleteEditEstimate();
+        await browser.sleep(5000);
 
-        await allEstimatesPage.clickEditButton();        
+        await allEstimatesPage.clickEditButton();  
+        await browser.sleep(5000);      
         
         await createEstimatePage.enterNameInEstimateNameTextbox(estimateNameUsedInTest);
+        await browser.sleep(5000);
 
         await createEstimatePage.clickCreateEstimateButtonOnPopup();
+        await browser.sleep(5000);
 
     };
 
     public async verifyEditEstimate(): Promise<any> {
 
         // need the captial E EstimateHelper to use the static variable estimateName
-        //let estimateNameUsedInTest = await EstimateHelper.estimateName + ' Edited Name';
         const estimateNameUsedInTest = EstimateHelper.estimateName + ' Edited Name';
 
         let countOfAllDrawingNames = await this.filterEstimateAndReturnCount(estimateNameUsedInTest);
@@ -171,35 +168,31 @@ export class EstimateHelper {
 
     public async deleteAllAuotmationEstimates(): Promise<any> {
 
-        //let allEstimatesPage = await new AllEstimatesPage();
         const allEstimatesPage = new AllEstimatesPage();
-
-        //let estimateNameUsedInTest = 'Automation Estimate';     
+   
         const estimateNameUsedInTest = 'Automation Estimate';
 
         await allEstimatesPage.enterTextInfilterEstimatesTextbox(estimateNameUsedInTest);
+        browser.sleep(5000);
 
-        browser.sleep(10000);
+        const allEstimatesNamesFound = await allEstimatesPage.returnAllDrawingNames();
+        for (let i = 0; i < allEstimatesNamesFound.length; i++) {
 
-        await allEstimatesPage.allDrawingNames.count().then(function(count) {
-            
-            // loop through all and delete        
-            for(let i = 0; i < count; i++) {
-                allEstimatesPage.clickElipsisIcon();
-                browser.sleep(10000);
-                allEstimatesPage.clickDeleteButton();
-                browser.sleep(10000);
-                allEstimatesPage.clickAreYouSureDeleteButton();
-                browser.sleep(10000);
-            };
+            await allEstimatesPage.clickElipsisIcon();
+            await browser.sleep(10000);
 
-        });
+            await allEstimatesPage.clickDeleteButton();
+            await browser.sleep(5000);
+
+            await allEstimatesPage.clickAreYouSureDeleteButton();
+            await browser.sleep(5000);
+
+        };
 
     };
 
     public async verifyDeleteAllAuotmationEstimates(): Promise<any> {
 
-        //let estimateNameUsedInTest = 'Automation Estimate';
         const estimateNameUsedInTest = 'Automation Estimate';
 
         let countOfAllDrawingNames = await this.filterEstimateAndReturnCount(estimateNameUsedInTest);
@@ -210,16 +203,15 @@ export class EstimateHelper {
 
     public async findUserName(): Promise<any> {
 
-        //let headerPage = await new HeaderPage();
         const headerPage = new HeaderPage();
 
         await headerPage.clickUserSettings();
+        await browser.sleep(5000);
 
     };
 
     public async verifyFindUserName(): Promise<any> {
 
-        //let headerPage = await new HeaderPage();
         const headerPage = new HeaderPage();
 
         return await headerPage.getUserName();
@@ -228,21 +220,19 @@ export class EstimateHelper {
 
     public async findCompanyName(): Promise<any> {
 
-        //let headerPage = await new HeaderPage();
         const headerPage = new HeaderPage();
 
         await headerPage.clickUserSettings();
+        await browser.sleep(5000);
 
     };
 
     public async verifyCompanyName(): Promise<any> {
 
-        //let headerPage = await new HeaderPage();
         const headerPage = new HeaderPage();
 
         return await headerPage.getCompanyName();
 
     };
-
  
 }; // end EstimateHelper

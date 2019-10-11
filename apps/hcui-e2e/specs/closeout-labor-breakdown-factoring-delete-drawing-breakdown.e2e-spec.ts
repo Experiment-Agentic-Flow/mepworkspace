@@ -13,8 +13,6 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
     const retryHelper = new RetryHelper();
 
     beforeAll(async () => {
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
         
         await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
@@ -31,9 +29,7 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
             
     });
 
-    afterAll(async () => {        
-
-        //let hcui_navigationHelperUtil = await new HCUI_NavigationHelperUtil();
+    afterAll(async () => {
 
         await hcui_navigationHelperUtil.navigateToLogout();
 
@@ -41,9 +37,6 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
 
     it('Test01 should delete Drawing Breakdown and it no longer displays and returns false',
         async () => {
-            
-            // Create instance of CloseoutHelper page object
-            //let closeoutHelper = await new CloseoutHelper();
 
             await closeoutHelper.closeoutLaborBreakdownFactoringDeleteDrawingBreakdown();
             
@@ -56,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
                 
             if (result.status === 'failed') {
                 
-                //let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

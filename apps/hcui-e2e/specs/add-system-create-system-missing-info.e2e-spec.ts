@@ -14,9 +14,7 @@ describe('Add System Create System Missing Info', () => {
 
     beforeAll(async () => {
 
-        await hcui_navigationHelperUtil.navigateToUploadDrawing();
-
-        await systemsHelper.addSystemCreateSystemMissingInfo();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();        
 
     });
      
@@ -39,54 +37,26 @@ describe('Add System Create System Missing Info', () => {
 
     it('Test01 should create system with missing info - System name is required',
         async () => {
+
+            await systemsHelper.addSystemCreateSystemMissingInfo();
             
-            // should create system with missing info - System name is required            
-            let result = await systemsHelper.verifyAddSystemCreateSystemMissingInfo();
-            
-            expect(result[0]).toBe('System name is required');
+            // should create system with missing info - System name is required
+            expect(await systemsHelper.verifyAddSystemCreateSystemMissingInfo()).toBe('System name is required');
              
     });
 
-    it('Test02 should create system with missing info - Units is required',
-        async () => {
-
-            // should create system with missing info - Units is required
-            let result2 = await systemsHelper.verifyAddSystemCreateSystemMissingInfo();
-             
-            expect(result2[1]).toBe('Units is required');
-
-    });
-
-    let nameOfFailedItStatementsArray = [];
-
-    let myReporter = {
-
+    let myReporter = {          
         specDone: function(result) {
+                
+            if (result.status === 'failed') {
+                
+                let specName = 'add-system-create-system-missing-info.e2e-spec.ts';
 
-            if (result.failedExpectations.length > 0) {
-
-                nameOfFailedItStatementsArray.push(result.description);
-
-            }; // end if
-            
-        }, // end specDone
-
-        suiteDone: function() {
-
-            let specFileName = 'add-system-create-system-missing-info.e2e-spec.ts';
-
-            let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
-
-            if (countOfFailedItStatments > 0) {
-
-                retryHelper.retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName);
-
-            }; // end if
-            
-        }, // end suiteDone
-
-    }; // end myReporter
-
+                retryHelper.retryHelperAddFailedSpecFile(specName);
+            };
+        },
+    };
+        
     jasmine.getEnv().addReporter(myReporter);
         
 });
