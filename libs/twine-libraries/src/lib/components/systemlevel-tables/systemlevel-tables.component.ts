@@ -1,10 +1,4 @@
-import {
-  Component,
-  OnInit,
-  Input,
-  ViewChild,
-  ElementRef
-} from '@angular/core';
+import { Component, OnInit, Input, AfterViewChecked, ViewChild, ElementRef } from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -15,8 +9,7 @@ import { MoreKeys } from '../../common/MoreMenuComponent';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TwineCommon } from '../../utils/common/common';
-import { SnackbarService } from '../../common/snackbar/SnackbarService';
-import * as $ from "jquery";
+import * as $ from 'jquery';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -100,9 +93,8 @@ export class SystemlevelTablesComponent implements OnInit {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade,
-    private readonly _snackbarService: SnackbarService
-  ) { }
+    private systemWbsesFacade: SystemwbsesFacade
+  ) {}
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
       if (data && data.length > 0) {
@@ -130,6 +122,13 @@ export class SystemlevelTablesComponent implements OnInit {
             }
           })
         }
+      }
+    });
+
+    this.systemWbsesFacade.error$.subscribe(error => {
+      if (error != null) {
+        $(this._keyCantRemoveModal).show();
+        this.systemWbsesFacade.clearSelectedWbsTypes();
       }
     });
 
@@ -245,6 +244,7 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   private _keyCantDeleteModal: string = '#cantDeleteModal';
+  private readonly _keyCantRemoveModal = '#cantRemoveModal';
 
   //To display popup
   showDeletePopup(wbsType: WbsTypeDto) {
@@ -267,10 +267,8 @@ export class SystemlevelTablesComponent implements OnInit {
   //Enable or disable delete button in the popup
   get deleteButtonDisabled() {
     // TODO: LOC
-    if (this.value == 'delete')
-      return false;
-    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '')
-      return true;
+    if (this.value == 'delete') return false;
+    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '') return true;
   }
 
   // To hold value from inputs
@@ -281,25 +279,21 @@ export class SystemlevelTablesComponent implements OnInit {
     this.deleteText = val;
   }
 
-  get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
-
-  // Also used as snackbar id
-  static readonly constRouter = "Wbs";
+  get hasValue(): boolean {
+    return this.value != undefined && this.value.length > 0;
+  }
 
   //Deleting Wbs Type
   deleteWbsType(wbsType: WbsTypeDto) {
     if (this.deleteText.toLowerCase() == 'delete') {
       this.systemWbsesFacade.deleteWbsType(wbsType.id);
-      this.deleteText = "";
+      this.deleteText = '';
     }
     this.hideDeletePopup();
-    this.showSnackbar("SystemLevelTablesComponent_WbsTypeDeleted", [], SnackbarEntryActionType.None, undefined);
   }
 
-
-  // Snackbar stuff
-  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
-    this._snackbarService.show(SystemlevelTablesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
+  cancelDelete() {
+    $(this._keyCantRemoveModal).hide();
   }
 
   navigateToTable(table: any, type: string) {
@@ -347,17 +341,6 @@ enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
   statusOffline = 'Disable WBS Table Sharing',
   deleteWbsType = 'delete'
-}
-
-export enum SnackbarEntryActionType {
-  None,
-  Undo,
-  Retry
-}
-
-export enum SnackbarEntryMessageType {
-  Success,
-  Error
 }
 
 export class LibraryType {
