@@ -50,6 +50,13 @@ export class ContentDataService {
   private tsiItemCodeSource: BehaviorSubject<string> = new BehaviorSubject(null);
   tsiItemCode$ = this.tsiItemCodeSource.asObservable();
 
+  private errorSource: BehaviorSubject<any> = new BehaviorSubject(null);
+  error$ = this.errorSource.asObservable();
+
+  setError(error: any) {
+    this.errorSource.next(error);
+  }
+
   searchItemProvided(item: string) {
     this.itemToSearch.next(item);
   }

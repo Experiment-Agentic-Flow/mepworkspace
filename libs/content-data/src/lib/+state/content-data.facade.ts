@@ -9,7 +9,6 @@ import { LoadContentData, RowItemSelected, ClearContentData, ContentDataLoadErro
 import { ContentDataService } from '../services/content-data.service';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { DataFilter } from '../models/data-filter.model';
-import { map } from 'rxjs/operators';
 
 @Injectable()
 export class ContentDataFacade {
@@ -19,7 +18,6 @@ export class ContentDataFacade {
   selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
   itemDetails$: Observable<LuckinsFittingViewModel> = new Observable<LuckinsFittingViewModel>();
-  error$ = this.store.select(contentDataQuery.getError);
 
   private IsSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isSearchingStatus$ = this.IsSearching.asObservable();

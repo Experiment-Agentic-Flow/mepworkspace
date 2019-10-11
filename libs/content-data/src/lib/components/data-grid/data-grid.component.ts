@@ -34,26 +34,27 @@ export class DataGridComponent implements OnInit {
     this.searchResults$
       .pipe(
         map(results => {
-          if(!this.firstInit) {
+          if (!this.firstInit) {
             this.contentDataService.showGridSpinner(false);
           }
 
           if (results == null || results.length == 0) {
-            if(this.firstInit) {
+            if (this.firstInit) {
               this.firstInit = false;
-            }
-            else {
+            } else {
               this.contentDataService.setNoDataGridText('No results found');
             }
+            this.contentDataService.setError(null); //if any error occurer previously, reset it
           }
         }),
         switchMap(() =>
-          this.contentDataFacade.error$.pipe(
+          this.contentDataService.error$.pipe(
             map(error => {
               if (!(error == null)) {
                 this.contentDataService.showGridSpinner(false);
                 if (error.message) {
-                  this.contentDataService.setNoDataGridText('Server error happened when search was applied!');
+                  this.contentDataFacade.setIsSearchingStatus(false);
+                  this.contentDataService.setNoDataGridText('An error occurred with your search, please try again.');
                 }
               }
             })
@@ -83,9 +84,10 @@ export class DataGridComponent implements OnInit {
             this.contentDataService.showDetailsSpinner(false);
             this.contentDataService.showItemDetails(false);
           }
+          this.contentDataService.setError(null); //if any error occurer previously, reset it
         }),
         switchMap(() =>
-          this.contentDataFacade.error$.pipe(
+          this.contentDataService.error$.pipe(
             map(error => {
               if (!(error == null)) {
                 this.contentDataService.showDetailsSpinner(false);
