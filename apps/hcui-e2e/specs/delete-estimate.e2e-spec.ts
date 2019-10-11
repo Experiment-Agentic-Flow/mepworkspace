@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Delete estimate', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const estimateHelper = new EstimateHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToAllEstimatesPage();
+        await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,22 +29,18 @@ describe('Delete estimate', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should delete estimate',
-        () => {
-            
-            let estimateHelper = new EstimateHelper();
+        async () => {
 
-            estimateHelper.deleteEstimate();
+            await estimateHelper.deleteEstimate();
             
-            expect(estimateHelper.verifyDeleteEstimate()).toBe(0);
+            expect(await estimateHelper.verifyDeleteEstimate()).toBe(0);
              
     });
 
@@ -51,7 +49,6 @@ describe('Delete estimate', () => {
     
             if (result.status === 'failed') {
 
-                let retryHelper = new RetryHelper();
                 let specName = 'delete-estimate.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

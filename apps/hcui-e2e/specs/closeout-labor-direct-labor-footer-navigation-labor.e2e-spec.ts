@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Direct Labor Footer Navigation Labor', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToCreateEstimate();
+        await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,23 +29,18 @@ describe('Closeout Labor Direct Labor Footer Navigation Labor', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should navigate back to the main labor screen and verify Direct Labor is displayed',
-        () => {
-            
-            // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+        async () => {
 
-            closeoutHelper.closeoutLaborDirectLaborFooterNavigationLabor();
+            await closeoutHelper.closeoutLaborDirectLaborFooterNavigationLabor();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborFooterNavigationLabor()).toBe('Direct Labor');
+            expect(await closeoutHelper.verifyCloseoutLaborDirectLaborFooterNavigationLabor()).toBe('Direct Labor');
              
     });
 
@@ -52,7 +49,6 @@ describe('Closeout Labor Direct Labor Footer Navigation Labor', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-footer-navigation-labor.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

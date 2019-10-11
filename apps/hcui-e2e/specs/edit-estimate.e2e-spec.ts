@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Edit estimate', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const estimateHelper = new EstimateHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToAllEstimatesPage();
+        await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,22 +29,18 @@ describe('Edit estimate', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should edit estimate',
-        () => {
-            
-            let estimateHelper = new EstimateHelper();
+        async () => {
 
-            estimateHelper.editEstimate();
+            await estimateHelper.editEstimate();
             
-            expect(estimateHelper.verifyEditEstimate()).toBe(1);
+            expect(await estimateHelper.verifyEditEstimate()).toBe(1);
              
     });
 
@@ -51,7 +49,6 @@ describe('Edit estimate', () => {
     
             if (result.status === 'failed') {
 
-                let retryHelper = new RetryHelper();
                 let specName = 'edit-estimate.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

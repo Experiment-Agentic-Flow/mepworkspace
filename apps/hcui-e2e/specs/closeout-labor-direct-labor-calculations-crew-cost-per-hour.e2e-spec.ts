@@ -8,18 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Direct Labor Calculations Average Cost per Hour', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        //hcui_navigationHelperUtil.navigateToAddSystem();
-        hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -28,23 +29,18 @@ describe('Closeout Labor Direct Labor Calculations Average Cost per Hour', () =>
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have a Average Cost per Hour = $14.51',
-        () => {
-            
-            // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+        async () => {
 
-            closeoutHelper.closeoutLaborDirectLaborCalculationsCrewCostPerHour();
+            await closeoutHelper.closeoutLaborDirectLaborCalculationsCrewCostPerHour();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsCrewCostPerHour()).toBe('$14.51');
+            expect(await closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsCrewCostPerHour()).toBe('$14.51');
              
     });
 
@@ -53,7 +49,6 @@ describe('Closeout Labor Direct Labor Calculations Average Cost per Hour', () =>
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-calculations-crew-cost-per-hour.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);
