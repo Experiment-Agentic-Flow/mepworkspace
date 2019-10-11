@@ -24,6 +24,7 @@ export interface Estimate {
   dueDate: Date;
   createdDate: Date;
   firstDrawingThumbUri?: string;
+  firstDrawingRotation?: number;
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
   priceUpdateAvailable: Boolean;

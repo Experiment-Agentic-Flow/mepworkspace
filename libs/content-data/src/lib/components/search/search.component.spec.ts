@@ -29,12 +29,15 @@ describe('SearchComponent', () => {
     },
     showItemDetails() {
       return of();
+    },
+    setItemEntryId() {
+      return;
     }
   };
 
   const contentDataFacade: ContentDataFacade = <any>{
     get loaded$() {
-      return;
+      return of(true);
     },
     get allContentData$() {
       return;
@@ -45,10 +48,14 @@ describe('SearchComponent', () => {
     get selectedContentId$() {
       return;
     },
+    get isSearchingStatus() {
+      return of(false);
+    },
     loadAll(contentData) {},
     selectRowItem(item) {},
     onAddNewBDItem(item) {},
-    clearContentData() {}
+    clearContentData() {},
+    setIsSearchingStatus() {}
   };
 
   const licenseFacadeStub = {

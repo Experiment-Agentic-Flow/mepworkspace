@@ -1,4 +1,4 @@
-import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails, ExpireMcaaToken } from '../actions/actions';
+import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails, FailedMcaaAuthentication, ExpireMcaaToken } from '../actions/actions';
 import { Injectable } from "@angular/core";
 import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map, catchError, take } from "rxjs/operators";
@@ -75,15 +75,40 @@ export class AuthEffects {
         return this.mcaaAuthService.isTokenValid(action.mcaaAuthDetails.mcaaToken).pipe(
           map(result => {
             const linkDate = action.mcaaAuthDetails.mcaaLinkDate ? action.mcaaAuthDetails.mcaaLinkDate : new Date();
-            this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate, false);
+            if (result === true) {
+              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate, false);
+              return new SaveMcaaDetails({
+                mcaaToken: action.mcaaAuthDetails.mcaaToken,
+                mcaaLinkDate: linkDate,
+                mcaaTokenExpired: false
+              });
+            }
 
-            return result ? new SaveMcaaDetails(action.mcaaAuthDetails.mcaaToken, linkDate) : new ExpireMcaaToken(action.mcaaAuthDetails.mcaaToken);
+            if (action.isAuthenticationCheck) {
+              //Can assume the token has expired
+              this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate, true);
+              return new ExpireMcaaToken({
+                mcaaToken: action.mcaaAuthDetails.mcaaToken,
+                mcaaLinkDate: linkDate,
+                mcaaTokenExpired: true
+              });
+            }
+            else {
+              return new FailedMcaaAuthentication(action.existingMcaaAuthDetails);
+            }
           }),
           catchError(_ => {
-            this.toastService.error('An error has occurred during MCAA authentication.');
-            this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, null, true);
-
-            return of(new ExpireMcaaToken(action.mcaaAuthDetails.mcaaToken));
+            // this.toastService.error('An error has occurred during MCAA authentication.');
+            // return of(new FailedMcaaAuthentication(action.existingMcaaAuthDetails));
+            // HON-2040 MW 01/10/19 : [MCAA] Backstop for WebLem service unavailability
+            //                        The commented lines above can be reinstated once MCAA services are stabilised.
+            const linkDate = action.mcaaAuthDetails.mcaaLinkDate ? action.mcaaAuthDetails.mcaaLinkDate : new Date();
+            this.setMcaaAuthCookie(action.mcaaAuthDetails.mcaaToken, linkDate, false);
+            return of(new SaveMcaaDetails({
+              mcaaToken: action.mcaaAuthDetails.mcaaToken,
+              mcaaLinkDate: linkDate,
+              mcaaTokenExpired: false
+            }));
           })
         );
       }));

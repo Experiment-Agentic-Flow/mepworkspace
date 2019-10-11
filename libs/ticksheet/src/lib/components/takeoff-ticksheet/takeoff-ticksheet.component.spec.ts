@@ -14,7 +14,7 @@ import {
   TakeoffService,
   TakeoffPartView
 } from '@hcworkspace/persist';
-import { ContentDataService } from '@hcworkspace/content-data';
+import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent, Scale } from '@hcworkspace/drawings';
@@ -91,6 +91,34 @@ class ToolsStub {
   newGuid() { }
 }
 
+let contentDataFacade: ContentDataFacade;
+contentDataFacade = <any>{
+  get loaded$() {
+    return;
+  },
+  get allContentData$() {
+    return of([]);
+  },
+  get selectedContentData$() {
+    return;
+  },
+  get selectedContentId$() {
+    return;
+  },
+  get gridColumns$() {
+    return;
+  },
+  get itemDetails$() {
+    return;
+  },
+  loadAll() {},
+  selectRowItem: function() {},
+  onAddNewBDItem() {},
+  loadGridColumns() {},
+  clearContentData() {},
+  setIsSearchingStatus() {}
+};
+
 describe('TakeoffTicksheetComponent', () => {
   let estimatesStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
@@ -137,6 +165,7 @@ describe('TakeoffTicksheetComponent', () => {
     searchItemProvided: () => {},
     setSearchItemStatus: () => {},
     setItemEntryId: () => {},
+    showGridSpinner: () => {},
     fittingId$: of("123"),
     tsiItemCode$: of(),
     get searchItemStatus$() {return of (false);},
@@ -216,7 +245,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: DrawingsConfig, useValue: {} },
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
-        { provide: TakeoffService, useValue: takeoffServiceStub}
+        { provide: TakeoffService, useValue: takeoffServiceStub},
+        { provide: ContentDataFacade, useFactory: () => contentDataFacade }
       ]
     }).compileComponents();
   }));
@@ -414,7 +444,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   describe('isStartTakeoffAllowed$', () => {
-    it('should emit true when in fullscreen takeoff', () => {
+    it('should emit false when in fullscreen takeoff without a scale set', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
@@ -429,7 +459,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       const emissions = [];
       subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
-      expect(emissions).toEqual([true]);
+      expect(emissions).toEqual([false]);
     });
 
     //devnote: fails inconsistently

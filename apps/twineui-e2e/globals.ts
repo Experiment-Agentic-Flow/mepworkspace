@@ -22,6 +22,7 @@ export class MyGlobals {
     static newlyAddedEstimatetName = "";
     static estimatesList = new Array();
     static projectsList = new Array();
+    static moreDropDownListSLT = new Array();
     static costLibrariesList = new Array();
     static retrievedSystemTime = "";
     static subtractedSysTime = "";
@@ -42,7 +43,7 @@ export class MyGlobals {
     static cCenterName = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
-    retrievedWBSLevelTextBoxNames = new Array();
+    existingLevelNamesList = new Array();
     sortedasc = new Array();
     sorteddsc = new Array();
     retrievedOrderAscending = new Array();

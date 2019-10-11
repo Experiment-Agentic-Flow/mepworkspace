@@ -1,9 +1,9 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Input, EventEmitter, Output, OnDestroy, ViewChild } from '@angular/core';
-import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor } from '@hcworkspace/persist';
+import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, FeatureToggleData, LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, takeWhile, take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 
@@ -15,7 +15,7 @@ import * as _ from 'lodash';
 export class IndirectlaborComponent implements OnInit, OnDestroy {
   @Input() currencyCode: string;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
- 
+
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
   updatedLaborPayload: LaborPayloadModel;
@@ -36,9 +36,17 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   private readonly keyFieldName = 'id';
   alive = true;
   added = false;
-  gridRowLength: number; 
+  gridRowLength: number;
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  featureFlagData: FeatureToggleData;
+
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
+    this.licenseFacade.featureFlagData$.pipe(
+      take(1)).
+      subscribe(data => {
+        this.featureFlagData = data
+      });
+   }
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
@@ -62,7 +70,7 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   deleteRow(data) {
     this.dataSourceDeleting(data.row.rowIndex);
   }
-  
+
 
   dataSourceDeleting(index: number) {
     this.updatedLaborPayload.indirectLaborCrewItemList[index].delete = true;
@@ -97,7 +105,7 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
           this.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborListIndex].fringe = update.fringe;
           break;
         }
-       
+
     }
     this.saveLabor.emit(this.updatedLaborPayload);
   }
@@ -107,13 +115,13 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
     this.saveLabor.emit(this.updatedLaborPayload);
     this.added = true;
   }
- 
+
   onEditorPreparing(e) {
     if(e.parentType === "dataRow"){
-             
-      e.editorOptions.onFocusIn = function(args){            
+
+      e.editorOptions.onFocusIn = function(args){
         args.element.querySelector('.dx-texteditor-input').select();
-      }          
+      }
    }
   }
 

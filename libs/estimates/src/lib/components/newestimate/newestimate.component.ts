@@ -1,12 +1,12 @@
 import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, McaaAuthDetails, LicenseFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
-import { takeWhile, map  } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
-
+import { DateutilsService } from '@hcworkspace/utils-common';
 @Component({
   selector: 'mep-newestimate',
   templateUrl: './newestimate.component.html',
@@ -16,7 +16,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   alive = true;
   @ViewChild(DxFormComponent, { static: true }) estimateForm: DxFormComponent;
   @ViewChild("nameTextBox", { static: true }) nameTextBoxInstance: DxSelectBoxComponent;
- 
+
   authState: Observable<AuthState>;
 
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
@@ -26,8 +26,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   estimateViewModelClone: EstimateViewModel;
   isExistingEstimate = false;
 
-  minDate = new Date(); // today!
-  maxDate = new Date();
+  dateInvalidMessage: string;
 
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
   allowedLaborUnits$: Observable<LaborUnits[]>;
@@ -39,10 +38,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
 
-  constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade, private authFacade: AuthFacade, private licenseFacade: LicenseFacade) {
+  constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
+    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService) {
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
+    this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
 
@@ -70,7 +71,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.maxDate = this.addDays(this.maxDate, 365);
     this.estimateViewModelClone = { ...this.estimateViewModel };
     this.isExistingEstimate = this.estimateViewModelClone.id !== undefined;
     this.isExistingEstimate ? this.buttonText = 'Save estimate' : this.buttonText = 'Create estimate';
@@ -113,6 +113,39 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (selectedJobIndex !== -1 && e.value !== null) {
       e.isValid = false;
     }
+    return e.isValid;
+  }
+
+  validateCallBackDateRangeValid(e) {
+    e.isValid = true;
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    let maxdate = this.addDays(mindate, 365);
+    const dateTooLittle = "Bid date must be the estimate create date or later."
+    if (e.value) {
+      //verify biddate not greater than maxDate
+      if (this.dateUtilsService.compareDate(e.value, maxdate) === 1) {
+        e.isValid = false
+        this.dateInvalidMessage = "Bid date must be within 1 year of today."
+      }
+      //verify biddate not less than bid createDate if editing an estimate, can be equal
+      else if (this.estimateViewModel.id)//means we're editing an existing estimate
+      {
+       
+        if (this.dateUtilsService.compareDate(e.value, this.estimateViewModel.createdDate) === -1) {
+          e.isValid = false;
+          this.dateInvalidMessage = dateTooLittle;
+        }
+      }
+      //verify biddate not less than minDate when creating an estimate
+      else if (this.dateUtilsService.compareDate(e.value, mindate) === -1) //means we're creating new estimate
+      {
+        e.isValid = false;
+        this.dateInvalidMessage = dateTooLittle;
+      }
+    }
+    this.estimateViewModel.dueDate = e.value;
     return e.isValid;
   }
 

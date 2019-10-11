@@ -50,7 +50,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     //@Output() costItemRemoved = new EventEmitter<CostType>();
     @Output() focusChanged = new EventEmitter<boolean>();
 
-    public item: Item;
     //public formulas: {id: string, name: string}[];
     public columnInfos: any[];//ColumnInfo[];
     //public includeJcc = true;
@@ -119,6 +118,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 
+    // Whenever the inputs change, we reload the relevant data.  Because we are using virtual scrolling,
+    // it is not enough to do this just on ngInit.  Here we are dealing with an Observable call updated$
+    // and we need to handle it specially so we can subscribe and unsubscribe appropriately
     initFromUpdated() {
         this.unsubscribeUpdated();
 
@@ -151,13 +153,14 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         });
     }
 
-    initFromInputs() {
-        this.item = undefined;
-        if (this.itemRow) {
-            this.item = this.itemRow.item;
-            //this.formulas = this.itemRow.collections.formulas;
-        }
+    // convenient property via getter
+    public get item(): Item {
+      return this.itemRow ? this.itemRow.item : undefined; 
+    }
 
+    // Whenever the inputs change, we reload the relevant data.  Because we are using virtual scrolling,
+    // it is not enough to do this just on ngInit.  
+    initFromInputs() {
         if (this.item) {
             const entries: DataEntryInfo[] = [];
  
@@ -167,10 +170,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.rules);
                 entry.required = column.required;
                 entries.push(entry);
-
-                if (ItemFormItemRowComponent.dataEntryPlaceHolders) {
-                    entry.fieldDisplayName = ItemFormItemRowComponent.dataEntryPlaceHolders[entry.fieldName];
-                }
             });
 
             entries.forEach(entry => {
@@ -227,8 +226,13 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     logic.includeMagicLabel = false;
                     logic.alwaysShowLabel = false;
                     logic.noBorder = true;
-                    logic.isNewItem = this.item.isNewRow;
+                    logic.item = this.item;
                     logic.required = entry.required;
+
+                    if (ItemFormItemRowComponent.dataEntryPlaceHolders) {
+                        logic.placeHolder = ItemFormItemRowComponent.dataEntryPlaceHolders[entry.fieldName];
+                    }
+  
                     this.dataEntryLogics.push(logic);
                 }
             });
@@ -275,7 +279,21 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 newValue = newValue.trim();
             }
 
-            if (oldValue != newValue) {
+            let applyChange = oldValue != newValue; 
+
+            // TODO remove this when formulas are working
+            // This code basically undoes any change the user might make to the formula combo
+            if (fieldName == this.nameof<Item>("formulaId")) {
+                let formulaLogic = this.dataEntryLogics.firstOrDefault(fl =>fl.dataEntryInfo.fieldName == fieldName);
+                applyChange = false;
+                this.item.formulaId = undefined;
+
+                //we put a little delay here so the combobox value can settle before we change it back
+                if (formulaLogic)
+                    setTimeout(() => formulaLogic.update(this.item.formulaId), 0);
+            }
+
+            if (applyChange) {
                 // if we have an undefined key for the item and we enter the key field, we create the record
                 if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
                     this.addItem(this.itemKeyFieldName, newValue);
@@ -345,7 +363,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 this.itemRow.itemUpdated(itemKeyFieldName);                
                 this.itemRow.itemUpdated(idFieldName);
                 
-                this.dataEntryLogics.forEach(logic => logic.isNewItem = false);
                 // Since focus may be given to other input when Description is still disabled, so give it time and then focus
                 /* DVR: Changed TextInputs to readOnly rather than disabled, removes the issue this code below solves
                 setTimeout(() => {

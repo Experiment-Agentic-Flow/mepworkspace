@@ -158,7 +158,8 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
                             this.setupUnits(logic);
                     }
                 
-                this.dataEntryLogics.push(logic);
+                    this.dataEntryLogics.push(logic);
+                    logic.item = this.item;
                 }
             });
         }
