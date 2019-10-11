@@ -1,13 +1,10 @@
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
-import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { SystemwbsesFacade, WbsEntities } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
-import { nameof } from '../../utils/nameof';
 import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
+import { TwineCommon } from '../../utils/common/common';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -27,7 +24,7 @@ export class WbsComponent implements OnInit {
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
+  constructor(private systemWbsesFacade: SystemwbsesFacade) { }
 
   ngOnInit() {
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
@@ -99,7 +96,7 @@ export class WbsComponent implements OnInit {
     if (!this.hasWbsError) {
       this.wbses.forEach(wbs => {
         if (wbs.isExpanded && wbs.onExpandOrCollapse) {
-          wbs.onExpandOrCollapse();
+          wbs.onExpandOrCollapse(true);
         }
       })
 
@@ -138,10 +135,6 @@ export class WbsComponent implements OnInit {
       this.wbses.remove(wbs);
       this.allWbses.remove(wbs);
     }
-  }
-
-  get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 290 + 'px';
   }
 
   setBreadcrumbs(libName: string) {
@@ -200,5 +193,10 @@ export class WbsComponent implements OnInit {
 
   onCloseSettings() {
     this.showSettings = false;
+  }
+
+  onScroll(event: MouseEvent) {
+    TwineCommon.hideDropdownOnScroll();
+    event.stopPropagation();
   }
 }

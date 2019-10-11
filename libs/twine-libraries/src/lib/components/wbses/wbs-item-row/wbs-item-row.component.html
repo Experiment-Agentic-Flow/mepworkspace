@@ -1,4 +1,4 @@
-<div #divWbsRow [ngStyle]="{ 'backgroundColor': getBackgroundColor(wbs?.levelNo) }"
+<div #divWbsRow [ngStyle]="{ 'backgroundColor': (wbs?.isRowSelected || ((wbs?.isNewParentWbs || wbs?.wbsHasError) && !isDisabled) ? 'white' : backgroundColor) }"
   class="wbs-row row align-items-center pl-2 pr-2" (focusout)='rowFocusOut($event)'>
   <div class="col">
     <div class="row align-items-center">
@@ -17,30 +17,32 @@
               </div>
             </div>
           </div>
-          <div class="col-auto wbs-text-medium text-truncate" [title]="wbs?.wbs?.wbsType?.name" [ngStyle]="{ 'width' : 'calc(100% - ' + (getPaddingBasedOnLevels(wbs?.levelNo) + 38) + 'px' }"> 
+          <div class="col-auto wbs-text-medium text-truncate" [title]="wbs?.wbs?.wbsType?.name"
+            [ngStyle]="{ 'width' : 'calc(100% - ' + (getPaddingBasedOnLevels(wbs?.levelNo) + 38) + 'px' }">
             {{ wbs?.wbs?.wbsType?.name }}
           </div>
         </div>
       </div>
-      <div class="col-3 pl-2" [ngClass]="isDisabled ? 'disableClickEvent' : 'enableClickEvent'">
+      <div class="col-3 pl-2">
         <div class="wbs-row-input">
           <text-input #textCode [textInput]="wbs?.codeLogic" [id]="'wbs-code-' + wbs?.wbs?.id"
             bind-placeHolder="'Specify code...'" [disabled]="isDisabled"
             i18n-bind-placeHolder="Placeholder for wbs code@@WbsItemRowComponent_wbsCodePlaceholder"
-            [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true" [cssBorderBottom]="borderBottom"
-            [title]="toolTipWbsCode" [isCssNoBorder]="true" [escapeKeyReverts]="true" (focus)="onFocus()" [restoreFocusOnError]="false" [inheritBackground]="true"
+            [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true"
+            [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [title]="this.wbs.code" [isCssNoBorder]="true"
+            [escapeKeyReverts]="true" (focus)="onFocus()" [restoreFocusOnError]="false" [inheritBackground]="true"
             data-role="tagsinput">
           </text-input>
         </div>
       </div>
-      <div class="col-4 pl-2" [ngClass]="isDisabled ? 'disableClickEvent' : 'enableClickEvent'">
+      <div class="col-4 pl-2">
         <div class="wbs-row-input">
           <text-input #textDescription [textInput]="wbs?.nameLogic" [id]="'wbs-desc-' + wbs?.wbs?.id"
             bind-placeHolder="'Add description...'" [disabled]="isDisabled"
             i18n-bind-placeHolder="Placeholder for wbs description@@WbsItemRowComponent_wbsDescriptionPlaceholder"
-            [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true" [cssBorderBottom]="borderBottom"
-            [title]="toolTipWbsDescription" [isCssNoBorder]="true" [escapeKeyReverts]="true" (focus)="onFocus()" [restoreFocusOnError]="false" [inheritBackground]="true"
-            data-role="tagsinput">
+            [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true" [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)"
+            [title]="this.wbs.name" [isCssNoBorder]="true" [escapeKeyReverts]="true" (focus)="onFocus()"
+            [restoreFocusOnError]="false" [inheritBackground]="true" data-role="tagsinput">
           </text-input>
         </div>
       </div>
@@ -48,7 +50,7 @@
         <div class="wbs-row-input" style="height: 38px;">
           <combo-box #comboBoxUnit [id]="'wbs-unit-' + wbs?.wbs?.id" [userOption]="false" [isSelected]="true"
             [includeMagicLabel]="false" bind-placeHolder="'Select a unit...'" icon="wizard:chevrondown" [source]="units"
-            [itemListWidth]="'590px'" [changeStyle]="true" [cssBorderBottom]="borderBottom" [isErrorchangeStyle]="true"
+            [itemListWidth]="'590px'" [changeStyle]="true" [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [isErrorchangeStyle]="true"
             (onSelected)="onFocus()" (click)="onFocus()" (onFocusVisible)="onFocus()" (OnFocusOutEvent)="onFocusOut()"
             textAlign="left" setArrowDropdownIconColor="#767373" [disabled]="wbs?.wbsHasError || isDisabled">
           </combo-box>
@@ -57,8 +59,9 @@
     </div>
   </div>
   <div class="col-auto wbs-row-level-button pl-2" style="width: 85px;">
-    <div class="row align-items-center" [ngClass]="isNewRow ? 'disableAddLevel':'enableAddLevel'" *ngIf="wbs?.levelNo < hierarchies?.length" (keyup)="onTabAddChildLevel($event)"
-      (click)="addChildLevels()" tabindex="0">
+    <div class="row align-items-center" [ngClass]="wbs?.isNewParentWbs ? 'disableAddLevel':'enableAddLevel'"
+      *ngIf="wbs?.levelNo < hierarchies?.length" (keyup)="onTabAddChildLevel($event)" (click)="addChildLevels()"
+      tabindex="0">
       <div class="col-auto" style="padding-top:6px;">
         <i class="ticons ticons-add_circle"></i>
       </div>
