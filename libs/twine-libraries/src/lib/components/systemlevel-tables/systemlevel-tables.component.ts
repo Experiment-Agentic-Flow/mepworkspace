@@ -22,7 +22,7 @@ export class SystemlevelTablesComponent implements OnInit {
     if (value) {
       this.myScrollContainer = value;
       (this.myScrollContainer.nativeElement as HTMLElement).addEventListener("scroll", this.onScroll);
-      this.resetToSeletedWbs();
+      this.resetToSelectedWbs();
     }
   }
   @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
@@ -38,7 +38,7 @@ export class SystemlevelTablesComponent implements OnInit {
   getElementText = LocalizationManager.getElementText;
   deleteText: string = '';
 
-  libraryTypes = [
+  libraryTypes: LibraryType[] = [
     {
       type: 'cost',
       name: 'Cost Types',
@@ -50,7 +50,8 @@ export class SystemlevelTablesComponent implements OnInit {
           createdBy: '',
           lastModified: '',
           action: 'newPage',
-          route: '/libraries/cost/costtypetable'
+          route: '/libraries/cost/costtypetable',
+          isOnline: false
         }
       ]
     },
@@ -58,23 +59,23 @@ export class SystemlevelTablesComponent implements OnInit {
       type: 'wbs',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
-      elements: [
-        {
-          id: '',
-          name: 'WBS',
-          createdBy: '',
-          lastModified: '',
-          action: 'newPage',
-          route: '/libraries/wbs',
-          isOnline: false
-        }
-      ]
+      elements: []
     },
     {
       type: 'units',
       status: true,
       name: 'Units',
-      elements: [{ id: '', name: 'Units Table', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/units/unitstable' }]
+      elements: [
+        {
+          id: '',
+          name: 'Units Table',
+          createdBy: '',
+          lastModified: '',
+          action: 'newPage',
+          route: '/libraries/units/unitstable',
+          isOnline: false
+        }
+      ]
     }
   ];
 
@@ -88,33 +89,39 @@ export class SystemlevelTablesComponent implements OnInit {
   ];
   systemWbses: any;
   wbs: any;
+  isResetedToSelectedRow: boolean = false;
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private systemWbsesFacade: SystemwbsesFacade
   ) {}
   ngOnInit() {
-    this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
-    this.systemWbsesFacade.loadAllSystemWbses();
-
-    this.systemWbses.subscribe(data => {
-      let libraryType = this.libraryTypes.find(element => element.type === 'wbs');
-      if (libraryType) {
-        libraryType.elements.clear();
-        data.forEach(wbs => {
-          libraryType.elements.push({
-            id: wbs['id'],
-            name: wbs['name'],
-            createdBy: wbs['createdBy'],
-            lastModified: wbs['lastModified'],
-            action: 'newPage',
-            isOnline: wbs['isOnline'],
-            route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
+    this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
+      if (data && data.length > 0) {
+        let libraryType = this.libraryTypes.find(element => element.type === 'wbs');
+        if (libraryType) {
+          let elements: LibraryElement[] = [];
+          data.forEach(wbs => {
+            elements.push({
+              id: wbs['id'],
+              name: wbs['name'],
+              createdBy: wbs['createdBy'],
+              lastModified: wbs['lastModified'].toString(),
+              action: 'newPage',
+              isOnline: wbs['isOnline'],
+              route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
+            });
           });
-        });
-        setTimeout(() => {
-          this.resetToSeletedWbs();
-        })
+
+          libraryType.elements = elements;
+
+          setTimeout(() => {
+            if (this.route.snapshot.url[0] != null && this.route.snapshot.url[0].path === 'wbs') {
+              this.isResetedToSelectedRow = false;
+              this.resetToSelectedWbs();
+            }
+          })
+        }
       }
     });
 
@@ -124,6 +131,8 @@ export class SystemlevelTablesComponent implements OnInit {
         this.systemWbsesFacade.clearSelectedWbsTypes();
       }
     });
+
+    this.systemWbsesFacade.loadAllSystemWbses();
 
     let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
     item.action = () => {
@@ -165,30 +174,42 @@ export class SystemlevelTablesComponent implements OnInit {
     this.menuItems.push(item);
   }
 
-  resetToSeletedWbs() {
-    if (this.route.snapshot.url[0] !== undefined && this.myScrollContainer) {
+  resetToSelectedWbs() {
+    if (this.route.snapshot.url[0] != null && this.myScrollContainer && !this.isResetedToSelectedRow) {
       const path = this.route.snapshot.url[0].path;
       const ltype = this.libraryTypes.find(lt => lt.type === path);
       ltype.status = false;
-      if (ltype.type === 'wbs' && ltype.elements && ltype.elements.length > 0) {
-        this.myScrollContainer.nativeElement.focus();
-        let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
-          if (selectedWbsTypes && selectedWbsTypes.length > 0) {
-            let wbs = selectedWbsTypes.find(wt => wt.parentWorkBreakDownTypeId === null);
+      this.myScrollContainer.nativeElement.focus();
 
-            if (wbs) {
-              let element = document.getElementById('wbs' + wbs.id);
+      if (ltype.type === 'wbs') {
+        if (ltype.elements && ltype.elements.length > 0) {
+          let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+            if (selectedWbsTypes && selectedWbsTypes.length > 0) {
+              let wbs = selectedWbsTypes.find(wt => wt.parentWorkBreakDownTypeId === null);
 
-              if (element) {
-                element.focus();
+              if (wbs) {
+                let element = document.getElementById('wbs' + wbs.id);
+
+                if (element) {
+                  element.focus();
+                  this.isResetedToSelectedRow = true;
+                }
               }
             }
-          }
 
-          if (selectionSubscription) {
-            selectionSubscription.unsubscribe();
-          }
-        });
+            if (selectionSubscription) {
+              selectionSubscription.unsubscribe();
+            }
+          });
+        }
+      }
+      else {
+        let element = document.getElementById(ltype.type);
+
+        if (element) {
+          element.focus();
+          this.isResetedToSelectedRow = true;
+        }
       }
     }
   }
@@ -320,4 +341,21 @@ enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
   statusOffline = 'Disable WBS Table Sharing',
   deleteWbsType = 'delete'
+}
+
+export class LibraryType {
+  type: string;
+  status: boolean;
+  name: string;
+  elements: LibraryElement[];
+}
+
+export class LibraryElement {
+  id: string;
+  name: string;
+  createdBy: string;
+  lastModified: string;
+  action: string;
+  route: string;
+  isOnline: boolean;
 }
