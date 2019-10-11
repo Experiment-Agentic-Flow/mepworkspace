@@ -8,6 +8,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
+import { DateutilsService } from '@hcworkspace/utils-common';
 
 describe('NewestimateComponent', () => {
   beforeEach(async(() => {
@@ -29,6 +30,10 @@ describe('NewestimateComponent', () => {
       featureMCAALabor$: EMPTY
     }
 
+    const dateUtilsServiceStub = {
+      compareDate: () => 0,
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule],
       declarations: [NewestimateComponent],
@@ -36,6 +41,7 @@ describe('NewestimateComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: {} }
       ]
@@ -126,13 +132,154 @@ describe('NewestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
+  it('should validate CallBack Estimate date is in range when adding a newestimate', async(() => {
+    
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const minDate =   mindate
+    const est: Estimate = {
+      id: null,
+      name: 'def',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: minDate,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
+    };
+    const allEstimates = [est];
+    
+    fixture.detectChanges();
+
+    component.alive = true;
+    component.estimateViewModel = est;
+    const facadeStub = TestBed.get(EstimatesFacade);
+
+    const loadedHot = hot('-a', { a: true });
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', { a: allEstimates });
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const res = component.validateCallBackDateRangeValid({ isValid: true, value: component.estimateViewModel.dueDate});
+    fixture.detectChanges();
+    expect(res).toBeTruthy();
+  }));
+
+  it('should validate CallBack Estimate date is in range when editing an estimate', async(() => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const minDate = mindate; // today!
+    const est: Estimate = {
+      id: 'abc',
+      name: 'def',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: minDate,
+      createdDate: minDate,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
+    };
+
+    const allEstimates = [est];
+   
+    fixture.detectChanges();
+
+    component.alive = true;
+    component.estimateViewModel = est;
+    const facadeStub = TestBed.get(EstimatesFacade);
+
+    const loadedHot = hot('-a', { a: true });
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', { a: allEstimates });
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const dateUiltsStub = TestBed.get(DateutilsService);
+    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake( () => {});
+
+    const res = component.validateCallBackDateRangeValid({ isValid: true, value: component.estimateViewModel.dueDate });
+    fixture.detectChanges();
+    expect(dateUtilsSpy).toHaveBeenCalled();
+    expect(res).toBeTruthy();
+  }));
+
+
+  it('should validate CallBack Estimate date is outside range when editing or creating a new estimate', async(() => {
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+
+    let maxdate = component.addDays(mindate, 365);
+    const est: Estimate = {
+      id: 'abc',
+      name: 'def',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: maxdate,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
+    };
+        
+    const allEstimates = [est];
+    fixture.detectChanges();
+
+    component.alive = true;
+    component.estimateViewModel = est;
+    const facadeStub = TestBed.get(EstimatesFacade);
+   
+    const loadedHot = hot('-a', { a: true });
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', { a: allEstimates });
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const dateUiltsStub = TestBed.get(DateutilsService);
+    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake( () => {});
+    let args = { isValid: true, value: maxdate };
+    const res = component.validateCallBackDateRangeValid(args);
+
+    fixture.detectChanges();
+    expect(dateUtilsSpy).toHaveBeenCalled();
+    expect(res).toBeTruthy();
+  }));
+
   it('should create estimate on Form Submit', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
     component.estimateViewModel = new EstimateViewModel('smokey');
-
+ 
     component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);

@@ -22,20 +22,22 @@
       data-placement="top" title="Name">Name</div>
     <div id="owner" class="col-3" style="font-size: 14px; font-weight: 600; padding-left: 35px" data-toggle="tooltip"
       data-placement="top" title="Owner">Owner</div>
-    <div id="last modified" class="col-3" style="font-size: 14px; font-weight: 600; padding-left: 26px;" data-toggle="tooltip"
-      data-placement="top" title="Last Modified">Last Modified</div>
-    <div id="status" class="col-auto" style="font-size: 14px; font-weight: 600; padding-left: 13px" data-toggle="tooltip" data-placement="top"
-      title="Status">Status</div>
+    <div id="last modified" class="col-3" style="font-size: 14px; font-weight: 600; padding-left: 26px;"
+      data-toggle="tooltip" data-placement="top" title="Last Modified">Last Modified</div>
+    <div id="status" class="col-auto" style="font-size: 14px; font-weight: 600; padding-left: 13px"
+      data-toggle="tooltip" data-placement="top" title="Status">Status</div>
     <div class="col-1"></div>
   </div>
 
-  <div class="scroll-bar-wrap" tabindex="-1">
-    <div #scroll class="scroll-box">
+  <div class="scroll-bar-wrap">
+    <div #scroll class="scroll-box" tabindex="-1">
       <div class="align-items-center" *ngFor="let x of libraryTypes">
-        <div class="row d-flex align-items-center ml-0 mr-0 " [id]="'name + x.type'" (click)="status(x)" (keyup)="onKeyUpStatus($event, x)"
+        <div class="row d-flex align-items-center ml-0 mr-0 " [id]="'name + x.type'" (click)="status(x)"
+          (keyup)="onKeyUpStatus($event, x)"
           style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; cursor: pointer; ">
           <span class="centerVertical" style="padding: 10px; float: right">
-            <i id="grid-icon-button" [ngClass]="x.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'" style="position: relative; font-size: 24px" tabindex="0">
+            <i id="grid-icon-button" [ngClass]="x.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'"
+              style="position: relative; font-size: 24px" tabindex="0" (keypress)="onKeyPress($event)">
             </i>
           </span>
           <div id="{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
@@ -47,34 +49,61 @@
 
         <div *ngIf="!x.status">
           <div *ngFor="let y of x.elements" class="row">
-            <div class="col" style="background-color:#F9F9FB; cursor:pointer; margin-left: 19px;height: 48px; padding-top:15px;
-                 font-size:14px;border-bottom: 1px solid #E2E2E7;" tabindex="0" (click)="navigateToTable(y, x.type)" (keyup)="onTabKey($event, y, x.type)">
+            <div class="col" id="{{x.type + y.id}}" style="background-color:#F9F9FB; cursor:pointer; margin-left: 19px;height: 48px; padding-top:15px;
+                 font-size:14px;border-bottom: 1px solid #E2E2E7;" tabindex="0" (click)="navigateToTable(y, x.type)"
+              (keyup)="onTabKey($event, y, x.type)" (keypress)="onKeyPress($event)">
               <div class="row">
-              <div class="col-4 name" [id]="'table-name-' + x.type" style="margin-left:10px;"
-               >{{ y.name }}
-              </div>
+                <div class="col-4 name" [id]="'table-name-' + x.type + y.id" style="margin-left:10px;">{{ y.name }}
+                </div>
 
-              <div class="col-3 owner" [id]="'owner-name-' + x.type" style="margin-left: 26px;margin-top: 0px;">
-                <span>{{ y.createdBy }}</span>
+                <div class="col-3 owner" [id]="'owner-name-' + x.type + y.id" style="margin-left: 26px;margin-top: 0px;">
+                  <span>{{ y.createdBy }}</span>
 
-              </div>
-              <div class="col-3 date" [id]="'last-modified-' + x.type" style="margin-left: 7px;margin-top: 0px;" >
-                <span>{{ y.lastModified | date: 'MMM dd y hh:mm a' }}</span>
+                </div>
+                <div class="col-3 date" [id]="'last-modified-' + x.type + y.id" style="margin-left: 7px;margin-top: 0px;">
+                  <span>{{ y.lastModified | date: 'MMM dd y hh:mm a' }}</span>
 
-              </div>
-              <div class="col-auto status">
-                <div *ngIf="x.type === 'wbs'" id="status-indicator"
-                  [ngClass]="y.isOnline ? 'online-indicator' : 'offline-indicator'">
-                  <span><i id="online-icon" *ngIf="y.isOnline" class="ticons ticons status-text"> Online</i></span>
-                  <span><i id="offline-icon" *ngIf="!y.isOnline" class="ticons ticons status-text"> Offline</i></span>
+                </div>
+                <div class="col-auto status">
+                  <div *ngIf="x.type === 'wbs'" id="status-indicator"
+                    [ngClass]="y.isOnline ? 'online-indicator' : 'offline-indicator'">
+                    <span><i id="online-icon" *ngIf="y.isOnline" class="ticons ticons status-text"> Online</i></span>
+                    <span><i id="offline-icon" *ngIf="!y.isOnline" class="ticons ticons status-text"> Offline</i></span>
+                  </div>
                 </div>
               </div>
+            </div>
+            <div *ngIf="x.type === 'wbs'" class="col-auto" style="background-color:#F9F9FB; padding-top: 8px">
+              <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y)"></more-menu>
+            </div>
+            <!-- Modal based on bootstrap's -->
+            <div class="modal" id="cantDeleteModal{{y.id}}">
+              <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
+                <div id="dialog-box" class="modal-content flex-column" style="padding: 20px">
+                  <div id="confirm-delete" class="modal-title flex-column">Confirm Delete Wbs</div>
+
+                  <div id="confirm-permanently-delete" class="flex-column"
+                    style="color: #6A6976;	font-size: 12px; padding: 15px 0px;">
+                    <span>Deleting the selected Wbs will permanently delete all of the items and assemblies (and
+                      associated data). This operation cannot be undone.</span>
+                  </div>
+
+                  <div class="d-flex flex-row" style="height: 48px; margin-bottom: 1.6rem;">
+                    <div id="type-delete" class="flex-column align-self-center"
+                      style="color: #6A6976;	font-size: 12px; margin: 0px 18px 0px 20px;">Type "delete" to confirm
+                    </div>
+                    <div id="delete-text" class="flex-column"><input type="text" #deleteInput class="delete-textinput"
+                        [(ngModel)]="deleteText"></div>
+                  </div>
+                  <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">
+                    <primary-button text="CANCEL" (onButton)="hideDeletePopup()" isButtonMedium="true"
+                      isColorChanged="true" width="112px" height="32px" borderRadius="2px"></primary-button>
+                    <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteWbsType(y)"
+                      isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
+                  </div>
+                </div>
               </div>
             </div>
-            <div *ngIf="x.type === 'wbs'" class="col-auto"
-            style="background-color:#F9F9FB; padding-top: 8px">
-            <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y)"></more-menu>
-          </div>
           </div>
         </div>
       </div>
@@ -100,6 +129,22 @@
   </div>
 </div>
 
+<!-- Modal based on bootstrap's -->
+<div class="modal" id="cantRemoveModal">
+  <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
+      <!-- BS4 requires modal-content -->
+      <div class="modal-content flex-column" style="padding: 1.5em">
+          <div class="modal-title flex-column" style="padding-bottom: 15px"  i18n="Modal dialog title for unable delete WBS@@SystemLevelTablesComponent_ModalTitle_UnableToDelete">Cannot Delete WBS System-Level Table</div>
+          <div class="flex-column" style="color: #6A6976; padding-bottom: 45px">
+              <span i18n="Modal dialog text 3 for unable delete WBS@@SystemLevelTablesComponent_UnableToDelete">The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted.</span>
+          </div>
+          <div class="modal-footer flex-row d-flex justify-content">
+              <primary-button text="OK" i18n-text="@@Generic_OK" (onButton)="cancelDelete()" style="float: right" isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
+          </div>
+      </div>
+  </div>
+</div>
+
 <ng-container>
   <span hidden id="Generic_NewTable" i18n="@@Generic_NewTable">NEW TABLE</span>
   <span hidden id="SystemLevelTableComponent_WorkBreakdownStructure(WBS)"
@@ -111,4 +156,7 @@
     i18n="@@SystemLevelTableComponent_EquipmentDefinitionAndRates">Equipment Definition and Rates</span>
   <span hidden id="SystemLevelTableComponent_MarkupsTaxesAndBonds"
     i18n="@@SystemLevelTableComponent_MarkupsTaxesAndBonds">Markups, Taxes, and Bonds</span>
+  <span hidden id="SystemLevelTablesComponent_WbsTypeDeleted"
+    i18n="Snackbar message for wbs type deletion@@SystemLevelTablesComponent_WbsTypeDeleted">WBS successfully
+    deleted</span>
 </ng-container>

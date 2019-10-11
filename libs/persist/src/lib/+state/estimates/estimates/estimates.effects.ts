@@ -70,6 +70,7 @@ export class EstimatesEffects {
         return combineLatest([this.restestimateService.getEstimate(action.payload), this.restestimateService.getFirstDrawingForEstimate(action.payload)]).pipe(
           map(([estimate, drawingThumb]) => {
             estimate.firstDrawingThumbUri = drawingThumb.thumbnailPath;
+            estimate.firstDrawingRotation = drawingThumb.rotation;
             return new LoadEstimateSuccess(estimate);
           })
         )
@@ -86,9 +87,6 @@ export class EstimatesEffects {
   createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate,
     {
       run: (action: CreateEstimate) => {
-        //devnote: keep this console log as we're using it to determine why
-        //multiple estimates can sometimes get created on a single create estimate
-        console.log("Effect Estimate Created temp log: " + action.payload.name);
         return this.restestimateService.createEstimate(action.payload).pipe(
           map(data => {
             if (data) {
