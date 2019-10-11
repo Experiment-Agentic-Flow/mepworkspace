@@ -18,7 +18,6 @@ export interface ContentDataState {
   showSearchResults: boolean;
   selectedId?: string | number; // which ContentData record has been selected
   loaded: boolean; // has the ContentData list been loaded
-  error?: any; // last none error (if any)
 }
 
 export interface ContentDataPartialState {
@@ -28,8 +27,7 @@ export interface ContentDataPartialState {
 export const initialState: ContentDataState = {
   list: [],
   showSearchResults: false,
-  loaded: false,
-  error: null
+  loaded: false
 };
 
 export function contentDataReducer(
@@ -43,16 +41,14 @@ export function contentDataReducer(
         list: action.payload,
         loaded: true,
         showSearchResults: true,
-        selectedId: null,
-        error: null
+        selectedId: null
       };
       break;
     }
     case ContentDataActionTypes.RowItemSelected: {
       state = {
         ...state,
-        selectedId: action.payload,
-        error: null
+        selectedId: action.payload
       };
       break;
     }
@@ -60,15 +56,7 @@ export function contentDataReducer(
       state = {
         ...state,
         loaded: false,
-        list: [],
-        error: null
-      };
-      break;
-    }
-    case ContentDataActionTypes.ContentDataLoadError: {
-      state = {
-        ...state,
-        error: action.payload
+        list: []
       };
       break;
     }

@@ -16,7 +16,11 @@ describe('DataGridComponent', () => {
     showItemDetails: () => {},
     showDetailsSpinner: () => {},
     showGridSpinner: () => {},
-    setNoDataGridText: () => {}
+    setNoDataGridText: () => {},
+    setError: () => {},
+    get error$() {
+      return of();
+    }
   };
   let contentDataFacade: ContentDataFacade;
   contentDataFacade = <any>{
@@ -24,7 +28,7 @@ describe('DataGridComponent', () => {
       return;
     },
     get allContentData$() {
-      return hot("^a--b", {a: [], b: []});
+      return hot('^a--b', { a: [], b: [] });
     },
     get selectedContentData$() {
       return;
@@ -38,14 +42,12 @@ describe('DataGridComponent', () => {
     get itemDetails$() {
       return;
     },
-    get error$() {
-      return of();
-    },
     loadAll() {},
     selectRowItem: function() {},
     onAddNewBDItem() {},
     loadGridColumns() {},
-    clearContentData() {}
+    clearContentData() {},
+    setIsSearchingStatus() {}
   };
 
   beforeEach(async(() => {
@@ -173,12 +175,12 @@ describe('DataGridComponent', () => {
   });
 
   it('should display text "No results found" when results.length = 0', () => {
-
     const service = TestBed.get(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+    component.firstInit = false;
     fixture.detectChanges();
 
     getTestScheduler().flush();
@@ -196,6 +198,7 @@ describe('DataGridComponent', () => {
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+    component.firstInit = false;
     fixture.detectChanges();
 
     getTestScheduler().flush();
@@ -213,6 +216,7 @@ describe('DataGridComponent', () => {
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+    component.firstInit = false;
     fixture.detectChanges();
 
     getTestScheduler().flush();
@@ -223,33 +227,39 @@ describe('DataGridComponent', () => {
 
   it('gridSpinner$ should be hidden when an error happened when trying to get the search results', () => {
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
-    spyOnProperty(facade, 'allContentData$').and.returnValue(of([<any>{}]));
-    spyOnProperty(facade, 'error$').and.returnValue(of(<any>{ message: 'error Message' }));
+    spyOnProperty(facade, 'allContentData$').and.returnValue(of([]));
+    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
 
     const service = TestBed.get(ContentDataService);
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
+    const setErrorSpy = spyOn(service, 'setError');
+    spyOnProperty(service, 'error$').and.returnValue(of(<any>{ message: 'error Message' }));
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
-    expect(setNoDataGridTextSpy).toHaveBeenCalledWith('Server error happened when search was applied!');
+    expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
+    expect(setErrorSpy).toHaveBeenCalledWith(null);
+    expect(setNoDataGridTextSpy).toHaveBeenCalledWith('An error occurred with your search, please try again.');
   });
 
   it('showDetailsSpinner should be hidden when an error happened when trying to get item details', () => {
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(facade, 'itemDetails$').and.returnValue(of(<any>{}));
-    spyOnProperty(facade, 'error$').and.returnValue(of(<any>{}));
 
     const service = TestBed.get(ContentDataService);
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+    const setErrorSpy = spyOn(service, 'setError');
 
+    spyOnProperty(service, 'error$').and.returnValue(of(<any>{ message: 'error Message' }));
     spyOn(component.itemDetailsEvent, 'emit');
 
     component.rowClicked({ data: { tsiItemCode: 'id' } });
 
+    expect(setErrorSpy).toHaveBeenCalledWith(null);
     expect(showDetailsSpinnerSpy).toHaveBeenCalledTimes(3);
     expect(showDetailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
     expect(showDetailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
