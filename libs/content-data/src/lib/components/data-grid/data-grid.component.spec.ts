@@ -8,7 +8,7 @@ import { BusyDirective } from 'libs/utils-common/src/lib/directives/busy.directi
 import { ContentDataService } from '../../services/content-data.service';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 
-xdescribe('DataGridComponent', () => {
+describe('DataGridComponent', () => {
   let component: DataGridComponent;
   let fixture: ComponentFixture<DataGridComponent>;
 
@@ -36,13 +36,14 @@ xdescribe('DataGridComponent', () => {
       return;
     },
     get itemDetails$() {
-      return;
+      return of();
     },
     loadAll() {},
     selectRowItem: function() {},
     onAddNewBDItem() {},
     loadGridColumns() {},
-    clearContentData() {}
+    clearContentData() {},
+    loadItemDetails() {},
   };
 
   beforeEach(async(() => {
@@ -66,27 +67,17 @@ xdescribe('DataGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call contentDataFacade selectRowItem and emit itemDetails in itemDetailsEvent', () => {
+  it('should call contentDataFacade selectRowItem', () => {
     const ID = '1234myId';
-    const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
 
     spyOn(contentDataFacade, 'selectRowItem');
-    spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
-    spyOn(component.itemDetailsEvent, 'emit');
-
-    const service = TestBed.get(ContentDataService);
-    const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
-    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
 
     fixture.detectChanges();
 
     component.rowClicked({ data: { fittingEntryID: ID } });
 
     expect(contentDataFacade.selectRowItem).toHaveBeenCalledWith(ID);
-    expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);
 
-    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
-    expect(showItemDetailsSpy).toHaveBeenCalledWith(true);
   });
 
   it('should showDetailsSpinner, hide item details and details text when tsiItemCode is defined', () => {
@@ -114,17 +105,19 @@ xdescribe('DataGridComponent', () => {
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     spyOn(component.itemDetailsEvent, 'emit');
 
-    component.rowClicked({ data: { tsiItemCode: 'id' } });
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-    expect(showItemDetailsSpy).toHaveBeenCalledTimes(2);
-    expect(showItemDetailsSpy.calls.all()[0].args[0]).toEqual(false);
-    expect(showItemDetailsSpy.calls.all()[1].args[0]).toEqual(true);
+    getTestScheduler().flush();
+    fixture.detectChanges();
 
-    expect(detailsSpinnerSpy).toHaveBeenCalledTimes(2);
-    expect(detailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
-    expect(detailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(true);
+    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
 
-    expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);
+    fixture.whenStable().then(() => {
+      expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails)
+    })
   });
 
   it('should NOT set itemDetails and NOT show spinner when results are undefined', () => {
@@ -133,19 +126,19 @@ xdescribe('DataGridComponent', () => {
     const service = TestBed.get(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
-    spyOn(component.itemDetailsEvent, 'emit');
+    const itemDetailsEventSpy = spyOn(component.itemDetailsEvent, 'emit');
 
-    component.rowClicked({ data: { tsiItemCode: '123' } });
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-    expect(showItemDetailsSpy).toHaveBeenCalledTimes(2);
-    expect(showItemDetailsSpy.calls.all()[0].args[0]).toEqual(false);
-    expect(showItemDetailsSpy.calls.all()[1].args[0]).toEqual(false);
+    getTestScheduler().flush();
+    fixture.detectChanges();
 
-    expect(detailsSpinnerSpy).toHaveBeenCalledTimes(2);
-    expect(detailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
-    expect(detailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
 
-    expect(component.itemDetailsEvent.emit).not.toHaveBeenCalled();
+    expect(itemDetailsEventSpy).not.toHaveBeenCalled();
   });
 
   it('should NOT set itemDetails and NOT show spinner when results are null', () => {
@@ -154,19 +147,19 @@ xdescribe('DataGridComponent', () => {
     const service = TestBed.get(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
-    spyOn(component.itemDetailsEvent, 'emit');
+    const itemDetailsEventSpy = spyOn(component.itemDetailsEvent, 'emit');
 
-    component.rowClicked({ data: { tsiItemCode: '123' } });
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-    expect(showItemDetailsSpy).toHaveBeenCalledTimes(2);
-    expect(showItemDetailsSpy.calls.all()[0].args[0]).toEqual(false);
-    expect(showItemDetailsSpy.calls.all()[1].args[0]).toEqual(false);
+    getTestScheduler().flush();
+    fixture.detectChanges();
 
-    expect(detailsSpinnerSpy).toHaveBeenCalledTimes(2);
-    expect(detailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
-    expect(detailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
 
-    expect(component.itemDetailsEvent.emit).not.toHaveBeenCalled();
+    expect(itemDetailsEventSpy).not.toHaveBeenCalled();
   });
 
   it('should display text "No results found" when results.length = 0', () => {
@@ -217,4 +210,5 @@ xdescribe('DataGridComponent', () => {
 
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
   });
+
 });

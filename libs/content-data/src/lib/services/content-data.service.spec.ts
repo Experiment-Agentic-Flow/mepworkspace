@@ -220,7 +220,7 @@ describe('ContentDataService', () => {
     expect(emits[0]).toEqual(ITEM);
   });
 
-  it('should set value to showItemDetails$ when showItemDetails is called', () => {
+  it('should set value to showItemDetails$ when showItemDetails is called with a UK license ', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const stateService: StateService = TestBed.get(StateService);
     const ITEM = true;
@@ -233,6 +233,21 @@ describe('ContentDataService', () => {
       emits.push(message);
     });
     expect(emits[0]).toEqual(ITEM);
+  });
+
+  it('should set value to showItemDetails$ when showItemDetails is called with a US license', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+    const ITEM = false;
+
+    stateService.isUkLicense$ = of(false);
+    service.showItemDetails(ITEM);
+
+    const emits = [];
+    service.showItemDetails$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(!ITEM);
   });
 
   it('should set value to showDetailsSpinner$ when showDetailsSpinner is called', () => {

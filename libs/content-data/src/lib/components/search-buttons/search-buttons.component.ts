@@ -27,6 +27,7 @@ export class SearchButtonsComponent implements OnInit {
         map((selectedId: string) => selectedId),
         switchMap(selectedId =>
           this.contentDataService.showItemDetails$.pipe(
+            take(1),
             map(isItemDetailsDisplayed => {
               if (!(selectedId == null) && isItemDetailsDisplayed) {
                 this.btnSelectItem.disabled = false;

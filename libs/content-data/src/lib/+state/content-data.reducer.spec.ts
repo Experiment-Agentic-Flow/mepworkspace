@@ -1,5 +1,12 @@
-import { ContentDataLoaded, RowItemSelected, ClearContentData } from './content-data.actions';
+import {
+  ContentDataLoaded,
+  RowItemSelected,
+  ClearContentData,
+  ClearSelectedId,
+  ItemDetailsLoaded
+} from './content-data.actions';
 import { ContentDataState, initialState, contentDataReducer } from './content-data.reducer';
+import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 
 describe('ContentData Reducer', () => {
   describe('valid ContentData actions ', () => {
@@ -35,6 +42,27 @@ describe('ContentData Reducer', () => {
       const result: ContentDataState = contentDataReducer(state, action);
       expect(result.list.length).toBe(0);
       expect(result.loaded).toBe(false);
+      expect(result.itemDetailsLoaded).toBe(false);
+    });
+
+    it('should set itemDetailsLoaded to true from clearSelectedId', () => {
+      const action = new ClearSelectedId();
+      const state = { list: [], showSearchResults: true, loaded: true, selectedId: 'itemId' };
+
+      const result: ContentDataState = contentDataReducer(state, action);
+
+      expect(result.selectedId).toBe(null);
+    });
+
+    it('should return the itemDetails and set selectedId to null form ItemDetailsLoaded', () => {
+      const itemDetailsExpected: LuckinsFittingViewModel = <any>{};
+      const action = new ItemDetailsLoaded(itemDetailsExpected);
+      const state = { list: [], showSearchResults: true, loaded: true, selectedId: 'itemId' };
+
+      const result: ContentDataState = contentDataReducer(state, action);
+
+      expect(result.itemDetailsLoaded).toBe(true);
+      expect(result.itemDetails).toBe(itemDetailsExpected);
     });
   });
 
