@@ -122,6 +122,15 @@ export function systemwbsesReducer(
       };
       break;
     }
+    case SystemwbsesActionTypes.WbsTypeDeleteError: {
+      state = {
+        ...state,
+        error: action.payload,
+        selectedWbsTypes: null,
+        updated: null
+      };
+      break;
+    }
   }
   return state;
 }
