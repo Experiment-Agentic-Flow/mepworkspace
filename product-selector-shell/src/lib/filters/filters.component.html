@@ -2,7 +2,12 @@
   <div class="dx-field">
     <div class="filter-label">{{ 'search' | translate }}</div>
     <div>
-      <dx-text-box placeholder="Search" [disabled]="true"></dx-text-box>
+      <dx-text-box
+        placeholder="{{ 'search' | translate }}"
+        valueChangeEvent="keyup"
+        (onValueChanged)="onSearch($event)"
+        showClearButton="true"
+      ></dx-text-box>
     </div>
   </div>
   <div class="dx-field">

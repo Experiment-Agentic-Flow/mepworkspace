@@ -5,6 +5,7 @@
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
+import { using } from 'jasmine-test-cases';
 import {
   DxSelectBoxModule,
   DxTextBoxModule,
@@ -58,4 +59,26 @@ describe('FiltersComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  using
+    .cases(['Danfoss', 'Danfos', 1], ['Dan', 'Dan', 0])
+    .it(
+      'test TextBox value changed event',
+      (value, previousValue, expectedNumberOfCalls) => {
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(
+          () => {}
+        );
+
+        const event = {
+          value,
+          previousValue
+        };
+        component.onSearch(event);
+
+        expect((component as any).filtersStore).toBeTruthy();
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+          expectedNumberOfCalls
+        );
+      }
+    );
 });

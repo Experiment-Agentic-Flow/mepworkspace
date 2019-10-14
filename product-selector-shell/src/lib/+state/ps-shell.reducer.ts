@@ -89,6 +89,7 @@ export interface FiltersState {
   selectedCategory: string;
   selectedManufacturers: string[]; // IDs
   selectedDiameter: number;
+  searchedWord: string;
 
   error: any;
 }
@@ -104,6 +105,7 @@ export const initialFiltersState: FiltersState = {
   selectedCategory: null,
   selectedManufacturers: null,
   selectedDiameter: null,
+  searchedWord: null,
 
   error: null
 };
@@ -153,6 +155,13 @@ const filtersReducer = createReducer(
     (state, { newDiameter }): FiltersState => ({
       ...state,
       selectedDiameter: newDiameter
+    })
+  ),
+  on(
+    PSActions.changeTextSearch,
+    (state, { newSearchedWord }): FiltersState => ({
+      ...state,
+      searchedWord: newSearchedWord
     })
   )
 );
