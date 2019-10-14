@@ -4,6 +4,7 @@ import { Storage, AppState } from './+state/app.reducer';
 import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable } from 'rxjs';
+import { CredentialService } from '@hcworkspace/persist';
 
 @Component({
   selector: 'twine-root',
@@ -32,6 +33,7 @@ export class AppComponent implements OnInit {
   }
 
   constructor(
+    private readonly credentialsService: CredentialService,
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>
@@ -88,4 +90,8 @@ export class AppComponent implements OnInit {
 
   // This module's modal paths
   private static modalPaths = ["libraries/costs/create", "libraries/wbs/create"];
+
+  signOut() {
+    this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
+  }
 }

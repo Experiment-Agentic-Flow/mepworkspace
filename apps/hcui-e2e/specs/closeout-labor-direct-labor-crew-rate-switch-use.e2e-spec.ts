@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Direct Labor Crew Rate Switch Use', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToCreateEstimate();
+        await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,23 +29,18 @@ describe('Closeout Labor Direct Labor Crew Rate Switch Use', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have a new Direct Labor Blended Rate Foreman Quantity = 123',
-        () => {
-            
-            // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+        async () => {
 
-            closeoutHelper.closeoutLaborDirectLaborCrewRateSwitchUse();
+            await closeoutHelper.closeoutLaborDirectLaborCrewRateSwitchUse();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborCrewRateSwitchUse()).toBe('123');
+            expect(await closeoutHelper.verifyCloseoutLaborDirectLaborCrewRateSwitchUse()).toBe('123');
              
     });
 
@@ -52,7 +49,6 @@ describe('Closeout Labor Direct Labor Crew Rate Switch Use', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

@@ -8,20 +8,21 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Create System Save', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let systemsHelper = new SystemsHelper();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
-        systemsHelper.addSystemCreateSystemSave();
+        await systemsHelper.addSystemCreateSystemSave();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -30,33 +31,29 @@ describe('Add System Create System Save', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should create system and save Test System Name',
-        () => {
+        async () => {
             
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let result = await systemsHelper.verifyAddSystemCreateSystemSave();
 
             // access the first item in the array
-            expect(systemsHelper.verifyAddSystemCreateSystemSave()[0]).toBe('Test System Name');
+            expect(result[0]).toBe('Test System Name');
              
     });
 
     it('Test02 should have picklist Copper, Type L, 95/5 Soldered',
-        () => {
-            
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+        async () => {            
 
             // access the second item in the array
-            expect(systemsHelper.verifyAddSystemCreateSystemSave()[1]).toBe('Copper, Type L, 95/5 Solder');
+            let result2 = await systemsHelper.verifyAddSystemCreateSystemSave();
+
+            expect(result2[1]).toEqual(['Copper, Type L, 95/5 Solder']);
              
     });
 
@@ -77,8 +74,6 @@ describe('Add System Create System Save', () => {
         suiteDone: function() {
 
             let specFileName = 'add-system-create-system-save.e2e-spec.ts';
-
-            let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 
