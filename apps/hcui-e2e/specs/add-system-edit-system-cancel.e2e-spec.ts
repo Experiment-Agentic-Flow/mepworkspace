@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Edit System Cancel', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToAddSystem();
+        await  hcui_navigationHelperUtil.navigateToAddSystem();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,24 +29,19 @@ describe('Add System Edit System Cancel', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should cancel editing a system name and keep the original name of Potable Water, Cold',
-        () => {
+        async () => {            
             
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
-
-            systemsHelper.addSystemEditSystemCancel();
+            await systemsHelper.addSystemEditSystemCancel();
 
             // the cancel causes the system to not be present
-            expect(systemsHelper.verifyAddSystemEditSystemCancel()).toBe('Potable Water, Cold');
+            expect(await systemsHelper.verifyAddSystemEditSystemCancel()).toBe('Potable Water, Cold');
              
     });
     
@@ -53,7 +50,6 @@ describe('Add System Edit System Cancel', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'add-system-edit-system-cancel.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);
