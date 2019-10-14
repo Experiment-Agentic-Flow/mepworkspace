@@ -8,18 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let closeoutHelper = new CloseoutHelper();
-
-        hcui_navigationHelperUtil.navigateToCreateEstimate();
+    beforeAll(async () => {
+        
+        await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -28,23 +29,18 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should delete Drawing Breakdown and it no longer displays and returns false',
-        () => {
+        async () => {
+
+            await closeoutHelper.closeoutLaborBreakdownFactoringDeleteDrawingBreakdown();
             
-            // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
-
-            closeoutHelper.closeoutLaborBreakdownFactoringDeleteDrawingBreakdown();
-
-            expect(closeoutHelper.verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown()).toBe(false);
+            expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown()).toBe(false);
              
     });
     
@@ -53,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

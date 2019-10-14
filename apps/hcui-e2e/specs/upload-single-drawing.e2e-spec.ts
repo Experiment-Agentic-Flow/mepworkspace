@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Upload single file verify drawing name', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const uploadDrawingsHelper = new UploadDrawingsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToCreateEstimate();
+        await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,24 +29,19 @@ describe('Upload single file verify drawing name', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should upload single file and verify drawing name',
-        () => {
-            
-            // Create instance of UploadDrawingsHelper page object
-            let uploadDrawingsHelper = new UploadDrawingsHelper();
+        async () => {
             
             // upload single file            
-            uploadDrawingsHelper.uploadSingleFileDrawingName();
+            await uploadDrawingsHelper.uploadSingleFileDrawingName();
 
-            expect(uploadDrawingsHelper.verifyUploadSingleFileDrawingName()).toBe('AutoCountDrawingPDF');
+            expect(await uploadDrawingsHelper.verifyUploadSingleFileDrawingName()).toBe('AutoCountDrawingPDF');
              
     });
 
@@ -53,7 +50,6 @@ describe('Upload single file verify drawing name', () => {
     
             if (result.status === 'failed') {
 
-                let retryHelper = new RetryHelper();
                 let specName = 'upload-single-drawing.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

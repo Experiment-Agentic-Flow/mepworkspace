@@ -8,18 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Next Begin Takeoff', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let systemsHelper = new SystemsHelper();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -28,23 +29,18 @@ describe('Add System Next Begin Takeoff', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should Add System Potable Water Cold and your taken to the takoff canvas',
-        () => {
-            
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+        async () => {
 
-            systemsHelper.addSystemNextBeginTakeoff();
+            await systemsHelper.addSystemNextBeginTakeoff();
 
-            expect(systemsHelper.verifyAddSystemNextBeginTakeoff()).toBe('Start Takeoff');
+            expect(await systemsHelper.verifyAddSystemNextBeginTakeoff()).toBe('Start Takeoff');
              
     });
 
@@ -53,7 +49,6 @@ describe('Add System Next Begin Takeoff', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'add-system-next-begin-takeoff.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);
