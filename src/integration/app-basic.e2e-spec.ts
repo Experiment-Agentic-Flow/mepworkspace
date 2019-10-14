@@ -3,7 +3,7 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, protractor, by, element } from 'protractor';
+import { browser, protractor} from 'protractor';
 
 describe('Element Selector', async () => {
   let page: AppPage;
@@ -11,10 +11,8 @@ describe('Element Selector', async () => {
   const localhost = 'http://localhost:4200/';
   const valueAttribute = 'ng-reflect-value';
   const disabledAttribute = 'ng-reflect-disabled';
-  const dxStateInvisible = 'dx-state-invisible';
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
-  const dxListItem = 'dx-list-item';
   const dxStateFocused = 'dx-state-focused';
   const sleepTime = 1000;
 
