@@ -19,7 +19,7 @@ export class AppComponent implements OnInit {
   showBusy$: Observable<boolean>;
 
   isMenuExpanded = true;
-  menuWidths = ['256px', '48px'];
+  menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
 
   clickMenuExpandCollapse() {
