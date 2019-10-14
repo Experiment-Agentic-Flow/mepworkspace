@@ -80,7 +80,7 @@ export class EditingWbsRow {
   dirty: boolean = false;
   children: EditingWbsRow[] = [];
   isCreateSave: boolean = false;
-  onExpandOrCollapse: (focusLevel?: EditingWbsRow) => void;
+  onExpandOrCollapse: (isAutomatic: boolean, focusLevel?: EditingWbsRow) => void;
 
   get code(): string {
     if (this.codeLogic.hasValue) {
@@ -99,11 +99,11 @@ export class EditingWbsRow {
   }
 
   get isNewParentWbs(): boolean {
-    return this.wbs.id == null;
+    return this.wbs == null || this.wbs.id == null;
   }
 
   get wbsHasError(): boolean {
-    return (this.codeLogic != null && this.codeLogic.hasError) || (this.nameLogic != null && this.nameLogic.hasError);
+    return this.codeLogic.hasError || this.nameLogic.hasError;
   }
 
   static fromWbsVM(wbs: WbsVM): EditingWbsRow {

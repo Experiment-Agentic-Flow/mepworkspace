@@ -15,17 +15,19 @@ let expectedValue = json.HCUI_invalidLogon.HCUI_expectedResult;
 
 describe('HoneycombUI Logon Page', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const logonHelper = new LogonHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToLogonPage();
+        await hcui_navigationHelperUtil.navigateToLogonPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -35,16 +37,13 @@ describe('HoneycombUI Logon Page', () => {
     });
 
     it('Test01 should attempt to logon to Honeycomb web site with invalid credentials',
-        () => {
-            
-            // Create instance of LogonPage page object
-            let logonHelper = new LogonHelper();
+        async () => {
             
             // Logon as an invalid user            
-            logonHelper.invalidLogon(usr, pwd);
+            await logonHelper.invalidLogon(usr, pwd);
 
             // Validate that the "Sorry, unable to sign in." text displays
-            expect(logonHelper.verifyInvalidLogon()).toBe(expectedValue);
+            expect(await logonHelper.verifyInvalidLogon()).toBe(expectedValue);
              
     });
 
@@ -53,7 +52,6 @@ describe('HoneycombUI Logon Page', () => {
     
             if (result.status === 'failed') {
 
-                let retryHelper = new RetryHelper();
                 let specName = 'invalid-logon.e2e-spec.ts';
                 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

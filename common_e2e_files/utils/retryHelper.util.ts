@@ -8,15 +8,14 @@ export class RetryHelper {
 
     
 
-    public retryHelperAddFailedSpecFile(specFile): any {      
+    public async retryHelperAddFailedSpecFile(specFile): Promise<any> {
 
-        const fs = require("fs");
+        const fs = await require("fs");
         const path = './apps/hcui-e2e/retryTests.bat';
 
-        //let data = 'call protractor protractor.conf.js --specs=.tmp/serve/app/Apps/'+ system + '/specs/' + specFile + '\r\n';
         const data = 'call npm run e2e:feature -- --specs=./specs/' + specFile + '\r\n';
 
-        fs.appendFile(path, data, function(error) {
+        await fs.appendFile(path, data, function(error) {
             if (error) {
             console.error("write error:  " + error.message);
             } else {
@@ -26,16 +25,16 @@ export class RetryHelper {
         
     };
 
-    public retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName): any {
+    public async retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName): Promise<any> {
 
         const retryHelper = new RetryHelper();
         const specName = 'zz_temp_' + specFileName;
 
-        retryHelper.retryHelperAddFailedSpecFile(specName);
+        await retryHelper.retryHelperAddFailedSpecFile(specName);
 
         let namesToRerun = '';        
         
-        const fs2 = require("fs");
+        const fs2 = await require("fs");
         const path = './apps/hcui-e2e/reports/fileWithMultipleIts.txt';
 
         // loop through nameOfFailedItStatementsArray and add record in fileWithMultipleIts.txt
@@ -47,7 +46,7 @@ export class RetryHelper {
 
             namesToRerun = 'it\\(\'\'' + nameOfFailedItStatementsArray[j].substring(0,6) + ':' + specFileName + ':fit(\'\'' + nameOfFailedItStatementsArray[j].substring(0,6) + '\r\n';
 
-            fs2.appendFile(path, namesToRerun, function(error) {
+            await fs2.appendFile(path, namesToRerun, function(error) {
 
                 if (error) {
                     console.error("write error:  " + error.message);
