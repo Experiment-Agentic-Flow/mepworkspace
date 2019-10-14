@@ -16,17 +16,19 @@ let expectedValue = json.HCUI_validLogon.HCUI_expectedResult;
 
 describe('HoneycombUI Logon Page', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const logonHelper = new LogonHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToLogonPage();
+        await hcui_navigationHelperUtil.navigateToLogonPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -35,25 +37,20 @@ describe('HoneycombUI Logon Page', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should logon to Honeycomb web site',
-        () => {
-            
-            // Create instance of LogonPage page object
-            let logonHelper = new LogonHelper();
+        async () => {
             
             // Logon as a valid user            
-            logonHelper.logon(usr, pwd);
+            await logonHelper.logon(usr, pwd);
 
             // Validate that we are on the landing page after logon - returns the title of the page
-            expect(logonHelper.verifyLogon()).toBe(expectedValue);
+            expect(await logonHelper.verifyLogon()).toBe(expectedValue);
              
     });
 
@@ -62,7 +59,6 @@ describe('HoneycombUI Logon Page', () => {
     
             if (result.status === 'failed') {
 
-                let retryHelper = new RetryHelper();
                 let specName = 'logon.e2e-spec.ts';
                 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

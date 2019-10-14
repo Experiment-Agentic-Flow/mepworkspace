@@ -6,11 +6,11 @@ import {browser, by, element, $, $$} from 'protractor/built';
 export class LogonPage {
  
 
- 
-    userName = element(by.id('user')); 
+    userName = element(by.id('email'));
     password = element(by.id('password')); 
-    signIn = element(by.id('signin'));  
-    failedLogonMessage = element(by.id('error'));    
+    signIn = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));    
+    failedLogonMessage = element(by.css('[class="alert alert-info"]'));
+    nextButton = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));
     
 
     // 101 seconds - 2000 users at 20 per second is 100 seconds so use 101 to avoid collisions
@@ -20,47 +20,11 @@ export class LogonPage {
 
 
 
-    /*
-    public getPage(): any {
-
-        //let randomNumber = 0;
-        let randomNumber = Math.floor(Math.random() * 30001); // 30 seconds
-        console.log('RandomNumber: ' + randomNumber + ' !!!');
-
-        // Uncomment to have the logon have a delayed start - ex. load testing
-        //browser.sleep(randomNumber);
- 
-        // this allows me to use the element(...) syntax  
-        // instead of browser.driver.findElement(...) since this isn't an angular.js page 
-        browser.ignoreSynchronization = true;
-        
-        let HCUI_url = browser.params.HCUI_url;
-        browser.driver.get(HCUI_url);
- 
-    };
-
-    public getLCCPage(): any {
-
-        // wait before running tests - limit of Tpaas only allowing 20 users per second
-        // 101 seconds - 2000 users at 20 per second is 100 seconds so use 101 to avoid collisions
-        console.log('Random Wait Time To Logon: ' + LogonPage.randomWaitTimeToLogon + ' !!!');
-        //browser.sleep(LogonPage.randomWaitTimeToLogon);
- 
-        // this allows me to use the element(...) syntax  
-        // instead of browser.driver.findElement(...) since this isn't an angular.js page 
-        browser.ignoreSynchronization = true;
-        
-        let LCC_url = browser.params.LCC_url;
-        browser.driver.get(LCC_url);
- 
-    };
-
-    */
-
-   public getPage(url): any {
+   public async getPage(url): Promise<any> {
 
     //let randomNumber = 0;
-    let randomNumber = Math.floor(Math.random() * 30001); // 30 seconds
+    //let randomNumber = await Math.floor(Math.random() * 30001); // 30 seconds
+    const randomNumber = Math.floor(Math.random() * 30001); // 30 seconds
     console.log('RandomNumber: ' + randomNumber + ' !!!');
 
     // Uncomment to have the logon have a delayed start - ex. load testing
@@ -68,37 +32,43 @@ export class LogonPage {
 
     // this allows me to use the element(...) syntax  
     // instead of browser.driver.findElement(...) since this isn't an angular.js page 
-    browser.ignoreSynchronization = true;   
+    browser.ignoreSynchronization = true;
     
-    browser.driver.get(url);
+    await browser.driver.get(url);
 
 };
  
-    public enterEmail(email): any {
+    public async enterEmail(email): Promise<any> {
  
-        this.userName.clear();
+        await this.userName.clear();
  
-        this.userName.sendKeys(email);
- 
-    };
- 
-    public enterPassword(pwd): any { 
-
-        this.password.clear();
- 
-        this.password.sendKeys(pwd);
+        await this.userName.sendKeys(email);
  
     };
  
-    public clickSignIn(): any {
+    public async enterPassword(pwd): Promise<any> { 
+
+        await this.password.clear();
  
-        this.signIn.click();
+        await this.password.sendKeys(pwd);
+ 
+    };
+ 
+    public async clickSignIn(): Promise<any> {
+ 
+        await this.signIn.click();
 
     };
 
-    public returnFailedLogonMessage(): any {
+    public async returnFailedLogonMessage(): Promise<any> {
 
-        return this.failedLogonMessage.getText();
+        return await this.failedLogonMessage.getText();
+
+    };
+
+    public async clickNextButton(): Promise<any> {
+
+        await this.nextButton.click();
 
     };
  
