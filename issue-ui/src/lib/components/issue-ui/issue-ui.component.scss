@@ -18,7 +18,11 @@
   padding-bottom: 17px;
 }
 
-::ng-deep .dx-widget {
-  font-size: 12px;
-  font-family: 'Segoe UI';
+::ng-deep {
+  .dx-widget, .dx-menu-base, .dx-popup-normal {
+    font-size: 12px;
+    font-family: 'Segoe UI';
+
+    transition: none !important;
+  }
 }
