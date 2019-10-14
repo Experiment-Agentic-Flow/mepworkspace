@@ -10,10 +10,17 @@ import { HeaderComponent } from './../header/header.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { DxDataGridModule } from 'devextreme-angular';
 import { TranslateModule, TranslateLoader, TranslateFakeLoader, TranslateService } from '@ngx-translate/core';
+import { provideMockStore } from '@ngrx/store/testing';
 
 describe('IssueUiComponent', () => {
   let component: IssueUiComponent;
   let fixture: ComponentFixture<IssueUiComponent>;
+  const initialState: any = {
+    IssueUi: {
+      issues: [], issueDefinitions: [], entityDisplayNames: []
+    }
+  };
+
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -22,6 +29,7 @@ describe('IssueUiComponent', () => {
         TranslateModule.forRoot({
           loader: { provide: TranslateLoader, useClass: TranslateFakeLoader }
         })],
+      providers: [provideMockStore({ initialState })]
     })
     .compileComponents();
   }));

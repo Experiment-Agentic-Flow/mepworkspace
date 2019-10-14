@@ -1,0 +1,68 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Injectable } from '@angular/core';
+import { Actions, ofType, createEffect, act } from '@ngrx/effects';
+import { IssueController } from '../controllers/issue-controller';
+import { map, withLatestFrom, max } from 'rxjs/operators';
+import * as actions from '../+state/issue-ui.actions';
+import { Issue } from '../..';
+import { IssueDefinition } from '../models/issue-definition';
+import { UniqueIssue } from '../models/unique-issue';
+import { EntityDisplayName } from '../models/entity-display-name';
+import { IssueUIState } from './issue-ui.states';
+import { Store } from '@ngrx/store';
+import { getIssueUi } from './issue-ui.selector';
+
+@Injectable()
+export class IssueUIEffects {
+    loadIssues = createEffect(() => this.actions$.pipe(
+        ofType(actions.LoadIssues),
+        map((action) => {
+
+            const issues: Issue[] = this.issueController.getIssues(action.page);
+            if (issues == null) {
+                return actions.LoadIssuesNoContent();
+            }
+
+            return issues !== null ? actions.LoadEntityDisplayNames({issues}) : actions.LoadIssuesNoContent();
+        })
+    ));
+
+    loadEntityDisplayNames = createEffect(() => this.actions$.pipe(
+        ofType(actions.LoadEntityDisplayNames),
+        map((action) => {
+
+            const issueMap: {issue: Issue, displayName: string}[] = [];
+            action.issues.forEach(issue => {
+                issueMap.push({issue, displayName: this.issueController.getAffectedEntityDisplayName(issue)});
+            });
+            return actions.LoadIssuesSuccess({issueMap});
+        })
+    ));
+
+
+    loadIssueDefinitions = createEffect(() => this.actions$.pipe(
+       ofType(actions.LoadIssueDefinitions), map(action => {
+            let issueDefinitions: IssueDefinition[] = [];
+            let i = 0;
+            while (true) {
+                const controllerDefinitions = this.issueController.getIssueDefinitions(i);
+                if (controllerDefinitions == null) {
+                    break;
+                }
+
+                issueDefinitions = issueDefinitions.concat(controllerDefinitions);
+                i++;
+            }
+
+            return actions.LoadIssueDefinitionsSuccess({issueDefinitions});
+       })
+    ));
+
+    constructor(
+        private readonly actions$: Actions,
+        private readonly issueController: IssueController,
+    ) {}
+}
