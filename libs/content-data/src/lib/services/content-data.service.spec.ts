@@ -77,7 +77,7 @@ describe('ContentDataService', () => {
 
     const service: ContentDataService = TestBed.get(ContentDataService);
 
-    service.getContentData(<any>{} as FittingDataFilter).subscribe((value) => {
+    service.getContentData((<any>{}) as FittingDataFilter).subscribe(value => {
       emits.push(value);
       expect(ticksheetServiceSpy).toHaveBeenCalled();
     });
@@ -94,7 +94,7 @@ describe('ContentDataService', () => {
     const emits = [];
 
     const service: ContentDataService = TestBed.get(ContentDataService);
-    service.getContentData(<any>{} as LuckinsDataFilter).subscribe((value) => {
+    service.getContentData((<any>{}) as LuckinsDataFilter).subscribe(value => {
       emits.push(value);
       expect(luckinsSearchSpy).toHaveBeenCalled();
     });
@@ -176,6 +176,75 @@ describe('ContentDataService', () => {
 
     expect(emits.length).toBe(0);
     expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('should catchError when trying to getItemDetails() from LuckinsSearchService', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+    const logsFacade = TestBed.get(LogsFacade);
+    const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
+
+    const errorMessage = 'Server error';
+    const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.throwError(errorMessage);
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const emits = [];
+    service.getItemDetails('1234').subscribe(value => {
+      emits.push(value);
+      expect(luckinsServiceSpy).toHaveBeenCalled();
+    });
+
+    expect(emits).toBeUndefined;
+    expect(handleErrorSpy).toHaveBeenCalledWith(`get Item Details failed: ${errorMessage}`, 'error');
+  });
+
+  it('should catchError when trying to getGridColumns() from LuckinsSearchService', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+    const logsFacade = TestBed.get(LogsFacade);
+    const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
+
+    const errorMessage = 'Error when trying to get the columns';
+    const luckinsServiceSpy = spyOn(luckinsService, 'getColumns').and.throwError(errorMessage);
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const emits = [];
+    service.getGridColumns().subscribe(value => {
+      emits.push(value);
+      expect(luckinsServiceSpy).toHaveBeenCalled();
+    });
+
+    expect(emits).toBeUndefined;
+    expect(handleErrorSpy).toHaveBeenCalledWith(`get GridColumns failed: ${errorMessage}`, 'error');
+  });
+
+  it('should catchError when trying to getContentData() from LuckinsSearchService', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+    const logsFacade = TestBed.get(LogsFacade);
+    const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
+
+    const errorMessage = 'Server error message';
+    const luckinsServiceSpy = spyOn(luckinsService, 'getContentData').and.throwError(errorMessage);
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const data = [];
+    service.getContentData(<any>{}).subscribe(value => {
+      data.push(value);
+      expect(luckinsServiceSpy).toHaveBeenCalled();
+    });
+
+    expect(data).toBeUndefined;
+    expect(handleErrorSpy).toHaveBeenCalledWith(`get ContentData failed: ${errorMessage}`, 'error');
   });
 
   it('should set value to onItemToSearch when searchItemProvided is called', () => {
