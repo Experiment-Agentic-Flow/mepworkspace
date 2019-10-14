@@ -8,7 +8,6 @@
     </dx-button>
   </div>
 
-  <feature-toggle-provider [features]="featureFlagData">
     <div class="equipment-grid-holder">
       <dx-data-grid id="gridContainerEquipment" [dataSource]="dataSource$ | async" showRowLines="true"
         [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)"
@@ -64,8 +63,7 @@
         </dxi-column>
 
         <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell" [width]="60"
-          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }" 
-          [visible]="!featureFlagData.TruEst_UKLicense">
+          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }">
           <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
             message="Tax must be a number between 0 and 100"></dxi-validation-rule>
@@ -74,7 +72,7 @@
 
         <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell" [width]="100"
           [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
-          [editorOptions]="{format: '#0.00', step:0  }" [visible]="!featureFlagData.TruEst_UKLicense">
+          [editorOptions]="{format: '#0.00', step:0  }">
           <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
             message="Overhead must be a number between 0 and 100"></dxi-validation-rule>
@@ -135,7 +133,6 @@
 
       </dx-data-grid>
     </div>
-  </feature-toggle-provider>
 </div>
 
 <div class="closeout-footer">
