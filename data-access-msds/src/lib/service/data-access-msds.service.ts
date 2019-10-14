@@ -320,7 +320,7 @@ export class DataAccessMsdsService {
     for (let i = 0, n = chunks.length; i < n; ++i) {
       const k = chunks[i];
 
-      if (k in source) {
+      if (source && k in source) {
         source = source[k];
       } else {
         return this.noPropValue;
