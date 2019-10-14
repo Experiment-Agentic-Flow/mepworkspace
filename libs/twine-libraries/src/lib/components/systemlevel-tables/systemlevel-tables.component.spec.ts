@@ -19,7 +19,8 @@ export const systemWbsesFacadeStub = <any>{
     return of([]);
   },
   clearSelectedWbsTypes() {},
-  loadAllSystemWbses() {}
+  loadAllSystemWbses() {},
+  clearWbsTypeError() {}
 };
 describe('SystemlevelTablesComponent', () => {
   let component: SystemlevelTablesComponent;
