@@ -109,7 +109,8 @@ export class PSEffects {
         actions.initiliazeProducts,
         actions.changeCategory,
         actions.changeManufacturers,
-        actions.changeDiameter
+        actions.changeDiameter,
+        actions.changeTextSearch
       ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
@@ -119,7 +120,8 @@ export class PSEffects {
               ? [store.selectedCategory]
               : util.valvesCategories,
             store.selectedManufacturers,
-            store.selectedDiameter
+            store.selectedDiameter,
+            store.searchedWord
           )
           .pipe(
             map(productsQueryResults =>

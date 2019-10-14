@@ -139,4 +139,17 @@ export class FiltersComponent implements OnInit {
       group: [{ getter: 'type', desc: true }]
     });
   }
+
+  /**
+   * Search event
+   */
+  onSearch(event: any) {
+    if (event.value !== event.previousValue) {
+      this.filtersStore.dispatch(
+        fromPSShellAction.changeTextSearch({
+          newSearchedWord: event.value
+        })
+      );
+    }
+  }
 }

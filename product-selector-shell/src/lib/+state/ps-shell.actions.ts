@@ -95,3 +95,11 @@ export const foundTrimbleId = createAction(
   '[TrimbleId] Found Trimble ID',
   props<{ trimbleId: string }>()
 );
+
+/**
+ * Search action
+ */
+export const changeTextSearch = createAction(
+  '[Filters] Change text search',
+  props<{ newSearchedWord: string }>()
+);
