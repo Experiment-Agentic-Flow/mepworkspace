@@ -98,4 +98,18 @@ export class FiltersComponent implements OnInit {
       );
     }
   }
+
+  /**
+   * Search event
+   * @param event search input
+   */
+  onSearch(event: any) {
+    if (event.value !== event.previousValue) {
+      this.filtersStore.dispatch(
+        fromPSShellAction.changeTextSearch({
+          newSearchedWord: event.value
+        })
+      );
+    }
+  }
 }
