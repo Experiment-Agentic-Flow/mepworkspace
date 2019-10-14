@@ -1,4 +1,5 @@
 @import '../../styles/common-styles.scss';
+@import 'icons.scss';
 
 :host {
   flex: 1 1 auto;
@@ -11,75 +12,146 @@
   flex-direction: column;
 }
 
-.fa {
-  font-size: 15px;
-  line-height: 24px;
-
-  &.fa-times-circle {
-    color: $col_red_light;
-    padding-right: 1px;
-  }
-
-  &.fa-exclamation-triangle {
-    color: $col_orange_light;
-
-  }
-
-  &.fa-info-circle {
-    color: $col_trimble_blue_light;
-    padding-right: 1px;
-  }
-}
-
-::ng-deep .dx-widget {
-  line-height: 23px;
-}
-
 ::ng-deep dx-data-grid {
   flex: 1 1 auto;
-}
 
-::ng-deep .dx-datagrid.dx-gridbase-container  {
-  .dx-row {
-    td, td.dx-pointer-events-none {
-      border-left: 1px solid $col_gray_1;
-      border-right: 0px none;
+  &.dx-widget{
+    line-height: 23px;
+  }
 
-      padding-top: 0px;
-      padding-bottom: 0px;
+  // Icons
+  .dx-datagrid .dx-header-filter {
+    background-image: url(data:image/svg+xml;base64,#{$header-filter});
+    width: 10px;
+    height: 10px;
+
+    &.dx-header-filter-empty{
+      background-image: url(data:image/svg+xml;base64,#{$header-filter-empty});
     }
 
-    .dx-command-expand.dx-datagrid-group-space {
-      padding-top: 0px;
-      padding-bottom: 0px;
-
-      div {
-        padding-top: 3px;
-        color: black;
-      }
+    &::before {
+      content: none;
     }
   }
 
-  .dx-datagrid-header-panel {
-    background-color: $col_gray_light;
-    border-bottom-style: none;
+  .dx-datagrid .dx-datagrid-group-space div {
+    &:before {
+      content: none;
+    }
 
-    .dx-toolbar {
+    &.dx-datagrid-group-opened {
+      width: 8px;
+      height: 6px;
+      margin-left: 6px;
+      margin-top: 9px;
+      content: url(data:image/svg+xml;base64,#{$expanded-arrow});
+    }
+
+    &.dx-datagrid-group-closed {
+      width: 6px;
+      height: 8px;
+      margin-left: 7px;
+      margin-top: 8px;
+      content: url(data:image/svg+xml;base64,#{$collapsed-arrow});
+    }
+  }
+
+  .icon-issue {
+    margin-top:6px;
+    width: 14px;
+    height: 12px;
+  }
+
+  .icon-issue-error {
+    background-image: url(data:image/svg+xml;base64,#{$issue-error});
+  }
+
+  .dx-selection .icon-issue-error {
+    background-image: url(data:image/svg+xml;base64,#{$issue-error-empty});
+  }
+
+  .icon-issue-warning {
+    background-image: url(data:image/svg+xml;base64,#{$issue-warning});
+  }
+
+  .dx-selection .icon-issue-warning {
+    background-image: url(data:image/svg+xml;base64,#{$issue-warning-empty});
+  }
+
+  .icon-issue-info {
+    background-image: url(data:image/svg+xml;base64,#{$issue-info});
+  }
+
+  .dx-selection .icon-issue-info {
+    background-image: url(data:image/svg+xml;base64,#{$issue-info-empty});
+  }
+
+  .dx-datagrid.dx-gridbase-container  {
+    // Generic row styling
+    .dx-row {
+      td, td.dx-pointer-events-none {
+        border-left: 1px solid $col_gray_1;
+        border-right: 0px none;
+
+        padding-top: 0px;
+        padding-bottom: 0px;
+      }
+
+      .dx-group-cell {
+        padding-left: 0px;
+      }
+
+      .dx-command-expand.dx-datagrid-group-space {
+        padding-top: 0px;
+        padding-bottom: 0px;
+        width: 20px;
+        min-width: 20px;
+        max-width: 20px;
+      }
+    }
+
+    // Header/Grouping panel
+    .dx-datagrid-header-panel {
       background-color: $col_gray_light;
+      border-bottom-style: none;
 
-      .dx-group-panel-item, .dx-sort {
-        font-size: 12px;
-        color: black;
-        line-height: 28px;
-      }
+      .dx-toolbar .dx-toolbar-items-container {
+        background-color: $col_gray_light;
 
-      .dx-group-panel-item {
-        padding: 0px 10px 0px 10px;
-        border-color: $col_gray_3;
+        .grouped-on-label {
+          padding-right: 10px;
+          padding-bottom: 5px;
+        }
+
+        .dx-group-panel-item, .dx-sort {
+          font-size: 12px;
+          color: black;
+          line-height: 24px;
+        }
+
+
+
+        .dx-group-panel-item {
+          &::before {
+            vertical-align: middle;
+            padding-right: 5px;
+            content: url(data:image/svg+xml;base64,#{$grip});
+          }
+
+          padding: 0px 10px 0px 10px;
+          border-color: $col_gray_3;
+          background-color: $col_gray_0;
+          cursor: move;
+
+          .dx-header-filter, .dx-sort {
+            cursor: pointer;
+          }
+        }
       }
     }
   }
 
+  // Column header
   .dx-datagrid-headers {
     .dx-header-row {
       background-color: $col_gray_0;
@@ -89,12 +161,24 @@
     border: 2px solid $col_gray_3;
 
     border-bottom: 1px solid $col_gray_1;
+
+    +.dx-datagrid-rowsview {
+      border-top-style: none;
+    }
   }
 
+  // Content
   .dx-datagrid-rowsview {
     border: 2px solid $col_gray_3;
-    border-top-style: none;
 
+    // Groups rows
+    .dx-row.dx-group-row:not(.dx-row-focused) {
+      color: black;
+      background-color: $col_gray_light;
+      font-weight: normal;
+    }
+
+    // Data rows
     .dx-row {
       background-color: $col_gray_half;
       border-bottom-style: solid;
@@ -105,47 +189,155 @@
         border-bottom-width: 0px;
       }
 
-      &.dx-state-hover:not(.dx-selection):not(.dx-freespace-row):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
+      &.dx-state-hover:not(.dx-selection):not(.dx-group-row):not(.dx-freespace-row):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
         background-color: $col_gray_1;
       }
 
-      &.dx-selection > td {
-        background-color: $col_trimble_blue_mid;
-        color: white;
-
-        .fa {
+      &.dx-selection, &.dx-selection.dx-state-hover {
+        >td, td.dx-pointer-events-none {
+          background-color: $col_trimble_blue_mid;
           color: white;
+          border-left: 0px;
         }
       }
     }
+  }
+}
 
-    .dx-row.dx-group-row {
-      color: black;
-      background-color: $col_gray_light;
-      font-weight: normal;
+// Extended info container
+.extended-info-container {
+  flex: 0 1 auto;
+  width: 100%;
+
+  .extended-info-title {
+    .icon {
+      margin-left: 5px;
+      margin-right: 5px;
+
+      &.icon-expanded-arrow {
+        content: url(data:image/svg+xml;base64,#{$expanded-arrow});
+      }
+
+      &.icon-collapsed-arrow {
+        content: url(data:image/svg+xml;base64,#{$collapsed-arrow});
+      }
+    }
+
+    cursor: pointer;
+    line-height: 30px;
+    height: 30px;
+  }
+
+  .extended-info-box {
+    height: 70px;
+    padding: 5px;
+    border: 2px solid $col_gray_3;
+    background-color: $col_gray_half;
+  }
+}
+
+// Filter popup
+::ng-deep .dx-popup-wrapper > .dx-overlay-content {
+  border-radius:0px;
+  min-width: 206px;
+
+  .dx-popup-content {
+    padding: 0px;
+
+    .dx-checkbox-icon {
+      color: $col_trimble_blue_mid;
+      border-radius: 0px;
+      line-height: 16px;
+      font-size: 11px;
+      width: 12px;
+      height: 12px;
+    }
+
+    .dx-list-select-all {
+      padding: 0px;
+      height: 36px;
+      border-bottom: 1px solid $col_gray_1;
+
+      .dx-list-select-all-checkbox {
+        width: 31px;
+        padding-top: 12px;
+        margin: 0px;
+        text-align: center;
+      }
+
+      .dx-list-select-all-label {
+        margin: 0px;
+        line-height: 1.35715;
+        padding: 10px;
+        padding-left: 5px;
+      }
+    }
+
+    .dx-list-item {
+      border: 0px;
+
+      .dx-list-item-content {
+        padding: 5px;
+      }
+    }
+  }
+
+  .dx-popup-bottom {
+    padding: 0px;
+    padding-left: 7px;
+    padding-right: 7px;
+
+    .dx-toolbar-after {
+      width: 100%;
+      padding: 0px;
+
+    }
+
+    .dx-toolbar-item {
+      float: left;
+    }
+  }
+
+  // Filter buttons
+  .dx-button {
+    height: 24px;
+    width: 90px;
+    min-width: 90px;
+    background-color: $col_gray_2;
+    border-radius: 0%;
+    border: 0;
+
+    .dx-button-text {
+      height: 100%;
+      width: 100%;
+      color: $col_black;
+      font-family: 'Segoe UI';
+      font-size: 12px;
+      line-height: 10px;
+    }
+    &.dx-button-normal {
+      &.dx-state-focused,
+      &.dx-state-hover {
+        background-color: $col_gray_1;
+        border-radius: 0px;
+      }
+      &.dx-state-active {
+        background-color: $col_gray_4;
+      }
+
+      &.dx-state-disabled {
+        background-color: $col_gray_2 50%;
+      }
+    }
+    &.dx-button-has-text {
+      .dx-button-content {
+        padding: 7px 17px 8px;
+      }
     }
   }
 }
 
-.extended-info-container {
-  flex: 0 1 auto;
-  width: 100%;
-}
-
-.extended-info-title {
-  cursor: pointer;
-  line-height: 30px;
-  height: 30px;
-
-  .icon {
-    vertical-align: middle;
-    font-size: 18px;
-  }
-}
-
-.extended-info-box {
-  height: 120px;
-  padding: 5px;
-  border: 2px solid $col_gray_3;
-  background-color: $col_gray_half;
+::ng-deep .dx-datagrid-drag-header {
+  height: 16px !important;
+  width: 150px !important;
 }
