@@ -455,31 +455,36 @@ describe('DataAccessMsdsService', () => {
         ['generic'],
         ['danfoss'],
         0,
+        undefined,
         'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&&ItemsOnPage=500&&Filters=(item.data.manufacturer%3D%22generic%22)%26%26(item.data.category%3D%22danfoss%22)'
       ],
       [
         undefined,
         ['danfoss'],
         25,
+        undefined,
         'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&&ItemsOnPage=500&&Filters=attributeSets.catalogArticle.data.Diameter1%3D25%26%26(item.data.category%3D%22danfoss%22)'
       ],
       [
         ['generic'],
         undefined,
         25,
+        'ge',
         'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&&ItemsOnPage=500&&Filters=attributeSets.catalogArticle.data.Diameter1%3D25%26%26(item.data.manufacturer%3D%22generic%22)'
       ],
       [
         undefined,
         undefined,
         0,
+        undefined,
         'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list'
       ],
       [
         ['generic', 'spirax'],
         ['valve', 'ballValve'],
         0,
-        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&&ItemsOnPage=500&&Filters=(item.data.manufacturer%3D%22generic%22%7C%7Citem.data.manufacturer%3D%22spirax%22)%26%26(item.data.category%3D%22valve%22%7C%7Citem.data.category%3D%22ballValve%22)'
+        'Spirax',
+        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&&ItemsOnPage=500&&Filters=(item.data.manufacturer%3D%22generic%22%7C%7Citem.data.manufacturer%3D%22spirax%22)%26%26(item.data.category%3D%22valve%22%7C%7Citem.data.category%3D%22ballValve%22)&SearchTerm=Spirax'
       ]
     )
     .it(
@@ -488,10 +493,11 @@ describe('DataAccessMsdsService', () => {
         manufacturers: string[],
         categories: string[],
         diameter: number,
+        searchedWord: string,
         expectedUrl
       ) => {
         expect(
-          service.productsUrl(manufacturers, categories, diameter)
+          service.productsUrl(manufacturers, categories, diameter, searchedWord)
         ).toEqual(expectedUrl);
       }
     );
@@ -500,9 +506,9 @@ describe('DataAccessMsdsService', () => {
     spyOn(service as any, 'getBatchData').and.returnValue(
       hot('(a|)', { a: productLineQueryResult })
     );
-    expect(service.getProductList(['generic'], ['danfoss'], 25)).toBeObservable(
-      hot('(a|)', { a: productLineQueryResult })
-    );
+    expect(
+      service.getProductList(['generic'], ['danfoss'], 25, '')
+    ).toBeObservable(hot('(a|)', { a: productLineQueryResult }));
   });
 
   using
