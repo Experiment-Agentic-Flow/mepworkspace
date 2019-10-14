@@ -13,13 +13,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FiltersComponent } from './filters.component';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 
 import { using } from 'jasmine-test-cases';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { GATEWAY_TIMEOUT } from 'http-status-codes';
 
 fdescribe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -166,4 +164,25 @@ fdescribe('FiltersComponent', () => {
       groupedDiameters.totalCount()
     );
   });
+  using
+    .cases(['Danfoss', 'Danfos', 1], ['Dan', 'Dan', 0])
+    .it(
+      'test TextBox value changed event',
+      (value, previousValue, expectedNumberOfCalls) => {
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(
+          () => {}
+        );
+
+        const event = {
+          value,
+          previousValue
+        };
+        component.onSearch(event);
+
+        expect((component as any).filtersStore).toBeTruthy();
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+          expectedNumberOfCalls
+        );
+      }
+    );
 });
