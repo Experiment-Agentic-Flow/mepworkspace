@@ -8,11 +8,7 @@ import { browser, protractor, by, element } from 'protractor';
 describe('Element Selector', async () => {
   let page: AppPage;
   let index = 0;
-  const localhost = 'http://localhost:4200/';
-  const valueAttribute = 'ng-reflect-value';
   const disabledAttribute = 'ng-reflect-disabled';
-  const dxStateInvisible = 'dx-state-invisible';
-  const copper = 'Copper';
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
   const dxListItem = 'dx-list-item';
@@ -258,7 +254,7 @@ describe('Element Selector', async () => {
     ).not.toContain(stateFocused);
   });
 
-  it('In casa of soft-selection the hover should be on the available item at its text value shoud be black ', async () => {
+  it('In case of soft-selection the hover should be on the available item at its text value shoud be black ', async () => {
     await page.softSelectionFlow(dxListItem, 0);
 
     await page.sendKeyEvent(protractor.Key.TAB);
@@ -470,7 +466,7 @@ describe('Element Selector', async () => {
     );
   });
 
-  it('Check if when opening the app the are two productlined displayed', async () => {
+  it('Check if when opening the app the are two manufacturer displayed', async () => {
     const numberOfProductLine = await element(
       by.className(treeviewNodeContainer)
     )
@@ -483,7 +479,7 @@ describe('Element Selector', async () => {
     expect(await element(by.className(treeviewLeaf)).isPresent()).toBe(false);
   });
 
-  it('Check if when a node from product-line tree is selected there are leaves', async () => {
+  it('Check if when a node from manufacturer tree is selected there are leaves', async () => {
     await page.selectManufacturer(0);
     expect(
       await element
