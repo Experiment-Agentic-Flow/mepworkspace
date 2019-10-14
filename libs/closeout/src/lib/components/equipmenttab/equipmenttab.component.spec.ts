@@ -1,5 +1,6 @@
+import { License } from './../../../../../persist/src/lib/+state/license/license.reducer';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of } from 'rxjs';
 import { CloseoutFacade, EquipmentPayloadModel, EquipmentViewModel, RateType, UpdatablePropertyNamesEquipment, LicenseFacade } from '@hcworkspace/persist';
@@ -20,14 +21,10 @@ describe('EquipmenttabComponent', () => {
         return of();
       }
     };
-
-    const featureToggleData: any = {
-      TruEst_UKLicense: true
-    };
   
     const licenseFacadeStub = <any> {
-      get featureFlagData$() {
-        return of(featureToggleData);
+      get isUkLicenseFlag$() {
+        return of(true);
       }
     };
 
@@ -733,77 +730,54 @@ describe('EquipmenttabComponent', () => {
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
-
-  xit('should hide DxDataGrid tax column', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    expect(subject).toBeTruthy();
     
-    const facade: CloseoutFacade = TestBed.get(CloseoutFacade);
-    const equip1 : EquipmentViewModel ={
-      id: "id",
-      equipment: "equipment name",
-      quantity: 1,
-      rentalLength: 0,
-      rateType: RateType.Daily,
-      rentalRate: 1,
-      initialTotal: 2,
-      tax: 2,           
-      overhead: 3,
-      markup: 2,
-      adjustedTotal: 1,
-      delete: false
-    };
-    const dataSource :EquipmentPayloadModel = {
-      id : "id",
-      estimateId:"estimateId",
-      equipmentInitialCost:1,
-      equipmentTotalCost:10,
-      equipmentList:[
-        equip1
-      ]
-    }
-    spyOnProperty(facade,"equipment$").and.returnValue(of(dataSource));
-    
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+  describe('onContentReady', () => {
+    it('should hide tax column for UK license', () => {   
+      const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
+      
+      subject.dataGrid = <any>{ instance: { 
+        columnOption: jasmine.createSpy('columnOption'),
+        totalCount:  jasmine.createSpy('totalCount')} 
+      };
+      
+      subject.onContentReady("arg");
 
-    fixture = TestBed.createComponent(EquipmenttabComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false); 
+    });
 
-    jasmine.clock().tick(101);
+    it('should hide overhead column for UK license', () => {   
+      const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
 
-    const gridElement = fixture.debugElement.nativeElement.querySelector("[data-test='dxDataGrid']");
-    expect(gridElement).toBeTruthy();
+      subject.dataGrid = <any>{ instance: { 
+        columnOption: jasmine.createSpy('columnOption'),
+        totalCount:  jasmine.createSpy('totalCount')} 
+      };
+      
+      subject.onContentReady("arg");
 
-    //expect(dxDataGrid.innerHTML).toContain('dataField="tax"');
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false); 
+    });
 
-    gridElement.componentInstance.instance.option( 'loadingTimeout', undefined );
-    gridElement.componentInstance.instance.getDataSource().load();
-   // const source: Item[] = dxDataGrid.componentInstance.dataSource as Item[];
+    it('should NOT hide `overhead` and `tax` columns for US license', () => {        
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, "isUkLicenseFlag$").and.returnValue(of(false));   
 
-    const rows = gridElement.nativeElement.querySelectorAll( 'tr.dx-data-row' );
-    expect(rows).toBeDefined()
+      fixture = TestBed.createComponent(EquipmenttabComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    jasmine.clock().uninstall();
+      component.dataGrid = <any>{ instance: { 
+        columnOption: jasmine.createSpy('columnOption'),
+        totalCount:  jasmine.createSpy('totalCount')} 
+      };
+      
+      component.onContentReady("arg");
+
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+    });
   });
-
-  xit('should hide somedxDataGrid column', async(() => {  
-    const fixture = TestBed.get(EquipmenttabComponent);      
-   
-    const gridElement = fixture.debugElement.nativeElement.querySelector("[data-test='dxDataGrid']");
-    const dxGrid = <DxDataGridComponent>gridElement.componentInstance; 
-  
-    dxGrid.instance.option('loadingTimeout', undefined);  
-    dxGrid.instance.getDataSource().load();     
-   
-    fixture.detectChanges();  
-
-    const gridColumns = <DevExpress.ui.dxDataGridColumn[]>dxGrid.columns;  
-    expect(gridColumns.find(col => col.dataField === 'tax').visible).toBeFalsy();  
-    expect(gridColumns.find(col => col.dataField === 'overhead').visible).toBeTruthy();  
-
-  }));
 });
 
 
