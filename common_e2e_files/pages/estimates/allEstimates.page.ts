@@ -1,5 +1,6 @@
 import { browser, by, element, $, $$, ElementArrayFinder } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
+import { CreateEstimatePage } from '../estimates/createEstimate.page';
 
 
  
@@ -10,88 +11,107 @@ export class AllEstimatesPage {
     createEstimateButton = element(by.id('estimate-create-button'));
     filterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
     elipsisIcon = element.all(by.id('dropdownMenuLink'));
-    deleteButton = element.all(by.css('[data-test="estimate-delete"]'));
-    areYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));
+    deleteButton = element.all(by.id('deleteEstimateKebabMenu'));
+    areYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));    
     allDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
     editButton = element(by.css('[data-test="estimate-edit"]'));
-    //acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-default"]')).get(0); // stage
-    acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-primary"]')).get(0); // dev
+    acceptCookieForTermsOfService = element(by.css('[class="btn btn-primary"]'));
     
         
 
-    static timeout = 5000;
+    static timeout = 10000;
 
     
 
-    public clickCreateEstimateButton(): any {        
+    public async clickCreateEstimateButton(): Promise<any> {        
  
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.createEstimateButton);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.createEstimateButton);
          
-        return this.createEstimateButton.click();
+        await this.createEstimateButton.click();
+        await browser.sleep(5000);
 
     };
 
-    public enterTextInfilterEstimatesTextbox(text): any {
+    public async enterTextInfilterEstimatesTextbox(text): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.filterEstimatesTextbox);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.filterEstimatesTextbox);
 
-        this.filterEstimatesTextbox.clear();
-        this.filterEstimatesTextbox.sendKeys(text);
+        await this.filterEstimatesTextbox.clear();
+        await browser.sleep(5000);
 
-    };
-
-    public clickElipsisIcon(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.elipsisIcon);
-
-        this.elipsisIcon.first().click();
+        await this.filterEstimatesTextbox.sendKeys(text);
+        await browser.sleep(5000);
 
     };
 
-    public clickDeleteButton(): any {
+    public async clickElipsisIcon(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.deleteButton);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.elipsisIcon);
 
-        this.deleteButton.first().click();
-    };
-
-    public clickAreYouSureDeleteButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.areYouSureDeleteButton);
-
-        this.areYouSureDeleteButton.click();
+        await this.elipsisIcon.first().click();
+        await browser.sleep(5000);
 
     };
 
-    public returnCountOfAllDrawingNames(): any {
+    public async clickDeleteButton(): Promise<any> {
 
-        return this.allDrawingNames.count();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.deleteButton);
+
+        await this.deleteButton.first().click();
+        await browser.sleep(5000);
+
+    };
+
+    public async clickAreYouSureDeleteButton(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.areYouSureDeleteButton);
+
+        await this.areYouSureDeleteButton.click();
+        await browser.sleep(5000);
+
+    };
+
+    public async returnCountOfAllDrawingNames(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilInvisibilityOf(AllEstimatesPage.timeout, this.allDrawingNames);
+
+        return await this.allDrawingNames.count();
         
     };
 
-    public clickEditButton(): any {
+    public async clickEditButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.editButton);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.editButton);
 
-        this.editButton.click();
+        await this.editButton.click();
+        await browser.sleep(5000);
 
     };
 
-    public clickAcceptCookieForTermsOfService(): any {
+    public async clickAcceptCookieForTermsOfService(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.acceptCookieForTermsOfService);
+        const browserWaitHelper = new BrowserWaitHelper();
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.acceptCookieForTermsOfService);
 
         // this causes the screen to scroll to the bottom of the page
-        //browser.executeScript('window.scrollTo(0,10000)');
+        await browser.executeScript('window.scrollTo(0,10000)');
 
-        this.acceptCookieForTermsOfService.click();
+        await this.acceptCookieForTermsOfService.click();
+        await browser.sleep(5000);
+
+    };
+
+    public async returnAllDrawingNames(): Promise<any> {
+
+        return await this.allDrawingNames;
 
     };
  
