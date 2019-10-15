@@ -93,7 +93,11 @@ describe('ESEfects', () => {
         ESEffects,
         UtilsService,
         provideMockStore({ initialState }),
-        provideMockActions(() => actions$)
+        provideMockActions(() => actions$),
+        {
+          provide: 'msdsApiUrl',
+          useValue: ''
+        }
       ]
     });
     esEffects = TestBed.get(ESEffects);
