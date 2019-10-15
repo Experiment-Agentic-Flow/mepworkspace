@@ -640,8 +640,38 @@
             "es5BrowserSupport": true
           },
           "configurations": {
-            "dev": {},
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/twineui/src/environments/environment.ts",
+                  "with": "apps/twineui/src/environments/environment.dev.ts"
+                },
+                {
+                  "replace": "apps/twineui/src/assets/environment.js",
+                  "with": "apps/twineui/src/assets/environment.dev.js"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
             "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/twineui/src/environments/environment.ts",
+                  "with": "apps/twineui/src/environments/environment.stg.ts"
+                },
+                {
+                  "replace": "apps/twineui/src/assets/environment.js",
+                  "with": "apps/twineui/src/assets/environment.stg.js"
+                }
+              ],
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -657,6 +687,10 @@
                 {
                   "replace": "apps/twineui/src/environments/environment.ts",
                   "with": "apps/twineui/src/environments/environment.prod.ts"
+                },
+                {
+                  "replace": "apps/twineui/src/assets/environment.js",
+                  "with": "apps/twineui/src/assets/environment.prod.js"
                 }
               ],
               "optimization": true,
