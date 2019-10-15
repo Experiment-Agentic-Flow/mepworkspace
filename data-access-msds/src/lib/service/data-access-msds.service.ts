@@ -1,7 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { of, Observable, forkJoin, EMPTY } from 'rxjs';
@@ -40,25 +40,39 @@ export class DataAccessMsdsService {
   /**
    * Base url of  msds service
    */
-  private readonly baseUrl =
-    'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/';
+  private baseUrl = '';
+
+  constructor(
+    private readonly httpClient: HttpClient,
+    @Inject('msdsApiUrl') msdsApiUrl: string
+  ) {
+    this.baseUrl = msdsApiUrl;
+  }
 
   /**
    * Manufacturer url of msds service
    */
-  private readonly manufacturerUrl = `${this.baseUrl}ManufacturerCollections/list?CurrentPage=
-                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`;
+  private readonly manufacturerUrl = (
+    baseUrl: string
+  ) => `${baseUrl}ManufacturerCollections/list?CurrentPage=
+                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`
 
   /**
    * Product line url of msds service
    */
-  private readonly productLineUrl = `${this.baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
+  private readonly productLineUrl = (baseUrl: string) =>
+    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`
 
   /**
    * Sheet url of msds service
    */
-  private readonly sheetUrl = (discipline: string, categories: string[]) => {
-    let newUrl = `${this.baseUrl}SheetCollections/list?CurrentPage=${this.firstPage}&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer`;
+  private readonly sheetUrl = (
+    baseUrl: string,
+    discipline: string,
+    categories: string[]
+  ) => {
+    let newUrl = `${baseUrl}SheetCollections/list?CurrentPage=${this.firstPage}
+                  &&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer`;
 
     let filterUrl = this.stringEmpty;
     if (categories && categories.length > 0) {
@@ -81,8 +95,6 @@ export class DataAccessMsdsService {
     // tslint:disable-next-line: semicolon
   };
 
-  constructor(private readonly httpClient: HttpClient) {}
-
   /**
    *
    * Gets filtered manufacturers  by discipline and fitting with their coresponding productlines
@@ -95,9 +107,9 @@ export class DataAccessMsdsService {
     fittings: string[]
   ): Observable<Array<Manufacturer>> {
     const filteredManufacturers$ = forkJoin([
-      this.getBatchData(this.sheetUrl(discipline, fittings)),
-      this.getBatchData(this.manufacturerUrl),
-      this.getBatchData(this.productLineUrl)
+      this.getBatchData(this.sheetUrl(this.baseUrl, discipline, fittings)),
+      this.getBatchData(this.manufacturerUrl(this.baseUrl)),
+      this.getBatchData(this.productLineUrl(this.baseUrl))
     ]).pipe(
       map(resultColection => ({
         sheets: resultColection[0].map(item => item[this.manufacturerItemData]),

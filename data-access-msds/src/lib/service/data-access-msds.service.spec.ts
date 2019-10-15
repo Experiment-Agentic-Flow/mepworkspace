@@ -21,7 +21,13 @@ describe('DataAccessMsdsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DataAccessMsdsService]
+      providers: [
+        DataAccessMsdsService,
+        {
+          provide: 'msdsApiUrl',
+          useValue: DataAccessMSDSServiceMocks.mepSchemaBaseUrl
+        }
+      ]
     });
 
     service = TestBed.get(DataAccessMsdsService);
