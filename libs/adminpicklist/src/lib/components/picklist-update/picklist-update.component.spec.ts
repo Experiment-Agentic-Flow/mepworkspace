@@ -1,3 +1,4 @@
+import { Discriminator } from '@hcworkspace/adminpicklist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistUpdateComponent } from './picklist-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -11,7 +12,7 @@ describe('PicklistUpdateComponent', () => {
   let subject: PicklistUpdateComponent;
   let fixture: ComponentFixture<PicklistUpdateComponent>;
   let storeStub: Store<any>;
- 
+
   beforeEach(async(() => {
 
 
@@ -21,10 +22,10 @@ describe('PicklistUpdateComponent', () => {
       saveLog(op, msg) {}
     }
 
-    
+
 
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
-     
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -54,7 +55,8 @@ describe('PicklistUpdateComponent', () => {
       modifiedDate: null,
       delete: false,
       originalSeedSystemId: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     };
     const systemOrder: SystemOrder[] = new Array<SystemOrder>();
     const systemOrderView: SystemOrder = {
@@ -76,15 +78,16 @@ describe('PicklistUpdateComponent', () => {
       systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }];
-   
+
 
 
     fixture.detectChanges();
   });
-  
-  it('should create', () => { 
+
+  it('should create', () => {
     expect(subject.system.color).toEqual('blue');
     expect(subject).toBeTruthy();
   });
@@ -92,7 +95,7 @@ describe('PicklistUpdateComponent', () => {
   it('it should compare', () => {
 
     class PIckListStub implements PickListViewModel {
-      id: string;      
+      id: string;
       context: ContextSetting;
       name: string;
       used: boolean;
@@ -104,6 +107,7 @@ describe('PicklistUpdateComponent', () => {
       createdDate: string | Date;
       modifiedDate: string | Date;
       jobItem: boolean;
+      discriminator: Discriminator
     }
 
 
@@ -119,7 +123,8 @@ describe('PicklistUpdateComponent', () => {
       systemOrder: [ { systemId: 'abc', order: 1 } ],
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     };
 
     const ekp : PIckListStub = {
@@ -134,7 +139,8 @@ describe('PicklistUpdateComponent', () => {
       systemOrder: [ { systemId: 'abc', order: 1 } ],
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     };
 
     subject.system = <any> {id: 'abc'};

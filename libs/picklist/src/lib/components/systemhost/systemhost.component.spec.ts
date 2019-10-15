@@ -9,6 +9,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Discriminator } from '@hcworkspace/adminpicklist';
 
 class MockRestServiceStub {
 
@@ -75,7 +76,8 @@ describe('SystemhostComponent', () => {
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      discriminator: null
     };
     component.onSystemSelected(system);
     fixture.detectChanges();
@@ -102,7 +104,8 @@ describe('SystemhostComponent', () => {
       tid: null,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
     const expected = 0;
@@ -132,10 +135,21 @@ describe('SystemhostComponent', () => {
   });
 
   it('should validate not taken', () => {
-    const func =  (name: string, picklistId: string) : boolean => true; 
+    const func =  (name: string, picklistId: string) : boolean => true;
     component.beforeSavingSystem = func;
     const res = component.validateCallBackSystemNotTaken( {'value': 'kaboom'});
     expect(res).toBe(true);
   });
+
+  it('should set the discriminator for picklist based on parent system', () => {
+    const system: SystemSetupViewModel = <any>{
+      pickLists: null,
+      discriminator: Discriminator.US
+    };
+    component.onSystemSelected(system);
+    component.addPicklist();
+
+    expect(component.systemSetupViewModel.pickLists[0].discriminator).toBe(system.discriminator);
+  })
 
 });

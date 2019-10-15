@@ -1,5 +1,6 @@
 
 import { FittingDetail, Fitting, MeasurementSystem } from "@hcworkspace/persist";
+import { Discriminator } from "@hcworkspace/adminpicklist";
 
 
 export enum ContextSetting {
@@ -22,6 +23,7 @@ export interface SystemViewModel {
     delete: boolean;
     jobItem: boolean;
     originalSeedSystemId: string;
+    discriminator: Discriminator;
 }
 
 export interface Hardware {
@@ -44,6 +46,7 @@ export interface PickListViewModel {
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
     jobItem: boolean;
+    discriminator: Discriminator;
 }
 
 export interface SystemOrder {
@@ -74,6 +77,7 @@ export class PickListViewModelClass implements PickListViewModel {
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
     jobItem: boolean;
+    discriminator: Discriminator;
 }
 
 export interface CustomSizeData {
