@@ -110,6 +110,13 @@ export function systemwbsesReducer(
       };
       break;
     }
+    case SystemwbsesActionTypes.ClearWbsTypeError: {
+      state = {
+        ...state,
+        error: null
+      };
+      break;
+    }
     case SystemwbsesActionTypes.WbsTypeDeleted: {
       const index = state.wbsTypeList.findIndex(wt => wt.id === action.id);
       const oldWbsTypes = [...state.wbsTypeList];
