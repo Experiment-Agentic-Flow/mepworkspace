@@ -8,16 +8,17 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Breakdown Factoring Add System Breakdown', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let closeoutHelper = new CloseoutHelper();
-
-        hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+    beforeAll(async () => {
+        
+        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
         browser.manage()
             .logs()
@@ -28,23 +29,18 @@ describe('Closeout Labor Breakdown Factoring Add System Breakdown', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have display System Breakdown',
-        () => {
-            
-            // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+    async () => {
 
-            closeoutHelper.closeoutLaborBreakdownFactoringAddSystemBreakdown();
+            await closeoutHelper.closeoutLaborBreakdownFactoringAddSystemBreakdown();
 
-            expect(closeoutHelper.verifyCloseoutLaborBreakdownFactoringAddSystemBreakdown()).toBe('System Breakdown');
+            await expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringAddSystemBreakdown()).toBe('System Breakdown');
              
     });
     
@@ -53,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring Add System Breakdown', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring-add-system-breakdown.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

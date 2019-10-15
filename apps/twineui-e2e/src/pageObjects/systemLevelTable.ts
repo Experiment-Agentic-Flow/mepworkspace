@@ -15,23 +15,27 @@ export class SystemLevelTables {
     ownerColumn = element(by.id("owner"));
     lastModifiedColumn = element(by.id("last modified"));
     statusColumn = element(by.id("status"));
-    systemLevelTableRows = element.all(by.css("div[class='scroll-box'] div[class='align-items-center'] div[class='col-4']"));
+    systemLevelTableRows = element.all(by.css("div[class='scroll-box'] div[class='align-items-center']"));
     costTypesRowHeader = element(by.id("Cost Types"));
-    costTypeTableSubmenu = element.all(by.css("div[class='col-4 name']")).first();
+    costTypeTableSubmenu = element(by.id("table-name-cost"));
     wBSRowHeader = element(by.id("Work Breakdown Structures (WBS)"));
     unitsRowHeader = element(by.id("Units"));
     formulasRowHeader = element(by.id("not-in-scope-Formulas"));
-    laborDefinationAndRatesRowHeader = element(by.id("not-in-scope-Labor Definition and Rates"));
+    laborDefinitionAndRatesRowHeader = element(by.id("not-in-scope-Labor Definition and Rates"));
     equipmentDefinitionAndRatesRowHeader = element(by.id("not-in-scope-Equipment Definition and Rates"));
     markupsTaxesAndBondsRowHeader = element(by.id("not-in-scope-Markups,Taxes and Bonds"));
     subsAndSuppliersRatesRowHeader = element(by.id("not-in-scope-Subs and Suppliers Rates"));
-    expandCollapseIcon = element.all(by.css("div[id='grid-icon-buttonSvg'] div i"))
+    expandCollapseIcon = element.all(by.css("i[id='grid-icon-button']"));
     wbsTableNames = element.all(by.id("table-name-wbs"));
-    wbsStatus = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-2 status']"));
-    wbsLastModified = element.all(by.css("div[class='col-2 date'] span"));
-    wbsOwner = element.all(by.css("div[id='owner-name-wbs'] span"));
-    wbsMoreButton = element.all(by.id("wbs-more-menuButton"))
-
+    wbsStatus = element.all(by.id("status-indicator"));
+    wbsLastModified = element.all(by.id("last-modified-wbs"));
+    wbsOwner = element.all(by.id("owner-name-wbs"));
+    wbsMoreButton = element.all(by.id("wbs-more-menu"));
+    wbsMoreMenu = element.all(by.id("wbs-more-menuList"));
+    wbsMoreMenuListItems = element.all(by.id("wbs-more-menuList")).last().all(by.css("li a"));
+    // wbsMoreMenuListItems = element.all(by.css("ul[id='wbs-more-menuList'] li a[id*='bsdropdown-noroute-item']"))
+    wbsMoreMenuTableSharingOption = element.all(by.css("a[id*='WBS Table Sharing']"));
+    
     //Method to verify the UX of system level table rows
     verifyUXOfSystemLevelTableRow(rowItem, rowItemIcon, expectedRowText): void {
         rowItem.getText().then((text) => {
@@ -74,13 +78,12 @@ export class SystemLevelTables {
         this.newTableButton.click().then(() => {
             expect(listItems.getAttribute("ng-reflect-ng-class")).toBe("disabled");
             common.retrieveColor(listItems, "color", jsonSystemLevelTable.colourCodeRgb.greyedOutListItem, jsonSystemLevelTable.colourCodeRgba.greyedOutListItem);
-            expect(listItems.getCssValue("cursor")).toBe(jsonSystemLevelTable.cssAttributeValue.cursor);
         }).then(() => {
             this.newTableButton.click();
         })
     }
 
-    //Method to retrieve string
+    //Method to retrieve string using gettext
     retrieveString(ele, expectedString): any {
         ele.getText().then((text) => {
             const trimmedText = text.trim();

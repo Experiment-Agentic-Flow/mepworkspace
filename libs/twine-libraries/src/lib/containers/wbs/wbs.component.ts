@@ -1,13 +1,10 @@
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
-import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { SystemwbsesFacade, WbsEntities } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
-import { nameof } from '../../utils/nameof';
 import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
+import { TwineCommon } from '../../utils/common/common';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -27,7 +24,7 @@ export class WbsComponent implements OnInit {
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) { }
+  constructor(private systemWbsesFacade: SystemwbsesFacade) { }
 
   ngOnInit() {
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
@@ -96,27 +93,29 @@ export class WbsComponent implements OnInit {
   }
 
   addLevel() {
-    this.wbses.forEach(wbs => {
-      if (wbs.isExpanded && wbs.onExpandOrCollapse) {
-        wbs.onExpandOrCollapse();
-      }
-    })
+    if (!this.hasWbsError) {
+      this.wbses.forEach(wbs => {
+        if (wbs.isExpanded && wbs.onExpandOrCollapse) {
+          wbs.onExpandOrCollapse(true);
+        }
+      })
 
-    let wbs = new WbsVM();
-    wbs.workBreakDownTypeId = this.hierarchies[0].id;
-    wbs.parentWorkBreakDownId = null;
-    wbs.wbsType = this.hierarchies[0];
+      let wbs = new WbsVM();
+      wbs.workBreakDownTypeId = this.hierarchies[0].id;
+      wbs.parentWorkBreakDownId = null;
+      wbs.wbsType = this.hierarchies[0];
 
-    let wbsRow = EditingWbsRow.fromWbsVM(wbs);
-    wbsRow.levelNo = 1;
-    this.wbses.push(wbsRow);
-    this.allWbses.push(wbsRow);
+      let wbsRow = EditingWbsRow.fromWbsVM(wbs);
+      wbsRow.levelNo = 1;
+      this.wbses.push(wbsRow);
+      this.allWbses.push(wbsRow);
 
-    setTimeout(() => {
-      if (wbsRow.codeInput) {
-        wbsRow.codeInput.input.nativeElement.focus();
-      }
-    });
+      setTimeout(() => {
+        if (wbsRow.codeInput) {
+          wbsRow.codeInput.input.nativeElement.focus();
+        }
+      });
+    }
   }
 
   onWbsLevelDeleted(wbs: EditingWbsRow) {
@@ -129,17 +128,13 @@ export class WbsComponent implements OnInit {
           duplicatedLevel.nameLogic.errorCode = '';
         }
 
-        setTimeout(()=>{
+        setTimeout(() => {
           duplicatedLevel.codeInput.input.nativeElement.focus();
         })
       }
       this.wbses.remove(wbs);
       this.allWbses.remove(wbs);
     }
-  }
-
-  get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 290 + 'px';
   }
 
   setBreadcrumbs(libName: string) {
@@ -198,5 +193,10 @@ export class WbsComponent implements OnInit {
 
   onCloseSettings() {
     this.showSettings = false;
+  }
+
+  onScroll(event: MouseEvent) {
+    TwineCommon.hideDropdownOnScroll();
+    event.stopPropagation();
   }
 }
