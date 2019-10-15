@@ -9,8 +9,6 @@ import { map, withLatestFrom, max } from 'rxjs/operators';
 import * as actions from '../+state/issue-ui.actions';
 import { Issue } from '../..';
 import { IssueDefinition } from '../models/issue-definition';
-import { UniqueIssue } from '../models/unique-issue';
-import { EntityDisplayName } from '../models/entity-display-name';
 import { IssueUIState } from './issue-ui.states';
 import { Store } from '@ngrx/store';
 import { getIssueUi } from './issue-ui.selector';
@@ -61,8 +59,37 @@ export class IssueUIEffects {
        })
     ));
 
+    onDoubleClick = createEffect(() => this.actions$.pipe(
+        ofType(actions.OnDisplayIssueDoubleClick),
+        withLatestFrom(this.store.select(getIssueUi)),
+        map(([action, storeState]) => {
+            const issue: Issue = storeState.issues.find(e => e.uniqueId === action.displayIssue.uniqueId);
+
+            if (issue !== undefined) {
+               this.issueController.onDoubleClick(issue);
+            }
+
+            return actions.OnDisplayIssueDoubleClickCompleted();
+        }))
+    );
+
+    onClick = createEffect(() => this.actions$.pipe(
+        ofType(actions.OnDisplayIssueClick),
+        withLatestFrom(this.store.select(getIssueUi)),
+        map(([action, storeState]) => {
+            const issue: Issue = storeState.issues.find(e => e.uniqueId === action.displayIssue.uniqueId);
+
+            if (issue !== undefined) {
+               this.issueController.onClick(issue);
+            }
+
+            return actions.OnDisplayIssueClickCompleted();
+        }))
+    );
+
     constructor(
         private readonly actions$: Actions,
         private readonly issueController: IssueController,
+        private readonly store: Store<IssueUIState>,
     ) {}
 }

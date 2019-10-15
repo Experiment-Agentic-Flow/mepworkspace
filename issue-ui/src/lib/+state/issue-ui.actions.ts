@@ -4,9 +4,8 @@
 
 import { createAction, props } from '@ngrx/store';
 import { IssueDefinition } from '../models/issue-definition';
-import { UniqueIssue } from '../models/unique-issue';
-import { EntityDisplayName } from '../models/entity-display-name';
 import { Issue } from '../..';
+import { DisplayIssue } from '../models/display-issue';
 
 /**
  * Issue actions
@@ -48,3 +47,20 @@ export const LoadIssueDefinitionsSuccess = createAction(
 );
 
 
+export const OnDisplayIssueDoubleClick = createAction(
+    'OnDisplayIssueDoubleClick',
+    props<{displayIssue: DisplayIssue}>()
+);
+
+export const OnDisplayIssueDoubleClickCompleted = createAction(
+    'OnDisplayIssueDoubleClickCompleted'
+);
+
+export const OnDisplayIssueClick = createAction(
+    'OnDisplayIssueClick',
+    props<{displayIssue: DisplayIssue}>()
+);
+
+export const OnDisplayIssueClickCompleted = createAction(
+    'OnDisplayIssueClickCompleted'
+);

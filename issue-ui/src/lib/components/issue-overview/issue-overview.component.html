@@ -5,7 +5,10 @@
     [hoverStateEnabled]="true"
     [allowColumnReordering]="true"
     [selectedRowKeys]="[]"
-    (onRowPrepared)="onRowPrepared($event)">
+    (onRowPrepared)="onRowPrepared($event)"
+    (onRowDblClick)="onIssueDoubleClick($event)"
+    (selectedRowKeysChange)="onIssueClick($event)"
+    >
 
     <dxo-sorting
       mode="single"
