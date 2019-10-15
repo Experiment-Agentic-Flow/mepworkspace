@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Direct Labor Crew Rate Edit Values', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToAddSystem();
+        await hcui_navigationHelperUtil.navigateToAddSystem();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,23 +29,18 @@ describe('Closeout Labor Direct Labor Crew Rate Edit Values', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have a renamed Description for Foreman that is now Foreman New Name',
-        () => {
-            
-            // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+        async () => {
 
-            closeoutHelper.closeoutLaborDirectLaborCrewRateEditValues();
+            await closeoutHelper.closeoutLaborDirectLaborCrewRateEditValues();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborCrewRateEditValues()).toBe('Foreman New Name');
+            expect(await closeoutHelper.verifyCloseoutLaborDirectLaborCrewRateEditValues()).toBe('Foreman New Name');
              
     });
 
@@ -52,7 +49,6 @@ describe('Closeout Labor Direct Labor Crew Rate Edit Values', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-direct-labor-crew-rate-edit-values.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);
