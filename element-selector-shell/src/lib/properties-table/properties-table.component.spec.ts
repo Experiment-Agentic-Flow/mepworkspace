@@ -105,6 +105,11 @@ describe('PropertiesTableComponent', () => {
       declarations: [PropertiesTableComponent],
       providers: [
         { provide: Store, useValue: storeMock },
+        {
+          provide: 'msdsApiUrl',
+          useValue:
+            ''
+        },
         UtilsService,
         ErrorHandlerService
       ]

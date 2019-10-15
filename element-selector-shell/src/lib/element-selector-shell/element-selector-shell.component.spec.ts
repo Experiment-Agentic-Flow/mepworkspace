@@ -61,7 +61,12 @@ describe('ElementSelectorShellComponent', () => {
       providers: [
         ErrorHandlerService,
         { provide: Store, useValue: storeMock },
-        UtilsService
+        UtilsService,
+        {
+          provide: 'msdsApiUrl',
+          useValue:
+            'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/'
+        }
       ]
     }).compileComponents();
 
