@@ -73,13 +73,9 @@ describe('IndirectlaborComponent', () => {
     DirectLaborTotalsShow(x: boolean) {}
   }
 
-  const featureToggleData: any = {
-    TruEst_UKLicense: true
-  };
-
   const licenseFacadeStub = <any> {
-    get featureFlagData$() {
-      return of(featureToggleData);
+    get isUkLicenseFlag$() {
+      return of(true);
     }
   };
 
@@ -355,5 +351,67 @@ describe('IndirectlaborComponent', () => {
     fakeEvent.event.keyCode = 46;
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
+  });
+
+  describe('onContentReady', () => {
+    it('should hide "Burden" column for UK license', () => {
+      const subject: IndirectlaborComponent = TestBed.get(IndirectlaborComponent);
+      subject.dataGrid = <any>{ instance:
+      {
+        columnOption: jasmine.createSpy('columnOption'),
+        totalCount: jasmine.createSpy('totalCount')}
+      };
+
+      subject.onContentReady("arg");
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
+    });
+
+    it('should hide "Fringe" column for UK license', () => {
+      const subject: IndirectlaborComponent = TestBed.get(IndirectlaborComponent);
+      subject.dataGrid = <any>{ instance:
+      {
+        columnOption: jasmine.createSpy('columnOption'),
+        totalCount: jasmine.createSpy('totalCount')}
+      };
+
+
+      subject.onContentReady("arg");
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+    });
+
+    it('should hide "Hourly Cost" column for UK license', () => {
+      const subject: IndirectlaborComponent = TestBed.get(IndirectlaborComponent);
+      subject.dataGrid = <any>{ instance:
+      {
+        columnOption: jasmine.createSpy('columnOption'),
+        totalCount: jasmine.createSpy('totalCount')}
+      };
+
+      subject.onContentReady("arg");
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("hourlyCost", "visible", false);
+    });
+
+    it('should display "Burden", "Fringe" and "Hourly Cost" columns for US license ', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+
+      fixture = TestBed.createComponent(IndirectlaborComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.dataGrid = <any>{ instance:
+      {
+        columnOption: jasmine.createSpy('columnOption'),
+        totalCount: jasmine.createSpy('totalCount')}
+      };
+
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+    });
   });
 });
