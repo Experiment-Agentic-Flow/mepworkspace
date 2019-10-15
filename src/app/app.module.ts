@@ -14,6 +14,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 import { PsProductSelectorShellModule } from '@contentselectorworkspacenew/ps/product-selector-shell';
 import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
+import { environment } from '../environments/environment';
 
 @NgModule({
   declarations: [AppComponent],
@@ -26,7 +27,7 @@ import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
     SharedErrorModule,
     PsProductSelectorShellModule
   ],
-  providers: [],
+  providers: [{ provide: 'msdsApiUrl', useValue: environment.apiUrl }],
   bootstrap: [AppComponent]
 })
 export class AppModule {}
