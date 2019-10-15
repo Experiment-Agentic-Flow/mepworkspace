@@ -30,7 +30,8 @@
         <div *ngIf="isMenuExpanded"><img src="../assets/images/default-company.png"/></div>
         <!-- <nav-menu></nav-menu> -->
         <div *ngFor="let item of menuItems">
-          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}" (click)="clickMenu(item.text)">
+          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}" (click)="clickMenu(item.text)"
+                [title]="isMenuExpanded ? '' : item.text">
             <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
             <div class="menu-link">{{item.text}}</div>
           </div>
