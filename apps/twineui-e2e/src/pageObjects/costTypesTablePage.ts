@@ -45,7 +45,7 @@ export class CostTypeTable {
     costTypeTableHeader = element(by.css("span[class='text-title']"));
     settingsIcon = element(by.id("settingsSvg"))
     settingsPanel = element(by.id("settingsPanel"));
-    closeButton = element(by.css("i[id='close']"));
+    closeButton = element(by.css("div[id='closeButton']"));
     pencilIcon = element(by.css("i[class='ticons ticons-edit cost-type-settings-edit']"));
     tableNameInputTextBox = element(by.css("input[id='name-']"));
     tableNameBarSettingsPanel = element(by.id("name-Bar"));

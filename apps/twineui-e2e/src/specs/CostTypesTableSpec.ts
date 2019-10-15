@@ -130,7 +130,7 @@ describe("Verify Cost Types page and table ", () => {
         common.clickOnElement(costTypeTable.costTypesBreadCrumb);
         expect(libraries.costLibrarySectionHeader.getText()).toBe(jsonCostLibrarySectionData.headers.CLSectionHeader);
         common.mouseMove(systemLevelTables.costTypeTableSubmenu);
-        expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+        expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
     })
 
     it('Click on cost type table to navigate to its respective page', () => {
@@ -716,7 +716,7 @@ describe("Verify Cost Types page and table ", () => {
         common.clickOnElement(costTypeTable.costTypesBreadCrumb);
         expect(libraries.costLibrarySectionHeader.getText()).toBe(jsonCostLibrarySectionData.headers.CLSectionHeader);
         common.mouseMove(systemLevelTables.costTypeTableSubmenu);
-        expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+        expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
     })
 
     it('Make sure that the edited cost type table name gets reflected in cost types sub menu', () => {
@@ -953,7 +953,9 @@ describe("Verify Cost Types page and table ", () => {
     })
 
     it('Verify the deleted cost category is displayed to the duplicated row item in the items page', () => {
-        expect(itemsAssemblies.costCategoryDropDownField.getText()).toContain(MyGlobals.costCategoryDropDownList);
+        itemsAssemblies.costCategoryDropDown.first().click().then(() => {
+        expect(itemsAssemblies.costCategoryDropDownList.getText()).toContain(MyGlobals.costCategoryDropDownList);
+        })
     })
 
     it('Add a new row by clicking on to add button', () => {
