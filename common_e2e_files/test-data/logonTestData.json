@@ -14,7 +14,7 @@
  "HCUI_invalidLogon": {
      "HCUI_emailAddress": "test@test.com",
      "HCUI_password": "test",
-     "HCUI_expectedResult": "Sorry, unable to sign in.\n\nIf you forgot your password click here to reset."
+     "HCUI_expectedResult": "A user with the given email doesn't exist. Please signup below."
  }
 
 }
