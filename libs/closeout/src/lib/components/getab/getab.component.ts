@@ -1,9 +1,9 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDestroy, ViewChild } from '@angular/core';
-import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, NewGeneralExpenseViewModel, UpdatablePropertyNamesGeneralExpense } from '@hcworkspace/persist';
+import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, NewGeneralExpenseViewModel, UpdatablePropertyNamesGeneralExpense, LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, takeWhile, take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-getab',
@@ -37,7 +37,13 @@ export class GetabComponent implements OnInit, OnDestroy {
   @ViewChild('gridContainerGeneralExpense', { static: true }) generalExpenseDataGrid;
   added = false;
   gridRowLength: number;
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
+  isUKFlag: boolean;
+
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade) {
+    this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1))
+      .subscribe(flag => this.isUKFlag = flag);
+  }
 
   ngOnInit() {
 
@@ -119,7 +125,7 @@ export class GetabComponent implements OnInit, OnDestroy {
     }
   }
 
-  //allows for integer only value 
+  //allows for integer only value
   onKeyPress(e) {
 
     if (e.event.keyCode === 46 /* period/decimal sign */) {
@@ -129,6 +135,11 @@ export class GetabComponent implements OnInit, OnDestroy {
 
   //allows columnn 1 to be ready to enter text on add new row
   onContentReady(e) {
+    if (this.isUKFlag) {
+      this.generalExpenseDataGrid.instance.columnOption("tax", "visible", false);
+      this.generalExpenseDataGrid.instance.columnOption("overhead", "visible", false);
+    }
+
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.generalExpenseDataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
