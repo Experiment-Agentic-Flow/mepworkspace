@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
-import { MeasurementSystem } from './models/estimate';
+import { MeasurementSystem, Estimate } from './models/estimate';
 
 // Lookup the 'Estimates' feature state managed by NgRx
 const getEstimatesState = createFeatureSelector<EstimatesState>('estimates');
@@ -50,7 +50,6 @@ const getSelectedEstimatePhysicalDrawings = createSelector(
     else
       return []
   }
-
 );
 
 const getSelectedEstimateMeasurementSystem = createSelector(
@@ -77,8 +76,12 @@ const getEstimateLaborChangeSaving = createSelector(
 );
 
 const getCurrency = createSelector(
-  getEstimatesState,
-  (state: EstimatesState) => state.currency
+  getAllEstimates,
+  getSelectedId,
+  (estimates: Estimate[], id: string) => {
+    const selectedEstimate = estimates.find(est => est['id'] === id);
+    return selectedEstimate.currency;
+  }
 );
 
 export const estimatesQuery = {

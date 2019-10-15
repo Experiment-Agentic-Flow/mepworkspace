@@ -54,7 +54,7 @@ describe('EstimatesFacade', () => {
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: null
     });
   });
 
@@ -195,6 +195,27 @@ describe('EstimatesFacade', () => {
       } catch (err) {
         done.fail(err);
       }
+    });
+
+    it('currency$ should return the currency', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === estimatesQuery.getCurrency) {
+          return of(Currency.USD);
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      expect(subject.currency$).toBeDefined;
+      expect(subject.currency$).toBeObservable;
+      const emits = [];
+
+      subject.currency$.subscribe(val => {
+        emits.push(val);
+      });
+
+      expect(emits).toEqual([Currency.USD]);
     });
   });
 });

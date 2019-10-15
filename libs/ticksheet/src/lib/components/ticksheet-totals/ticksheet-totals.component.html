@@ -35,7 +35,7 @@
     </div>
     <div class="total-value">
       <!-- $75.50 -->
-      <strong>{{(footerPriceTotal$ | async) | currency: currency.toString() }}</strong>
+      <strong>{{(footerPriceTotal$ | async) | currency: (currency$ | async) }}</strong>
     </div>
   </div>
 </div>

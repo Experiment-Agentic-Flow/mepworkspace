@@ -33,8 +33,6 @@ import {
 } from './estimates.actions';
 import { from, of, merge } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Currency, Estimate } from './models/estimate';
-import { LicenseFacade } from '../../license/license.facade';
 
 @Injectable()
 export class EstimatesEffects {
@@ -90,22 +88,15 @@ export class EstimatesEffects {
     {
       run: (action: CreateEstimate) => {
         return this.restestimateService.createEstimate(action.payload).pipe(
-          map((data: Estimate) => data),
-          switchMap(data => this.licenseFacade.isUkLicenseFlag$.pipe(
-            take(1),
-            map(isUkLicense => {
-              if(isUkLicense){
-                 this.currency = Currency.GBP;
-              }
-              if (data) {
-                data.currency = this.currency;
-                return new EstimateCreated(data)
-              }
+          map(data => {
+            if (data) {
+              return new EstimateCreated(data)
+            }
             else {
               console.log("create estimates returned null for " + action.payload.name);
             }
           })
-        )));
+        );
       },
       onError: (action: CreateEstimate, error) => {
         console.error('Error', error);
@@ -179,12 +170,10 @@ export class EstimatesEffects {
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,
     private restestimateService: RestEstimateService,
-    private estimatseFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade
+    private estimatseFacade: EstimatesFacade
     ) { }
 
   errorMessage = { customText: '', error: '' }
-  currency : Currency = Currency.USD;
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
