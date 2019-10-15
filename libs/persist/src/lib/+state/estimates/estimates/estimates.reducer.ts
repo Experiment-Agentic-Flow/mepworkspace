@@ -1,5 +1,5 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
-import { Estimate, Currency } from './models/estimate';
+import { Estimate } from './models/estimate';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -21,7 +21,6 @@ export interface EstimatesState {
   selectedEstimateLoaded: boolean; // has the selected estimate been loaded?
   error?: any; // last none error (if any)
   estimateLaborChangeSaving: boolean //provices the busy spinner when user change labor units in editing estimate
-  currency: Currency;
 }
 
 export const initialStateEst: EstimatesState = {
@@ -29,8 +28,7 @@ export const initialStateEst: EstimatesState = {
   loaded: false,
   selectedId: null,
   selectedEstimateLoaded: false,
-  estimateLaborChangeSaving: false,
-  currency: Currency.USD
+  estimateLaborChangeSaving: false
 };
 
 export function estimatesReducer(
@@ -42,7 +40,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.LoadEstimates: {
       state = {
         ...state,
-        loaded: false
+        loaded: false,
       };
       break;
     };
@@ -68,8 +66,7 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: [...state.estimateList, action.payload],
-        selectedId: action.payload.id,
-        currency: action.payload.currency
+        selectedId: action.payload.id
       };
       break;
     };
@@ -160,7 +157,7 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: [...state.estimateList],
-        selectedEstimateLoaded: true,
+        selectedEstimateLoaded: true
       };
 
       const index = state.estimateList.findIndex(estimate => estimate.id === action.payload.id);

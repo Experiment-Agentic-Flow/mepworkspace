@@ -27,7 +27,12 @@ describe('NewestimateComponent', () => {
     }
 
     const licenseFacadeStub = {
-      featureMCAALabor$: EMPTY
+      featureMCAALabor$: EMPTY,
+      isUkLicenseFlag$: EMPTY
+    }
+
+    const logsFacade: LogsFacade = <any>{
+      saveLog(){}
     }
 
     const dateUtilsServiceStub = {
@@ -43,7 +48,7 @@ describe('NewestimateComponent', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: PersistConfigService, useValue: {} },
-        { provide: LogsFacade, useValue: {} }
+        { provide: LogsFacade, useValue: logsFacade }
       ]
     }).compileComponents();
   }));
@@ -303,6 +308,38 @@ describe('NewestimateComponent', () => {
     component.onFormSubmit({ preventDefault: function () { } });
 
     expect(editstimateSpy).toHaveBeenCalled();
+  });
+
+  it('should set GBP Currency for UK license on Form Submit', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
+  });
+
+ it('should set USD Currency for US license on Form Submit', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(false);
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
   });
 
   it('should display the correct Save/Create button label when editing/creating an estimate', () => {

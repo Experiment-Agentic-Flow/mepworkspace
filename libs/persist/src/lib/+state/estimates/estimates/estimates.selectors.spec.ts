@@ -96,5 +96,11 @@ describe('Estimates Selectors', () => {
 
       expect(result).toBe(ERROR_MSG);
     });
+
+    it('getCurrency() should return the currency of the selected estimate', () => {
+      const results = estimatesQuery.getCurrency(storeState);
+
+      expect(results).toBe(Currency.USD);
+    });
   });
 });
