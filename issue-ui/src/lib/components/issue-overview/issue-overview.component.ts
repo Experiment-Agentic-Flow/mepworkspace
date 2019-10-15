@@ -6,7 +6,7 @@ import { Component, ViewChild, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DisplayIssue, IssueType } from '../../models/display-issue';
 import { IssueUIState } from '../../+state/issue-ui.states';
 import { Store, select } from '@ngrx/store';
-import { LoadIssues, LoadIssueDefinitions } from '../../+state/issue-ui.actions';
+import { LoadIssues, LoadIssueDefinitions, OnDisplayIssueDoubleClick, OnDisplayIssueClick } from '../../+state/issue-ui.actions';
 import { map } from 'rxjs/operators';
 import { DisplayIssueMapping } from '../../services/display-issue-mapping.service';
 import { getIssueUi } from '../../+state/issue-ui.selector';
@@ -78,5 +78,20 @@ export class IssueOverviewComponent implements OnInit {
     this.showExtendedInformation = !this.showExtendedInformation;
     this.cd.detectChanges();
     this.dataGrid.instance.repaint();
+  }
+
+  onIssueDoubleClick(e: any) {
+    if (e.rowType === 'data') {
+      const displayIssue: DisplayIssue = e.data;
+      this.storeIssues.dispatch(OnDisplayIssueDoubleClick({displayIssue}));
+    }
+
+  }
+
+  onIssueClick() {
+    const displayIssue: DisplayIssue = this.dataGrid.instance.getSelectedRowsData()[0];
+    if (displayIssue !== undefined) {
+      this.storeIssues.dispatch(OnDisplayIssueClick({displayIssue}));
+    }
   }
 }

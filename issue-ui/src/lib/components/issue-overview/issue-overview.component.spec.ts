@@ -7,12 +7,11 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IssueOverviewComponent } from './issue-overview.component';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { PipeTransform, Pipe } from '@angular/core';
-import { StoreModule, Store } from '@ngrx/store';
-import { reducerIssueUI } from '../../+state/issue-ui.reducers';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 import { IssueUIState } from '../../+state/issue-ui.states';
-import { DisplayIssueMapping } from '../../services/display-issue-mapping.service';
+import { DisplayIssue, IssueType } from '../../models/display-issue';
+import { OnDisplayIssueDoubleClick, OnDisplayIssueClick } from '../../+state/issue-ui.actions';
 
 describe('IssueOverviewComponent', () => {
     let component: IssueOverviewComponent;
@@ -87,6 +86,43 @@ describe('IssueOverviewComponent', () => {
         expect(component.showExtendedInformation).toBe(!isExpanded);
         expect(detectChangesSpy).toHaveBeenCalled();
         expect(repaintSpy).toHaveBeenCalled();
+    });
+
+
+    const expectedDisplayissue: DisplayIssue = {
+        uniqueId: 1,
+        description: 'test',
+        longName: 'test',
+        name: 't',
+        type: IssueType.Error,
+         affectedEntities: ''
+    };
+
+    it('On IssueDoubleclick should dispatch OnDisplayIssueDoubleClick', () => {
+        // Arrange
+        const store: Store<IssueUIState> = TestBed.get(Store);
+        const spy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueDoubleClick({displayIssue: expectedDisplayissue})).and.callThrough();
+
+        // Act
+        component.onIssueDoubleClick({rowType: 'data', data: expectedDisplayissue});
+
+        // Assert
+        expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('On issueClick should dispatch OnDisplayIssueClick', () => {
+        // Arrange
+        const store: Store<IssueUIState> = TestBed.get(Store);
+        const dispatchSpy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: expectedDisplayissue})).and.callThrough();
+        const p: any & Promise<any> = [expectedDisplayissue];
+        spyOn(component.dataGrid.instance, 'getSelectedRowsData').and.returnValue(p);
+
+
+        // Act
+        component.onIssueClick();
+
+        // Assert
+        expect(dispatchSpy).toHaveBeenCalled();
     });
 
 });

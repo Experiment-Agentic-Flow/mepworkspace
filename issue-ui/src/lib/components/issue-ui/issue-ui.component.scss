@@ -1,4 +1,6 @@
 @import '../../styles/common-styles.scss';
+@import '~devextreme/dist/css/dx.common.css';
+@import '~devextreme/dist/css/dx.light.css';
 
 .main-container {
   font-size: 12px;
@@ -18,11 +20,10 @@
   padding-bottom: 17px;
 }
 
-::ng-deep {
-  .dx-widget, .dx-menu-base, .dx-popup-normal {
-    font-size: 12px;
-    font-family: 'Segoe UI';
+.dx-widget, .dx-menu-base, .dx-popup-normal {
+  font-size: 12px;
+  font-family: 'Segoe UI';
 
-    transition: none !important;
-  }
+  transition: none !important;
 }
+
