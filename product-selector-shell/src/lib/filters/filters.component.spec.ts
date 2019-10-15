@@ -18,8 +18,9 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import '@contentselectorworkspacenew/shared/set-extend';
 
-fdescribe('FiltersComponent', () => {
+describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
 
@@ -133,6 +134,22 @@ fdescribe('FiltersComponent', () => {
         'item.data.category': 'VALVE',
         'item.data.manufacturer': '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
         'item.data.productLine': 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac'
+      },
+      {
+        id: '1d72c1e8-a0b7-417c-b00d-2d81aa0d038c',
+        'attributeSets.catalogArticle.data.Diameter1': 139.7,
+        'attributeSets.catalogArticle.data.Diameter1Description': 'DN125',
+        'item.data.category': 'BUTTERFLYVALVE',
+        'item.data.manufacturer': 'c8b6a325-068e-4af4-a575-3afb21e71f38',
+        'item.data.productLine': '9c3c50d6-d67a-4cfc-8fa5-2ccaa88ba3c0'
+      },
+      {
+        id: '8796440f-88f8-4f29-b985-546833c33b50',
+        'attributeSets.catalogArticle.data.Diameter1': 35,
+        'attributeSets.catalogArticle.data.Diameter1Description': '35',
+        'item.data.category': 'BALANCINGVALVE',
+        'item.data.manufacturer': '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+        'item.data.productLine': 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac'
       }
     ];
 
@@ -143,6 +160,16 @@ fdescribe('FiltersComponent', () => {
             sortingValue: 26.9,
             type: 'Inches',
             value: "3/4''"
+          },
+          {
+            sortingValue: 139.7,
+            type: 'DN',
+            value: 'DN125'
+          },
+          {
+            sortingValue: 35,
+            type: 'Milimeters',
+            value: '35'
           }
         ],
         key: 'value'
@@ -164,6 +191,7 @@ fdescribe('FiltersComponent', () => {
       groupedDiameters.totalCount()
     );
   });
+
   using
     .cases(['Danfoss', 'Danfos', 1], ['Dan', 'Dan', 0])
     .it(
@@ -178,6 +206,86 @@ fdescribe('FiltersComponent', () => {
           previousValue
         };
         component.onSearch(event);
+
+        expect((component as any).filtersStore).toBeTruthy();
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+          expectedNumberOfCalls
+        );
+      }
+    );
+
+  using
+    .cases(['VALVE', 'VALVE', 0], ['VALVE', 'THREEWAYVALVE', 1])
+    .it(
+      'test selected category value changed event',
+      (value, previousValue, expectedNumberOfCalls) => {
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(
+          () => {}
+        );
+
+        const event = {
+          value,
+          previousValue
+        };
+        component.selectCategory(event);
+
+        expect((component as any).filtersStore).toBeTruthy();
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+          expectedNumberOfCalls
+        );
+      }
+    );
+
+  using
+    .cases(
+      [
+        '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        0
+      ],
+      [
+        '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        [
+          '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+          'c8b6a325-068e-4af4-a575-3afb21e71f38'
+        ],
+        1
+      ]
+    )
+    .it(
+      'test selected manufacturers value changed event',
+      (value, previousValue, expectedNumberOfCalls) => {
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(
+          () => {}
+        );
+
+        const event = {
+          value,
+          previousValue
+        };
+        component.selectManufacturers(event);
+
+        expect((component as any).filtersStore).toBeTruthy();
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+          expectedNumberOfCalls
+        );
+      }
+    );
+
+  using
+    .cases(['139.7', '139.7', 0], ['139.7', '35', 1])
+    .it(
+      'test selected category value changed event',
+      (value, previousValue, expectedNumberOfCalls) => {
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(
+          () => {}
+        );
+
+        const event = {
+          value,
+          previousValue
+        };
+        component.selectDiameter(event);
 
         expect((component as any).filtersStore).toBeTruthy();
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
