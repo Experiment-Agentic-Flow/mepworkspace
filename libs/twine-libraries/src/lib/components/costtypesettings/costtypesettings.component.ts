@@ -84,12 +84,6 @@ export class CosttypesettingsComponent implements OnInit {
       return false;
     }
 
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.costtypeheadername) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.consts.minLengths.costtypeheadername };
-      return false;
-    }
-
     this.name.errorCode = '';
     return true;
   }
