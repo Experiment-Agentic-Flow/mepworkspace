@@ -38,15 +38,13 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   added = false;
   gridRowLength: number;
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
-  featureFlagData: FeatureToggleData;
+  isUkFlag: boolean;
 
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
-    this.licenseFacade.featureFlagData$.pipe(
-      take(1)).
-      subscribe(data => {
-        this.featureFlagData = data
-      });
-   }
+    this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1))
+      .subscribe(flag => this.isUkFlag = flag);
+  }
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
@@ -132,6 +130,12 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   }
 
   onContentReady(e) {
+    if (this.isUkFlag) {
+      this.dataGrid.instance.columnOption("burden", "visible", false);
+      this.dataGrid.instance.columnOption("fringe", "visible", false);
+      this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
+    }
+
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
