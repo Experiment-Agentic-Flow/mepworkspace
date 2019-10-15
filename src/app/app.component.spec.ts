@@ -10,6 +10,7 @@ import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
 import { StoreModule } from '@ngrx/store';
 import { RouterModule } from '@angular/router';
 import { EffectsModule } from '@ngrx/effects';
+import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
   let app: AppComponent;
@@ -23,7 +24,8 @@ describe('AppComponent', () => {
         RouterModule.forRoot([]),
         EffectsModule.forRoot([]),
         StoreModule.forRoot({})
-      ]
+      ],
+      providers: [{ provide: 'msdsApiUrl', useValue: environment.apiUrl }]
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AppComponent);
