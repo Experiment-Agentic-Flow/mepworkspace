@@ -211,6 +211,7 @@ export class DataAccessMsdsService {
     manufacturers: string[],
     categories: string[],
     diameter: number,
+    searchedWord: string,
     currentPage = this.firstPage,
     itemsOnPage = this.maxStep
   ) => {
@@ -238,14 +239,27 @@ export class DataAccessMsdsService {
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }
+
     if (filters.endsWith('&&')) {
       filters = filters.substring(0, filters.length - 2);
     }
-
+    let searchTerm = this.stringEmpty;
+    if (searchedWord && searchedWord.length > 2) {
+      const array = searchedWord.split(' ');
+      searchTerm += `&SearchTerm=`;
+      array.forEach(word => {
+        if (word) {
+          searchTerm += word + ',';
+        }
+      });
+      // trim the last ',' from searchTerm
+      searchTerm = searchTerm.substring(0, searchTerm.length - 1);
+    }
     if (filters) {
       return (
         `${this.baseUrl}ComponentCollections/list?CurrentPage=${currentPage}&&ItemsOnPage=${itemsOnPage}&&Filters=` +
-        encodeURIComponent(filters)
+        encodeURIComponent(filters) +
+        searchTerm
       );
     }
     return `${this.baseUrl}ComponentCollections/list`;
@@ -259,10 +273,11 @@ export class DataAccessMsdsService {
   getProductList(
     categories: string[],
     manufacturers: string[],
-    diameter: number
+    diameter: number,
+    searchedWord: string
   ): Observable<any> {
     return this.getBatchData(
-      this.productsUrl(manufacturers, categories, diameter)
+      this.productsUrl(manufacturers, categories, diameter, searchedWord)
     );
   }
 

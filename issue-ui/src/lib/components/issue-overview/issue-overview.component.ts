@@ -26,6 +26,7 @@ export class IssueOverviewComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
   store: ArrayStore;
   showExtendedInformation = true;
+  isGrouped = true;
 
   constructor(private cd: ChangeDetectorRef,
               private readonly storeIssues: Store<IssueUIState>,
@@ -53,10 +54,24 @@ export class IssueOverviewComponent implements OnInit {
     this.storeIssues.dispatch(LoadIssues({ page: this.issuePage }));
   }
 
+  onToolbarPreparing(e: any) {
+    const toolbarItems = e.toolbarOptions.items;
+
+    // Adds a new item
+    toolbarItems.unshift({
+        template: 'GroupedOnTemplate',
+        location: 'Before'
+    });
+  }
+
   onRowPrepared(e: any) {
     if (e.rowType === 'data') {
       e.rowElement.title = e.data.longName;
     }
+  }
+
+  onContentReady(e: any) {
+    this.isGrouped = e.element.querySelector('.dx-group-panel-item') != null;
   }
 
   onExtendedInfoClick() {
