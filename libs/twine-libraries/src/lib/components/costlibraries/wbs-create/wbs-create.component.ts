@@ -202,6 +202,7 @@ export class WbsCreateComponent implements OnInit {
     if (this.spinnerFocusOutCalled == true) {
       let previousValue = this.hierarchyLevels.length.toString();
       this.durationLogic.value = previousValue;
+      this.spinnerFocusOutCalled = false;
       return;
     }
     var hierarchy = new HierarchyLevel();
@@ -248,6 +249,7 @@ export class WbsCreateComponent implements OnInit {
       let previousValue = this.hierarchyLevels.length.toString();
       this.durationLogic.value = previousValue;
       this.durationLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
+      this.spinnerFocusOutCalled = true;
     }
     if (Number.parseInt(this.durationLogic.value) > 0) {
       this.durationLogic.errorCode = '';
@@ -290,13 +292,13 @@ export class WbsCreateComponent implements OnInit {
         this.hierarchyLevels.pop();
       }
     }
-    this.spinnerFocusOutCalled = true;
   }
 
   hierarchyRemove() {
     if (this.spinnerFocusOutCalled == true) {
       let previousValue = this.hierarchyLevels.length.toString();
       this.durationLogic.value = previousValue;
+      this.spinnerFocusOutCalled = false;
       return;
     }
     if (this.hierarchyLevels.length > 1) {
