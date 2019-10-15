@@ -46,9 +46,12 @@
             </div>
             <div class="col-auto" style="width:80px;"></div>
         </div>
-        <div class="contanier" >
-            <div class="row align-items-center w-100 cost-type-rows m-0">
-                <hcworkspace-units-row-container class="w-100" id="costcategory" [units]="unitsData" >
+        <div class="contanier" [style.height]="gridContainerHeight"style="overflow:auto;" >
+            <div class="row align-items-center w-100 cost-type-rows m-0" *ngFor="let units of unitsData" >
+                <hcworkspace-units-row-container class="w-100" id="costcategory" 
+                [units]="units"
+                [moreMenuItems]="moreMenuItems"
+                (onMoreMenu)="moreClicked($event)" >
                 </hcworkspace-units-row-container>
             </div>
         </div>
