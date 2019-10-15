@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { ComboBoxComponent } from '../../../common/combobox/ComboBoxComponent';
@@ -17,6 +17,7 @@ import { UnitsDto } from 'apps/twineui/src/app/dto/unit';
 export class UnitsRowContainerComponent implements OnInit {
   @Input() units: Units;
   @Input() moreMenuItems: DropdownItem[];
+  @Output() onMoreMenu = new EventEmitter<string>();
   public unitLogic: TextInputLogic;
   public aliasesLogic: TextInputLogic;
   public nameLogic: TextInputLogic;
@@ -37,15 +38,15 @@ export class UnitsRowContainerComponent implements OnInit {
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
+
+    const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+    available.push(deleteEntry);
+
     return available;
   }
 
   moreClicked(key: string) {
-    switch (key) {
-      case MoreKeys.Delete:
-        'TODO : Delete';
-        break;
-    }
+    this.onMoreMenu.emit(key);
   }
 
   get isNewRow(): boolean {

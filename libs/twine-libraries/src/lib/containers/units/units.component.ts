@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { UnitsTypeVM  as Units} from 'apps/twineui/src/app/viewModel/units';
+import { DropdownItem } from '../../common/BaseDropdown';
+import { MoreKeys } from '../../common/MoreMenuComponent';
 
 @Component({
   selector: 'hcworkspace-units',
@@ -10,29 +12,26 @@ import { UnitsTypeVM  as Units} from 'apps/twineui/src/app/viewModel/units';
 export class UnitsComponent implements OnInit {
 
   readonly breadcrumbItems: [string, string][] = [];
+  moreMenuItems: DropdownItem[] = [];
   unitsData: Units[] = [];
 
   constructor() { }
 
   ngOnInit() {
     this.setBreadcrumbs('UNITS TABLE')
+    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    moreMenuItems.key = MoreKeys.Delete;
+    this.moreMenuItems.push(moreMenuItems);
   }
-
-  // get adding() {
-  //   return this.unitsData && this.unitsData.any(r => r.isNewUnit);
-  // }
 
   addLevel() {
-    //if (!this.adding) {
       var units = new Units();
       this.unitsData.push(units);
-    
-    //}
   }
 
-  // addLevel() {
-  //   alert('TODO: Add ');
-  // }
+  get gridContainerHeight(): string {
+    return window.document.body.clientHeight - 280 + "px";
+  }
 
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
