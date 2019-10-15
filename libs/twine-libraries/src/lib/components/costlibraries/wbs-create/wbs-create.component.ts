@@ -340,12 +340,6 @@ export class WbsCreateComponent implements OnInit {
       return false;
     }
 
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
-      return false;
-    }
-
     this.name.errorCode = '';
     return true;
   }
