@@ -3,6 +3,8 @@
  */
 
 export class DataAccessMSDSServiceMocks {
+  static mepSchemaBaseUrl =
+    'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/';
   static mepSchemaComponentCollectionsBaseUrl =
     'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list';
   static mepSchemaUrlGenericDanfoss = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=500&&Filters=(item.data.manufacturer%3D%22generic%22)%26%26(item.data.category%3D%22danfoss%22)`;
