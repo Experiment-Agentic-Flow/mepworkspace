@@ -10,7 +10,8 @@ export class CloseoutIndirectLaborPage {
     // Description    
     generalFormenDescription = element(by.css('[aria-rowindex="1"]')).element(by.css('[data-test-field="description"]'));
     projectManagerDescription = element(by.css('[aria-rowindex="2"]')).element(by.css('[data-test-field="description"]'));
-    estimatorDescription = element(by.css('[aria-rowindex="3"]')).element(by.css('[data-test-field="description"]'));
+    estimatorDescription = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[data-test-field="description"]'));
+    estimatorDescription2 = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[class="dx-texteditor-input"]'));
     newAddIndirectLaborDescription = element(by.css('[aria-rowindex="4"]')).element(by.css('[data-test-field="description"]'));
 
     // Buttons
@@ -21,9 +22,14 @@ export class CloseoutIndirectLaborPage {
     spaceOffToTheRightOfGrid = element(by.css('[class="col py-2"]'));
 
     // Hours
-    generalForemanHours = element(by.css('[aria-rowindex="1"]')).element(by.css('[data-test-field="hours"]'));
-    projectManagerHours = element(by.css('[aria-rowindex="2"]')).element(by.css('[data-test-field="hours"]'));
-    estimatorHours = element(by.css('[aria-rowindex="3"]')).element(by.css('[data-test-field="hours"]'));
+    generalForemanHours = element(by.css('[aria-rowindex="1"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[data-test-field="hours"]'));
+    generalForemanHours2 = element(by.css('[aria-rowindex="1"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[class="dx-texteditor-input"]'));
+    
+    projectManagerHours = element(by.css('[aria-rowindex="2"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[data-test-field="hours"]'));
+    projectManagerHours2 = element(by.css('[aria-rowindex="2"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[class="dx-texteditor-input"]'));
+    
+    estimatorHours = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[data-test-field="hours"]'));
+    estimatorHours2 = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[class="dx-texteditor-input"]'));
 
     // Totals
     totalIndirectLaborHours = element(by.css('[class="closeout-footer-hours"]')).element(by.css('[class="closeout-footer-value"]'));
@@ -34,132 +40,160 @@ export class CloseoutIndirectLaborPage {
 
 
 
-    public returnGeneralFormenDescription(): any {
+    public async returnGeneralFormenDescription(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.generalFormenDescription);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.generalFormenDescription);
 
-        return this.generalFormenDescription.getText();
-
-    };
-
-    public returnProjectManagerDescription(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.projectManagerDescription);
-
-        return this.projectManagerDescription.getText();
+        return await this.generalFormenDescription.getText();
 
     };
 
-    public returnEstimatorDescription(): any {
+    public async returnProjectManagerDescription(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.projectManagerDescription);
 
-        return this.estimatorDescription.getText();
+        return await this.projectManagerDescription.getText();
 
     };
 
-    public clickAddIndirectLaborButton(): any {
+    public async returnEstimatorDescription(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.addIndirectLaborButton);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
 
-        this.addIndirectLaborButton.click();
+        return await this.estimatorDescription.getText();
+
+    };
+
+    public async clickAddIndirectLaborButton(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.addIndirectLaborButton);
+
+        await this.addIndirectLaborButton.click();
         
     };
 
-    public clickSpaceOffToTheRightOfGrid(): any {
+    public async clickSpaceOffToTheRightOfGrid(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.spaceOffToTheRightOfGrid);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.spaceOffToTheRightOfGrid);
 
-        this.spaceOffToTheRightOfGrid.click();
-
-    };
-
-    public returnNewAddIndirectLaborDescription(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.newAddIndirectLaborDescription);
-
-        return this.newAddIndirectLaborDescription.getText();
+        await this.spaceOffToTheRightOfGrid.click();
 
     };
 
-    public clickDeleteEstimatorTrashCan(): any {
+    public async returnNewAddIndirectLaborDescription(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.deleteEstimatorTrashCan);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.newAddIndirectLaborDescription);
 
-        this.deleteEstimatorTrashCan.click();
-
-    };
-
-    public returnIsEstimatorDescriptionPresent(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
-
-        return this.estimatorDescription.isPresent();
+        return await this.newAddIndirectLaborDescription.getText();
 
     };
 
-    public enterValueInEstimatorDescription(value): any {
+    public async clickDeleteEstimatorTrashCan(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.deleteEstimatorTrashCan);
 
-        browser.actions()
-            .doubleClick(this.estimatorDescription)
-            .sendKeys(value)
-            .perform();
+        await this.deleteEstimatorTrashCan.click();
 
     };
 
-    public enterValueInGeneralForemanHours(value): any {
+    public async returnIsEstimatorDescriptionPresent(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.generalForemanHours);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
 
-        browser.actions()
-            .doubleClick(this.generalForemanHours)
-            .sendKeys(value)
-            .perform();
+        return await this.estimatorDescription.isPresent();
+
+    };
+
+    public async enterValueInEstimatorDescription(value): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
+
+        this.estimatorDescription.click();
+        await browser.sleep(5000);
+
+        this.estimatorDescription2.sendKeys(value);
+        await browser.sleep(5000);
+
+    };
+
+    public async enterValueInGeneralForemanHours(value): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.generalForemanHours);
+
+        await this.generalForemanHours.click();
+        await browser.sleep(5000);
+
+        await this.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
+
+        await this.generalForemanHours.click();
+        await browser.sleep(5000);
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.generalForemanHours2);
+
+        await this.generalForemanHours2.sendKeys(value);
+        await browser.sleep(5000);
 
     };
  
-    public enterValueInProjectManagerHours(value): any {
+    public async enterValueInProjectManagerHours(value): Promise<any> {
         
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.projectManagerHours);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.projectManagerHours);
 
-        browser.actions()
-            .doubleClick(this.projectManagerHours)
-            .sendKeys(value)
-            .perform();
+        await this.projectManagerHours.click();
+        await browser.sleep(5000);
+
+        await this.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
+
+        await this.projectManagerHours.click();
+        await browser.sleep(5000);
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.projectManagerHours2);
+
+        await this.projectManagerHours2.sendKeys(value);
+        await browser.sleep(5000);
 
     };
     
-    public enterValueInEstimatorHours(value): any {
+    public async enterValueInEstimatorHours(value): Promise<any> {
         
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorHours);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorHours);
 
-        browser.actions()
-            .doubleClick(this.estimatorHours)
-            .sendKeys(value)
-            .perform();
+        await this.estimatorHours.click();
+        await browser.sleep(5000);
+
+        await this.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
+
+        await this.estimatorHours.click();
+        await browser.sleep(5000);
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorHours2);
+
+        await this.estimatorHours2.sendKeys(value);
+        await browser.sleep(5000);
 
     };
 
-    public returnTotalIndirectLaborHours(): any {
+    public async returnTotalIndirectLaborHours(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.totalIndirectLaborHours);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.totalIndirectLaborHours);
 
-        return this.totalIndirectLaborHours.getText();
+        return await this.totalIndirectLaborHours.getText();
 
     };
 
