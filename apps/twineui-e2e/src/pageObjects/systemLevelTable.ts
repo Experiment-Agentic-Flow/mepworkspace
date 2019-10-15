@@ -16,7 +16,7 @@ export class SystemLevelTables {
     statusColumn = element(by.id("status"));
     systemLevelTableRows = element.all(by.css("div[class='scroll-box'] div[class='align-items-center'] div[class='col-4']"));
     costTypesRowHeader = element(by.id("Cost Types"));
-    costTypeTableSubmenu = element.all(by.css("div[class='col-3 name']")).first();
+    costTypeTableSubmenu = element(by.id("table-name-cost"));
     wbsTableSubmenu = element.all(by.id("table-name-wbs"));
     wBSRowHeader = element(by.id("Work Breakdown Structures (WBS)"));
     unitsRowHeader = element(by.id("Units"));
@@ -25,7 +25,7 @@ export class SystemLevelTables {
     equipmentDefinitionAndRatesRowHeader = element(by.id("not-in-scope-Equipment Definition and Rates"));
     markupsTaxesAndBondsRowHeader = element(by.id("not-in-scope-Markups,Taxes and Bonds"));
     subsAndSuppliersRatesRowHeader = element(by.id("not-in-scope-Subs and Suppliers Rates"));
-    expandCollapseIcon = element.all(by.css("div[id='grid-icon-buttonSvg'] div i"))
+    expandCollapseIcon = element.all(by.css("i[id='grid-icon-button']"));
     wbsTableNames = element.all(by.id("table-name-wbs"));
     wbsStatus = element.all(by.id("offline-icon"));
     wbsLastModified = element.all(by.id("last-modified-wbs"));
