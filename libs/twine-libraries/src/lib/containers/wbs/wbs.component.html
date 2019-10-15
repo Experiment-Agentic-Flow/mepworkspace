@@ -21,7 +21,7 @@
                 (onButton)="openSettings()">
               </icon-button>
               <!-- Action buttons -->
-              <primary-button class="section-action" [ngClass]="hasWbsError?'disableClickEvent':'enableClickEvent'"
+              <primary-button class="section-action" [id]="'wbs-level-add'" [ngClass]="hasWbsError?'disableClickEvent':'enableClickEvent'"
                 charIcon="+" [rightIcon]="false" text="ADD LEVEL 1" height="2.5em"
                 i18n-buttonText="ADD ITEM@@WbsComponent_Lables_AddLevel" id="add-level" (onButton)="addLevel()">
               </primary-button>
