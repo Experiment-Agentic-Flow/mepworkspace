@@ -38,6 +38,7 @@ import { WbsSettingsComponent } from './components/wbses/wbs-settings/wbs-settin
 import { WbsSettingsLevelComponent } from './components/wbses/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { UnitsComponent } from './containers/units/units.component';
 import { UnitsRowContainerComponent } from './components/units/units-row-container/units-row-container.component';
+import { UnitsRowExpandedComponent } from './components/units/units-row-expanded/units-row-expanded.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -89,7 +90,8 @@ export const librariesRoutes: Route[] = [
     WbsSettingsComponent,
     WbsSettingsLevelComponent,
     UnitsComponent,
-    UnitsRowContainerComponent
+    UnitsRowContainerComponent,
+    UnitsRowExpandedComponent
   ],
   providers: [CreateComponent]
 })
