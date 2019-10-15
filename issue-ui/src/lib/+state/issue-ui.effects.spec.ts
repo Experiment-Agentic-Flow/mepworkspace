@@ -5,26 +5,38 @@ import { hot } from '@nrwl/nx/testing';
 import { Observable } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { IssueUIEffects } from './issue-ui.effects';
-import { IssueUIState } from './issue-ui.states';
 import {
     LoadIssues,
     LoadIssuesSuccess,
     LoadEntityDisplayNames,
     LoadIssuesNoContent,
     LoadIssueDefinitionsSuccess,
-    LoadIssueDefinitions
+    LoadIssueDefinitions,
+    OnDisplayIssueDoubleClick,
+    OnDisplayIssueClick,
+    OnDisplayIssueDoubleClickCompleted,
+    OnDisplayIssueClickCompleted
 } from './issue-ui.actions';
 import { IssueController } from '../controllers/issue-controller';
 import { Issue, IssueDefinition } from '../..';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { DisplayIssue, IssueType } from '../models/display-issue';
+import { UniqueIssue } from '../models/unique-issue';
 
 
 
 let actions: Observable<any>;
 let effects: IssueUIEffects;
-let issueController: IssueController;
-const initialState: IssueUIState = { issues: [], issueDefinitions: [], entityDisplayNames: [] };
+const expectedIssue: UniqueIssue =  {id: '1', uniqueId: 1, affectedEntities: [], issueType: '' };
+const initialState = {
+    IssueUi: {
+        issues: [expectedIssue],
+        issueDefinitions: [],
+        entityDisplayNames: []
+    }
+};
+
 
 describe('EffectsTests', () => {
     beforeEach(() => {
@@ -33,8 +45,8 @@ describe('EffectsTests', () => {
                 { provide: IssueController, useClass: IssueControllerMock },
                 provideMockStore({ initialState }),
                 provideMockActions(() => actions),
-                IssueUIEffects,
-            ]
+                IssueUIEffects
+            ],
         });
     });
 
@@ -46,7 +58,6 @@ describe('EffectsTests', () => {
 
     it('loadIssues should load issues from IssueController', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
-        issueController = new IssueControllerMock();
         expectedIssues = [{ id: 'test', issueType: 'Error', affectedEntities: [] }];
 
         const loadIssueAction = LoadIssues({ page: 0 });
@@ -62,7 +73,6 @@ describe('EffectsTests', () => {
 
     it('loadIssues should return LoadIssuesNoContent when no content is supplied', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
-        issueController = new IssueControllerMock();
         expectedIssues = null;
 
         const loadIssueAction = LoadIssues({ page: 0 });
@@ -77,7 +87,6 @@ describe('EffectsTests', () => {
 
     it('loadEntityDisplayNames should load displayNames', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
-        issueController = new IssueControllerMock();
         expectedIssues = [{ id: 'test', issueType: 'Error', affectedEntities: [] }];
 
         const expectedIssueMap: {issue: Issue, displayName: string}[] = [{issue: expectedIssues[0], displayName: ''}];
@@ -93,7 +102,6 @@ describe('EffectsTests', () => {
 
     it('loadIssueDefinitions should load issueDefinitions', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
-        issueController = new IssueControllerMock();
 
         expectedIssueDefinition = {name: 'test', longName: 'test', id: 'test', description: '', tags: []};
         const loadIssueDefinitionsAction = LoadIssueDefinitions();
@@ -104,6 +112,54 @@ describe('EffectsTests', () => {
                 a: LoadIssueDefinitionsSuccess({issueDefinitions: [expectedIssueDefinition] })
             }
         ));
+    });
+
+    it('OnDisplayIssueDoubleClick should call DoubleClick event', () => {
+        effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
+        const service = TestBed.get(IssueController);
+        const onDoubleClickSpy = spyOn(service, 'onDoubleClick').and.callThrough();
+
+        const displayIssue: DisplayIssue = {
+            name: 'test',
+            uniqueId: 1,
+            description: '',
+            type: IssueType.Error,
+            longName: 'test',
+            affectedEntities: ''
+        };
+        const onDisplayIssueDoubleClickAction = OnDisplayIssueDoubleClick({ displayIssue });
+        actions = hot('-a', { a: onDisplayIssueDoubleClickAction });
+
+        expect(effects.onDoubleClick).toBeObservable(hot('-a',
+            {
+                a: OnDisplayIssueDoubleClickCompleted()
+            }
+        ));
+        expect(onDoubleClickSpy).toHaveBeenCalled();
+    });
+
+    it('OnDisplayIssueClick should call click event', () => {
+        effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
+        const service = TestBed.get(IssueController);
+        const onClickSpy = spyOn(service, 'onClick').and.callThrough();
+
+        const displayIssue: DisplayIssue = {
+            name: 'test',
+            uniqueId: 1,
+            description: '',
+            type: IssueType.Error,
+            longName: 'test',
+            affectedEntities: ''
+        };
+        const onIssueClickAction = OnDisplayIssueClick({ displayIssue });
+        actions = hot('-a', { a: onIssueClickAction });
+
+        expect(effects.onClick).toBeObservable(hot('-a',
+            {
+                a: OnDisplayIssueClickCompleted()
+            }
+        ));
+        expect(onClickSpy).toHaveBeenCalled();
     });
 
 
@@ -124,9 +180,9 @@ class IssueControllerMock extends IssueController {
         return '';
     }
     onClick(issue: Issue): void {
-        throw new Error('Method not implemented.');
+
     }
     onDoubleClick(issue: Issue): void {
-        throw new Error('Method not implemented.');
+
     }
 }
