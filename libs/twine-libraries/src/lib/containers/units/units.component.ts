@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
+import { UnitsTypeVM  as Units} from 'apps/twineui/src/app/viewModel/units';
 
 @Component({
   selector: 'hcworkspace-units',
@@ -9,6 +10,7 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
 export class UnitsComponent implements OnInit {
 
   readonly breadcrumbItems: [string, string][] = [];
+  unitsData: Units[] = [];
 
   constructor() { }
 
@@ -16,9 +18,21 @@ export class UnitsComponent implements OnInit {
     this.setBreadcrumbs('UNITS TABLE')
   }
 
+  // get adding() {
+  //   return this.unitsData && this.unitsData.any(r => r.isNewUnit);
+  // }
+
   addLevel() {
-    alert('TODO: Add ');
+    //if (!this.adding) {
+      var units = new Units();
+      this.unitsData.push(units);
+    
+    //}
   }
+
+  // addLevel() {
+  //   alert('TODO: Add ');
+  // }
 
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
