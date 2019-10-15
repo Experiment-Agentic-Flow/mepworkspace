@@ -14,6 +14,7 @@ import {
   SharedErrorModule,
   ErrorHandlerService
 } from '@contentselectorworkspacenew/shared/error';
+import { environment } from '../environments/environment';
 
 @NgModule({
   declarations: [AppComponent],
@@ -28,7 +29,8 @@ import {
   ],
   providers: [
     ErrorHandlerService,
-    { provide: ErrorHandler, useClass: ErrorHandlerService }
+    { provide: ErrorHandler, useClass: ErrorHandlerService },
+    { provide: 'msdsApiUrl', useValue: environment.apiUrl }
   ],
   bootstrap: [AppComponent]
 })
