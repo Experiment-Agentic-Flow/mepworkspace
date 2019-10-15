@@ -14,15 +14,16 @@ xdescribe('UnitsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule,
+      imports: [
+        RouterTestingModule,
         MatIconModule,
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
-        StoreModule.forRoot({})],
-      declarations: [ UnitsComponent ]
-    })
-    .compileComponents();
+        StoreModule.forRoot({})
+      ],
+      declarations: [UnitsComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
