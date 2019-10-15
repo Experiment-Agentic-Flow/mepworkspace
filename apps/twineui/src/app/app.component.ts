@@ -4,6 +4,7 @@ import { Storage, AppState } from './+state/app.reducer';
 import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable } from 'rxjs';
+import { CredentialService } from '@hcworkspace/persist';
 
 @Component({
   selector: 'twine-root',
@@ -18,7 +19,7 @@ export class AppComponent implements OnInit {
   showBusy$: Observable<boolean>;
 
   isMenuExpanded = true;
-  menuWidths = ['256px', '48px'];
+  menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
 
   clickMenuExpandCollapse() {
@@ -32,6 +33,7 @@ export class AppComponent implements OnInit {
   }
 
   constructor(
+    private readonly credentialsService: CredentialService,
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>
@@ -62,7 +64,7 @@ export class AppComponent implements OnInit {
     this.menuItems = [
       //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
-      { text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
+      //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
       { text: 'Cost Libraries', link: '/libraries', icon: 'monetization_on', selected: true },
       //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
     ];
@@ -88,4 +90,8 @@ export class AppComponent implements OnInit {
 
   // This module's modal paths
   private static modalPaths = ["libraries/costs/create", "libraries/wbs/create"];
+
+  signOut() {
+    this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
+  }
 }

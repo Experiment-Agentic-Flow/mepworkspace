@@ -44,7 +44,7 @@ export class WbsItemsContainerComponent implements OnInit {
   childLevelsEventHander() {
     this.level.children.forEach(wbs => {
       if (wbs.isExpanded && wbs.onExpandOrCollapse) {
-        wbs.onExpandOrCollapse();
+        wbs.onExpandOrCollapse(true);
       }
     })
 
@@ -62,7 +62,7 @@ export class WbsItemsContainerComponent implements OnInit {
     this.allLevels.push(wbsRow);
 
     if (!this.level.isExpanded) {
-      this.onExpandOrCollapse(wbsRow);
+      this.onExpandOrCollapse(true, wbsRow);
     } else {
       setTimeout(() => {
         wbsRow.codeInput.input.nativeElement.focus();
@@ -114,6 +114,7 @@ export class WbsItemsContainerComponent implements OnInit {
   showDeletePopup() {
     this._keyCantDeleteModal = '#cantDeleteModal';
     this._keyCantDeleteModal = this._keyCantDeleteModal + this.level.wbs.id;
+    this.deleteText = '';
     $(this._keyCantDeleteModal).show();
     setTimeout(() => {
       if (this.deleteInput) {
@@ -125,7 +126,7 @@ export class WbsItemsContainerComponent implements OnInit {
   //To hide delete popup
   hideDeletePopup() {
     $(this._keyCantDeleteModal).hide();
-    this.value = '';
+    this.deleteText = '';
   }
 
   //Deleting Wbs item
@@ -135,7 +136,7 @@ export class WbsItemsContainerComponent implements OnInit {
       return;
     }
 
-    if (this.deleteText.toLowerCase() == 'delete') {
+    if (this.deleteText.trim().toLowerCase() == 'delete') {
       this.deleteLevels = [this.level];
       this.getLevelsForDeletion(this.level);
       this.deleteLevels.forEach(r => this.wbsItemsFacade.deleteWbsItem(r.wbs.id));
@@ -155,25 +156,6 @@ export class WbsItemsContainerComponent implements OnInit {
     }
   }
 
-  //Enable or disable delete button in the popup
-  get deleteButtonDisabled() {
-    // TODO: LOC
-    if (this.value == 'delete') return false;
-    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '') return true;
-  }
-
-  // To hold value from inputs
-  get value() {
-    return this.deleteText.toLowerCase();
-  }
-  set value(val: string) {
-    this.deleteText = val;
-  }
-
-  get hasValue(): boolean {
-    return this.value != undefined && this.value.length > 0;
-  }
-
   // Also used as snackbar id
   static readonly constRouter = 'WBS Items';
 
@@ -187,30 +169,20 @@ export class WbsItemsContainerComponent implements OnInit {
     );
   }
 
-  get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 280 + 'px';
-  }
-
   get isDisabled(): boolean {
-    if(this.level.isRowSelected){
+    if(this.level.isRowSelected || this.level.wbsHasError){
       return false;
     }
-    if (this.level.isNewParentWbs || this.level.wbsHasError) {
-      if(this.level.isDuplicated){
-        let duplicatedLevel = this.allLevels.find(level => level.isDuplicated && level.wbs.parentWorkBreakDownId === this.level.wbs.parentWorkBreakDownId && level.wbs.id !== this.level.wbs.id);
-        if(duplicatedLevel){
-          return duplicatedLevel.nameLogic.hasError && duplicatedLevel.nameLogic.errorCode !== 'FieldDataError_WbsItemDescriptionAlreadyExists';
-        }
-      }
+
+    if(this.level.isNewParentWbs) {
+      return this.level.isCreateSave;
+    } 
       
-      return (this.level.isNewParentWbs && !this.level.wbsHasError && this.level.isCreateSave);
-    } else {
-      return this.allLevels.any(level => level.wbs.id !== this.level.wbs.id && (level.isNewParentWbs || level.wbsHasError));
-    }
+    //return this.allLevels.any(level => level.wbs.id !== this.level.wbs.id && (level.isNewParentWbs || level.wbsHasError)); 
   }
 
-  onExpandOrCollapse(focusLevel?: EditingWbsRow) {
-    if (this.level.isExpanded) {
+  onExpandOrCollapse(isAutomatic: boolean, focusLevel?: EditingWbsRow) {
+    if (this.level.isExpanded && !isAutomatic) {
       if (this.childrenHasError(this.level)) return;
     }
 
@@ -225,7 +197,7 @@ export class WbsItemsContainerComponent implements OnInit {
           focusLevel.codeInput.input.nativeElement.focus();
         })
       }
-    }, 100);
+    });
   }
 
   childrenHasError(level: EditingWbsRow): boolean {
