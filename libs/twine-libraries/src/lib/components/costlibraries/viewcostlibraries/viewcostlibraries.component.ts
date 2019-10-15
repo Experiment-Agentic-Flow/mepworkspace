@@ -72,9 +72,9 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     return available;
   }
 
-  moreClicked(key: string, costLibrary: CostLibraryDto) {
+  moreClicked(key: string, costLibrary: CostLibraryDto, deleteInput: HTMLInputElement) {
     if (key == 'delete') {
-      this.showDeletePopup(costLibrary);
+      this.showDeletePopup(costLibrary, deleteInput);
     }
     if (key == VclMoreKeys.statusOnline || key == VclMoreKeys.statusOffline) {
       costLibrary.isOnline = !costLibrary.isOnline;
@@ -94,10 +94,15 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   private _keyCantDeleteModal: string = "#cantDeleteModal";
 
   //To display popup 
-  showDeletePopup(costLibrary: CostLibraryDto) {
+  showDeletePopup(costLibrary: CostLibraryDto, deleteInput: HTMLInputElement) {
     this._keyCantDeleteModal = "#cantDeleteModal";
     this._keyCantDeleteModal = this._keyCantDeleteModal + costLibrary.id;
     $(this._keyCantDeleteModal).show();
+
+    setTimeout(()=>{
+      if(deleteInput)
+      deleteInput.focus();
+    })
   }
 
   //To hide delete popup 

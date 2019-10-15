@@ -1,0 +1,53 @@
+<!-- ValidateDataBlur has problem referencing comboBoxCostType which is undefined yet: -->
+<div [ngClass]="units?.isNewUnit ? 'row-header-new' : 'row-header'">
+  <div class="row align-items-center pl-2 pr-2 ml-0">
+    <div class="col-auto" style="width:80px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
+      <i class="ticons ticons-chevron_down"></i>
+    </div>
+    <div class="col">
+      <div class="row">
+        <div class="col-2">
+          <text-input #textUnit [textInput]="unitLogic" bind-placeHolder="'Specify Unit...'"
+            i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
+            [isCssMedium]="true" [backgroundColor]="getColor" [cssBorderBottom]="borderBottom">
+          </text-input>
+        </div>
+        <div class="col-4 pl-2">
+          <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
+          <text-input #textAliases [textInput]="aliasesLogic" bind-placeHolder="'Separate Multiple aliases with commas...'"
+            i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
+            [isCssMedium]="true" [backgroundColor]="getColor" [cssBorderBottom]="borderBottom">
+          </text-input>
+        </div>
+        <div class="col-2 pl-2">
+          <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
+          <text-input #textName [textInput]="nameLogic" bind-placeHolder="'Specify name...'"
+            i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
+            [isCssMedium]="true" [backgroundColor]="getColor" [cssBorderBottom]="borderBottom">
+          </text-input>
+        </div>
+        <div class="col-2 pl-2">
+          <div style="height: 38px;">
+            <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
+            <combo-box #comboBoxUnitType [userOption]="false" [isSelected]="true" [includeMagicLabel]="false"
+              icon="wizard:chevrondown" [disabled]="false" [cssBorderBottom]="borderBottom">
+            </combo-box>
+          </div>
+        </div>
+        <div class="col-2 pl-2">
+          <div style="height: 38px;">
+            <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
+            <combo-box #comboBoxUnitSystem [userOption]="false" [isSelected]="true" [includeMagicLabel]="false"
+              icon="wizard:chevrondown" [disabled]="false" [cssBorderBottom]="borderBottom">
+            </combo-box>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-auto pr-1 pl-0 text-right" style="width:80px; cursor: pointer;">
+      <more-menu id="unit-more-menu" [items]="moreMenuItemsToDisplay"></more-menu>
+    </div>
+  </div>
+  <!-- <div class="col-1"></div> -->
+
+</div>
