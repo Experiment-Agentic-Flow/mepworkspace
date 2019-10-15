@@ -38,7 +38,7 @@ export class UnitsRowContainerComponent implements OnInit {
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
-
+    
     const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
     available.push(deleteEntry);
 

@@ -7,6 +7,8 @@ import { Component, OnInit } from '@angular/core';
 })
 export class UnitsRowExpandedComponent implements OnInit {
 
+  isExpanded : boolean = true;
+
   constructor() { }
 
   ngOnInit() {
