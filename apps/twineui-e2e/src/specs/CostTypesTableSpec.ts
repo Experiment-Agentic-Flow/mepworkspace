@@ -7,6 +7,8 @@ import { SystemLevelTables } from '../pageObjects/systemLevelTable';
 import { CostTypeTable } from '../pageObjects/costTypesTablePage';
 import { Common } from "../utils/common.util";
 import { MyGlobals } from '../../globals';
+import { CostLibraryCreationWizard } from "../pageObjects/costLibraryCreationWizard";
+import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 
 const loginPage = new LoginPage();
 const params = browser.params;
@@ -16,6 +18,8 @@ const navigationHelper = new NavigationHelper();
 const libraries = new Libraries();
 const systemLevelTables = new SystemLevelTables();
 const costTypeTable = new CostTypeTable();
+const costLibraryCreationWizard = new CostLibraryCreationWizard();
+const itemsAssemblies = new ItemsAssemblies();
 
 
 const jsonCommonData = require('../testData/commonData.json');
@@ -23,6 +27,9 @@ const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 const jsonCostTypesTable = require('../testData/costTypesTableData.json');
 const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json');
 
+const newItemCode1 = common.fnRandomChar();
+const newItemCode2 = common.fnRandomChar();
+const newItemCode3 = common.fnRandomChar();
 const costCategoryName = common.fnRandomChar();
 const newCostCategoryName = common.fnRandomChar();
 
@@ -788,7 +795,8 @@ describe("Verify Cost Types page and table ", () => {
     it('Verify that pressing esc key new row should get deleted', () => {
         costTypeTable.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
         costTypeTable.addButton.click().then(() => {
-            browser.driver.actions().sendKeys(protractor.Key.ESCAPE).perform();
+            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ESCAPE);
+            browserWaitHelper.waitForInvisibilityOfElement(costTypeTable.snackBar);
             costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
             expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication);
         })
@@ -796,12 +804,14 @@ describe("Verify Cost Types page and table ", () => {
 
     it('Verify that pressing esc key the edited cost category name should restore the previous name', () => {
         common.clearTextUsingBackspace(costTypeTable.costCategoryInputField.first(), 40);
-        costTypeTable.costCategoryInputField.first().sendKeys(common.fnRandomChar(), protractor.Key.TAB);
-        costTypeTable.costCategoryInputField.first().getAttribute("title").then((items) => {
-            const Text = items;
-            common.clearTextUsingBackspace(costTypeTable.costCategoryInputField.first(), 1);
-            browser.driver.actions().sendKeys(protractor.Key.ESCAPE).perform();
-            expect(costTypeTable.costCategoryInputField.first().getAttribute("title")).toBe(Text);
+        costTypeTable.costCategoryInputField.first().sendKeys(common.fnRandomChar(), protractor.Key.TAB).then(() => {
+            costTypeTable.costCategoryInputField.first().getAttribute("title").then((items) => {
+                const Text = items;
+                common.clearTextUsingBackspace(costTypeTable.costCategoryInputField.first(), 40);
+                browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ESCAPE).then(() => {
+                    expect(costTypeTable.costCategoryInputField.first().getAttribute("title")).toBe(Text);
+                })
+            })
         })
     })
 
@@ -811,7 +821,7 @@ describe("Verify Cost Types page and table ", () => {
             costTypeTable.costCategoryInputField.last().sendKeys(common.fnRandomChar());
             costTypeTable.costCategoryInputField.last().getAttribute("title").then((items) => {
                 const Text = items;
-                browser.driver.actions().sendKeys(protractor.Key.ESCAPE).perform();
+                browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ESCAPE);
                 expect(costTypeTable.costCategoryInputField.last().getAttribute("title")).toBe(Text);
                 costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
                 expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication);
@@ -821,5 +831,168 @@ describe("Verify Cost Types page and table ", () => {
 
     
     
+
+    it('Snackbar should be displayed with UNDO option, after the user deletes a Cost category', () => {
+        costTypeTable.moreButton.last().click();
+        costTypeTable.deleteOption.last().click();
+        expect(costTypeTable.snackBar.getText()).toBe(jsonCostTypesTable.snackBar.snackBarDeleteText);
+        expect(costTypeTable.snackBarUndo.getText()).toBe(jsonCostTypesTable.snackBar.snackBarUndoText);
+    })
+
+    it('Deleted cost category should be restored in cost type table upon clicking Undo in the snackbar ', () => {
+        costTypeTable.snackBarUndo.click().then(() => {
+            expect(costTypeTable.costCategoryInputField.last().getAttribute("title")).toBe(MyGlobals.costCategoryName);
+        })
+    })
+
+    it('User should be able to navigate to cost libraries landing page from navigation panel', () => {
+        navigationHelper.navigateToCostLibrariesPage();
+    })
+
+    it('Create a new cost library', () => {
+        costLibraryCreationWizard.createNewCostLibraryWithDynamicCLName();
+    })
+
+    it('Add a new row by clicking on to add button', () => {
+        browserWaitHelper.waitForElement(itemsAssemblies.costLibraryName);
+        itemsAssemblies.addButton.click();
+    });
+
+    it("Verify that the user is able to enter a valid text in the item code text field and save the row by clicking outside", () => {
+        itemsAssemblies.itemCodeInputText.sendKeys(newItemCode1).then(() => {
+            itemsAssemblies.itemCodeInputText.getText().then((itemCode) => {
+                MyGlobals.newItemCode = itemCode
+            })
+        })
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB).then(() => {
+            browser.sleep(15000).then(() => {
+            })
+        });
+    })
+
+    it('Verify that the user is able to select the recently created cost category from the drop down list', () => {
+        itemsAssemblies.costCategoryDropDown.first().click().then(() => {
+            expect(itemsAssemblies.costCategoryDropDownList.last().getText()).toBe(MyGlobals.costCategoryName).then(() => {
+                itemsAssemblies.costCategoryDropDownCheckBox.last().click();
+            })
+        })
+    })
+
+    it('User should be able to navigate to cost libraries landing page from navigation panel', () => {
+        navigationHelper.navigateToCostLibrariesPage();
+    })
+
+    it('User should be able to expand the cost type row by clicking on the respective expand/collapse icon', () => {
+        browser.sleep(3000);
+        common.mouseMove(systemLevelTables.expandCollapseIcon.first());
+        systemLevelTables.expandCollapseIcon.first().click();
+    })
+
+    it('Click on cost type table to navigate to its respective page', () => {
+        systemLevelTables.costTypeTableSubmenu.click();
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
+        expect(costTypeTable.costTypesBreadCrumb.getText()).toBe(jsonCostTypesTable.costTypeTable.crumbTitle);
+    });
+
+    it('Snackbar should be displayed with UNDO option, after the user deletes a Cost category', () => {
+        costTypeTable.moreButton.last().click();
+        costTypeTable.deleteOption.last().click();
+        expect(costTypeTable.snackBar.getText()).toBe(jsonCostTypesTable.snackBar.snackBarDeleteText);
+        expect(costTypeTable.snackBarUndo.getText()).toBe(jsonCostTypesTable.snackBar.snackBarUndoText);
+    })
+
+    it('Verify the deleted cost category is not displayed in the cost type table', () => {
+        costTypeTable.retrieveCostCategoryList();
+        expect(MyGlobals.costCategoryListItems).not.toContain(MyGlobals.costCategoryName);
+    })
+
+    it('User should be able to navigate to cost libraries landing page from navigation panel', () => {
+        navigationHelper.navigateToCostLibrariesPage();
+    })
+
+    it('Click on the recently created CL tile', () => {
+        costTypeTable.selectingCLTileWithSpecificName();
+    })
+
+    it('Verify the deleted cost category is still displayed in the existing drop down list in items page', () => {
+        browser.sleep(9000).then(() => {
+            itemsAssemblies.costCategoryDropDown.first().click().then(() => {
+                itemsAssemblies.costCategoryDropDownField.first().getText().then((txt) => {
+                    const List = [];
+                    List.push(txt);
+                    MyGlobals.costCategoryDropDownList = List;
+                    expect(itemsAssemblies.costCategoryDropDownList.last().getText()).toBe(MyGlobals.costCategoryName)
+                })
+            })
+        })
+    })
+
+    it('Select the duplicate option for the existing item', () => {
+        itemsAssemblies.moreButton.first().click();
+        itemsAssemblies.duplicateOption.first().click().then(() => {
+            browser.sleep(9000);
+        })
+    })
+
+    it("Verify that the user is able to enter a valid text in the item code text field and save the row by clicking outside", () => {
+        itemsAssemblies.itemCodeInputText.sendKeys(newItemCode3).then(() => {
+            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB).then(() => {
+                browser.sleep(9000).then(() => {
+                })
+            });
+        })
+    })
+
+    it('Verify the deleted cost category is displayed to the duplicated row item in the items page', () => {
+        itemsAssemblies.costCategoryDropDown.first().click().then(() => {
+        expect(itemsAssemblies.costCategoryDropDownList.getText()).toContain(MyGlobals.costCategoryDropDownList);
+        })
+    })
+
+    it('Add a new row by clicking on to add button', () => {
+        itemsAssemblies.addButton.click();
+    });
+
+    it("Verify that the user is able to enter a valid text in the item code text field and save the row by clicking outside", () => {
+        itemsAssemblies.itemCodeInputText.first().sendKeys(newItemCode2).then(() => {
+            itemsAssemblies.itemCodeInputText.first().getText().then((itemCode) => {
+                MyGlobals.newItemCode = itemCode
+            })
+        }).then(() => {
+            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB)
+            browser.sleep(9000).then(() => {
+            })
+        })
+    });
+
+    it('Verify the newly created item drop down list should not have the deleted cost category', () => {
+        itemsAssemblies.costCategoryDropDown.first().click().then(() => {
+            console.log(MyGlobals.costCategoryName);
+            expect(itemsAssemblies.costCategoryDropDownList.getText()).not.toContain(MyGlobals.costCategoryName);
+        })
+    })
+
+    it('User should be able to navigate to cost libraries landing page from navigation panel', () => {
+        navigationHelper.navigateToCostLibrariesPage();
+    })
+
+    it('User should be able to expand the cost type row by clicking on the respective expand/collapse icon', () => {
+        browser.sleep(3000);
+        common.mouseMove(systemLevelTables.expandCollapseIcon.first());
+        systemLevelTables.expandCollapseIcon.first().click();
+    })
+
+    it('Click on cost type table to navigate to its respective page', () => {
+        systemLevelTables.costTypeTableSubmenu.click();
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
+        expect(costTypeTable.costTypesBreadCrumb.getText()).toBe(jsonCostTypesTable.costTypeTable.crumbTitle);
+    });
+
+    it('Verify that the user is able to create a new cost category with the name that has been deleted previously', () => {
+        costTypeTable.addButton.click();
+        costTypeTable.costCategoryInputField.last().sendKeys(MyGlobals.costCategoryName, protractor.Key.TAB);
+        costTypeTable.costTypeDropDown.last().sendKeys(protractor.Key.ENTER, protractor.Key.ARROW_DOWN, protractor.Key.ENTER);
+        expect(costTypeTable.costCategoryInputField.last().getAttribute("title")).toBe(MyGlobals.costCategoryName);
+    })
 
 })
