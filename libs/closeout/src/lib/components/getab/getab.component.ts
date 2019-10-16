@@ -37,13 +37,8 @@ export class GetabComponent implements OnInit, OnDestroy {
   @ViewChild('gridContainerGeneralExpense', { static: true }) generalExpenseDataGrid;
   added = false;
   gridRowLength: number;
-  isUKFlag: boolean;
 
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade) {
-    this.licenseFacade.isUkLicenseFlag$.pipe(
-      take(1))
-      .subscribe(flag => this.isUKFlag = flag);
-  }
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade) { }
 
   ngOnInit() {
 
@@ -135,11 +130,6 @@ export class GetabComponent implements OnInit, OnDestroy {
 
   //allows columnn 1 to be ready to enter text on add new row
   onContentReady(e) {
-    if (this.isUKFlag) {
-      this.generalExpenseDataGrid.instance.columnOption("tax", "visible", false);
-      this.generalExpenseDataGrid.instance.columnOption("overhead", "visible", false);
-    }
-
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.generalExpenseDataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
@@ -160,4 +150,14 @@ export class GetabComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
+  ngAfterViewInit() {
+    this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1))
+      .subscribe(flag => {
+        if (flag) {
+          this.generalExpenseDataGrid.instance.columnOption("tax", "visible", false);
+          this.generalExpenseDataGrid.instance.columnOption("overhead", "visible", false);
+        }
+    });
+  }
 }

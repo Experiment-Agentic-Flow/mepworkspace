@@ -38,6 +38,11 @@ describe('GetabComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(GetabComponent);
     component = fixture.componentInstance;
+    component.generalExpenseDataGrid = <any> {
+      instance: {
+        columnOption: jasmine.createSpy('columnOption')
+      }
+    };
     fixture.detectChanges();
   });
 
@@ -554,35 +559,15 @@ const foo = new GepMock();
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
 
-  describe('onContentReady', () => {
+  describe('ngAfterViewInit', () => {
     it('should hide "Tax" column for UK license', () => {
-      const subject = TestBed.get(GetabComponent);
-
-      subject.generalExpenseDataGrid = <any> { instance:
-      {
-        columnOption: jasmine.createSpy('columnOption'),
-        totalCount: jasmine.createSpy('totalCount')}
-      };
-
-      subject.onContentReady("arg");
-
-      expect(subject.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false);
+      expect(component.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false);
     });
 
     it('should hide "Overhead" column for UK license', () => {
-      const subject = TestBed.get(GetabComponent);
-
-      subject.generalExpenseDataGrid = <any> { instance:
-      {
-        columnOption: jasmine.createSpy('columnOption'),
-        totalCount: jasmine.createSpy('totalCount')}
-      };
-
-      subject.onContentReady("arg");
-
-      expect(subject.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false);
+      expect(component.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false);
     });
 
     it('should display "Tax" and "Overhead" columns for US license', () => {
@@ -591,13 +576,14 @@ const foo = new GepMock();
 
       fixture = TestBed.createComponent(GetabComponent);
       component = fixture.componentInstance;
-      fixture.detectChanges();
 
-      component.generalExpenseDataGrid = <any> { instance:
-      {
-        columnOption: jasmine.createSpy('columnOption'),
-        totalCount: jasmine.createSpy('totalCount')}
+      component.generalExpenseDataGrid = <any> {
+        instance: {
+          columnOption: jasmine.createSpy('columnOption')
+        }
       };
+
+      fixture.detectChanges();
 
       expect(component.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
