@@ -10,8 +10,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'poovinraj_rajan@trimble.com',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -35,7 +35,8 @@ exports.config = {
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts',
-        './src/**/WBSCreationWizardSpec.ts',
+        // './src/**/WBSCreationWizardSpec.ts',
+        './src/**/WBSLandingPageSpec.ts'
     ],
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000

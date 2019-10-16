@@ -1,0 +1,101 @@
+import { element, by, browser, protractor } from "protractor";
+import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
+import { Libraries } from "./librariesPage";
+import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { Common } from "../utils/common.util";
+
+const browserWaitHelper = new BrowserWaitHelper();
+const libraries = new Libraries();
+const common = new Common();
+
+const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json');
+const jsonWBSLandingPageData = require('../testData/wbsLandingPageData.json');
+const jsonCommon = require('../testData/commonData.json');
+
+export class WBSLandingPage {
+  breadcrumb = element(by.id("bcrumb0"));
+  bcrumbWBSTableName = element(by.id("bcrumb1"));
+  gearIcon = element(by.id("wbs-settingsButton"));
+  addLevel1Btn = element(by.id("wbs-level-addButton"));
+  levelsApplied = element(by.className("hierarchy-levels-label"));
+  codeColumnHeader = element(by.id("code"));
+  descriptionColumnHeader = element(by.id("description"));
+  unitColumnHeader = element(by.id("unit"));
+  levelNames = element.all(by.className("col-auto wbs-text-medium text-truncate"));
+  codeField = element.all(by.id("wbs-codeBar"));
+  inputCode = element.all(by.css("input[id='wbs-code']"));
+  inputDescription = element.all(by.css("input[id='wbs-desc']"));
+  descField = element.all(by.id("wbs-descBar"));
+  addLevelbutton = element.all(by.id("wbs-child-level-add"));
+  addLevelButtonText = element.all(by.css("div[id='wbs-child-level-add'] div:nth-child(2) span"));
+  levelRows = element.all(by.className("wbs-row row align-items-center pl-2 pr-2"));
+  expandCollapseIcon = element.all(by.id("ExpandCollapseIcon"));
+  fontIconChevron = element.all(by.css("div[id='ExpandCollapseIcon'] i"));
+  descError = element(by.css("div[id='wbs-descError']"));
+  codeError = element(by.css("div[id='wbs-codeError']"));
+
+  //Method to retrieve level row count before addition/deletion of cost center
+  async retrieveLevelRowCountBeforeAdditionDeletion(): Promise<number> {
+    await common.retrieveCount(this.levelRows);
+    MyGlobals.levelRowCountBeforeAdditionDeletion = MyGlobals.retrievedCount;
+    return MyGlobals.levelRowCountBeforeAdditionDeletion;
+  }
+
+  //Method to retrieve level row count after addition/deletion of cost center
+  async retrieveLevelRowCountAfterAdditionDeletion(): Promise<number> {
+    await common.retrieveCount(this.levelRows);
+    MyGlobals.levelRowCountAfterAdditionDeletion = MyGlobals.retrievedCount;
+    return MyGlobals.levelRowCountAfterAdditionDeletion;
+  }
+
+  //Method to verify the UX of WBS Landing page
+  verifyTheUXOfWBSLandingPage(): void {
+    browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
+    expect(this.breadcrumb.isDisplayed()).toBeTruthy();
+    expect(this.gearIcon.isDisplayed()).toBeTruthy();
+    expect(this.addLevel1Btn.isDisplayed()).toBeTruthy();
+    this.verifyTheUXOfColumnHeaders();
+    common.retrieveColor(this.levelRows.first(), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowEditState, jsonWBSLandingPageData.colourCodeRgba.levelRowEditState);
+  };
+
+  //Method to verify the UX of column headers
+  verifyTheUXOfColumnHeaders(): void {
+    expect(this.codeColumnHeader.getText()).toBe(jsonWBSLandingPageData.columnHeaders.code);
+    expect(this.descriptionColumnHeader.getText()).toBe(jsonWBSLandingPageData.columnHeaders.description);
+    expect(this.unitColumnHeader.getText()).toBe(jsonWBSLandingPageData.columnHeaders.unit);
+  };
+
+  //Method to verify the UX of add level button
+  verifyTheUXOfAddLevelButton(indexNumberAddLevel: number, expectedButtonText): void {
+    expect(this.addLevelbutton.get(indexNumberAddLevel).isDisplayed()).toBeTruthy();
+    expect(this.addLevelButtonText.get(indexNumberAddLevel).getText()).toBe(expectedButtonText);
+    common.retrieveColor(this.addLevelButtonText.get(indexNumberAddLevel), 'color', jsonWBSLandingPageData.colourCodeRgb.addLevelButtonText, jsonWBSLandingPageData.colourCodeRgba.addLevelButtonText);
+  }
+
+  //Method to verify the UX of newly level row
+  verifyUXOfNewlyAddedLevelRow(newlyAddedlevelRowIndexNumber: number, expectedLevelName): void {
+    common.retrieveColor(this.levelRows.get(newlyAddedlevelRowIndexNumber), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowEditState, jsonWBSLandingPageData.colourCodeRgba.levelRowEditState);
+    expect(this.expandCollapseIcon.get(newlyAddedlevelRowIndexNumber).isDisplayed()).toBeFalsy();
+    expect(this.levelNames.get(newlyAddedlevelRowIndexNumber).getText()).toBe(expectedLevelName);
+    common.borderBottomBlue(this.codeField.get(newlyAddedlevelRowIndexNumber));
+  }
+
+  //Method to make sure that the applied hierarchy levels from creation wizard is populated under the breadcrumb
+  appliedHierarchyLevelsFromTheCreationWizardShouldBePopulatedInTheLandingPage(): void {
+    this.levelsApplied.getText().then((retrievedString) => {
+      const splittedString = retrievedString.split(": ");
+      const retrievedLevelCount = Number.parseInt(splittedString[1]);
+      expect(splittedString[0]).toBe(jsonWBSLandingPageData.labels.levelsApplied);
+      expect(retrievedLevelCount).toBe(MyGlobals.appliedLevels);
+    })
+  }
+
+  //Method to add a child under a parent level
+  addAChildUnderAParent(addLevelNButton): void {
+    this.retrieveLevelRowCountBeforeAdditionDeletion();
+    addLevelNButton.click();
+    this.retrieveLevelRowCountAfterAdditionDeletion();
+    expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion + 1);
+    browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar(), protractor.Key.TAB, protractor.Key.TAB);
+  }
+};
