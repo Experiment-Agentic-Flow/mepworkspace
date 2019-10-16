@@ -21,10 +21,18 @@ export class UnitsRowContainerComponent implements OnInit {
   public unitLogic: TextInputLogic;
   public aliasesLogic: TextInputLogic;
   public nameLogic: TextInputLogic;
+  public type: MockUnitsType[] = [];
 
   moreItems: DropdownItem[] = [];
 
   constructor() {
+    let sampleUnitsType = new MockUnitsType();
+    sampleUnitsType.name = 'Length';
+    this.type.push(sampleUnitsType);
+    sampleUnitsType = new MockUnitsType();
+    sampleUnitsType.name = 'Count';
+    this.type.push(sampleUnitsType);
+
     this.unitLogic = new TextInputLogic();
     this.aliasesLogic = new TextInputLogic();
     this.nameLogic = new TextInputLogic();
@@ -68,4 +76,9 @@ export class UnitsRowContainerComponent implements OnInit {
       return null;
     }
   }
+}
+
+export class MockUnitsType {
+  id: number;
+  name: string;
 }
