@@ -1,0 +1,53 @@
+import { Entity, UnitsState } from './units.reducer';
+import { unitsQuery } from './units.selectors';
+
+describe('Units Selectors', () => {
+  const ERROR_MSG = 'No Error Available';
+  const getUnitsId = it => it['id'];
+
+  let storeState;
+
+  beforeEach(() => {
+    const createUnits = (id: string, name = ''): Entity => ({
+      id,
+      name: name || `name-${id}`
+    });
+    storeState = {
+      units: {
+        list: [createUnits('PRODUCT-AAA'), createUnits('PRODUCT-BBB'), createUnits('PRODUCT-CCC')],
+        selectedId: 'PRODUCT-BBB',
+        error: ERROR_MSG,
+        loaded: true
+      }
+    };
+  });
+
+  describe('Units Selectors', () => {
+    it('getAllUnits() should return the list of Units', () => {
+      const results = unitsQuery.getAllUnits(storeState);
+      const selId = getUnitsId(results[1]);
+
+      expect(results.length).toBe(3);
+      expect(selId).toBe('PRODUCT-BBB');
+    });
+
+    it('getSelectedUnits() should return the selected Entity', () => {
+      const result = unitsQuery.getSelectedUnits(storeState);
+      const selId = getUnitsId(result);
+
+      expect(selId).toBe('PRODUCT-BBB');
+    });
+
+    it("getLoaded() should return the current 'loaded' status", () => {
+      const result = unitsQuery.getLoaded(storeState);
+
+      expect(result).toBe(true);
+    });
+
+    it("getError() should return the current 'error' storeState", () => {
+      const result = unitsQuery.getError(storeState);
+
+      expect(result).toBe(ERROR_MSG);
+    });
+  });
+});
