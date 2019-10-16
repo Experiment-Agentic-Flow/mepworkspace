@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { UnitsTypeVM as Units } from 'apps/twineui/src/app/viewModel/units';
+import { UnitVM as Units } from 'apps/twineui/src/app/viewModel/unit';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 
