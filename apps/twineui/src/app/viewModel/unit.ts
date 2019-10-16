@@ -1,6 +1,6 @@
-import { UnitsDto } from "../dto/unit";
+import { UnitDto } from "../dto/unit-dto";
 
-export class UnitsTypeVM {
+export class UnitVM {
   id: string;
   unit: string;
   aliases: string;

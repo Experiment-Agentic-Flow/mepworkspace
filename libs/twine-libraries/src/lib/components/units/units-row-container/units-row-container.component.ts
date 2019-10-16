@@ -6,8 +6,8 @@ import { BsComboBoxComponent } from '../../../common/BsComboBoxComponent';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 
-import { UnitsTypeVM as Units } from '../../../../../../../apps/twineui/src/app/viewModel/units';
-import { UnitsDto } from 'apps/twineui/src/app/dto/unit';
+import { UnitVM as Units } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 
 @Component({
   selector: 'hcworkspace-units-row-container',
@@ -46,7 +46,7 @@ export class UnitsRowContainerComponent implements OnInit {
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
-    
+
     const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
     available.push(deleteEntry);
 
