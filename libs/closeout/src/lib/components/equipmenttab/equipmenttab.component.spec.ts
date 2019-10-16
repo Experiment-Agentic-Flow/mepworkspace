@@ -1,14 +1,8 @@
-import { License } from './../../../../../persist/src/lib/+state/license/license.reducer';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of } from 'rxjs';
 import { CloseoutFacade, EquipmentPayloadModel, EquipmentViewModel, RateType, UpdatablePropertyNamesEquipment, LicenseFacade } from '@hcworkspace/persist';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { DxiColumnComponent } from 'devextreme-angular/ui/nested/column-dxi';
-// Modular approach
-import DevExpress from 'devextreme/bundles/dx.all';
 
 describe('EquipmenttabComponent', () => {
 
@@ -30,7 +24,7 @@ describe('EquipmenttabComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [EquipmenttabComponent],
-      imports: [DevextremeTestDoublesModule, FeatureToggleModule],
+      imports: [DevextremeTestDoublesModule],
       providers: [
         EquipmenttabComponent,
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
@@ -42,7 +36,11 @@ describe('EquipmenttabComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EquipmenttabComponent);
-    component = fixture.componentInstance;
+    component = fixture.componentInstance;    
+    component.dataGrid = <any>{ instance: { 
+      columnOption: jasmine.createSpy('columnOption')
+      }
+    };
     fixture.detectChanges();
   });
 
@@ -94,7 +92,7 @@ describe('EquipmenttabComponent', () => {
   it('should handle dataSourceDeleting', () => {
     class EquipMock implements EquipmentPayloadModel {
       id: string;
-      estimateId: string;
+      estimateId: string;     
       equipmentList: EquipmentViewModel[];
       equipmentInitialCost: number;
       equipmentTotalCost: number;
@@ -731,33 +729,15 @@ describe('EquipmenttabComponent', () => {
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
     
-  describe('onContentReady', () => {
-    it('should hide tax column for UK license', () => {   
-      const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-      
-      subject.dataGrid = <any>{ instance: { 
-        columnOption: jasmine.createSpy('columnOption'),
-        totalCount:  jasmine.createSpy('totalCount')} 
-      };
-      
-      subject.onContentReady("arg");
-
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false); 
+  describe('ngAfterViewInit', () => {
+    it('should hide tax column for UK license', () => {  
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false); 
     });
 
     it('should hide overhead column for UK license', () => {   
-      const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-
-      subject.dataGrid = <any>{ instance: { 
-        columnOption: jasmine.createSpy('columnOption'),
-        totalCount:  jasmine.createSpy('totalCount')} 
-      };
-      
-      subject.onContentReady("arg");
-
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false); 
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false); 
     });
 
     it('should NOT hide `overhead` and `tax` columns for US license', () => {        
@@ -765,20 +745,14 @@ describe('EquipmenttabComponent', () => {
       spyOnProperty(licenseFacade, "isUkLicenseFlag$").and.returnValue(of(false));   
 
       fixture = TestBed.createComponent(EquipmenttabComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
+      component = fixture.componentInstance;                    
       component.dataGrid = <any>{ instance: { 
-        columnOption: jasmine.createSpy('columnOption'),
-        totalCount:  jasmine.createSpy('totalCount')} 
-      };
-      
-      component.onContentReady("arg");
+          columnOption: jasmine.createSpy('columnOption'),
+        } 
+      };      
+      fixture.detectChanges();
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
   });
 });
-
-
-
