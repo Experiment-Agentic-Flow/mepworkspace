@@ -6,7 +6,10 @@ import { Injectable } from '@angular/core';
 import { Observable, forkJoin, Subject } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
-import * as util from 'libs/es/util/src/lib/util-data';
+import {
+  categories,
+  pipeCategories
+} from '@contentselectorworkspacenew/es/util';
 import {
   FilterItem,
   Property
@@ -21,7 +24,7 @@ export class FiltersService {
 
   loadCategories(): Observable<any> {
     const subject = new Subject<any>();
-    const categories = new Array<FilterItem>();
+    const categoriesList = new Array<FilterItem>();
     let defaultFitting = null;
 
     let fittingsMap = new Map<string, Property[]>();
@@ -29,11 +32,11 @@ export class FiltersService {
       !UserConfig.category ||
       UserConfig.category !== UserConfig.pipesCategory
     ) {
-      fittingsMap = util.categories;
+      fittingsMap = categories;
       const fittingsKey = Array.from(fittingsMap.keys());
       defaultFitting = fittingsKey[0];
     } else {
-      fittingsMap = util.pipeCategories;
+      fittingsMap = pipeCategories;
       defaultFitting = UserConfig.category;
     }
 
@@ -43,20 +46,20 @@ export class FiltersService {
         id: key,
         name: ''
       };
-      categories.push(category);
+      categoriesList.push(category);
     });
 
     const allObs = forkJoin([
-      ...categories.map(r => this.translateService.get(r.id))
+      ...categoriesList.map(r => this.translateService.get(r.id))
     ]);
     allObs.subscribe(res => {
-      categories.map((element, index) => {
+      categoriesList.map((element, index) => {
         element.name = res[index];
       });
 
       // sort the categories
-      if (categories.length > 1) {
-        categories.sort((x, y) => {
+      if (categoriesList.length > 1) {
+        categoriesList.sort((x, y) => {
           return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
             ? 1
             : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
@@ -64,7 +67,7 @@ export class FiltersService {
             : 0;
         });
       }
-      subject.next({ categories, defaultFitting });
+      subject.next({ categoriesList, defaultFitting });
     });
 
     return subject.asObservable();

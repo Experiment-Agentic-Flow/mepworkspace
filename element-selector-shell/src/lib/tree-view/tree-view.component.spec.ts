@@ -28,7 +28,7 @@ import {
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
-import { keyCodes, keyEvent } from 'libs/es/util/src/lib/util-data';
+import { keyCodes, keyEvent } from '@contentselectorworkspacenew/es/util';
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
