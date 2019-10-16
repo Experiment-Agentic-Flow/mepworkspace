@@ -8,6 +8,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
+import { Discriminator } from '../../model/discriminator.model';
+
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;
   let fixture: ComponentFixture<ManagePicklistComponent>;
@@ -52,7 +54,8 @@ describe('ManagePicklistComponent', () => {
       delete: false,
       jobItem: false,
       originalSeedSystemId: null,
-      measurementSystem: MeasurementSystem.UsScale
+      measurementSystem: MeasurementSystem.UsScale,
+      discriminator: Discriminator.US
     }
 
 
@@ -76,7 +79,8 @@ describe('ManagePicklistComponent', () => {
       systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }];
     subject.picklistsForSystem = [{
       id: '123',
@@ -90,7 +94,8 @@ describe('ManagePicklistComponent', () => {
       systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }];
 
     fixture.detectChanges();
@@ -170,7 +175,10 @@ describe('ManagePicklistComponent', () => {
     expect(spy).toHaveBeenCalled();
   })
 
-
+  it('should set the discriminator for picklist based on parent system', () => {
+    subject.showAddPicklistPopup();
+    expect(subject.newPicklist.discriminator).toBe(subject.system.discriminator);
+  })
 
 
 });

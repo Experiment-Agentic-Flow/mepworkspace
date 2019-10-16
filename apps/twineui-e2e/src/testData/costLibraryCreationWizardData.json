@@ -5,6 +5,7 @@
         "chipTextDeselectedState": "rgb(63, 62, 78)",
         "chipTextSelectedState": "rgb(255, 255, 255)"
     },
+
     "colorCodeRgba": {
         "selectedChipBgColor": "rgba(64, 178, 226, 1)",
         "deselectedChipBgColor": "rgba(234, 234, 239, 1)",
@@ -41,6 +42,7 @@
         "ccValidInput2": "West",
         "ccValidInput3": "North",
         "ccValidInput4": "Central",
+        "ccValidInput5": "South",
         "caseSensitiveInput": "CENTRAL",
         "editedCC": "NorthC",
         "caseSensitiveInputEdit": "a",
