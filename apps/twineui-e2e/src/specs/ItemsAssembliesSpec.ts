@@ -26,7 +26,6 @@ const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.j
 
 const newItemCode1 = common.fnRandomChar();
 const newItemCode2 = common.fnRandomChar();
-const newItemCode3 = common.fnRandomChar();
 
 
 describe("Verify Items & Assemblies page", () => {
@@ -75,8 +74,8 @@ describe("Verify Items & Assemblies page", () => {
     });
 
     it("Verify that the settings panel is closed upon clicking on the close icon", () => {
-        common.mouseMove(itemsAssemblies.settingsPanelClose);
-        itemsAssemblies.settingsPanelClose.click();
+        common.mouseMove(itemsAssemblies.settingsPanelCloseIcon);
+        itemsAssemblies.settingsPanelCloseIcon.click();
         browserWaitHelper.waitForInvisibilityOfElement(itemsAssemblies.settingsPanel);
     });
 
@@ -95,7 +94,7 @@ describe("Verify Items & Assemblies page", () => {
     });
 
     it("Make sure that the item code field has default cursor focus", () => {
-        common.borderbottomblue(itemsAssemblies.itemCodeBorderBottom);
+        common.borderBottomBlue(itemsAssemblies.itemCodeBorderBottom);
     });
 
     it("User should not be able to add a new item row again without saving the existing newly added item", () => {
