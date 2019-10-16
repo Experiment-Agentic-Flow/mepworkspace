@@ -28,7 +28,7 @@ Set.prototype.sort = function(this: Set<any>): Set<any> {
       }
       if (isNaN(Number(a)) === false && isNaN(Number(b)) === false) {
         return Number(a) - Number(b);
-      } else return a < b ? -1 : a > b ? 1 : 0;
+      } else { return a < b ? -1 : a > b ? 1 : 0; }
     })
   );
 };
@@ -36,7 +36,7 @@ Set.prototype.sort = function(this: Set<any>): Set<any> {
 Set.prototype.addValue = function(this: Set<Value>, value: Value): Set<Value> {
   let validObjectToAdd = true;
   this.forEach(item => {
-    if (item.value === value.value) validObjectToAdd = false;
+    if (item.value === value.value) { validObjectToAdd = false; }
   });
   if (validObjectToAdd) {
     this.add(value);
