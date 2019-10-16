@@ -21,8 +21,8 @@ export class Common {
         ele.click();
     }
 
-     //Method to scroll down based on coordinates
-     pageScrollDown(x, y) {
+    //Method to scroll down based on coordinates
+    pageScrollDown(x, y) {
         browser.executeScript('window.scrollTo(' + x + ',' + y + ')');
     }
 
@@ -267,7 +267,7 @@ export class Common {
     retrieveColor(ele, cssAttribute, expectedRgb, expectedRgba): void {
         ele.getCssValue(cssAttribute).then((value) => {
             if (value === expectedRgb) {
-                expect(value).toContain(expectedRgb) 
+                expect(value).toContain(expectedRgb)
             }
             else if (value === expectedRgba) {
                 expect(value).toContain(expectedRgba)
@@ -281,6 +281,15 @@ export class Common {
                     }
                 }
             }
+        })
+    }
+
+    //Method to trim the leading and trailing spaces from the retrieved string and compare it with expected
+    retrieveStringAndCompareItWithExpected(ele, expectedString): any {
+        ele.getText().then((text) => {
+            const retrievedText = text;
+            const trimmedText = retrievedText.trim();
+            expect(trimmedText).toBe(expectedString);
         })
     }
 
@@ -424,4 +433,9 @@ export class Common {
     retrieveElementAttributeValueAndCompareItWithExpected(ele, attributeName, expectedValue): any {
         expect(ele.getAttribute(attributeName)).toBe(expectedValue);
     }
+
+    // //Method to verify that change in cost library name in settings panel reflects in breadcrumb and cost libbrary tile
+    // (ele, attributeName, expectedValue): any {
+    //     expect(ele.getAttribute(attributeName)).toBe(expectedValue);
+    // }
 }
