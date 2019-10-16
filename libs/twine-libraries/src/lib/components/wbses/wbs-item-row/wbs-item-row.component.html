@@ -1,4 +1,5 @@
-<div #divWbsRow [ngStyle]="{ 'backgroundColor': ((wbs?.isRowSelected || wbs?.isNewParentWbs || wbs?.wbsHasError) ? 'white' : backgroundColor) }"
+<div #divWbsRow
+  [ngStyle]="{ 'backgroundColor': ((wbs?.isRowSelected || wbs?.isNewParentWbs || wbs?.wbsHasError) ? 'white' : backgroundColor) }"
   class="wbs-row row align-items-center pl-2 pr-2" (focusout)='rowFocusOut($event)'>
   <div class="col">
     <div class="row align-items-center">
@@ -7,8 +8,9 @@
           <div class="col-auto"
             [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px', 'padding-right': '6px' }">
             <div class="row align-items-end">
-              <div class="col-auto text-center" id="ExpandCollapseIcon" [ngClass]="{ 'div-circle': (wbs?.children?.length > 0) }"
-                (click)="onExpandOrCollapseClick()" (keyup)="onKeyupExpandOrCollapse($event)" tabindex="0">
+              <div class="col-auto text-center" id="ExpandCollapseIcon"
+                [ngClass]="{ 'div-circle': (wbs?.children?.length > 0) }" (click)="onExpandOrCollapseClick()"
+                (keyup)="onKeyupExpandOrCollapse($event)" tabindex="0">
                 <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"
                   *ngIf="wbs?.children?.length > 0; else noExpandIcon;"></i>
                 <ng-template #noExpandIcon>
@@ -40,9 +42,10 @@
           <text-input #textDescription [textInput]="wbs?.nameLogic" [id]="'wbs-desc'"
             bind-placeHolder="'Add description...'" [disabled]="isDisabled"
             i18n-bind-placeHolder="Placeholder for wbs description@@WbsItemRowComponent_wbsDescriptionPlaceholder"
-            [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true" [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)"
-            [title]="this.wbs.name" [isCssNoBorder]="true" [escapeKeyReverts]="true" (focus)="onFocus()"
-            [restoreFocusOnError]="false" [inheritBackground]="true" data-role="tagsinput">
+            [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true"
+            [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [title]="this.wbs.name" [isCssNoBorder]="true"
+            [escapeKeyReverts]="true" (focus)="onFocus()" [restoreFocusOnError]="false" [inheritBackground]="true"
+            data-role="tagsinput">
           </text-input>
         </div>
       </div>
@@ -50,9 +53,10 @@
         <div class="wbs-row-input" style="height: 38px;">
           <combo-box #comboBoxUnit [id]="'wbs-unit'" [userOption]="false" [isSelected]="true"
             [includeMagicLabel]="false" bind-placeHolder="'Select a unit...'" icon="wizard:chevrondown" [source]="units"
-            [itemListWidth]="'590px'" [changeStyle]="true" [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [isErrorchangeStyle]="true"
-            (onSelected)="onFocus()" (click)="onFocus()" (onFocusVisible)="onFocus()" (OnFocusOutEvent)="onFocusOut()"
-            textAlign="left" setArrowDropdownIconColor="#767373" [disabled]="wbs?.wbsHasError || isDisabled">
+            [itemListWidth]="'590px'" [changeStyle]="true" [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)"
+            [isErrorchangeStyle]="true" (onSelected)="onFocus()" (click)="onFocus()" (onFocusVisible)="onFocus()"
+            (OnFocusOutEvent)="onFocusOut()" textAlign="left" setArrowDropdownIconColor="#767373"
+            [disabled]="wbs?.wbsHasError || isDisabled">
           </combo-box>
         </div>
       </div>
@@ -90,7 +94,8 @@
       <div class="d-flex flex-row" style="height: 48px; margin-bottom: 1.6rem;">
         <div id="type-delete" class="flex-column align-self-center"
           style="color: #6A6976;	font-size: 12px; margin: 0px 18px 0px 20px;">Type "delete" to confirm </div>
-        <div id="delete-text" class="flex-column"><input type="text" #deleteInput class="delete-textinput" [(ngModel)]="deleteText">
+        <div id="delete-text" class="flex-column"><input type="text" #deleteInput class="delete-textinput"
+            [(ngModel)]="deleteText">
         </div>
       </div>
 
