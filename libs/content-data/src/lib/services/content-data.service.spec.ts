@@ -1,23 +1,20 @@
 import { LuckinsDataFilter } from './../models/luckins-data-filter.model';
 import { GridColumn } from './../models/grid-column.model';
-import { TestBed, inject } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
 import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
-import { of, Observable } from 'rxjs';
+import { of } from 'rxjs';
 import { FittingDataFilter } from '@hcworkspace/content-data';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
-import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ContentDataService', () => {
   let ticksheetServiceStub: TicksheetService;
   let luckinsSearchServiceStub: LuckinsSearchService;
   let logsFacadeStub: LogsFacade;
   let contentDataStateServiceStub: StateService;
-  let actions$: Observable<any>;
-
 
   beforeEach(() => {
     logsFacadeStub = <any>{
@@ -58,8 +55,7 @@ describe('ContentDataService', () => {
         { provide: LogsFacade, useValue: logsFacadeStub },
         { provide: TicksheetService, useValue: ticksheetServiceStub },
         { provide: LuckinsSearchService, useValue: luckinsSearchServiceStub },
-        { provide: StateService, useValue: contentDataStateServiceStub },
-        provideMockActions(() => actions$)
+        { provide: StateService, useValue: contentDataStateServiceStub }
       ]
     }).compileComponents();
   });
@@ -80,7 +76,7 @@ describe('ContentDataService', () => {
 
     const service: ContentDataService = TestBed.get(ContentDataService);
 
-    service.getContentData(<any>{} as FittingDataFilter).subscribe((value) => {
+    service.getContentData((<any>{}) as FittingDataFilter).subscribe(value => {
       emits.push(value);
       expect(ticksheetServiceSpy).toHaveBeenCalled();
     });
@@ -97,7 +93,7 @@ describe('ContentDataService', () => {
     const emits = [];
 
     const service: ContentDataService = TestBed.get(ContentDataService);
-    service.getContentData(<any>{} as LuckinsDataFilter).subscribe((value) => {
+    service.getContentData((<any>{}) as LuckinsDataFilter).subscribe(value => {
       emits.push(value);
       expect(luckinsSearchSpy).toHaveBeenCalled();
     });
@@ -220,34 +216,17 @@ describe('ContentDataService', () => {
     expect(emits[0]).toEqual(ITEM);
   });
 
-  it('should set value to showItemDetails$ when showItemDetails is called with a UK license ', () => {
+  it('should set value to showItemDetails$ when showItemDetails is called', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
-    const stateService: StateService = TestBed.get(StateService);
-    const ITEM = true;
+    const status = true;
 
-    stateService.isUkLicense$ = of(true);
-    service.showItemDetails(ITEM);
+    service.showItemDetails(status);
 
     const emits = [];
     service.showItemDetails$.subscribe(message => {
       emits.push(message);
     });
-    expect(emits[0]).toEqual(ITEM);
-  });
-
-  it('should set value to showItemDetails$ when showItemDetails is called with a US license', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const stateService: StateService = TestBed.get(StateService);
-    const ITEM = false;
-
-    stateService.isUkLicense$ = of(false);
-    service.showItemDetails(ITEM);
-
-    const emits = [];
-    service.showItemDetails$.subscribe(message => {
-      emits.push(message);
-    });
-    expect(emits[0]).toEqual(!ITEM);
+    expect(emits[0]).toEqual(status);
   });
 
   it('should set value to showDetailsSpinner$ when showDetailsSpinner is called', () => {
