@@ -30,9 +30,6 @@ export class CostLibraryNameValidator {
     if (!TextInputValidator.validateMaxLength(name, CostLibraryCreationComponentConsts.maxLengths.costLibraryName)) {
       return false;
     }
-    if (!TextInputValidator.validateMinLength(name, CostLibraryCreationComponentConsts.minLengths.costLibraryName)) {
-      return false;
-    }
     return TextInputValidator.clearErrorCode(name);
   }
 }
