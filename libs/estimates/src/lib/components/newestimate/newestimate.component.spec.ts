@@ -310,7 +310,7 @@ describe('NewestimateComponent', () => {
     expect(editstimateSpy).toHaveBeenCalled();
   });
 
-  it('should set GBP Currency for UK license on Form Submit', () => {
+  it('should set GBP Currency when UK Feature Flag is set on Form Submit', () => {
     const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
     licenseFacade.isUkLicenseFlag$ = of(true);
 
@@ -326,7 +326,7 @@ describe('NewestimateComponent', () => {
     expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
   });
 
- it('should set USD Currency for US license on Form Submit', () => {
+ it('should set USD Currency when UK Feature Flag is not set on Form Submit', () => {
     const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
     licenseFacade.isUkLicenseFlag$ = of(false);
 
