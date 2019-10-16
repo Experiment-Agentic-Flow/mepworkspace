@@ -148,8 +148,9 @@ export class WbsItemRowComponent implements OnInit {
 
   validateCodeKey(): boolean {
     this.wbs.dirty = true;
+    this.wbs.codeLogic.errorCode = '';
 
-    if (this.wbs.nameLogic.errorCode === 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried') {
+    if (this.wbs.nameLogic.errorCode === 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried' || this.wbs.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists') {
       this.wbs.nameLogic.errorCode = '';
     }
 
@@ -166,7 +167,6 @@ export class WbsItemRowComponent implements OnInit {
       return false;
     }
 
-    this.wbs.codeLogic.errorCode = '';
     EditingWbsRow.disableRow.next(this.wbs.getDisableText);
 
     return true;
@@ -174,6 +174,7 @@ export class WbsItemRowComponent implements OnInit {
 
   validateNameKey(): boolean {
     this.wbs.dirty = true;
+    this.wbs.nameLogic.errorCode = '';
 
     if (this.wbs.nameLogic.value != null && this.wbs.nameLogic.value.length > this.wbsDescriptionMaxLength) {
       this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
@@ -188,7 +189,6 @@ export class WbsItemRowComponent implements OnInit {
       return false;
     }
 
-    this.wbs.nameLogic.errorCode = '';
     EditingWbsRow.disableRow.next(this.wbs.getDisableText);
 
     return true;
