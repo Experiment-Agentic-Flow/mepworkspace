@@ -7,28 +7,35 @@ import { using } from 'jasmine-test-cases';
 import './set-extend';
 
 describe('Set extensions', () => {
-  it('SortTest', () => {
-    let set: Set<Value> = new Set<Value>([
-      { value: 'aaa', sortingValue: '10inch' },
-      { value: '1aaa', sortingValue: undefined },
-      { value: '101' },
-      { value: '' },
-      { value: 'aaa', sortingValue: '10inches' },
-      { value: 'aaa', sortingValue: '1aaaa' },
-      { value: 'bbb', sortingValue: '10inch' },
-      { value: 'aaa', sortingValue: '10' }
-    ]);
-    const expectedSortedSet: Set<Value> = new Set<Value>([
-      { value: '1aaa', sortingValue: undefined },
-      { value: 'aaa', sortingValue: '1aaaa' },
-      { value: 'aaa', sortingValue: '10' },
-      { value: 'aaa', sortingValue: '10inch' },
-      { value: 'bbb', sortingValue: '10inch' },
-      { value: 'aaa', sortingValue: '10inches' },
-      { value: '101' },
-      { value: '' }
-    ]);
+  let set: Set<Value> = new Set<Value>([
+    { value: 'aaa', sortingValue: '10inch' },
+    { value: '1aaa', sortingValue: undefined },
+    { value: '101' },
+    { value: '' },
+    { value: 'aaa', sortingValue: '10inches' },
+    { value: 'aaa', sortingValue: '1aaaa' },
+    { value: 'bbb', sortingValue: '10inch' },
+    { value: 'aaa', sortingValue: '10' }
+  ]);
+  const expectedSortedSet: Set<Value> = new Set<Value>([
+    { value: '1aaa', sortingValue: undefined },
+    { value: 'aaa', sortingValue: '1aaaa' },
+    { value: 'aaa', sortingValue: '10' },
+    { value: 'aaa', sortingValue: '10inch' },
+    { value: 'bbb', sortingValue: '10inch' },
+    { value: 'aaa', sortingValue: '10inches' },
+    { value: '101' },
+    { value: '' }
+  ]);
+  const addvalueSet: Set<Value> = new Set<Value>([
+    { value: '1aaa', sortingValue: undefined },
+    { value: 'aaa', sortingValue: '10inches' },
+    { value: 'bbb', sortingValue: '10inch' },
+    { value: '101' },
+    { value: '' }
+  ]);
 
+  it('SortTest', () => {
     set = set.sort();
 
     expect(set).toEqual(expectedSortedSet);
@@ -42,19 +49,12 @@ describe('Set extensions', () => {
     .it(
       'addValueTest',
       (toAddValue, expectedAddCalledTimes, expectedHasValue) => {
-        const set: Set<Value> = new Set<Value>([
-          { value: '1aaa', sortingValue: undefined },
-          { value: 'aaa', sortingValue: '1aaaa' },
-          { value: 'aaa', sortingValue: '10' },
-          { value: 'aaa', sortingValue: '10inch' },
-          { value: 'bbb', sortingValue: '10inch' },
-          { value: 'aaa', sortingValue: '10inches' },
-          { value: '101' }
-        ]);
         spyOn(Set.prototype, 'add').and.callThrough();
-        set.addValue(toAddValue);
+
+        addvalueSet.addValue(toAddValue);
+
         expect(Set.prototype.add).toHaveBeenCalledTimes(expectedAddCalledTimes);
-        expect(set.has(toAddValue)).toBe(expectedHasValue);
+        expect(addvalueSet.has(toAddValue)).toBe(expectedHasValue);
       }
     );
 });
