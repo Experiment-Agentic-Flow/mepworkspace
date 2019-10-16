@@ -31,7 +31,7 @@ describe(CreateComponent.name, () => {
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() { return of([]); },
-      
+
       loadAllSystemWbses() { },
     }
 
@@ -138,7 +138,7 @@ describe(CreateComponent.name, () => {
   it("should not create cost library with less than 3 char length", () => {
     component.next();
     component.name.value = "AB";
-    component.validateNameKey();
+    component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
   });
 
