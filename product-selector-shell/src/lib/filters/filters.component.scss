@@ -232,6 +232,11 @@
         line-height: 16px;
         min-height: 24px;
 
+        .dx-list-group-header {
+          padding: 4px 8px 4px;
+          border: none;
+        }
+
         .dx-item {
           color: $col_trimble_gray;
           display: flex;

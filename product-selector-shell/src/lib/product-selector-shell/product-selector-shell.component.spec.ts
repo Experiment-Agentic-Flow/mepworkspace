@@ -47,7 +47,14 @@ describe('ProductSelectorShellComponent', () => {
         DxSelectBoxModule,
         DxDataGridModule
       ],
-      providers: [{ provide: Store, useValue: storeMock }]
+      providers: [
+        { provide: Store, useValue: storeMock },
+        {
+          provide: 'msdsApiUrl',
+          useValue:
+            'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/'
+        }
+      ]
     }).compileComponents();
     fixture = TestBed.createComponent(ProductSelectorShellComponent);
     component = fixture.componentInstance;

@@ -3,9 +3,7 @@
  */
 
 import { of } from 'rxjs';
-import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
-import { using } from 'jasmine-test-cases';
 import {
   DxSelectBoxModule,
   DxTextBoxModule,
@@ -13,26 +11,22 @@ import {
 } from 'devextreme-angular';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { using } from 'jasmine-test-cases';
+
+import '@contentselectorworkspacenew/shared/set-extend';
+import { FiltersComponentDataMocks } from './filters.component.mocks';
 import { FiltersComponent } from './filters.component';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { By } from '@angular/platform-browser';
-fdescribe('FiltersComponent', () => {
+
+describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let inputElement: any;
 
   const stateDisabled = 'dx-state-disabled';
-  const storeMock = {
-    pipe() {
-      return of({
-        selectablePropertiesHeader: [],
-        selectablePropertiesContent: [],
-        components: []
-      });
-    },
-    dispatch() {}
-  };
 
   const testCategories: FilterItem[] = [
     { id: 'id_butterfly_valve', name: 'test_butterfly_valve' },
@@ -49,6 +43,20 @@ fdescribe('FiltersComponent', () => {
     { id: 'id_diameter_2', name: 'discipline_2' }
   ];
 
+  const initialState = {
+    Filters: {
+      categories: [],
+      manufacturers: [],
+      diameters: [],
+
+      selectedCategory: null,
+      selectedManufacturers: null,
+      selectedDiameter: null,
+
+      error: null
+    }
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -59,13 +67,7 @@ fdescribe('FiltersComponent', () => {
         DxTagBoxModule
       ],
       declarations: [FiltersComponent],
-      providers: [
-        {
-          provide: Store,
-          useValue: storeMock
-        },
-        UtilsService
-      ]
+      providers: [provideMockStore({ initialState }), UtilsService]
     }).compileComponents();
 
     fixture = TestBed.createComponent(FiltersComponent);
@@ -83,6 +85,57 @@ fdescribe('FiltersComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  using
+    .cases(
+      [[], [], []],
+      [
+        FiltersComponentDataMocks.categories,
+        FiltersComponentDataMocks.manufacturers,
+        undefined
+      ]
+    )
+    .it('ngOnInit - no in state', (categories, manufacturers, diameters) => {
+      component.categories = undefined;
+      component.manufacturers = undefined;
+      component.groupedDiameters = undefined;
+
+      spyOn((component as any).filtersStore, 'pipe').and.returnValues(
+        of(categories),
+        of(manufacturers),
+        of(diameters)
+      );
+
+      component.ngOnInit();
+      expect(component.categories).toEqual(categories);
+      expect(component.manufacturers).toEqual(manufacturers);
+
+      if (diameters) {
+        expect(component.groupedDiameters.totalCount()).toBe(-1);
+      }
+    });
+
+  it('ngOnInit - data in state', () => {
+    component.categories = undefined;
+    component.manufacturers = undefined;
+    component.groupedDiameters = undefined;
+
+    spyOn((component as any).filtersStore, 'pipe').and.returnValues(
+      of(FiltersComponentDataMocks.categories),
+      of(FiltersComponentDataMocks.manufacturers),
+      of(FiltersComponentDataMocks.diameters)
+    );
+
+    component.ngOnInit();
+    expect(component.categories).toEqual(FiltersComponentDataMocks.categories);
+    expect(component.manufacturers).toEqual(
+      FiltersComponentDataMocks.manufacturers
+    );
+
+    expect(component.groupedDiameters.totalCount()).toBe(
+      FiltersComponentDataMocks.groupedDiameters.totalCount()
+    );
   });
 
   using
@@ -159,6 +212,86 @@ fdescribe('FiltersComponent', () => {
         expect(
           component.categoriesDropdown.instance.open
         ).toHaveBeenCalledTimes(dropdownOpenCalls);
+      }
+    );
+
+  using
+    .cases(['VALVE', 'VALVE', 0], ['VALVE', 'THREEWAYVALVE', 1])
+    .it(
+      'test selected category value changed event',
+      (value, previousValue, expectedNumberOfCalls) => {
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(
+          () => {}
+        );
+
+        const event = {
+          value,
+          previousValue
+        };
+        component.selectCategory(event);
+
+        expect((component as any).filtersStore).toBeTruthy();
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+          expectedNumberOfCalls
+        );
+      }
+    );
+
+  using
+    .cases(
+      [
+        '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        0
+      ],
+      [
+        '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        [
+          '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+          'c8b6a325-068e-4af4-a575-3afb21e71f38'
+        ],
+        1
+      ]
+    )
+    .it(
+      'test selected manufacturers value changed event',
+      (value, previousValue, expectedNumberOfCalls) => {
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(
+          () => {}
+        );
+
+        const event = {
+          value,
+          previousValue
+        };
+        component.selectManufacturers(event);
+
+        expect((component as any).filtersStore).toBeTruthy();
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+          expectedNumberOfCalls
+        );
+      }
+    );
+
+  using
+    .cases(['139.7', '139.7', 0], ['139.7', '35', 1])
+    .it(
+      'test selected category value changed event',
+      (value, previousValue, expectedNumberOfCalls) => {
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(
+          () => {}
+        );
+
+        const event = {
+          value,
+          previousValue
+        };
+        component.selectDiameter(event);
+
+        expect((component as any).filtersStore).toBeTruthy();
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+          expectedNumberOfCalls
+        );
       }
     );
 });
