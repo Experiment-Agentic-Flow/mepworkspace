@@ -35,7 +35,7 @@ export class CostLibraryCreationWizard {
     costCenterFieldLabel = element(by.id("cl-wizard-costcenter-label"));
     costCenterTextInput = element(by.id("cl-wizard-costcenter-input"));
     costCenterErrorMsg = element(by.id("cl-wizard-costcenterError"));
-    borderBottomCC = element(by.className("chip-costCenter w-100 text-input-div"))
+    borderBottomCC = element(by.id("cl-wizard-costcenter"));
     addNewCCtext = element(by.id("add-new-cost-center-text"));
     costCenterChips = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
     costCenterChipTexts = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
@@ -71,7 +71,7 @@ export class CostLibraryCreationWizard {
     //Method to verify that the list of WBS chips displayed in the wbs bounding box matches the available WBS tables listed under system level table section
     async compareWBSChipListWithAvailableWBSTables(): Promise<void> {
         await this.retrieveListOfWBSChips();
-            expect(MyGlobals.wbsChipsList).toEqual(MyGlobals.availableWBSTablesList);
+        expect(MyGlobals.wbsChipsList).toEqual(MyGlobals.availableWBSTablesList);
     }
 
     //Method to verify the UX of a WBS chip in selected/de-selected state
@@ -271,7 +271,7 @@ export class CostLibraryCreationWizard {
             common.clickOnElement(this.createButton);
         })
     }
-    
+
     // Method to name multiple cost libraries with dynamic names during creation
     async enterDynamicValueIntoCostLibraryNameTextBox(): Promise<any> {
         common.clearTextFieldAndInputText(this.clNameInputText, newCLName1);
@@ -306,6 +306,22 @@ export class CostLibraryCreationWizard {
         this.nextButton.click().then(() => {
             this.enterDynamicValueIntoCostLibraryNameTextBox();
         }).then(() => {
+            this.createButton.click();
+        })
+    }
+
+    //Method to create new cost library with WBS and cost centers
+    createNewCostLibraryWithWBSandCCChips(): void {
+        libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER).then(() => {
+            browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+            common.clickOnElement(this.wbschips.get(0));
+            common.clickOnElement(this.toggleButton);
+            this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+            common.mouseMove(this.nextButton);
+            //browserWaitHelper.waitForElementToBeClickable(this.nextButton);
+            this.nextButton.click();
+            // browserWaitHelper.waitForTextToBePresentInElement(this.clNameFieldLabel, jsonCostLibraryCreationWizard.fieldLabels.clName);
+            this.enterDynamicValueIntoCostLibraryNameTextBox();
             this.createButton.click();
         })
     }

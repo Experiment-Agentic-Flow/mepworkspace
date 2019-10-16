@@ -19,11 +19,11 @@ export class SystemhostComponent implements OnInit {
   @Output() deleteNewSystemForEstimate: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   systemSetupViewModel: SystemSetupViewModel;
 
- 
+
   systemSelected = false;
   trackPicklistSelects: PickListSetupViewModel[];
   constructor(private route: ActivatedRoute, public sanitizer: DomSanitizer) {
-    //devnote: neeeded so devextreme callback method can see the component properties  
+    //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
 
     this.systemSetupViewModel = {
@@ -39,7 +39,8 @@ export class SystemhostComponent implements OnInit {
       update: false,
       jobItem: false,
       measurementSystem: null,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      discriminator: null
     }
   }
 
@@ -52,7 +53,7 @@ export class SystemhostComponent implements OnInit {
   }
 
   onSystemSelected(system: SystemSetupViewModel) {
-    //assigning to systemSetupViewModel to use in the onFormSubmit method, 
+    //assigning to systemSetupViewModel to use in the onFormSubmit method,
     //note: with custom/user entered systems, system will come from systemselector component onFormSubmit
     this.systemSetupViewModel = system;
     this.systemSelected = true;
@@ -78,7 +79,8 @@ export class SystemhostComponent implements OnInit {
       tid: null,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: this.systemSetupViewModel.discriminator
     });
 
   }
