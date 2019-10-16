@@ -10,6 +10,7 @@ import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TwineCommon } from '../../utils/common/common';
 import * as $ from 'jquery';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -21,7 +22,7 @@ export class SystemlevelTablesComponent implements OnInit {
   @ViewChild('scroll', { static: false }) set setScrollContainer(value: ElementRef) {
     if (value) {
       this.myScrollContainer = value;
-      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener("scroll", this.onScroll);
+      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener('scroll', this.onScroll);
       this.resetToSelectedWbs();
     }
   }
@@ -99,8 +100,9 @@ export class SystemlevelTablesComponent implements OnInit {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade
-  ) { }
+    private systemWbsesFacade: SystemwbsesFacade,
+    private costLibraryService: CostLibraryService
+  ) {}
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
       if (data && data.length > 0) {
@@ -126,15 +128,8 @@ export class SystemlevelTablesComponent implements OnInit {
               this.isResetedToSelectedRow = false;
               this.resetToSelectedWbs();
             }
-          })
+          });
         }
-      }
-    });
-
-    this.systemWbsesFacade.error$.subscribe(error => {
-      if (error != null) {
-        $(this._keyCantRemoveModal).show();
-        this.systemWbsesFacade.clearWbsTypeError();
       }
     });
 
@@ -208,8 +203,7 @@ export class SystemlevelTablesComponent implements OnInit {
             }
           });
         }
-      }
-      else {
+      } else {
         let element = document.getElementById(ltype.type);
 
         if (element) {
@@ -285,7 +279,13 @@ export class SystemlevelTablesComponent implements OnInit {
   //Deleting Wbs Type
   deleteWbsType(wbsType: WbsTypeDto) {
     if (this.deleteText.toLowerCase() == 'delete') {
-      this.systemWbsesFacade.deleteWbsType(wbsType.id);
+      this.costLibraryService.checkWbsTypeIsInUse(wbsType.id).subscribe(inUse => {
+        if (inUse) {
+          $(this._keyCantRemoveModal).show();
+        } else {
+          this.systemWbsesFacade.deleteWbsType(wbsType.id);
+        }
+      });
       this.deleteText = '';
     }
     this.hideDeletePopup();

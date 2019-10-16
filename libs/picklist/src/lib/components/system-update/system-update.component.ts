@@ -21,9 +21,9 @@ export class SystemUpdateComponent implements OnInit {
   systemUsed = false;
   isUpdatingSystem = false;
   trackPicklistSelects: PickListSetupViewModel[];
-  
+
   constructor() {
-    //devnote: neeeded so devextreme callback method can see the component properties  
+    //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
     this.isHovering = false;
@@ -32,10 +32,10 @@ export class SystemUpdateComponent implements OnInit {
 
   ngOnInit() {
     this.trackPicklistSelects = new Array<PickListSetupViewModel>();
-    this.determineSystemUsed();  
+    this.determineSystemUsed();
   }
 
-  
+
   determineSystemUsed() {
     // if any of the materials are used then the system is used
     const found = this.systemForEstimate.pickLists.find(x => x.used);
@@ -94,7 +94,8 @@ export class SystemUpdateComponent implements OnInit {
       tid: null,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: this.systemForEstimate.discriminator
     });
     return false;
   }
