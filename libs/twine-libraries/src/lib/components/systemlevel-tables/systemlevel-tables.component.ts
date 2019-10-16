@@ -102,7 +102,7 @@ export class SystemlevelTablesComponent implements OnInit {
   ) { }
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
-      if (data && data.length > 0) {
+      if (data) {
         let libraryType = this.libraryTypes.find(element => element.type === 'wbs');
         if (libraryType) {
           let elements: LibraryElement[] = [];
