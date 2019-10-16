@@ -30,16 +30,16 @@
         <div class="col-2 pl-2">
           <div style="height: 38px;">
             <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
-            <combo-box #comboBoxUnitType [userOption]="false" [isSelected]="true" [includeMagicLabel]="false"
-              icon="wizard:chevrondown" [disabled]="false" [cssBorderBottom]="borderBottom">
+            <combo-box #comboBoxUnitType [id]="'unit-type'"  [userOption]="false" [isSelected]="true" [includeMagicLabel]="false" bind-placeHolder="'Select a type...'"
+              icon="wizard:chevrondown" [source]="type" [disabled]="false" [cssBorderBottom]="borderBottom">
             </combo-box>
           </div>
         </div>
         <div class="col-2 pl-2">
           <div style="height: 38px;">
             <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
-            <combo-box #comboBoxUnitSystem [userOption]="false" [isSelected]="true" [includeMagicLabel]="false"
-              icon="wizard:chevrondown" [disabled]="false" [cssBorderBottom]="borderBottom">
+            <combo-box #comboBoxUnitSystem [id]="'unit-system'" [userOption]="false" [isSelected]="true" [includeMagicLabel]="false" bind-placeHolder="'Select a type...'"
+              icon="wizard:chevrondown" [source]="type" [disabled]="false" [cssBorderBottom]="borderBottom">
             </combo-box>
           </div>
         </div>
