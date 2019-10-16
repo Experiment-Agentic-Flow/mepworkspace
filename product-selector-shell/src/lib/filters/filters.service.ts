@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { of, Observable } from 'rxjs';
-import * as util from 'libs/ps/util/src/lib/util-data';
+import { valvesCategories } from '@contentselectorworkspacenew/ps/util';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -16,7 +16,7 @@ export class FiltersService {
 
   loadCategories(): Observable<Array<FilterItem>> {
     const categories = new Array<FilterItem>();
-    const rawCategories = util.valvesCategories;
+    const rawCategories = valvesCategories;
 
     rawCategories.forEach(key => {
       const category: FilterItem = {

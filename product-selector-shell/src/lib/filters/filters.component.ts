@@ -15,7 +15,10 @@ import {
 
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
-import { readD1Description, readD1 } from 'libs/ps/util/src/lib/util-data';
+import {
+  readD1Description,
+  readD1
+} from '@contentselectorworkspacenew/ps/util';
 
 import '@contentselectorworkspacenew/shared/set-extend';
 
@@ -57,6 +60,10 @@ export class FiltersComponent implements OnInit {
 
     this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
       const diametersSet = new Set<Value>();
+
+      if (!data) {
+        return;
+      }
 
       data.forEach(diam => {
         const d1SortingValue = diam[readD1];
@@ -124,7 +131,7 @@ export class FiltersComponent implements OnInit {
     diameters.forEach(element => {
       if (element.value && element.value.toUpperCase().includes('DN')) {
         element.type = 'DN';
-      } else if (element.value && element.value.includes('\'\'')) {
+      } else if (element.value && element.value.includes("''")) {
         element.type = 'Inches';
       } else {
         element.type = 'Milimeters';
