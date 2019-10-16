@@ -31,7 +31,8 @@ export class IssueUIEffects {
                 i++;
             }
 
-            return resultIssues !== null ? actions.LoadEntityDisplayNames({issues: resultIssues}) : actions.LoadIssuesNoContent();
+            return resultIssues !== null && resultIssues.length !== 0 ?
+             actions.LoadEntityDisplayNames({issues: resultIssues}) : actions.LoadIssuesNoContent();
         })
     ));
 
