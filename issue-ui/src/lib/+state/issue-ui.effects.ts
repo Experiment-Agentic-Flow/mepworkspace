@@ -19,12 +19,19 @@ export class IssueUIEffects {
         ofType(actions.LoadIssues),
         map((action) => {
 
-            const issues: Issue[] = this.issueController.getIssues(action.page);
-            if (issues == null) {
-                return actions.LoadIssuesNoContent();
+            let resultIssues: Issue[] = [];
+            let i = 0;
+            while (true) {
+                const controllerIssues = this.issueController.getIssues(i);
+                if (controllerIssues == null) {
+                    break;
+                }
+
+                resultIssues = resultIssues.concat(controllerIssues);
+                i++;
             }
 
-            return issues !== null ? actions.LoadEntityDisplayNames({issues}) : actions.LoadIssuesNoContent();
+            return resultIssues !== null ? actions.LoadEntityDisplayNames({issues: resultIssues}) : actions.LoadIssuesNoContent();
         })
     ));
 
