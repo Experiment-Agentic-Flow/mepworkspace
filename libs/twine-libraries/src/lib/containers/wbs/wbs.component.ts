@@ -1,11 +1,10 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
-import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { SystemwbsesFacade, WbsEntities } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
+import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
+import { TwineCommon } from '../../utils/common/common';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -19,10 +18,13 @@ export class WbsComponent implements OnInit {
   wbsTypeData: any;
   wbses: EditingWbsRow[];
   allWbses: EditingWbsRow[] = [];
-  wbs: EditingWbsRow;
   isSidePanel: false;
+  wbsSettings = new WbsSettingsVM();
+  showSettings = false;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
+  @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
+
+  constructor(private systemWbsesFacade: SystemwbsesFacade) { }
 
   ngOnInit() {
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
@@ -37,44 +39,102 @@ export class WbsComponent implements OnInit {
           .forEach(t => {
             wbses.push(...t.wbses);
           });
+
+        let lastModifiedDetails = [];
+        lastModifiedDetails = [this.wbsTypeData, ...this.hierarchies].map(h => {
+          return {
+            lastModified: h.lastModified,
+            lastModifiedBy: h.lastModifiedBy
+          };
+        });
+
         this.wbses = this.formWbses(wbses);
 
         if (this.wbses.length == 0) {
           this.addLevel();
+        } else {
+          lastModifiedDetails.push(
+            ...this.allWbses.map(h => {
+              return {
+                lastModified: h.wbs.lastModified,
+                lastModifiedBy: h.wbs.lastModifiedBy
+              };
+            })
+          );
+        }
+        let item = lastModifiedDetails.max((item1, item2) => {
+          if (item1.lastModified > item2.lastModified) {
+            return 1;
+          } else if (item1.lastModified < item2.lastModified) {
+            return -1;
+          }
+          return 0;
+        });
+        this.wbsSettings.wbsTypeData = this.wbsTypeData;
+        this.wbsSettings.wbsHierarchies = this.hierarchies;
+        this.wbsSettings.lastModified = item.lastModified;
+        this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
+      }
+    });
+
+    this.systemWbsesFacade.getUpdated$.subscribe(updatedWbsType => {
+      if (this.wbsTypeData && updatedWbsType) {
+        if (this.wbsTypeData.id === updatedWbsType.id) {
+          this.setBreadcrumbs(updatedWbsType.name);
         }
       }
     });
+
     this.systemWbsesFacade.loadAllSystemWbses();
   }
 
   get hasWbsError(): boolean {
-    return this.allWbses.any(wbs => wbs.wbsHasError);
+    return this.allWbses.any(wbs => wbs.isNewParentWbs || wbs.wbsHasError);
   }
 
   addLevel() {
-    let wbs = new WbsVM();
-    wbs.workBreakDownTypeId = this.hierarchies[0].id;
-    wbs.wbsType = this.hierarchies[0];
+    if (!this.hasWbsError) {
+      this.wbses.forEach(wbs => {
+        if (wbs.isExpanded && wbs.onExpandOrCollapse) {
+          wbs.onExpandOrCollapse(true);
+        }
+      })
 
-    let wbsRow = EditingWbsRow.fromWbsVM(wbs);
-    wbsRow.levelNo = 1;
-    this.wbses.push(wbsRow);
-    this.allWbses.push(wbsRow);
+      let wbs = new WbsVM();
+      wbs.workBreakDownTypeId = this.hierarchies[0].id;
+      wbs.parentWorkBreakDownId = null;
+      wbs.wbsType = this.hierarchies[0];
 
-    setTimeout(() => {
-      if (wbsRow.codeInput) {
-        wbsRow.codeInput.input.nativeElement.focus();
-      }
-    });
+      let wbsRow = EditingWbsRow.fromWbsVM(wbs);
+      wbsRow.levelNo = 1;
+      this.wbses.push(wbsRow);
+      this.allWbses.push(wbsRow);
+
+      setTimeout(() => {
+        if (wbsRow.codeInput) {
+          wbsRow.codeInput.input.nativeElement.focus();
+        }
+      });
+    }
   }
 
   onWbsLevelDeleted(wbs: EditingWbsRow) {
-    this.wbses.remove(wbs);
-    this.allWbses.remove(wbs);
-  }
+    if (wbs) {
+      if (wbs.isDuplicated) {
+        let duplicatedLevel = this.wbses.find(l => l.isDuplicated && l.wbs.id !== wbs.wbs.id);
+        duplicatedLevel.isDuplicated = false;
+        duplicatedLevel.codeLogic.errorCode = '';
+        if (duplicatedLevel.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists') {
+          duplicatedLevel.nameLogic.errorCode = '';
+        }
 
-  get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 290 + 'px';
+        setTimeout(() => {
+          duplicatedLevel.codeInput.input.nativeElement.focus();
+        })
+      }
+      this.wbses.remove(wbs);
+      this.allWbses.remove(wbs);
+    }
   }
 
   setBreadcrumbs(libName: string) {
@@ -124,23 +184,19 @@ export class WbsComponent implements OnInit {
       });
   }
 
-  onWbsUpdated(value: { wbs: WbsTypeDto; fieldName: string; extra?: any }) {
-    console.log(value.wbs);
-    console.log(value.fieldName);
-    switch (value.fieldName) {
-      case this.nameof<WbsTypeDto>('name'):
-        this.wbsTypeData.name = this.breadcrumbItems[1][0] = value.wbs.name;
-        break;
-      case this.nameof<WbsTypeDto>('isOnline'):
-        this.wbsTypeData.isOnline = value.wbs.isOnline;
-        break;
-    }
-
-    if (value.wbs) {
-      this.wbsTypeData.lastModified = value.wbs.lastModified;
-      this.wbsTypeData.lastModifiedBy = value.wbs.lastModifiedBy;
+  openSettings() {
+    if (this.settingsPanel) {
+      this.showSettings = true;
+      this.settingsPanel.show();
     }
   }
 
-  private nameof = <T>(name: keyof T) => name;
+  onCloseSettings() {
+    this.showSettings = false;
+  }
+
+  onScroll(event: MouseEvent) {
+    TwineCommon.hideDropdownOnScroll();
+    event.stopPropagation();
+  }
 }

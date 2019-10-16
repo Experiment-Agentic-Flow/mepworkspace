@@ -4,14 +4,14 @@
 
   <div class="col h-100">
     <wbs-item-row class="w-100" [wbs]="level" [allWbses]="allLevels"
-      [hierarchies]="wbsHierarchies" [moreMenuItems]="moreMenuItems" [isDeleteConfirmationOpen]="isDeleteConfirmationOpen" (onMoreMenu)="moreClicked($event)"
-      (childLevels)="childLevelsEventHander($event)" (onExpandOrCollapse)="onExpandOrCollapse()"
+      [hierarchies]="wbsHierarchies" [moreMenuItems]="moreMenuItems" (onMoreMenu)="moreClicked($event)"
+      (childLevels)="childLevelsEventHander()" (onExpandOrCollapse)="onExpandOrCollapse(false)"
       [isDisabled]="isDisabled">
     </wbs-item-row>
   </div>
 </div>
 <div [ngClass]="childContainerClass">
-  <wbs-items-container *ngFor="let child of level.children" [level]="child"
+  <wbs-items-container *ngFor="let child of level?.children" [level]="child"
     [wbsHierarchies]="wbsHierarchies" [allLevels]="allLevels" (wbsLevelDeleted)="onWbsLevelDeleted($event)">
   </wbs-items-container>
 </div>
@@ -37,7 +37,7 @@
       <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">
         <primary-button text="CANCEL" (onButton)="hideDeletePopup()" isButtonMedium="true" isColorChanged="true"
           width="112px" height="32px" borderRadius="2px"></primary-button>
-        <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteWbs()"
+        <primary-button text="DELETE" [disabled]="deleteText.trim().toLowerCase() !== 'delete'" (onButton)="deleteWbs()"
           isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
       </div>
     </div>

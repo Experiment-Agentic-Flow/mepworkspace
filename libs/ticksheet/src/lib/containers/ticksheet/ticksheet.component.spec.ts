@@ -84,7 +84,8 @@ describe('TicksheetComponent', () => {
   }
 
   picklistsStub = <any> {
-    isCreatingJobItem$: of()
+    isCreatingJobItem$: of(),
+    isGettingPricing$: of()
   }
 
   beforeEach(async(() => {

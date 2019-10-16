@@ -1,6 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ContentDataFacade } from '../../+state/content-data.facade';
+import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
+import { map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { ContentDataService } from '../../services/content-data.service';
 
 @Component({
   selector: 'mep-data-grid',
@@ -8,16 +12,67 @@ import { ContentDataFacade } from '../../+state/content-data.facade';
   styleUrls: ['./data-grid.component.scss']
 })
 export class DataGridComponent implements OnInit {
+  @Output() itemDetailsEvent = new EventEmitter<LuckinsFittingViewModel>();
+  showGridSpinner$: Observable<boolean>;
+  noDataGridText$: Observable<string>;
   selectedItemId: string;
   searchResults$ = this.contentDataFacade.allContentData$;
   gridColumns$ = this.contentDataFacade.gridColumns$;
+  searchingGrid$ = this.contentDataFacade.isSearchingStatus$;
+  itemDetails: LuckinsFittingViewModel;
+  firstInit: boolean = true;
 
-  constructor(public sanitizer: DomSanitizer, private contentDataFacade: ContentDataFacade) {}
+  constructor(
+    public sanitizer: DomSanitizer,
+    private contentDataFacade: ContentDataFacade,
+    private contentDataService: ContentDataService
+  ) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.noDataGridText$ = this.contentDataService.noDataGridText$;
+    this.showGridSpinner$ = this.contentDataService.showGridSpinner$;
+    this.searchResults$
+      .pipe(
+        map(results => {
+          if(!this.firstInit) {
+            this.contentDataService.showGridSpinner(false);
+          }
+
+          if (results == null || results.length == 0) {
+            if(this.firstInit) {
+              this.firstInit = false;
+            }
+            else {
+              this.contentDataService.setNoDataGridText('No results found');
+            }
+          }
+        })
+      )
+      .subscribe();
+  }
 
   rowClicked(event) {
     this.selectedItemId = event.data.fittingEntryID || event.data.tsiItemCode;
     this.contentDataFacade.selectRowItem(this.selectedItemId);
+    if (event.data.tsiItemCode) {
+      this.contentDataService.showDetailsSpinner(true);
+      this.contentDataService.showItemDetails(false);
+    }
+
+    this.contentDataFacade.itemDetails$
+      .pipe(
+        map(result => {
+          if (!(result == null)) {
+            this.itemDetails = result;
+            this.itemDetailsEvent.emit(this.itemDetails);
+            this.contentDataService.showItemDetails(true);
+            this.contentDataService.showDetailsSpinner(false);
+          } else {
+            this.contentDataService.showDetailsSpinner(false);
+            this.contentDataService.showItemDetails(false);
+          }
+        })
+      )
+      .subscribe();
   }
 }

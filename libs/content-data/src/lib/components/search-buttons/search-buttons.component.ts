@@ -15,6 +15,7 @@ export class SearchButtonsComponent implements OnInit {
   selectedContentId$: Observable<boolean>;
   isSearchItemVisible: boolean;
   isJobItemVisible: boolean;
+  isItemDetailsVisible: boolean;
 
   constructor(private facade: ContentDataFacade, private contentDataService: ContentDataService) {}
 
@@ -32,12 +33,14 @@ export class SearchButtonsComponent implements OnInit {
   onCancel() {
     this.contentDataService.setSearchItemStatus(false);
     this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
+
     this.facade.clearContentData();
+    this.contentDataService.showItemDetails(false);
   }
 
   onSelectItem() {
     this.facade.selectedContentId$.pipe(take(1)).subscribe((selectedId: string) => {
-      this.contentDataService.setFittingEntryId(selectedId);
+      this.contentDataService.setItemEntryId(selectedId);
     });
     this.contentDataService.setSearchItemStatus(false);
     this.btnSelectItem.disabled = true;
@@ -47,7 +50,7 @@ export class SearchButtonsComponent implements OnInit {
     this.contentDataService.setJobItemStatus(true);
     this.contentDataService.setSearchItemStatus(false);
 
-    this.contentDataService.searchItemStatus$.subscribe(data => (this.isSearchItemVisible = data));
-    this.contentDataService.jobItemStatus$.subscribe(data => (this.isJobItemVisible = data));
+    this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
+    this.contentDataService.jobItemStatus$.pipe(take(1)).subscribe(data => (this.isJobItemVisible = data));
   }
 }

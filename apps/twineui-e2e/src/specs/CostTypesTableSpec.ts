@@ -130,7 +130,7 @@ describe("Verify Cost Types page and table ", () => {
         common.clickOnElement(costTypeTable.costTypesBreadCrumb);
         expect(libraries.costLibrarySectionHeader.getText()).toBe(jsonCostLibrarySectionData.headers.CLSectionHeader);
         common.mouseMove(systemLevelTables.costTypeTableSubmenu);
-        expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
+        expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
     })
 
     it('Click on cost type table to navigate to its respective page', () => {
@@ -716,7 +716,7 @@ describe("Verify Cost Types page and table ", () => {
         common.clickOnElement(costTypeTable.costTypesBreadCrumb);
         expect(libraries.costLibrarySectionHeader.getText()).toBe(jsonCostLibrarySectionData.headers.CLSectionHeader);
         common.mouseMove(systemLevelTables.costTypeTableSubmenu);
-        expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
+        expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
     })
 
     it('Make sure that the edited cost type table name gets reflected in cost types sub menu', () => {
@@ -829,17 +829,8 @@ describe("Verify Cost Types page and table ", () => {
         })
     })
 
-    it('Create a cost category in cost type table', () => {
-        costTypeTable.addButton.click().then(() => {
-            costTypeTable.costCategoryInputField.last().sendKeys(common.fnRandomChar()).then(() => {
-                costTypeTable.costCategoryInputField.last().getAttribute("title").then((items) => {
-                    MyGlobals.costCategoryName = items;
-                    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-                    costTypeTable.costTypeDropDown.last().sendKeys(protractor.Key.ENTER, protractor.Key.ARROW_DOWN, protractor.Key.ENTER);
-                })
-            })
-        })
-    })
+    
+    
 
     it('Snackbar should be displayed with UNDO option, after the user deletes a Cost category', () => {
         costTypeTable.moreButton.last().click();

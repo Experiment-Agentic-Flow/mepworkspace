@@ -555,3 +555,45 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
 .eulapopup{
   overflow-y:scroll;
 }
+
+
+
+
+// Cross-browser select styles
+
+.select-css {
+  display: block;
+  height: 32px;
+  max-height: 32px;
+  line-height: 32px;
+	font-size: 12px;
+	font-family: $primary-font;
+	color: $trimble_gray;
+  padding-left: 8px;
+  padding-right: 30px;
+	box-sizing: border-box;
+	margin: 0;
+	border: 1px solid $col_gray_1;
+	border-radius: 0;
+	-moz-appearance: none;
+	-webkit-appearance: none;
+	appearance: none;
+	background-color: #fff;
+	background-image: url(/assets/images/arrow_drop_down.svg), linear-gradient(to bottom, #ffffff 0%,#ffffff 100%);
+	background-repeat: no-repeat, repeat;
+	background-position: right 8px top 50%;
+}
+.select-css::-ms-expand {
+	display: none;
+}
+
+.select-css:before {
+  content: "\f11f";
+  font-family: trimble-icons !important;
+	font-style: normal;
+	font-weight: normal !important;
+}
+.select-css option {
+  font-weight:normal;
+  height: 32px;
+}

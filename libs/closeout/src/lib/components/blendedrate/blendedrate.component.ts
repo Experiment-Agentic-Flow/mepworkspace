@@ -1,7 +1,10 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/persist';
-import { takeWhile } from 'rxjs/operators';
+import { CloseoutFacade, LaborPayloadModel, LaborRateType, NewLaborBlendedModel } from '@hcworkspace/persist';
+import { takeWhile, map } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { Observable } from 'rxjs';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-blendedrate',
@@ -16,10 +19,11 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   popupVisible = false;
   modalTitle: string;
   alive = true;
+  dataSource$: Observable<DataSource>;
 
   disabledOpacity = {'opacity': '0.5'};
   enabledOpacity = {'opacity': '1.0'};
-  currentOpacity;
+  currentOpacity = {'opacity': '1.0'};
 
 
   constructor(private closeoutFacade: CloseoutFacade) { }
@@ -27,19 +31,37 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.laborModel = _.cloneDeep(data);
-      if (data.rateType === LaborRateType.Blended) {
-        this.currentOpacity = this.enabledOpacity;
-      }
-      else {
-        this.modalTitle = 'Switch to Blended Rate?';
-        this.laborModel.blended.cost = 0.00;
-        this.laborModel.blended.fringe = 0.00;
-        this.laborModel.blended.burden = 0.000;
-        this.currentOpacity = this.disabledOpacity;
-      }
     });
+
+    this.dataSource$ = this.closeoutFacade.labor$.pipe(
+      map(data => new DataSource({
+        store: new ArrayStore({
+          data: [new NewLaborBlendedModel(data.blended, data.crewCostPerHour)],
+          key: '',
+          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
+        })
+      }))
+    );
   }
 
+  dataSourceUpdating(key: any, update: any): any {
+    let toUpdate: string = Object.keys(update)[0];
+    this.laborModel.blended[toUpdate] = update[toUpdate]; 
+    
+    this.saveLabor.emit(this.laborModel);
+  }
+
+  onEditorPreparing(e) {
+    //if (e.dataField === "globalFactor" && e.parentType === "dataRow") {
+      e.editorOptions.onFocusIn = function (args) {
+        args.element.querySelector('.dx-texteditor-input').select();
+      }
+    //}
+  }
+
+  multiplyOneHundred(num){
+    return (num * 100.00).toFixed(3).toString();
+  }
 
   onFocusInAction(e: any) {
     const inputEl = e.element.querySelector(".dx-texteditor-input");
@@ -51,24 +73,8 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
     this.saveLabor.emit(this.laborModel);
   }
 
-  activate() {
-    if (this.laborModel.rateType === LaborRateType.Crew) {
-      this.popupVisible = true;
-    }
-  }
-
   fetchOpacity() {
     return this.currentOpacity;
-  }
-
-  cancelRateSwitch(e) {
-    this.popupVisible = false;
-  }
-
-  switchLaborRate(e) {
-    this.popupVisible = false;
-    this.laborModel.rateType = LaborRateType.Blended;
-    this.saveLabor.emit(this.laborModel);
   }
 
   ngOnDestroy() {

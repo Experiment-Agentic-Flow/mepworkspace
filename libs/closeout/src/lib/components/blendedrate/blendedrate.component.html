@@ -1,56 +1,56 @@
-<div class="row">
-  <div class="col">
-    <div class="card" style="max-width: 100%;border-top:3px solid #00437B; border-radius: 0px;">
-      <div class="card-body">
-        <div class="row">
-          <div class="col-3 direct-labor-title">
-            Direct Labor
-          </div>
-          <div class="col-9" (click)="activate()" [ngStyle]="fetchOpacity()">
-            <div class="row">
-              <div class="col-3 rate-section-title">
-                Blended Rate
-              </div>
-              <div class="col-3">
-                <h5>Cost</h5>  
-                <!-- https://community.devexpress.com/blogs/oliver/archive/2017/11/17/localization-formatting-and-mask-improvements-for-devextreme-html5-widgets-v17-2.aspx -->
-                <dx-number-box id="cost" [(value)]="laborModel.blended.cost" format= "$#,##0.00" class="numberAlign"
-                  (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" type="fixedPoint"
-                  precision="2" dataType="number">
-                </dx-number-box>
-              </div>
-              <div class="col-3">
-                <h5>Burden</h5>  
-                <dx-number-box id="burden" [(value)]="laborModel.blended.burden" format="#0.000%" [value]="0.000" class="numberAlign"
-                  (change)="onDataChange($event)" type="fixedPoint" [step]="0" (onFocusIn)="onFocusInAction($event)"
-                  dataType="number" precision="3">
-                </dx-number-box>
-              </div>
-              <div class="col-3">
-                <h5>Fringe </h5>  
-                <dx-number-box id="fringe" [(value)]="laborModel.blended.fringe" format="$#,##0.00" class="numberAlign"
-                  (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" dataType="number"
-                  type="fixedPoint" precision="2">
-                </dx-number-box>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+<dx-data-grid id="gridContainerGlobalFactor" [dataSource]="dataSource$ | async" showRowLines="true"
+  [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)">
 
-<dx-popup [width]="400" [height]="160" [showTitle]="true" [title]="modalTitle" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="mdlSwitchRateType" [showCloseButton]="false"
-  [elementAttr]="{ class: 'breakdown-popup'}" titleTemplate="title">
+  <dxo-filter-row [visible]="false">
+  </dxo-filter-row>
+  <dxo-scrolling mode="virtual"></dxo-scrolling>
+  <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
-  <div class="crewrate-popup-title" *dxTemplate="let data of 'title'">
-    {{modalTitle}}
+  <!-- Column Definitions-->
+
+  <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="defaultCell"
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{step:0, format: '#0.00'}">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+  </dxi-column>
+
+  <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell"
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{step:0, format: '#0.000%'}">
+    <dxo-format type="percent" [precision]="3"></dxo-format>
+    <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
+      message="Burden must be a number between 0.000 and 100.000"></dxi-validation-rule>
+    <dxi-validation-rule type="required" message="Burden is a required value"></dxi-validation-rule>
+  </dxi-column>
+
+  <dxi-column dataField="fringe" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="defaultCell" 
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{step:0, format: '#0.00'}">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+  </dxi-column>
+
+  <dxi-column dataField="total" headerCellTemplate="totalGlobalHoursHeader" cellTemplate="defaultCell"
+    [allowEditing]="false" format='$#0.00'>
+    <!-- <dxo-format type="fixedPoint" [precision]="2"></dxo-format> -->
+  </dxi-column>
+
+  <!-- Column Header Templates-->
+  <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+    {{cell.column.caption}}
   </div>
 
-  <div *dxTemplate="let data of 'content'">
-    <mep-switch-rate (cancelSwitch)="cancelRateSwitch($event)" (switchRate)="switchLaborRate($event)"
-      [showBlended]="true"></mep-switch-rate>
+  <div *dxTemplate="let cell of 'costHeader'" [attr.data-test-header]="cell.column.dataField">Cost ({{currencyCode}})
   </div>
-</dx-popup>
+  <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">Burden %
+  </div>
+  <div *dxTemplate="let cell of 'adjHoursHeader'" [attr.data-test-header]="cell.column.dataField">Fringe ({{currencyCode}})
+  </div>
+  <div *dxTemplate="let cell of 'globalAdjHoursDisplayHeader'" [attr.data-test-header]="cell.column.dataField"
+    class="gridHeaderBorder">Fringe ({{currencyCode}})</div>
+  <div *dxTemplate="let cell of 'totalGlobalHoursHeader'" [attr.data-test-header]="cell.column.dataField">Total ({{currencyCode}})</div>
+
+
+  <!-- Cell Templates-->
+  <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-field]="cell.column.dataField">
+    {{cell.text}}
+  </div>
+
+</dx-data-grid>

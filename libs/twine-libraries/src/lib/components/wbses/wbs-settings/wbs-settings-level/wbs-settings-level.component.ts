@@ -1,21 +1,96 @@
-import { Component, OnInit, Input } from '@angular/core';
-import { TextInputLogic } from '../../../../common/textinput/TextInputLogic';
+import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { HierarchyLevel, WbsCreationComponentConsts } from '../wbs-settings.component';
+import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 
 @Component({
   selector: 'hcworkspace-wbssettingslevel',
   templateUrl: './wbs-settings-level.component.html',
   styleUrls: ['./wbs-settings-level.component.scss']
 })
-export class WbsSettingsLevelComponent implements OnInit {
-  public hierarchyName = new TextInputLogic();
-  @Input() hierarchyLevel;
-  @Input() index: number;
+export class WbsSettingsLevelComponent {
+  @Input('hierarchyLevel') set setHierarchyLevel(value: HierarchyLevel) {
+    if (value) {
+      this.hierarchyLevel = value;
+      this.hierarchyLevel.nameLogic.validateKey = () => this.validateHierarchyLevelKey();
+      this.hierarchyLevel.nameLogic.validateBlur = () => this.validateHierarchyLevelBlur();
+    }
+  }
+  @Input('hierarchyLevels') hierarchyLevels: HierarchyLevel[];
 
-  constructor() {
-    this.hierarchyName = new TextInputLogic();
+  @ViewChild("textInput", { static: false }) textInput: TextInputComponent;
+  @Output() saveHierarchy = new EventEmitter();
+
+  public hierarchyLevel: HierarchyLevel;
+
+  consts = WbsCreationComponentConsts;
+
+  constructor(private systemWbsesFacade: SystemwbsesFacade) {
   }
 
-  ngOnInit() {
-    this.hierarchyName.setInitialValue(this.hierarchyLevel.name);
+  validateHierarchyLevelKey(): boolean {
+    if (this.hierarchyLevel.nameLogic.value!=null && this.hierarchyLevel.nameLogic.value.length > this.consts.maxLengths.hierarchyLevelName) {
+      this.hierarchyLevel.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.hierarchyLevel.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.hierarchyLevelName }
+
+      return false;
+    }
+
+    this.hierarchyLevel.nameLogic.errorCode = '';
+    return true;
+  }
+
+  validateHierarchyLevelBlur(): boolean {
+    this.hierarchyLevel.nameLogic.setValueDirect(this.hierarchyLevel.name || '');
+
+    let groupedHierarchyLevel = this.hierarchyLevels.filter(hl => hl.name && !(hl.nameLogic.errorCode == 'FieldDataError_FieldMustBeFewerChars')).reduce((r, a) => {
+      r[a.name.toLocaleLowerCase()] = r[a.name.toLocaleLowerCase()] || [];
+      r[a.name.toLocaleLowerCase()].push(a);
+      return r;
+    }, Object.create(null));
+
+    Object.keys(groupedHierarchyLevel).forEach(key => {
+
+      let hls = groupedHierarchyLevel[key];
+
+      if (hls.length > 1) {
+        let hl = hls.find(hl => hl.id === this.hierarchyLevel.id);
+
+        if (hl && !hl.nameLogic.hasError) {
+          if (hls.filter(hl => hl.nameLogic.hasError).length < (hls.length - 1)) {
+            hl.nameLogic.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+          }
+        }
+        else {
+          if (hls.filter(hl => hl.nameLogic.hasError).length == hls.length) {
+            hls[0].nameLogic.errorCode = '';
+            let i = 0;
+            for (i = 1; i < hls.length; i++) {
+              hls[i].nameLogic.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+            }
+          }
+        }
+      }
+      else {
+        hls[0].nameLogic.errorCode = '';
+      }
+    })
+
+    return true;
+  }
+
+  hierarchyLevelFocusOut(event:FocusEvent) {
+    if (event != null) {
+      if (!this.hierarchyLevel.nameLogic.hasValue) {
+        this.hierarchyLevel.nameLogic.setValueDirect("Level " + this.hierarchyLevel.levelNo);
+        this.validateHierarchyLevelBlur();
+
+        if (this.hierarchyLevel.nameLogic.hasError) {
+          this.textInput.input.nativeElement.focus();
+        }
+      }
+
+      this.saveHierarchy.emit();
+    }
   }
 }

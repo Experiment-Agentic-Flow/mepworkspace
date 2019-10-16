@@ -8,7 +8,8 @@ import {
   Input,
   OnDestroy,
   OnChanges,
-  SimpleChange
+  SimpleChange,
+  ChangeDetectorRef
 
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
@@ -29,7 +30,7 @@ import {
   CustomSizeData,
   TakeoffFacade
 } from '@hcworkspace/persist';
-import { ContentDataService } from '@hcworkspace/content-data';
+import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -70,7 +71,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   isGridClicked = false;
   addRowInit = false;
   isEditing = false;
-  editIndex = null;
+  editIndex = -1;
   drawMode = true; //default to draw takeoff mode
   selectedEstimates$ = this.estimatesService.selectedEstimates$;
   configureMaterialParts$ = this.picklistFacade.allPicklistParts$;
@@ -123,11 +124,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
     public contentDataService: ContentDataService,
+    private contentDataFacade: ContentDataFacade,
     private logsFacade: LogsFacade,
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
-    private hotkeysService: HotkeysService
+    private hotkeysService: HotkeysService,
+    private ref: ChangeDetectorRef
   ) {
   }
 
@@ -143,7 +146,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.isDigitalDrawing$]).pipe(
       map(([scale, isDigitalDrawing]) => {
-        return this.enableOST && isDigitalDrawing && !!scale || !this.enableOST
+        return (isDigitalDrawing && !!scale) || !isDigitalDrawing
       })
     );
 
@@ -193,8 +196,27 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.contentDataService.setSearchItemStatus(false);
       }
     });
-  }
 
+    this.contentDataService.tsiItemCode$.pipe(takeWhile(() => this.alive), switchMap(id => {
+      if (!(id == null)) {
+        return this.contentDataService.getItemDetails(id);
+      }
+      return of(null);
+    })).subscribe((luckinsFitting: LuckinsFittingViewModel) => {
+      if (!(luckinsFitting == null)) {
+        const customItem: CreateJobItemModel = <any>{
+          itemName: luckinsFitting.basicDetails.shortDescription,
+          size: luckinsFitting.sizesString[0],
+          shortDescription: luckinsFitting.basicDetails.shortDescription,
+          laborHours: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].stdLaborHours : undefined,
+          unitPrice: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].harrisonPriceData : undefined,
+          fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null
+        };
+        this.picklistFacade.createNewJobItem(customItem);
+      }
+      this.contentDataService.setSearchItemStatus(false);
+    });
+  }
 
   bindHotkeys() {
     this.hotkeysService.add(
@@ -254,6 +276,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         if (propName === 'activeCommand') {
           if (!changedProp.currentValue) {
             this.isEditing = false;
+            this.editIndex = -1;
             this.clearPendingRunValues();
           }
           else if (changedProp.currentValue.command === 'changeTool') {
@@ -261,6 +284,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           }
           else if (changedProp.currentValue.command === 'cancelRun' && changedProp.currentValue.command === 'endRun') {
             this.isEditing = false;
+            this.editIndex = -1;
             this.clearPendingRunValues();
           }
         }
@@ -279,7 +303,25 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.contentDataService.searchItemProvided(itemName);
     this.contentDataService.setSearchItemStatus(true);
+
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
+    
+    if(itemName && itemName.length > 0) {
+      this.contentDataFacade.setIsSearchingStatus(true);
+      this.contentDataService.showGridSpinner(true);
+      // Set off search
+      const catalogBody: DataFilter = {
+        searchWords: itemName,
+        unitsOriginID: null,
+        manufacturerID: null
+      };
+      this.contentDataFacade.loadAll(catalogBody);
+    }
+    else {
+      this.contentDataFacade.setIsSearchingStatus(false);
+      this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
+    }
+
   }
 
   loadPicklistParts() {
@@ -368,12 +410,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onEditingStart(e) {
-    if(this.pendingRunId && this.pendingRunId !== e.key){
+
+    if(!this.pendingRunId && this.editIndex === -1){
+      this.editIndex = e.component.getRowIndexByKey(e.key);
+    }
+
+    if(!this.canEdit(e)){
      e.cancel = true;
      e.isEditing = false;
     }
+    else{
 
-    this.editIndex = e.component.getRowIndexByKey(e.key);
+    //this.editIndex = e.component.getRowIndexByKey(e.key);
 
 
     this.picklistFacade.selectTakeoffPicklist(e.data.picklistId);
@@ -389,6 +437,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           this.picklistFacade.selectTakeoffItem(target);
         }
       });
+    }
+  }
+
+  canEdit(e) {
+    let newIndex = e.component.getRowIndexByKey(e.key);
+    if(this.pendingRunId && this.pendingRunId !== e.key){
+      return false;
+    }
+    if(this.editIndex !== -1 && this.editIndex !== newIndex){
+      return false;
+    }
+    return true;
   }
 
   onSysSelContentReady(e, sys) {
@@ -445,6 +505,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
     this.isEditing = true;
+    this.editIndex = 0;
   }
 
   onFocusInAction(e: any) {
@@ -482,9 +543,13 @@ endRun() {
     if (validateResult) {
       //check if end run clicked while run was in progress and row is valid but quantity missing
       if (!this.activeRun || this.activeRun.length === 0) {
-        let validRecord = this.checkRowIsValid(this.editIndex);
+        let validRecord = this.checkRowIsValid(this.pendingRunRowIdx);
         if (!validRecord) {
           this.deleteInvalidRow(this.pendingRunRowIdx, this.pendingRunId, this.pendingRunTakeoffId);
+        }
+        else{
+          this.tickSheetDataGrid.instance.saveEditData();
+          command = COMMAND.endRun;
         }
       } else {
         this.tickSheetDataGrid.instance.saveEditData();
@@ -547,9 +612,17 @@ endRun() {
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
     this.isEditing = false;
+    this.editIndex = -1;
   }
 
   deleteRow(event, data) {
+
+    let key = data.key ? data.key : data.data.id;
+
+    if(this.editIndex !== -1 || this.pendingRunId && this.pendingRunId !== key){
+      return;
+     }
+
     this.tickSheetDataGrid.instance.deleteRow(data.row.rowIndex);
     let command = null;
     let commandArgs = null;
@@ -565,6 +638,7 @@ endRun() {
       this.takeoffTicksheetCanvasEvent.emit({ command: command, commandArgs: commandArgs, message: null });
     }
     this.isEditing = false;
+    this.editIndex = -1;
     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
   }
 
@@ -579,6 +653,8 @@ endRun() {
       }
       this.clearPendingRunValues();
       this.isEditing = false;
+      this.editIndex = -1;
+      this.ref.detectChanges();
     }
   }
 
@@ -630,6 +706,7 @@ endRun() {
 
     this.userQuantityEdit = false;
     this.isEditing = false;
+    this.editIndex = -1;
     //devnote: endrun is a canvas command instruction
     //so this does not prevent the ticksheet quantity manual
     //entry of a 0 or negative value
@@ -854,6 +931,18 @@ endRun() {
 
   itemCustomSearch(searchTerm, itemData) {
     return (itemData.itemName.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0 || itemData.product.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0);
+  }
+
+  itemSearchEnterClick(){
+    if(document.getElementsByClassName('ng-option-marked').length == 0){
+      document.getElementById('createNewItemDiv').click();
+    }
+  }
+
+  sizeSearchEnterClick(){
+    if(document.getElementsByClassName('ng-option-marked').length == 0){
+      document.getElementById('createNewSizeDiv').click();
+    }
   }
 
   ngOnDestroy() {

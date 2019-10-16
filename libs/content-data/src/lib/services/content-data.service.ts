@@ -1,14 +1,16 @@
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject, of } from 'rxjs';
-import { switchMap, catchError } from 'rxjs/operators';
+import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
+import { switchMap, catchError, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TicksheetService } from '@hcworkspace/persist';
+import { TicksheetService, CreateJobItemModel } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
-import { SearchResultsViewModel } from '../models/search-view.model';
-import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
+import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
+import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
+import { DataFilter } from '../models/data-filter.model';
 
 @Injectable({
   providedIn: 'root'
@@ -18,12 +20,11 @@ export class ContentDataService {
     private ticksheetService: TicksheetService,
     private luckinsSearchService: LuckinsSearchService,
     private contentDataStateService: StateService,
-    private logsFacade: LogsFacade,
-  ) {
-  }
+    private logsFacade: LogsFacade
+  ) {}
 
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
-  onItemToSearch = this.itemToSearch.asObservable();
+  onItemToSearch$ = this.itemToSearch.asObservable();
 
   private jobItemSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   jobItemStatus$ = this.jobItemSource.asObservable();
@@ -33,6 +34,21 @@ export class ContentDataService {
 
   private fittingIdSource: BehaviorSubject<string> = new BehaviorSubject(null);
   fittingId$ = this.fittingIdSource.asObservable();
+
+  private showItemDetailsSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showItemDetails$ = this.showItemDetailsSource.asObservable();
+
+  private showDetailsSpinnerSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showDetailsSpinner$ = this.showDetailsSpinnerSource.asObservable();
+
+  private showGridSpinnerSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showGridSpinner$ = this.showGridSpinnerSource.asObservable();
+
+  private noDataGridTextSource: BehaviorSubject<string> = new BehaviorSubject('');
+  noDataGridText$ = this.noDataGridTextSource.asObservable();
+
+  private tsiItemCodeSource: BehaviorSubject<string> = new BehaviorSubject(null);
+  tsiItemCode$ = this.tsiItemCodeSource.asObservable();
 
   searchItemProvided(item: string) {
     this.itemToSearch.next(item);
@@ -46,17 +62,66 @@ export class ContentDataService {
     this.searchItemSource.next(status);
   }
 
-  setFittingEntryId(id: string){
+  setItemEntryId(id: string) {
+    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUkLicense => {
+      if (isUkLicense) {
+        this.tsiItemCodeSource.next(id);
+      } else {
+        this.fittingIdSource.next(id);
+      }
+    }, catchError(this.handleError('setItemEntryId', null)));
+  }
+
+  showItemDetails(status: boolean) {
+    this.showItemDetailsSource.next(status);
+  }
+
+  showDetailsSpinner(status: boolean) {
+    this.showDetailsSpinnerSource.next(status);
+  }
+
+  showGridSpinner(status: boolean) {
+    this.showGridSpinnerSource.next(status);
+  }
+
+  setNoDataGridText(text: string) {
+    this.noDataGridTextSource.next(text);
+  }
+
+  getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
+    return this.contentDataStateService.isUkLicense$.pipe(
+      take(1),
+      switchMap(isUkLicense => {
+        if (isUkLicense) {
+          return this.luckinsSearchService.getItemDetails(itemId);
+        } else {
+          return EMPTY;
+        }
+      }),
+      catchError(this.handleError('getItemDetails', null))
+    );
+  }
+
+  setFittingEntryId(id: string) {
     this.fittingIdSource.next(id);
   }
 
-  getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]> {
+  getContentData(searchTerm: DataFilter): Observable<SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]> {
     return this.contentDataStateService.isUkLicense$.pipe(
       switchMap(isUkLicense => {
         if (isUkLicense) {
-          return this.luckinsSearchService.getContentData(searchTerm);
+          const luckinsDataFilter: LuckinsDataFilter = searchTerm;
+          return this.luckinsSearchService.getContentData(luckinsDataFilter);
         } else {
-          return this.ticksheetService.getContentData(searchTerm);
+          const fittingDataFilter: FittingDataFilter = {
+            searchWords: searchTerm.searchWords,
+            startRecordIndex: 0,
+            recordCount: 1000,
+            unitsOriginID: searchTerm.unitsOriginID,
+            manufacturerID: searchTerm.manufacturerID,
+            productDisciplineID: 2
+          };
+          return this.ticksheetService.getContentData(fittingDataFilter);
         }
       }),
       catchError(this.handleError('getContentData', null))

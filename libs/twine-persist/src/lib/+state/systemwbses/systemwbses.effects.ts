@@ -14,10 +14,14 @@ import {
   WbsTypeUpdateError,
   SelectWbsTypes,
   UpdateWbsType,
-  WbsTypesSelected
+  WbsTypesSelected,
+  DeleteWbsType,
+  WbsTypeDeleted,
+  WbsTypeDeleteError
 } from './systemwbses.actions';
-import { map, mergeMap } from 'rxjs/operators';
+import { map, mergeMap, mapTo } from 'rxjs/operators';
 import { WbsTypeService } from '../../wbses/services/wbstype.service';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 @Injectable()
 export class SystemwbsesEffects {
@@ -51,7 +55,7 @@ export class SystemwbsesEffects {
   @Effect()
   updateWbsType$ = this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.UpdateWbsType, {
     run: (action: UpdateWbsType) => {
-      return this.wbsTypesService.update(action.id, action.patch).pipe(mergeMap(data => [new WbsTypeUpdated()])
+      return this.wbsTypesService.update<WbsTypeDto>(action.id, action.patch).pipe(mergeMap(data =>[new WbsTypeUpdated(data)])
       );
     },
     onError: (action: UpdateWbsType, error) => {
@@ -70,6 +74,20 @@ export class SystemwbsesEffects {
       return new WbsTypeCreateError(error);
     }
   });
+
+  @Effect()
+  deleteWbsType$ = this.dataPersistence.fetch(
+    SystemwbsesActionTypes.DeleteWbsType,
+    {
+      run: (action: DeleteWbsType) => {
+        return this.wbsTypesService.delete(action.id).pipe(
+          mapTo(new WbsTypeDeleted(action.id))
+      )},
+      onError: (action: DeleteWbsType, error) => {
+        return new WbsTypeDeleteError(error);
+      }
+    }
+  );
 
   constructor(
     private actions$: Actions,

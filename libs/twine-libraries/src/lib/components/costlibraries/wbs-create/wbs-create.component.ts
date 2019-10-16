@@ -45,7 +45,7 @@ export class WbsCreateComponent implements OnInit {
   enableOrDisableRadioButton: boolean = false;
   hierarchyLevels: HierarchyLevel[] = [];
   hierarchyLevelsDto: HierarchyLevelDto[] = [];
-
+  //systemWbses: any;
   nomenclature = {
     wizard1Title: 'CREATE NEW WORK BREAKDOWN STRUCTURE TABLE',
     wizard2Title: 'DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY',
@@ -85,9 +85,12 @@ export class WbsCreateComponent implements OnInit {
     });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
-      if (selectedWbsTypes) {
+      if (selectedWbsTypes != null && selectedWbsTypes.length > 0) {
         let parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
-        this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]);
+        
+        if (parentWbsType != null) {
+          this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]);
+        }
       }
     });
     this.systemWbsesFacade.error$.subscribe(error => {
@@ -358,10 +361,6 @@ export class WbsCreateComponent implements OnInit {
       this.name.errorCode = nameInUse ? 'FieldDataError_WbsAlreadyExists' : '';
     }
     return true;
-  }
-
-  onSelect(text: TextInputComponent) {
-
   }
 
   validateHierarchyLevel(id: number): boolean {

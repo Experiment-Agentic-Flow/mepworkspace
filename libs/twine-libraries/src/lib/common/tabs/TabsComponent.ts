@@ -14,6 +14,13 @@ export class TabsComponent {
     @Input() tabWidth: string;
     @Input() linePadding: string;
 
+    @Input()
+    set reselectTab(value: boolean) {
+        if (value && this.tabs.length > 0) {
+            this.selectTab(this.tabs[0])
+        }
+    }
+
     tabs: TabComponent[] = [];
 
     selectTab(tab: TabComponent) {

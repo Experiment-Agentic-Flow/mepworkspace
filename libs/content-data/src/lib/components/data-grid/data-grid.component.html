@@ -1,4 +1,4 @@
-<div style="text-align: center">
+<div style="text-align: center" [mepBusy]="showGridSpinner$ | async" mepBusySize="small">
   <dx-data-grid
     #bdGridView
     id="bdGridView"
@@ -10,7 +10,7 @@
     [filterSyncEnabled]="true"
     (onRowClick)="rowClicked($event)"
     [hoverStateEnabled]="true"
-    noDataText="No results found"
+    [noDataText]="(searchingGrid$ | async) ? 'Searching...' : (noDataGridText$ | async)"
     [columnAutoWidth]="true"
     [columns]="gridColumns$ | async"
   >
