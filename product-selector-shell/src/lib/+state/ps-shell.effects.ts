@@ -7,11 +7,15 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { switchMap, map, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
+
 import {
   DataAccessMsdsService,
   FilterItem
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as util from 'libs/ps/util/src/lib/util-data';
+
+import { valvesCategories } from '@contentselectorworkspacenew/ps/util';
+
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
 

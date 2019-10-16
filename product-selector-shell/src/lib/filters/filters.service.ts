@@ -4,10 +4,14 @@
 
 import { Injectable } from '@angular/core';
 import { of, Observable } from 'rxjs';
-import * as util from 'libs/ps/util/src/lib/util-data';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TranslateService } from '@ngx-translate/core';
 import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import {
+  pumpsCategories,
+  pumpDefaultCategory,
+  valvesCategories
+} from 'libs/ps/util/src/lib/util-data';
 
 @Injectable({
   providedIn: 'root'
@@ -18,9 +22,9 @@ export class FiltersService {
   loadCategories(): Observable<Array<FilterItem>> {
     const categories = new Array<FilterItem>();
     const rawCategories =
-      UserConfig.category === util.pumpDefaultCategory
-        ? util.pumpsCategories
-        : util.valvesCategories;
+      UserConfig.category === pumpDefaultCategory
+        ? pumpsCategories
+        : valvesCategories;
 
     rawCategories.forEach(key => {
       const category: FilterItem = {
