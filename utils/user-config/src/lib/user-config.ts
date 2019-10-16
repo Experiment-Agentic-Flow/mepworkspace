@@ -67,6 +67,7 @@ export class UserConfig {
       this.category = undefined;
     }
 
+    console.log(this.category);
     return this.resultBoundObjectName;
   }
 }
