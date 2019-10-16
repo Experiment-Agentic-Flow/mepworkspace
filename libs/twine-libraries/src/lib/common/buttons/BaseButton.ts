@@ -12,8 +12,17 @@ export class BaseButton {
     }
 
     onKeyUp(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        if (event.keyCode === Key.Enter) {
             this.buttonClicked();
+        }
+    }
+
+    //Preventing button default click while keypress(Enter, Space). This will take care by OnKeyUp event.
+    //Because of this MEPTW-1089 bug fixed.
+    onKeyPress(event) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            event.stopPropagation();
+            event.preventDefault();
         }
     }
 }

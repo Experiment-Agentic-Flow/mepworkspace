@@ -7,17 +7,81 @@
 //     background-color: #ab2424;
 // }
 
-.trimble-icon{
-    font-size: 34px;
-    color: #009AD9;
-    cursor: pointer;
-    margin-left: 10px;
+.trimble-icon {
+  font-size: 34px;
+  color: #015796;
+  cursor: pointer;
+  margin-left: 10px;
+  display: inline-block;
+}
+
+.menu-item {
+  height: 48px;
+  border-left: 4px solid #00000000;
+  cursor: pointer;
+  outline: none;
+  overflow: hidden;
+  white-space: nowrap
+}
+
+  .menu-item:hover {
+    background-color: black;
   }
 
-  .btn-link{
-    font-family: "Open Sans", Arial, sans-serif;
-    font-size: 14px;
-    color: white;
-    height: 44px;
-    padding-top: 12px;
+.menu-item-selected {
+  height: 48px;
+  background-color: black;
+  border-left: 4px solid #009AD9;
+  cursor: pointer;
+  outline: none;
+  overflow: hidden;
+  white-space: nowrap
+}
+
+.menu-icon {
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 24px;
+  display: inline-block;
+  margin: 12px;
+  color: #009AD9;
+}
+
+.menu-link {
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  display: inline-block;
+  transform: translateY(-6px);
+}
+
+.hamburger {
+  cursor: pointer;
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  padding-left: 4px;
+  padding-top: 4px;
+  padding-right: 0px;
+  padding-bottom: 0px;
+  margin-left: 8px;
+  margin-top: 8px;
+  margin-right: 8px;
+  margin-bottom: 0px;
+  display: inline-block;
+}
+
+  .hamburger:hover {
+    background-color: #009AD922;
   }
+
+.account {
+  cursor: pointer;
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 24px;
+  padding: 12px;
+  padding-bottom: 0px;
+  display: inline-block;
+}

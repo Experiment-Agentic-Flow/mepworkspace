@@ -1,3 +1,4 @@
+import { Discriminator } from '@hcworkspace/adminpicklist';
 import { ContextSetting } from './../../item/models/picklist.model';
 import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
 import { FlatSystemsView } from '../../ticksheet/models/flatSystem.model';
@@ -22,6 +23,7 @@ export interface SystemSetupPayload {
   estimateId: string;
   context: ContextSetting;
   systems: SystemSetupViewModel[];
+  discriminator?: Discriminator;
 }
 
 export interface SystemSetupViewModel {
@@ -38,6 +40,7 @@ export interface SystemSetupViewModel {
   jobItem: boolean;
   measurementSystem: MeasurementSystem;
   originalSeedSystemId: string;
+  discriminator: Discriminator;
 }
 
 export interface PickListSetupViewModel {
@@ -51,6 +54,7 @@ export interface PickListSetupViewModel {
   createdDate: Date | string | null;
   modifiedDate: Date | string | null;
   jobItem: boolean;
+  discriminator: Discriminator;
 }
 
 export interface PicklistsState {
@@ -71,7 +75,8 @@ export interface PicklistsState {
   takeoffItemPricing: PricingViewModel;
   creating: boolean;
   customItemId: string;
-  isCreatingJobItem: boolean;
+  isCreatingJobItem: boolean; //for spinner
+  isGettingPricing: boolean; //for spinner
 
 }
 
@@ -95,7 +100,8 @@ export const initialPicklistState: PicklistsState = {
   takeoffItemPricing: null,
   creating: false,
   customItemId: null,
-  isCreatingJobItem: false
+  isCreatingJobItem: false,
+  isGettingPricing: false
 };
 
 export function picklistsReducer(state: PicklistsState = initialPicklistState, action: PicklistsAction): PicklistsState {
@@ -193,6 +199,22 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     };
+    case PicklistsActionTypes.ItemSizeSelected: {
+      state = {
+        ...state,
+        isGettingPricing: true
+      };
+      break;
+    };
+    case PicklistsActionTypes.SelectedItemPriceLoaded: {
+      state = {
+        ...state,
+        takeoffItemPricing: action.priceData,
+        selectedItemSize: action.size,
+        isGettingPricing: false
+      }
+      break;
+    };
     case PicklistsActionTypes.CreateNewBDItem: {
       state = {
         ...state,
@@ -208,15 +230,6 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
-
-    case PicklistsActionTypes.SelectedItemPriceLoaded: {
-      state = {
-        ...state,
-        takeoffItemPricing: action.priceData,
-        selectedItemSize: action.size
-      }
-      break;
-    };
     case PicklistsActionTypes.InitializeSize: {
         state = {
           ...state,

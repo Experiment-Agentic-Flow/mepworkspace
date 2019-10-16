@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Cancel Remove System', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
         
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,23 +29,18 @@ describe('Add System Cancel Remove System', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should Add System Potable Water Cold and then remove it',
-        () => {
+        async () => {
             
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            await systemsHelper.addSystemCancelRemoveSystem();            
 
-            systemsHelper.addSystemCancelRemoveSystem();            
-
-            expect(systemsHelper.verifyAddSystemCancelRemoveSystem()).toBe('Potable Water, Cold');
+            expect(await systemsHelper.verifyAddSystemCancelRemoveSystem()).toBe('Potable Water, Cold');
              
     });
 
@@ -52,7 +49,6 @@ describe('Add System Cancel Remove System', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'add-system-cancel-remove-system.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

@@ -16,6 +16,7 @@ export class WbsVM {
   wbsType: WbsTypeVM;
   workBreakDownTypeId: string;
   lastModified: Date;
+  lastModifiedBy: string;
 
   loadFromDto(dto: WbsDto | WbsEntity) {
     this.id = dto.id;
@@ -27,6 +28,7 @@ export class WbsVM {
     this.parentWorkBreakDownId = dto.parentWorkBreakDownId;
     this.workBreakDownTypeId = dto.workBreakDownTypeId;
     this.lastModified = dto.lastModified;
+    this.lastModifiedBy = dto.lastModifiedBy;
   }
 
   toDto(): WbsDto {
@@ -73,14 +75,19 @@ export class EditingWbsRow {
   nameInput: TextInputComponent;
   levelNo: number;
   isExpanded: boolean;
+  isRowSelected: boolean;
+  isDuplicated: boolean;
+  dirty: boolean = false;
   children: EditingWbsRow[] = [];
+  isCreateSave: boolean = false;
+  onExpandOrCollapse: (isAutomatic: boolean, focusLevel?: EditingWbsRow) => void;
 
   get code(): string {
     if (this.codeLogic.hasValue) {
       return this.codeLogic.value.trim();
     }
 
-    return undefined;
+    return '';
   }
 
   get name(): string {
@@ -88,15 +95,15 @@ export class EditingWbsRow {
       return this.nameLogic.value.trim();
     }
 
-    return undefined;
+    return '';
   }
 
   get isNewParentWbs(): boolean {
-    return this.wbs.id == null;
+    return this.wbs == null || this.wbs.id == null;
   }
 
   get wbsHasError(): boolean {
-    return (this.codeLogic != null && this.codeLogic.hasError) || (this.nameLogic != null && this.nameLogic.hasError);
+    return this.codeLogic.hasError || this.nameLogic.hasError;
   }
 
   static fromWbsVM(wbs: WbsVM): EditingWbsRow {
@@ -118,7 +125,7 @@ export class EditingWbsRow {
     wbs = this.wbs;
     wbs.code = this.code;
     wbs.name = this.name;
-    
+
     if (this.editingWbsRowParent) {
       wbs.parent = this.editingWbsRowParent.toWbsVM();
     }

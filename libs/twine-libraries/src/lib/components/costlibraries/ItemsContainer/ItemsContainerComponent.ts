@@ -20,6 +20,7 @@ import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { nameof } from "../../../utils/nameof";
+import { TwineCommon } from "../../../utils/common/common";
 
 @Component({
     selector: "items-container",
@@ -44,6 +45,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemDeleted = new EventEmitter<Item>();
 
+    public currentCostCentersSelected: CostCenter[];
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode: TestCollectionField<Item>
     public jobCostCategoryWbsItems: WbsItem[] = [];
@@ -82,8 +84,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // TODO: remove this mock data a some point
         if ( ! this.library.formulas || this.library.formulas.length === 0) {
             this.library.formulas = [];
-            this.library.formulas.push({id: "1", name: "Slab Area"});
-            this.library.formulas.push({id: "2", name: "Slab Volume"});
+            this.library.formulas.push({id: "1", name: "This feature is coming soon..."});
+            //this.library.formulas.push({id: "1", name: "Slab Area"});
+            //this.library.formulas.push({id: "2", name: "Slab Volume"});
         }
 
         this.buildItemRows(this.library.items);
@@ -211,6 +214,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             //this.expanded.itemRow.isExpanded = true;
             //this.itemRowService.expandedItemRow = this.expanded.itemRow;
 
+            itemRowNew.showTheseCostCenters(this.currentCostCentersSelected);
+            
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
        }
@@ -416,6 +421,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public filterCostCenters(costCenters?: CostCenter[]) {
+        this.currentCostCentersSelected = costCenters;
+
         this.itemRows.forEach( itemRow => {
             itemRow.showTheseCostCenters(costCenters);
         });
@@ -432,6 +439,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public costCenterAdded(costCenter: CostCenter) {
+        if (this.currentCostCentersSelected)
+            this.currentCostCentersSelected.push(costCenter);
+        else
+            this.currentCostCentersSelected = [costCenter];
+        
         this.itemRows.forEach( itemRow => {
             if (!itemRow.item.isNewRow)
                 this.costCenterAddToItem(itemRow, costCenter);    
@@ -537,6 +549,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public costCenterDeleted(name: string) {
+        if (this.currentCostCentersSelected && name) {
+            let costCenter = this.currentCostCentersSelected.firstOrDefault(ct => ct.name == name);
+            if (costCenter)
+                this.currentCostCentersSelected.remove(costCenter);
+        }
+
         this.itemRows.forEach( itemRow => {
             this.costCenterDeleteFromItem(itemRow, name);
         });
@@ -659,6 +677,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 this.contentWrapper.style.minHeight = (total + 200) + "px"; // 200 = height of CT dropdown
             }
         }
+    }
+
+    onScroll(){
+        TwineCommon.hideDropdownOnScroll();
     }
 }
 

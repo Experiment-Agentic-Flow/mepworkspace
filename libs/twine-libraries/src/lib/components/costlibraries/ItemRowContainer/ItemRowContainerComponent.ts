@@ -50,7 +50,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
 
     public menuItems: DropdownItem[] = [];
     public unitSearchProvider; // TODO
-    public item: Item;
     private _updatedSubscription: Subscription;
     private nameof = <T>(name: keyof T) => name;
 
@@ -92,10 +91,13 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         this.unsubscribeUpdated();
     }
 
+    // convenient property via getter
+    public get item(): Item {
+      return this.itemRow ? this.itemRow.item : undefined; 
+    }
+
+
     initFromInputs() {
-        this.item = undefined;
-        if (this.itemRow)
-            this.item = this.itemRow.item;
     }
 
     unsubscribeUpdated() {
@@ -356,7 +358,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     // looks like we will be gwtting rid of this and use the service at the source of the change instaed
-    costItemAdded(itemRow: ItemRow, costType: CostType) {
+    //costItemAdded(itemRow: ItemRow, costType: CostType) {
         // const costItem = new CostItem();
         // costItem.costType = costType;
         // itemRow.item.costs[costType.code] = costItem;
@@ -364,10 +366,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         // this.applyCostItemsChange(itemRow);
 
         // this.itemAdded.emit({itemRow: itemRow, item: costItem});
-    }
+    //}
     
     // looks like we will be gwtting rid of this and use the service at the source of the change instaed
-    costItemRemoved(itemRow: ItemRow, costType: CostType) {
+    //costItemRemoved(itemRow: ItemRow, costType: CostType) {
         // const costItemToRemove = itemRow.item.costs[costType.code];
         // delete(itemRow.item.costs[costType.code]);
 
@@ -376,7 +378,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         //  this.applyCostItemsChange(itemRow);
 
         //  this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
-    }
+    //}
 
     private applyCostItemsChange(itemRow: ItemRow) {
         // const costCenters = itemRow.collections.costCenters;

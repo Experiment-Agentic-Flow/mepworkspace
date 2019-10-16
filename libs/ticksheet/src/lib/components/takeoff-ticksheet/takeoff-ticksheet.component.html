@@ -161,7 +161,7 @@
                 <div style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
                   *dxTemplate="let sys of 'systemsTemplate'">
 
-                  <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp; 
+                  <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp;
                   <div style="display:inline-block" title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">
                     {{sys.data.picklistName}}
                   </div>
@@ -242,13 +242,14 @@
                     (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
                     placeholder="Enter Item"
                     [searchFn]="itemCustomSearch"
+                    (keydown.enter)="itemSearchEnterClick()"
                   >
                     <ng-template ng-option-tmp let-item="item">
                       {{ item.itemName }}
                     </ng-template>
                     <ng-template ng-footer-tmp let-search="searchTerm">
                       <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
-                      <div class="ng-tag-label" (click)="createCustomItem(search || '', ekp.data.picklistId)">
+                      <div class="ng-tag-label" id="createNewItemDiv" (click)="createCustomItem(search || '', ekp.data.picklistId)">
                         Search and Create Item<span *ngIf="search != null && search.length > 0">: "{{ search }}"</span>
                       </div>
                     </ng-template>
@@ -291,9 +292,10 @@
                       appendTo="dx-data-grid"
                       [(ngModel)]="ekp.data.sizeId"
                       (change)="itemSizeChanged($event, ekp, ekp.setValue)"
+                      (keydown.enter)="sizeSearchEnterClick()"
                     >
                       <ng-template ng-footer-tmp let-search="searchTerm">
-                        <div class="ng-tag-label" (click)="showCreateNewSize()">
+                        <div class="ng-tag-label" id="createNewSizeDiv" (click)="showCreateNewSize()">
                           Create New Size
                         </div>
                       </ng-template>

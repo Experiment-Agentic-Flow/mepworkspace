@@ -12,20 +12,20 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, getTestScheduler, cold } from '@nrwl/nx/testing';
 
 import { EstimatesEffects } from './estimates.effects';
-import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EstimateSelected, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, EstimateEditedError, EstimateFirstDrawingLoaded, LoadEstimate, LoadEstimateError, LoadEstimateSuccess } from './estimates.actions';
+import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, EstimateEditedError, EstimateFirstDrawingLoaded, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService, Estimate } from '@hcworkspace/persist';
- 
+
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
   let subject: EstimatesEffects;
-  
+
   beforeEach(() => {
-    const restEstimateServiceStub: RestEstimateService = <any> {
-      createEstimate(estimate: Estimate) {},
-      getEstimate() {},
-      getEstimates() {},
-      getFirstDrawingForEstimate() {}
+    const restEstimateServiceStub: RestEstimateService = <any>{
+      createEstimate(estimate: Estimate) { },
+      getEstimate() { },
+      getEstimates() { },
+      getFirstDrawingForEstimate() { }
     }
 
     TestBed.configureTestingModule({
@@ -33,7 +33,7 @@ describe('EstimatesEffects', () => {
         NxModule.forRoot(),
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
-        HttpClientTestingModule    
+        HttpClientTestingModule
       ],
       providers: [
         { provide: RestEstimateService, useFactory: () => restEstimateServiceStub },
@@ -53,7 +53,7 @@ describe('EstimatesEffects', () => {
 
       const createEstimateResponse = cold('#', null, 'error');
       spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue(createEstimateResponse);
-     
+
       actions$ = hot('-a', { a: new LoadEstimates() });
       expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoadError('error') }));
     });
@@ -61,12 +61,12 @@ describe('EstimatesEffects', () => {
     it('should emit a EstimatesLoaded action and then a FirstDrawingLoaded action for each estimate', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
       spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue(
-        cold('-a|', { a: [{ id: 'estimate-1' },{ id: 'estimate-2' }] }));
+        cold('-a|', { a: [{ id: 'estimate-1' }, { id: 'estimate-2' }] }));
 
       spyOn(restEstimateServiceStub, 'getFirstDrawingForEstimate').and.returnValues(
         cold('-a|', { a: { id: 'drawing-for-estimate-1' } }),
         cold('-a|', { a: { id: 'drawing-for-estimate-2' } }));
-     
+
       actions$ = hot('-a', { a: new LoadEstimates() });
       expect(subject.loadEstimates$).toBeObservable(
         hot('--a(bc)', {
@@ -79,17 +79,17 @@ describe('EstimatesEffects', () => {
 
   describe('createEstimate$', () => {
     it('should emit actions for estimate created, with the payload of the created estimate', () => {
-      
+
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
 
       const createdEstimateResponse = cold('a', { a: <any>{ id: 'estimate-id' } });
-      spyOn(restEstimateServiceStub, 'createEstimate').and.callFake((estimate)  => {
-        if(estimate.id === 'estimate-id') return createdEstimateResponse;
+      spyOn(restEstimateServiceStub, 'createEstimate').and.callFake((estimate) => {
+        if (estimate.id === 'estimate-id') return createdEstimateResponse;
       });
-     
-      actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id'}) });
-      
-      expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreated(<any>{ id: 'estimate-id' }) } ));
+
+      actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id' }) });
+
+      expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreated(<any>{ id: 'estimate-id' }) }));
     });
 
     it('should emit an error action when there has been error creating an estimate', () => {
@@ -97,61 +97,59 @@ describe('EstimatesEffects', () => {
 
       const createEstimateResponse = cold('#', null, 'error');
       spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
-     
-      actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id'}) });
+
+      actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id' }) });
 
       expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreateError('error') }));
     });
   });
 
+
   describe('editEstimate$', () => {
-    it('should emit a success action after a successful update of an estimate', () => {
-      
+    it('should emit a success action after a successful update of an estimate ', () => {
+
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
+      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id' } }));
 
-      const createEstimateResponse = cold('a');
-      spyOn(restEstimateServiceStub, 'createEstimate').and.callFake((estimate)  => {
-        if(estimate.id === 'estimate-id') return createEstimateResponse;
-      });
-     
-      actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id'}) });
-      
-      expect(subject.editEstimate$).toBeObservable(hot('-a', { a: new EstimateEdited() } ));
+      actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id' }) });
+      expect(subject.editEstimate$).toBeObservable(hot('--(ab)', { a: new EstimateEdited(<any>{ id: 'estimate-id' }), b: new EstimateLaborUpdated() })
+      );
     });
-
-    // UT FIX TODO
-    // it('should emit an error action when there has been error updating an estimate', () => {
-    //   const restEstimateServiceStub = TestBed.get(RestEstimateService);
-
-    //   const createEstimateResponse = cold('#', null, 'error');
-    //   spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
-     
-    //   actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id'}, 'estimate-id') });
-
-    //   expect(subject.editEstimate$).toBeObservable(hot('-a', { a: new EstimateEditedError('error') }));
-    // });
   });
+
+  // UT FIX TODO
+  // it('should emit an error action when there has been error updating an estimate', () => {
+  //   const restEstimateServiceStub = TestBed.get(RestEstimateService);
+
+  //   const createEstimateResponse = cold('#', null, 'error');
+  //   spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
+
+  //   actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id'}, 'estimate-id') });
+
+  //   expect(subject.editEstimate$).toBeObservable(hot('-a', { a: new EstimateEditedError('error') }));
+  // });
+  // });
 
   describe('loadEstimate$', () => {
     it('should emit an error action when there has been error retrieving estimate', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
       restEstimateServiceStub.getEstimate = () => cold('#', null, 'error');
-     
+
       actions$ = hot('-a', { a: new LoadEstimate('estimate-id') });
       expect(subject.loadEstimate$).toBeObservable(hot('-a', { a: new LoadEstimateError('error') }));
     });
 
     it('should emit a LoadEstimateSuccess action with the payload of the retrieved estimate that includes the drawing thumbnail Uri', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
-      restEstimateServiceStub.getEstimate = () => cold('-a|', { a: { id: 'estimate-1' }});
+      restEstimateServiceStub.getEstimate = () => cold('-a|', { a: { id: 'estimate-1' } });
 
-      restEstimateServiceStub.getFirstDrawingForEstimate = () => cold('-a|', { a: { thumbnailPath: 'thumb-url' }});
-      
+      restEstimateServiceStub.getFirstDrawingForEstimate = () => cold('-a|', { a: { thumbnailPath: 'thumb-url' } });
+
       actions$ = hot('-a', { a: new LoadEstimate('estimate-id-1') });
       expect(subject.loadEstimate$).toBeObservable(
-        hot('--a', { a: new LoadEstimateSuccess(<any>{ id: 'estimate-1', firstDrawingThumbUri: 'thumb-url' }) })
+        hot('--a', { a: new LoadEstimateSuccess(<any>{ id: 'estimate-1', firstDrawingThumbUri: 'thumb-url', firstDrawingRotation: undefined }) })
       )
-        
+
     });
   });
 

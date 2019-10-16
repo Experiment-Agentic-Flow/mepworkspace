@@ -30,7 +30,8 @@
         <cdk-virtual-scroll-viewport 
             [class.d-none]="expanded.isExpanded"
             itemSize="64"
-            size-to-parent>
+            style="height: auto; min-height: 100%" (scrolledIndexChange)="onScroll()">
+            <!-- Don't use size-to-parent, but above, or layout may have subtle problem where adding more chips pushes the container across the bottom -->
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
                     [useOptimize]="useOptimize"

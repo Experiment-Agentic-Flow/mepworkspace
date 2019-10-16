@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Add Picklist', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,25 +29,18 @@ describe('Add System Add Picklist', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should Add picklist Forged Steel, 3000#, Threaded',
-        () => {
-            
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+    async () => {
                     
-            systemsHelper.addSystemAddPicklist();
+            await systemsHelper.addSystemAddPicklist();
 
-            // access the first item in the array
-            //expect(systemsHelper.verifyAddSystemAddPicklist()).toBe('Forged Steel, 3000#, Threaded');
-            expect(systemsHelper.verifyAddSystemAddPicklist()).toBe('Forged Steel, 3000#, Thread');
+            expect(await systemsHelper.verifyAddSystemAddPicklist()).toBe('Forged Steel, 3000#, Thread');
             
              
     });
@@ -54,8 +49,7 @@ describe('Add System Add Picklist', () => {
         specDone: function(result) {
                 
             if (result.status === 'failed') {
-                
-                let retryHelper = new RetryHelper();
+
                 let specName = 'add-system-add-picklist.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

@@ -40,7 +40,7 @@
               <span>{{ lib.name }}</span>
             </div>
           <div id="new-cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
-            <span>Owner: {{ lib.lastModifiedBy }}</span>
+            <span>Owner: {{ lib.createdBy }}</span>
           </div>
           <div id="new-cost-libraries-card-date-info" class="cost-library-date-info useEllipses">
             <span>Last Modified: {{ lib.lastModified | date: 'MMM dd y hh:mm:ss a' }}</span>
@@ -67,8 +67,8 @@
             <div class="d-flex flex-row" style="height: 48px; margin-bottom: 1.6rem;">
               <div id="type-delete" class="flex-column align-self-center"
                 style="color: #6A6976;	font-size: 12px; margin: 0px 18px 0px 20px;">Type "delete" to confirm </div>
-              <div id="delete-text" class="flex-column"><input type="text" class="delete-textinput"
-                  [(ngModel)]="deleteText"></div>
+              <div id="delete-text" class="flex-column"><input type="text" #deleteInput class="delete-textinput"
+                  [(ngModel)]="deleteText">{{ deleteInput.focus() }}</div>
             </div>
 
             <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">

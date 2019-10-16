@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, InputChipItem } from '../chip/ChipComponent';
@@ -67,6 +67,8 @@ export class ChipWbsBoxComponent {
   // Shortcuts
   private inputId: string;
 
+  @ViewChild('inputElem', { static: false }) inputElem: ElementRef;
+
   constructor(private changeDetectionRef: ChangeDetectorRef) {
     this.textInput = new TextInputLogic();
     this.textInput.validatorBlur = () => this.validateNameBlur();
@@ -79,7 +81,7 @@ export class ChipWbsBoxComponent {
   }
 
   ngAfterViewInit() {
-    this.calculateWidth();
+    //this.calculateWidth();
   }
 
   ngAfterViewChecked() {
@@ -89,7 +91,7 @@ export class ChipWbsBoxComponent {
     this.setMarginBottom();
     this.setMarginBtm();
     this.setMarginBtmForError();
-    // this.calculateWidth();
+    this.calculateWidth();
     this.changeDetectionRef.detectChanges();
   }
 
@@ -135,7 +137,7 @@ export class ChipWbsBoxComponent {
     const item = this.items.mustFind(i => i.id == chipId);
     this.items.remove(item);
     this.placeHolderText();
-    this.calculateWidth();
+    //this.calculateWidth();
     this.checkClearDuplicateError();
 
     // Check duplicate among chips
@@ -182,7 +184,7 @@ export class ChipWbsBoxComponent {
     const item = this.items.mustFind(i => i.id == chipId);
     this.items.remove(item);
     this.placeHolderText();
-    this.calculateWidth();
+    //this.calculateWidth();
     this.checkClearDuplicateError();
 
     this.onEditCostCenterRemove.emit(item.id);
@@ -203,18 +205,31 @@ export class ChipWbsBoxComponent {
   }
 
   calculateWidth() {
-    let elem = document.getElementById(this.inputId) as HTMLInputElement;
-    if (!elem) return;
+    if (!this.inputElem) return;
 
-    if (this.textInput.hasValue) {
-      elem.style.width = elem.value.length + 5 + 'ch';
-    } else {
-      elem.style.width = 'auto';
+    if (this.items.length === 0) {
+      this.inputElem.nativeElement.style.width = '100%';
     }
+    else {
+      if (!this.inputElem.nativeElement.readOnly) {
+        this.inputElem.nativeElement.style.width = 'auto';
+        this.inputElem.nativeElement.style.minWidth = '30px';
 
-    if (this.items.length === 0 && elem.value.length === 0) {
-      elem.style.width = '100%';
+        setTimeout(() => {
+          this.inputElem.nativeElement.style.width = `calc(100% - ${this.inputElem.nativeElement.offsetLeft + 5}px)`;
+        });
+      }
+      else {
+        this.inputElem.nativeElement.style.width = '0px';
+        this.inputElem.nativeElement.style.minWidth = '0px';
+      }
     }
+  }
+
+  onInputDivFocus() {
+    if (!this.inputElem) return;
+
+    this.inputElem.nativeElement.focus();
   }
 
   addingCostCenter() {
@@ -277,7 +292,7 @@ export class ChipWbsBoxComponent {
       this.addingCostCenter();
     }
 
-    this.calculateWidth();
+    //this.calculateWidth();
     event.preventDefault();
   }
 
@@ -296,6 +311,26 @@ export class ChipWbsBoxComponent {
     this.setReadOnlyOnFocusIEFix(true);
     this.textInput.focused = true;
     this.onFocusEvent.emit();
+    this.setInputWidth();
+  }
+
+  setInputWidth() {
+    if (!this.inputElem) return;
+
+    this.inputElem.nativeElement.style.minWidth = '30px';
+
+    if (this.items.length === 0) {
+      this.inputElem.nativeElement.style.width = '100%';
+      return;
+    }
+
+    if (this.textInput.focused && !this.inputElem.nativeElement.readOnly) {
+      this.inputElem.nativeElement.style.width = `calc(100% - ${this.inputElem.nativeElement.offsetLeft + 5}px)`;
+    }
+    else {
+      this.inputElem.nativeElement.style.width = '0px';
+      this.inputElem.nativeElement.style.minWidth = '0px';
+    }
   }
 
   onFocusOut() {
@@ -318,6 +353,7 @@ export class ChipWbsBoxComponent {
 
     if (!this.textInput.hasError) {
       this.textInput.focused = false;
+      this.setInputWidth();
     }
     this.onFocusOutEvent.emit();
   }
@@ -380,7 +416,7 @@ export class ChipWbsBoxComponent {
     } else if (event.keyCode !== Key.Tab) {
     }
 
-    this.calculateWidth();
+    //this.calculateWidth();
   }
 
   private simulateTabToNextInputControl(activeElement: HTMLInputElement): boolean {

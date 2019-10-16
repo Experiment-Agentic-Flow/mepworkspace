@@ -3,17 +3,17 @@ import { SearchItemComponent } from './search-item.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TicksheetService, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { ItemDetailsComponent } from '../../components/item-details/item-details.component';
 import { DevExtremeModule } from 'devextreme-angular';
+import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
   let fixture: ComponentFixture<SearchItemComponent>;
 
   const ticksheetService: TicksheetService = <any>{
-    get onItemToSearch() {
+    get onItemToSearch$() {
       return of();
     },
     searchBuildingData() {
@@ -40,6 +40,11 @@ describe('SearchItemComponent', () => {
   @Component({ selector: 'mep-data-grid', template: '' })
   class DataGridStubComponent {}
 
+  @Component({ selector: 'mep-item-details', template: '' })
+  class ItemDetailsStubComponent {
+    @Input() selectedItemDetails;
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, DevExtremeModule, FeatureToggleModule],
@@ -48,9 +53,8 @@ describe('SearchItemComponent', () => {
         SearchStubComponent,
         SearchButtonsStubComponent,
         DataGridStubComponent,
-        ItemDetailsComponent
+        ItemDetailsStubComponent
       ],
-
       providers: [
         { provide: TicksheetService, useFactory: () => ticksheetService },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
@@ -84,5 +88,15 @@ describe('SearchItemComponent', () => {
 
     expect(itemDetailsComponent).toBeDefined();
     expect(itemDetailsComponent).not.toBe(null);
+  });
+
+  it('should set selectedItemDetails when showItemDetailsis called ', () => {
+    expect(component.selectedItemDetails).toBeUndefined;
+
+    const intialItem: LuckinsFittingViewModel = <any>{ tSIItemCode: 'code123' };
+    component.showItemDetails(intialItem);
+
+    expect(component.selectedItemDetails).toBeDefined();
+    expect(component.selectedItemDetails).toEqual(intialItem);
   });
 });
