@@ -1,7 +1,7 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, ViewChild } from '@angular/core';
-import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel, LicenseFacade, FeatureToggleData } from '@hcworkspace/persist';
+import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel, LicenseFacade } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { map, takeWhile, take } from "rxjs/operators";
@@ -42,12 +42,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number;
-  isUkFlag: boolean;
-  
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) { 
-    this.licenseFacade.isUkLicenseFlag$.pipe(     
-      take(1))
-      .subscribe(flag => this.isUkFlag = flag);
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
   }
 
   ngOnInit() {
@@ -168,13 +163,8 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
       e.event.preventDefault();
     }
   }
-
-  onContentReady(e) {  
-    if (this.isUkFlag) {
-      this.dataGrid.instance.columnOption("tax", "visible", false);
-      this.dataGrid.instance.columnOption("overhead", "visible", false);
-    }
-    
+  
+  onContentReady(e) {     
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
@@ -195,6 +185,16 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
+  ngAfterViewInit() {
+    this.licenseFacade.isUkLicenseFlag$.pipe(     
+      take(1))
+      .subscribe(isUkFlag => {
+        if (isUkFlag) {
+          this.dataGrid.instance.columnOption("tax", "visible", false);
+          this.dataGrid.instance.columnOption("overhead", "visible", false);
+        }
+    });
+  }
 }
 
 
