@@ -10,6 +10,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
+import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
   beforeEach(() => {
@@ -22,7 +23,8 @@ describe('AppComponent', () => {
         SharedErrorModule,
         PsProductSelectorShellModule
       ],
-      declarations: [AppComponent]
+      declarations: [AppComponent],
+      providers: [{ provide: 'msdsApiUrl', useValue: environment.apiUrl }]
     }).compileComponents();
   });
 
@@ -41,5 +43,4 @@ describe('AppComponent', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app.title).toEqual('productselector');
   });
-
 });
