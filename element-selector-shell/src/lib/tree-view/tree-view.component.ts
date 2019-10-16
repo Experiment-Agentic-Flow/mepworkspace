@@ -21,7 +21,7 @@ import {
   textBoxId,
   treeViewItem,
   selectedClassName
-} from 'libs/es/util/src/lib/util-data';
+} from '@contentselectorworkspacenew/es/util';
 
 @Component({
   selector: 'app-tree-view',
