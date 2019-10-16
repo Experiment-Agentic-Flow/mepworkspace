@@ -28,7 +28,6 @@ import { reducerIssueUI } from './+state/issue-ui.reducers';
     HttpClientModule,
     EffectsModule.forFeature([IssueUIEffects]),
     StoreModule.forFeature('IssueUi', reducerIssueUI),
-    EffectsModule.forRoot([IssueUIEffects]),
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
@@ -42,11 +41,33 @@ import { reducerIssueUI } from './+state/issue-ui.reducers';
 })
 
 export class SharedIssueUiModule {
-  public static forRoot(issueController: Type<IssueController>): ModuleWithProviders {
-    return {
+  /**
+   * Creates the issue-ui module
+   * @param issueController IssueController to use for callbacks
+   * @param includeNgrxRootModules Should the root ngrx StoreModule and EffectsModule be included in the result
+   * @returns ModuleWithProviders array with the SharedIssueUiModule and optionally the ngrx store/effects root module
+   */
+  public static forRoot(issueController: Type<IssueController>, includeNgrxRootModules: boolean): ModuleWithProviders[] {
+    const moduleWithProviders: ModuleWithProviders[] = [];
+
+    if (includeNgrxRootModules) {
+      moduleWithProviders.push(EffectsModule.forRoot([]));
+      moduleWithProviders.push(StoreModule.forRoot({}, {
+        runtimeChecks: {
+          strictStateImmutability: true,
+          strictActionImmutability: true,
+          strictStateSerializability: true,
+          strictActionSerializability: true,
+        }
+      }));
+    }
+
+    moduleWithProviders.push({
       ngModule: SharedIssueUiModule,
       providers: [{provide: IssueController , useClass: issueController}]
-    };
+    });
+
+    return moduleWithProviders;
   }
 }
 
