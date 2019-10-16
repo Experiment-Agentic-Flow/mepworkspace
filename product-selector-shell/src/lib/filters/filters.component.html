@@ -55,16 +55,18 @@
     <div class="filter-label">{{ 'diameters' | translate }}</div>
     <div>
       <dx-select-box
-        [dataSource]="diameters"
+        [dataSource]="groupedDiameters"
         placeholder="{{ 'search/select' | translate }}"
         showClearButton="true"
         noDataText="No results"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
-        [searchExpr]="searchExprOption"
         [searchTimeout]="searchTimeoutOption"
         [minSearchLength]="minSearchLengthOption"
         (onValueChanged)="selectDiameter($event)"
+        [grouped]="true"
+        displayExpr="value"
+        valueExpr="sortingValue"
       ></dx-select-box>
     </div>
   </div>

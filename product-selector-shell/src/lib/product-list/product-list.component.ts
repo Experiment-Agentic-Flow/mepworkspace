@@ -7,7 +7,7 @@ import {
   DataAccessMsdsService,
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import * as util from 'libs/ps/util/src/lib/util-data';
+import * as util from '@contentselectorworkspacenew/ps/util';
 import { Product } from 'libs/ps/util/src/lib/models/product';
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
