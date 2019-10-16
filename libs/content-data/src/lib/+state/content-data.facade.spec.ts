@@ -8,7 +8,6 @@ import { FittingDataFilter, ContentDataService, contentDataQuery } from '@hcwork
 import { of } from 'rxjs/internal/observable/of';
 import { take } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
-import { EstimateSelected } from '@hcworkspace/persist';
 
 describe('ContentDataFacade', () => {
   const initialState: ContentDataState = {
