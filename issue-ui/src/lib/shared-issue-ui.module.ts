@@ -13,12 +13,12 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { IssueController } from './controllers/issue-controller';
 import { EffectsModule } from '@ngrx/effects';
 import { IssueUIEffects } from './+state/issue-ui.effects';
 import { StoreModule } from '@ngrx/store';
 import { reducerIssueUI } from './+state/issue-ui.reducers';
+import { LocalTranslateLoader } from './services/local-translate-loader';
 
 @NgModule({
   imports: [
@@ -31,15 +31,14 @@ import { reducerIssueUI } from './+state/issue-ui.reducers';
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
-        useFactory: HttpLoaderFactory,
-        deps: [HttpClient]
+        useFactory: LocalTranslateLoaderFactory,
+        deps: []
       }
     })
   ],
   declarations: [FooterComponent, HeaderComponent, IssueOverviewComponent, IssueUiComponent],
   exports: [IssueUiComponent]
 })
-
 export class SharedIssueUiModule {
   /**
    * Creates the issue-ui module
@@ -71,6 +70,6 @@ export class SharedIssueUiModule {
   }
 }
 
-export function HttpLoaderFactory(http: HttpClient): TranslateHttpLoader {
-  return new TranslateHttpLoader(http, 'assets/i18n/', '.json');
+export function LocalTranslateLoaderFactory(): LocalTranslateLoader {
+  return new LocalTranslateLoader();
 }
