@@ -1,7 +1,7 @@
 <!-- ValidateDataBlur has problem referencing comboBoxCostType which is undefined yet: -->
 <div>
-  <div class="row align-items-center pl-2 pr-2 ml-0" style="padding-bottom: 6px;">
-    <div class="col-auto" style="width:80px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
+  <div class="row align-items-center pl-2 pr-2 text-center" style="padding-bottom: 6px;">
+    <div class="col-auto" style="width:80px; font-size: 24px;">
       <i class="ticons ticons-chevron_down"></i>
     </div>
     <div class="col">
@@ -28,18 +28,18 @@
           </text-input>
         </div>
         <div class="col-2 pl-2">
-          <div style="height: 38px;">
+          <div style="height: 37px;">
             <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
             <combo-box #comboBoxUnitType [id]="'unit-type'"  [userOption]="false" [isSelected]="true" [includeMagicLabel]="false" bind-placeHolder="'Select a type...'"
-              icon="wizard:chevrondown" [source]="type" [disabled]="false" [cssBorderBottom]="borderBottom">
+              icon="wizard:chevrondown" [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="type" [disabled]="false"  textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
             </combo-box>
           </div>
         </div>
         <div class="col-2 pl-2">
-          <div style="height: 38px;">
+          <div style="height: 37px;">
             <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
             <combo-box #comboBoxUnitSystem [id]="'unit-system'" [userOption]="false" [isSelected]="true" [includeMagicLabel]="false" bind-placeHolder="'Select a type...'"
-              icon="wizard:chevrondown" [source]="type" [disabled]="false" [cssBorderBottom]="borderBottom">
+              icon="wizard:chevrondown" [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="type" [disabled]="false"  textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
             </combo-box>
           </div>
         </div>
