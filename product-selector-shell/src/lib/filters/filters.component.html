@@ -67,7 +67,7 @@
     <div class="dx-field-value">
       <dx-select-box
         #diameter
-        [dataSource]="diameters"
+        [dataSource]="groupedDiameters"
         placeholder="{{ 'search/select' | translate }}"
         (onInput)="inputValueChangeforDiameter($event)"
         noDataText="{{ 'noResults' | translate }}"
@@ -76,10 +76,12 @@
         (onFocusIn)="openList(diameter)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
-        [searchExpr]="searchExprOption"
         [searchTimeout]="searchTimeoutOption"
         [minSearchLength]="minSearchLengthOption"
         (onValueChanged)="selectDiameter($event)"
+        [grouped]="true"
+        displayExpr="value"
+        valueExpr="sortingValue"
       ></dx-select-box>
     </div>
   </div>
