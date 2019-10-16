@@ -10,6 +10,7 @@ export class MyGlobals {
     static newItemCode = ""
     static firstUserRoleUserPage = ""
     static firstUserNameUsersPage = ""
+    static costRowFieldLabel = ""
     static wbsChipsList = new Array();
     static itemsList = new Array();
     static availableWBSTablesList = new Array();
@@ -24,12 +25,16 @@ export class MyGlobals {
     static projectsList = new Array();
     static moreDropDownListSLT = new Array();
     static costLibrariesList = new Array();
+    static cCenterChipList = new Array();
+    static panelcCenterChipList = new Array();
+    static editedCLName = "";
     static retrievedSystemTime = "";
     static subtractedSysTime = "";
     static addedSysTime = "";
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
     static costCategoryListItems = new Array();
+    static costCategoryDropDownList = new Array();
     static ccCountAfterAdditionDeletion: number;
     static ItemRowCountAfterAdditionDeletionDuplication: number;
     static ItemRowCountBeforeAdditionDeletionDuplication: number;
@@ -37,6 +42,8 @@ export class MyGlobals {
     static ccCountBeforeAdditionDeletion: number;
     static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
     static costCategoryRowCountAfterAdditionDeletionDuplication: number;
+    static costCenterChipCountBeforeAdditionDeletion: number;
+    static costCenterChipCountAfterAdditionDeletion: number;
     static clTileCountBeforeCreationDeletion: number;
     static clTileCountAfterCreationDeletion: number;
     static costCategoryName = "";
