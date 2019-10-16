@@ -31,6 +31,10 @@
         border: 1px solid $col_trimble_blue_light;
       }
 
+      &.dx-state-focused:not(.dx-dropdowneditor-active) {
+        border: 1px solid $col_trimble_blue_mid;
+      }
+
       &.dx-dropdowneditor-active {
         border: 1px solid;
         border-top-color: $col_trimble_blue_mid;
