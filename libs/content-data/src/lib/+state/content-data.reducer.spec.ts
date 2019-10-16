@@ -45,7 +45,7 @@ describe('ContentData Reducer', () => {
       expect(result.itemDetailsLoaded).toBe(false);
     });
 
-    it('should set itemDetailsLoaded to true from clearSelectedId', () => {
+    it('should set selectedId to null from clearSelectedId', () => {
       const action = new ClearSelectedId();
       const state = { list: [], showSearchResults: true, loaded: true, selectedId: 'itemId' };
 
@@ -54,7 +54,7 @@ describe('ContentData Reducer', () => {
       expect(result.selectedId).toBe(null);
     });
 
-    it('should return the itemDetails and set selectedId to null form ItemDetailsLoaded', () => {
+    it('should return the itemDetails and set itemDetailsLoaded to true from ItemDetailsLoaded ', () => {
       const itemDetailsExpected: LuckinsFittingViewModel = <any>{};
       const action = new ItemDetailsLoaded(itemDetailsExpected);
       const state = { list: [], showSearchResults: true, loaded: true, selectedId: 'itemId' };

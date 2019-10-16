@@ -68,10 +68,10 @@ describe('ContentDataFacade', () => {
   });
 
   it('selectedContentId$ should return the selectedContentId$', () => {
-    const SELECTED_ID = '12345';
+    const selectedId = '12345';
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contentDataQuery.getSelectedId) {
-        return of(SELECTED_ID);
+        return of(selectedId);
       }
       return EMPTY;
     });
@@ -86,7 +86,7 @@ describe('ContentDataFacade', () => {
     facade.selectedContentId$.subscribe(selectedId => {
       emits.push(selectedId);
     });
-    expect(emits).toEqual([SELECTED_ID]);
+    expect(emits).toEqual([selectedId]);
   });
 
   it('allContentData$ should return the allContentData$', () => {
@@ -194,10 +194,10 @@ describe('ContentDataFacade', () => {
   });
 
   it('itemDetails$ should return the itemDetails$', () => {
-    const ITEM_DETAILS: LuckinsFittingViewModel = <any>{};
+    const itemDetails: LuckinsFittingViewModel = <any>{};
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contentDataQuery.getItemDetails) {
-        return of(ITEM_DETAILS);
+        return of(itemDetails);
       }
       return EMPTY;
     });
@@ -213,7 +213,7 @@ describe('ContentDataFacade', () => {
       emits.push(itemDetails);
     });
 
-    expect(emits).toEqual([ITEM_DETAILS]);
+    expect(emits).toEqual([itemDetails]);
   });
 
   it('clearSelectedId should dispatch a ClearSelectedId action', () => {

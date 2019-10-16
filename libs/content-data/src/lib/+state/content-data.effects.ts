@@ -17,31 +17,39 @@ import { of } from 'rxjs';
 export class ContentDataEffects {
   @Effect()
   loadContentData$ = this.actions$.pipe(
-    ofType(ContentDataActionTypes.LoadContentData, ContentDataActionTypes.ClearContentData),
-    map((action: LoadContentData | ClearContentData) => action),
-    switchMap(action => action.type ===  ContentDataActionTypes.ClearContentData ? of() :
-      this.contentDataService.getContentData(action.payload).pipe(
-        take(1),
-        map(data => {
-          return new ContentDataLoaded(data);
-        }),
-        catchError(error => of(new ContentDataLoadError(error)))
-      )
+    ofType<LoadContentData | ClearContentData>(
+      ContentDataActionTypes.LoadContentData,
+      ContentDataActionTypes.ClearContentData
+    ),
+    switchMap(action =>
+      action.type === ContentDataActionTypes.ClearContentData
+        ? of()
+        : this.contentDataService.getContentData(action.payload).pipe(
+            take(1),
+            map(data => {
+              return new ContentDataLoaded(data);
+            }),
+            catchError(error => of(new ContentDataLoadError(error)))
+          )
     )
   );
 
   @Effect()
   loadItemDetails$ = this.actions$.pipe(
-    ofType(ContentDataActionTypes.LoadItemDetails, ContentDataActionTypes.ClearContentData),
-    map((action: LoadItemDetails | ClearContentData) => action),
-    switchMap(action => action.type ===  ContentDataActionTypes.ClearContentData ? of() :
-      this.contentDataService.getItemDetails(action.payload).pipe(
-        take(1),
-        map(data => {
-          return new ItemDetailsLoaded(data);
-        }),
-        catchError(error => of(new ContentDataLoadError(error)))
-      )
+    ofType<LoadItemDetails | ClearContentData>(
+      ContentDataActionTypes.LoadItemDetails,
+      ContentDataActionTypes.ClearContentData
+    ),
+    switchMap(action =>
+      action.type === ContentDataActionTypes.ClearContentData
+        ? of()
+        : this.contentDataService.getItemDetails(action.payload).pipe(
+            take(1),
+            map(data => {
+              return new ItemDetailsLoaded(data);
+            }),
+            catchError(error => of(new ContentDataLoadError(error)))
+          )
     )
   );
 

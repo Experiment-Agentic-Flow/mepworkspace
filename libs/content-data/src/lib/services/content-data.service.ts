@@ -20,7 +20,7 @@ export class ContentDataService {
     private ticksheetService: TicksheetService,
     private luckinsSearchService: LuckinsSearchService,
     private contentDataStateService: StateService,
-    private logsFacade: LogsFacade,
+    private logsFacade: LogsFacade
   ) {}
 
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
@@ -73,14 +73,7 @@ export class ContentDataService {
   }
 
   showItemDetails(status: boolean) {
-    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUkLicense => {
-      if (isUkLicense) {
-        this.showItemDetailsSource.next(status);
-      } else {
-        //we don't have details panel for US
-        this.showItemDetailsSource.next(!status);
-      }
-    }, catchError(this.handleError('setItemEntryId', null)));
+    this.showItemDetailsSource.next(status);
   }
 
   showDetailsSpinner(status: boolean) {

@@ -45,7 +45,7 @@ describe('SearchButtonsComponent', () => {
     get showItemDetails$() {
       return of(true);
     },
-    showDetailsSpinner(){
+    showDetailsSpinner() {
       return;
     }
   };
@@ -175,5 +175,21 @@ describe('SearchButtonsComponent', () => {
 
     expect(component.btnSelectItem).toBeDefined();
     expect(component.btnSelectItem.disabled).toBe(true);
+  });
+
+  it('should reset the data when resetData is called', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const clearContentDataSpy = spyOn(facade, 'clearContentData');
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+    const showDetailsSpinner = spyOn(service, 'showDetailsSpinner');
+
+    component.resetData();
+
+    expect(clearContentDataSpy).toHaveBeenCalled();
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+    expect(showDetailsSpinner).toHaveBeenCalledWith(false);
+    expect(component.btnSelectItem.disabled).toEqual(true);
   });
 });
