@@ -156,6 +156,7 @@ describe('System Level Table', () => {
 
   it('Crate a new WBS from system lavel tables', () => {
     wbsCreationWizard.createNewWBS();
+    wbsCreationWizard.createButton.click();
   })
 
   it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
