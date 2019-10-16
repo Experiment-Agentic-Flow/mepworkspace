@@ -193,7 +193,7 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   toggleOnline(event) {
-    this.wbsType.isOnline = event.checked;
+    this.wbsType.isOnline = event;
     this.saveSettings();
   }
 
