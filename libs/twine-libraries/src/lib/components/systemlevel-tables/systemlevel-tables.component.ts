@@ -99,7 +99,7 @@ export class SystemlevelTablesComponent implements OnInit {
     private readonly router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryService: CostLibraryService
-  ) {}
+  ) { }
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
       if (data && data.length > 0) {
@@ -249,8 +249,16 @@ export class SystemlevelTablesComponent implements OnInit {
 
   confirmOk() {
     if (this.deleteWbsTypeDto) {
-      this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id);
-      this.deleteWbsTypeDto = null;
+
+      this.costLibraryService.checkWbsTypeIsInUse(this.deleteWbsTypeDto.id).subscribe(inUse => {
+        if (inUse) {
+          this.showCantDeleteModal();
+        } else {
+          this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id);
+        }
+
+        this.deleteWbsTypeDto = null;
+      });
     }
   }
 
