@@ -10,12 +10,10 @@ import { of } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { FormsModule } from '@angular/forms';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
-    return of([]);
-  },
-  get error$() {
     return of([]);
   },
   clearSelectedWbsTypes() {},
@@ -36,7 +34,7 @@ describe('SystemlevelTablesComponent', () => {
         HttpClientModule,
         StoreModule.forRoot({})
       ],
-      providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
+      providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }, {provide: CostLibraryService}]
     }).compileComponents();
   }));
 

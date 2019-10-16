@@ -74,7 +74,7 @@
               </div>
             </div>
             <div *ngIf="x.type === 'wbs'" class="col-auto" style="background-color:#F9F9FB; padding-top: 8px">
-              <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y)"></more-menu>
+              <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y, deleteInput)"></more-menu>
             </div>
             <!-- Modal based on bootstrap's -->
             <div class="modal" id="cantDeleteModal{{y.id}}">
@@ -98,7 +98,7 @@
                   <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">
                     <primary-button text="CANCEL" (onButton)="hideDeletePopup()" isButtonMedium="true"
                       isColorChanged="true" width="112px" height="32px" borderRadius="2px"></primary-button>
-                    <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteWbsType(y)"
+                    <primary-button text="DELETE" [disabled]="deleteText.toLowerCase() !== 'delete'" (onButton)="deleteWbsType(y)"
                       isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
                   </div>
                 </div>

@@ -10,6 +10,7 @@ import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TwineCommon } from '../../utils/common/common';
 import * as $ from 'jquery';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -21,11 +22,11 @@ export class SystemlevelTablesComponent implements OnInit {
   @ViewChild('scroll', { static: false }) set setScrollContainer(value: ElementRef) {
     if (value) {
       this.myScrollContainer = value;
-      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener("scroll", this.onScroll);
+      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener('scroll', this.onScroll);
       this.resetToSelectedWbs();
     }
   }
-  @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
+
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
     systemWbses: null
@@ -36,7 +37,13 @@ export class SystemlevelTablesComponent implements OnInit {
   wbsType: WbsTypeDto;
   moreMenuItems: DropdownItem[] = [];
   getElementText = LocalizationManager.getElementText;
-  deleteText: string = '';
+  _deleteText: string = '';
+  get deleteText(): string {
+    return this._deleteText.trim();
+  }
+  set deleteText(value: string) {
+    this._deleteText = value;
+  }
 
   libraryTypes: LibraryType[] = [
     {
@@ -93,7 +100,8 @@ export class SystemlevelTablesComponent implements OnInit {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade
+    private systemWbsesFacade: SystemwbsesFacade,
+    private costLibraryService: CostLibraryService
   ) {}
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
@@ -120,15 +128,8 @@ export class SystemlevelTablesComponent implements OnInit {
               this.isResetedToSelectedRow = false;
               this.resetToSelectedWbs();
             }
-          })
+          });
         }
-      }
-    });
-
-    this.systemWbsesFacade.error$.subscribe(error => {
-      if (error != null) {
-        $(this._keyCantRemoveModal).show();
-        this.systemWbsesFacade.clearSelectedWbsTypes();
       }
     });
 
@@ -202,8 +203,7 @@ export class SystemlevelTablesComponent implements OnInit {
             }
           });
         }
-      }
-      else {
+      } else {
         let element = document.getElementById(ltype.type);
 
         if (element) {
@@ -229,7 +229,7 @@ export class SystemlevelTablesComponent implements OnInit {
 
     return available;
   }
-  moreClicked(key: string, wbsType: WbsTypeDto) {
+  moreClicked(key: string, wbsType: WbsTypeDto, deleteInput: HTMLElement) {
     if (key == WbsMoreKeys.statusOnline || key == WbsMoreKeys.statusOffline) {
       wbsType.isOnline = !wbsType.isOnline;
       var wdto = { id: wbsType.id, IsOnline: wbsType.isOnline };
@@ -239,7 +239,7 @@ export class SystemlevelTablesComponent implements OnInit {
     }
 
     if (key == WbsMoreKeys.deleteWbsType) {
-      this.showDeletePopup(wbsType);
+      this.showDeletePopup(wbsType, deleteInput);
     }
   }
 
@@ -247,13 +247,13 @@ export class SystemlevelTablesComponent implements OnInit {
   private readonly _keyCantRemoveModal = '#cantRemoveModal';
 
   //To display popup
-  showDeletePopup(wbsType: WbsTypeDto) {
+  showDeletePopup(wbsType: WbsTypeDto, deleteInput: HTMLElement) {
     this._keyCantDeleteModal = '#cantDeleteModal';
     this._keyCantDeleteModal = this._keyCantDeleteModal + wbsType.id;
     $(this._keyCantDeleteModal).show();
     setTimeout(() => {
-      if (this.deleteInput) {
-        this.deleteInput.nativeElement.focus();
+      if (deleteInput) {
+        deleteInput.focus();
       }
     });
   }
@@ -262,13 +262,6 @@ export class SystemlevelTablesComponent implements OnInit {
   hideDeletePopup() {
     $(this._keyCantDeleteModal).hide();
     this.value = '';
-  }
-
-  //Enable or disable delete button in the popup
-  get deleteButtonDisabled() {
-    // TODO: LOC
-    if (this.value == 'delete') return false;
-    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '') return true;
   }
 
   // To hold value from inputs
@@ -286,7 +279,13 @@ export class SystemlevelTablesComponent implements OnInit {
   //Deleting Wbs Type
   deleteWbsType(wbsType: WbsTypeDto) {
     if (this.deleteText.toLowerCase() == 'delete') {
-      this.systemWbsesFacade.deleteWbsType(wbsType.id);
+      this.costLibraryService.checkWbsTypeIsInUse(wbsType.id).subscribe(inUse => {
+        if (inUse) {
+          $(this._keyCantRemoveModal).show();
+        } else {
+          this.systemWbsesFacade.deleteWbsType(wbsType.id);
+        }
+      });
       this.deleteText = '';
     }
     this.hideDeletePopup();
