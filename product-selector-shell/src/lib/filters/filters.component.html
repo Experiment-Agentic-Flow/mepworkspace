@@ -1,8 +1,9 @@
 <div class="dx-fieldset filters-container">
-  <div class="dx-field">
-    <div class="filter-label">{{ 'search' | translate }}</div>
-    <div>
+  <div class="dx-field margin-bt-4">
+    <div class="dx-field-label">{{ 'search' | translate }}</div>
+    <div class="dx-field-value">
       <dx-text-box
+        class="input"
         placeholder="{{ 'search' | translate }}"
         valueChangeEvent="keyup"
         (onValueChanged)="onSearch($event)"
@@ -10,16 +11,22 @@
       ></dx-text-box>
     </div>
   </div>
-  <div class="dx-field">
-    <div class="filter-label">{{ 'categories' | translate }}</div>
-    <div>
+  <div class="dx-field margin-bt-4">
+    <div class="dx-field-label">{{ 'categories' | translate }}</div>
+    <div class="dx-field-value">
       <dx-select-box
+        #category
+        class="input"
+        id="categoriesClearButton"
         [dataSource]="categories"
         valueExpr="id"
         displayExpr="name"
         placeholder="{{ 'search/select' | translate }}"
+        (onInput)="inputValueChangeforCategories($event)"
+        noDataText="{{ 'noResults' | translate }}"
         showClearButton="true"
-        noDataText="No results"
+        (onClosed)="resetSearchTextOnCloseDropdownCategories()"
+        (onFocusIn)="openList(category)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
@@ -29,15 +36,20 @@
       ></dx-select-box>
     </div>
   </div>
-  <div class="dx-field">
-    <div class="filter-label">{{ 'manufacturers' | translate }}</div>
-    <div>
+  <div class="dx-field margin-bt-4">
+    <div class="dx-field-label">{{ 'manufacturers' | translate }}</div>
+    <div class="dx-field-value">
       <dx-tag-box
+        #manufacturer
         [dataSource]="manufacturers"
         displayExpr="name"
         valueExpr="id"
         placeholder="{{ 'search/select' | translate }}"
-        noDataText="No results"
+        (onInput)="inputValueChangeforManufacturer($event)"
+        noDataText="{{ 'noResults' | translate }}"
+        showClearButton="true"
+        (onClosed)="resetSearchTextOnCloseDropdownManufacturers()"
+        (onFocusIn)="openList(manufacturer)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
@@ -46,19 +58,22 @@
         [multiline]="true"
         [showSelectionControls]="true"
         [showDropDownButton]="true"
-        [showClearButton]="true"
         (onValueChanged)="selectManufacturers($event)"
       ></dx-tag-box>
     </div>
   </div>
-  <div class="dx-field">
-    <div class="filter-label">{{ 'diameters' | translate }}</div>
-    <div>
+  <div class="dx-field margin-bt-4">
+    <div class="dx-field-label">{{ 'diameters' | translate }}</div>
+    <div class="dx-field-value">
       <dx-select-box
+        #diameter
         [dataSource]="diameters"
         placeholder="{{ 'search/select' | translate }}"
+        (onInput)="inputValueChangeforDiameter($event)"
+        noDataText="{{ 'noResults' | translate }}"
         showClearButton="true"
-        noDataText="No results"
+        (onClosed)="resetSearchTextOnCloseDropdownDiameters()"
+        (onFocusIn)="openList(diameter)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
