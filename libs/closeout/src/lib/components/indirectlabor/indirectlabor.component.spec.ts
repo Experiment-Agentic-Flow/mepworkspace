@@ -4,7 +4,6 @@ import { IndirectlaborComponent } from './indirectlabor.component';
 import { CloseoutFacade, LaborPayloadModel, IndirectLaborCrewItemModel, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 class  LaborMock implements LaborPayloadModel {
   id: string;      estimateId: string;
@@ -82,7 +81,7 @@ describe('IndirectlaborComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ IndirectlaborComponent ],
-      imports: [DevextremeTestDoublesModule, FeatureToggleModule],
+      imports: [DevextremeTestDoublesModule],
       providers: [IndirectlaborComponent,
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
         {provide: LicenseFacade, useFactory: () => licenseFacadeStub}
@@ -94,6 +93,11 @@ describe('IndirectlaborComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(IndirectlaborComponent);
     component = fixture.componentInstance;
+    component.dataGrid = <any>{
+      instance: {
+        columnOption: jasmine.createSpy('columnOption')
+      }
+    };
     fixture.detectChanges();
   });
 
@@ -353,48 +357,20 @@ describe('IndirectlaborComponent', () => {
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
 
-  describe('onContentReady', () => {
+  describe('ngAfterViewInit', () => {
     it('should hide "Burden" column for UK license', () => {
-      const subject: IndirectlaborComponent = TestBed.get(IndirectlaborComponent);
-      subject.dataGrid = <any>{ instance:
-      {
-        columnOption: jasmine.createSpy('columnOption'),
-        totalCount: jasmine.createSpy('totalCount')}
-      };
-
-      subject.onContentReady("arg");
-
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
     });
 
     it('should hide "Fringe" column for UK license', () => {
-      const subject: IndirectlaborComponent = TestBed.get(IndirectlaborComponent);
-      subject.dataGrid = <any>{ instance:
-      {
-        columnOption: jasmine.createSpy('columnOption'),
-        totalCount: jasmine.createSpy('totalCount')}
-      };
-
-
-      subject.onContentReady("arg");
-
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
     });
 
     it('should hide "Hourly Cost" column for UK license', () => {
-      const subject: IndirectlaborComponent = TestBed.get(IndirectlaborComponent);
-      subject.dataGrid = <any>{ instance:
-      {
-        columnOption: jasmine.createSpy('columnOption'),
-        totalCount: jasmine.createSpy('totalCount')}
-      };
-
-      subject.onContentReady("arg");
-
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("hourlyCost", "visible", false);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("hourlyCost", "visible", false);
     });
 
     it('should display "Burden", "Fringe" and "Hourly Cost" columns for US license ', () => {
@@ -403,13 +379,14 @@ describe('IndirectlaborComponent', () => {
 
       fixture = TestBed.createComponent(IndirectlaborComponent);
       component = fixture.componentInstance;
-      fixture.detectChanges();
 
-      component.dataGrid = <any>{ instance:
-      {
-        columnOption: jasmine.createSpy('columnOption'),
-        totalCount: jasmine.createSpy('totalCount')}
+      component.dataGrid = <any>{
+        instance: {
+          columnOption: jasmine.createSpy('columnOption')
+        }
       };
+
+      fixture.detectChanges();
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
