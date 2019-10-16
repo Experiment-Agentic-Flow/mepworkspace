@@ -3,10 +3,10 @@
  */
 
 import { async, TestBed } from '@angular/core/testing';
-import { SharedIssueUiModule, HttpLoaderFactory } from './shared-issue-ui.module';
+import { SharedIssueUiModule, LocalTranslateLoaderFactory } from './shared-issue-ui.module';
 import { HttpClient } from '@angular/common/http';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { IssueController } from './controllers/issue-controller';
+import { LocalTranslateLoader } from './services/local-translate-loader';
 
 describe('SharedIssueUiModule', () => {
   beforeEach(async(() => {
@@ -21,27 +21,34 @@ describe('SharedIssueUiModule', () => {
 
   it('test HTTPLoadFactory method', () => {
     const httpClient: HttpClient = new HttpClient(null);
-    const expectedTranslateLoader = new TranslateHttpLoader(
-      httpClient,
-      'assets/i18n/',
-      '.json'
-    );
+    const expectedTranslateLoader = new LocalTranslateLoader();
 
-    const translateLoader = HttpLoaderFactory(httpClient);
+    const translateLoader = LocalTranslateLoaderFactory();
 
     expect(translateLoader).toEqual(expectedTranslateLoader);
 
   });
 
-  it('Test forRoot method', () => {
+  it('Test forRoot method with ngrx root', () => {
     const expected = {
       ngModule: SharedIssueUiModule,
       providers: [{ provide: IssueController, useClass: IssueControllerMock }]
     };
 
-    const actual = SharedIssueUiModule.forRoot(IssueControllerMock);
+    const actual = SharedIssueUiModule.forRoot(IssueControllerMock, true);
 
-    expect(actual).toEqual(expected);
+    expect(actual[2]).toEqual(expected);
+  });
+
+  it('Test forRoot method without ngrx root', () => {
+    const expected = {
+      ngModule: SharedIssueUiModule,
+      providers: [{ provide: IssueController, useClass: IssueControllerMock }]
+    };
+
+    const actual = SharedIssueUiModule.forRoot(IssueControllerMock, false);
+
+    expect(actual[0]).toEqual(expected);
   });
 
   class IssueControllerMock extends IssueController {

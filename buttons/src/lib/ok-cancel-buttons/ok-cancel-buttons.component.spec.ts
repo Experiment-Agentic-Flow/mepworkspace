@@ -51,7 +51,7 @@ describe('OkCancelButtonsComponent', () => {
   });
 
   using
-    .cases([null, 'Flowpath', 'draw'], [null, null, 'place'])
+    .cases([null, 'flowpath', 'draw'], [null, null, 'place'])
     .it('1', (trimbleID, category, expectedResult) => {
       UserConfig.trimbleId = trimbleID;
       UserConfig.category = category;
