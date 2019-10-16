@@ -1,4 +1,4 @@
-import { catchError, tap } from 'rxjs/operators';
+import { catchError, take } from 'rxjs/operators';
 import { GridColumn } from './../models/grid-column.model';
 import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
 import { Injectable } from '@angular/core';
@@ -41,9 +41,7 @@ export class ContentDataFacade {
   selectRowItem(itemId: string) {
     this.store.dispatch(new RowItemSelected(itemId));
     this.itemDetails$ = this.contentDataService.getItemDetails(itemId).pipe(
-      tap(data => {
-        return of(data);
-      }),
+      take(1),
       catchError(error => {
         of(this.store.dispatch(new ContentDataLoadError(error)));
         return EMPTY;
