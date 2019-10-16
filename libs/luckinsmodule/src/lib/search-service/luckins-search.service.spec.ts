@@ -119,8 +119,7 @@ describe('LuckinsSearchService', () => {
       const id = '100';
       const itemDetailsUri = config.luckinsURI + '/luckins/itemdetail/' + id;
 
-      const items = [];
-
+      let items = [];
       service.getItemDetails(id).subscribe(result => {
         items.push(result);
       });
