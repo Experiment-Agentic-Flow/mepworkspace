@@ -8,6 +8,11 @@ export enum LaborUnits {
   TrimbleLabor = "Trimble Labor"
 }
 
+export enum Currency {
+   USD = "USD",
+   GBP = "GBP"
+}
+
 export interface PhysicalDrawing {
   id: string;
   name: string;
@@ -30,6 +35,7 @@ export interface Estimate {
   priceUpdateAvailable: Boolean;
   datePriceUpdateAvailable: Date;
   physicalDrawings: PhysicalDrawing[];
+  currency: Currency;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -54,6 +60,7 @@ export class EstimateViewModel implements Estimate {
   datePriceUpdateAvailable: Date;
   priceUpdateAvailable: Boolean;
   physicalDrawings: PhysicalDrawing[] = [];
+  currency: Currency;
 }
 
 export class DuplicateEstimateViewModel {

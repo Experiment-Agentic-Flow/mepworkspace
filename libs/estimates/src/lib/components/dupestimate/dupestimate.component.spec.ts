@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DupestimateComponent } from './dupestimate.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { DuplicateEstimateViewModel, EstimatesFacade, PersistConfigService, Estimate } from '@hcworkspace/persist';
+import { DuplicateEstimateViewModel, EstimatesFacade, PersistConfigService, Estimate, Currency } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { hot } from 'jasmine-marbles';
@@ -83,7 +83,8 @@ describe('DupestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
 
     const allEstimates = [est];
@@ -117,7 +118,8 @@ describe('DupestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
 
     const allEstimates = [est];
