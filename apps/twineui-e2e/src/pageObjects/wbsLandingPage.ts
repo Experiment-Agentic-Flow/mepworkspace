@@ -33,20 +33,21 @@ export class WBSLandingPage {
   fontIconChevron = element.all(by.css("div[id='ExpandCollapseIcon'] i"));
   descError = element(by.css("div[id='wbs-descError']"));
   codeError = element(by.css("div[id='wbs-codeError']"));
+  moreButton = element.all(by.id("Wbs-more-menuButton"));
 
   //Method to retrieve level row count before addition/deletion of cost center
   async retrieveLevelRowCountBeforeAdditionDeletion(): Promise<number> {
     await common.retrieveCount(this.levelRows);
     MyGlobals.levelRowCountBeforeAdditionDeletion = MyGlobals.retrievedCount;
     return MyGlobals.levelRowCountBeforeAdditionDeletion;
-  }
+  };
 
   //Method to retrieve level row count after addition/deletion of cost center
   async retrieveLevelRowCountAfterAdditionDeletion(): Promise<number> {
     await common.retrieveCount(this.levelRows);
     MyGlobals.levelRowCountAfterAdditionDeletion = MyGlobals.retrievedCount;
     return MyGlobals.levelRowCountAfterAdditionDeletion;
-  }
+  };
 
   //Method to verify the UX of WBS Landing page
   verifyTheUXOfWBSLandingPage(): void {
@@ -70,7 +71,7 @@ export class WBSLandingPage {
     expect(this.addLevelbutton.get(indexNumberAddLevel).isDisplayed()).toBeTruthy();
     expect(this.addLevelButtonText.get(indexNumberAddLevel).getText()).toBe(expectedButtonText);
     common.retrieveColor(this.addLevelButtonText.get(indexNumberAddLevel), 'color', jsonWBSLandingPageData.colourCodeRgb.addLevelButtonText, jsonWBSLandingPageData.colourCodeRgba.addLevelButtonText);
-  }
+  };
 
   //Method to verify the UX of newly level row
   verifyUXOfNewlyAddedLevelRow(newlyAddedlevelRowIndexNumber: number, expectedLevelName): void {
@@ -78,7 +79,7 @@ export class WBSLandingPage {
     expect(this.expandCollapseIcon.get(newlyAddedlevelRowIndexNumber).isDisplayed()).toBeFalsy();
     expect(this.levelNames.get(newlyAddedlevelRowIndexNumber).getText()).toBe(expectedLevelName);
     common.borderBottomBlue(this.codeField.get(newlyAddedlevelRowIndexNumber));
-  }
+  };
 
   //Method to make sure that the applied hierarchy levels from creation wizard is populated under the breadcrumb
   appliedHierarchyLevelsFromTheCreationWizardShouldBePopulatedInTheLandingPage(): void {
@@ -87,15 +88,38 @@ export class WBSLandingPage {
       const retrievedLevelCount = Number.parseInt(splittedString[1]);
       expect(splittedString[0]).toBe(jsonWBSLandingPageData.labels.levelsApplied);
       expect(retrievedLevelCount).toBe(MyGlobals.appliedLevels);
-    })
-  }
+    });
+  };
 
   //Method to add a child under a parent level
-  addAChildUnderAParent(addLevelNButton): void {
-    this.retrieveLevelRowCountBeforeAdditionDeletion();
+  addAChildUnderAParent(addLevelNButton, newlyAddedlevelRowIndexNumber, expectedLevelName): void {
     addLevelNButton.click();
-    this.retrieveLevelRowCountAfterAdditionDeletion();
-    expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion + 1);
+    this.verifyUXOfNewlyAddedLevelRow(newlyAddedlevelRowIndexNumber, expectedLevelName);
     browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar(), protractor.Key.TAB, protractor.Key.TAB);
-  }
+  };
+
+  //Method to expand/collpase a parent level by pressing enter/spacebar key when the respective expand/collapse icon has the tab focus
+  expandOrCollapseAParentUsingEnterOrSpacebarKey(previousFocusableEle, key, chevronIconIndex: number, expectedChevronIconState): void {
+    previousFocusableEle.sendKeys(protractor.Key.TAB, key);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(chevronIconIndex), "ng-reflect-ng-class", expectedChevronIconState);
+  };
+
+  //Method to make sure that each parent level is expanded in the order in which it was collapsed - Scenario 1
+  eachParentLevelShouldExpandInTheOrderInWhichItWasCollapsed1(): void {
+    this.expandOrCollapseAParentUsingEnterOrSpacebarKey(this.moreButton.first(), protractor.Key.ENTER, 1, jsonWBSLandingPageData.elementAttributeValue.collapse);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+    this.expandOrCollapseAParentUsingEnterOrSpacebarKey(this.addLevel1Btn, protractor.Key.SPACE, 0, jsonWBSLandingPageData.elementAttributeValue.collapse);
+    this.expandOrCollapseAParentUsingEnterOrSpacebarKey(this.addLevel1Btn, protractor.Key.ENTER, 0, jsonWBSLandingPageData.elementAttributeValue.expand);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
+    this.expandOrCollapseAParentUsingEnterOrSpacebarKey(this.moreButton.first(), protractor.Key.SPACE, 1, jsonWBSLandingPageData.elementAttributeValue.expand);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+  };
+
+  //Method to make sure that each parent level is expanded in the order in which it was collapsed - Scenario 2
+  eachParentLevelShouldExpandInTheOrderInWhichItWasCollapsed2(): void {
+    this.expandOrCollapseAParentUsingEnterOrSpacebarKey(this.addLevel1Btn, protractor.Key.SPACE, 0, jsonWBSLandingPageData.elementAttributeValue.collapse);
+    this.expandOrCollapseAParentUsingEnterOrSpacebarKey(this.addLevel1Btn, protractor.Key.ENTER, 0, jsonWBSLandingPageData.elementAttributeValue.expand);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+  };
+
 };

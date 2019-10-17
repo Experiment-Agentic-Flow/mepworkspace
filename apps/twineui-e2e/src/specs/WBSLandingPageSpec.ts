@@ -181,8 +181,9 @@ describe('WBS Landing Page', () => {
 
   // it("None of the parent level in the current branch should be allowed to collapse")
 
-  it("User should not be allowed to click away from the code and description fields without defining any of those", () => {
-    wbsLandingPage.levelNames.last().click();
+  it("User should not be allowed to click away from the code and description fields without defining any one of those with valid entry", () => {
+    wbsLandingPage.expandCollapseIcon.first().click();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.first(), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
     common.borderBottomRed(wbsLandingPage.descField.last());
     common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.requiredField);
   });
@@ -202,7 +203,7 @@ describe('WBS Landing Page', () => {
     common.ensureKeystrokeStopsOnReachingMaxLengthPlus1(wbsLandingPage.inputDescription.get(2), wbsLandingPage.descField.get(2), wbsLandingPage.descError, jsonCommon.errorString.maxLength200char, "title", 201);
   });
 
-  it("Verify that on clearing a 201th character, Error message displayed for max length under description field should disappear", () => {
+  it("Verify that on clearing a 201st character, Error message displayed for max length under description field should disappear", () => {
     common.clearTextUsingBackspace(wbsLandingPage.inputDescription.get(2), 1);
     common.borderBottomBlue(wbsLandingPage.descField.get(2));
   });
@@ -218,6 +219,50 @@ describe('WBS Landing Page', () => {
     common.clearTextUsingBackspace(wbsLandingPage.inputDescription.get(2), 200);
     browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.specialCharacters);
     common.borderBottomBlue(wbsLandingPage.descField.get(2));
+  });
+
+  it("Clicking away from code and description field after defining any one of those with valid entry should save the line item", () => {
+    wbsLandingPage.levelNames.last().click();
+    common.retrieveColor(wbsLandingPage.levelRows.get(2), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
+  });
+
+  it("Description field - Leading and trailing spaces should get trimmed", () => {
+    common.clearTextUsingBackspace(wbsLandingPage.inputDescription.get(2), 30);
+    wbsLandingPage.inputDescription.get(2).sendKeys(jsonCommon.textBoxInput.singleCharWithLeadingAndTrailingSpace, protractor.Key.TAB).then(() => {
+      browser.sleep(2000);
+      common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.inputDescription.get(2), "ng-reflect-model", jsonCommon.textBoxInput.singleChar);
+    })
+  });
+
+  it("User should be allowed to enter a valid description", () => {
+    common.clearTextUsingBackspace(wbsLandingPage.inputDescription.get(2), 1);
+    wbsLandingPage.inputDescription.get(2).sendKeys(common.fnRandomChar(), protractor.Key.TAB);
+  });
+
+  it("User should be able to collapse any of the parent level by clicking on the respective expand/collpase icon", () => {
+    wbsLandingPage.expandCollapseIcon.get(1).click();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
+  });
+
+  it("User should be able to expand any of the parent level by clicking on the respective expand/collpase icon", () => {
+    wbsLandingPage.expandCollapseIcon.get(1).click();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+  });
+
+  it("Each parent level should expand in the order in which it was collapsed - Scenario 1", () => {
+    wbsLandingPage.eachParentLevelShouldExpandInTheOrderInWhichItWasCollapsed1();
+  });
+
+  it("Each parent level should expand in the order in which it was collapsed - Scenario 2", () => {
+    wbsLandingPage.eachParentLevelShouldExpandInTheOrderInWhichItWasCollapsed2();
+  });
+
+  it("Existing parent in expanded state should get collapsed upon adding a new sibling of same level", () => {
+    wbsLandingPage.addAChildUnderAParent(wbsLandingPage.addLevelbutton.first(), 3, MyGlobals.existingLevelNamesList[1]);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+    wbsLandingPage.verifyTheUXOfAddLevelButton(2, jsonWBSLandingPageData.buttonText.addLevel3);
+    common.retrieveColor(wbsLandingPage.levelRows.get(3), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
   });
 
 });
