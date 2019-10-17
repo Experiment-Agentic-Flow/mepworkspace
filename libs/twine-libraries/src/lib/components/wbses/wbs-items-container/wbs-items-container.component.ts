@@ -18,6 +18,7 @@ export class WbsItemsContainerComponent implements OnInit {
     }
   }
   @Input() parentWbses: EditingWbsRow[];
+  @Input() allWbses:EditingWbsRow[];
 
   // wbs type table data
   moreMenuItems: DropdownItem[] = [];

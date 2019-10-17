@@ -31,6 +31,7 @@ export class WbsItemRowComponent implements OnInit {
       this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
     }
   }
+  @Input() allWbses:EditingWbsRow[];
   @Input() parentWbses: EditingWbsRow[];
 
   @ViewChild('textCode', { static: false })
@@ -69,7 +70,6 @@ export class WbsItemRowComponent implements OnInit {
   lastModified: Date;
   lastModifiedBy: string;
   backgroundColor: string;
-  disableRowId: string = '';
 
   constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {
     // Mock units data
@@ -89,12 +89,7 @@ export class WbsItemRowComponent implements OnInit {
         this.wbs.nameLogic.setInitialValue(createdRecord.name);
         this.wbs.isCreateSave = false;
         this.wbsItemsFacade.clearCreatedWbsItem();
-        this.sendDisableText(this.wbs.getDisableText);
       }
-    });
-
-    EditingWbsRow.disableRow.subscribe(disableRowId => {
-      this.disableRowId = disableRowId;
     });
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -157,17 +152,13 @@ export class WbsItemRowComponent implements OnInit {
     if (this.wbs.codeLogic.value != null && this.wbs.codeLogic.value.length > this.wbsCodeMaxLength) {
       this.wbs.codeLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.wbs.codeLogic.errorArgs = { maxLength: this.wbsCodeMaxLength };
-      this.sendDisableText(this.wbs.getDisableText);
 
       return false;
     }
 
     if (this.hasDuplication()) {
-      this.sendDisableText(this.wbs.getDisableText);
       return false;
     }
-
-    this.sendDisableText(this.wbs.getDisableText);
 
     return true;
   }
@@ -179,17 +170,13 @@ export class WbsItemRowComponent implements OnInit {
     if (this.wbs.nameLogic.value != null && this.wbs.nameLogic.value.length > this.wbsDescriptionMaxLength) {
       this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.wbs.nameLogic.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
-      this.sendDisableText(this.wbs.getDisableText);
 
       return false;
     }
 
     if (this.hasDuplication()) {
-      this.sendDisableText(this.wbs.getDisableText);
       return false;
     }
-
-    this.sendDisableText(this.wbs.getDisableText);
 
     return true;
   }
@@ -222,7 +209,6 @@ export class WbsItemRowComponent implements OnInit {
     if (this.wbs.nameLogic.hasValue && this.wbs.nameLogic.value.length < this.wbsDescriptionMinLength) {
       this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.wbs.nameLogic.errorArgs = { minLength: this.wbsDescriptionMinLength };
-      this.sendDisableText(this.wbs.getDisableText);
 
       return false;
     }
@@ -299,13 +285,13 @@ export class WbsItemRowComponent implements OnInit {
     wbsRow.editingWbsRowParent = this.wbs;
     wbsRow.levelNo = this.wbs.levelNo + 1;
     this.wbs.children.push(wbsRow);
+    this.allWbses.push(wbsRow);
 
     if (!this.wbs.isExpanded) {
       this.wbs.onExpandOrCollapse(true, wbsRow);
     } else {
       setTimeout(() => {
         wbsRow.codeInput.input.nativeElement.focus();
-        this.sendDisableText('new');
       });
     }
   }
@@ -338,7 +324,6 @@ export class WbsItemRowComponent implements OnInit {
   checkCodeAndDescriptionEmpty() {
     if (!this.wbs.codeLogic.hasValue && !this.wbs.nameLogic.hasValue) {
       this.wbs.nameLogic.errorCode = 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried';
-      this.sendDisableText(this.wbs.getDisableText);
     }
   }
 
@@ -377,7 +362,6 @@ export class WbsItemRowComponent implements OnInit {
   //Deleting Wbs item
   deleteWbs() {
     if (this.wbs.isNewParentWbs) {
-      this.sendDisableText();
       this.deleteWbsFromCollection();
       return;
     }
@@ -407,12 +391,12 @@ export class WbsItemRowComponent implements OnInit {
       }
 
       if (!wbs.wbsHasError) {
-        this.sendDisableText(wbs.getDisableText);
         this.SaveOrUpdate(wbs);
       }
     }
 
     wbses.remove(this.wbs);
+    this.allWbses.remove(this.wbs);
   }
 
   get getSiblingWbses(): EditingWbsRow[] {
@@ -455,15 +439,7 @@ export class WbsItemRowComponent implements OnInit {
       return this.wbs.isCreateSave;
     }
 
-    return this.disableRowId !== '' && this.disableRowId !== this.wbs.wbs.id;
-  }
-
-  sendDisableText(disableText = '') {
-    setTimeout(() => {
-      if (this.disableRowId !== disableText) {
-        EditingWbsRow.disableRow.next(disableText);
-      }
-    });
+    return this.allWbses.any(wbs => wbs.wbs.id !== this.wbs.wbs.id && (wbs.isNewParentWbs || wbs.wbsHasError));
   }
 }
 

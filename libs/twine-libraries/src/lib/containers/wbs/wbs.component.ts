@@ -21,7 +21,6 @@ export class WbsComponent implements OnInit {
   isSidePanel: false;
   wbsSettings = new WbsSettingsVM();
   showSettings = false;
-  disableRowId: string = '';
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
 
@@ -86,20 +85,15 @@ export class WbsComponent implements OnInit {
       }
     });
 
-    EditingWbsRow.disableRow.subscribe(disableRowId => {
-      this.disableRowId = disableRowId;
-    });
-
     this.systemWbsesFacade.loadAllSystemWbses();
   }
 
   get hasWbsError(): boolean {
-    return this.disableRowId !== '';
+    return this.allWbses.any(wbs => (wbs.isNewParentWbs || wbs.wbsHasError));
   }
 
   addLevel() {
     if (!this.hasWbsError) {
-      EditingWbsRow.disableRow.next('new');
       this.wbses.forEach(wbs => {
         if (wbs.isExpanded && wbs.onExpandOrCollapse) {
           wbs.onExpandOrCollapse(true);
