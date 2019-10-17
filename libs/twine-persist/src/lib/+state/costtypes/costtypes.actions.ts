@@ -9,16 +9,22 @@ export enum CosttypesActionTypes {
   LoadCosttypes = '[Costtypes] Load Costtypes',
   CosttypesLoaded = '[Costtypes] Costtypes Loaded',
   CosttypesLoadError = '[Costtypes] Costtypes Load Error',
+
   CreateCostType = '[Costtypes] Costtypes Create',
   CostTypeCreated = "[Costtypes] Costtypes Created",
+
   CostTypeEdited = "[Costtypes] Costtypes Edited",
   CostTypeEdit = "[Costtypes] Costtypes Edit",
+  CostTypeEditError = "[Costtypes] Costtypes Edit Error",
+
   CostTypeDelete = '[CostType] CostType Delete',
   CostTypeDeleted = '[CostType] CostType Deleted',
   CostTypeDeleteError = '[CostType] CostType Delete Error',
+
   DuplicateCostType = '[CostType] CostType Duplicate',
   CostTypeDuplicated = '[CostType] CostType Duplicated',
   CostTypeDuplicateError = '[CostType] CostType Duplicate Error',
+
   RestoreCostType = '[CostType] CostType Restore',
   CostTypeRestored = '[CostType] CostType Restored',
   CostTypeRestoreError = '[CostType] CostType Restore Error',
@@ -59,6 +65,11 @@ export class CostTypeEdit implements Action {
 export class CostTypeEdited implements Action {
   readonly type = CosttypesActionTypes.CostTypeEdited;
   constructor(public payload: CostTypeDto) { }
+}
+
+export class CostTypeEditError implements Action {
+  readonly type = CosttypesActionTypes.CostTypeEditError;
+  constructor(public payload: any) {}
 }
 
 //Delete costtype
@@ -109,7 +120,7 @@ export class CostTypeRestoreError implements Action {
   constructor(public payload: any) {}
 }
 
-export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited
+export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited |CostTypeEditError
                               | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError
                               | RestoreCostType | CostTypeRestored | CostTypeRestoreError;
 
@@ -121,6 +132,7 @@ export const fromCosttypesActions = {
   CostTypeCreated,
   CostTypeEdit,
   CostTypeEdited,
+  CostTypeEditError,
   CostTypeDelete,
   CostTypeDeleted,
   CostTypeDeleteError,

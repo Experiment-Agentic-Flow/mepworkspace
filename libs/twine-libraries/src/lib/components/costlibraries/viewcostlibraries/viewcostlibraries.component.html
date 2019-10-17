@@ -87,6 +87,10 @@
   </ng-container>
 </div>
 
+<bs-confirm-modal #costLibraryDeleteConfirmModal [id]="'costLibraryDeleteConfirmModal'" (okClicked)="confirmOk()"
+  (cancelClicked)="confirmCancel()">
+</bs-confirm-modal>
+
 <!-- For TypeScript strings -->
 <ng-container>
   <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleted"
@@ -98,4 +102,13 @@
   <span hidden id="ViewCostLibrariesComponent_CostLibraryIsOffline"
     i18n="Snackbar message for cost library status@@ViewCostLibrariesComponent_CostLibraryIsOffline">Cost library
     successfully set to offline</span>
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_Title"
+    i18n="costLibraryDeleteConfirmModal@@Title">Confirm Delete Cost Library</span>
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_Paragraph"
+    i18n="ViewCostLibrariesComponent@@CostLibraryDeleteConfirmModal@@Paragraph">Deleting the selected cost library will permanently delete all of the items and assemblies (and
+    associated data). This operation cannot be undone.</span>
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmText"
+    i18n="ViewCostLibrariesComponent@@CostLibraryDeleteConfirmModal@@ConfirmText">Delete</span>
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmTextIndicator"
+    i18n="ViewCostLibrariesComponent@@CostLibraryDeleteConfirmModal@@ConfirmTextIndicator">Type "delete" to confirm</span>
 </ng-container>

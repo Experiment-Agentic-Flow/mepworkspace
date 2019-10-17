@@ -6,13 +6,12 @@ import { HttpClientModule } from '@angular/common/http';
 import { Store, StoreModule } from '@ngrx/store';
 
 import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
-import { MoreMenuComponent } from '../../../common/MoreMenuComponent';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { TestHelper } from '../../../../test/TestHelper';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { PrimaryButtonComponent } from './../../../common/buttons/PrimaryButtonComponent';
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
@@ -29,8 +28,8 @@ describe(ViewCostLibrariesComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ViewCostLibrariesComponent, MoreMenuComponent, PrimaryButtonComponent],
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
+      declarations: [ViewCostLibrariesComponent],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({}), TwineCommonModule],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     }).compileComponents();
   }));
@@ -114,19 +113,6 @@ describe(ViewCostLibrariesComponent.name, () => {
     expect(elem1).toBeTruthy;
   })
 */
-  it('delete button should be enabled when text equals to "delete"', () => {
-    component.value = 'delete';
-    component.deleteButtonDisabled;
-    fixture.detectChanges();
-    expect(component.deleteButtonDisabled).toBe(false);
-  })
-
-  it('delete button should be diabled when text not equals to "delete"', () => {
-    component.value! == 'delete';
-    component.deleteButtonDisabled;
-    fixture.detectChanges();
-    expect(component.deleteButtonDisabled).toBeTruthy();
-  })
 /*
   it('should delete cost library', () => {
     component.value! == 'delete';
