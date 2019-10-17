@@ -257,12 +257,20 @@ describe('WBS Landing Page', () => {
     wbsLandingPage.eachParentLevelShouldExpandInTheOrderInWhichItWasCollapsed2();
   });
 
-  it("Existing parent in expanded state should get collapsed upon adding a new sibling of same level", () => {
-    wbsLandingPage.addAChildUnderAParent(wbsLandingPage.addLevelbutton.first(), 3, MyGlobals.existingLevelNamesList[1]);
-    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
-    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
-    wbsLandingPage.verifyTheUXOfAddLevelButton(2, jsonWBSLandingPageData.buttonText.addLevel3);
-    common.retrieveColor(wbsLandingPage.levelRows.get(3), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
+  it("Existing parent in the expanded state should get collapsed upon adding a new sibling of the same level", () => {
+    wbsLandingPage.existingParentShouldGetCollapsedOnAddingANewSiblingOfTheSameLevel();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.addLevelbutton.get(2), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.addLevelButtonEnable);
   });
+
+  it("Existing root node in the expanded state should get collapsed upon adding a new sibling of the same level", () => {
+    wbsLandingPage.existingRootNodeShouldGetCollapsedOnAddingANewSiblingOfTheSameLevel();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.addLevelbutton.get(3), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.addLevelButtonEnable);
+  });
+
+  // it("User should able to add multiple children under each parent level", () => {
+  //   wbsLandingPage.addAChildUnderAParent(wbsLandingPage.addLevelbutton.first(), 4, MyGlobals.existingLevelNamesList[1]);
+  //   wbsLandingPage.verifyTheUXOfAddLevelButton(3, jsonWBSLandingPageData.buttonText.addLevel3);
+  //   common.retrieveColor(wbsLandingPage.levelRows.get(4), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
+  // });
 
 });
