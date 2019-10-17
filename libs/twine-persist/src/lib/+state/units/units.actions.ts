@@ -1,10 +1,17 @@
 import { Action } from '@ngrx/store';
-import { Entity } from './units.reducer';
+
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { JsonPatch } from '../../CrudService';
+
 
 export enum UnitsActionTypes {
   LoadUnits = '[Units] Load Units',
   UnitsLoaded = '[Units] Units Loaded',
-  UnitsLoadError = '[Units] Units Load Error'
+  UnitsLoadError = '[Units] Units Load Error',
+  CreateUnit = '[Units] Units Create',
+  UnitCreated = '[Units] Units Created',
+  UnitEdit = '[Units] Units Edit',
+  UnitEdited = '[Units] Units Edited',
 }
 
 export class LoadUnits implements Action {
@@ -18,13 +25,39 @@ export class UnitsLoadError implements Action {
 
 export class UnitsLoaded implements Action {
   readonly type = UnitsActionTypes.UnitsLoaded;
-  constructor(public payload: Entity[]) {}
+  constructor(public payload: UnitDto[]) {}
 }
 
-export type UnitsAction = LoadUnits | UnitsLoaded | UnitsLoadError;
+//Create Units
+export class CreateUnit implements Action {
+  readonly type = UnitsActionTypes.CreateUnit;
+  constructor (public payload: UnitDto) {}
+}
+
+export class UnitCreated implements Action {
+  readonly type = UnitsActionTypes.UnitCreated;
+  constructor (public payload: UnitDto) {}
+}
+
+//Edit Units
+export class UnitEdit implements Action {
+  readonly type = UnitsActionTypes.UnitEdit;
+  constructor (public payload: UnitDto, public patch: JsonPatch) {}
+}
+
+export class UnitEdited implements Action {
+  readonly type = UnitsActionTypes.UnitEdited;
+  constructor(public payload: UnitDto) { }
+}
+
+export type UnitsAction = LoadUnits | UnitsLoaded | UnitsLoadError | CreateUnit | UnitCreated | UnitEdit | UnitEdited;
 
 export const fromUnitsActions = {
   LoadUnits,
   UnitsLoaded,
-  UnitsLoadError
+  UnitsLoadError,
+  CreateUnit,
+  UnitCreated,
+  UnitEdit,
+  UnitEdited
 };

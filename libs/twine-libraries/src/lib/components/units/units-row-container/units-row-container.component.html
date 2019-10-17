@@ -7,9 +7,9 @@
     <div class="col">
       <div class="row">
         <div class="col-2">
-          <text-input #textUnit [textInput]="unitLogic" bind-placeHolder="'Specify Unit...'"
+          <text-input #textUnit [id]="'unit-name-' + units.id" [textInput]="unitLogic" bind-placeHolder="'Specify Unit...'"
             i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
-            [isCssMedium]="true" [backgroundColor]="getColor" [cssBorderBottom]="borderBottom">
+            [isCssMedium]="true" [backgroundColor]="getColor" (editingComplete)="applyNameChanges()" [maxLength]="consts.maxLengths.unit + 1" [cssBorderBottom]="borderBottom">
           </text-input>
         </div>
         <div class="col-4 pl-2">
@@ -24,7 +24,7 @@
           <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
           <text-input #textName [textInput]="nameLogic" bind-placeHolder="'Specify name...'"
             i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
-            [isCssMedium]="true" [backgroundColor]="getColor" [cssBorderBottom]="borderBottom">
+            [isCssMedium]="true" [backgroundColor]="getColor" [maxLength]="consts.maxLengths.name + 1" [cssBorderBottom]="borderBottom">
           </text-input>
         </div>
         <div class="col-2 pl-2">

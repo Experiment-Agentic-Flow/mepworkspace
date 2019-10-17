@@ -21,6 +21,7 @@ export class UnitDto {
   name: string;
   unitTypeId: number;
   unitSystemId: string;
+  isDeleted?: boolean;
 
   constructor(id: string, name: string) {
     this.id = id;
