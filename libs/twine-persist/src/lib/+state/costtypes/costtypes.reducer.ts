@@ -95,6 +95,14 @@ export function costtypesReducer(
       break;
     }
 
+    case CosttypesActionTypes.CostTypeEditError: {
+      state = {
+        ...state,
+        error: action.payload        
+      };
+      break;
+    }
+
     case CosttypesActionTypes.CostTypeCreated: {
       state = {
         ...state,

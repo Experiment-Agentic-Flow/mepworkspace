@@ -40,7 +40,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.LoadEstimates: {
       state = {
         ...state,
-        loaded: false
+        loaded: false,
       };
       break;
     };
@@ -61,7 +61,7 @@ export function estimatesReducer(
       state = { ...state, estimateList };
       break;
     };
-   
+
     case EstimatesActionTypes.EstimateCreated: {
       state = {
         ...state,
@@ -70,7 +70,7 @@ export function estimatesReducer(
       };
       break;
     };
-   
+
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
@@ -115,7 +115,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.EstimateEdited: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
-     
+
       const updatedEstimate = {
         ...estimate,
         ...action.payload
@@ -127,7 +127,7 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: estimatelist,
-       
+
       };
       break;
     };
@@ -139,12 +139,12 @@ export function estimatesReducer(
       };
       break;
     };
-    
+
     case EstimatesActionTypes.LoadEstimate: {
       state = {
         ...state,
         estimateList: [...state.estimateList],
-        selectedEstimateLoaded: false 
+        selectedEstimateLoaded: false
       };
 
       const index = state.estimateList.findIndex(estimate => estimate.id === action.payload);
@@ -157,7 +157,7 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: [...state.estimateList],
-        selectedEstimateLoaded: true,
+        selectedEstimateLoaded: true
       };
 
       const index = state.estimateList.findIndex(estimate => estimate.id === action.payload.id);
