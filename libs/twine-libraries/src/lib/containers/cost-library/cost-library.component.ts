@@ -235,6 +235,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       .filter(swt => swt.name.toLowerCase().includes(value))
       // Filter out the job cost category types
       .filter(swt => ! swt.isJobCostCategory)
+      // Filter out offline types
+      .filter(swt => swt.isOnline)
       // Filter out children of hierarchical types
       .filter(swt => ! swt.parent);
 
