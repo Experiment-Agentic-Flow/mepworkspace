@@ -12,6 +12,7 @@ import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
+import * as $ from 'jquery';
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -193,6 +194,12 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.navigateToLibrariesPage();
     }
+  }
+
+  private _keyCantUpdateModal:string ='#cantUpdateModal';
+  
+  closePopup() {
+    $(this._keyCantUpdateModal).hide();
   }
 
   // Snackbar stuff
