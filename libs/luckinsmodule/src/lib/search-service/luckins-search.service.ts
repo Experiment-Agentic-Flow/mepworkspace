@@ -4,7 +4,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { LuckinsConfig } from '../config/luckins.config';
-import { LuckinsSearchResultsViewModel, LuckinsFittingViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
+import { LuckinsSearchResultsViewModel, LuckinsFittingViewModel, LuckinsDataFilter} from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
 
 @Injectable({
@@ -21,6 +21,11 @@ export class LuckinsSearchService {
     return this.httpClient
       .post<LuckinsSearchResultsViewModel[]>(this.luckinsConfig.luckinsURI + '/luckins', searchTerm)
       .pipe(catchError(this.handleError('get Luckins ContentData', null)));
+  }
+
+  getMore(params: any, items: LuckinsSearchResultsViewModel[]): Observable<any>{
+    return this.httpClient.post(this.luckinsConfig.luckinsURI + '/luckins/moreResults' + params, items)
+    .pipe(catchError(this.handleError('get Luckins ContentData', null)));
   }
 
   getColumns(): Observable<GridColumn[]> {

@@ -1,3 +1,4 @@
+import DataSource from 'devextreme/data/data_source';
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
 import { switchMap, catchError, take } from 'rxjs/operators';
@@ -139,6 +140,37 @@ export class ContentDataService {
       }),
       catchError(this.handleError('getGridColumns', null))
     );
+  }
+
+  getDataSource(items: LuckinsSearchResultsViewModel[] | SearchResultsViewModel []): DataSource {
+
+    let dataSource = <any>{};
+    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUkLicense => {
+      if (isUkLicense) {
+        dataSource = new DataSource({
+          load: (loadOptions) => {
+            var params = '?';
+
+            params += 'skip=' + loadOptions.skip;
+            params += '&take=' + loadOptions.take;
+
+            return this.luckinsSearchService.getMore(params, items as LuckinsSearchResultsViewModel[]).toPromise()
+            .then((data: any) => {
+                return {
+                    data: data.items,
+                    totalCount: data.totalCount
+                }
+            })
+            .catch(() => { throw 'Data Loading Error' });;
+          }
+        });
+      } else {
+        dataSource = new DataSource(items);
+      }
+    });
+
+    return dataSource;
+
   }
 
   private handleError<T>(operation = 'operation', result?: T) {
