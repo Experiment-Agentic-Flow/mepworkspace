@@ -17,6 +17,7 @@ import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 import { Key } from "wijmo/wijmo"
 import { BsComboBoxComponent } from '../../common/BsComboBoxComponent';
 import { TemplatePortalDirective } from '@angular/cdk/portal';
+import * as $ from 'jquery';
 
 // this stuff now lives in a "static constraints" on the dto
 // export const costTypeConsts = {
@@ -70,6 +71,8 @@ export class CosttypeRowComponent implements OnInit {
   // Experimental; remove when bs combo is ready
   useBsCombo = false;
 
+  private _keyCantUpdateModal:string ='#cantUpdateModal';
+
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
     // TODO: Use validatorXXX here!
@@ -101,6 +104,13 @@ export class CosttypeRowComponent implements OnInit {
     this.moreItems.push(moreMenuClicked);
 
     this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
+
+    this.costTypesFacade.error$.subscribe(error => {
+      if (error != null) {
+        $(this._keyCantUpdateModal).show();
+        this.costTypeTemplate = this.costTypesTemplates.find(x=>x.order == this.costType.order);
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
