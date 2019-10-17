@@ -26,3 +26,8 @@ export class ItemDto {
         return tokens[0];
     }
 }
+
+export enum ItemFieldNames {
+    code = "code",
+    costTypes = "costTypes"
+}
