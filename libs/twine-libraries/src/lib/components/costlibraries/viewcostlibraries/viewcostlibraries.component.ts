@@ -73,7 +73,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   moreClicked(key: string, costLibrary: CostLibraryDto, deleteInput: HTMLInputElement) {
     if (key == 'delete') {
-      this.showDeletePopup(costLibrary, deleteInput);
+      this.showDeletePopup(costLibrary);
     }
     if (key == VclMoreKeys.statusOnline || key == VclMoreKeys.statusOffline) {
       costLibrary.isOnline = !costLibrary.isOnline;
