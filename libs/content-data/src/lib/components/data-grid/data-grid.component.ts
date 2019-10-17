@@ -1,10 +1,11 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-data-grid',
@@ -12,6 +13,7 @@ import { ContentDataService } from '../../services/content-data.service';
   styleUrls: ['./data-grid.component.scss']
 })
 export class DataGridComponent implements OnInit {
+  @ViewChild('bdGridView', { static: true }) dataGrid: DxDataGridComponent;
   @Output() itemDetailsEvent = new EventEmitter<LuckinsFittingViewModel>();
   showGridSpinner$: Observable<boolean>;
   noDataGridText$: Observable<string>;
@@ -21,6 +23,8 @@ export class DataGridComponent implements OnInit {
   searchingGrid$ = this.contentDataFacade.isSearchingStatus$;
   itemDetails: LuckinsFittingViewModel;
   firstInit: boolean = true;
+
+  dataSource: any = {};
 
   constructor(
     public sanitizer: DomSanitizer,
@@ -35,6 +39,8 @@ export class DataGridComponent implements OnInit {
       .pipe(
         map(results => {
           if(!this.firstInit) {
+            this.dataGrid.instance.pageIndex(0);
+            this.dataSource = this.contentDataService.getDataSource(results);
             this.contentDataService.showGridSpinner(false);
           }
 
