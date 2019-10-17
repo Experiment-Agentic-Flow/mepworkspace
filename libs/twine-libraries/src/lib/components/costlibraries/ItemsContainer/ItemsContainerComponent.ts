@@ -55,8 +55,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
         {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
         {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
-        {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
         {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
+        {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
         {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: "19%"},//250
     ];
   
