@@ -1,15 +1,16 @@
-import { Component, OnInit, Input, AfterViewChecked, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import * as _ from 'lodash';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TwineCommon } from '../../utils/common/common';
-import * as $ from 'jquery';
+import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
+import { BaseModalData } from '../../common/modals/bs-base-modal';
+import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
 @Component({
@@ -26,6 +27,8 @@ export class SystemlevelTablesComponent implements OnInit {
       this.resetToSelectedWbs();
     }
   }
+  @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('wbsTypeCantDeleteModal', { static: true }) wbsTypeCantDeleteModal: BsSimpleModalComponent;
 
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
@@ -37,14 +40,6 @@ export class SystemlevelTablesComponent implements OnInit {
   wbsType: WbsTypeDto;
   moreMenuItems: DropdownItem[] = [];
   getElementText = LocalizationManager.getElementText;
-  _deleteText: string = '';
-  get deleteText(): string {
-    return this._deleteText.trim();
-  }
-  set deleteText(value: string) {
-    this._deleteText = value;
-  }
-
   libraryTypes: LibraryType[] = [
     {
       type: 'cost',
@@ -97,15 +92,17 @@ export class SystemlevelTablesComponent implements OnInit {
   systemWbses: any;
   wbs: any;
   isResetedToSelectedRow: boolean = false;
+  deleteWbsTypeDto: WbsTypeDto;
+
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryService: CostLibraryService
-  ) {}
+  ) { }
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
-      if (data && data.length > 0) {
+      if (data) {
         let libraryType = this.libraryTypes.find(element => element.type === 'wbs');
         if (libraryType) {
           let elements: LibraryElement[] = [];
@@ -229,7 +226,8 @@ export class SystemlevelTablesComponent implements OnInit {
 
     return available;
   }
-  moreClicked(key: string, wbsType: WbsTypeDto, deleteInput: HTMLElement) {
+
+  moreClicked(key: string, wbsType: WbsTypeDto) {
     if (key == WbsMoreKeys.statusOnline || key == WbsMoreKeys.statusOffline) {
       wbsType.isOnline = !wbsType.isOnline;
       var wdto = { id: wbsType.id, IsOnline: wbsType.isOnline };
@@ -239,60 +237,51 @@ export class SystemlevelTablesComponent implements OnInit {
     }
 
     if (key == WbsMoreKeys.deleteWbsType) {
-      this.showDeletePopup(wbsType, deleteInput);
+      this.showDeletePopup(wbsType);
     }
   }
-
-  private _keyCantDeleteModal: string = '#cantDeleteModal';
-  private readonly _keyCantRemoveModal = '#cantRemoveModal';
 
   //To display popup
-  showDeletePopup(wbsType: WbsTypeDto, deleteInput: HTMLElement) {
-    this._keyCantDeleteModal = '#cantDeleteModal';
-    this._keyCantDeleteModal = this._keyCantDeleteModal + wbsType.id;
-    $(this._keyCantDeleteModal).show();
-    setTimeout(() => {
-      if (deleteInput) {
-        deleteInput.focus();
-      }
-    });
+  showDeletePopup(wbsType: WbsTypeDto) {
+    this.deleteWbsTypeDto = wbsType;
+    this.showConfirmModalData();
   }
 
-  //To hide delete popup
-  hideDeletePopup() {
-    $(this._keyCantDeleteModal).hide();
-    this.value = '';
-  }
+  confirmOk() {
+    if (this.deleteWbsTypeDto) {
 
-  // To hold value from inputs
-  get value() {
-    return this.deleteText.toLowerCase();
-  }
-  set value(val: string) {
-    this.deleteText = val;
-  }
-
-  get hasValue(): boolean {
-    return this.value != undefined && this.value.length > 0;
-  }
-
-  //Deleting Wbs Type
-  deleteWbsType(wbsType: WbsTypeDto) {
-    if (this.deleteText.toLowerCase() == 'delete') {
-      this.costLibraryService.checkWbsTypeIsInUse(wbsType.id).subscribe(inUse => {
+      this.costLibraryService.checkWbsTypeIsInUse(this.deleteWbsTypeDto.id).subscribe(inUse => {
         if (inUse) {
-          $(this._keyCantRemoveModal).show();
+          this.showCantDeleteModal();
         } else {
-          this.systemWbsesFacade.deleteWbsType(wbsType.id);
+          this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id);
         }
+
+        this.deleteWbsTypeDto = null;
       });
-      this.deleteText = '';
     }
-    this.hideDeletePopup();
   }
 
-  cancelDelete() {
-    $(this._keyCantRemoveModal).hide();
+  confirmCancel() {
+    this.deleteWbsTypeDto = null;
+  }
+
+  private showCantDeleteModal() {
+    if (this.wbsTypeCantDeleteModal) {
+      const data = new BaseModalData();
+      data.modalClass = "modal-lg";
+      data.width = "560px";
+
+      data.title = LocalizationManager.getElementText('WbsTypeDeleteCantDeleteWarning_Title');
+      data.paragraphs = [
+        LocalizationManager.getElementText('WbsTypeDeleteCantDeleteWarning_Paragraph')
+      ];
+
+      data.okText = LocalizationManager.getElementText('Generic_OK');
+
+      this.wbsTypeCantDeleteModal.init(data);
+      this.wbsTypeCantDeleteModal.show();
+    }
   }
 
   navigateToTable(table: any, type: string) {
@@ -332,6 +321,25 @@ export class SystemlevelTablesComponent implements OnInit {
     if (event.keyCode === Key.Space) {
       event.preventDefault();
       event.stopPropagation();
+    }
+  }
+
+  showConfirmModalData() {
+    if (this.wbsTypeDeleteConfirmModal) {
+      const data = new ConfirmModalData();
+      data.width = "400px";
+
+      data.title = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedTitle');
+      data.paragraphs = [LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedParagraph')];
+
+      data.inputLabel = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmTextIndicator');
+      data.confirmText = LocalizationManager.getElementText("SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText").toLocaleLowerCase();
+
+      data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+      data.okText = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText');
+
+      this.wbsTypeDeleteConfirmModal.init(data);
+      this.wbsTypeDeleteConfirmModal.show();
     }
   }
 }
