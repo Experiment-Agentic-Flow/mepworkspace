@@ -122,4 +122,25 @@ export class WBSLandingPage {
     common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
   };
 
+  //Method to make sure that the existing parent in the expanded state gets collapsed upon adding a new sibling of the same level
+  existingParentShouldGetCollapsedOnAddingANewSiblingOfTheSameLevel(): void {
+    this.addAChildUnderAParent(this.addLevelbutton.first(), 3, MyGlobals.existingLevelNamesList[1]);
+    expect(this.levelRows.get(2).isDisplayed()).toBeFalsy();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+    this.verifyTheUXOfAddLevelButton(2, jsonWBSLandingPageData.buttonText.addLevel3);
+    common.retrieveColor(this.levelRows.get(3), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
+  };
+
+  //Method to make sure that the existing root node in the expanded state gets collapsed upon adding a new sibling of the same level
+  existingRootNodeShouldGetCollapsedOnAddingANewSiblingOfTheSameLevel(): void {
+    this.addAChildUnderAParent(this.addLevel1Btn, 4, MyGlobals.existingLevelNamesList[0]);
+    expect(this.levelRows.get(1).isDisplayed()).toBeFalsy();
+    expect(this.levelRows.get(2).isDisplayed()).toBeFalsy();
+    expect(this.levelRows.get(3).isDisplayed()).toBeFalsy();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
+    this.verifyTheUXOfAddLevelButton(3, jsonWBSLandingPageData.buttonText.addLevel2);
+    common.retrieveColor(this.levelRows.get(4), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
+  };
+
 };
