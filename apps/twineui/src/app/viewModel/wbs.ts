@@ -81,7 +81,6 @@ export class EditingWbsRow {
   dirty: boolean = false;
   children: EditingWbsRow[] = [];
   isCreateSave: boolean;
-  static disableRow: Subject<string> = new Subject();
   onExpandOrCollapse: (isAutomatic: boolean, focusLevel?: EditingWbsRow) => void;
 
   get code(): string {
