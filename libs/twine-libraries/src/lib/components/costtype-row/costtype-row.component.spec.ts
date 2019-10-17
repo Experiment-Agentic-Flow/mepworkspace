@@ -36,6 +36,9 @@ describe('CosttypeRowComponent', () => {
       get createdId$() {
         return of([]);
       },
+      get error$() {
+        return of([]);
+      },
       loadAllCostTypes() {},
       createCostType: () => {},
       editCostType: () => {}
@@ -58,7 +61,7 @@ describe('CosttypeRowComponent', () => {
         BsComboBoxComponent     
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
-      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
+      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub}]
     }).compileComponents();
   }));
 

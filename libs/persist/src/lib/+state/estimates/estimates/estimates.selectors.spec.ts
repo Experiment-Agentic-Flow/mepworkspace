@@ -1,5 +1,5 @@
 import { estimatesQuery } from './estimates.selectors';
-import { MeasurementSystem, Estimate, PhysicalDrawing } from './models/estimate';
+import { MeasurementSystem, Estimate, PhysicalDrawing, Currency } from './models/estimate';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -25,7 +25,8 @@ describe('Estimates Selectors', () => {
           laborUnits: null,
           priceUpdateAvailable: null,
           datePriceUpdateAvailable: null,
-          physicalDrawings: physicalDrawings
+          physicalDrawings: physicalDrawings,
+          currency: Currency.USD
         });
 
     storeState = {
@@ -77,7 +78,7 @@ describe('Estimates Selectors', () => {
 
       expect(result).toEqual([]);
     });
-      
+
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = estimatesQuery.getLoaded(storeState);
 
@@ -94,6 +95,12 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
+    });
+
+    it('getCurrency() should return the currency of the selected estimate', () => {
+      const results = estimatesQuery.getCurrency(storeState);
+
+      expect(results).toBe(Currency.USD);
     });
   });
 });
