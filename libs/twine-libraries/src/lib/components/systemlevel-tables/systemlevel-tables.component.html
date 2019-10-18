@@ -12,7 +12,7 @@
       <span id="new-library-text-button" class="mr-5 new-library-text" style="margin-top:14px;">
         <bs-dropdown id="system-new-table" height="40px" icon="wizard:chevrondown" [items]="menuItems"
           [text]="getElementText('Generic_NewTable')" toolTipTextForButton="Create New Table" style="float: right"
-          menuWidth="240px" itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
+          itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
       </span>
     </div>
   </div>
@@ -32,9 +32,9 @@
   <div class="scroll-bar-wrap">
     <div #scroll class="scroll-box" tabindex="-1">
       <div class="align-items-center" *ngFor="let x of libraryTypes">
-        <div class="row d-flex align-items-center ml-0 mr-0 " [id]="'name + x.type'" (click)="status(x)"
+        <div class="row d-flex align-items-center ml-0 mr-0 system-table-type-row" [id]="'name + x.type'" (click)="status(x)"
           (keyup)="onKeyUpStatus($event, x)"
-          style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; cursor: pointer; ">
+          style="height: 48px; font-size:14px; border-bottom: 1px solid #E2E2E7; cursor: pointer; ">
           <span class="centerVertical" style="padding: 10px; float: right">
             <i id="grid-icon-button" [ngClass]="x.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'"
               style="position: relative; font-size: 24px" tabindex="0" (keypress)="onKeyPress($event)">
@@ -49,7 +49,7 @@
 
         <div *ngIf="!x.status">
           <div *ngFor="let y of x.elements" class="row">
-            <div class="col" id="{{x.type + y.id}}" style="background-color:#F9F9FB; cursor:pointer; margin-left: 19px;height: 48px; padding-top:15px;
+            <div class="col system-table-row" id="{{x.type + y.id}}" style="cursor:pointer; margin-left: 19px;height: 48px; padding-top:15px;
                  font-size:14px;border-bottom: 1px solid #E2E2E7;" tabindex="0" (click)="navigateToTable(y, x.type)"
               (keyup)="onTabKey($event, y, x.type)" (keypress)="onKeyPress($event)">
               <div class="row">
@@ -82,7 +82,7 @@
         </div>
       </div>
 
-      <!-- TODO: Modify this when these libraries are in scope -->
+      <!-- TODO: Modify this when these libraries are in scope
       <div class="align-items-center" *ngFor="let x of notInScopeLibraryTypes">
         <div class="row d-flex align-items-center ml-0 mr-0"
           style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; opacity: .5; ">
@@ -98,6 +98,7 @@
           <div class="col-1"></div>
         </div>
       </div>
+      -->
     </div>
     <div class="col-auto cover-bar"></div>
   </div>
