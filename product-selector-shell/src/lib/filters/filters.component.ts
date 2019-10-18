@@ -15,12 +15,10 @@ import {
 
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
-import {
-  readD1Description,
-  readD1
-} from '@contentselectorworkspacenew/ps/util';
 
 import '@contentselectorworkspacenew/shared/set-extend';
+import { readD1, readD1Description } from 'libs/ps/util/src/lib/util-data';
+import { FiltersService } from './filters.service';
 
 @Component({
   selector: 'app-filters',
@@ -28,7 +26,10 @@ import '@contentselectorworkspacenew/shared/set-extend';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  constructor(private readonly filtersStore: Store<fromPSState.FiltersState>) {}
+  constructor(
+    private readonly filtersStore: Store<fromPSState.FiltersState>,
+    private readonly filterService: FiltersService
+  ) {}
 
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
@@ -49,7 +50,7 @@ export class FiltersComponent implements OnInit {
     this.filtersStore
       .pipe(select(fromPSState.getCategories))
       .subscribe(data => {
-        this.categories = data;
+        this.categories = this.filterService.translateCategories(data);
       });
 
     this.filtersStore
@@ -131,7 +132,7 @@ export class FiltersComponent implements OnInit {
     diameters.forEach(element => {
       if (element.value && element.value.toUpperCase().includes('DN')) {
         element.type = 'DN';
-      } else if (element.value && element.value.includes('\'\'')) {
+      } else if (element.value && element.value.includes("''")) {
         element.type = 'Inches';
       } else {
         element.type = 'Milimeters';

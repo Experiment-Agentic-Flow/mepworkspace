@@ -29,7 +29,7 @@ export const loadFail = createAction('Errors', props<{ newError: any }>());
  */
 export const loadCategoriesSuccess = createAction(
   '[Filters] Load categories Success',
-  props<{ categories: FilterItem[] }>()
+  props<{ categories: string[] }>()
 );
 
 /**

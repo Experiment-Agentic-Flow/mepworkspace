@@ -65,32 +65,40 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [[], [], []],
+      [[], [], [], []],
       [
+        FiltersComponentDataMocks.categoriesFromStore,
         FiltersComponentDataMocks.categories,
         FiltersComponentDataMocks.manufacturers,
         undefined
       ]
     )
-    .it('ngOnInit - no in state', (categories, manufacturers, diameters) => {
-      component.categories = undefined;
-      component.manufacturers = undefined;
-      component.groupedDiameters = undefined;
+    .it(
+      'ngOnInit - no in state',
+      (categories, expectedCategories, manufacturers, diameters) => {
+        component.categories = undefined;
+        component.manufacturers = undefined;
+        component.groupedDiameters = undefined;
 
-      spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-        of(categories),
-        of(manufacturers),
-        of(diameters)
-      );
+        spyOn((component as any).filtersStore, 'pipe').and.returnValues(
+          of(categories),
+          of(manufacturers),
+          of(diameters)
+        );
+        spyOn(
+          (component as any).filterService,
+          'translateCategories'
+        ).and.returnValue(expectedCategories);
 
-      component.ngOnInit();
-      expect(component.categories).toEqual(categories);
-      expect(component.manufacturers).toEqual(manufacturers);
+        component.ngOnInit();
+        expect(component.categories).toEqual(expectedCategories);
+        expect(component.manufacturers).toEqual(manufacturers);
 
-      if (diameters) {
-        expect(component.groupedDiameters.totalCount()).toBe(-1);
+        if (diameters) {
+          expect(component.groupedDiameters.totalCount()).toBe(-1);
+        }
       }
-    });
+    );
 
   it('ngOnInit - data in state', () => {
     component.categories = undefined;
@@ -98,10 +106,15 @@ describe('FiltersComponent', () => {
     component.groupedDiameters = undefined;
 
     spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-      of(FiltersComponentDataMocks.categories),
+      of(FiltersComponentDataMocks.categoriesFromStore),
       of(FiltersComponentDataMocks.manufacturers),
       of(FiltersComponentDataMocks.diameters)
     );
+
+    spyOn(
+      (component as any).filterService,
+      'translateCategories'
+    ).and.returnValue(FiltersComponentDataMocks.categories);
 
     component.ngOnInit();
     expect(component.categories).toEqual(FiltersComponentDataMocks.categories);

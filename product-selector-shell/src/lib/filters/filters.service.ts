@@ -19,30 +19,30 @@ import {
 export class FiltersService {
   constructor(private readonly translateService: TranslateService) {}
 
-  loadCategories(): Observable<Array<FilterItem>> {
-    const categories = new Array<FilterItem>();
-    const rawCategories =
+  loadCategories(): Observable<Array<string>> {
+    const categories =
       UserConfig.category === pumpDefaultCategory
         ? pumpsCategories
         : valvesCategories;
 
-    rawCategories.forEach(key => {
-      const category: FilterItem = {
-        id: key,
-        name: key
-      };
-      categories.push(category);
-    });
+    return of(categories);
+  }
 
-    // translate the categories
-    categories.forEach(category => {
-      this.translateService
-        .get(category.name)
-        .subscribe((res: string) => (category.name = res));
-    });
+  translateCategories(rawCategories: Array<string>): Array<FilterItem> {
+    const categories = new Array<FilterItem>();
+    if (!rawCategories || rawCategories.length === 0) {
+      return;
+    }
 
-    // sort the categories
-    if (categories.length > 1) {
+    this.translateService.get(rawCategories).subscribe(translatedCategories => {
+      rawCategories.forEach(categoryKey => {
+        const category: FilterItem = {
+          id: categoryKey,
+          name: translatedCategories[categoryKey]
+        };
+        categories.push(category);
+      });
+
       categories.sort((x, y) => {
         return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
           ? 1
@@ -50,7 +50,8 @@ export class FiltersService {
           ? -1
           : 0;
       });
-    }
-    return of(categories);
+    });
+
+    return categories;
   }
 }

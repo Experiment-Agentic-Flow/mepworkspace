@@ -7,15 +7,7 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { switchMap, map, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
-
-import {
-  DataAccessMsdsService,
-  FilterItem
-} from '@contentselectorworkspacenew/shared/data-access-msds';
-import * as util from 'libs/ps/util/src/lib/util-data';
-
-import { valvesCategories } from '@contentselectorworkspacenew/ps/util';
-
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
 
@@ -62,9 +54,7 @@ export class PSEffects {
         this.dataService
           .getManufacturersAndProductLines(
             'Piping',
-            store.selectedCategory
-              ? [store.selectedCategory]
-              : store.categories.map((category: FilterItem) => category.id)
+            store.selectedCategory ? [store.selectedCategory] : store.categories
           )
           .pipe(
             map(manufacturerQueryResult =>
@@ -93,7 +83,7 @@ export class PSEffects {
           .getDiameters(
             store.selectedCategory
               ? [store.selectedCategory]
-              : store.categories.map((category: FilterItem) => category.id),
+              : store.categories,
             store.selectedManufacturers
           )
           .pipe(
@@ -125,7 +115,7 @@ export class PSEffects {
           .getProductList(
             store.selectedCategory
               ? [store.selectedCategory]
-              : store.categories.map((category: FilterItem) => category.id),
+              : store.categories,
             store.selectedManufacturers,
             store.selectedDiameter,
             store.searchedWord
