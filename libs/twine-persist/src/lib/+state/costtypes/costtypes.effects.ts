@@ -20,7 +20,8 @@ import {
   CostTypeDuplicateError,
   RestoreCostType,
   CostTypeRestored,
-  CostTypeRestoreError
+  CostTypeRestoreError,
+  CostTypeEditError
 } from './costtypes.actions';
 import { map, mapTo, mergeMap } from 'rxjs/operators';
 import { CosttypeService } from '../../costtypes/services/costtypes.service';
@@ -63,7 +64,7 @@ export class CosttypesEffects {
     },
     onError: (action: CostTypeEdit, error) => {
       console.error('Error', error);
-      return new CosttypesLoadError(error);
+      return new CostTypeEditError(error);
     }
   });
 

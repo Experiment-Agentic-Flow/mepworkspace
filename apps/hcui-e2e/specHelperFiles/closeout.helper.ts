@@ -20,7 +20,6 @@ export class CloseoutHelper {
 
     public async closeoutLabor(): Promise<any> {
 
-        //let menuPage = await new MenuPage();
         const menuPage = new MenuPage();
 
         await menuPage.clickCloseoutLink();
@@ -30,7 +29,6 @@ export class CloseoutHelper {
     
     public async verifyCloseoutLabor(): Promise<any> {
 
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
 
         let result = [];
@@ -57,17 +55,22 @@ export class CloseoutHelper {
 
     public async closeoutLaborDirectLabor(): Promise<any> {
         
-        //let closeoutPage = await new CloseoutPage();
         const closeoutPage = new CloseoutPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
         await browser.sleep(5000);
 
     };
 
     public async verifyCloseoutLaborDirectLabor(): Promise<any> {
 
-        //let closeoutDirectLaborPage = await new CloseoutDirectLaborPage();
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
         
         let result = [];
@@ -101,12 +104,7 @@ export class CloseoutHelper {
         await browser.sleep(5000);
 
         await closeoutPage.clickDirectLaborStartButton();
-        await browser.sleep(5000);
-
-        await closeoutDirectLaborPage.clickRateTableDropdown();
-        await browser.sleep(5000);
-
-        await closeoutDirectLaborPage.clickAverageCrewRateDropdown();
+        await browser.sleep(5000);        
         
         let value = 123;
         await closeoutDirectLaborPage.enterValueInAverageCrewRateCostTextBox(value);
@@ -151,6 +149,12 @@ export class CloseoutHelper {
         await this.sharedStepsForCloseoutDirectLaborCrewRate();
         await browser.sleep(5000);
 
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
+
         let value = '123';
         await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
         await browser.sleep(5000);
@@ -175,6 +179,12 @@ export class CloseoutHelper {
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await this.sharedStepsForCloseoutDirectLaborCrewRate();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
         await browser.sleep(5000);
 
         let value = '123';
@@ -209,19 +219,13 @@ export class CloseoutHelper {
         await closeoutPage.clickDirectLaborStartButton();
         await browser.sleep(5000);
 
-        await closeoutDirectLaborPage.clickRateTableDropdown();
-        await browser.sleep(5000);
-
-        await closeoutDirectLaborPage.clickAverageCrewRateDropdown();
-        await browser.sleep(5000);
-
         await closeoutDirectLaborPage.clickCenterGrid();
         await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickRateTableDropdown();
         await browser.sleep(5000);
 
-        await closeoutDirectLaborPage.clickCalculatedCrewRate();
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
         await browser.sleep(5000);
 
 
@@ -309,6 +313,12 @@ export class CloseoutHelper {
         await closeoutPage.clickDirectLaborStartButton();
         await browser.sleep(5000);
 
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
+
         let value = 'Foreman New Name';
         await closeoutDirectLaborPage.enterValueInEditForemanTitleTextBox(value);
         await browser.sleep(5000);
@@ -371,8 +381,15 @@ export class CloseoutHelper {
     public async closeoutLaborDirectLaborCalculationsLineTotals(): Promise<any> {
 
         const closeoutPage = new CloseoutPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await closeoutPage.clickDirectLaborStartButton();
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
 
         let foremanQuantity = '1';  
         let foremanCost = '1.11';
@@ -396,8 +413,15 @@ export class CloseoutHelper {
     public async closeoutLaborDirectLaborCalculationsCrewCostPerHour(): Promise<any> {
 
         const closeoutPage = new CloseoutPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
         await browser.sleep(5000);
 
         let foremanQuantity = '1';  
@@ -521,7 +545,16 @@ export class CloseoutHelper {
 
     public async closeoutLaborDirectLaborCalculationsLaborCostTotal(): Promise<any> {
 
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
         await this.closeoutLaborDirectLaborCalculationsHoursTotal();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
 
         let foremanQuantity = '11';        
         let foremanCost = '22.22';        

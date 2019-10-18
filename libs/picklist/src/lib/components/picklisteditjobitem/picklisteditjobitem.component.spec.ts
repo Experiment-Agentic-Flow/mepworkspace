@@ -45,11 +45,12 @@ describe('PicklisteditjobitemComponent', () => {
       tid: '',
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }
 
     component.picklistsForEstimate = [foo];
-    
+
     const res = component.validateCallBackPicklistNotTaken( {'isValid': false, 'value': 'abc'});
     fixture.detectChanges();
     expect(res).toBe(false);
