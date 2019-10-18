@@ -60,10 +60,6 @@ describe('ContentDataService', () => {
     }).compileComponents();
   });
 
-  // afterEach(()=>{
-  //   TestBed.resetTestingModule();
-  // })
-
   it('should create', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     expect(service).toBeTruthy();
