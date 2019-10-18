@@ -4,7 +4,6 @@ import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../chip/ChipComponent";
 import { ChipPanelService } from "./chip-panel-service";
 import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.component";
-import { splitClasses } from "@angular/compiler";
 
 // NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
 // Seems like we should find some way to do this or an alternate solution.
