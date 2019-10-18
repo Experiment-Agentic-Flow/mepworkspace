@@ -29,13 +29,13 @@ export class SystemlevelTablesComponent implements OnInit {
   }
   @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('wbsTypeCantDeleteModal', { static: true }) wbsTypeCantDeleteModal: BsSimpleModalComponent;
-
+  /*
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
     systemWbses: null
   };
-
-  @Input() NomenTitle: string;
+  */
+  //@Input() NomenTitle: string;
   menuItems: DropdownItem[] = [];
   wbsType: WbsTypeDto;
   moreMenuItems: DropdownItem[] = [];
@@ -58,7 +58,7 @@ export class SystemlevelTablesComponent implements OnInit {
       ]
     },
     {
-      type: 'wbs',
+      type: 'wbsType',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
       elements: []
@@ -89,8 +89,8 @@ export class SystemlevelTablesComponent implements OnInit {
     { type: 'markup', status: true, name: 'Markups,Taxes and Bonds' },
     { type: 'subcontractor', status: true, name: 'Subs and Suppliers Rates' }
   ];
-  systemWbses: any;
-  wbs: any;
+  //systemWbses: any;
+  //wbs: any;
   isResetedToSelectedRow: boolean = false;
   deleteWbsTypeDto: WbsTypeDto;
 
@@ -103,25 +103,25 @@ export class SystemlevelTablesComponent implements OnInit {
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
       if (data) {
-        let libraryType = this.libraryTypes.find(element => element.type === 'wbs');
+        let libraryType = this.libraryTypes.find(element => element.type === 'wbsType');
         if (libraryType) {
           let elements: LibraryElement[] = [];
-          data.forEach(wbs => {
+          data.forEach(wbsType => {
             elements.push({
-              id: wbs.id,
-              name: wbs.name,
-              createdBy: wbs.createdBy,
-              lastModified: wbs.lastModified ? wbs.lastModified.toString() : "",
+              id: wbsType.id,
+              name: wbsType.name,
+              createdBy: wbsType.createdBy,
+              lastModified: wbsType.lastModified ? wbsType.lastModified.toString() : "",
               action: 'newPage',
-              isOnline: wbs.isOnline,
-              route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
+              isOnline: wbsType.isOnline,
+              route: `/libraries/wbs/${wbsType.rootWorkBreakDownTypeId}`
             });
           });
 
           libraryType.elements = elements;
 
           setTimeout(() => {
-            if (this.route.snapshot.url[0] != null && this.route.snapshot.url[0].path === 'wbs') {
+            if (this.route.snapshot.url[0] != null && this.route.snapshot.url[0].path === 'wbsType') {
               this.isResetedToSelectedRow = false;
               this.resetToSelectedWbs();
             }
@@ -181,14 +181,14 @@ export class SystemlevelTablesComponent implements OnInit {
       ltype.status = false;
       this.myScrollContainer.nativeElement.focus();
 
-      if (ltype.type === 'wbs') {
+      if (ltype.type === 'wbsType') {
         if (ltype.elements && ltype.elements.length > 0) {
           let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
             if (selectedWbsTypes && selectedWbsTypes.length > 0) {
-              let wbs = selectedWbsTypes.find(wt => wt.parentWorkBreakDownTypeId === null);
+              let wbsType = selectedWbsTypes.find(wt => wt.parentWorkBreakDownTypeId === null);
 
-              if (wbs) {
-                let element = document.getElementById('wbs' + wbs.id);
+              if (wbsType) {
+                let element = document.getElementById('wbsType' + wbsType.id);
 
                 if (element) {
                   element.focus();
@@ -287,7 +287,7 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   navigateToTable(table: any, type: string) {
-    if (type === 'wbs') {
+    if (type === 'wbsType') {
       let splitRoute = table.route.split('/');
       let selectedId = splitRoute[3];
 
