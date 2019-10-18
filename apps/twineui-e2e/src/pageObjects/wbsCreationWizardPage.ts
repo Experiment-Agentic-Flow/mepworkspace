@@ -63,8 +63,8 @@ export class WBSCreationWizard {
         await this.hierarchyLevelInputText.each((item) => {
             browser.executeScript('var len = document.getElementsByTagName("input").length-1; var ele = document.getElementsByTagName("input")[len]; ele.scrollIntoView();');
             item.getAttribute('ng-reflect-model').then((levelName) => {
-                myGlobals.existingLevelNamesList.push(levelName);
-                return myGlobals.existingLevelNamesList;
+                MyGlobals.existingLevelNamesList.push(levelName);
+                return MyGlobals.existingLevelNamesList;
             })
         })
     }
@@ -75,10 +75,10 @@ export class WBSCreationWizard {
         this.wbsHierarchyInput.clear();
         this.wbsHierarchyInput.sendKeys(7);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
-            myGlobals.existingLevelNamesList = new Array();
+            // myGlobals.existingLevelNamesList = new Array();
             this.retrieveExistingLevelNamesList();
         }).then(() => {
-            expect(myGlobals.existingLevelNamesList).toEqual(jsonWBSCreationWizard.expectedText.defaultLevelNames);
+            expect(MyGlobals.existingLevelNamesList).toEqual(jsonWBSCreationWizard.expectedText.defaultLevelNames);
         })
     }
 
@@ -170,7 +170,7 @@ export class WBSCreationWizard {
                 const existingLevelsOfHierarchy = Number.parseInt(currentValue);
                 console.log("existing:" + existingLevelsOfHierarchy);
                 spinner.click().then(() => {
-                    myGlobals.existingLevelNamesList = new Array();
+                    MyGlobals.existingLevelNamesList = new Array();
                     this.retrieveExistingLevelNamesList().then(() => {
                         this.wbsHierarchyInput.getAttribute('ng-reflect-model').then((valueAfterClickingTheSpinner) => {
                             const levelsApplied = Number.parseInt(valueAfterClickingTheSpinner);
@@ -181,7 +181,7 @@ export class WBSCreationWizard {
                                     expect(this.wbsHierarchyInputError.getText()).toBe(jsonWBSCreationWizard.errorString.maxLevel);
                                     expect(this.createButton.isEnabled()).toBeFalsy();
                                     expect(levelsApplied).toEqual(existingLevelsOfHierarchy);
-                                    expect(myGlobals.existingLevelNamesList).not.toContain("Level " + (existingLevelsOfHierarchy + 1))
+                                    expect(MyGlobals.existingLevelNamesList).not.toContain("Level " + (existingLevelsOfHierarchy + 1))
                                     common.retrieveCount(this.hierarchyLevelInputText).then(() => {
                                         console.log("retrievedCount:" + MyGlobals.retrievedCount)
                                         expect(MyGlobals.retrievedCount).toBe(levelsApplied);
@@ -201,11 +201,11 @@ export class WBSCreationWizard {
                                     common.borderBottomBlue(this.wbsHierarchyInputBar);
                                     browserWaitHelper.waitForExpectedConditionsUsingOr(this.wbsHierarchyInput, existingLevelsOfHierarchy + 1, existingLevelsOfHierarchy - 1);
                                     if (spinnerName === 'ticons ticons-add plus-minus-icon') {
-                                        console.log(myGlobals.existingLevelNamesList);
-                                        expect(myGlobals.existingLevelNamesList).toContain("Level " + levelsApplied)
+                                        console.log(MyGlobals.existingLevelNamesList);
+                                        expect(MyGlobals.existingLevelNamesList).toContain("Level " + levelsApplied)
                                     } else {
-                                        console.log(myGlobals.existingLevelNamesList);
-                                        expect(myGlobals.existingLevelNamesList).not.toContain("Level " + existingLevelsOfHierarchy)
+                                        console.log(MyGlobals.existingLevelNamesList);
+                                        expect(MyGlobals.existingLevelNamesList).not.toContain("Level " + existingLevelsOfHierarchy)
                                     }
                                     expect(this.createButton.isEnabled()).toBeTruthy();
                                     common.retrieveCount(this.hierarchyLevelInputText).then(() => {
@@ -232,7 +232,7 @@ export class WBSCreationWizard {
                 console.log("existing:" + existingLevelsOfHierarchy);
                 previousFocusableElement.sendKeys(protractor.Key.TAB);
                 browser.driver.switchTo().activeElement().sendKeys(key).then(() => {
-                    myGlobals.existingLevelNamesList = new Array();
+                    MyGlobals.existingLevelNamesList = new Array();
                     this.retrieveExistingLevelNamesList().then(() => {
                         this.wbsHierarchyInput.getAttribute('ng-reflect-model').then((valueAfterClickingTheSpinner) => {
                             const levelsApplied = Number.parseInt(valueAfterClickingTheSpinner);
@@ -243,7 +243,7 @@ export class WBSCreationWizard {
                                     expect(this.wbsHierarchyInputError.getText()).toBe(jsonWBSCreationWizard.errorString.maxLevel);
                                     expect(this.createButton.isEnabled()).toBeFalsy();
                                     expect(levelsApplied).toEqual(existingLevelsOfHierarchy);
-                                    expect(myGlobals.existingLevelNamesList).not.toContain("Level " + (existingLevelsOfHierarchy + 1))
+                                    expect(MyGlobals.existingLevelNamesList).not.toContain("Level " + (existingLevelsOfHierarchy + 1))
                                     common.retrieveCount(this.hierarchyLevelInputText).then(() => {
                                         console.log("retrievedCount:" + MyGlobals.retrievedCount)
                                         expect(MyGlobals.retrievedCount).toBe(levelsApplied);
@@ -263,11 +263,11 @@ export class WBSCreationWizard {
                                     common.borderBottomBlue(this.wbsHierarchyInputBar);
                                     browserWaitHelper.waitForExpectedConditionsUsingOr(this.wbsHierarchyInput, existingLevelsOfHierarchy + 1, existingLevelsOfHierarchy - 1);
                                     if (spinnerName === 'ticons ticons-add plus-minus-icon') {
-                                        console.log(myGlobals.existingLevelNamesList);
-                                        expect(myGlobals.existingLevelNamesList).toContain("Level " + levelsApplied)
+                                        console.log(MyGlobals.existingLevelNamesList);
+                                        expect(MyGlobals.existingLevelNamesList).toContain("Level " + levelsApplied)
                                     } else {
-                                        console.log(myGlobals.existingLevelNamesList);
-                                        expect(myGlobals.existingLevelNamesList).not.toContain("Level " + existingLevelsOfHierarchy)
+                                        console.log(MyGlobals.existingLevelNamesList);
+                                        expect(MyGlobals.existingLevelNamesList).not.toContain("Level " + existingLevelsOfHierarchy)
                                     }
                                     expect(this.createButton.isEnabled()).toBeTruthy();
                                     common.retrieveCount(this.hierarchyLevelInputText).then(() => {
@@ -302,10 +302,11 @@ export class WBSCreationWizard {
                         this.wbsHierarchyInput.getAttribute('ng-reflect-model').then((enteredValue) => {
                             const levelsApplied = Number.parseInt(enteredValue);
                             common.borderBottomBlue(this.wbsHierarchyInputBar);
-                            expect(levelsApplied).toEqual(existingLevelsOfHierarchy);
+                            MyGlobals.appliedLevels = levelsApplied;
+                            expect(MyGlobals.appliedLevels).toEqual(existingLevelsOfHierarchy);
                             expect(this.createButton.isEnabled()).toBeTruthy();
                             common.retrieveCount(this.hierarchyLevelInputText).then(() => {
-                                expect(MyGlobals.retrievedCount).toBe(levelsApplied);
+                                expect(MyGlobals.retrievedCount).toBe(MyGlobals.appliedLevels);
                             })
                         })
                     })
@@ -314,10 +315,11 @@ export class WBSCreationWizard {
                     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER).then(() => {
                         this.wbsHierarchyInput.getAttribute('ng-reflect-model').then((enteredValue) => {
                             const levelsApplied = Number.parseInt(enteredValue);
-                            expect(levelsApplied).toEqual(1);
+                            MyGlobals.appliedLevels = levelsApplied;
+                            expect(MyGlobals.appliedLevels).toEqual(1);
                             expect(this.createButton.isEnabled()).toBeTruthy();
                             common.retrieveCount(this.hierarchyLevelInputText).then(() => {
-                                expect(MyGlobals.retrievedCount).toBe(levelsApplied);
+                                expect(MyGlobals.retrievedCount).toBe(MyGlobals.appliedLevels);
                             })
                         })
                     })
@@ -326,14 +328,19 @@ export class WBSCreationWizard {
                     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
                         this.wbsHierarchyInput.getAttribute('ng-reflect-model').then((enteredValue) => {
                             const levelsApplied = Number.parseInt(enteredValue);
-                            expect(levelsApplied).toEqual(newValue);
+                            MyGlobals.appliedLevels = levelsApplied;
+                            expect(MyGlobals.appliedLevels).toEqual(newValue);
                             expect(this.createButton.isEnabled()).toBeTruthy();
                             common.retrieveCount(this.hierarchyLevelInputText).then(() => {
-                                expect(MyGlobals.retrievedCount).toBe(levelsApplied);
+                                expect(MyGlobals.retrievedCount).toBe(MyGlobals.appliedLevels);
                             })
                         })
                     })
                 }
+            })
+        }).then(() => {
+            this.retrieveExistingLevelNamesList().then(() => {
+                console.log(MyGlobals.existingLevelNamesList[0]);
             })
         })
     }
@@ -384,45 +391,32 @@ export class WBSCreationWizard {
 
     //Method to name the WBS
     nameTheWBS(): any {
+        browser.sleep(1000);
         this.wbsNameInputText.click();
         common.clearTextFieldAndInputText(this.wbsNameInputText, common.fnRandomChar());
-        // this.wbsNameInputText.click();
-        // this.wbsNameInputText.clear();
-        // this.wbsNameInputText.sendKeys(common.fnRandomChar());
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
             this.wbsNameInputText.getAttribute("ng-reflect-model").then((text) => {
                 MyGlobals.newlyCreatedWBSName = text;
+                console.log(MyGlobals.newlyCreatedWBSName);
             })
             return MyGlobals.newlyCreatedWBSName;
         })
     }
 
     //Method to create new WBS
-    createNewWBS(): any {
+    createNewWBS(levelsToBeApplied: number): any {
+        common.pageScrollBottom();
         systemLevelTables.newTableButton.click();
         systemLevelTables.newTableDropDownListItems.get(0).click();
         browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
         this.nextButton.click();
         browserWaitHelper.waitForTextToBePresentInElement(this.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
         this.nameTheWBS();
+        this.wbsHierarchyInput.click();
+        this.editWBSHierarchyLevels(levelsToBeApplied);
         this.createButton.click();
         common.retrieveCurrentSystemDate();
         common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
         common.retrieveCurrentSysDateAndAddAMinuteToIt();
-
     }
-
-    //Method to make sure that keystroke is stopped on reaching the maxlength + 1
-    ensureKeystrokeStopsOnReachingMaxLengthPlus1(textInputField, textInputBorderBottom, fieldError, expectedErrString): void {
-        common.clearTextUsingBackspace(textInputField, 36);
-        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.input256Characters);
-        common.borderBottomRed(textInputBorderBottom);
-        browserWaitHelper.waitForTextToBePresentInElement(fieldError, expectedErrString);
-        expect(this.createButton.isEnabled()).toBeFalsy();
-        textInputField.getAttribute("ng-reflect-model").then((retrievedLevelName) => {
-            const len = retrievedLevelName.length;
-            expect(len).toEqual(36);
-        });
-    }
-
 }
