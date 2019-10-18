@@ -1,30 +1,35 @@
-import {
-  Component,
-  OnInit,
-  Input,
-  OnChanges,
-  AfterViewChecked,
-  ViewChild,
-  ElementRef,
-  AfterViewInit
-} from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import * as _ from 'lodash';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { TwineCommon } from '../../utils/common/common';
+import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
+import { BaseModalData } from '../../common/modals/bs-base-modal';
+import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
   templateUrl: './systemlevel-tables.component.html',
   styleUrls: ['./systemlevel-tables.component.scss']
 })
-export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
-  @ViewChild('scroll', { static: false }) private myScrollContainer: ElementRef;
+export class SystemlevelTablesComponent implements OnInit {
+  private myScrollContainer: ElementRef;
+  @ViewChild('scroll', { static: false }) set setScrollContainer(value: ElementRef) {
+    if (value) {
+      this.myScrollContainer = value;
+      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener('scroll', this.onScroll);
+      this.resetToSelectedWbs();
+    }
+  }
+  @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('wbsTypeCantDeleteModal', { static: true }) wbsTypeCantDeleteModal: BsSimpleModalComponent;
+
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
     systemWbses: null
@@ -35,20 +40,20 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   wbsType: WbsTypeDto;
   moreMenuItems: DropdownItem[] = [];
   getElementText = LocalizationManager.getElementText;
-  deleteText: string = '';
-
-  libraryTypes = [
+  libraryTypes: LibraryType[] = [
     {
       type: 'cost',
       name: 'Cost Types',
       status: true,
       elements: [
         {
+          id: '',
           name: 'Cost Type Table',
           createdBy: '',
           lastModified: '',
           action: 'newPage',
-          route: '/libraries/cost/costtypetable'
+          route: '/libraries/cost/costtypetable',
+          isOnline: false
         }
       ]
     },
@@ -56,23 +61,23 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       type: 'wbs',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
-      elements: [
-        {
-          id: '',
-          name: 'WBS',
-          createdBy: '',
-          lastModified: '',
-          action: 'newPage',
-          route: '/libraries/wbs',
-          isOnline: false
-        }
-      ]
+      elements: []
     },
     {
       type: 'units',
       status: true,
       name: 'Units',
-      elements: [{ name: 'Units Table', createdBy: '', lastModified: '', action: 'newPage', route: '/libraries/units' }]
+      elements: [
+        {
+          id: '',
+          name: 'Units Table',
+          createdBy: '',
+          lastModified: '',
+          action: 'newPage',
+          route: '/libraries/units/unitstable',
+          isOnline: false
+        }
+      ]
     }
   ];
 
@@ -86,32 +91,46 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   ];
   systemWbses: any;
   wbs: any;
+  isResetedToSelectedRow: boolean = false;
+  deleteWbsTypeDto: WbsTypeDto;
+
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade
-  ) {}
+    private systemWbsesFacade: SystemwbsesFacade,
+    private costLibraryService: CostLibraryService
+  ) { }
   ngOnInit() {
-    this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
-    this.systemWbsesFacade.loadAllSystemWbses();
-    this.libraryTypes.forEach(element => {
-      if (element.type === 'wbs') {
-        this.systemWbses.subscribe(data => {
-          element.elements.clear();
+    this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
+      if (data) {
+        let libraryType = this.libraryTypes.find(element => element.type === 'wbs');
+        if (libraryType) {
+          let elements: LibraryElement[] = [];
           data.forEach(wbs => {
-            element.elements.push({
+            elements.push({
               id: wbs['id'],
               name: wbs['name'],
               createdBy: wbs['createdBy'],
-              lastModified: wbs['lastModified'],
+              lastModified: wbs['lastModified'].toString(),
               action: 'newPage',
               isOnline: wbs['isOnline'],
               route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
             });
           });
-        });
+
+          libraryType.elements = elements;
+
+          setTimeout(() => {
+            if (this.route.snapshot.url[0] != null && this.route.snapshot.url[0].path === 'wbs') {
+              this.isResetedToSelectedRow = false;
+              this.resetToSelectedWbs();
+            }
+          });
+        }
       }
     });
+
+    this.systemWbsesFacade.loadAllSystemWbses();
 
     let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
     item.action = () => {
@@ -151,31 +170,47 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
-    if (this.route.snapshot.url[0] !== undefined) {
+  }
+
+  resetToSelectedWbs() {
+    if (this.route.snapshot.url[0] != null && this.myScrollContainer && !this.isResetedToSelectedRow) {
       const path = this.route.snapshot.url[0].path;
-      const ltype = _.find(this.libraryTypes, function(lt) {
-        return lt.type === path;
-      });
+      const ltype = this.libraryTypes.find(lt => lt.type === path);
       ltype.status = false;
-      if (ltype.type === "wbs") {
-        this.setFocusOnId = 'table-name-wbs';
+      this.myScrollContainer.nativeElement.focus();
+
+      if (ltype.type === 'wbs') {
+        if (ltype.elements && ltype.elements.length > 0) {
+          let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+            if (selectedWbsTypes && selectedWbsTypes.length > 0) {
+              let wbs = selectedWbsTypes.find(wt => wt.parentWorkBreakDownTypeId === null);
+
+              if (wbs) {
+                let element = document.getElementById('wbs' + wbs.id);
+
+                if (element) {
+                  element.focus();
+                  this.isResetedToSelectedRow = true;
+                }
+              }
+            }
+
+            if (selectionSubscription) {
+              selectionSubscription.unsubscribe();
+            }
+          });
+        }
+      } else {
+        let element = document.getElementById(ltype.type);
+
+        if (element) {
+          element.focus();
+          this.isResetedToSelectedRow = true;
+        }
       }
     }
   }
-  public setFocusOnId: string;
 
-  ngAfterViewChecked() {
-    if (this.setFocusOnId) {
-      let id = this.setFocusOnId;
-
-      let element = document.getElementById(id);
-      if (element) {
-        this.scrollToBottom();
-        this.setFocusOnId = '';
-        element.focus();
-      }
-    }
-  }
   getMoreItems(wbsT: WbsTypeDto): DropdownItem[] {
     const available: DropdownItem[] = [];
     if (wbsT.isOnline) {
@@ -191,6 +226,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
 
     return available;
   }
+
   moreClicked(key: string, wbsType: WbsTypeDto) {
     if (key == WbsMoreKeys.statusOnline || key == WbsMoreKeys.statusOffline) {
       wbsType.isOnline = !wbsType.isOnline;
@@ -199,21 +235,61 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       patch.replace('isOnline', wdto.IsOnline);
       this.systemWbsesFacade.updateWbsType(wdto.id, patch);
     }
+
+    if (key == WbsMoreKeys.deleteWbsType) {
+      this.showDeletePopup(wbsType);
+    }
   }
 
-  private scrollToBottom() {
-    // Scroll to div's bottom
-    this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
+  //To display popup
+  showDeletePopup(wbsType: WbsTypeDto) {
+    this.deleteWbsTypeDto = wbsType;
+    this.showConfirmModalData();
   }
 
-  // Also used as snackbar id
-  static readonly constRouter = 'Wbs';
+  confirmOk() {
+    if (this.deleteWbsTypeDto) {
+
+      this.costLibraryService.checkWbsTypeIsInUse(this.deleteWbsTypeDto.id).subscribe(inUse => {
+        if (inUse) {
+          this.showCantDeleteModal();
+        } else {
+          this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id);
+        }
+
+        this.deleteWbsTypeDto = null;
+      });
+    }
+  }
+
+  confirmCancel() {
+    this.deleteWbsTypeDto = null;
+  }
+
+  private showCantDeleteModal() {
+    if (this.wbsTypeCantDeleteModal) {
+      const data = new BaseModalData();
+      data.modalClass = "modal-lg";
+      data.width = "560px";
+
+      data.title = LocalizationManager.getElementText('WbsTypeDeleteCantDeleteWarning_Title');
+      data.paragraphs = [
+        LocalizationManager.getElementText('WbsTypeDeleteCantDeleteWarning_Paragraph')
+      ];
+
+      data.okText = LocalizationManager.getElementText('Generic_OK');
+
+      this.wbsTypeCantDeleteModal.init(data);
+      this.wbsTypeCantDeleteModal.show();
+    }
+  }
 
   navigateToTable(table: any, type: string) {
     if (type === 'wbs') {
       let splitRoute = table.route.split('/');
       let selectedId = splitRoute[3];
 
+      this.systemWbsesFacade.clearSelectedWbsTypes();
       this.systemWbsesFacade.selectWbsTypes(selectedId);
     }
 
@@ -236,9 +312,57 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       event.stopPropagation();
     }
   }
+
+  onScroll() {
+    TwineCommon.hideDropdownOnScroll();
+  }
+
+  onKeyPress(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  showConfirmModalData() {
+    if (this.wbsTypeDeleteConfirmModal) {
+      const data = new ConfirmModalData();
+      data.width = "400px";
+
+      data.title = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedTitle');
+      data.paragraphs = [LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedParagraph')];
+
+      data.inputLabel = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmTextIndicator');
+      data.confirmText = LocalizationManager.getElementText("SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText").toLocaleLowerCase();
+
+      data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+      data.okText = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText');
+
+      this.wbsTypeDeleteConfirmModal.init(data);
+      this.wbsTypeDeleteConfirmModal.show();
+    }
+  }
 }
 
 enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
-  statusOffline = 'Disable WBS Table Sharing'
+  statusOffline = 'Disable WBS Table Sharing',
+  deleteWbsType = 'delete'
+}
+
+export class LibraryType {
+  type: string;
+  status: boolean;
+  name: string;
+  elements: LibraryElement[];
+}
+
+export class LibraryElement {
+  id: string;
+  name: string;
+  createdBy: string;
+  lastModified: string;
+  action: string;
+  route: string;
+  isOnline: boolean;
 }

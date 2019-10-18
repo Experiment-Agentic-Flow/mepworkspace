@@ -8,18 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Breakdown Factoring', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let closeoutHelper = new CloseoutHelper();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToSummaryAfterCreatingTakeoff();
+        await hcui_navigationHelperUtil.navigateToSummaryAfterCreatingTakeoff();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -28,23 +29,18 @@ describe('Closeout Labor Breakdown Factoring', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have Defining Breakdowns text',
-        () => {
-            
-            // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+        async () => {
 
-            closeoutHelper.closeoutLaborBreakdownFactoring();
+            await closeoutHelper.closeoutLaborBreakdownFactoring();
 
-            expect(closeoutHelper.verifyCloseoutLaborBreakdownFactoring()).toBe('Defining Breakdowns');
+            expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoring()).toBe('Defining Breakdowns');
              
     });
     
@@ -53,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

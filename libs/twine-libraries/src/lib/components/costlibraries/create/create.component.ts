@@ -1,7 +1,7 @@
 import { Component, OnInit, AfterViewChecked } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
-import { Guid } from "guid-typescript";
+import { Guid } from 'guid-typescript';
 import { FilterChipConfig, InputChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import {
@@ -28,9 +28,6 @@ export const CostLibraryCreationComponentConsts = {
 export class CostLibraryNameValidator {
   static validateKey(name: TextInputLogic) {
     if (!TextInputValidator.validateMaxLength(name, CostLibraryCreationComponentConsts.maxLengths.costLibraryName)) {
-      return false;
-    }
-    if (!TextInputValidator.validateMinLength(name, CostLibraryCreationComponentConsts.minLengths.costLibraryName)) {
       return false;
     }
     return TextInputValidator.clearErrorCode(name);
@@ -62,7 +59,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public focusHelper = new FocusHelper();
   hasCostCenterError: boolean = false;
   private Id: number;
-  private defaultName: string = "Cost Library [{0}]";
+  private defaultName: string = 'Cost Library [{0}]';
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -92,11 +89,13 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.wizardCostCenterChipConfig.itemExists = (chipItem: ChipItem) => {
       const ln = chipItem.text.toLocaleLowerCase();
       return this.costCenters.any(item => item.id !== chipItem.id && item.name.toLocaleLowerCase() === ln);
-    }
+    };
   }
 
   ngOnInit() {
-    this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
+    this.systemWbsesFacade.allSystemWbses$.subscribe(res => {
+      this.systemWbses = res.filter(ow => ow.isOnline == true);
+    });
     this.systemWbsesFacade.loadAllSystemWbses();
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
       this.costLibrary = result;
@@ -132,7 +131,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2)++this.step;
+    if (this.step < 2) ++this.step;
     if (this.step === oldStep) {
       this.createCostLibrary();
     }
@@ -192,7 +191,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   updateCostCenter(chipItem: ChipItem) {
-    let center = this.costCenters.mustFind(i => i.id === chipItem.id); 
+    let center = this.costCenters.mustFind(i => i.id === chipItem.id);
     // Don't change center's id
     center.name = chipItem.text;
   }
@@ -220,7 +219,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     const value = this.name.value.trim();
     // Set it back
     this.name.value = value;
-    
+
     if (value.length > 0 && value.length < CostLibraryCreationComponentConsts.minLengths.costLibraryName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.costLibraryName };
@@ -246,13 +245,11 @@ export class CreateComponent implements OnInit, AfterViewChecked {
         if (!existData) {
           this.name.value = this.defaultName.format(this.Id.toString());
           return;
-        }
-        else {
+        } else {
           this.Id++;
         }
       }
-    }
-    else {
+    } else {
       this.name.value = this.defaultName.format(this.Id.toString());
       return;
     }
@@ -301,9 +298,9 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
     }
 
-    // (ED - 080719) The ngrx store uses a ReplaySubject, so when you 
-    // subscribe you get the current value, which is the last created 
-    // library.  This causes an issue because it tries to navigate to 
+    // (ED - 080719) The ngrx store uses a ReplaySubject, so when you
+    // subscribe you get the current value, which is the last created
+    // library.  This causes an issue because it tries to navigate to
     // previously created libraries when you subscribe (or undefined).
     // We really just want to create and get the returned Id, so I just
     // switched to use the service directly.
@@ -312,10 +309,11 @@ export class CreateComponent implements OnInit, AfterViewChecked {
         this.router.navigate([`/libraries/costs/${data.id}`]);
       },
       error => {
-        if(error.status === 409){
-          this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists' ;
+        if (error.status === 409) {
+          this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists';
         }
-      });       
+      }
+    );
   }
 
   selectedSystemWbses(chipItem: ChipItem) {

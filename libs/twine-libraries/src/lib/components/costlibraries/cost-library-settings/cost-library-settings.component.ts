@@ -168,16 +168,12 @@ export class CostLibrarySettingsComponent {
         }
     }
 
-    onlineFocused: boolean = false;
-
     // Multi-pricing
     onKeyUpPricing(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
             this.togglePricing();
         }
     }
-
-    pricingFocused: boolean = false;
 
     togglePricing() {
         if (this.library.costCenters.length == 0) {

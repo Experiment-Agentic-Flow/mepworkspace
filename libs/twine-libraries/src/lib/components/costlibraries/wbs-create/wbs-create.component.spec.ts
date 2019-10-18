@@ -18,7 +18,7 @@ import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
   let fixture: ComponentFixture<WbsCreateComponent>;
-  
+
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
@@ -105,7 +105,7 @@ describe('WbsCreateComponent', () => {
   it('should not create wbs with less than 3 char length', () => {
     component.next();
     component.name.value = 'AB';
-    component.validateNameKey();
+    component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
   });

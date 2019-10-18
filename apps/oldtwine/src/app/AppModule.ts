@@ -17,7 +17,6 @@ import { WjChartModule } from "wijmo/wijmo.angular2.chart";
 
 import { AppComponent } from "./AppComponent";
 import { AppLocComponent } from "./AppLocComponent";
-import { HeaderComponent } from "./shared/HeaderComponent";
 import { UserComponent } from "./shared/UserComponent";
 import { UserProfileComponent, SafePipe } from "./shared/UserProfileComponent";
 import { NavMenuComponent } from "./shared/NavMenuComponent";
@@ -86,7 +85,6 @@ export const appRoutes = [
     declarations: [
         AppComponent,
         AppLocComponent,
-        HeaderComponent,
         UserComponent,
         UserProfileComponent,
         SafePipe,

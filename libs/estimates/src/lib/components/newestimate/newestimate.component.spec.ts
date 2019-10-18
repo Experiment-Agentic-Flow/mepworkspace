@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency } from '@hcworkspace/persist';
 import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -27,7 +27,12 @@ describe('NewestimateComponent', () => {
     }
 
     const licenseFacadeStub = {
-      featureMCAALabor$: EMPTY
+      featureMCAALabor$: EMPTY,
+      isUkLicenseFlag$: EMPTY
+    }
+
+    const logsFacade: LogsFacade = <any>{
+      saveLog(){}
     }
 
     const dateUtilsServiceStub = {
@@ -43,7 +48,7 @@ describe('NewestimateComponent', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: PersistConfigService, useValue: {} },
-        { provide: LogsFacade, useValue: {} }
+        { provide: LogsFacade, useValue: logsFacade }
       ]
     }).compileComponents();
   }));
@@ -72,7 +77,8 @@ describe('NewestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
 
     const allEstimates = [est];
@@ -110,7 +116,8 @@ describe('NewestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
 
     const allEstimates = [est];
@@ -133,10 +140,14 @@ describe('NewestimateComponent', () => {
   }));
 
   it('should validate CallBack Estimate date is in range when adding a newestimate', async(() => {
-    
+
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    const minDate =   component.minDate
+
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const minDate =   mindate
     const est: Estimate = {
       id: null,
       name: 'def',
@@ -151,10 +162,11 @@ describe('NewestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
     const allEstimates = [est];
-    
+
     fixture.detectChanges();
 
     component.alive = true;
@@ -175,7 +187,11 @@ describe('NewestimateComponent', () => {
   it('should validate CallBack Estimate date is in range when editing an estimate', async(() => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    const minDate = component.minDate; // today!
+
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const minDate = mindate; // today!
     const est: Estimate = {
       id: 'abc',
       name: 'def',
@@ -190,11 +206,12 @@ describe('NewestimateComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
 
     const allEstimates = [est];
-   
+
     fixture.detectChanges();
 
     component.alive = true;
@@ -218,7 +235,13 @@ describe('NewestimateComponent', () => {
 
 
   it('should validate CallBack Estimate date is outside range when editing or creating a new estimate', async(() => {
-    const outsideMaxDate = new Date(new Date().setFullYear(new Date().getFullYear() + 5));
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+
+    let maxdate = component.addDays(mindate, 365);
     const est: Estimate = {
       id: 'abc',
       name: 'def',
@@ -227,24 +250,22 @@ describe('NewestimateComponent', () => {
       estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
       estimatorName: 'string',
       dueDate: null,
-      createdDate: outsideMaxDate,
+      createdDate: maxdate,
       firstDrawingThumbUri: 'string',
       measurementSystem: null,
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD
     };
 
     const allEstimates = [est];
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
     fixture.detectChanges();
 
     component.alive = true;
     component.estimateViewModel = est;
     const facadeStub = TestBed.get(EstimatesFacade);
-   
 
     const loadedHot = hot('-a', { a: true });
     spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
@@ -254,7 +275,7 @@ describe('NewestimateComponent', () => {
 
     const dateUiltsStub = TestBed.get(DateutilsService);
     const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake( () => {});
-    let args = { isValid: true, value: outsideMaxDate };
+    let args = { isValid: true, value: maxdate };
     const res = component.validateCallBackDateRangeValid(args);
 
     fixture.detectChanges();
@@ -268,7 +289,7 @@ describe('NewestimateComponent', () => {
     fixture.detectChanges();
 
     component.estimateViewModel = new EstimateViewModel('smokey');
- 
+
     component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
@@ -287,6 +308,38 @@ describe('NewestimateComponent', () => {
     component.onFormSubmit({ preventDefault: function () { } });
 
     expect(editstimateSpy).toHaveBeenCalled();
+  });
+
+  it('should set GBP Currency when UK Feature Flag is set on Form Submit', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
+  });
+
+ it('should set USD Currency when UK Feature Flag is not set on Form Submit', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(false);
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
   });
 
   it('should display the correct Save/Create button label when editing/creating an estimate', () => {

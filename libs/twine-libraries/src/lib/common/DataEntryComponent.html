@@ -10,7 +10,7 @@
                 [isReadOnly]="isReadOnly"
                 [maxLength]="logic.maxLength ? logic.maxLength + 1 : undefined"
                 [includeMagicLabel]="logic.includeMagicLabel"
-                [placeHolder]="logic.showPlaceholders ? logic.label : ''"
+                [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
                 [label]="logic.label"
                 [isCssMedium]="true"
                 [isCssNoBorder]="logic.noBorder"
@@ -43,12 +43,13 @@
         <div [ngClass]="'combo-box-no-border'">
             <bs-combo-box [id]="id"
                         [fontSize]="'14px'"
-                        [placeholder]="logic.showPlaceholders ? logic.label : ''"
+                        [placeholder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
                         [disabled]="disabled"
                         [isCssNoBorder]="logic.noBorder"
                         fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                         height="37px" width="100%" menuWidth="100%"
-                        [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId"
+                        [itemsSource]="logic.comboBoxSource" 
+                        [selectedValue]="logic.comboBoxSelectedId"
                         (onItem)="logic.onComboChanged({'id': $event})">
                         <!-- Example of using BS4 template
                             References:
@@ -82,7 +83,7 @@
                    [label]="logic.label"
                    fontIcon="true"
                    [icon]="'arrow_drop_down'"
-                   [placeHolder]="logic.showPlaceholders ? logic.label : ''"
+                   [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
                    [textAlign]="left"
                    [includeOkCancel]="false"
                    [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
@@ -96,7 +97,7 @@
                    fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" [fontSize]="'14px'"
                    height="36px" width="100%" menuWidth="100%"
                    [disabled]="disabled" [isCssNoBorder]="logic.noBorder"
-                   [placeholder]="logic.showPlaceholders ? logic.label : ''"
+                   [placeholder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
                    [itemsSource]="logic.comboBoxSource" [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
                    [includeOkCancel]="false" [required]="logic.dataEntryInfo.isRequired"
                    (onClosed)="logic.onCheckboxComboClosed($event)" (onChecked)="logic.onCheckboxComboChanged($event)">
