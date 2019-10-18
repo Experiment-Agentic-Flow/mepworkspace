@@ -47,26 +47,24 @@ export class SharedIssueUiModule {
    * @returns ModuleWithProviders array with the SharedIssueUiModule and optionally the ngrx store/effects root module
    */
   public static forRoot(issueController: Type<IssueController>, includeNgrxRootModules: boolean): ModuleWithProviders[] {
-    const moduleWithProviders: ModuleWithProviders[] = [];
-
-    if (includeNgrxRootModules) {
-      moduleWithProviders.push(EffectsModule.forRoot([]));
-      moduleWithProviders.push(StoreModule.forRoot({}, {
+    return includeNgrxRootModules ?
+      [EffectsModule.forRoot([]),
+      StoreModule.forRoot({}, {
         runtimeChecks: {
           strictStateImmutability: true,
           strictActionImmutability: true,
           strictStateSerializability: true,
           strictActionSerializability: true,
         }
-      }));
-    }
-
-    moduleWithProviders.push({
-      ngModule: SharedIssueUiModule,
-      providers: [{provide: IssueController , useClass: issueController}]
-    });
-
-    return moduleWithProviders;
+      }),
+      {
+        ngModule: SharedIssueUiModule,
+        providers: [{provide: IssueController , useClass: issueController}]
+      }] :
+      [{
+        ngModule: SharedIssueUiModule,
+        providers: [{provide: IssueController , useClass: issueController}]
+      }];
   }
 }
 
