@@ -9,7 +9,6 @@ export class FiltersComponentDataMocks {
   static readonly categories = [
     { id: 'BALANCINGVALVE', name: 'Balancing valve' },
     { id: 'BALLVALVE', name: 'Ball valve' },
-
     { id: 'VALVE', name: 'Globe valve' }
   ];
 
