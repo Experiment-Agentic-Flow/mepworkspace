@@ -3,5 +3,6 @@
  */
 
 export const environment = {
-  production: true
+  production: true,
+  apiUrl: 'https://stb-mepschemadataservice.mepdevelopment.com/api/v1/'
 };
