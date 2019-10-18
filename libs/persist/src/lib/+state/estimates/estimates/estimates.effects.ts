@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
-import { map, switchMap, mergeMap, mapTo } from 'rxjs/operators'
+import { map, switchMap, mergeMap, mapTo, take } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
@@ -113,7 +113,7 @@ export class EstimatesEffects {
       // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload).pipe(
         mergeMap(data =>
-          [ 
+          [
             new EstimateEdited(data),
             new EstimateLaborUpdated()
           ]
@@ -170,19 +170,21 @@ export class EstimatesEffects {
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,
     private restestimateService: RestEstimateService,
-    private estimatseFacade: EstimatesFacade) { }
+    private estimatseFacade: EstimatesFacade
+    ) { }
+
   errorMessage = { customText: '', error: '' }
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
-      //Backend returns unsuccessful response codes such as 404, 500 etc.				  
+      //Backend returns unsuccessful response codes such as 404, 500 etc.
       console.error('Backend returned status code: ', error.status);
       console.error('Response body:', error.message);
       this.errorMessage.customText = "Backend returned error message in action: " + action + ".";
       this.errorMessage.error = JSON.stringify(error.message);
     }
     else {
-      //A client-side or network error occurred.	          
+      //A client-side or network error occurred.
       console.error('A client-side or network error occurred: ', error.message);
       this.errorMessage.customText = "A client-side or network error occurred in action: " + action + ".";
       this.errorMessage.error = JSON.stringify(error.message);
