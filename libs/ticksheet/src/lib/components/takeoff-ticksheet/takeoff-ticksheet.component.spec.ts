@@ -14,7 +14,7 @@ import {
   TakeoffService,
   TakeoffPartView
 } from '@hcworkspace/persist';
-import { ContentDataService } from '@hcworkspace/content-data';
+import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent, Scale } from '@hcworkspace/drawings';
@@ -91,6 +91,34 @@ class ToolsStub {
   newGuid() { }
 }
 
+let contentDataFacade: ContentDataFacade;
+contentDataFacade = <any>{
+  get loaded$() {
+    return;
+  },
+  get allContentData$() {
+    return of([]);
+  },
+  get selectedContentData$() {
+    return;
+  },
+  get selectedContentId$() {
+    return;
+  },
+  get gridColumns$() {
+    return;
+  },
+  get itemDetails$() {
+    return;
+  },
+  loadAll() {},
+  selectRowItem: function() {},
+  onAddNewBDItem() {},
+  loadGridColumns() {},
+  clearContentData() {},
+  setIsSearchingStatus() {}
+};
+
 describe('TakeoffTicksheetComponent', () => {
   let estimatesStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
@@ -129,15 +157,17 @@ describe('TakeoffTicksheetComponent', () => {
   };
 
   takeoffServiceStub = <any>{
-    getAllTakeoffRecordsByDrawingId: () => of([]), 
-    getAllTakeoffByDrawingId: () => of([]), 
+    getAllTakeoffRecordsByDrawingId: () => of([]),
+    getAllTakeoffByDrawingId: () => of([]),
   };
 
   contentDataServiceStub = <any>{
     searchItemProvided: () => {},
     setSearchItemStatus: () => {},
-    setFittingEntryId: () => {},
+    setItemEntryId: () => {},
+    showGridSpinner: () => {},
     fittingId$: of("123"),
+    tsiItemCode$: of(),
     get searchItemStatus$() {return of (false);},
   };
 
@@ -182,7 +212,8 @@ describe('TakeoffTicksheetComponent', () => {
     addCustomSize() {},
     selectItemSize(val, idx) {},
     createNewBDItem(id){},
-    selectTakeoffItem(id) {}
+    selectTakeoffItem(id) {},
+    createNewJobItem(item) {}
   };
 
   beforeEach(async(() => {
@@ -214,7 +245,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: DrawingsConfig, useValue: {} },
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
-        { provide: TakeoffService, useValue: takeoffServiceStub}
+        { provide: TakeoffService, useValue: takeoffServiceStub},
+        { provide: ContentDataFacade, useFactory: () => contentDataFacade }
       ]
     }).compileComponents();
   }));
@@ -297,7 +329,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spySaveData).toHaveBeenCalled();
     expect(spya).toHaveBeenCalled();
   });
- 
+
   it('should lookup the fitting item to include the material name as part of the emitted data', done => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -412,7 +444,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   describe('isStartTakeoffAllowed$', () => {
-    it('should emit true when in fullscreen takeoff', () => {
+    it('should emit false when in fullscreen takeoff without a scale set', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
@@ -427,7 +459,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       const emissions = [];
       subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
-      expect(emissions).toEqual([true]);
+      expect(emissions).toEqual([false]);
     });
 
     //devnote: fails inconsistently
@@ -471,7 +503,7 @@ describe('TakeoffTicksheetComponent', () => {
   describe('Takeoff instructions', () => {
     it('should display takeoff instructions once takeoff has been loaded and it has been determined there are no pre-existing takeoff items', async () => {
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      
+
       testFixture.detectChanges();
 
       let takeoffInstructionsStub = testFixture.debugElement

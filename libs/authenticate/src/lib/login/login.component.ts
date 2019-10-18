@@ -2,7 +2,8 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { takeWhile } from 'rxjs/operators';
-import { CredentialService, AuthState, SetToken } from '@hcworkspace/persist';
+import { CredentialService, AuthState, SetToken, AuthFacade } from '@hcworkspace/persist';
+import { CookieService } from 'ngx-cookie-service';
 
 @Component({
   selector: 'mep-login',
@@ -16,7 +17,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   constructor(private credentialService: CredentialService,
     private router: Router,
     private store: Store<{auth: AuthState}>,
-    private route: ActivatedRoute) {  }
+    private route: ActivatedRoute,
+    private cookieService: CookieService,private authFacade: AuthFacade) {  }
 
   isUserAuthenticated(): boolean {
     let isAuthenticated = false;
@@ -32,6 +34,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       if (sessionToken != null) {
         this.store.dispatch(new SetToken(sessionToken));
         isAuthenticated = true;
+        this.checkMcaaAuthDetails();
         this.router.navigate(['']);
       }
     })
@@ -57,6 +60,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.credentialService.loginAuthViaTpass(code, productId).subscribe(tpaasdata => {
           if (tpaasdata) {
             this.store.dispatch(new SetToken(tpaasdata));
+            this.checkMcaaAuthDetails();
             this.router.navigate(['']);
           }
         })
@@ -66,5 +70,17 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  checkMcaaAuthDetails() {
+    const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
+
+    if (mcaaAuthDetailsAsCookieString) {
+      const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
+
+      if (mcaaAuthDetails) {
+        this.authFacade.authenticateMcaaToken(mcaaAuthDetails, true);
+      }
+    }
   }
 }

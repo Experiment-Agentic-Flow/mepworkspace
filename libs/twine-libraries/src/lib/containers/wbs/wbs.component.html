@@ -7,9 +7,7 @@
         isSearchIconVisible="true" style="width: 100%">
       </combo-title>
     </div>
-    <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;z-index: 1;margin-top: 87px; padding-bottom: 100px;">
-      <hcworkspace-wbssettings *ngIf="wbsTypeData" [wbsSettingsData]="wbsSettings"></hcworkspace-wbssettings>
-  </side-panel>
+
     <div class="row m-0 p-0 flex-grow-1">
       <div class="col">
         <div class="row p-3" style="margin-left: 15px; margin-right: 15px; margin-top: 23px; background-color: white">
@@ -18,17 +16,9 @@
               <!-- Title -->
               <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
               <!-- font buttons -->
-              <icon-button
-                id="wbs-settings"
-                fontIcon="true"
-                shouldShowCircle="false"
-                icon="settings"
-                class="library-icon"
-                i18n-title="Settings@@Settings"
-                title="Settings"
-                style="margin-right: 15px"
-                (onButton)="settingsPanel.show()"
-              >
+              <icon-button id="wbs-settings" fontIcon="true" shouldShowCircle="false" icon="settings"
+                class="library-icon" i18n-title="Settings@@Settings" title="Settings" style="margin-right: 15px"
+                (onButton)="openSettings()">
               </icon-button>
               <!-- Action buttons -->
               <primary-button class="section-action" [ngClass]="hasWbsError?'disableClickEvent':'enableClickEvent'"
@@ -67,8 +57,8 @@
       <div class="col-auto" style="width: 130px">
       </div>
     </div>
-    <div class="contanier scroll-bar-wrap" [style.height]="gridContainerHeight" style="margin: 0px 12px 0px 15px">
-      <div class="scroll-box">
+    <div class="contanier scroll-bar-wrap" style="margin: 0px 12px 0px 15px; height: calc(100vh - 290px);">
+      <div class="scroll-box" (scroll)="onScroll($event)">
         <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="hierarchies" [level]="wbs"
           [allLevels]="allWbses" (wbsLevelDeleted)="onWbsLevelDeleted($event)">
         </wbs-items-container>
@@ -78,4 +68,7 @@
         <span hidden id="Generic_Wbses" i18n="@@Generic_Wbses">WORK BREAKDOWN STRUCTURES</span>
       </ng-container>
     </div>
+    <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" (close)="onCloseSettings()">
+      <hcworkspace-wbssettings *ngIf="showSettings" [wbsSettingsData]="wbsSettings"></hcworkspace-wbssettings>
+    </side-panel>
   </div>

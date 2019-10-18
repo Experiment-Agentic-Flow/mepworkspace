@@ -8,20 +8,21 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Add System Cancel', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const systemsHelper = new SystemsHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let systemsHelper = new SystemsHelper();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToUploadDrawing();
+        await hcui_navigationHelperUtil.navigateToUploadDrawing();
 
-        systemsHelper.addSystemCancel();
+        await systemsHelper.addSystemCancel();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -30,38 +31,33 @@ describe('Add System Cancel', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
-    it('Test01 should cancel adding a system',
-        () => {
+    
+    it('Test01 should cancel adding a system and display one system',
+        async () => {
             
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
-
-            // only the default Job Items should be present
             let numberOfSystems = 1;
-
-            // the cancel causes the system to not be present
-            expect(systemsHelper.verifyAddSystemCancel()[0]).toBe(numberOfSystems);
-             
+            
+            let result = await systemsHelper.verifyAddSystemCancel();
+            
+            expect(result[0]).toBe(numberOfSystems);
+            
     });
+    
 
     it('Test02 should have default system Job Items',
-        () => {
+        async () => {
             
-            // Create instance of SystemsHelper page object
-            let systemsHelper = new SystemsHelper();
+            let result2 = await systemsHelper.verifyAddSystemCancel();
+        
+            expect(result2[1]).toBe('Job Items');
 
-            // after cancel the only system that should be displayed is Job Items
-            expect(systemsHelper.verifyAddSystemCancel()[1]).toBe('Job Items');
-             
-    });
+    });    
     
     let nameOfFailedItStatementsArray = [];
 
@@ -80,8 +76,6 @@ describe('Add System Cancel', () => {
         suiteDone: function() {
 
             let specFileName = 'add-system-cancel.e2e-spec.ts';
-
-            let retryHelper = new RetryHelper();
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 

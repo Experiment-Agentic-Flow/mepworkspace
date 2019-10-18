@@ -3,10 +3,10 @@ import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localizatio
 import { TextInputLogic, TextInputLogicMode } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { SystemwbsesFacade, WbsItemsFacade } from '@hcworkspace/twine-persist';
-import { FocusHelper } from 'libs/twine-libraries/src/lib/utils/focus-helper/focus-helper';
 import { Key } from 'wijmo/wijmo';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { PlusMinusTextInputComponent } from 'libs/twine-libraries/src/lib/common/PlusMinusTextInputComponent';
+import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 export const WbsCreationComponentConsts = {
   maxLengths: {
     WbsName: 35,
@@ -27,8 +27,9 @@ export const WbsCreationComponentConsts = {
 })
 export class WbsSettingsComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
+  @ViewChild('wbsTypeNameInput', { static: false }) wbsTypeNameInput: TextInputComponent;
   wbsType: WbsTypeVM;
-  wbsHierarchies: WbsTypeVM[];
+  wbsHierarchies: WbsTypeVM[] = [];
   @Input('wbsSettingsData') set setWbsSettingsData(value: WbsSettingsVM) {
     if (value != null) {
       this.wbsType = value.wbsTypeData;
@@ -57,7 +58,7 @@ export class WbsSettingsComponent implements OnInit {
   public levels: HierarchyLevel[] = [];
   private idNameWbs: { [id: string]: string } = {};
 
-  focusHelper = new FocusHelper();
+  wbsTypeNameDisabled: boolean = true;
   onlineFocused: boolean = false;
   lastModified: Date;
   lastModifiedBy: string;
@@ -68,7 +69,7 @@ export class WbsSettingsComponent implements OnInit {
     public readonly dateTimeFormats: DateTimeFormats,
     public systemWbsesFacade: SystemwbsesFacade,
     public wbsItemsFacade: WbsItemsFacade
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(
@@ -81,24 +82,22 @@ export class WbsSettingsComponent implements OnInit {
     );
 
     this.systemWbsesFacade.getUpdated$.subscribe(updatedWbsType => {
-      if (updatedWbsType) {
+      if (this.wbsType && updatedWbsType) {
         this.lastModified = updatedWbsType.lastModified;
         this.lastModifiedBy = updatedWbsType.lastModifiedBy;
-        this.wbsType.isOnline = updatedWbsType.isOnline;
 
         if (this.wbsType.id === updatedWbsType.id) {
           this.wbsType.name = updatedWbsType.name;
+          this.wbsType.isOnline = updatedWbsType.isOnline;
           this.name.setInitialValue(this.wbsType.name);
         } else {
           let index = this.wbsHierarchies.findIndex(wh => wh.id === updatedWbsType.id);
           if (index > -1) {
             this.wbsHierarchies[index].name = updatedWbsType.name;
             this.levels[index].nameLogic.setInitialValue(updatedWbsType.name);
+            this.levels[index].nameLogic.dirty = false;
           }
         }
-
-        let updateWbsHierarchy = [...this.wbsHierarchies, this.wbsType].find(wh => wh.id === updatedWbsType.id);
-        updateWbsHierarchy.name = updatedWbsType.name;
       }
     });
 
@@ -114,22 +113,21 @@ export class WbsSettingsComponent implements OnInit {
     this.name.validateBlur = () => this.validateNameBlur();
   }
 
-  ngAfterViewChecked() {
-    this.focusHelper.setFocusOnPendingId();
-  }
-
   get toolTipWbsName() {
     return this.name.hasValue ? this.name.value : '';
   }
 
   beginEdit() {
-    if (this.getErrorLevel == null) {
-      this.name.focused = true;
-      this.focusHelper.requestFocusOnId('name-');
-    }
+    this.wbsTypeNameDisabled = false;
+
+    setTimeout(() => {
+      if (this.wbsTypeNameInput != null) {
+        this.wbsTypeNameInput.input.nativeElement.focus();
+      }
+    });
   }
 
-  onTabKeyEsc(event: KeyboardEvent) {
+  onTabKeyEvent(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.beginEdit();
     }
@@ -148,9 +146,12 @@ export class WbsSettingsComponent implements OnInit {
 
   validateNameBlur(): boolean {
     if (!this.name.hasValue) {
+      this.name.setValueDirect(this.name.value != null ? this.name.value.trim() : '');
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
+
+    this.name.setValueDirect(this.name.value.trim());
 
     if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
@@ -158,25 +159,14 @@ export class WbsSettingsComponent implements OnInit {
       return false;
     }
 
-    if (this.name.dirty && this.name.value != undefined) {
-      const trim = this.name.value.trim();
-      if (this.name.value != trim) this.name.value = trim;
-
-      if (this.name.value.length > this.consts.maxLengths.WbsName) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
-        return false;
-      }
-
-      if (this.name.value.length < this.consts.minLengths.WbsName) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-        this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
-        return false;
-      }
+    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      return false;
     }
 
     let nameInUse1 = false;
-    if (this.idNameWbs && this.name.dirty) {
+    if (this.idNameWbs) {
       for (let id in this.idNameWbs) {
         if (
           id !== this.wbsType.id &&
@@ -193,43 +183,48 @@ export class WbsSettingsComponent implements OnInit {
       //Set it Back
       this.name.value = this.name.value.trim();
     }
-
+    this.wbsTypeNameDisabled = true;
     return !nameInUse1;
   }
 
   changeName() {
-    if (this.name.hasChanges) {
-      const patch = new JsonPatch();
-      patch.replace('/name', this.name.value.trim());
-
-      this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
-    }
+    this.saveSettings();
+    this.wbsTypeNameDisabled = true;
   }
 
-  toggleOnline() {
-    const patch = new JsonPatch();
-    patch.replace('/isOnline', !this.wbsType.isOnline);
-    this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
+  toggleOnline(event) {
+    this.wbsType.isOnline = event.checked;
+    this.saveSettings();
   }
 
   onKeyUpOnline(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.toggleOnline();
+    if (event.keyCode === Key.Enter) {
+      this.wbsType.isOnline = !this.wbsType.isOnline;
+      this.saveSettings();
     }
   }
 
-  get getErrorLevel(): HierarchyLevel {
-    return this.levels.find(level => level.nameLogic.hasError);
+  onSaveHierarchy() {
+    this.saveSettings();
   }
 
-  isLevelDisabled(levelNo: number): boolean {
-    let level = this.getErrorLevel;
+  get getHierarchyError() {
+    return this.levels.any(level => level.nameLogic.hasError);
+  }
 
-    if (level != null) {
-      return level.levelNo != levelNo;
+  saveSettings() {
+    if (this.name.hasError || this.getHierarchyError) return;
+
+    const patch = new JsonPatch();
+    patch.replace('/name', this.name.value.trim());
+    patch.replace('/isOnline', this.wbsType.isOnline);
+    this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
+
+    for (let level of this.levels.filter(level => level.nameLogic.dirty)) {
+      const patchLevel = new JsonPatch();
+      patchLevel.replace('/name', level.name);
+      this.systemWbsesFacade.updateWbsType(level.id, patchLevel);
     }
-
-    return false;
   }
 }
 

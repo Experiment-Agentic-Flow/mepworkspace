@@ -1,0 +1,89 @@
+@import '../../../../../../trimbleStyles/colors.scss';
+
+.direct-labor-container {
+  border: 1px solid $col_gray_1;
+}
+
+.direct-labor-header {
+  padding-left: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  height: 48px;
+  line-height: 48px;
+  vertical-align: middle;
+  border-bottom: 1px solid $col_gray_1;
+}
+
+.direct-labor-content {
+  padding: 8px 24px 24px 24px;
+}
+
+.rate-type-toggle {
+  margin-bottom: 24px;
+}
+
+.rate-select-label {
+  font-size: 10px;
+  color: $col_gray_6;
+  padding-bottom: 4px;
+}
+
+.direct-labor-text {
+  font-size: 12px;
+  padding-bottom: 16px;
+  padding-top: 8px;
+}
+
+::ng-deep ng-select#rateTypeSelect.ng-select.ng-select-single.ng-select-searchable {
+  height: 32px;
+
+  &.ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
+    border: 1px solid $col_gray_1;
+    box-shadow: none;
+  }
+
+  & .ng-select-container {
+      border-radius: 0px;
+      height: 32px;
+      min-height: 32px;
+      width: 200px;
+      border: 1px solid $col_gray_1;
+  }
+
+  & .ng-dropdown-panel.ng-select-bottom {
+    width: 200px;
+    box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
+    border-radius: 0px;
+  }
+
+  & .ng-dropdown-panel-items.scroll-host {
+    padding: 0px; 
+  }
+
+  & .ng-dropdown-panel-items.scroll-host div.ng-option {
+    padding: 8px 8px 8px 16px;
+  }
+
+  & .ng-dropdown-panel-items.scroll-host div.ng-option.ng-option-marked {
+    background-color:white;
+    &:hover{
+      background-color: #F3F3F7;
+    }
+  }
+
+  & .ng-dropdown-panel .ng-dropdown-footer {
+    padding: 0;
+  }
+
+  & .ng-dropdown-panel .ng-option {
+    font-size: 12px;
+  }
+
+  & .ng-value {
+    font-size: 12px;
+  }
+
+  & .ng-input input {
+    color: transparent;
+  }
+}

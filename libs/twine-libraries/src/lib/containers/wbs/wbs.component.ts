@@ -1,13 +1,10 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { SystemwbsesFacade, WbsEntities, WbsEntity } from '@hcworkspace/twine-persist';
-import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { SystemwbsesFacade, WbsEntities } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
-import { nameof } from '../../utils/nameof';
 import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
+import { TwineCommon } from '../../utils/common/common';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -23,8 +20,11 @@ export class WbsComponent implements OnInit {
   allWbses: EditingWbsRow[] = [];
   isSidePanel: false;
   wbsSettings = new WbsSettingsVM();
+  showSettings = false;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {}
+  @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
+
+  constructor(private systemWbsesFacade: SystemwbsesFacade) { }
 
   ngOnInit() {
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
@@ -78,7 +78,7 @@ export class WbsComponent implements OnInit {
     });
 
     this.systemWbsesFacade.getUpdated$.subscribe(updatedWbsType => {
-      if (updatedWbsType) {
+      if (this.wbsTypeData && updatedWbsType) {
         if (this.wbsTypeData.id === updatedWbsType.id) {
           this.setBreadcrumbs(updatedWbsType.name);
         }
@@ -89,33 +89,52 @@ export class WbsComponent implements OnInit {
   }
 
   get hasWbsError(): boolean {
-    return this.allWbses.any(wbs => wbs.wbsHasError);
+    return this.allWbses.any(wbs => wbs.isNewParentWbs || wbs.wbsHasError);
   }
 
   addLevel() {
-    let wbs = new WbsVM();
-    wbs.workBreakDownTypeId = this.hierarchies[0].id;
-    wbs.wbsType = this.hierarchies[0];
+    if (!this.hasWbsError) {
+      this.wbses.forEach(wbs => {
+        if (wbs.isExpanded && wbs.onExpandOrCollapse) {
+          wbs.onExpandOrCollapse(true);
+        }
+      })
 
-    let wbsRow = EditingWbsRow.fromWbsVM(wbs);
-    wbsRow.levelNo = 1;
-    this.wbses.push(wbsRow);
-    this.allWbses.push(wbsRow);
+      let wbs = new WbsVM();
+      wbs.workBreakDownTypeId = this.hierarchies[0].id;
+      wbs.parentWorkBreakDownId = null;
+      wbs.wbsType = this.hierarchies[0];
 
-    setTimeout(() => {
-      if (wbsRow.codeInput) {
-        wbsRow.codeInput.input.nativeElement.focus();
-      }
-    });
+      let wbsRow = EditingWbsRow.fromWbsVM(wbs);
+      wbsRow.levelNo = 1;
+      this.wbses.push(wbsRow);
+      this.allWbses.push(wbsRow);
+
+      setTimeout(() => {
+        if (wbsRow.codeInput) {
+          wbsRow.codeInput.input.nativeElement.focus();
+        }
+      });
+    }
   }
 
   onWbsLevelDeleted(wbs: EditingWbsRow) {
-    this.wbses.remove(wbs);
-    this.allWbses.remove(wbs);
-  }
+    if (wbs) {
+      if (wbs.isDuplicated) {
+        let duplicatedLevel = this.wbses.find(l => l.isDuplicated && l.wbs.id !== wbs.wbs.id);
+        duplicatedLevel.isDuplicated = false;
+        duplicatedLevel.codeLogic.errorCode = '';
+        if (duplicatedLevel.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists') {
+          duplicatedLevel.nameLogic.errorCode = '';
+        }
 
-  get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 290 + 'px';
+        setTimeout(() => {
+          duplicatedLevel.codeInput.input.nativeElement.focus();
+        })
+      }
+      this.wbses.remove(wbs);
+      this.allWbses.remove(wbs);
+    }
   }
 
   setBreadcrumbs(libName: string) {
@@ -163,5 +182,21 @@ export class WbsComponent implements OnInit {
 
         this.formWbes(wbses, wbsRow);
       });
+  }
+
+  openSettings() {
+    if (this.settingsPanel) {
+      this.showSettings = true;
+      this.settingsPanel.show();
+    }
+  }
+
+  onCloseSettings() {
+    this.showSettings = false;
+  }
+
+  onScroll(event: MouseEvent) {
+    TwineCommon.hideDropdownOnScroll();
+    event.stopPropagation();
   }
 }

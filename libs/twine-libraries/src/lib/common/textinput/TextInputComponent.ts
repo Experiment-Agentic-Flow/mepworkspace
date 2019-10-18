@@ -29,6 +29,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() escapeKeyReverts: boolean = false;
     @Input() restoreFocusOnError: boolean = true;
 
+    _simulateNextInputControlOnEnter: boolean = true;
+
     // Icons
     @Input() icon: string;
     @Input() iconIsMaterial: boolean;
@@ -63,7 +65,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     get liveBorderBottom() {
         if (this.textInput.hasError)
             return "2px solid #E72B2D";
-        else if (this.textInput.focused && ! this.isReadOnly)
+        else if (this.textInput.focused && !this.isReadOnly)
             return "2px solid #009AD9";
         else if (this.textInput.focused && this.isReadOnly)
             return "2px solid #C0D9D9";
@@ -74,11 +76,11 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     get liveBackgroundColor() {
-        if (this.disabled){
-            return "#F9F9FB";
-        }
-        else if (this.inheritBackground) {
+        if (this.inheritBackground) {
             return "inherit";
+        }
+        else if (this.disabled) {
+            return "#F9F9FB";
         }
 
         return "white";
@@ -191,9 +193,9 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
             if (this.textInput.hasError && this.restoreFocusOnError) {
                 // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
-                    event.preventDefault();
-                    event.stopPropagation();
-                    this.onFocus();
+                event.preventDefault();
+                event.stopPropagation();
+                this.onFocus();
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted
@@ -232,7 +234,9 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
                 this.focusout.emit();
 
                 // Then check next control
-                this.simulateTabToNextInputControl(me);
+                if (this._simulateNextInputControlOnEnter) {
+                    this.simulateTabToNextInputControl(me);
+                }
             } else {
                 // Retain focus
                 this.onFocus();

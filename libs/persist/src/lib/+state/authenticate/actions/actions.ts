@@ -1,15 +1,20 @@
 import { Action } from '@ngrx/store';
 import { SessionToken } from '../../../authenticate/model/sessionToken.model';
+import { McaaAuthDetails } from '../../../authenticate/model/mcaa-auth-details.model';
 
 export enum AuthActionTypes {
   LOG_OUT = '[Auth] Logout',
   LOG_OUT_SUCCESS = '[Auth] Logout Success',
   SetToken = '[Auth] SetToken',
   CLEAR_TOKEN = '[Auth] ClearToken',
-  GetSession = "[Auth] GetSession",
-  SessionAcquired = "[Auth] SessionAcquired",
-  GetSessionError = "[Auth] GetSessionError",
-  ClearSession = "[Auth] ClearSession"
+  GetSession = '[Auth] GetSession',
+  SessionAcquired = '[Auth] SessionAcquired',
+  GetSessionError = '[Auth] GetSessionError',
+  ClearSession = '[Auth] ClearSession',
+  AuthenticateMcaaToken = '[Auth] AuthenticateMcaaToken',
+  SaveMcaaDetails = '[Auth] SaveMcaaDetails',
+  ExpireMcaaToken = '[Auth] ExpireMcaaToken',
+  FailedMcaaAuthentication = '[Auth] FailedMcaaAuthentication',
 }
 
 export class SetToken implements Action {
@@ -39,7 +44,6 @@ export class ClearSession implements Action {
   readonly type = AuthActionTypes.ClearSession;
 }
 
-
 export class SessionAcquired implements Action {
   readonly type = AuthActionTypes.SessionAcquired;
 }
@@ -47,6 +51,26 @@ export class SessionAcquired implements Action {
 export class GetSessionError implements Action {
   readonly type = AuthActionTypes.GetSessionError;
   constructor(public payload: any) {}
+}
+
+export class AuthenticateMcaaToken implements Action {
+  readonly type = AuthActionTypes.AuthenticateMcaaToken;
+  constructor(public mcaaAuthDetails: McaaAuthDetails, public isAuthenticationCheck: boolean, public existingMcaaAuthDetails: McaaAuthDetails) {}
+}
+
+export class SaveMcaaDetails implements Action {
+  readonly type = AuthActionTypes.SaveMcaaDetails;
+  constructor(public mcaaAuthDetails: McaaAuthDetails) {}
+}
+
+export class ExpireMcaaToken implements Action {
+  readonly type = AuthActionTypes.ExpireMcaaToken;
+  constructor(public mcaaAuthDetails: McaaAuthDetails) {}
+}
+
+export class FailedMcaaAuthentication implements Action {
+  readonly type = AuthActionTypes.FailedMcaaAuthentication;
+  constructor(public mcaaAuthDetails: McaaAuthDetails) {}
 }
 
 export type AuthActionsUnion =
@@ -57,4 +81,8 @@ export type AuthActionsUnion =
   | SessionAcquired
   | GetSessionError
   | ClearSession
+  | AuthenticateMcaaToken
+  | SaveMcaaDetails
+  | ExpireMcaaToken
+  | FailedMcaaAuthentication
   ;
