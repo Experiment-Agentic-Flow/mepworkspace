@@ -231,16 +231,30 @@ export class SystemlevelTablesComponent implements OnInit {
 
   moreClicked(key: string, wbsType: WbsTypeDto) {
     if (key == WbsMoreKeys.statusOnline || key == WbsMoreKeys.statusOffline) {
-      wbsType.isOnline = !wbsType.isOnline;
-      var wdto = { id: wbsType.id, IsOnline: wbsType.isOnline };
-      const patch = new JsonPatch();
-      patch.replace('isOnline', wdto.IsOnline);
-      this.systemWbsesFacade.updateWbsType(wdto.id, patch);
+        let newValue = key == WbsMoreKeys.statusOnline;
+        this.changeWbsTypeOnlineStatus(wbsType, newValue);
     }
 
     if (key == WbsMoreKeys.deleteWbsType) {
       this.showDeletePopup(wbsType);
     }
+  }
+
+  changeWbsTypeOnlineStatus(wbsType: WbsTypeDto, newValue: boolean) {
+      const patch = new JsonPatch();
+      patch.replace('isOnline', newValue);
+      
+      this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
+      // deal with success or failure on update
+      this.systemWbsesFacade.getUpdated$.subscribe(result => {
+          // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want 
+          if (result && result.id == wbsType.id) 
+              wbsType.isOnline = newValue;
+      },
+      error => {
+          // TODO: handle errors - show snackbar?
+          console.log("Error updating Online: " + error);
+      });
   }
 
   //To display popup
