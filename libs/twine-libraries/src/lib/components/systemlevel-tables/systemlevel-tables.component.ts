@@ -185,7 +185,7 @@ export class SystemlevelTablesComponent implements OnInit {
         if (ltype.elements && ltype.elements.length > 0) {
           let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
             if (selectedWbsTypes && selectedWbsTypes.length > 0) {
-              let wbsType = selectedWbsTypes.find(wt => wt.parentWorkBreakDownTypeId === null);
+              let wbsType = selectedWbsTypes.find(wt => ! wt.parentWorkBreakDownTypeId); // get top of wbs hierarchy
 
               if (wbsType) {
                 let element = document.getElementById('wbsType' + wbsType.id);
@@ -259,13 +259,13 @@ export class SystemlevelTablesComponent implements OnInit {
           this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id);
         }
 
-        this.deleteWbsTypeDto = null;
+        this.deleteWbsTypeDto = undefined;
       });
     }
   }
 
   confirmCancel() {
-    this.deleteWbsTypeDto = null;
+    this.deleteWbsTypeDto = undefined;
   }
 
   private showCantDeleteModal() {
