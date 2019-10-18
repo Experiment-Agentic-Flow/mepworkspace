@@ -1,7 +1,7 @@
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, McaaAuthDetails, LicenseFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, McaaAuthDetails, LicenseFacade, Currency } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -33,6 +33,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   uoms: string[] = [...Object.values(MeasurementSystem)];
   estimates: Estimate[];
   buttonText: string;
+  isUkLicense: boolean;
 
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
@@ -46,6 +47,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
+
+    licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      map(isUkLicense => this.isUkLicense = isUkLicense))
+      .subscribe();
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, of(this.laborUnits)).pipe(
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails, laborUnits]) => {
@@ -132,7 +138,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       //verify biddate not less than bid createDate if editing an estimate, can be equal
       else if (this.estimateViewModel.id)//means we're editing an existing estimate
       {
-       
+
         if (this.dateUtilsService.compareDate(e.value, this.estimateViewModel.createdDate) === -1) {
           e.isValid = false;
           this.dateInvalidMessage = dateTooLittle;
@@ -151,6 +157,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   onFormSubmit(e) {
     const result = this.estimateForm.instance.validate().isValid;
+
+    if(this.isUkLicense){
+      this.estimateViewModel.currency = Currency.GBP;
+    } else {
+      this.estimateViewModel.currency = Currency.USD;
+    }
+
     // UPDATE
     if (result) {
       if (this.estimateViewModel.id) {

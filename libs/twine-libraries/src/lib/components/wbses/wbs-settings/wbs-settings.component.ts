@@ -58,7 +58,6 @@ export class WbsSettingsComponent implements OnInit {
   public levels: HierarchyLevel[] = [];
   private idNameWbs: { [id: string]: string } = {};
 
-  wbsTypeNameDisabled: boolean = true;
   onlineFocused: boolean = false;
   lastModified: Date;
   lastModifiedBy: string;
@@ -69,7 +68,7 @@ export class WbsSettingsComponent implements OnInit {
     public readonly dateTimeFormats: DateTimeFormats,
     public systemWbsesFacade: SystemwbsesFacade,
     public wbsItemsFacade: WbsItemsFacade
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(
@@ -118,8 +117,6 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   beginEdit() {
-    this.wbsTypeNameDisabled = false;
-
     setTimeout(() => {
       if (this.wbsTypeNameInput != null) {
         this.wbsTypeNameInput.input.nativeElement.focus();
@@ -183,13 +180,11 @@ export class WbsSettingsComponent implements OnInit {
       //Set it Back
       this.name.value = this.name.value.trim();
     }
-    this.wbsTypeNameDisabled = true;
     return !nameInUse1;
   }
 
   changeName() {
     this.saveSettings();
-    this.wbsTypeNameDisabled = true;
   }
 
   toggleOnline(event) {

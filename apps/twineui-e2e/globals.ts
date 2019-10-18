@@ -17,6 +17,7 @@ export class MyGlobals {
     static newlyAddedCostCenter = ""
     static newCLName = ""
     static newlyCreatedWBSName = ""
+    static appliedLevels: number;
     static itemCode = ""
     static duplicateCLName = ""
     static duplicateWBSName = ""
@@ -38,6 +39,8 @@ export class MyGlobals {
     static ccCountAfterAdditionDeletion: number;
     static ItemRowCountAfterAdditionDeletionDuplication: number;
     static ItemRowCountBeforeAdditionDeletionDuplication: number;
+    static levelRowCountBeforeAdditionDeletion: number;
+    static levelRowCountAfterAdditionDeletion: number;
     static retrievedCount: number;
     static ccCountBeforeAdditionDeletion: number;
     static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
@@ -50,7 +53,7 @@ export class MyGlobals {
     static cCenterName = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
-    existingLevelNamesList = new Array();
+    static existingLevelNamesList = new Array();
     sortedasc = new Array();
     sorteddsc = new Array();
     retrievedOrderAscending = new Array();
