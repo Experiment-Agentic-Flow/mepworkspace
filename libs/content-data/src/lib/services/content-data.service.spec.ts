@@ -60,6 +60,10 @@ describe('ContentDataService', () => {
     }).compileComponents();
   });
 
+  // afterEach(()=>{
+  //   TestBed.resetTestingModule();
+  // })
+
   it('should create', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     expect(service).toBeTruthy();
@@ -198,6 +202,8 @@ describe('ContentDataService', () => {
 
     expect(emits).toBeUndefined;
     expect(handleErrorSpy).toHaveBeenCalledWith(`get Item Details failed: ${errorMessage.message}`, 'error');
+    luckinsServiceSpy.calls.reset();
+    luckinsService.getItemDetails.calls.reset();
   });
 
   it('should catchError when trying to getGridColumns() from LuckinsSearchService', () => {
@@ -221,6 +227,8 @@ describe('ContentDataService', () => {
 
     expect(emits).toBeUndefined;
     expect(handleErrorSpy).toHaveBeenCalledWith(`get GridColumns failed: ${errorMessage.message}`, 'error');
+    luckinsServiceSpy.calls.reset();
+    luckinsService.getColumns.calls.reset();
   });
 
   it('should catchError when trying to getContentData() from LuckinsSearchService', () => {
@@ -244,6 +252,8 @@ describe('ContentDataService', () => {
 
     expect(data).toBeUndefined;
     expect(handleErrorSpy).toHaveBeenCalledWith(`get ContentData failed: ${errorMessage.message}`, 'error');
+    luckinsServiceSpy.calls.reset();
+    luckinsService.getContentData.calls.reset();
   });
 
   it('should set value to onItemToSearch when searchItemProvided is called', () => {
