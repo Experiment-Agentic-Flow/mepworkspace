@@ -82,7 +82,7 @@ export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
  * Filters state interface
  */
 export interface FiltersState {
-  categories: FilterItem[];
+  categories: string[];
   manufacturers: Manufacturer[];
   diameters: number[];
 
