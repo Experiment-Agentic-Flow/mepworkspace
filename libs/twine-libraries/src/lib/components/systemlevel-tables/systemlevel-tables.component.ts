@@ -108,12 +108,12 @@ export class SystemlevelTablesComponent implements OnInit {
           let elements: LibraryElement[] = [];
           data.forEach(wbs => {
             elements.push({
-              id: wbs['id'],
-              name: wbs['name'],
-              createdBy: wbs['createdBy'],
-              lastModified: wbs['lastModified'].toString(),
+              id: wbs.id,
+              name: wbs.name,
+              createdBy: wbs.createdBy,
+              lastModified: wbs.lastModified ? wbs.lastModified.toString() : "",
               action: 'newPage',
-              isOnline: wbs['isOnline'],
+              isOnline: wbs.isOnline,
               route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
             });
           });
