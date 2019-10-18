@@ -8,18 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Breakdown Factoring Add Drawing Breakdown', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let closeoutHelper = new CloseoutHelper();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToCreateEstimate();
+        await hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -28,23 +29,18 @@ describe('Closeout Labor Breakdown Factoring Add Drawing Breakdown', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should have display Drawing Breakdown',
-        () => {
-            
-            // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+        async () => {
 
-            closeoutHelper.closeoutLaborBreakdownFactoringAddDrawingBreakdown();
+            await closeoutHelper.closeoutLaborBreakdownFactoringAddDrawingBreakdown();
 
-            expect(closeoutHelper.verifyCloseoutLaborBreakdownFactoringAddDrawingBreakdown()).toBe('Drawing Breakdown');
+            expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringAddDrawingBreakdown()).toBe('Drawing Breakdown');
              
     });
     
@@ -53,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring Add Drawing Breakdown', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

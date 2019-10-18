@@ -19,6 +19,7 @@ import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DxiItemModule } from 'devextreme-angular/ui/nested/item-dxi';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemComponent, canActivate: [MepAuthGuard] }];
 
@@ -36,7 +37,8 @@ export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemCompo
     }),
     EffectsModule.forFeature([ContentDataEffects]),
     EffectsModule.forRoot([DataPersistence]),
-    LuckinsModule
+    LuckinsModule,
+    UtilsCommonModule
   ],
   declarations: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent, ItemDetailsComponent],
   exports: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent],

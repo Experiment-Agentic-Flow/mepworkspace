@@ -124,6 +124,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
                 const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
 
                 this.dataEntryLogics.push(logic);
+                logic.item = this.item;
             });
         }
     }

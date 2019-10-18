@@ -30,7 +30,7 @@ import {
   CustomSizeData,
   TakeoffFacade
 } from '@hcworkspace/persist';
-import { ContentDataService } from '@hcworkspace/content-data';
+import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -124,6 +124,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
     public contentDataService: ContentDataService,
+    private contentDataFacade: ContentDataFacade,
     private logsFacade: LogsFacade,
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
@@ -145,7 +146,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.isDigitalDrawing$]).pipe(
       map(([scale, isDigitalDrawing]) => {
-        return this.enableOST && isDigitalDrawing && !!scale || !this.enableOST
+        return (isDigitalDrawing && !!scale) || !isDigitalDrawing
       })
     );
 
@@ -195,8 +196,27 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.contentDataService.setSearchItemStatus(false);
       }
     });
-  }
 
+    this.contentDataService.tsiItemCode$.pipe(takeWhile(() => this.alive), switchMap(id => {
+      if (!(id == null)) {
+        return this.contentDataService.getItemDetails(id);
+      }
+      return of(null);
+    })).subscribe((luckinsFitting: LuckinsFittingViewModel) => {
+      if (!(luckinsFitting == null)) {
+        const customItem: CreateJobItemModel = <any>{
+          itemName: luckinsFitting.basicDetails.shortDescription,
+          size: luckinsFitting.sizesString[0],
+          shortDescription: luckinsFitting.basicDetails.shortDescription,
+          laborHours: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].stdLaborHours : undefined,
+          unitPrice: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].harrisonPriceData : undefined,
+          fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null
+        };
+        this.picklistFacade.createNewJobItem(customItem);
+      }
+      this.contentDataService.setSearchItemStatus(false);
+    });
+  }
 
   bindHotkeys() {
     this.hotkeysService.add(
@@ -283,7 +303,25 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.contentDataService.searchItemProvided(itemName);
     this.contentDataService.setSearchItemStatus(true);
+
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
+    
+    if(itemName && itemName.length > 0) {
+      this.contentDataFacade.setIsSearchingStatus(true);
+      this.contentDataService.showGridSpinner(true);
+      // Set off search
+      const catalogBody: DataFilter = {
+        searchWords: itemName,
+        unitsOriginID: null,
+        manufacturerID: null
+      };
+      this.contentDataFacade.loadAll(catalogBody);
+    }
+    else {
+      this.contentDataFacade.setIsSearchingStatus(false);
+      this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
+    }
+
   }
 
   loadPicklistParts() {
@@ -372,6 +410,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onEditingStart(e) {
+
     if(!this.pendingRunId && this.editIndex === -1){
       this.editIndex = e.component.getRowIndexByKey(e.key);
     }

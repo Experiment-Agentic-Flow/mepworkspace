@@ -28,7 +28,8 @@ import {
   EstimateDuplicated,
   LoadEstimate,
   LoadEstimateSuccess,
-  LoadEstimateError
+  LoadEstimateError,
+  EstimateLaborUpdated
 } from './estimates.actions';
 import { from, of, merge } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -86,9 +87,6 @@ export class EstimatesEffects {
   createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate,
     {
       run: (action: CreateEstimate) => {
-        //devnote: keep this console log as we're using it to determine why
-        //multiple estimates can sometimes get created on a single create estimate
-        console.log("Effect Estimate Created temp log: " + action.payload.name);
         return this.restestimateService.createEstimate(action.payload).pipe(
           map(data => {
             if (data) {
@@ -108,13 +106,19 @@ export class EstimatesEffects {
     }
   );
 
+
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate) => {
       // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload).pipe(
-        mapTo(new EstimateEdited())
-      );
+        mergeMap(data =>
+          [ 
+            new EstimateEdited(data),
+            new EstimateLaborUpdated()
+          ]
+        )
+      )
     },
     onError: (action: EditEstimate, error) => {
       console.error('Error', error);
@@ -167,7 +171,7 @@ export class EstimatesEffects {
     private dataPersistence: DataPersistence<EstimatesState>,
     private restestimateService: RestEstimateService,
     private estimatseFacade: EstimatesFacade) { }
-    errorMessage = { customText: '', error: '' }
+  errorMessage = { customText: '', error: '' }
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {

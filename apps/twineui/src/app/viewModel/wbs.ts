@@ -75,14 +75,19 @@ export class EditingWbsRow {
   nameInput: TextInputComponent;
   levelNo: number;
   isExpanded: boolean;
+  isRowSelected: boolean;
+  isDuplicated: boolean;
+  dirty: boolean = false;
   children: EditingWbsRow[] = [];
+  isCreateSave: boolean = false;
+  onExpandOrCollapse: (isAutomatic: boolean, focusLevel?: EditingWbsRow) => void;
 
   get code(): string {
     if (this.codeLogic.hasValue) {
       return this.codeLogic.value.trim();
     }
 
-    return undefined;
+    return '';
   }
 
   get name(): string {
@@ -90,15 +95,15 @@ export class EditingWbsRow {
       return this.nameLogic.value.trim();
     }
 
-    return undefined;
+    return '';
   }
 
   get isNewParentWbs(): boolean {
-    return this.wbs.id == null;
+    return this.wbs == null || this.wbs.id == null;
   }
 
   get wbsHasError(): boolean {
-    return (this.codeLogic != null && this.codeLogic.hasError) || (this.nameLogic != null && this.nameLogic.hasError);
+    return this.codeLogic.hasError || this.nameLogic.hasError;
   }
 
   static fromWbsVM(wbs: WbsVM): EditingWbsRow {

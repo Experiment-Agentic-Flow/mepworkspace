@@ -8,17 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Verify User Name', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const estimateHelper = new EstimateHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    beforeAll(async () => {
 
-        hcui_navigationHelperUtil.navigateToAllEstimatesPage();
+        await hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -27,22 +29,18 @@ describe('Verify User Name', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should verify user name',
-        () => {
-            
-            let estimateHelper = new EstimateHelper();
+        async () => {
 
-            estimateHelper.findUserName();
+            await estimateHelper.findUserName();
             
-            expect(estimateHelper.verifyFindUserName()).toBe('R Olson');
+            expect(await estimateHelper.verifyFindUserName()).toBe('R Olson');
              
     });
 
@@ -51,7 +49,6 @@ describe('Verify User Name', () => {
     
             if (result.status === 'failed') {
 
-                let retryHelper = new RetryHelper();
                 let specName = 'verify-user-name.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);

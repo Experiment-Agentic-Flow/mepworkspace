@@ -43,9 +43,9 @@ export interface WbsEntity {
   created: Date;
 }
 
-export interface WbsTypeEntities extends Array<WbsTypeEntity> {}
+export interface WbsTypeEntities extends Array<WbsTypeEntity | WbsTypeDto> { }
 
-export interface WbsEntities extends Array<WbsEntity> {}
+export interface WbsEntities extends Array<WbsEntity> { }
 
 export interface SystemwbsesState {
   wbsTypeList: WbsTypeEntities; // list of Systemwbses; analogous to a sql normalized table
@@ -75,44 +75,59 @@ export function systemwbsesReducer(
         ...state,
         wbsTypeList: action.payload,
         loaded: true,
-        selectedWbsTypes: null,
-        updated: null,
-        error: null
+        error: null,
+        updated: null
       };
       break;
     }
     case SystemwbsesActionTypes.WbsTypeCreateError: {
       state = {
         ...state,
-        error: action.payload,
-        selectedWbsTypes: null,
-        updated: null
+        error: action.payload
       };
       break;
     }
     case SystemwbsesActionTypes.WbsTypesSelected: {
       state = {
         ...state,
-        selectedWbsTypes: action.payload,
-        updated: null,
-        error: null
+        selectedWbsTypes: action.payload
       };
       break;
     }
     case SystemwbsesActionTypes.WbsTypeUpdated: {
+      let index = state.wbsTypeList.findIndex(wt => wt.id === action.payload.id);
+      state.wbsTypeList[index] = action.payload;
       state = {
         ...state,
-        updated: action.payload,
-        error: null
+        updated: action.payload
       };
       break;
     }
     case SystemwbsesActionTypes.ClearSelectedWbsTypes: {
       state = {
         ...state,
+        selectedWbsTypes: null
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.WbsTypeDeleted: {
+      const index = state.wbsTypeList.findIndex(wt => wt.id === action.id);
+      const oldWbsTypes = [...state.wbsTypeList];
+      oldWbsTypes.splice(index, 1);
+
+      state = {
+        ...state,
+        wbsTypeList: oldWbsTypes,
+        selectedWbsTypes: null
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.WbsTypeDeleteError: {
+      state = {
+        ...state,
+        error: action.payload,
         selectedWbsTypes: null,
-        updated: null,
-        error: null
+        updated: null
       };
       break;
     }

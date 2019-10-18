@@ -8,18 +8,19 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Closeout Labor Breakdown Factoring Delete System Breakdown', () => {
 
-    beforeAll(() => {
+    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+    const closeoutHelper = new CloseoutHelper();
+    const retryHelper = new RetryHelper();
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let closeoutHelper = new CloseoutHelper();
-
-        hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+    beforeAll(async () => {
+        
+        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
 
     });
      
-    afterEach(() => {
+    afterEach(async () => {
 
-        browser.manage()
+        await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
@@ -28,23 +29,18 @@ describe('Closeout Labor Breakdown Factoring Delete System Breakdown', () => {
             
     });
 
-    afterAll(() => {        
+    afterAll(async () => {        
 
-        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-
-        hcui_navigationHelperUtil.navigateToLogout();
+        await hcui_navigationHelperUtil.navigateToLogout();
 
     });
 
     it('Test01 should delete System Breakdown and it no longer displays and returns false',
-        () => {
-            
-            // Create instance of CloseoutHelper page object
-            let closeoutHelper = new CloseoutHelper();
+        async () => {
 
-            closeoutHelper.closeoutLaborBreakdownFactoringDeleteSystemBreakdown();
+            await closeoutHelper.closeoutLaborBreakdownFactoringDeleteSystemBreakdown();
 
-            expect(closeoutHelper.verifyCloseoutLaborBreakdownFactoringDeleteSystemBreakdown()).toBe(false);
+            expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringDeleteSystemBreakdown()).toBe(false);
              
     });
     
@@ -53,7 +49,6 @@ describe('Closeout Labor Breakdown Factoring Delete System Breakdown', () => {
                 
             if (result.status === 'failed') {
                 
-                let retryHelper = new RetryHelper();
                 let specName = 'closeout-labor-breakdown-factoring-delete-system-breakdown.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);
