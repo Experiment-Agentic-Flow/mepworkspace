@@ -38,6 +38,10 @@ describe('ProductListComponent', () => {
         {
           provide: Store,
           useValue: storeMock
+        },
+        {
+          provide: 'msdsApiUrl',
+          useValue: ''
         }
       ]
     }).compileComponents();
