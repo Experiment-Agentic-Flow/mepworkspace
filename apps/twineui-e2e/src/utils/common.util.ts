@@ -136,8 +136,6 @@ export class Common {
         })
     }
 
-    
-
     mouseDown(ele): void {
         browser.getCapabilities().then((capabilities) => {
             const browserName = capabilities.get('browserName');
@@ -308,7 +306,7 @@ export class Common {
     //Method to clear text using keyboard action
     clearTextUsingBackspace(ele, charCount): void {
         for (let i = charCount; i > 0; i--) {
-            browser.sleep(2000);
+            // browser.sleep(2000);
             ele.sendKeys(protractor.Key.BACK_SPACE);
         }
     }
@@ -434,8 +432,32 @@ export class Common {
         expect(ele.getAttribute(attributeName)).toBe(expectedValue);
     }
 
-    // //Method to verify that change in cost library name in settings panel reflects in breadcrumb and cost libbrary tile
-    // (ele, attributeName, expectedValue): any {
-    //     expect(ele.getAttribute(attributeName)).toBe(expectedValue);
-    // }
+    //Method to make sure that keystroke is stopped on reaching the maxlength + 1
+    ensureKeystrokeStopsOnReachingMaxLengthPlus1(textInputField, textInputBorderBottom, fieldError, expectedErrString, attributeName, maxLengthPlus1Value: number): void {
+        this.clearTextUsingBackspace(textInputField, maxLengthPlus1Value);
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.input256Characters);
+        this.borderBottomRed(textInputBorderBottom);
+        browserWaitHelper.waitForTextToBePresentInElement(fieldError, expectedErrString);
+        textInputField.getAttribute(attributeName).then((retrievedValue) => {
+            const len = retrievedValue.length;
+            expect(len).toEqual(maxLengthPlus1Value);
+        });
+    }
+
+    //Method to make sure that min length error message is displayed under text input field on focus out
+    ensureMinLengthErrMessageIsDisplayedOnFocusOut(textInputField, textInputBorderBottom, fieldDataError): void {
+        textInputField.sendKeys(jsonCommonData.textBoxInput.singleChar);
+        this.borderBottomBlue(textInputBorderBottom);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        this.borderBottomRed(textInputBorderBottom);
+        this.retrieveErrorString(fieldDataError, jsonCommonData.errorString.minLength3Char);
+    }
+
+    //Method to make sure that min length error message disappears on entering the third character
+    ensureMinLengthErrorMessageDisappearsOnEnteringTheThirdCharacter(textInputField, textInputBorderBottom): void {
+        textInputField.sendKeys(jsonCommonData.textBoxInput.singleChar);
+        this.borderBottomBlue(textInputBorderBottom);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        this.borderBottomBlue(textInputBorderBottom);
+    }
 }

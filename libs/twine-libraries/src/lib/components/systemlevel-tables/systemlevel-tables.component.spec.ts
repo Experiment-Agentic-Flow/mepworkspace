@@ -52,10 +52,12 @@ describe('SystemlevelTablesComponent', () => {
     const helper = new TestHelper(fixture.debugElement);
     let elementBsDropdown = helper.getElementById('new-library-text-button');
     expect(elementBsDropdown.textContent).toContain(component.menuItems[0].text);
+    /*
     expect(elementBsDropdown.textContent).toContain(component.menuItems[1].text);
     expect(elementBsDropdown.textContent).toContain(component.menuItems[2].text);
     expect(elementBsDropdown.textContent).toContain(component.menuItems[3].text);
     expect(elementBsDropdown.textContent).toContain(component.menuItems[4].text);
+    */
     expect(elementBsDropdown.textContent).toContain(component.getElementText('Generic_NewTable'));
 
     let sectionTitle = helper.getElementById('system-level-tables');
