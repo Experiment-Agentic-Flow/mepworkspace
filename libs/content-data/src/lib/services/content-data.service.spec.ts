@@ -190,16 +190,17 @@ describe('ContentDataService', () => {
 
     const service: ContentDataService = TestBed.get(ContentDataService);
 
-    const emits = [];
-    service.getItemDetails('1234').subscribe(value => {
-      emits.push(value);
-      expect(luckinsServiceSpy).toHaveBeenCalled();
+    const errors = [];
+    service.getItemDetails('1234').subscribe(
+      {
+      error:(value) => {
+        errors.push(true);
+      }
     });
 
-    expect(emits).toBeUndefined;
+    expect(errors).toEqual([true]);
+    expect(luckinsServiceSpy).toHaveBeenCalled();  
     expect(handleErrorSpy).toHaveBeenCalledWith(`get Item Details failed: ${errorMessage.message}`, 'error');
-    luckinsServiceSpy.calls.reset();
-    luckinsService.getItemDetails.calls.reset();
   });
 
   it('should catchError when trying to getGridColumns() from LuckinsSearchService', () => {
@@ -215,16 +216,17 @@ describe('ContentDataService', () => {
 
     const service: ContentDataService = TestBed.get(ContentDataService);
 
-    const emits = [];
-    service.getGridColumns().subscribe(value => {
-      emits.push(value);
-      expect(luckinsServiceSpy).toHaveBeenCalled();
-    });
-
-    expect(emits).toBeUndefined;
+    const errors = [];
+    service.getGridColumns().subscribe(
+      {
+        error:(value) => {
+          errors.push(true);
+        }
+      });
+    
+    expect(errors).toEqual([true]);
     expect(handleErrorSpy).toHaveBeenCalledWith(`get GridColumns failed: ${errorMessage.message}`, 'error');
-    luckinsServiceSpy.calls.reset();
-    luckinsService.getColumns.calls.reset();
+    expect (luckinsServiceSpy).toHaveBeenCalled();
   });
 
   it('should catchError when trying to getContentData() from LuckinsSearchService', () => {
@@ -240,16 +242,15 @@ describe('ContentDataService', () => {
 
     const service: ContentDataService = TestBed.get(ContentDataService);
 
-    const data = [];
-    service.getContentData(<any>{}).subscribe(value => {
-      data.push(value);
-      expect(luckinsServiceSpy).toHaveBeenCalled();
+    const errors = [];
+    service.getContentData(<any>{}).subscribe({
+      error:(value) => {
+        errors.push(true);
+      }
     });
-
-    expect(data).toBeUndefined;
+    expect(errors).toEqual([true]);
     expect(handleErrorSpy).toHaveBeenCalledWith(`get ContentData failed: ${errorMessage.message}`, 'error');
-    luckinsServiceSpy.calls.reset();
-    luckinsService.getContentData.calls.reset();
+    expect(luckinsServiceSpy).toHaveBeenCalled();
   });
 
   it('should set value to onItemToSearch when searchItemProvided is called', () => {
