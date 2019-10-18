@@ -1,10 +1,10 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, ViewChild } from '@angular/core';
-import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel } from '@hcworkspace/persist';
+import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel, LicenseFacade } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { map, takeWhile } from "rxjs/operators";
+import { map, takeWhile, take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
 
 
@@ -42,8 +42,8 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number;
-
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
+  }
 
   ngOnInit() {
     //devnote: reference: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/CRUDOperations/Angular/Light/
@@ -163,8 +163,8 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
       e.event.preventDefault();
     }
   }
-
-  onContentReady(e) {
+  
+  onContentReady(e) {     
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
@@ -178,13 +178,23 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
           this.dataGrid.instance.editCell(this.gridRowLength, 'equipment');
         }, 700);
       }
-    }
+    }   
   }
 
   ngOnDestroy() {
     this.alive = false;
   }
 
+  ngAfterViewInit() {
+    this.licenseFacade.isUkLicenseFlag$.pipe(     
+      take(1))
+      .subscribe(isUkFlag => {
+        if (isUkFlag) {
+          this.dataGrid.instance.columnOption("tax", "visible", false);
+          this.dataGrid.instance.columnOption("overhead", "visible", false);
+        }
+    });
+  }
 }
 
 
