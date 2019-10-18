@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 @Component({
   selector: 'hcworkspace-units-row-expanded',
@@ -8,6 +9,8 @@ import { Component, OnInit } from '@angular/core';
 export class UnitsRowExpandedComponent implements OnInit {
 
   isExpanded : boolean = true;
+  public convertfromName = new TextInputLogic();
+  public convertToName = new TextInputLogic();
 
   constructor() { }
 
