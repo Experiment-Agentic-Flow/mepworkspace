@@ -41,42 +41,41 @@
   line-height: 19px;
 }
 
-// Can be Used Later
-// .container {
-//   overflow-y: auto;
-//   overflow-x: hidden;
-//   max-width: 100%;
-//   display: inline-block;
-//   padding: 0px 0px 0px 0px;
-// }
-// ::-webkit-scrollbar {
-//   width: 8px;
-//   height: 8px;
-//   border-width: 0px;
-// }
+.container {
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-width: 100%;
+  display: inline-block;
+  padding: 0px 0px 0px 0px;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
 
-// ::-webkit-scrollbar-track {
-//   background-color: #F9F9FB;
-//   width: 8px;
-//   height: 8px;
-//   border-width: 0px;
-// }
+::-webkit-scrollbar-track {
+  background-color: #F9F9FB;
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
 
-//   ::-webkit-scrollbar-track:hover {
-//       background-color: #eee;
-//   }
+  ::-webkit-scrollbar-track:hover {
+      background-color: #eee;
+  }
 
-// ::-webkit-scrollbar-thumb {
-//   background-color: #7b7a86;
-//   border-radius: 4px;
+::-webkit-scrollbar-thumb {
+  background-color: #7b7a86;
+  border-radius: 4px;
 
-// }
+}
 
-// ::-webkit-scrollbar-thumb:hover {
-//   background-color: #7b7a86;
-//   overflow-y: auto;
-//   overflow-x: hidden;
-// }
+::-webkit-scrollbar-thumb:hover {
+  background-color: #7b7a86;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 
 .unit-rows {
   background-color: white;
