@@ -1,6 +1,7 @@
 import { browser, by, ElementArrayFinder } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { EstimatesPage } from './estimates.page';
+import { CreateEstimatePage } from 'common_e2e_files/pages/estimates/createEstimate.page';
 
 
 export class CreateEstimatePopUpPage {
@@ -26,9 +27,19 @@ export class CreateEstimatePopUpPage {
         await browserWaitUntilInvisibilityOf(this.createEstimatePopup, 120000);
     }
 
+    async selectLaborUnit(laborUnit: string): Promise<void> {
+        await this.clickLaborUnitsComboBox();
+        await this.getAllLaborUnitsOptions().filter((laborUnitOptions)=>{
+            return laborUnitOptions.getText().then((laborUnitOption)=>{
+                return laborUnitOption === laborUnit;
+            })
+        }).first().click();
+        await browserWaitUntilInvisibilityOf(this.getAllLaborUnitsOptions().last(), 120000);
+    }
+
     async clickLaborUnitsComboBox(): Promise<void> {
         await this.laborUnitsComboBox.click();
-        await browserWaitUntilVisibilityOf(this.getAllLaborUnitsOptions().first(),120000);
+        await browserWaitUntilVisibilityOf(this.getAllLaborUnitsOptions().last(),120000);
     }
 
     async isMcaaLaborUnitDisplayed(): Promise<boolean> {
@@ -42,6 +53,11 @@ export class CreateEstimatePopUpPage {
             laborUnits.push(laborUnit);
         }
         return laborUnits.includes('MCAA Labor') === true ? true : false;
+    }
+
+    async selectMCAALaborUnit(): Promise<void> {
+        await this.mcaaLaborUnit.click();
+        await browserWaitUntilInvisibilityOf(this.getAllLaborUnitsOptions().last(),120000);
     }
 
     async hasPageLoaded() {

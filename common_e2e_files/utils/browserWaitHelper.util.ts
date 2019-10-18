@@ -8,28 +8,36 @@ export class BrowserWaitHelper {
 
 
     
-    public browserWaitUntilInvisibilityOf(timeout, elementName): any {
-
-        let until = protractor.ExpectedConditions;
-
-        browser.wait(until.invisibilityOf(elementName), timeout, 'Element taking too long to appear in the DOM - invisibilityOf');
-
+    public async browserWaitUntilInvisibilityOf(timeout, elementName): Promise<any> {
+        
+        const until = protractor.ExpectedConditions;
+       
+        await browser.wait(await until.invisibilityOf(elementName), timeout, 'Element taking too long to appear in the DOM - invisibilityOf for element:' + elementName.locator().toString() + '!!!');
+        
     };
 
-    public browserWaitUntilVisibilityOf(timeout, elementName): any {
+    public async browserWaitUntilVisibilityOf(timeout, elementName): Promise<any> {
 
-        let until = protractor.ExpectedConditions;
+        const until = protractor.ExpectedConditions;
 
-        browser.wait(until.visibilityOf(elementName), timeout, 'Element taking too long to appear in the DOM - visibilityOf');
-
+        await browser.wait(await until.visibilityOf(elementName), timeout, 'Element taking too long to appear in the DOM - visibilityOf for element:' + elementName.locator().toString() + '!!!');
+        
     };
 
-    public browserWaitUntilPresenceOf(timeout, elementName): any {
+    public async browserWaitUntilPresenceOf(timeout, elementName): Promise<any> {
 
-        let until = protractor.ExpectedConditions;
+        const until = protractor.ExpectedConditions;
 
-        browser.wait(until.presenceOf(elementName), timeout, 'Element taking too long to appear in the DOM - presenceOf');
-
+        await browser.wait(await until.presenceOf(elementName), timeout, 'Element taking too long to appear in the DOM - presenceOf for element:' + elementName.locator().toString() + '!!!');
+        
     };
 
-};
+    public async browserWaitForElementToBeClickable(timeout, elementName): Promise<any> {
+
+        const until = protractor.ExpectedConditions;
+
+        await browser.wait(await until.elementToBeClickable(elementName), timeout, 'Element taking too long to appear in the DOM - elementToBeClickable for element:' + elementName.locator().toString() + '!!!');
+        
+    };
+
+}; // end BrowserWaitHelper

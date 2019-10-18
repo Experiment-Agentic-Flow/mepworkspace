@@ -1,4 +1,5 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { TwineCommon } from '../utils/common/common';
 
 @Component({
   selector: 'hcworkspace-libraries',
@@ -7,9 +8,13 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
   host: { class: "h-100" }
 })
 export class LibrariesComponent implements OnInit {
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.cdr.detectChanges();
+  }
+
+  onScroll() {
+    TwineCommon.hideDropdownOnScroll();
   }
 }

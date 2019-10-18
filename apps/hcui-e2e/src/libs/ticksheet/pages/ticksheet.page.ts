@@ -34,9 +34,11 @@ export class TicksheetPage {
 
   sizeDropDownListOptions = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).element(by.css('[class="dx-scrollview-content"]')).all(by.css('[class^="dx-item dx-list-item"]'));
   
-  quantityInputBox = this.allColumnsInADataRow.get(3).element(by.tagName('input'));
+  quantityInputBox = browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'))
 
   deleteTakeoffItemImage = this.allColumnsInADataRow.get(8).element(by.id('deleteTakeoffImage'));
+
+  checkButtonToAcceptTakeoffItem = this.allColumnsInADataRow.get(8).element(by.css('i[class^="fas fa-check"]'));
 
   async selectTypeLHardCopperTubePE(): Promise<void> {
     await this.allColumnsInADataRow.get(1).click();
@@ -51,12 +53,13 @@ export class TicksheetPage {
     await browserWaitUntilElementIsClickable(this.deleteTakeoffItemImage, 120000);
   }
 
+  //async clickCheckButtonToAcceptTakeoff(): Promise<void>
+
   async enterQuantity(quantity: number): Promise<void> {
     await this.allColumnsInADataRow.get(3).click();
-    await this.quantityColumnInDataRow.click();
-    await this.quantityColumnInDataRow.click();
+    await this.quantityInputBox.clear();
     await this.quantityInputBox.sendKeys(quantity + protractor.Key.ENTER);
-    await browserWaitUntilInvisibilityOf(this.startTakeoffButton, 120000);
+    await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
 
   async clickStartTakeoffButton(): Promise<void> {
@@ -105,6 +108,7 @@ export class TicksheetPage {
 
   async clickBackToEstimateButton(estimateName): Promise<void> {
     const estimatesPage = new EstimatesPage();
+    await this.menuButton.click();
     await this.backToEstimateButton.click();
     await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName),120000);
   }

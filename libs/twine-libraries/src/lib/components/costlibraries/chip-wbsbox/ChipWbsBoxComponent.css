@@ -192,3 +192,8 @@
         border-radius: 14px;
         width: 6px;
     }
+
+.wbs-not-available{
+  padding: 1em;
+  font-size: 14px;
+}

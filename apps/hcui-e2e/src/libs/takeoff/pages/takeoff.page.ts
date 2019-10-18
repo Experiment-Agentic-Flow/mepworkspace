@@ -64,5 +64,10 @@ export class TakeoffPage {
         await this.systemsDropDownLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
     }
+
+    async navigateToSummaryPage() { 
+        await this.clickMenuButton();
+        await this.clickSummaryLink();
+    }
 }
 

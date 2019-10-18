@@ -16,4 +16,5 @@ export class LibraryDataDto {
     lastModified: Date;
     lastModifiedBy: string;
     created: Date;
+    createdBy: string;
 }

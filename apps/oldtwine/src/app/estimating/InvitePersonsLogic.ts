@@ -1,7 +1,7 @@
 import { Location } from "@angular/common";
 import { UserSystems } from "../../common/utilities/UserSystems"
 import { RoleDto } from "../../common/dto/Role"
-import { UserAvatarComponent } from "../../common/components/UserAvatarComponent"
+import { UserAvatarComponent } from "../../../../../libs/twine-libraries/src/lib/common/UserAvatarComponent"
 import { LegacyTwineConfig, LegacyTwineConfigService } from "../../legacyTwineConfig";
 import { Inject } from "@angular/core";
 
