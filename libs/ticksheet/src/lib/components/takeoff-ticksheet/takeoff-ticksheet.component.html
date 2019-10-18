@@ -256,16 +256,9 @@
                   </ng-select>
                 </div>
               </dxi-column>
-              <dxi-column
-                dataField="sizeId"
-                caption="Size"
-                [setCellValue]="setSizeValue"
-                cellTemplate="barTemplate"
-                editCellTemplate="barEditTemplate"
-                [cssClass]="'editable-cell'"
-                [minWidth]="!enableOST ? '100' : ''"
-                [width]="enableOST ? '90' : null"
-              >
+              <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
+                editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'" [minWidth]="!enableOST ? '100' : ''"
+                [width]="enableOST ? '90' : null" [allowSorting]="false">
                 <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                 <div *dxTemplate="let pkp of 'barTemplate'">
                   <label>{{ pkp.data.sizeId }}</label>
@@ -303,14 +296,9 @@
                   </div>
                 </div>
               </dxi-column>
-              <dxi-column
-                dataField="quantity"
-                [caption]="enableOST ? 'Qty' : 'Quantity'"
-                cellTemplate="quantityTemplate"
-                editCellTemplate="quantityEditTemplate"
-                [cssClass]="'editable-cell'"
-                [width]="enableOST ? '50' : null"
-              >
+              <dxi-column dataField="quantity" [caption]="enableOST ? 'Qty' : 'Quantity'"
+                cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'"
+                [width]="enableOST ? '50' : null" [allowSorting]="false">
                 <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                 <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
                   <!-- <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
