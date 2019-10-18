@@ -5,7 +5,7 @@
       <span id="system-level-tables-text-title" class="text-title" data-toggle="tooltip" data-placement="top"
         title="SYSTEM LEVEL TABLES">
         <span id="system-level-tables"
-          i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes">{{ nomenclature.title }}</span>
+          i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes"> SYSTEM-LEVEL TABLES </span>
       </span>
     </div>
     <div class="d-flex align-items-center" style="margin-top:-18px;">
@@ -67,7 +67,7 @@
 
                 </div>
                 <div class="col-auto status">
-                  <div *ngIf="x.type === 'wbs'" id="status-indicator"
+                  <div *ngIf="x.type === 'wbsType'" id="status-indicator"
                     [ngClass]="y.isOnline ? 'online-indicator' : 'offline-indicator'">
                     <span><i id="online-icon" *ngIf="y.isOnline" class="ticons ticons status-text"> Online</i></span>
                     <span><i id="offline-icon" *ngIf="!y.isOnline" class="ticons ticons status-text"> Offline</i></span>
@@ -75,7 +75,7 @@
                 </div>
               </div>
             </div>
-            <div *ngIf="x.type === 'wbs'" class="col-auto" style="background-color:#F9F9FB; padding-top: 8px">
+            <div *ngIf="x.type === 'wbsType'" class="col-auto" style="background-color:#F9F9FB; padding-top: 8px">
               <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y)"></more-menu>
             </div>
           </div>
