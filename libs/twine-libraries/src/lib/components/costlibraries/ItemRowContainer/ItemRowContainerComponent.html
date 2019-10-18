@@ -17,7 +17,8 @@
             [isExpanded]="isExpanded"
             [active]="active"
             (fieldChanged)="itemFieldChanged(itemRow, $event)" 
-            (focusChanged)="focusChanged(itemRow, $event)">
+            (focusChanged)="focusChanged(itemRow, $event)"
+            (window:resize)="onResize()">
         </item-form-item-row>
         <!-- (costItemAdded)="costItemAdded(itemRow, $event)" 
         (costItemRemoved)="costItemRemoved(itemRow, $event)" -->

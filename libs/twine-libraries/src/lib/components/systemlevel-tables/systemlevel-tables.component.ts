@@ -139,6 +139,7 @@ export class SystemlevelTablesComponent implements OnInit {
     };
     this.menuItems.push(item);
 
+    /*
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Formulas'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
@@ -154,6 +155,12 @@ export class SystemlevelTablesComponent implements OnInit {
     item.disabled = true;
     this.menuItems.push(item);
 
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
+    item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
+    this.menuItems.push(item);
+    */
+
     let onlineItem = new DropdownItem(LocalizationManager.getElementText('Enable WBS Table Sharing'));
     onlineItem.key = WbsMoreKeys.statusOnline;
     this.moreMenuItems.push(onlineItem);
@@ -165,11 +172,6 @@ export class SystemlevelTablesComponent implements OnInit {
     let deleteItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     deleteItem.key = MoreKeys.Delete;
     this.moreMenuItems.push(deleteItem);
-
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
-    item.action = () => this.router.navigate([`/libraries`]);
-    item.disabled = true;
-    this.menuItems.push(item);
   }
 
   resetToSelectedWbs() {

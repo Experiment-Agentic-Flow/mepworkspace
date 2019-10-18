@@ -267,8 +267,18 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   get createButtonDisabled() {
-    if (this.step === 2) return this.step2Disabled;
-    return false;
+    // For 2-Screen
+    /*if (this.step === 2) return this.step2Disabled;
+    return false;*/
+    // For 1-Screen
+    if (this.enableOrDisableButtons) {
+      if (this.costCenters.length < 1) {
+        return true;
+      } else if (this.hasCostCenterError) {
+        return true;
+      }
+    }
+    return !this.name.hasValue || this.name.hasError;
   }
 
   get step2Disabled() {
