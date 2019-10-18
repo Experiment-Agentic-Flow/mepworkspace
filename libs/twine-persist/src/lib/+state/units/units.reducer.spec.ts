@@ -1,5 +1,5 @@
 import { UnitsLoaded } from './units.actions';
-import { UnitsState,  initialStateUnits, unitsReducer } from './units.reducer';
+import { UnitsState, initialStateUnits, unitsReducer } from './units.reducer';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 
 xdescribe('Units Reducer', () => {
@@ -7,11 +7,16 @@ xdescribe('Units Reducer', () => {
   let createUnits;
 
   beforeEach(() => {
-    createUnits = (id: string,unit='',name : string , aliases: string,unitSystemId: string,unitTypeId: number ): UnitDto => ({
+    createUnits = (
+      id: string,
+      unit = '',
+      name: string,
+      aliases: string,
+      unitSystemId: string,
+      unitTypeId: string
+    ): UnitDto => ({
       id,
-     // name: name || `name-${id}`,
       unit,
-      
       name,
       aliases,
       unitSystemId,
@@ -36,7 +41,6 @@ xdescribe('Units Reducer', () => {
     it('should return the previous state', () => {
       const action = {} as any;
       const result = unitsReducer(initialStateUnits, action);
-
       expect(result).toBe(initialStateUnits);
     });
   });

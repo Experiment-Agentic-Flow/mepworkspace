@@ -9,16 +9,15 @@ import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 @Injectable({
   providedIn: 'root'
 })
-export class UnitsService extends CrudService {
-
+export class UnitService extends CrudService {
   constructor(http: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
-    // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
+    // It's defined in twineui\src\assets\environment.*.js, w/ URI (like http://localhost:49791).
     // units is from the prefix of controller name, UnitsController
-    super(env.costLibraryURI, "units", http);
+    super(env.unitURI, 'unitofmeasures', http);
   }
 
-    // Somehow, UnitItemsEffects doesn't like get<T>
-    getUnits(): Observable<UnitDto[]> {
-      return this.get<UnitDto[]>();
-    }
+  // Somehow, UnitsEffects doesn't like get<T>
+  getUnits(): Observable<UnitDto[]> {
+    return this.get<UnitDto[]>();
+  }
 }

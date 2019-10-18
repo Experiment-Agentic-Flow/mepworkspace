@@ -14,15 +14,15 @@ import {
   UnitEdited
 } from './units.actions';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
-import { map, mapTo, mergeMap } from 'rxjs/operators';
-import { UnitsService } from '../../units/service/units.service';
+import { map, mergeMap } from 'rxjs/operators';
+import { UnitService } from '../../units/service/units.service';
 
 @Injectable()
 export class UnitsEffects {
   @Effect() loadUnits$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnits, {
     run: (action: LoadUnits, state: UnitsPartialState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.unitsService.getUnits().pipe(
+      return this.unitService.getUnits().pipe(
         map(data => {
           return new UnitsLoaded(data);
         })
@@ -38,7 +38,7 @@ export class UnitsEffects {
   @Effect()
   createUnit$ = this.dataPersistence.pessimisticUpdate(UnitsActionTypes.CreateUnit, {
     run: (action: CreateUnit) => {
-      return this.unitsService.add(action.payload).pipe(mergeMap(data => [new UnitCreated(data)]));
+      return this.unitService.add(action.payload).pipe(mergeMap(data => [new UnitCreated(data)]));
     },
     onError: (action: CreateUnit, error) => {
       console.error('Error', error);
@@ -49,7 +49,7 @@ export class UnitsEffects {
   @Effect()
   editUnit$ = this.dataPersistence.pessimisticUpdate(UnitsActionTypes.UnitEdit, {
     run: (action: UnitEdit) => {
-      return this.unitsService
+      return this.unitService
         .update<UnitDto>(action.payload.id, action.patch)
         .pipe(mergeMap(data => [new UnitEdited(data)]));
     },
@@ -61,7 +61,7 @@ export class UnitsEffects {
 
   constructor(
     private actions$: Actions,
-    private unitsService: UnitsService,
+    private unitService: UnitService,
     private dataPersistence: DataPersistence<UnitsPartialState>
   ) {}
 }
