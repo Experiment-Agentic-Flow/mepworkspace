@@ -241,7 +241,8 @@ const productsReducer = createReducer(
     PSActions.loadProductsSuccess,
     (state, { products }): ProductsState => ({
       ...state,
-      products
+      products,
+      selectedProduct: null
     })
   ),
   on(
