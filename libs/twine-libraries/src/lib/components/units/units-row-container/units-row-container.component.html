@@ -1,4 +1,3 @@
-<!-- ValidateDataBlur has problem referencing comboBoxCostType which is undefined yet: -->
 <div>
   <div class="row align-items-center pl-2 pr-2 text-center" style="padding-bottom: 6px;">
     <div class="col-auto" style="width:80px; font-size: 24px;">
@@ -7,39 +6,92 @@
     <div class="col">
       <div class="row">
         <div class="col-2">
-          <text-input #textUnit [id]="'unit-name-' + units.id" [textInput]="unitLogic" bind-placeHolder="'Specify Unit...'"
-            i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
-            [isCssMedium]="true" [backgroundColor]="getColor" (editingComplete)="applyNameChanges()" [maxLength]="consts.maxLengths.unit + 1" [cssBorderBottom]="borderBottom">
+          <text-input
+            #textUnit
+            [id]="'unit-name-' + units?.unit"
+            [textInput]="units?.unitLogic"
+            bind-placeHolder="'Specify Unit...'"
+            i18n-bind-placeHolder="Placeholder for Unit@@UnitsRowContainerComponent_UnitPlaceholder"
+            [isCssMedium]="true"
+            [backgroundColor]="getColor"
+            (editingComplete)="applyNameChanges()"
+            [maxLength]="consts.maxLengths.unit + 1"
+            [cssBorderBottom]="borderBottom"
+            [disabled]="isDisabled || (units?.unitHasError && !units?.unitLogic?.hasError)"
+          >
           </text-input>
         </div>
         <div class="col-4 pl-2">
-          <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
-          <text-input #textAliases [textInput]="aliasesLogic"
+          <text-input
+            #textAliases
+            [textInput]="units?.aliasesLogic"
             bind-placeHolder="'Separate Multiple aliases with commas...'"
-            i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
-            [isCssMedium]="true" [backgroundColor]="getColor" [cssBorderBottom]="borderBottom">
+            i18n-bind-placeHolder="Placeholder for aliases@@UnitsRowContainerComponent_AliasesPlaceholder"
+            [isCssMedium]="true"
+            [backgroundColor]="getColor"
+            [cssBorderBottom]="borderBottom"
+            [disabled]="isDisabled || (units?.unitHasError && !units?.aliasesLogic?.hasError)"
+          >
           </text-input>
         </div>
         <div class="col-2 pl-2">
-          <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
-          <text-input #textName [textInput]="nameLogic" bind-placeHolder="'Specify name...'"
-            i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
-            [isCssMedium]="true" [backgroundColor]="getColor" [maxLength]="consts.maxLengths.name + 1" [cssBorderBottom]="borderBottom">
+          <text-input
+            #textName
+            [id]="'unit-name-' + units?.name"
+            [textInput]="units?.nameLogic"
+            bind-placeHolder="'Specify name...'"
+            i18n-bind-placeHolder="Placeholder for name@@UnitsRowContainerComponent_NamePlaceholder"
+            [isCssMedium]="true"
+            [backgroundColor]="getColor"
+            [maxLength]="consts.maxLengths.name + 1"
+            [cssBorderBottom]="borderBottom"
+            [disabled]="isDisabled || (units?.unitHasError && !units?.nameLogic?.hasError)"
+          >
           </text-input>
         </div>
         <div class="col-2 pl-2">
           <div style="height: 37px;">
-            <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
-            <combo-box #comboBoxUnitType [id]="'unit-type'"  [userOption]="false" [isSelected]="true" [includeMagicLabel]="false" bind-placeHolder="'Select a type...'"
-              icon="wizard:chevrondown" [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="type" [disabled]="false"  textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
+            <combo-box
+              #comboBoxUnitType
+              [id]="'unit-type'"
+              [userOption]="false"
+              [isSelected]="true"
+              [selectedValue]="types[0].id"
+              [includeMagicLabel]="false"
+              bind-placeHolder="'Select a type...'"
+              icon="wizard:chevrondown"
+              [itemListWidth]="'590px'"
+              [changeStyle]="true"
+              [isErrorchangeStyle]="true"
+              [source]="types"
+              [disabled]="isDisabled || units?.unitHasError"
+              textAlign="left"
+              setArrowDropdownIconColor="#767373"
+              [cssBorderBottom]="borderBottom"
+            >
             </combo-box>
           </div>
         </div>
         <div class="col-2 pl-2">
           <div style="height: 37px;">
-            <!-- <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px" > -->
-            <combo-box #comboBoxUnitSystem [id]="'unit-system'" [userOption]="false" [isSelected]="true" [includeMagicLabel]="false" bind-placeHolder="'Select a type...'"
-              icon="wizard:chevrondown" [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="type" [disabled]="false"  textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
+            <combo-box
+              #comboBoxUnitSystem
+              [id]="'unit-system'"
+              [userOption]="false"
+              [isSelected]="true"
+              [selectedValue]="systems[0].id"
+              [includeMagicLabel]="false"
+              bind-placeHolder="'Select a type...'"
+              icon="wizard:chevrondown"
+              [itemListWidth]="'590px'"
+              [changeStyle]="true"
+              [isErrorchangeStyle]="true"
+              [source]="systems"
+              [disabled]="isDisabled || units?.unitHasError"
+              textAlign="left"
+              setArrowDropdownIconColor="#767373"
+              [cssBorderBottom]="borderBottom"
+            >
             </combo-box>
           </div>
         </div>
@@ -48,9 +100,6 @@
     <div class="col-auto pr-1 pl-0 text-right" style="width:80px; cursor: pointer;">
       <more-menu id="unit-more-menu" [items]="moreMenuItemsToDisplay"></more-menu>
     </div>
-
   </div>
-  <!-- <div class="col-1"></div> -->
-
 </div>
 <hcworkspace-units-row-expanded></hcworkspace-units-row-expanded>

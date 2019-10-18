@@ -19,7 +19,7 @@ export class UnitDto {
   unit: string;
   aliases: string;
   name: string;
-  unitTypeId: number;
+  unitTypeId: string;
   unitSystemId: string;
   isDeleted?: boolean;
 

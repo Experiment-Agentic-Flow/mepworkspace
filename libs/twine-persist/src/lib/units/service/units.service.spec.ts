@@ -1,17 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientModule } from "@angular/common/http"
-import { UnitsService } from './units.service';
+import { HttpClientModule } from '@angular/common/http';
+import { UnitService } from './units.service';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 
-
-describe(UnitsService.name, () => {
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [HttpClientModule],
-    providers: [{ provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
-  }));
+describe(UnitService.name, () => {
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      imports: [HttpClientModule],
+      providers: [{ provide: TwinePersistConfigService, useValue: { unitURI: 'http://localhost:49791/units' } }]
+    })
+  );
 
   it('should be created', () => {
-    const service: UnitsService = TestBed.get(UnitsService);
+    const service: UnitService = TestBed.get(UnitService);
     expect(service).toBeTruthy();
   });
 });

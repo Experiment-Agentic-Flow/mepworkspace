@@ -1,7 +1,6 @@
-import {  UnitsState } from './units.reducer';
+import { UnitsState } from './units.reducer';
 import { unitsQuery } from './units.selectors';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
-
 
 xdescribe('Units Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -10,11 +9,17 @@ xdescribe('Units Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createUnits = (id: string,unit='',name : string , aliases: string,unitSystemId: string,unitTypeId: number ): UnitDto => ({
+    const createUnits = (
+      id: string,
+      unit = '',
+      name: string,
+      aliases: string,
+      unitSystemId: string,
+      unitTypeId: string
+    ): UnitDto => ({
       id,
-     // name: name || `name-${id}`,
       unit,
-      
+
       name,
       aliases,
       unitSystemId,
@@ -22,7 +27,7 @@ xdescribe('Units Selectors', () => {
     });
     storeState = {
       units: {
-        list: createUnits('PRODUCT-AAA','PRODUCT-A','fsfsf', 'sddsfdds',null,1),
+        list: createUnits('PRODUCT-AAA', 'PRODUCT-A', 'fsfsf', 'sddsfdds', null, ' 1'),
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true
