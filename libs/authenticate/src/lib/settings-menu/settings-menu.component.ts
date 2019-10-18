@@ -44,7 +44,13 @@ export class SettingsMenuComponent  {
   }
 
   addMcaaToken() {
-    this.router.navigate(['/mcaaauthentication']);
+    const relativePath = 'mcaaauthentication';
+    if (window.location.href.includes(relativePath)) {
+      window.location.reload();
+    }
+    else {
+      this.router.navigate(['/' + relativePath]);
+    }
     this.popupVisible = false;
   }
 
