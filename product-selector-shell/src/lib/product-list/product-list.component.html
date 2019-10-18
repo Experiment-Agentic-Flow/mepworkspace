@@ -1,5 +1,7 @@
 <div class="dx-fieldset">
-  <div class="filter-label">{{ 'available valves' | translate }}</div>
+  <div class="filter-label">
+    {{ (isPumpSelector ? 'available pumps' : 'available valves') | translate }}
+  </div>
   <dx-data-grid
     id="gridContainer"
     [dataSource]="cachedEntities"

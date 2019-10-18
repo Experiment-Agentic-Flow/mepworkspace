@@ -35,7 +35,7 @@ export class FiltersService {
     }
 
     this.translateService.get(rawCategories).subscribe(translatedCategories => {
-      rawCategories.forEach(categoryKey => {
+      rawCategories.map(categoryKey => {
         const category: FilterItem = {
           id: categoryKey,
           name: translatedCategories[categoryKey]
