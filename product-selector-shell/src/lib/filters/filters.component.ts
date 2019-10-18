@@ -3,14 +3,24 @@
  */
 
 import { Component, OnInit } from '@angular/core';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
+import { Store, select } from '@ngrx/store';
 
 import {
   Manufacturer,
-  FilterItem
+  FilterItem,
+  Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { Store, select } from '@ngrx/store';
+
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
+import {
+  readD1Description,
+  readD1
+} from '@contentselectorworkspacenew/ps/util';
+
+import '@contentselectorworkspacenew/shared/set-extend';
 
 @Component({
   selector: 'app-filters',
@@ -22,7 +32,7 @@ export class FiltersComponent implements OnInit {
 
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
-  diameters = new Array<number>();
+  groupedDiameters: DataSource;
 
   currentCategory: FilterItem;
   currentManufacturers = new Array<string>();
@@ -49,14 +59,28 @@ export class FiltersComponent implements OnInit {
       });
 
     this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
-      const diametersSet = new Set<number>();
+      const diametersSet = new Set<Value>();
+
+      if (!data) {
+        return;
+      }
+
       data.forEach(diam => {
-        const d1 = diam['attributeSets.catalogArticle.data.Diameter1'];
-        if (d1) {
-          diametersSet.add(d1);
+        const d1SortingValue = diam[readD1];
+        const d1Value = diam[readD1Description];
+
+        if (d1SortingValue && d1Value) {
+          const value = {
+            value: d1Value,
+            sortingValue: d1SortingValue
+          };
+          diametersSet.addValue(value);
         }
       });
-      this.diameters = Array.from(diametersSet).sort();
+
+      this.groupedDiameters = this.groupDiameters(
+        Array.from(diametersSet.sort())
+      );
     });
   }
 
@@ -100,8 +124,31 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
+   * Groups diameters
+   * @param diameters from state
+   */
+  private groupDiameters(diameters: Array<Value>): DataSource {
+    diameters.forEach(element => {
+      if (element.value && element.value.toUpperCase().includes('DN')) {
+        element.type = 'DN';
+      } else if (element.value && element.value.includes('\'\'')) {
+        element.type = 'Inches';
+      } else {
+        element.type = 'Milimeters';
+      }
+    });
+
+    return new DataSource({
+      store: new ArrayStore({
+        data: diameters,
+        key: 'value'
+      }),
+      group: [{ getter: 'type', desc: true }]
+    });
+  }
+
+  /**
    * Search event
-   * @param event search input
    */
   onSearch(event: any) {
     if (event.value !== event.previousValue) {
