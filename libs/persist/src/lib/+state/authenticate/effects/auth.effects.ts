@@ -16,6 +16,7 @@ import { LicenseActionTypes } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
 import { Store } from '@ngrx/store';
 import { authQuery } from '../auth.selectors';
+import { AuthFacade } from '../auth.facade';
 
 
 
@@ -79,21 +80,18 @@ export class AuthEffects {
       ofType(LicenseActionTypes.FeatureFlagSuccess),
       switchMapTo(this.licenseFacade.featureMCAALabor$),
       filter(flag => flag === true),
-      switchMapTo(this.store.select(authQuery.getMcaaAuthDetails)),
       take(1),
-      switchMap((existingMcaaAuthDetails) => {   
+      switchMap(() => {   
         const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
 
         if (mcaaAuthDetailsAsCookieString) {
           const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
 
           if (mcaaAuthDetails) {
-            return this.isTokenValid$(mcaaAuthDetails,existingMcaaAuthDetails,true);
+            return this.isTokenValid$(mcaaAuthDetails,mcaaAuthDetails,true);
           }
-  
         }
-      
-      }));
+    }));
 
   @Effect()
   authenticateMcaaToken$ = this.actions$
@@ -101,8 +99,7 @@ export class AuthEffects {
       ofType(AuthActionTypes.AuthenticateMcaaToken),
       switchMap((action: AuthenticateMcaaToken) => {
         return this.isTokenValid$(action.mcaaAuthDetails,action.existingMcaaAuthDetails,action.isAuthenticationCheck);
-      }));
-
+    }));
      
      
   isTokenValid$ = (mcaaAuthDetails,existingMcaaAuthDetails ,isAuthenticationCheck ) => {
@@ -162,9 +159,8 @@ export class AuthEffects {
     private dataPersistence: DataPersistence<AuthState>,
     private credentialSerivce: CredentialService,
     private mcaaAuthService: McaaAuthService,
-    private toastService: ToastService,
     private cookieService: CookieService,
     private licenseFacade: LicenseFacade,
-    private store: Store<{ auth: AuthState }>
+    private authFacade: AuthFacade
   ) { }
 }
