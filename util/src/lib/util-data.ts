@@ -30,7 +30,7 @@ export const image = 'binaries.Icon.url';
 export const trimbimUrl = 'binaries.ModelGeometryTrimBim.url';
 
 export const noImage = 'assets/no-image.png';
-export const pumpDefaultCategory = 'pump';
+export const pumpCategory = 'pump';
 
 // electrical valves, endpiece valves, radiator valve
 export const valvesCategories: string[] = [

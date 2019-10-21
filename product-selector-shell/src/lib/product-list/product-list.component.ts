@@ -14,7 +14,7 @@ import * as fromPSShellAction from './../+state/ps-shell.actions';
 import { Subscription } from 'rxjs';
 
 import {
-  pumpDefaultCategory,
+  pumpCategory,
   Product
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
@@ -46,7 +46,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   selectedRowItem: any;
 
   ngOnInit() {
-    this.isPumpSelector = UserConfig.category === pumpDefaultCategory;
+    this.isPumpSelector = UserConfig.category === pumpCategory;
     this.manufacturersSubscription = this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
