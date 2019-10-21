@@ -14,6 +14,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 
 describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
@@ -102,18 +103,33 @@ describe('WbsCreateComponent', () => {
     expect(component.step).toBe(2);
   });
 
-  it('should not create wbs with less than 3 char length', () => {
-    component.next();
-    component.name.value = 'AB';
-    component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
+  it('should not create wbs with less than min chars length', () => {
+    let minLength = WbsHierarchyDto.constraints.name.minLength;
+    if (minLength > 0) {
+      let minText = "";
+      while (--minLength)
+        minText += "A";
+
+      component.next();
+      component.name.value = minText;
+      component.validateNameBlur();
+      expect(component.name.errorCode).toBeTruthy();
+      expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
+    }
   });
 
-  it('should not create wbs with more than 35 char length', () => {
-    const maxLength = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  it('should not create wbs with more than max char length', () => {
+    const maxLength = WbsHierarchyDto.constraints.name.maxLength;
+    let maxText = "";
+    const zeroChar = "0".charCodeAt(0);
+    // make as string of digits that is 1 longer than the max length
+    for (let ix = 0; ix < maxLength + 1; ++ix) {
+      let digit = String.fromCharCode(zeroChar + (ix % 10));  
+      maxText += digit;
+    }
+
     component.next();
-    component.name.value = maxLength;
+    component.name.value = maxText;
     component.validateNameKey();
     expect(component.name.errorCode).toBeTruthy();
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
@@ -137,6 +153,6 @@ describe('WbsCreateComponent', () => {
 it("should be focused out", () => {
   component.validateNameBlur();
   fixture.detectChanges();
-  expect(component.name.errorCode).toBeTruthy;
+  expect(component.name.errorCode).toBeTruthy();
 });
 });
