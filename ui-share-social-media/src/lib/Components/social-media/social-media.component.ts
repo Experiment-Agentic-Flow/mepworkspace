@@ -20,6 +20,7 @@ export class SocialMediaComponent implements OnInit {
   public loadScript() {
     let isFound = false;
     const scripts = document.getElementsByTagName('script');
+   
     // tslint:disable-next-line: prefer-for-of
     for (let i = 0; i < scripts.length; ++i) {
       if (
@@ -41,8 +42,6 @@ export class SocialMediaComponent implements OnInit {
         node.src = dynamicScripts[i];
         node.type = 'text/javascript';
         node.async = false;
-        // tslint:disable-next-line: deprecation
-        node.charset = 'utf-8';
         document.getElementsByTagName('head')[0].appendChild(node);
       }
     }
