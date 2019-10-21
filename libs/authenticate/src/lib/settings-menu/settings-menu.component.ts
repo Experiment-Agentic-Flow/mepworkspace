@@ -46,7 +46,8 @@ export class SettingsMenuComponent  {
   addMcaaToken() {
     const relativePath = 'mcaaauthentication';
     if (window.location.href.includes(relativePath)) {
-      window.location.reload();
+      this.router.navigateByUrl('/mcaareload', {skipLocationChange: true}).then(()=>
+this.router.navigate([relativePath]));
     }
     else {
       this.router.navigate(['/' + relativePath]);
