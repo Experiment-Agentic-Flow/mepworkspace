@@ -1,9 +1,13 @@
+import { take } from 'rxjs/operators';
+import { pipe } from 'rxjs';
 import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { SystemSetupViewModel, MeasurementSystem, ItemService, ContextSetting} from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
 import { ActivatedRoute } from '@angular/router';
+import { StateService } from '@hcworkspace/content-data';
+import { Discriminator } from '@hcworkspace/adminpicklist';
 
 @Component({
   selector: 'mep-systemselector',
@@ -15,7 +19,7 @@ export class SystemselectorComponent implements OnInit {
   @ViewChild(NgSelectComponent, { static: true }) selectBox: NgSelectComponent;
   @ViewChild(DxFormComponent, { static: false }) form: DxFormComponent;
   @Output() systemSelected: EventEmitter<System> = new EventEmitter();
- 
+
   systems: SystemSetupViewModel[];
   newSystemName: string;
   popupVisible = false;
@@ -29,11 +33,11 @@ export class SystemselectorComponent implements OnInit {
     useSubmitBehavior: true
   }
 
-  constructor(private route: ActivatedRoute, private itemsService: ItemService) { }
+  constructor(private route: ActivatedRoute, private itemsService: ItemService, private contentDataStateService: StateService) { }
 
   ngOnInit() {
     this.initUomOptions();
-   
+
    //cold service so don't need to destroy
    //these are the NUD created systems context = 4/Tenant_Publish
   this.itemsService.getEstimateSystemSetup().subscribe(x=>{
@@ -66,10 +70,13 @@ export class SystemselectorComponent implements OnInit {
 
   //this is when user enters a custom system by typing it in and circumvents the popup
   onCreateNewSystem(e) {
-
     // if user provided system name, we're done here else throw up a new system form and get the system name
     if (this.newSystemName) {
       const uomNewSystem = this.systems[0].measurementSystem;
+
+      let isUkLicense = false;
+      this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => isUkLicense = result);
+
       const newEstimateSystemFromTenant: SystemSetupViewModel = {
         id: '',
         context: ContextSetting.Estimate,
@@ -83,7 +90,8 @@ export class SystemselectorComponent implements OnInit {
         update: false, // used in app to indicate if this object is in update mode
         jobItem: false,
         measurementSystem: uomNewSystem,
-        originalSeedSystemId: null
+        originalSeedSystemId: null,
+        discriminator: isUkLicense ? Discriminator.UK : Discriminator.US
       }
 
       this.systemSelected.emit(newEstimateSystemFromTenant);
@@ -102,6 +110,9 @@ export class SystemselectorComponent implements OnInit {
 
   //for custom/end user created system using the popup from ngselect
   onFormSubmit() {
+    let isUkLicense = false;
+    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => isUkLicense = result);
+
     const newCustomEstimateSystem: SystemSetupViewModel = {
       id: '',
       context: ContextSetting.Estimate,
@@ -115,7 +126,8 @@ export class SystemselectorComponent implements OnInit {
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      discriminator: isUkLicense ? Discriminator.UK : Discriminator.US
     };
     this.form.instance.resetValues();
     this.popupVisible = false;

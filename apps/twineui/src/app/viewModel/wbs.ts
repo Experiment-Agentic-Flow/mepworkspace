@@ -3,6 +3,8 @@ import { WbsDto } from '../dto/wbs';
 import { WbsEntity } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
+import { Injectable } from '@angular/core';
+import { Subject } from 'rxjs';
 
 export class WbsVM {
   id: string;
@@ -76,10 +78,9 @@ export class EditingWbsRow {
   levelNo: number;
   isExpanded: boolean;
   isRowSelected: boolean;
-  isDuplicated: boolean;
   dirty: boolean = false;
   children: EditingWbsRow[] = [];
-  isCreateSave: boolean = false;
+  isCreateSave: boolean;
   onExpandOrCollapse: (isAutomatic: boolean, focusLevel?: EditingWbsRow) => void;
 
   get code(): string {
@@ -131,5 +132,9 @@ export class EditingWbsRow {
     }
 
     return wbs;
+  } 
+  
+  get getDisableText(): string {
+    return (this.isNewParentWbs ? 'new' : (this.wbsHasError ? this.wbs.id : ''));
   }
 }

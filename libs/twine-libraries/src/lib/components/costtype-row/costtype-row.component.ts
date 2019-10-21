@@ -1,22 +1,17 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, ViewChild, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
-import { TextInputComponent } from '../../common/textinput/TextInputComponent';
-import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { DropdownItem } from '../../common/BaseDropdown';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
-import { Router } from '@angular/router';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../common/MoreMenuComponent';
-import { Guid } from 'guid-typescript';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostTypeTemplates, CostTypeTemplate } from "./costtype-templates";
 import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 import { Key } from "wijmo/wijmo"
 import { BsComboBoxComponent } from '../../common/BsComboBoxComponent';
-import { TemplatePortalDirective } from '@angular/cdk/portal';
+import * as $ from 'jquery';
 
 // this stuff now lives in a "static constraints" on the dto
 // export const costTypeConsts = {
@@ -70,6 +65,8 @@ export class CosttypeRowComponent implements OnInit {
   // Experimental; remove when bs combo is ready
   useBsCombo = false;
 
+  private _keyCantUpdateModal: string = '#cantUpdateModal';
+
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
     // TODO: Use validatorXXX here!
@@ -101,9 +98,33 @@ export class CosttypeRowComponent implements OnInit {
     this.moreItems.push(moreMenuClicked);
 
     this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
+
+    this.costTypesFacade.updateError$.subscribe(error => {
+      if (error != null && error.costType.id === this.costType.id) {
+        let statusCode: string;
+        let errorMessage: string;
+
+        let e: string[] = error.error.split('-');
+
+        if (e.length > 1) {
+          statusCode = e[0];
+          errorMessage = e[1];
+        }
+        else {
+          statusCode = '';
+          errorMessage = e[0];
+        }
+
+        if (statusCode === '424') {
+          $(this._keyCantUpdateModal).show();
+          this.costTypeTemplate = CostTypeTemplates.matchTemplate(error.costType);
+        }
+        this.costTypesFacade.clearCostTypeEditError();
+      }
+    });
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  ngOnChanges(): void {
     this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
   }
 
@@ -118,7 +139,7 @@ export class CosttypeRowComponent implements OnInit {
   validateCostTypeCombo(bsComboBoxComponent: any) {
     var bsComboComponent = bsComboBoxComponent as BsComboBoxComponent;
 
-    if(this.name.hasError && bsComboComponent && bsComboComponent.selectedItem != undefined) {
+    if (this.name.hasError && bsComboComponent && bsComboComponent.selectedItem != undefined) {
       bsComboComponent.isError = false;
       bsComboComponent.focused = false;
     }
@@ -133,14 +154,14 @@ export class CosttypeRowComponent implements OnInit {
     }
   }
 
-  validateDataBlur(event: KeyboardEvent, textBoxComponent: any, bsComboBoxComponent: any) {
+  validateDataBlur(event: KeyboardEvent, bsComboBoxComponent: any) {
     var bsComboComponent = bsComboBoxComponent as BsComboBoxComponent;
 
     if (event.keyCode != Key.Tab) {
-      if (!(this.name.hasError && bsComboComponent.hasError)){
+      if (!(this.name.hasError && bsComboComponent.hasError)) {
         bsComboComponent.isError = false;
         bsComboComponent.focused = false;
-       // this.SaveOrUpdate();
+        // this.SaveOrUpdate();
       }
 
       if (this.name.hasError) {
@@ -149,7 +170,7 @@ export class CosttypeRowComponent implements OnInit {
 
       this.validateCostTypeCombo(bsComboComponent);
 
-      if(this.name.hasError && bsComboComponent && bsComboComponent.selectedItem != undefined) {
+      if (this.name.hasError && bsComboComponent && bsComboComponent.selectedItem != undefined) {
         bsComboComponent.isError = false;
         bsComboComponent.focused = false;
       }
@@ -223,9 +244,9 @@ export class CosttypeRowComponent implements OnInit {
         if (created && this.costType.id == null) {
           Object.assign(this.costType, created);
           this.onNewRow.emit(this.costType.id);
-          }
-        });
-     } else {
+        }
+      });
+    } else {
       const nameof = <T>(name: keyof T) => name;
       this.applyChanges(this.name, nameof<CostTypeDto>('name'));
     }
@@ -290,13 +311,13 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   templateComboBoxChanged(key: string) {
-    let selectedTemplate = this.costTypesTemplates.find(x=>x.id === key);
+    let selectedTemplate = this.costTypesTemplates.find(x => x.id === key);
     if (selectedTemplate) {
       this.costTypeTemplate = selectedTemplate;
       if (!this.validateChanges()) {
         return;
       }
-    this.saveOrUpdate();
+      this.saveOrUpdate();
     }
   }
 
@@ -344,13 +365,6 @@ export class CosttypeRowComponent implements OnInit {
       return false;
     }
 
-    if (this.name.value.length > 0 && this.name.value.length < this.costTypeNameMinLength) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.costTypeNameMinLength };
-      this.hasError.emit(true)
-      return false;
-    }
-
     this.name.errorCode = '';
     this.hasError.emit(false)
     return true;
@@ -358,9 +372,9 @@ export class CosttypeRowComponent implements OnInit {
 
   validateNameBlur(): boolean {
     if (!this.name.hasValue || this.name.value.trim() == '') {
-       this.name.errorCode = 'FieldDataError_FieldIsRequired';
-       return false;
-     }
+      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
 
     if (this.name.dirty && this.name.value != undefined) {
       let trim = this.name.value.trim();
@@ -390,9 +404,9 @@ export class CosttypeRowComponent implements OnInit {
       }
 
       const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name.toLowerCase() === this.name.value.toLowerCase())
-      if(nameInUse){
+      if (nameInUse) {
         this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
-        this.name.errorArgs = {assetType : this.nomenclatureAssetTypeCostType}
+        this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostType }
       }
 
     }
@@ -425,18 +439,18 @@ export class CosttypeRowComponent implements OnInit {
     }
   }
 
-  onTabEsc(event: KeyboardEvent ){
-    if(event.keyCode == Key.Escape)
-    if (this.isNewRow) {
-      if((this.name.value == undefined && this.costTypeTemplate == undefined) || this.name.errorCode == 'FieldDataError_FieldIsRequired' || this.name.value.trim() == ''){
-      this.onMoreMenu.emit(MoreKeys.Delete);
-    }
-    else if ((this.costTypeTemplate !== undefined && this.name.errorCode == 'FieldDataError_FieldIsRequired')){
-      return;
-    }
-    }
-     else if (this.name.value || this.name.value.trim() == ''){
-      this.name.revertToOriginal();
-    }
+  onTabEsc(event: KeyboardEvent) {
+    if (event.keyCode == Key.Escape)
+      if (this.isNewRow) {
+        if ((this.name.value == undefined && this.costTypeTemplate == undefined) || this.name.errorCode == 'FieldDataError_FieldIsRequired' || this.name.value.trim() == '') {
+          this.onMoreMenu.emit(MoreKeys.Delete);
+        }
+        else if ((this.costTypeTemplate !== undefined && this.name.errorCode == 'FieldDataError_FieldIsRequired')) {
+          return;
+        }
+      }
+      else if (this.name.value || this.name.value.trim() == '') {
+        this.name.revertToOriginal();
+      }
   }
 }

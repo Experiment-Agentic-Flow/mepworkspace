@@ -31,7 +31,7 @@ describe(CreateComponent.name, () => {
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() { return of([]); },
-      
+
       loadAllSystemWbses() { },
     }
 
@@ -92,6 +92,7 @@ describe(CreateComponent.name, () => {
     expect(component.enableOrDisableButtons).toBeFalsy();
   });
 
+  /* 2-Screen
   it("should go to steps 1", () => {
     component.next();
     component.previous();
@@ -107,7 +108,7 @@ describe(CreateComponent.name, () => {
 
     component.currentStepIsLast == true;
     expect(component.step).toBe(2);
-  });
+  });*/
 
   it("enable or disable cost center field", () => {
     component.enableOrDisableButtons = false;
@@ -138,7 +139,7 @@ describe(CreateComponent.name, () => {
   it("should not create cost library with less than 3 char length", () => {
     component.next();
     component.name.value = "AB";
-    component.validateNameKey();
+    component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
   });
 
@@ -159,7 +160,10 @@ describe(CreateComponent.name, () => {
     component.setSwitchRadioOff();
     expect(component.enableOrDisableRadioButton).toBeTruthy();
   });
+
+  /* 2-Screen
   it("should disabled next button", () => {
+    // Does this make sense?
     component.nextDisabled;
     fixture.detectChanges();
     expect(component.enableOrDisableButtons).toBeFalsy();
@@ -167,6 +171,5 @@ describe(CreateComponent.name, () => {
     component.createButtonDisabled;
     fixture.detectChanges();
     expect(component.name.hasError).toBeFalsy();
-  });
-
+  });*/
 });

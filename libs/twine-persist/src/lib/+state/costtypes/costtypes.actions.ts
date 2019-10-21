@@ -4,24 +4,32 @@ import { Action } from '@ngrx/store';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { JsonPatch } from '../../CrudService';
+import { HttpErrorResponse } from '@angular/common/http';
 
 export enum CosttypesActionTypes {
   LoadCosttypes = '[Costtypes] Load Costtypes',
   CosttypesLoaded = '[Costtypes] Costtypes Loaded',
   CosttypesLoadError = '[Costtypes] Costtypes Load Error',
+
   CreateCostType = '[Costtypes] Costtypes Create',
   CostTypeCreated = "[Costtypes] Costtypes Created",
+
   CostTypeEdited = "[Costtypes] Costtypes Edited",
   CostTypeEdit = "[Costtypes] Costtypes Edit",
+  CostTypeEditError = "[Costtypes] Costtypes Edit Error",
+
   CostTypeDelete = '[CostType] CostType Delete',
   CostTypeDeleted = '[CostType] CostType Deleted',
   CostTypeDeleteError = '[CostType] CostType Delete Error',
+
   DuplicateCostType = '[CostType] CostType Duplicate',
   CostTypeDuplicated = '[CostType] CostType Duplicated',
   CostTypeDuplicateError = '[CostType] CostType Duplicate Error',
+
   RestoreCostType = '[CostType] CostType Restore',
   CostTypeRestored = '[CostType] CostType Restored',
   CostTypeRestoreError = '[CostType] CostType Restore Error',
+  ClearCostTypeEditError = '[CostType] Clear CostType Edit Error'
 }
 
 //Load all costtypes
@@ -53,7 +61,7 @@ export class CostTypeCreated implements Action {
 //Edit costtype
 export class CostTypeEdit implements Action {
   readonly type = CosttypesActionTypes.CostTypeEdit;
-  constructor(public payload: CostTypeDto, public patch: JsonPatch ) { }
+  constructor(public payload: CostTypeDto, public patch: JsonPatch) { }
 }
 
 export class CostTypeEdited implements Action {
@@ -61,20 +69,25 @@ export class CostTypeEdited implements Action {
   constructor(public payload: CostTypeDto) { }
 }
 
+export class CostTypeEditError implements Action {
+  readonly type = CosttypesActionTypes.CostTypeEditError;
+  constructor(public payload: { id: string, error: HttpErrorResponse }) { }
+}
+
 //Delete costtype
 export class CostTypeDelete implements Action {
   readonly type = CosttypesActionTypes.CostTypeDelete;
-  constructor(public id: string) {}
+  constructor(public id: string) { }
 }
 
 export class CostTypeDeleted implements Action {
   readonly type = CosttypesActionTypes.CostTypeDeleted;
-  constructor(public id: string) {}
+  constructor(public id: string) { }
 }
 
 export class CostTypeDeleteError implements Action {
   readonly type = CosttypesActionTypes.CostTypeDeleteError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 //Duplicate costtype
@@ -90,7 +103,7 @@ export class CostTypeDuplicated implements Action {
 
 export class CostTypeDuplicateError implements Action {
   readonly type = CosttypesActionTypes.CostTypeDuplicateError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 // Restore costtype
@@ -106,12 +119,16 @@ export class CostTypeRestored implements Action {
 
 export class CostTypeRestoreError implements Action {
   readonly type = CosttypesActionTypes.CostTypeRestoreError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
-export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited
-                              | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError
-                              | RestoreCostType | CostTypeRestored | CostTypeRestoreError;
+export class ClearCostTypeEditError implements Action {
+  readonly type = CosttypesActionTypes.ClearCostTypeEditError;
+}
+
+export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeEditError
+  | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError
+  | RestoreCostType | CostTypeRestored | CostTypeRestoreError;
 
 export const fromCosttypesActions = {
   LoadCosttypes,
@@ -121,6 +138,7 @@ export const fromCosttypesActions = {
   CostTypeCreated,
   CostTypeEdit,
   CostTypeEdited,
+  CostTypeEditError,
   CostTypeDelete,
   CostTypeDeleted,
   CostTypeDeleteError,
@@ -129,5 +147,6 @@ export const fromCosttypesActions = {
   CostTypeDuplicateError,
   RestoreCostType,
   CostTypeRestored,
-  CostTypeRestoreError
+  CostTypeRestoreError,
+  ClearCostTypeEditError
 };

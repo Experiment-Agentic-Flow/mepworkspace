@@ -10,12 +10,14 @@ export class MyGlobals {
     static newItemCode = ""
     static firstUserRoleUserPage = ""
     static firstUserNameUsersPage = ""
+    static costRowFieldLabel = ""
     static wbsChipsList = new Array();
     static itemsList = new Array();
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
     static newlyCreatedWBSName = ""
+    static appliedLevels: number;
     static itemCode = ""
     static duplicateCLName = ""
     static duplicateWBSName = ""
@@ -24,26 +26,34 @@ export class MyGlobals {
     static projectsList = new Array();
     static moreDropDownListSLT = new Array();
     static costLibrariesList = new Array();
+    static cCenterChipList = new Array();
+    static panelcCenterChipList = new Array();
+    static editedCLName = "";
     static retrievedSystemTime = "";
     static subtractedSysTime = "";
     static addedSysTime = "";
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
     static costCategoryListItems = new Array();
+    static costCategoryDropDownList = new Array();
     static ccCountAfterAdditionDeletion: number;
     static ItemRowCountAfterAdditionDeletionDuplication: number;
     static ItemRowCountBeforeAdditionDeletionDuplication: number;
+    static levelRowCountBeforeAdditionDeletion: number;
+    static levelRowCountAfterAdditionDeletion: number;
     static retrievedCount: number;
     static ccCountBeforeAdditionDeletion: number;
     static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
     static costCategoryRowCountAfterAdditionDeletionDuplication: number;
+    static costCenterChipCountBeforeAdditionDeletion: number;
+    static costCenterChipCountAfterAdditionDeletion: number;
     static clTileCountBeforeCreationDeletion: number;
     static clTileCountAfterCreationDeletion: number;
     static costCategoryName = "";
     static cCenterName = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
-    existingLevelNamesList = new Array();
+    static existingLevelNamesList = new Array();
     sortedasc = new Array();
     sorteddsc = new Array();
     retrievedOrderAscending = new Array();

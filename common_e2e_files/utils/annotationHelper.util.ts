@@ -1,4 +1,5 @@
-import {browser,by,element,$,$$, protractor, Ptor} from 'protractor/built'; 
+import {browser,by,element,$,$$, protractor, Ptor} from 'protractor/built';
+import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 
 
 
@@ -11,13 +12,17 @@ export class AnnotationHelper {
     annotationCanvas = element(by.id('canvasContainer'));
 
 
-    public clickAndDragMouseFromOneLocationToAnother(xStart, xEnd, yStart, yEnd): any {        
+
+    static timeout = 10000;
+
+
+    public async clickAndDragMouseFromOneLocationToAnother(xStart, xEnd, yStart, yEnd): Promise<any> {        
 
         // first move the mouse to the start = mouseMove
         // then click down on the mouse = mouseDown
         // then move the mouse to the end location = mouseMove
         // then release the mouse button = mouseUp
-        browser.actions()
+        await browser.actions()
             .mouseMove(this.annotationCanvas, {
                 x: xStart,
                 y: yStart
@@ -32,11 +37,11 @@ export class AnnotationHelper {
 
     };
 
-    public moveMouseToXYCoordsClick(xCoords: Array < number > , yCoords: Array < number > ): void {
+    public async moveMouseToXYCoordsClick(xCoords: Array < number > , yCoords: Array < number > ): Promise<any> {
         
         for (let i = 0; i < xCoords.length; i++) {
 
-            browser.actions()
+            await browser.actions()
                 .mouseMove(this.annotationCanvas, {
                     x: xCoords[i],
                     y: yCoords[i]
@@ -48,34 +53,37 @@ export class AnnotationHelper {
 
     };
 
-    public endRun(): void {
+    public async endRun(): Promise<any> {
 
-        browser.actions()
+        await browser.actions()
             .sendKeys(protractor.Key.ENTER)
             .perform();
 
     };
 
-    public rightClick(): any {
+    public async rightClick(): Promise<any> {
 
-        browser.actions()       
+        await browser.actions()       
             .click(protractor.Button.RIGHT)       
             .perform();
 
     };
 
-    public clickEndRunButton(): any {
+    public async clickEndRunButton(): Promise<any> {
 
-        this.endRunButton.click();
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(AnnotationHelper.timeout, this.endRunButton);
+
+        await this.endRunButton.click();
 
     };
 
-    public moveMouseToXYCoordsLeftClick(xCoords: Array < number > , yCoords: Array < number > ): void {
+    public async moveMouseToXYCoordsLeftClick(xCoords: Array < number > , yCoords: Array < number > ): Promise<any> {
 
         
         for (let i = 0; i < xCoords.length; i++) {
 
-            browser.actions()
+            await browser.actions()
                 .mouseMove(this.annotationCanvas, {
                     x: xCoords[i],
                     y: yCoords[i]
@@ -87,7 +95,7 @@ export class AnnotationHelper {
 
     };
 
-    public moveMouseToXYCoordRightClick(): any {
+    public async moveMouseToXYCoordRightClick(): Promise<any> {
 
         // NOTE: these are the same x and y coordinates as used to create the line annotation
         // X end coordinates for the line that was drawn
@@ -97,7 +105,7 @@ export class AnnotationHelper {
         let yEnd = 150;
        
         
-       browser.actions()
+        await browser.actions()
             .mouseMove(this.annotationCanvas, {
                 x: xEnd,
                 y: yEnd
@@ -107,9 +115,9 @@ export class AnnotationHelper {
 
     };
 
-    public moveMouseToSpecificXYCoordRightClick(xCoord, yCoord): void {
+    public async moveMouseToSpecificXYCoordRightClick(xCoord, yCoord): Promise<any> {
         
-        browser.actions()
+        await browser.actions()
             .mouseMove(this.annotationCanvas, {
                 x: xCoord,
                 y: yCoord
@@ -119,13 +127,13 @@ export class AnnotationHelper {
 
     };
 
-    public moveMouseToStartPositionClickMoveToEndPositionClick(xStart, xEnd, yStart, yEnd): any {
+    public async moveMouseToStartPositionClickMoveToEndPositionClick(xStart, xEnd, yStart, yEnd): Promise<any> {
         
         // move mouse to start position
         // click to set the start position
         // move the mouse to the end position
         // click to set the end
-        browser.actions()
+        await browser.actions()
                 .mouseMove(this.annotationCanvas, {
                     x: xStart,
                     y: yStart
@@ -140,10 +148,10 @@ export class AnnotationHelper {
 
     };
 
-    public moveMouseToStartPositionClickAddNote(xPosition, yPosition, note): any {
+    public async moveMouseToStartPositionClickAddNote(xPosition, yPosition, note): Promise<any> {
 
         // this places the note on the canvas
-         browser.actions()
+        await browser.actions()
         .mouseMove(this.annotationCanvas, {
             x: xPosition,
             y: yPosition
@@ -152,27 +160,27 @@ export class AnnotationHelper {
         .perform();
  
         // need slight delay so it will not out run itself
-        browser.sleep(100);
+        await browser.sleep(100);
  
         // need to double click in the note to add text later 
-        browser.actions()
+        await browser.actions()
          .doubleClick(protractor.Button.LEFT)
          .perform();
  
          // need slight delay so it will not out run itself
-         browser.sleep(100);
+         await browser.sleep(100);
  
          // click and add the note text
-         browser.actions()
+         await browser.actions()
          .click(protractor.Button.LEFT)
          .sendKeys(note)
          .perform();
  
          // need slight delay so it will not out run itself
-         browser.sleep(100);
+         await browser.sleep(100);
  
          // additional click on the canvas so the text will be saved in the note
-         browser.actions()
+         await browser.actions()
         .mouseMove(this.annotationCanvas, {
             x: xPosition,
             y: yPosition + 200
@@ -182,26 +190,26 @@ export class AnnotationHelper {
          
      };
 
-     public moveMouse(element): any {
+     public async moveMouse(element): Promise<any> {
 
-        browser.actions()
+        await browser.actions()
             .mouseMove(element)
             .perform();
 
      };
 
-     public moveMouseClick(element): any {
+     public async moveMouseClick(element): Promise<any> {
 
-        browser.actions()
+        await browser.actions()
             .mouseMove(element)
             .click()
             .perform();
 
      };
 
-    public mouseMoveToXYCoordClick(xCoord, yCoord): any {
+    public async mouseMoveToXYCoordClick(xCoord, yCoord): Promise<any> {
         
-        browser.actions()
+        await browser.actions()
         .mouseMove(this.annotationCanvas, {
             x: xCoord,
             y: yCoord
@@ -211,9 +219,9 @@ export class AnnotationHelper {
 
     };
 
-    public mouseMoveToXYCoord(xCoord, yCoord): any {
+    public async mouseMoveToXYCoord(xCoord, yCoord): Promise<any> {
 
-        browser.actions()
+        await browser.actions()
         .mouseMove(this.annotationCanvas, {
             x: xCoord,
             y: yCoord
@@ -222,9 +230,9 @@ export class AnnotationHelper {
 
     };
     
-    public moveMouseToXYCoordLeftClick(xCoord, yCoord): any {
+    public async moveMouseToXYCoordLeftClick(xCoord, yCoord): Promise<any> {
         
-        browser.actions()
+        await browser.actions()
         .mouseMove(this.annotationCanvas, {
             x: xCoord,
             y: yCoord
@@ -234,9 +242,9 @@ export class AnnotationHelper {
 
     };
 
-    public deleteAnnotationWithShiftDelete(x : number, y : number): void {
+    public async deleteAnnotationWithShiftDelete(x : number, y : number): Promise<any> {
 
-        browser.actions()
+        await browser.actions()
             .mouseMove(this.annotationCanvas, {
                 x: x,
                 y: y
@@ -246,15 +254,15 @@ export class AnnotationHelper {
             .sendKeys(protractor.Key.DELETE)
             .perform();
 
-        browser.actions()
+            await browser.actions()
             .keyUp(protractor.Key.SHIFT)
             .perform();
 
     };
 
-    public deleteAnnotationWithDeleteKey(x : number, y : number): void {
+    public async deleteAnnotationWithDeleteKey(x : number, y : number): Promise<any> {
        
-        browser.actions()
+        await browser.actions()
             .mouseMove(this.annotationCanvas, {
                 x: x,
                 y: y
@@ -265,13 +273,13 @@ export class AnnotationHelper {
 
     };
 
-    public clickAndDragMouseFromOneLocationToAnotherSearchCanvas(xStart, xEnd, yStart, yEnd, area1, area2): any {
+    public async clickAndDragMouseFromOneLocationToAnotherSearchCanvas(xStart, xEnd, yStart, yEnd, area1, area2): Promise<any> {
 
         // first move the mouse to the start = mouseMove
         // then click down on the mouse = mouseDown
         // then move the mouse to the end location = mouseMove
         // then release the mouse button = mouseUp
-        browser.actions()
+        await browser.actions()
         .mouseMove(area1, {
             x: xStart,
             y: yStart
@@ -286,17 +294,17 @@ export class AnnotationHelper {
 
     };
 
-    public holdDownShiftKey(): any {
+    public async holdDownShiftKey(): Promise<any> {
 
-        browser.actions()
+        await browser.actions()
             .sendKeys(protractor.Key.SHIFT)
             .perform();
             
     };
 
-    public holdDownShiftKeyClick(xCoord, yCoord): any {
+    public async holdDownShiftKeyClick(xCoord, yCoord): Promise<any> {
 
-        browser.actions()
+        await browser.actions()
             .sendKeys(protractor.Key.SHIFT)
             .mouseMove(this.annotationCanvas, {
                 x: xCoord,
@@ -306,17 +314,17 @@ export class AnnotationHelper {
             .perform();
     };
 
-    public pressSpacebar(): any {
+    public async pressSpacebar(): Promise<any> {
 
-        browser.actions()
+        await browser.actions()
             .sendKeys(protractor.Key.SPACE)
             .perform();
             
     };
 
-    public pressSpacebarClick(xCoord, yCoord): any {
+    public async pressSpacebarClick(xCoord, yCoord): Promise<any> {
 
-        browser.actions()
+        await browser.actions()
             .sendKeys(protractor.Key.SPACE)
             .mouseMove(this.annotationCanvas, {
                 x: xCoord,
@@ -327,9 +335,9 @@ export class AnnotationHelper {
             
     };
 
-    public keyDownAltMoveMouseXYCoordClickKeyUpAlt(xCoord, yCoord): any {
+    public async keyDownAltMoveMouseXYCoordClickKeyUpAlt(xCoord, yCoord): Promise<any> {
 
-        browser.actions()
+        await browser.actions()
             .keyDown(protractor.Key.ALT)
             .mouseMove(this.annotationCanvas, {
                 x: xCoord,
@@ -341,9 +349,18 @@ export class AnnotationHelper {
             
     };
 
-    public refreshScreen(): any {
+    public async refreshScreen(): Promise<any> {
 
-        browser.refresh();
+        await browser.refresh();
+
+    };
+
+    public async moveMouseToElementClick(element, rowNumber): Promise<any> {
+
+        await browser.actions()
+            .mouseMove(element.get(rowNumber))
+            //.click()
+            .perform();
 
     };
 
