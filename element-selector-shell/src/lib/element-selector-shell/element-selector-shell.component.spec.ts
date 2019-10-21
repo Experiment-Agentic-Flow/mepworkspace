@@ -20,7 +20,6 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import * as fromESState from '../+state/es-shell.reducer';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 
 describe('ElementSelectorShellComponent', () => {
@@ -62,7 +61,12 @@ describe('ElementSelectorShellComponent', () => {
       providers: [
         ErrorHandlerService,
         { provide: Store, useValue: storeMock },
-        UtilsService
+        UtilsService,
+        {
+          provide: 'msdsApiUrl',
+          useValue:
+            'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/'
+        }
       ]
     }).compileComponents();
 

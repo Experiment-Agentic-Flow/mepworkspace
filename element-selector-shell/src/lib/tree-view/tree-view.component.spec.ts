@@ -28,7 +28,7 @@ import {
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
-import { keyCodes, keyEvent } from 'libs/es/util/src/lib/util-data';
+import { keyCodes, keyEvent } from '@contentselectorworkspacenew/es/util';
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
@@ -617,7 +617,6 @@ describe('TreeViewComponent', () => {
     )
     .it('test on init', (storeManufacturers, storeNoContent) => {
       (component as any).handlerService = service;
-      spyOn((component as any).filtersStore, 'dispatch');
       spyOn(service, 'noDataError');
       spyOn(service, 'noDisplayDataWarning');
       (component as any).productsStore = {
@@ -633,7 +632,6 @@ describe('TreeViewComponent', () => {
       component.ngOnInit();
 
       expect(component.manufacturersSubscription).toBeTruthy();
-      expect((component as any).filtersStore.dispatch).toHaveBeenCalled();
       expect(service.noDataError).toHaveBeenCalledTimes(storeNoContent ? 1 : 0);
       expect(service.noDisplayDataWarning).toHaveBeenCalledTimes(
         storeNoContent ? 0 : 1

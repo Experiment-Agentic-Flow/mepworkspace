@@ -225,13 +225,6 @@ describe('ESShell Reducer', () => {
           initialFiltersState.discipline,
           initialFiltersState.fitting,
           newValue
-        ],
-        [
-          // initiaize tree view
-          ESActions.InitiliazeTreeView,
-          initialFiltersState.discipline,
-          initialFiltersState.fitting,
-          initialFiltersState.selectedProductLine
         ]
       )
       .it(

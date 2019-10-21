@@ -323,7 +323,14 @@ describe('UtilsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [UtilsService]
+      providers: [
+        UtilsService,
+        {
+          provide: 'msdsApiUrl',
+          useValue:
+            'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/'
+        }
+      ]
     });
 
     utilService = TestBed.get(UtilsService);
