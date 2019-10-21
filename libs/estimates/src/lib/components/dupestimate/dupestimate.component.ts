@@ -1,9 +1,9 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy } from '@angular/core';
-import { DuplicateEstimateViewModel, EstimatesFacade, Estimate, AuthFacade, LicenseFacade, McaaAuthDetails } from '@hcworkspace/persist';
+import { DuplicateEstimateViewModel, EstimatesFacade, Estimate, AuthFacade, LicenseFacade, McaaAuthDetails, LaborUnits } from '@hcworkspace/persist';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
-import { BehaviorSubject, Subscription, Observable, combineLatest } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { Router } from '@angular/router';
 
 @Component({
@@ -19,13 +19,15 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   @Input() model: DuplicateEstimateViewModel;
   @Output() duplicateComplete: EventEmitter<DuplicateEstimateViewModel> = new EventEmitter();
 
+  mcaaLaborFeatureFlag$: Observable<boolean>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   disableLabor$: Observable<boolean>;
 
-  constructor(private estimateFacade: EstimatesFacade, private router: Router, private licenseFacade: LicenseFacade, authFacade: AuthFacade) {
+  constructor(private estimateFacade: EstimatesFacade, private router: Router, licenseFacade: LicenseFacade, authFacade: AuthFacade) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 
+    this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.disableLabor$ = new BehaviorSubject(false);
   }
@@ -35,17 +37,19 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       takeWhile(() => this.alive)
     ).subscribe(data => {
       this.estimates = data;
-    });
+      const originalEstimate = data.find(e => e.id === this.model.originalId);
 
-    this.disableLabor$ = combineLatest(this.licenseFacade.featureMCAALabor$, this.mcaaAuthDetails$).pipe(
-      map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
-        return mcaaLaborFeatureFlag && (mcaaAuthDetails.mcaaToken === undefined || mcaaAuthDetails.mcaaTokenExpired);
-      }));
+      this.disableLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe(
+        map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
+          return originalEstimate.laborUnits === LaborUnits.MCAALabor &&
+            mcaaLaborFeatureFlag !== undefined && (mcaaAuthDetails.mcaaToken === undefined || mcaaAuthDetails.mcaaTokenExpired);
+        }));
 
-    this.disableLabor$.pipe(
-      take(1)
-    ).subscribe(disableLabor => {
-      this.model.laborColumn = !disableLabor;
+      this.disableLabor$.pipe(
+        take(1)
+      ).subscribe(disableLabor => {
+        this.model.laborColumn = !disableLabor;
+      });
     });
 
     this.spyDuplicateEstimatePopupVisible();
