@@ -13,7 +13,8 @@ import {
   DxTextBoxModule,
   DxSelectBoxModule,
   DxDataGridModule,
-  DxTagBoxModule
+  DxTagBoxModule,
+  DxTabPanelModule
 } from 'devextreme-angular';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -45,7 +46,8 @@ describe('ProductSelectorShellComponent', () => {
         DxTextBoxModule,
         DxTagBoxModule,
         DxSelectBoxModule,
-        DxDataGridModule
+        DxDataGridModule,
+        DxTabPanelModule
       ],
       providers: [
         { provide: Store, useValue: storeMock },
