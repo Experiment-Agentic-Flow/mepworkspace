@@ -124,6 +124,7 @@ export function costtypesReducer(
 
       state = {
         ...state,
+        list: [...state.list],
         selectedId: null
       };
       break;
