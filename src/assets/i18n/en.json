@@ -5,6 +5,7 @@
   "search/select": "Search/select",
 
   "image": "Image",
+  "3D": "3D",
 
   "VALVE": "Globe valve",
   "BALANCINGVALVE": "Balancing valve",
@@ -21,7 +22,19 @@
   "categories": "Categories",
   "manufacturers": "Manufacturers",
   "diameters": "Diameters",
+  "noResults": "No results",
 
   "available valves": "Available valves",
-  "noResults": "No results"
+  "selected valve": "Selected valve",
+  "selected pump": "Selected pump",
+
+  "type": "Type",
+  "manufacturer": "Manufacturer",
+  "article number": "Article number",
+  "gtin": "GTIN",
+  "pressure stage": "Pressure stage",
+  "temperature range": "Temperature range",
+  "mdp at": "M.D.P. at",
+
+  "select to preview": "Select a valve to preview."
 }
