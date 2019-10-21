@@ -32,7 +32,7 @@ export class WbsSettingsComponent implements OnInit {
       }
 
       if (this.wbsHierarchies && this.wbsHierarchies.length > 0) {
-        this.durationLogic.setInitialValue(this.wbsHierarchies.length);
+        this.numberOfLevelsLogic.setInitialValue(this.wbsHierarchies.length);
         this.levels = (this.wbsHierarchies as WbsTypeVM[]).map((wt, index) => {
           let hierarchyLevel = new HierarchyLevel();
           hierarchyLevel.id = wt.id;
@@ -44,7 +44,7 @@ export class WbsSettingsComponent implements OnInit {
     }
   }
   public name = new TextInputLogic();
-  public durationLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
+  public numberOfLevelsLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
   public levels: HierarchyLevel[] = [];
   private idNameWbs: { [id: string]: string } = {};
 

@@ -83,7 +83,7 @@
               <label id="wbs-hierarchy-field-label" class="field-name"
                 i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
                 Hierarchy Levels</label>
-              <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="durationLogic" [minimumValue]="1"
+              <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="numberOfLevelsLogic" [minimumValue]="1"
                 [maximumValue]="consts.maxLengths.numberOfHierarchyLevels" (onClickPlusEvent)="hierarchyAdd($event)"
                 (focusout)="hierarchysAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)"
                 (index)="hierarchysAdd($event)" (keyup)="hierarchysValidation($event)"
