@@ -28,6 +28,8 @@ export class EstimatesFacade {
 
   estimateLaborChangeSaving$ = this.store.select(estimatesQuery.getEstimateLaborChangeSaving);
 
+  currency$ = this.store.select(estimatesQuery.getCurrency);
+
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
   loadAll() {
