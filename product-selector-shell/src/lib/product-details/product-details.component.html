@@ -1,6 +1,8 @@
 <div class="dx-fieldset list-height details-container">
   <div class="selected-label">
-    <label>{{ 'selected valve' | translate }}</label>
+    <label>{{
+      (isPumpSelector ? 'selected pump' : 'selected valve') | translate
+    }}</label>
   </div>
   <dx-tab-panel
     #tabPanel
@@ -143,7 +145,9 @@
         </div>
         <div *ngIf="!entity" class="no-selection-container">
           <span class="no-select-text">{{
-            'select to preview' | translate
+            (isPumpSelector
+              ? 'select pump to preview'
+              : 'select valve to preview') | translate
           }}</span>
         </div>
       </div>
