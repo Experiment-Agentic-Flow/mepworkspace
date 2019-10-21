@@ -78,9 +78,6 @@ export class CosttypeRowComponent implements OnInit {
     // TODO: Use validatorXXX here!
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
-    this.costTypesFacade.allCosttypes$.subscribe(results => {
-      this.allCostTypes = results.map(dto => { const costType = new CostType(); costType.loadFromDto(dto); return costType; });
-    });
     // this.costTypes.push(new CostType(1, 'Labor'));
     // this.costTypes.push(new CostType(2, 'Equipment'));
     // this.costTypes.push(new CostType(3, 'Material'));
@@ -92,6 +89,10 @@ export class CosttypeRowComponent implements OnInit {
   ngOnInit() {
     if (!this.costType)
       this.costType = new CostType();
+
+    this.costTypesFacade.allCosttypes$.subscribe(results => {
+      this.allCostTypes = results.map(dto => { const costType = new CostType(); costType.loadFromDto(dto); return costType; });
+      });
 
     this.name.setInitialValue(this.costType.name);
 
@@ -324,7 +325,8 @@ export class CosttypeRowComponent implements OnInit {
       available.push(duplicateEntry);
     }
 
-    if (this.allCostTypes.length > 1 || this.costType.isNewCostType) {
+    const newResults = this.allCostTypes.filter(x=>x.isDeleted === null|| x.isDeleted === undefined || x.isDeleted === false);
+    if (newResults.length > 1 || this.costType.isNewCostType) {
       if (canDelete) {
         const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
         available.push(deleteEntry);
