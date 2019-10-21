@@ -1,6 +1,86 @@
-<div *ngIf="isExpanded" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;" [style.display]="isExpanded ? 'block' : 'none'">
-  <div [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'" >
-     <div style= "height: 244px; background-color: white">
-    Conversion Factor Section </div>
+<div *ngIf="isExpanded" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;"
+  [style.display]="isExpanded ? 'block' : 'none'">
+
+  <div class="card pl-4 mw-100" [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'"
+    style="padding-bottom: 10px; padding-top: 10px; padding-right: 10px;">
+    <div class="row">
+      <div class="col pb-2" style="font-weight: 600;">
+        Converting units
+      </div>
+    </div>
+    <div class="row">
+      <div class="col pb-2"style="font-weight: 200;">
+        If You are Converting between US Customary and Metric Units, you should pick a default conversion unit - this
+        will ensure units are converted seamlessly between the two systems.
+      </div>
+    </div>
+    <div class="row">
+      <div class="col pb-2">
+        <div class="total-hierarchy">Default Conversion Unit</div>
+        <div class="row">
+          <div class="col col-3" style="height: 37px;">
+            <combo-box #comboBoxDefault [id]="'dafault'" [userOption]="false" [isSelected]="true"
+              [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
+              [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
+              textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
+            </combo-box>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="row">
+      <div class="col pb-2" style="font-weight: 600;">
+        Unique Conversion Factors
+      </div>
+    </div>
+    <div class="row">
+      <div class="col pb-2" style="font-weight: 200;">
+        If You need to define unique conversion factors for the unit, specify the unique conversion factors to be
+        applied.
+      </div>
+    </div>
+    <div class="row">
+      <div class="col" style="height: 37px; margin-top: 21px;">
+        <combo-box #comboBoxConvertFrom [id]="'convertFrom'" [userOption]="false" [isSelected]="true"
+        [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
+        [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
+        textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
+      </combo-box>
+      </div>
+      <div class="col">
+        <div class="total-hierarchy">Convert From</div>
+        <div class="row">
+          <div class="col" style="height: 37px;">
+            <combo-box #comboBoxConvertFrom [id]="'convertFrom'" [userOption]="false" [isSelected]="true"
+              [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
+              [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
+              textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
+            </combo-box>
+          </div>
+        </div>
+
+      </div>
+      <div class="col" style="height: 37px; margin-top: 21px;">
+        <combo-box #comboBoxConvertFrom [id]="'convertFrom'" [userOption]="false" [isSelected]="true"
+              [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
+              [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
+              textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
+            </combo-box>
+      </div>
+      <div class="col">
+        <div class="total-hierarchy">Convert To</div>
+        <div class="row">
+          <div class="col" style="height: 37px;">
+            <combo-box #comboBoxConvertTo [id]="'convertTo'" [userOption]="false" [isSelected]="true"
+              [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
+              [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
+              textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
+            </combo-box>
+          </div>
+        </div>
+
+      </div>
+    </div>
   </div>
 </div>

@@ -1,6 +1,6 @@
 import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
-import { MeasurementSystem, Estimate } from './models/estimate';
+import { MeasurementSystem, Estimate, Currency } from './models/estimate';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
@@ -23,7 +23,8 @@ describe('Estimates Reducer', () => {
         laborUnits: null,
         priceUpdateAvailable: null,
         datePriceUpdateAvailable: new Date(),
-        physicalDrawings: []
+        physicalDrawings: [],
+        currency: Currency.USD
       });
   });
 
