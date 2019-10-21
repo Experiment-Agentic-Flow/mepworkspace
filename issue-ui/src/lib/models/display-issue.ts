@@ -3,6 +3,7 @@
  */
 
 export interface DisplayIssue {
+  uniqueId: number;
   type: IssueType;
   name: string;
   longName: string;
