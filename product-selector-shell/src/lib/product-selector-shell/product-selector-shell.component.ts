@@ -4,7 +4,6 @@
 
 import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -14,7 +13,6 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 export class ProductSelectorShellComponent implements OnInit {
   primaryButtonTextName = 'place';
   secondaryButtonTextName = 'cancel';
-  boundObjectName: string;
 
   constructor(private readonly translateService: TranslateService) {
     translateService.addLangs(['en']);
@@ -25,8 +23,5 @@ export class ProductSelectorShellComponent implements OnInit {
     );
   }
 
-  ngOnInit() {
-    const url = new URL(window.location.href);
-    this.boundObjectName = UserConfig.setBoundObject(url);
-  }
+  ngOnInit() {}
 }
