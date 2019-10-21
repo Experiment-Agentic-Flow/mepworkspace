@@ -29,7 +29,7 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { By } from '@angular/platform-browser';
 
-fdescribe('FiltersComponent', () => {
+describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let inputElement: any;
