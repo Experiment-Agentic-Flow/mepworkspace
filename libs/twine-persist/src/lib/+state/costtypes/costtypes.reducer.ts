@@ -50,6 +50,7 @@ export interface CosttypesState {
   error?: any; // last none error (if any)
   created?: CostTypeDto;
   createdId?: string | number;
+  updatedError?: { costType: CostTypeDto, error: string };
 }
 
 export interface CosttypesPartialState {
@@ -98,7 +99,7 @@ export function costtypesReducer(
     case CosttypesActionTypes.CostTypeEditError: {
       state = {
         ...state,
-        error: action.payload        
+        updatedError: { costType: state.list.find(l => l.id === action.payload.id), error: action.payload.error.error }
       };
       break;
     }
@@ -142,6 +143,12 @@ export function costtypesReducer(
         list: [...state.list, action.payload],
       };
       break;
+    }
+    case CosttypesActionTypes.ClearCostTypeEditError: {
+      state = {
+        ...state,
+        updatedError: null
+      }
     }
   }
   return state;
