@@ -18,16 +18,16 @@ import {
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
+import { By } from '@angular/platform-browser';
 
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersComponentDataMocks } from './filters.component.mocks';
 import { FiltersComponent } from './filters.component';
-import { UtilsService } from 'libs/es/util/src/lib/utils-service';
+
 import {
   FilterItem,
   Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { By } from '@angular/platform-browser';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -73,7 +73,7 @@ describe('FiltersComponent', () => {
         DxTagBoxModule
       ],
       declarations: [FiltersComponent],
-      providers: [provideMockStore({ initialState }), UtilsService]
+      providers: [provideMockStore({ initialState })]
     }).compileComponents();
 
     fixture = TestBed.createComponent(FiltersComponent);
@@ -265,6 +265,19 @@ describe('FiltersComponent', () => {
         expect(component.dropdownContent.length).toEqual(expectedLength);
       }
     );
+
+  it('remove margin dropdown with null event', () => {
+    spyOn(inputElement.classList, 'remove').and.callFake(() => {});
+    (component as any).removeMarginDropdown(null, inputElement.classList);
+    expect(inputElement.classList.remove).toHaveBeenCalledTimes(0);
+  });
+
+  it('add margin dropdown with null event', () => {
+    spyOn(inputElement.classList, 'add').and.callFake(() => {});
+
+    (component as any).addMarginDropdown(null, inputElement.classList);
+    expect(inputElement.classList.add).toHaveBeenCalledTimes(0);
+  });
 
   using
     .cases(
