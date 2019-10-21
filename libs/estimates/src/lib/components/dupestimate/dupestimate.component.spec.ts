@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DupestimateComponent } from './dupestimate.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DuplicateEstimateViewModel, EstimatesFacade, PersistConfigService, Estimate, Currency } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { hot } from 'jasmine-marbles';
 
@@ -54,7 +54,6 @@ describe('DupestimateComponent', () => {
     component.onFormSubmit({ preventDefault() { } });
     fixture.detectChanges();
     expect(component.duplicateComplete.emit).toHaveBeenCalled();
-
   })
 
   it('shouid emit on cancel', () => {
@@ -65,7 +64,6 @@ describe('DupestimateComponent', () => {
     component.onCancel();
     fixture.detectChanges();
     expect(component.duplicateComplete.emit).toHaveBeenCalled();
-
   })
 
   it('should validate CallBack Estimate name Not Taken', async(() => {
@@ -138,4 +136,18 @@ describe('DupestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
+  it('should display warning label when labour units are MCAA Labour and MCAA token has expired', () => {
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+
+    component.mcaaToken$ = new BehaviorSubject<string>('test-token');
+    component.mcaaExpired$ = new BehaviorSubject<boolean>(true);
+    fixture.detectChanges();
+
+    //!!!TODO: Also check for MCAA Labour units
+    //!!!TODO: Also check that the checkbox is disabled
+
+    const mcaaTokenExpiredLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-expired']");
+    expect(mcaaTokenExpiredLabel).toBeDefined();
+  });
 });
