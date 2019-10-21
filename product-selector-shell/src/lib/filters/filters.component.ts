@@ -2,22 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Store, select } from '@ngrx/store';
+import { DxSelectBoxComponent } from 'devextreme-angular';
 
 import {
   Manufacturer,
   FilterItem,
   Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
+import * as util from '@contentselectorworkspacenew/ps/util';
+
+import {
+  readD1Description,
+  readD1
+} from '@contentselectorworkspacenew/ps/util';
 
 import '@contentselectorworkspacenew/shared/set-extend';
-import { readD1, readD1Description } from 'libs/ps/util/src/lib/util-data';
 import { FiltersService } from './filters.service';
 
 @Component({
@@ -34,10 +39,14 @@ export class FiltersComponent implements OnInit {
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
   groupedDiameters: DataSource;
+  diametersSet: Set<Value>;
 
+  currentEvent: DOMTokenList;
+  dropdownContent: DOMTokenList;
   currentCategory: FilterItem;
+  currentManufacturer: FilterItem;
+  currentDiameter: FilterItem;
   currentManufacturers = new Array<string>();
-  currentDiameter = -1;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -60,7 +69,7 @@ export class FiltersComponent implements OnInit {
       });
 
     this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
-      const diametersSet = new Set<Value>();
+      this.diametersSet = new Set<Value>();
 
       if (!data) {
         return;
@@ -75,12 +84,12 @@ export class FiltersComponent implements OnInit {
             value: d1Value,
             sortingValue: d1SortingValue
           };
-          diametersSet.addValue(value);
+          this.diametersSet.addValue(value);
         }
       });
 
       this.groupedDiameters = this.groupDiameters(
-        Array.from(diametersSet.sort())
+        Array.from(this.diametersSet.sort())
       );
     });
   }
@@ -132,7 +141,7 @@ export class FiltersComponent implements OnInit {
     diameters.forEach(element => {
       if (element.value && element.value.toUpperCase().includes('DN')) {
         element.type = 'DN';
-      } else if (element.value && element.value.includes('\'\'')) {
+      } else if (element.value && element.value.includes("''")) {
         element.type = 'Inches';
       } else {
         element.type = 'Milimeters';
@@ -159,5 +168,106 @@ export class FiltersComponent implements OnInit {
         })
       );
     }
+  }
+
+  /**
+   * Input value change for dropdowns (categories and manufacturers)
+   */
+  inputValueChangeForDropwdowns(
+    event: any,
+    filterComponent: any,
+    items: any[]
+  ) {
+    this.currentEvent = event.element.classList;
+    if (
+      !filterComponent.opened &&
+      !this.currentEvent.contains(util.stateDisabled)
+    ) {
+      filterComponent.instance.open();
+    }
+
+    this.dropdownContent = document.querySelector(
+      util.dropdownContent
+    ).classList;
+    const startsWith = items.some(a =>
+      a.name.toUpperCase().includes(event.event.target.value.toUpperCase())
+    );
+
+    if (startsWith) {
+      this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
+    } else {
+      this.addMarginDropdown(this.currentEvent, this.dropdownContent);
+    }
+  }
+
+  /**
+   * Inputs value change for diameters
+   */
+  inputValueChangeForDiameters(event: any, filterComponent: any) {
+    this.currentEvent = event.element.classList;
+    if (
+      !filterComponent.opened &&
+      !this.currentEvent.contains(util.stateDisabled)
+    ) {
+      filterComponent.instance.open();
+    }
+
+    this.dropdownContent = document.querySelector(
+      util.dropdownContent
+    ).classList;
+    const startsWith = Array.from(this.diametersSet).some(a =>
+      a.value.includes(event.event.target.value.toUpperCase())
+    );
+
+    if (startsWith) {
+      this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
+    } else {
+      this.addMarginDropdown(this.currentEvent, this.dropdownContent);
+    }
+  }
+
+  /**
+   * Resets search text on close dropdowns
+   */
+  resetSearchTextOnCloseDropdown() {
+    this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
+  }
+
+  /**
+   * Remove all margins from dropdown
+   */
+  private removeMarginDropdown(
+    currentEvent: DOMTokenList,
+    dropdownContent: DOMTokenList
+  ) {
+    if (currentEvent) {
+      currentEvent.remove(util.redMarginDropdown);
+      dropdownContent.remove(util.redMarginDropdown, util.noTopMarginDropdown);
+    }
+  }
+
+  /**
+   * Add margins to dropdown
+   */
+  private addMarginDropdown(
+    currentEvent: DOMTokenList,
+    dropdownContent: DOMTokenList
+  ) {
+    if (currentEvent) {
+      currentEvent.add(util.redMarginDropdown);
+      dropdownContent.add(util.redMarginDropdown, util.noTopMarginDropdown);
+    }
+  }
+
+  /**
+   * Opens list
+   */
+  openList(filterComponent: any) {
+    const timeout = 100;
+    setTimeout(() => {
+      if (!filterComponent.opened) {
+        filterComponent.instance.open();
+      }
+    }, timeout);
   }
 }
