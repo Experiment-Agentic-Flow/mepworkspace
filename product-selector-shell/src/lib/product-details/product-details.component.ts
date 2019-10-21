@@ -12,7 +12,7 @@ import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import {
-  pumpDefaultCategory,
+  pumpCategory,
   Product
 } from '@contentselectorworkspacenew/ps/util';
 
@@ -29,7 +29,7 @@ export class ProductDetailsComponent implements OnInit {
   isPumpSelector = false;
 
   ngOnInit(): void {
-    this.isPumpSelector = UserConfig.category === pumpDefaultCategory;
+    this.isPumpSelector = UserConfig.category === pumpCategory;
     this.productsStore
       .pipe(select(fromPSState.getSelectedProduct))
       .subscribe(selectedProduct => {

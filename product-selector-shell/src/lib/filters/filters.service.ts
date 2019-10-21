@@ -8,7 +8,7 @@ import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds
 import { TranslateService } from '@ngx-translate/core';
 import {
   pumpsCategories,
-  pumpDefaultCategory,
+  pumpCategory,
   valvesCategories
 } from 'libs/ps/util/src/lib/util-data';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
@@ -21,7 +21,7 @@ export class FiltersService {
 
   loadCategories(): Observable<Array<string>> {
     const categories =
-      UserConfig.category === pumpDefaultCategory
+      UserConfig.category === pumpCategory
         ? pumpsCategories
         : valvesCategories;
 
