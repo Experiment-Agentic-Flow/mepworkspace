@@ -13,8 +13,13 @@
   <div class="row selector-buttons">
     <div class="col-12">
       <app-ok-cancel-buttons
-        [primaryButtonTextName]="primaryButtonTextName | translate"
-        [secondaryButtonTextName]="secondaryButtonTextName | translate"
+        [primaryButtonTextName]="primaryButtonTextName"
+        [secondaryButtonTextName]="secondaryButtonTextName"
+        [primaryButtonEnableState]="enablePrimaryButton"
+        [parsedValue]="parsedValue"
+        [boundObjectName]="boundObjectName"
+        [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
+        [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
       ></app-ok-cancel-buttons>
     </div>
   </div>
