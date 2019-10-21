@@ -9,7 +9,12 @@ import {
   DxTextBoxModule,
   DxTagBoxModule
 } from 'devextreme-angular';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick
+} from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
@@ -18,10 +23,13 @@ import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersComponentDataMocks } from './filters.component.mocks';
 import { FiltersComponent } from './filters.component';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
-import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  FilterItem,
+  Value
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import { By } from '@angular/platform-browser';
 
-describe('FiltersComponent', () => {
+fdescribe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let inputElement: any;
@@ -38,10 +46,10 @@ describe('FiltersComponent', () => {
     { id: 'id_manufacturer_2', name: 'manufacturer_2' }
   ];
 
-  const testDiameters: FilterItem[] = [
-    { id: 'id_diameter_1', name: 'discipline_1' },
-    { id: 'id_diameter_2', name: 'discipline_2' }
-  ];
+  const testDiameters: Set<Value> = new Set<Value>([
+    { type: 'DN', value: 'DN15', sortingValue: 12 },
+    { type: 'Milimeters', value: '40', sortingValue: 40 }
+  ]);
 
   const initialState = {
     Filters: {
@@ -162,22 +170,32 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      // starts with (remove)
-      [testCategories[0].name, 0, 0],
-      // doesn't starts with (add)
-      ['testCategories', 2, 0],
-      // starts with (remove) and opens dropdown
-      [testCategories[0].name, -1, 1],
-      // doesn't starts with (add) and opens dropdown
-      ['testDiscipline', 1, 1]
+      [
+        testCategories[0].name,
+        0,
+        { opened: true, instance: { open: () => {} } }
+      ],
+      ['testCategories', 2, { opened: true, instance: { open: () => {} } }],
+      [
+        testCategories[0].name,
+        0,
+        { opened: false, instance: { open: () => {} } }
+      ],
+      [
+        testManufacturers[0].name,
+        2,
+        { opened: true, instance: { open: () => {} } }
+      ],
+      ['testManufacturer', 2, { opened: true, instance: { open: () => {} } }],
+      [
+        testManufacturers[0].name,
+        2,
+        { opened: false, instance: { open: () => {} } }
+      ]
     )
     .it(
-      'inputValueChangeforCategories',
-      (targetValue, adjustEventClassList, dropdownOpenCalls) => {
-        // Use test disciplines for input.
-        (component as any).categories = testCategories;
-        spyOn(component.categoriesDropdown.instance, 'open');
-
+      'inputValueChangeforCategoriesAndManufacturers',
+      (targetValue, adjustEventClassList, filterComponent) => {
         // Save the initial class list length for validations.
         const initialClassListLength = inputElement.classList.length;
 
@@ -193,27 +211,93 @@ describe('FiltersComponent', () => {
           }
         };
 
+        spyOn(filterComponent.instance, 'open').and.callFake(() => {});
+
         spyOn(document, 'querySelector').and.callFake(() => {
           return inputElement;
         });
 
-        component.inputValueChangeforCategories(event);
-
-        if (dropdownOpenCalls === 1) {
-          component.currentCategoryEvent.remove(stateDisabled);
-          component.inputValueChangeforCategories(event);
-        }
+        component.inputValueChangeForDropwdowns(
+          event,
+          filterComponent,
+          testCategories
+        );
 
         const expectedLength = initialClassListLength + adjustEventClassList;
-        expect(component.currentCategoryEvent.length).toEqual(expectedLength);
-        expect(component.dropdownContentCategory.length).toEqual(
-          expectedLength
-        );
-        expect(
-          component.categoriesDropdown.instance.open
-        ).toHaveBeenCalledTimes(dropdownOpenCalls);
+        expect(component.currentEvent.length).toEqual(expectedLength);
+        expect(component.dropdownContent.length).toEqual(expectedLength);
       }
     );
+
+  using
+    .cases(
+      ['test', 2, { opened: true, instance: { open: () => {} } }],
+      ['DN', 0, { opened: false, instance: { open: () => {} } }]
+    )
+    .it(
+      'inputValueChangeforDiameters',
+      (targetValue, adjustEventClassList, filterComponent) => {
+        // Save the initial class list length for validations.
+        const initialClassListLength = inputElement.classList.length;
+
+        // Create the event.
+        const event = {
+          element: {
+            classList: inputElement.classList
+          },
+          event: {
+            target: {
+              value: targetValue
+            }
+          }
+        };
+
+        component.diametersSet = testDiameters;
+
+        spyOn(filterComponent.instance, 'open').and.callFake(() => {});
+
+        spyOn(document, 'querySelector').and.callFake(() => {
+          return inputElement;
+        });
+
+        component.inputValueChangeForDiameters(event, filterComponent);
+
+        const expectedLength = initialClassListLength + adjustEventClassList;
+        expect(component.currentEvent.length).toEqual(expectedLength);
+        expect(component.dropdownContent.length).toEqual(expectedLength);
+      }
+    );
+
+  using
+    .cases(
+      [{ opened: false, instance: { open: () => {} } }],
+      [{ opened: true, instance: { open: () => {} } }]
+    )
+    .it(
+      'test if dropdown opens on focus',
+      fakeAsync(filterComponent => {
+        spyOn(component, 'openList').and.callThrough();
+        spyOn(window, 'setTimeout').and.callThrough();
+        spyOn(filterComponent.instance, 'open');
+
+        component.openList(filterComponent);
+        tick(101);
+        fixture.detectChanges();
+
+        expect(window.setTimeout).toHaveBeenCalled();
+        expect(filterComponent.instance.open).toHaveBeenCalledTimes(
+          filterComponent.opened ? 0 : 1
+        );
+      })
+    );
+
+  it('test reset search text on close dropdown', () => {
+    spyOn(component as any, 'removeMarginDropdown').and.callFake(() => {});
+
+    component.resetSearchTextOnCloseDropdown();
+
+    expect((component as any).removeMarginDropdown).toHaveBeenCalledTimes(1);
+  });
 
   using
     .cases(['VALVE', 'VALVE', 0], ['VALVE', 'THREEWAYVALVE', 1])

@@ -30,32 +30,19 @@ import '@contentselectorworkspacenew/shared/set-extend';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  @ViewChild('category', { static: false })
-  categoriesDropdown: DxSelectBoxComponent;
-
-  @ViewChild('manufacturer', { static: false })
-  manufacturersDropdown: DxSelectBoxComponent;
-
-  @ViewChild('diameter', { static: false })
-  diametersDropdown: DxSelectBoxComponent;
-
   constructor(private readonly filtersStore: Store<fromPSState.FiltersState>) {}
 
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
   groupedDiameters: DataSource;
+  diametersSet: Set<Value>;
 
+  currentEvent: DOMTokenList;
+  dropdownContent: DOMTokenList;
   currentCategory: FilterItem;
   currentManufacturer: FilterItem;
   currentDiameter: FilterItem;
   currentManufacturers = new Array<string>();
-
-  currentCategoryEvent: DOMTokenList;
-  dropdownContentCategory: DOMTokenList;
-  currentManufacturerEvent: DOMTokenList;
-  dropdownContentManufacturer: DOMTokenList;
-  currentDiameterEvent: DOMTokenList;
-  dropdownContentDiameter: DOMTokenList;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -78,7 +65,7 @@ export class FiltersComponent implements OnInit {
       });
 
     this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
-      const diametersSet = new Set<Value>();
+      this.diametersSet = new Set<Value>();
 
       if (!data) {
         return;
@@ -93,12 +80,12 @@ export class FiltersComponent implements OnInit {
             value: d1Value,
             sortingValue: d1SortingValue
           };
-          diametersSet.addValue(value);
+          this.diametersSet.addValue(value);
         }
       });
 
       this.groupedDiameters = this.groupDiameters(
-        Array.from(diametersSet.sort())
+        Array.from(this.diametersSet.sort())
       );
     });
   }
@@ -180,144 +167,72 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
-   * Inputs value changefor categories
+   * Input value change for dropdowns (categories and manufacturers)
    */
-  inputValueChangeforCategories(event: any) {
-    this.currentCategoryEvent = event.element.classList;
-
+  inputValueChangeForDropwdowns(
+    event: any,
+    filterComponent: any,
+    items: any[]
+  ) {
+    this.currentEvent = event.element.classList;
     if (
-      !this.categoriesDropdown.opened &&
-      !this.currentCategoryEvent.contains(util.stateDisabled)
+      !filterComponent.opened &&
+      !this.currentEvent.contains(util.stateDisabled)
     ) {
-      this.categoriesDropdown.instance.open();
+      filterComponent.instance.open();
     }
 
-    this.dropdownContentCategory = document.querySelector(
+    this.dropdownContent = document.querySelector(
       util.dropdownContent
     ).classList;
-
-    const startsWith = this.categories.some(a =>
-      a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
+    const startsWith = items.some(a =>
+      a.name.toUpperCase().contains(event.event.target.value.toUpperCase())
     );
 
     if (startsWith) {
-      this.removeMarginDropdown(
-        this.currentCategoryEvent,
-        this.dropdownContentCategory
-      );
+      this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
     } else {
-      this.addMarginDropdown(
-        this.currentCategoryEvent,
-        this.dropdownContentCategory
-      );
+      this.addMarginDropdown(this.currentEvent, this.dropdownContent);
     }
   }
 
   /**
-   * Inputs value changefor manufactures
+   * Inputs value change for diameters
    */
-  inputValueChangeforManufacturer(event: any) {
-    this.currentManufacturerEvent = event.element.classList;
-
+  inputValueChangeForDiameters(event: any, filterComponent: any) {
+    this.currentEvent = event.element.classList;
     if (
-      !this.manufacturersDropdown.opened &&
-      !this.currentManufacturerEvent.contains(util.stateDisabled)
+      !filterComponent.opened &&
+      !this.currentEvent.contains(util.stateDisabled)
     ) {
-      this.manufacturersDropdown.instance.open();
+      filterComponent.instance.open();
     }
 
-    this.dropdownContentManufacturer = document.querySelector(
+    this.dropdownContent = document.querySelector(
       util.dropdownContent
     ).classList;
-
-    const startsWith = this.manufacturers.some(a =>
-      a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
+    const startsWith = Array.from(this.diametersSet).some(a =>
+      a.value.contains(event.event.target.value.toUpperCase())
     );
 
     if (startsWith) {
-      this.removeMarginDropdown(
-        this.currentManufacturerEvent,
-        this.dropdownContentManufacturer
-      );
+      this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
     } else {
-      this.addMarginDropdown(
-        this.currentManufacturerEvent,
-        this.dropdownContentManufacturer
-      );
+      this.addMarginDropdown(this.currentEvent, this.dropdownContent);
     }
   }
 
   /**
-   * Inputs value changefor diameters
+   * Resets search text on close dropdowns
    */
-  inputValueChangeforDiameter(event: any) {
-    this.currentDiameterEvent = event.element.classList;
-
-    if (
-      !this.diametersDropdown.opened &&
-      !this.currentDiameterEvent.contains(util.stateDisabled)
-    ) {
-      this.diametersDropdown.instance.open();
-    }
-
-    this.dropdownContentDiameter = document.querySelector(
-      util.dropdownContent
-    ).classList;
-
-    // const startsWith = this.groupedDiameters.items.some(a =>
-    //   a
-    //     .toString()
-    //     .toUpperCase()
-    //     .startsWith(event.event.target.value.toUpperCase())
-    // );
-
-    // if (startsWith) {
-    //   this.removeMarginDropdown(
-    //     this.currentDiameterEvent,
-    //     this.dropdownContentDiameter
-    //   );
-    // } else {
-    //   this.addMarginDropdown(
-    //     this.currentDiameterEvent,
-    //     this.dropdownContentDiameter
-    //   );
-    // }
-  }
-
-  /**
-   * Resets search text on close dropdown categories
-   */
-  resetSearchTextOnCloseDropdownCategories() {
-    this.removeMarginDropdown(
-      this.currentCategoryEvent,
-      this.dropdownContentCategory
-    );
-  }
-
-  /**
-   * Resets search text on close dropdown manufacturers
-   */
-  resetSearchTextOnCloseDropdownManufacturers() {
-    this.removeMarginDropdown(
-      this.currentManufacturerEvent,
-      this.dropdownContentManufacturer
-    );
-  }
-
-  /**
-   * Resets search text on close dropdown diameters
-   */
-  resetSearchTextOnCloseDropdownDiameters() {
-    this.removeMarginDropdown(
-      this.currentDiameterEvent,
-      this.dropdownContentDiameter
-    );
+  resetSearchTextOnCloseDropdown() {
+    this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
   }
 
   /**
    * Remove all margins from dropdown
    */
-  removeMarginDropdown(
+  private removeMarginDropdown(
     currentEvent: DOMTokenList,
     dropdownContent: DOMTokenList
   ) {
@@ -330,7 +245,10 @@ export class FiltersComponent implements OnInit {
   /**
    * Add margins to dropdown
    */
-  addMarginDropdown(currentEvent: DOMTokenList, dropdownContent: DOMTokenList) {
+  private addMarginDropdown(
+    currentEvent: DOMTokenList,
+    dropdownContent: DOMTokenList
+  ) {
     if (currentEvent) {
       currentEvent.add(util.redMarginDropdown);
       dropdownContent.add(util.redMarginDropdown, util.noTopMarginDropdown);
