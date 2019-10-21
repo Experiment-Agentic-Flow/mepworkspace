@@ -7,18 +7,8 @@ import { Key } from 'wijmo/wijmo';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { PlusMinusTextInputComponent } from 'libs/twine-libraries/src/lib/common/PlusMinusTextInputComponent';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
-export const WbsCreationComponentConsts = {
-  maxLengths: {
-    WbsName: 35,
-    hierarchyLevelName: 35,
-    hierarchyLevels: 7
-  },
-  minLengths: {
-    WbsName: 3,
-    hierarchyLevels: 1
-  },
-  key: 'wbs'
-};
+import { WbsCreationComponentConsts } from '../../costlibraries/wbs-create/wbs-create.component';
+
 
 @Component({
   selector: 'hcworkspace-wbssettings',
@@ -62,8 +52,8 @@ export class WbsSettingsComponent implements OnInit {
   lastModified: Date;
   lastModifiedBy: string;
 
-  consts = WbsCreationComponentConsts;
-
+  public consts = WbsCreationComponentConsts;
+ 
   constructor(
     public readonly dateTimeFormats: DateTimeFormats,
     public systemWbsesFacade: SystemwbsesFacade,
@@ -131,9 +121,9 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+    if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
 
@@ -150,15 +140,15 @@ export class WbsSettingsComponent implements OnInit {
 
     this.name.setValueDirect(this.name.value.trim());
 
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.wbsHierarchyName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
+      this.name.errorArgs = { minLength: this.consts.minLengths.wbsHierarchyName };
       return false;
     }
 
-    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+    if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
 

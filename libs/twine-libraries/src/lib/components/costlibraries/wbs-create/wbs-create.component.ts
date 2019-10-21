@@ -5,21 +5,24 @@ import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/Te
 import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
-    WbsName: 35,
-    hierarchyLevelName: 35,
-    hierarchyLevels: 7
+    wbsHierarchyName: WbsHierarchyDto.constraints.name.maxLength,
+    wbsTypeName: WbsTypeDto.constraints.name.maxLength,
+    numberOfHierarchyLevels: WbsHierarchyDto.constraints.wbsTypes.maxNumberOf
   },
   minLengths: {
-    WbsName: 3,
-    hierarchyLevels: 1
+    wbsHierarchyName: WbsHierarchyDto.constraints.name.maxLength,
+    wbsTypeName: WbsTypeDto.constraints.name.minLength,
+    numberOfHierarchyLevels: 1
   },
-  key: 'wbs'
+  //key: 'wbs'
 };
+
 
 @Component({
   selector: 'hcworkspace-wbs-create',
@@ -41,6 +44,7 @@ export class WbsCreateComponent implements OnInit {
   private defaultName: string = 'Work Breakdown Structure [{0}]';
   wbs: WbsTypeDto[];
   consts = WbsCreationComponentConsts;
+
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
   hierarchyLevels: HierarchyLevel[] = [];
@@ -336,9 +340,9 @@ export class WbsCreateComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+    if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
 
@@ -355,15 +359,15 @@ export class WbsCreateComponent implements OnInit {
       let trim = this.name.value.trim();
       if (this.name.value != trim) this.name.value = trim;
 
-      if (this.name.value.length > this.consts.maxLengths.WbsName) {
+      if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
         this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+        this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
         return false;
       }
 
-      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.wbsHierarchyName) {
         this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-        this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
+        this.name.errorArgs = { minLength: this.consts.minLengths.wbsHierarchyName };
         return false;
       }
 
@@ -382,9 +386,9 @@ export class WbsCreateComponent implements OnInit {
       .filter(hl => !hl.name.hasError || hl.name.errorCode == 'FieldDataError_FieldMustBeFewerChars')
       .forEach(hl => {
         let name = hl.name.value.trim();
-        if (name.length > 0 && name.length > this.consts.maxLengths.hierarchyLevelName) {
+        if (name.length > 0 && name.length > this.consts.maxLengths.wbsTypeName) {
           hl.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-          hl.name.errorArgs = { maxLength: this.consts.maxLengths.hierarchyLevelName };
+          hl.name.errorArgs = { maxLength: this.consts.maxLengths.wbsTypeName };
         } else {
           hl.name.errorCode = '';
         }
