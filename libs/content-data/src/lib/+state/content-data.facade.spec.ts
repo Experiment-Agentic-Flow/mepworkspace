@@ -2,12 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { ContentDataFacade } from './content-data.facade';
-import { LoadContentData, RowItemSelected, ClearContentData } from './content-data.actions';
+import { LoadContentData, RowItemSelected, ClearContentData, ContentDataLoadError } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
 import { FittingDataFilter, ContentDataService, contentDataQuery } from '@hcworkspace/content-data';
 import { of } from 'rxjs/internal/observable/of';
 import { take } from 'rxjs/operators';
-import { EMPTY } from 'rxjs';
+import { EMPTY, throwError } from 'rxjs';
 
 describe('ContentDataFacade', () => {
   const initialState: ContentDataState = {
@@ -152,6 +152,30 @@ describe('ContentDataFacade', () => {
 
     expect(emits[0]).toEqual(itemDetail);
     expect(action).toEqual(jasmine.any(RowItemSelected));
+  });
+
+  it('should dispatch a ContentDataLoadError action when trying to get itemDetails$', () => {
+    const service = TestBed.get(ContentDataService);
+    const subject = new ContentDataFacade(store, service);
+
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const getItemDetailsSpy = spyOn(service, 'getItemDetails').and.returnValue(
+      throwError('Error getting item details')
+    );
+
+    subject.selectRowItem('item');
+
+    const emits = [];
+    subject.itemDetails$.pipe(take(1)).subscribe(result => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toBeUndefined();
+    expect(getItemDetailsSpy).toHaveBeenCalled();
+
+    expect(2).toEqual(dispatchSpy.calls.count());
+    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(jasmine.any(RowItemSelected));
+    expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(jasmine.any(ContentDataLoadError));
   });
 
   describe('grid Columns', () => {

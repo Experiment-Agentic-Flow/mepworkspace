@@ -191,15 +191,14 @@ describe('ContentDataService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
 
     const errors = [];
-    service.getItemDetails('1234').subscribe(
-      {
-      error:(value) => {
+    service.getItemDetails('1234').subscribe({
+      error: value => {
         errors.push(true);
       }
     });
 
     expect(errors).toEqual([true]);
-    expect(luckinsServiceSpy).toHaveBeenCalled();  
+    expect(luckinsServiceSpy).toHaveBeenCalled();
     expect(handleErrorSpy).toHaveBeenCalledWith(`get Item Details failed: ${errorMessage.message}`, 'error');
   });
 
@@ -217,16 +216,15 @@ describe('ContentDataService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
 
     const errors = [];
-    service.getGridColumns().subscribe(
-      {
-        error:(value) => {
-          errors.push(true);
-        }
-      });
-    
+    service.getGridColumns().subscribe({
+      error: value => {
+        errors.push(true);
+      }
+    });
+
     expect(errors).toEqual([true]);
     expect(handleErrorSpy).toHaveBeenCalledWith(`get GridColumns failed: ${errorMessage.message}`, 'error');
-    expect (luckinsServiceSpy).toHaveBeenCalled();
+    expect(luckinsServiceSpy).toHaveBeenCalled();
   });
 
   it('should catchError when trying to getContentData() from LuckinsSearchService', () => {
@@ -244,7 +242,7 @@ describe('ContentDataService', () => {
 
     const errors = [];
     service.getContentData(<any>{}).subscribe({
-      error:(value) => {
+      error: value => {
         errors.push(true);
       }
     });
