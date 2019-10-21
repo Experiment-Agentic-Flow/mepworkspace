@@ -68,7 +68,8 @@ describe('ManagePartsComponent', () => {
       systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     };
 
     subject.systempicklists = new Array<PickListViewModel>();
@@ -83,7 +84,8 @@ describe('ManagePartsComponent', () => {
       modifiedDate: null,
       delete: false,
       originalSeedSystemId: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     };
 
 
@@ -100,7 +102,8 @@ describe('ManagePartsComponent', () => {
       systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     };
 
     subject.allpicklists.push(allpicklistsSingle);
@@ -185,7 +188,7 @@ describe('ManagePartsComponent', () => {
 
   it('should call data source on item reorder', () => {
 
-    const parts: Hardware[] = [   
+    const parts: Hardware[] = [
       { id: 'a', fittingDetail: null, fittingMetaData: null, createdDate: null}
     ];
 

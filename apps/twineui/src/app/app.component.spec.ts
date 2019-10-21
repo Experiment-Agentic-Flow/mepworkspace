@@ -18,7 +18,6 @@ import "../../../../libs/twine-libraries/src/lib/components/extensions/ArrayExte
 import { PersistConfigService } from '@hcworkspace/persist';
 import { LoggerConfigService } from '@hcworkspace/logger';
 
-
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
 class DxPopoverStubComponent {
@@ -59,7 +58,7 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
-        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent, 
+        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent,
         SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent],
       providers: [
         { provide: Store, useFactory: () => storeStub },

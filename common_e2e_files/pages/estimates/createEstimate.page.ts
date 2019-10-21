@@ -8,7 +8,7 @@ export class CreateEstimatePage {
 
     
     createYourFirstEstimatePageButton = element(by.css('[aria-label="Create your first estimate"]'));
-    createEstimateButton = element(by.id('estimate-create-button')).element(by.css('[class="btn btn-primary"]'));    
+    createEstimateButton = element(by.id('estimate-create-button')).element(by.css('[class="btn btn-primary"]'));
     estimateNameTextbox = element(by.css('[name="name"]'));
     estimateIDTextbox = element(by.css('[name="estimateid"]'));
     bidDateTimeCalendarIcon = element(by.css('[class="dx-dropdowneditor-icon"]'));
@@ -21,105 +21,134 @@ export class CreateEstimatePage {
     
 
     
-    static timeout = 5000;
+    static timeout = 10000;
 
 
     
-    public clickCreateYourFirstEstimatePageButton(): any {
+    public async clickCreateYourFirstEstimatePageButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createYourFirstEstimatePageButton);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createYourFirstEstimatePageButton);
 
-        this.createYourFirstEstimatePageButton.click();
-    };
-
-    public enterNameInEstimateNameTextbox(estimateName): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.estimateNameTextbox);
-
-        this.estimateNameTextbox.clear();
-        this.estimateNameTextbox.sendKeys(estimateName);
-    };
-
-    public enterEstimateIdInEstimateIDTextbox(estimateId): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.estimateIDTextbox);
-
-        this.estimateIDTextbox.clear();
-        this.estimateIDTextbox.sendKeys(estimateId);
+        await this.createYourFirstEstimatePageButton.click();
+        await browser.sleep(5000);
 
     };
 
-    public clickBidDateTimeCalendarIcon(): any {
+    public async sendKeysOneCharAtATime(estimateName, element): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.bidDateTimeCalendarIcon);
+        await browser.sleep(100);
 
-        this.bidDateTimeCalendarIcon.click();
+        for (let i = 0; i < estimateName.length; i++) {
+
+            await element.sendKeys(estimateName.charAt(i));
+
+        };
+
+    };
+
+    public async enterNameInEstimateNameTextbox(estimateName): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.estimateNameTextbox);
+
+        await this.estimateNameTextbox.clear();
+        await browser.sleep(5000);
+
+        await this.sendKeysOneCharAtATime(estimateName, this.estimateNameTextbox);
+        await browser.sleep(5000);
+
+    };
+
+    public async enterEstimateIdInEstimateIDTextbox(estimateId): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.estimateIDTextbox);
+
+        await this.estimateIDTextbox.clear();
+        await browser.sleep(5000);
+
+        await this.sendKeysOneCharAtATime(estimateId, this.estimateIDTextbox);
+        await browser.sleep(5000);
+
+    };
+
+    public async clickBidDateTimeCalendarIcon(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.bidDateTimeCalendarIcon);
+
+        await this.bidDateTimeCalendarIcon.click();
+        await browser.sleep(5000);
         
     };
 
-    public clickTodayButton(): any {
+    public async clickTodayButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.todayButton);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.todayButton);
 
-        this.todayButton.click();
-
-    };
-
-    public clickDoneButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.doneButton);
-
-        this.doneButton.click();
+        await this.todayButton.click();
+        await browser.sleep(5000);
 
     };
 
-    public clickUsCustomaryUnitsRadioButton(): any {
+    public async clickDoneButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.usCustomaryUnitsRadioButton);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.doneButton);
 
-        this.usCustomaryUnitsRadioButton.click();
-
-    };
-
-    public clickMetricUnitsRadioButton(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.metricUnitsRadioButton);
-
-        this.metricUnitsRadioButton.click();
+        await this.doneButton.click();
+        await browser.sleep(5000);
 
     };
 
-    public clickCreateEstimateButtonOnPopup(): any {
+    public async clickUsCustomaryUnitsRadioButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createEstimateButtonOnPopup);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.usCustomaryUnitsRadioButton);
 
-        this.createEstimateButtonOnPopup.click();
+        await this.usCustomaryUnitsRadioButton.click();
+        await browser.sleep(5000);
+
+    };
+
+    public async clickMetricUnitsRadioButton(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.metricUnitsRadioButton);
+
+        await this.metricUnitsRadioButton.click();
+        await browser.sleep(5000);
+
+    };
+
+    public async clickCreateEstimateButtonOnPopup(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createEstimateButtonOnPopup);
+
+        await this.createEstimateButtonOnPopup.click();
+        await browser.sleep(5000);
         
     };
 
-    public returnDateTimeValue(): any {
+    public async returnDateTimeValue(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.dateTimeValue);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.dateTimeValue);
 
-        return this.dateTimeValue.getText();
+        return await this.dateTimeValue.getText();
     };
 
-    public clickCreateEstimateButton(): any {
+    public async clickCreateEstimateButton(): Promise<any> {
 
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createEstimateButton);
+        const browserWaitHelper = new BrowserWaitHelper();
 
-        this.createEstimateButton.click();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createEstimateButton);
+
+        await this.createEstimateButton.click();
+        await browser.sleep(5000);
 
     };
  

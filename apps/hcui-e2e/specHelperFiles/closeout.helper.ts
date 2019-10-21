@@ -18,772 +18,1020 @@ import { CloseoutBreakdownFactoringPage } from '../../../common_e2e_files/pages/
  
 export class CloseoutHelper {
 
-    public closeoutLabor(): any {
+    public async closeoutLabor(): Promise<any> {
 
-        let menuPage = new MenuPage();
+        const menuPage = new MenuPage();
 
-        menuPage.clickCloseoutLink();
+        await menuPage.clickCloseoutLink();
+        await browser.sleep(5000);
 
     };
     
-    public verifyCloseoutLabor(): any {
+    public async verifyCloseoutLabor(): Promise<any> {
 
-        let closeoutPage = new CloseoutPage();
+        const closeoutPage = new CloseoutPage();
 
         let result = [];
 
-        result[0] = closeoutPage.returnLaborTabName();
+        result[0] = await closeoutPage.returnLaborTabName();
 
-        result[1] = closeoutPage.returnRentalEquipmentTabName();
+        result[1] = await closeoutPage.returnRentalEquipmentTabName();
 
-        result[2] = closeoutPage.returnGeneralExpensesTabName();
+        result[2] = await closeoutPage.returnGeneralExpensesTabName();
 
-        result[3] = closeoutPage.returnSubContractorsTabName();
+        result[3] = await closeoutPage.returnSubContractorsTabName();
 
-        result[4] = closeoutPage.returnFinalPricingTabName();
+        result[4] = await closeoutPage.returnFinalPricingTabName();
 
-        result[5] = closeoutPage.returnDirectLaborTitleName();
+        result[5] = await closeoutPage.returnDirectLaborTitleName();
 
-        result[6] = closeoutPage.returnBreakdownFactoringTitleName();
+        result[6] = await closeoutPage.returnBreakdownFactoringTitleName();
 
-        result[7] = closeoutPage.returnIndirectLaborTitleName();
+        result[7] = await closeoutPage.returnIndirectLaborTitleName();
 
-        return result;
+        return await result;
 
     };
 
-    public closeoutLaborDirectLabor(): any {
+    public async closeoutLaborDirectLabor(): Promise<any> {
         
-        let closeoutPage = new CloseoutPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        closeoutPage.clickDirectLaborStartButton();
+        await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
 
     };
 
-    public verifyCloseoutLaborDirectLabor(): any {
+    public async verifyCloseoutLaborDirectLabor(): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
-
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        
         let result = [];
 
-        result[0] = closeoutDirectLaborPage.returnDescriptionTitleName();
+        result[0] = await closeoutDirectLaborPage.returnDescriptionTitleName();
 
-        result[1] = closeoutDirectLaborPage.returnForemanTitleTextBoxName();
+        result[1] = await closeoutDirectLaborPage.returnForemanTitleTextBoxName();
 
-        result[2] = closeoutDirectLaborPage.returnJourneymanTitleName();
+        result[2] = await closeoutDirectLaborPage.returnJourneymanTitleName();
 
-        result[3] = closeoutDirectLaborPage.returnApprenticeTitleName();
+        result[3] = await closeoutDirectLaborPage.returnApprenticeTitleName();
 
-        return result;
+        return await result;
 
     };
 
-    public closeoutLaborDirectLaborBlendedRateSwitchUse(): any {
+    public async closeoutLaborDirectLaborBlendedRateSwitchUse(): Promise<any> {
 
-        let menuPage = new MenuPage();
-        let headerPage = new HeaderPage();
-        let closeoutPage = new CloseoutPage();
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const menuPage = new MenuPage();
+        const headerPage = new HeaderPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        menuPage.clickTakeoffLink();
+        await menuPage.clickTakeoffLink();
+        await browser.sleep(5000);
 
-        headerPage.clickMenuOnTakeoffScreenButton();
+        await headerPage.clickMenuOnTakeoffScreenButton();
+        await browser.sleep(5000);
 
-        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await browser.sleep(5000);
 
-        closeoutPage.clickDirectLaborStartButton();
-
-        closeoutDirectLaborPage.clickBlendedRateLink();
-
-        closeoutDirectLaborPage.clickUseBlendedRateOnPopupButton();
-
+        await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);        
+        
         let value = 123;
-        closeoutDirectLaborPage.enterValueInBlendedRateCostTextBox(value);
+        await closeoutDirectLaborPage.enterValueInAverageCrewRateCostTextBox(value);
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickOutsideGrid();
+        await browser.sleep(5000);
 
     };
 
-    public verifyCloseoutLaborDirectLaborBlendedRateSwitchUse(): any {
+    public async verifyCloseoutLaborDirectLaborBlendedRateSwitchUse(): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        let result = closeoutDirectLaborPage.returnValueInBlendedRateCostTextBox();
+        let result = await closeoutDirectLaborPage.returnValueInAverageCrewRateCostTextBox();
 
-        return result;
-
-    };
-
-    private sharedStepsForCloseoutDirectLaborCrewRate(): any {
-
-        let menuPage = new MenuPage();
-        let summaryPage = new SummaryPage();
-        let closeoutPage = new CloseoutPage();        
-
-        menuPage.clickSummaryLink();
-
-        summaryPage.clickNextCloseoutButton();
-
-        closeoutPage.clickDirectLaborStartButton();
+        return await result;
 
     };
 
-    public closeoutLaborDirectLaborCrewRateDefaultOption(): any {
+    private async sharedStepsForCloseoutDirectLaborCrewRate(): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const menuPage = new MenuPage();
+        const summaryPage = new SummaryPage();       
+        const closeoutPage = new CloseoutPage();        
 
-        this.sharedStepsForCloseoutDirectLaborCrewRate();        
+        await menuPage.clickSummaryLink();
+        await browser.sleep(15000);
+
+        await summaryPage.clickNextCloseoutButton();
+        await browser.sleep(15000);
+
+        await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
+
+    };
+
+    public async closeoutLaborDirectLaborCrewRateDefaultOption(): Promise<any> {
+
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        await this.sharedStepsForCloseoutDirectLaborCrewRate();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
 
         let value = '123';
-        closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
+        await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
+        await browser.sleep(5000);
 
-        closeoutDirectLaborPage.clickForemanCostTextBox();
+        await closeoutDirectLaborPage.clickCenterGrid();
+        await browser.sleep(5000);
 
     };
 
-    public verifyCloseoutLaborDirectLaborCrewRateDefaultOption(): any {
+    public async verifyCloseoutLaborDirectLaborCrewRateDefaultOption(): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        let result = closeoutDirectLaborPage.returnValueInForemanQuantityTextBox();
+        let result = await closeoutDirectLaborPage.returnValueInForemanQuantityTextBox();
 
-        return result;
+        return await result;
+
     };
 
-    public closeoutLaborDirectLaborCrewRateSwitchUse(): any {
+    public async closeoutLaborDirectLaborCrewRateSwitchUse(): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        this.sharedStepsForCloseoutDirectLaborCrewRate();
+        await this.sharedStepsForCloseoutDirectLaborCrewRate();
+        await browser.sleep(5000);
 
-        closeoutDirectLaborPage.clickBlendedRateLink();
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
 
-        closeoutDirectLaborPage.clickUseBlendedRateOnPopupButton();
-
-        closeoutDirectLaborPage.clickCenterGrid();
-
-        closeoutDirectLaborPage.clickUseLineItemCrewRateOnPopupButton();
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
 
         let value = '123';
-        closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
+        await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
+        await browser.sleep(5000);
 
-        closeoutDirectLaborPage.clickForemanCostTextBox();
-
-    };
-
-    public verifyCloseoutLaborDirectLaborCrewRateSwitchUse(): any {        
-
-        let result = this.verifyCloseoutLaborDirectLaborCrewRateDefaultOption();
-
-        return result;
+        await closeoutDirectLaborPage.clickCenterGrid();
+        await browser.sleep(5000);
 
     };
 
-    public closeoutLaborDirectLaborCrewRateSwitchCancel(): any {
+    public async verifyCloseoutLaborDirectLaborCrewRateSwitchUse(): Promise<any> {        
 
-        let menuPage = new MenuPage();
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
-        let closeoutPage = new CloseoutPage();
+        let result = await this.verifyCloseoutLaborDirectLaborCrewRateDefaultOption();
 
-        menuPage.clickSystemsLink();
+        return await result;
 
-        menuPage.clickCloseoutLink();
+    };
 
-        closeoutPage.clickDirectLaborStartButton();
+    public async closeoutLaborDirectLaborCrewRateSwitchCancel(): Promise<any> {
 
-        closeoutDirectLaborPage.clickBlendedRateLink();
+        const menuPage = new MenuPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutPage = new CloseoutPage();
 
-        closeoutDirectLaborPage.clickUseBlendedRateOnPopupButton();
+        await menuPage.clickSystemsLink();
+        await browser.sleep(5000);
+
+        await menuPage.clickCloseoutLink();
+        await browser.sleep(5000);
+
+        await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCenterGrid();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
+
 
         let value = '123';
-        closeoutDirectLaborPage.enterValueInBlendedRateCostTextBox(value);
 
-        closeoutDirectLaborPage.clickCenterGrid();
+        await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
+        await browser.sleep(5000);
 
-        closeoutDirectLaborPage.clickUseLineItemCrewRateCancelOnPopupButton();
-
-    };
-
-    public verifyCloseoutLaborDirectLaborCrewRateSwitchCancel(): any {        
-
-        let result = this.verifyCloseoutLaborDirectLaborBlendedRateSwitchUse();
-
-        return result;
+        await closeoutDirectLaborPage.clickCenterGrid();
+        await browser.sleep(5000);
 
     };
 
-    public helperMethodToCreateTakeoff(): any {
+    public async verifyCloseoutLaborDirectLaborCrewRateSwitchCancel(): Promise<any> {
 
-        let systemsPicklistPage = new SystemsPicklistPage();
-        let takeoffSideMenuPage = new TakeoffSideMenuPage();
-        let annotationHelper = new AnnotationHelper();        
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        systemsPicklistPage.clickNextBeginTakeoffButton();
+        let result = await closeoutDirectLaborPage.returnValueInForemanQuantityTextBox();
 
-        takeoffSideMenuPage.clickSetScaleDropdownEditorIcon();
-
-        takeoffSideMenuPage.clickOneEigthEqualOneFootScaleDropdown();
-
-        takeoffSideMenuPage.clickSetScaleButton();
-
-        takeoffSideMenuPage.clickStartTakeoffButton();
-
-        takeoffSideMenuPage.clickPicklistLink();
-
-        takeoffSideMenuPage.clickCopperTypeLPressDropdownItem();
-
-        takeoffSideMenuPage.clickItemDescriptionDropdown();
-
-        takeoffSideMenuPage.clickUnionPxPM2960ZLDropdownItem();
-
-        takeoffSideMenuPage.clickSizeDropdownEditorIcon();
-
-        takeoffSideMenuPage.clickSizeOfOneAndOneHalfDropdownItem();
-
-        annotationHelper.moveMouseToXYCoordLeftClick(500, 200);
-        annotationHelper.moveMouseToXYCoordLeftClick(600, 200);
-        annotationHelper.endRun();
-
-        takeoffSideMenuPage.clickNextSummaryButton();
+        return await result;
 
     };
 
-    public closeoutLaborDirectLaborCrewRateEditValues(): any {
+    public async helperMethodToCreateTakeoff(): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
-        let closeoutPage = new CloseoutPage();
-        let summaryPage = new SummaryPage();
+        const systemsPicklistPage = new SystemsPicklistPage();
+        const takeoffSideMenuPage = new TakeoffSideMenuPage();        
+        const annotationHelper = new AnnotationHelper();
 
-        this.helperMethodToCreateTakeoff();
+        await systemsPicklistPage.clickNextBeginTakeoffButton();
+        await browser.sleep(5000);
 
-        summaryPage.clickNextCloseoutButton();
+        await takeoffSideMenuPage.clickSetScaleDropdownEditorIcon();
+        await browser.sleep(5000);
 
-        closeoutPage.clickDirectLaborStartButton();
+        await takeoffSideMenuPage.clickOneEigthEqualOneFootScaleDropdown();
+        await browser.sleep(5000);
+
+        await takeoffSideMenuPage.clickSetScaleButton();
+        await browser.sleep(5000);
+
+        await takeoffSideMenuPage.clickStartTakeoffButton();
+        await browser.sleep(5000);
+
+        await takeoffSideMenuPage.clickPicklistLink();
+        
+        await takeoffSideMenuPage.clickCopperTypeLPressDropdownItem();
+        
+        await takeoffSideMenuPage.clickItemDescriptionDropdown();
+        
+        await takeoffSideMenuPage.clickUnionPxPM2960DropdownItem();
+        
+        await takeoffSideMenuPage.clickSizeDropdownEditorIcon();
+        
+        await takeoffSideMenuPage.clickSizeOfOneAndOneHalfDropdownItem();
+        await browser.sleep(5000);
+
+        // ERROR: first click on the canvas does not appear
+        await annotationHelper.moveMouseToXYCoordLeftClick(480, 200);
+        
+        await annotationHelper.moveMouseToXYCoordLeftClick(500, 200);
+        
+        await annotationHelper.moveMouseToXYCoordLeftClick(600, 200);
+        
+        await annotationHelper.endRun();
+        await browser.sleep(5000);
+        
+        await takeoffSideMenuPage.clickNextSummaryButton();
+        await browser.sleep(5000);
+
+    };
+
+    public async closeoutLaborDirectLaborCrewRateEditValues(): Promise<any> {
+
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutPage = new CloseoutPage();
+        const summaryPage = new SummaryPage();
+
+        await this.helperMethodToCreateTakeoff();
+        await browser.sleep(5000);
+
+        await summaryPage.clickNextCloseoutButton();
+        await browser.sleep(5000);
+
+        await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
 
         let value = 'Foreman New Name';
-        closeoutDirectLaborPage.enterValueInEditForemanTitleTextBox(value);
+        await closeoutDirectLaborPage.enterValueInEditForemanTitleTextBox(value);
+        await browser.sleep(5000);
 
     };
 
-    public verifyCloseoutLaborDirectLaborCrewRateEditValues(): any {
+    public async verifyCloseoutLaborDirectLaborCrewRateEditValues(): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        let result = closeoutDirectLaborPage.returnForemanTitleTextBoxName();
+        let result = await closeoutDirectLaborPage.returnForemanTitleTextBoxName();
 
-        return result;
+        return await result;
 
     };
 
-    private helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe): any {
+    private async helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
         
-        closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(foremanQuantity);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
+        await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(foremanQuantity);
+        await browser.sleep(5000);       
         
-        closeoutDirectLaborPage.enterValueInForemanCostTextBox(foremanCost);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
-       
-        closeoutDirectLaborPage.enterValueInForemanBurdenTextBox(foremanBurden);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
+        await closeoutDirectLaborPage.enterValueInForemanCostTextBox(foremanCost);
+        await browser.sleep(15000);
         
-        closeoutDirectLaborPage.enterValueInForemanFringeTextBox(foremanFringe);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
-
+        await closeoutDirectLaborPage.enterValueInForemanBurdenTextBox(foremanBurden);
+        await browser.sleep(5000);        
+        
+        await closeoutDirectLaborPage.enterValueInForemanFringeTextBox(foremanFringe);
+        await browser.sleep(5000);
+        
+        await closeoutDirectLaborPage.clickOutsideGrid();
+        await browser.sleep(5000);
+        
+        
     };
 
-    private helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe): any {
+    private async helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        closeoutDirectLaborPage.enterValueInJourneymanQuantityTextBox(journeymanQuantity);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
-
-        closeoutDirectLaborPage.enterValueInJourneymanCostTextBox(journeymanCost);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
-
-        closeoutDirectLaborPage.enterValueInJourneymanBurdenTextBox(journeymanBurden);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
-
-        closeoutDirectLaborPage.enterValueInJourneymanFringeTextBox(journeymanFringe);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
-
+        await closeoutDirectLaborPage.enterValueInJourneymanQuantityTextBox(journeymanQuantity);
+        await browser.sleep(5000);        
+        
+        await closeoutDirectLaborPage.enterValueInJourneymanCostTextBox(journeymanCost);
+        await browser.sleep(5000);
+        
+        await closeoutDirectLaborPage.enterValueInJourneymanBurdenTextBox(journeymanBurden);
+        await browser.sleep(5000);
+        
+        await closeoutDirectLaborPage.enterValueInJourneymanFringeTextBox(journeymanFringe);
+        await browser.sleep(5000);
+        
+        await closeoutDirectLaborPage.clickOutsideGrid();
+        await browser.sleep(5000);
+        
     };
 
-    public closeoutLaborDirectLaborCalculationsLineTotals(): any {
+    public async closeoutLaborDirectLaborCalculationsLineTotals(): Promise<any> {
 
-        let closeoutPage = new CloseoutPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        closeoutPage.clickDirectLaborStartButton();
+        await closeoutPage.clickDirectLaborStartButton();
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
 
         let foremanQuantity = '1';  
         let foremanCost = '1.11';
         let foremanBurden = '2.222';
         let foremanFringe = '3.33';
         
-        this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
+        await this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
 
     };
 
-    public verifyCloseoutLaborDirectLaborCalculationsLineTotals(): any {
+    public async verifyCloseoutLaborDirectLaborCalculationsLineTotals(): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        let result = closeoutDirectLaborPage.returnForemanTotal();
+        let result = await closeoutDirectLaborPage.returnForemanTotal();
 
-        return result;
+        return await result;
 
     };
 
-    public closeoutLaborDirectLaborCalculationsCrewCostPerHour(): any {
+    public async closeoutLaborDirectLaborCalculationsCrewCostPerHour(): Promise<any> {
 
-        let closeoutPage = new CloseoutPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        closeoutPage.clickDirectLaborStartButton();
+        await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
 
         let foremanQuantity = '1';  
         let foremanCost = '2.22';
         let foremanBurden = '3.333';
         let foremanFringe = '4.44';
         
-        this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
+        await this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
 
         let journeymanQuantity = '5';
         let journeymanCost = '6.66';
         let journeymanBurden = '7.777';
         let journeymanFringe = '8.88';
 
-        this.helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe);
+        await this.helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe);
 
     };
 
-    public verifyCloseoutLaborDirectLaborCalculationsCrewCostPerHour(): any {
+    public async verifyCloseoutLaborDirectLaborCalculationsCrewCostPerHour(): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        let result = closeoutDirectLaborPage.returnCrewCostPerHour();
+        let result = await closeoutDirectLaborPage.returnAverageRatePerManHour();
 
-        return result;
+        return await result;
 
     };
 
-    public helperMethodToCreateTickSheet(quantityValue, quantityValue2): any {
+    public async helperMethodToCreateTickSheet(quantityValue, quantityValue2): Promise<any> {
 
-        let uploadDrawingsPage = new UploadDrawingsPage();
-        let systemsPicklistPage = new SystemsPicklistPage();
-        let ticksheetPage = new TicksheetPage();
+        const uploadDrawingsPage = new UploadDrawingsPage();
+        const systemsPicklistPage = new SystemsPicklistPage();
+        const ticksheetPage = new TicksheetPage();
                 
-        uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+        await uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+        await browser.sleep(5000);
 
-        systemsPicklistPage.clickAddSystemsButton();
+        await systemsPicklistPage.clickAddSystemsButton();
+        await browser.sleep(5000);
 
-        systemsPicklistPage.selectChilledWaterReturnAddSystem();
+        await systemsPicklistPage.selectChilledWaterReturnAddSystem();
+        await browser.sleep(5000);
 
         // this causes the screen to scroll to the bottom of the page
-        browser.executeScript('window.scrollTo(0,10000)');
+        await browser.executeScript('window.scrollTo(0,10000)');
 
-        systemsPicklistPage.clickSaveSystemButton();
+        await systemsPicklistPage.clickSaveSystemButton();
+        await browser.sleep(5000);
 
-        systemsPicklistPage.clickNextBeginTakeoffButton();
+        await systemsPicklistPage.clickNextBeginTakeoffButton();
+        await browser.sleep(8000);
 
-        ticksheetPage.clickStartTakeoffButton();
+        await ticksheetPage.clickStartTakeoffButton();
+        await browser.sleep(5000);
 
-        ticksheetPage.clickPicklistDropdown();
+        await ticksheetPage.clickPicklistDropdown();
+        await browser.sleep(5000);
 
-        ticksheetPage.selectCopperTypeL955SolderedPicklistDropdown();
+        await ticksheetPage.selectCopperTypeL955SolderedPicklistDropdown();
+        await browser.sleep(5000);
 
-        ticksheetPage.clickItemDescriptionsDropdown();
+        await ticksheetPage.clickItemDescriptionsDropdown();
+        await browser.sleep(5000);
         
-        ticksheetPage.selectCap619AirChamberFittingX6ItemDescriptionDropdown();
-                
-        ticksheetPage.clickSizeDropdown();
+        await ticksheetPage.selectCap619AirChamberFittingX6ItemDescriptionDropdown();
+        await browser.sleep(5000);
 
-        ticksheetPage.selectOneHalfFor619AirChamberFittingX6SizeDropdown();
+        await ticksheetPage.enterValueInQuantityTextbox(quantityValue);
+        await browser.sleep(5000);
+        
+        await ticksheetPage.clickCheckbox();
+        await browser.sleep(5000);
+        
+        await ticksheetPage.clickStartTakeoffButton();
+        await browser.sleep(5000);
+        
+        await ticksheetPage.clickItemDescriptionsDropdown();
+        await browser.sleep(5000);
+        
+        await ticksheetPage.selectCap617TubeCapCItemDescriptionDropdown();
+        await browser.sleep(5000);        
+        
+        await ticksheetPage.enterValueInQuantityTextbox(quantityValue2);
+        await await browser.sleep(5000);
 
-        ticksheetPage.enterValueInQuantityTextbox(quantityValue);
-
-        ticksheetPage.clickCheckbox();
-
-        ticksheetPage.clickEndTakeoffButton();
-
-        ticksheetPage.clickStartTakeoffButton();
-
-        ticksheetPage.clickItemDescriptionsDropdown();
-
-        ticksheetPage.selectCap617TubeCapCItemDescriptionDropdown();
-
-        ticksheetPage.enterValueInQuantityTextbox(quantityValue2);
-
-        ticksheetPage.clickCheckbox();
-
-        ticksheetPage.clickEndTakeoffButton();   
+        await ticksheetPage.clickCheckbox();
+        await browser.sleep(5000);        
         
     };
 
-    public closeoutLaborDirectLaborCalculationsHoursTotal(): any {
+    public async closeoutLaborDirectLaborCalculationsHoursTotal(): Promise<any> {
 
-        let headerPage = new HeaderPage();
-        let closeoutPage = new CloseoutPage();
+        const headerPage = new HeaderPage();
+        const closeoutPage = new CloseoutPage();
 
         let quantityValue = '123';
-        let quantityValue2 = '01234';
+        let quantityValue2 = '1234';
        
-        this.helperMethodToCreateTickSheet(quantityValue, quantityValue2);
+        await this.helperMethodToCreateTickSheet(quantityValue, quantityValue2);
+        await browser.sleep(5000);
 
-        headerPage.clickMenuOnTakeoffScreenButton();
+        await headerPage.clickMenuOnTakeoffScreenButton();
+        await browser.sleep(5000);
 
-        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
-        
-        closeoutPage.clickDirectLaborStartButton();
+        await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await browser.sleep(5000);
+
+        await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
 
     };
 
-    public verifyCloseoutLaborDirectLaborCalculationsHoursTotal(): any {
+    public async verifyCloseoutLaborDirectLaborCalculationsHoursTotal(): Promise<any> {
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        let result = closeoutDirectLaborPage.returnTotalHours();
+        let result = await closeoutDirectLaborPage.returnTotalHours();
 
-        return result;
+        return await result;
     };
 
-    public closeoutLaborDirectLaborCalculationsLaborCostTotal(): any {
+    public async closeoutLaborDirectLaborCalculationsLaborCostTotal(): Promise<any> {
 
-        this.closeoutLaborDirectLaborCalculationsHoursTotal();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        await this.closeoutLaborDirectLaborCalculationsHoursTotal();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickRateTableDropdown();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
+        await browser.sleep(5000);
 
         let foremanQuantity = '11';        
         let foremanCost = '22.22';        
         let foremanBurden = '33.333';        
         let foremanFringe = '44.44';
         
-        this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
+        await this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
 
         let journeymanQuantity = '4';
         let journeymanCost = '3.00';
         let journeymanBurden = '2.000';
         let journeymanFringe = '1';
 
-        this.helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe);
+        await this.helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe);
+        await browser.sleep(5000);
 
     };
 
-    public verifyCloseoutLaborDirectLaborCalculationsLaborCostTotal(): any {
+    public async verifyCloseoutLaborDirectLaborCalculationsLaborCostTotal(): Promise<any> {
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        let result = await closeoutDirectLaborPage.returnTotalLaborCost();
 
-        let result = closeoutDirectLaborPage.returnTotalLaborCost();
-
-        return result;
-
-    };
-
-    public closeoutLaborDirectLaborFooterNavigationLabor(): any {
-
-        let menuPage = new MenuPage();
-        let closeoutPage = new CloseoutPage();
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
-
-
-        menuPage.clickCloseoutLink();
-
-        closeoutPage.clickDirectLaborStartButton();
-
-        closeoutDirectLaborPage.clickLaborButton();
+        return await result;
 
     };
 
-    public verifyCloseoutLaborDirectLaborFooterNavigationLabor(): any {
+    public async closeoutLaborDirectLaborFooterNavigationLabor(): Promise<any> {
 
-        let closeoutPage = new CloseoutPage();
+        const menuPage = new MenuPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+
+        await menuPage.clickCloseoutLink();
+        await browser.sleep(5000);
+
+        await closeoutPage.clickDirectLaborStartButton();
+        await browser.sleep(5000);
+
+        await closeoutDirectLaborPage.clickLaborButton();
+        await browser.sleep(5000);
+
+    };
+
+    public async verifyCloseoutLaborDirectLaborFooterNavigationLabor(): Promise<any> {
+
+        const closeoutPage = new CloseoutPage();
         
-        let result = closeoutPage.returnDirectLaborTitleName();
+        let result = await closeoutPage.returnDirectLaborTitleName();
 
-        return result;
+        return await result;
     };
 
-    public closeoutLaborIndirectLabor(): any {
+    public async closeoutLaborIndirectLabor(): Promise<any> {
 
-        let uploadDrawingsPage = new UploadDrawingsPage();
-        let systemsPicklistPage = new SystemsPicklistPage();        
-        let headerPage = new HeaderPage();        
-        let closeoutPage = new CloseoutPage();
+        const uploadDrawingsPage = new UploadDrawingsPage();
+        const systemsPicklistPage = new SystemsPicklistPage();
+        const headerPage = new HeaderPage();
+        const closeoutPage = new CloseoutPage();
 
-        uploadDrawingsPage.clickNextSelectSystemsButton();
+        await uploadDrawingsPage.clickNextSelectSystemsButton();
 
-        systemsPicklistPage.clickNextBeginTakeoffButton();
+        await systemsPicklistPage.clickNextBeginTakeoffButton();
 
-        headerPage.clickMenuOnTakeoffScreenButton();
+        await headerPage.clickMenuOnTakeoffScreenButton();
 
-        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
 
-        closeoutPage.clickIndirectLaborStartButton();
+        await closeoutPage.clickIndirectLaborStartButton();
 
     };
 
-    public verifyCloseoutLaborIndirectLabor(): any {
+    public async verifyCloseoutLaborIndirectLabor(): Promise<any> {
 
-        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         let result = [];
 
-        result[0] = closeoutIndirectLaborPage.returnGeneralFormenDescription();
+        result[0] = await closeoutIndirectLaborPage.returnGeneralFormenDescription();
 
-        result[1] = closeoutIndirectLaborPage.returnProjectManagerDescription();
+        result[1] = await closeoutIndirectLaborPage.returnProjectManagerDescription();
 
-        result[2] = closeoutIndirectLaborPage.returnEstimatorDescription();
+        result[2] = await closeoutIndirectLaborPage.returnEstimatorDescription();
 
-        return result;
-
-    };
-
-    public closeoutLaborBreakdownFactoring(): any {
-
-        let closeoutPage = new CloseoutPage();
-
-        let summaryPage = new SummaryPage();
-
-        summaryPage.clickNextCloseoutButton();
-
-        closeoutPage.clickBreakdownFactoringStartButton();
+        return await result;
 
     };
 
-    public verifyCloseoutLaborBreakdownFactoring(): any {
+    public async closeoutLaborBreakdownFactoring(): Promise<any> {
 
-        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        const closeoutPage = new CloseoutPage();
+        const summaryPage = new SummaryPage();
+
+        await summaryPage.clickNextCloseoutButton();
+
+        await closeoutPage.clickBreakdownFactoringStartButton();
+
+    };
+
+    public async verifyCloseoutLaborBreakdownFactoring(): Promise<any> {
+
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
-        let result = closeoutBreakdownFactoringPage.returnDefiningBreakdownsText();
+        let result = await closeoutBreakdownFactoringPage.returnDefiningBreakdownsText();
 
-        return result;
-
-    };
-
-    public closeoutLaborIndirectLaborAddIndirectLabor(): any {
-
-        let closeoutPage = new CloseoutPage();
-        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
-
-        closeoutPage.clickIndirectLaborStartButton();
-
-        closeoutIndirectLaborPage.clickAddIndirectLaborButton();
-
-        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        return await result;
 
     };
 
-    public verifyCloseoutLaborIndirectLaborAddIndirectLabor(): any {
+    public async closeoutLaborIndirectLaborAddIndirectLabor(): Promise<any> {
 
-        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
-        let result = closeoutIndirectLaborPage.returnNewAddIndirectLaborDescription();
+        await closeoutPage.clickIndirectLaborStartButton();
+        await browser.sleep(5000);
 
-        return result;
+        await closeoutIndirectLaborPage.clickAddIndirectLaborButton();
+        await browser.sleep(5000);
 
-    };
-
-    public closeoutLaborIndirectLaborDeleteIndirectLabor(): any {
-
-        let closeoutPage = new CloseoutPage();
-        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
-
-        closeoutPage.clickIndirectLaborStartButton();
-
-        closeoutIndirectLaborPage.clickDeleteEstimatorTrashCan();
+        await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
 
     };
 
-    public verifyCloseoutLaborIndirectLaborDeleteIndirectLabor(): any {
+    public async verifyCloseoutLaborIndirectLaborAddIndirectLabor(): Promise<any> {
 
-        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        let result = await closeoutIndirectLaborPage.returnNewAddIndirectLaborDescription();
+
+        return await result;
+
+    };
+
+    public async closeoutLaborIndirectLaborDeleteIndirectLabor(): Promise<any> {
+
+        const closeoutPage = new CloseoutPage();
+        const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        await closeoutPage.clickIndirectLaborStartButton();
+        await browser.sleep(5000);
+
+        await closeoutIndirectLaborPage.clickDeleteEstimatorTrashCan();
+        await browser.sleep(5000);
+
+    };
+
+    public async verifyCloseoutLaborIndirectLaborDeleteIndirectLabor(): Promise<any> {
+
+        const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
         
-        let result = closeoutIndirectLaborPage.returnIsEstimatorDescriptionPresent();
+        let result = await closeoutIndirectLaborPage.returnIsEstimatorDescriptionPresent();
 
-        return result;
+        return await result;
 
     };
 
-    public closeoutLaborIndirectLaborEditDescription(): any {
+    public async closeoutLaborIndirectLaborEditDescription(): Promise<any> {
 
-        let closeoutPage = new CloseoutPage();
-        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
-        closeoutPage.clickIndirectLaborStartButton();
+        await closeoutPage.clickIndirectLaborStartButton();
+        await browser.sleep(5000);
 
         let value = 'NewName'
-        closeoutIndirectLaborPage.enterValueInEstimatorDescription(value);
+        await closeoutIndirectLaborPage.enterValueInEstimatorDescription(value);
+        await browser.sleep(5000);
 
-        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
 
     };
 
-    public verifyCloseoutLaborIndirectLaborEditDescription(): any {
+    public async verifyCloseoutLaborIndirectLaborEditDescription(): Promise<any> {
 
-        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
         
-        let result = closeoutIndirectLaborPage.returnEstimatorDescription();
+        let result = await closeoutIndirectLaborPage.returnEstimatorDescription();
 
-        return result;
+        return await result;
 
     };
 
-    public closeoutLaborIndirectLaborTotalIndirectLaborHours(): any {
+    public async closeoutLaborIndirectLaborTotalIndirectLaborHours(): Promise<any> {
 
-        let closeoutPage = new CloseoutPage();
-        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
-        closeoutPage.clickIndirectLaborStartButton();
+        await closeoutPage.clickIndirectLaborStartButton();
+        await browser.sleep(5000);
 
         let generalForemanHours = '11.111';
-        closeoutIndirectLaborPage.enterValueInGeneralForemanHours(generalForemanHours);
-
-        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await closeoutIndirectLaborPage.enterValueInGeneralForemanHours(generalForemanHours);
+        await browser.sleep(5000);
 
         let projectManagerHours = '22.222';
-        closeoutIndirectLaborPage.enterValueInProjectManagerHours(projectManagerHours);
-
-        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await closeoutIndirectLaborPage.enterValueInProjectManagerHours(projectManagerHours);
+        await browser.sleep(5000);
 
         let estimatorHours = '33.333';
-        closeoutIndirectLaborPage.enterValueInEstimatorHours(estimatorHours);
+        await closeoutIndirectLaborPage.enterValueInEstimatorHours(estimatorHours);
+        await browser.sleep(5000);
 
-        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
-
-    };
-
-    public verifyCloseoutLaborIndirectLaborTotalIndirectLaborHours(): any {
-
-        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
-        
-        let result = closeoutIndirectLaborPage.returnTotalIndirectLaborHours();
-
-        return result;
-        
-    };
-
-    public closeoutLaborBreakdownFactoringAddSystemBreakdown(): any {
-
-        let closeoutPage = new CloseoutPage();
-        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
-
-        closeoutPage.clickBreakdownFactoringStartButton();
-
-        closeoutBreakdownFactoringPage.clickAddABreakdownButton();
-
-        closeoutBreakdownFactoringPage.clickBreakdownDropdown();
-
-        closeoutBreakdownFactoringPage.selectSystemBreakdown();
+        await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+        await browser.sleep(5000);
 
     };
 
-    public verifyCloseoutLaborBreakdownFactoringAddSystemBreakdown(): any {
+    public async verifyCloseoutLaborIndirectLaborTotalIndirectLaborHours(): Promise<any> {
 
-        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
         
-        let result = closeoutBreakdownFactoringPage.returnSystemBreakdownText();
+        let result = await closeoutIndirectLaborPage.returnTotalIndirectLaborHours();
 
-        return result;
+        return await result;
+        
+    };
+
+    public async closeoutLaborBreakdownFactoringAddSystemBreakdown(): Promise<any> {
+
+        const closeoutPage = new CloseoutPage();
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+
+        await closeoutPage.clickBreakdownFactoringStartButton();
+        await browser.sleep(5000);
+
+        await closeoutBreakdownFactoringPage.clickAddABreakdownButton();
+        await browser.sleep(5000);
+
+        await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+        await browser.sleep(5000);
+
+        await closeoutBreakdownFactoringPage.selectSystemBreakdown();
+        await browser.sleep(5000);
 
     };
 
-    private helperToGetToBreakdownFactoringPage(): any {
+    public async verifyCloseoutLaborBreakdownFactoringAddSystemBreakdown(): Promise<any> {
 
-        let uploadDrawingsPage = new UploadDrawingsPage();
-        let systemsPicklistPage = new SystemsPicklistPage();
-        let headerPage = new HeaderPage();
-        let closeoutPage = new CloseoutPage();
-        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
-        uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+        let result = await closeoutBreakdownFactoringPage.returnSystemBreakdownText();
 
-        systemsPicklistPage.clickAddSystemsButton();
+        return await result;
 
-        systemsPicklistPage.selectChilledWaterReturnAddSystem();
+    };
+
+    private async helperToGetToBreakdownFactoringPage(): Promise<any> {
+
+        const uploadDrawingsPage = await new UploadDrawingsPage();
+        const systemsPicklistPage = new SystemsPicklistPage();
+        const headerPage = new HeaderPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        await uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+        await browser.sleep(5000);
+        
+        await systemsPicklistPage.clickAddSystemsButton();
+        await browser.sleep(5000);
+        
+        await systemsPicklistPage.selectChilledWaterReturnAddSystem();
+        await browser.sleep(5000);
+        
+        // this causes the screen to scroll to the bottom of the page
+        await browser.executeScript('window.scrollTo(0,10000)');
+        
+        await systemsPicklistPage.clickSaveSystemButton();
+        await browser.sleep(5000);
+        
+        await systemsPicklistPage.clickNextBeginTakeoffButton();        
+        await browser.sleep(5000);
+
+        await headerPage.clickMenuOnTakeoffScreenButton();        
+        await browser.sleep(6000);
+
+        await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await browser.sleep(5000);
+        
+        await closeoutPage.clickBreakdownFactoringStartButton();
+        await browser.sleep(5000);
+        
+        await closeoutBreakdownFactoringPage.clickAddABreakdownButton();
+        await browser.sleep(5000);
+        
+        await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+        await browser.sleep(5000);
+        
+        await closeoutBreakdownFactoringPage.selectDrawingBreakdown();
+        await browser.sleep(5000);
+        
+    };
+
+    public async closeoutLaborBreakdownFactoringAddDrawingBreakdown(): Promise<any> {
+      
+        await this.helperToGetToBreakdownFactoringPage();
+        await browser.sleep(5000);
+
+    };
+
+    public async verifyCloseoutLaborBreakdownFactoringAddDrawingBreakdown(): Promise<any> {
+
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = await closeoutBreakdownFactoringPage.returnDrawingBreakdownText();
+
+        return await result;
+
+    };
+
+    public async closeoutLaborBreakdownFactoringDeleteSystemBreakdown(): Promise<any> {
+
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+
+        await this.closeoutLaborBreakdownFactoringAddSystemBreakdown();
+        await browser.sleep(5000);
+
+        await closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
+        await browser.sleep(5000);
+
+        await closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
+        await browser.sleep(5000);
+
+    };
+
+    public async verifyCloseoutLaborBreakdownFactoringDeleteSystemBreakdown(): Promise<any> {
+
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = await closeoutBreakdownFactoringPage.returnIsSystemBreakdownTextPresent();
+
+        return await result;
+
+    };
+
+    public async closeoutLaborBreakdownFactoringDeleteDrawingBreakdown(): Promise<any> {
+
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        await this.helperToGetToBreakdownFactoringPage();
+        await browser.sleep(5000);
+        
+        await closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
+        await browser.sleep(5000);
+        
+        await closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
+        await browser.sleep(5000);
+        
+    };
+
+    public async verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown(): Promise<any> {
+        
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = await closeoutBreakdownFactoringPage.returnIsDrawingBreakdownTextPresent();
+        
+        return await result;
+        
+    };
+
+    public async closeoutLaborBreakdownFactoringTotalGlobalHours(): Promise<any> {
+
+        const systemsPicklistPage = new SystemsPicklistPage();
+        const ticksheetPage = new TicksheetPage();
+        const headerPage = new HeaderPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+
+        await systemsPicklistPage.clickAddSystemsButton();
+        await browser.sleep(5000);
+
+        await systemsPicklistPage.selectSanitaryWasteUnderGroundAddSystem();
+        await browser.sleep(5000);
 
         // this causes the screen to scroll to the bottom of the page
-        browser.executeScript('window.scrollTo(0,10000)');
+        await browser.executeScript('window.scrollTo(0,10000)');
 
-        systemsPicklistPage.clickSaveSystemButton();
+        await systemsPicklistPage.clickSaveSystemButton();
+        await browser.sleep(5000);
 
-        systemsPicklistPage.clickNextBeginTakeoffButton();
+        await systemsPicklistPage.clickNextBeginTakeoffButton();
+        await browser.sleep(5000);
 
-        headerPage.clickMenuOnTakeoffScreenButton();
+        await ticksheetPage.clickStartTakeoffButton();
+        await browser.sleep(5000);
 
-        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await ticksheetPage.clickPicklistDropdown();
+        await browser.sleep(5000);
 
-        closeoutPage.clickBreakdownFactoringStartButton();
+        await ticksheetPage.selectCastIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown();
+        await browser.sleep(5000);
 
-        closeoutBreakdownFactoringPage.clickAddABreakdownButton()
+        await ticksheetPage.clickItemDescriptionsDropdown();
+        await browser.sleep(5000);
 
-        closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+        await ticksheetPage.selectSixteenthBendItemDescriptionDropdown();
+        await browser.sleep(5000);
 
-        closeoutBreakdownFactoringPage.selectDrawingBreakdown();
+        await ticksheetPage.clickSizeDropdown();
+        await browser.sleep(5000);
+
+        await ticksheetPage.selectOneAndOneHalfForSixteenthBendSizeDropdown();
+        await browser.sleep(5000);
+
+        let value = '10';
+        await ticksheetPage.enterValueInQuantityTextbox(value);
+        await browser.sleep(5000);
+
+        await ticksheetPage.clickCheckbox();
+        await browser.sleep(5000);
+
+        await headerPage.clickMenuOnTakeoffScreenButton();
+        await browser.sleep(6000);
+
+        await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        await browser.sleep(10000);
+
+        await closeoutPage.clickBreakdownFactoringStartButton();
+        await browser.sleep(5000);
+
+        let globalFactorValue = '2.000';
+        await closeoutBreakdownFactoringPage.enterValueInGlobalFactorTextBox(globalFactorValue);
+        await browser.sleep(5000);
+
+        await closeoutBreakdownFactoringPage.clickOpenSpaceOnPage();
+        await browser.sleep(5000);
 
     };
 
-    public closeoutLaborBreakdownFactoringAddDrawingBreakdown(): any {
-      
-        this.helperToGetToBreakdownFactoringPage();        
+    public async verifyCloseoutLaborBreakdownFactoringTotalGlobalHours(): Promise<any> {
 
-    };
-
-    public verifyCloseoutLaborBreakdownFactoringAddDrawingBreakdown(): any {
-
-        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
-        let result = closeoutBreakdownFactoringPage.returnDrawingBreakdownText();
+        let result = await closeoutBreakdownFactoringPage.returnTotalGlobalHours();
 
-        return result;
-
-    };
-
-    public closeoutLaborBreakdownFactoringDeleteSystemBreakdown(): any {
-
-        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
-
-        this.closeoutLaborBreakdownFactoringAddSystemBreakdown();
-
-        closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
-
-        closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
-
-    };
-
-    public verifyCloseoutLaborBreakdownFactoringDeleteSystemBreakdown(): any {
-
-        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
-        
-        let result = closeoutBreakdownFactoringPage.returnIsSystemBreakdownTextPresent();
-
-        return result;
-
-    };
-
-    public closeoutLaborBreakdownFactoringDeleteDrawingBreakdown(): any {
-
-        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
-        
-        this.helperToGetToBreakdownFactoringPage();
-
-        closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
-
-        closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
+        return await result;
         
     };
 
-    public verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown(): any {
+    public async closeoutLaborBreakdownFactoringSwitchSystemDrawing(): Promise<any> {
 
-        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        const closeoutPage = new CloseoutPage();
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+
+        await closeoutPage.clickBreakdownFactoringStartButton();
+        await browser.sleep(5000);
         
-        let result = closeoutBreakdownFactoringPage.returnIsDrawingBreakdownTextPresent();
+        await closeoutBreakdownFactoringPage.clickAddABreakdownButton();
+        await browser.sleep(5000);
 
-        return result;
+        await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+        await browser.sleep(5000);
+
+        await closeoutBreakdownFactoringPage.selectSystemBreakdown();
+        await browser.sleep(5000);
+
+        await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+        await browser.sleep(5000);
+
+        await closeoutBreakdownFactoringPage.selectDrawingBreakdown();
+        await browser.sleep(5000);
+
+        await closeoutBreakdownFactoringPage.clickSwitchBreakdownButton();
+        await browser.sleep(5000);
+
+    };
+
+    public async verifyCloseoutLaborBreakdownFactoringSwitchSystemDrawing(): Promise<any> {
+
+        const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = await closeoutBreakdownFactoringPage.returnDrawingBreakdownText();
+
+        return await result;
     };
 
 }; // end CloseoutHelper

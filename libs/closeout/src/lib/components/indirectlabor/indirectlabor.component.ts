@@ -38,15 +38,8 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   added = false;
   gridRowLength: number;
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
-  featureFlagData: FeatureToggleData;
 
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
-    this.licenseFacade.featureFlagData$.pipe(
-      take(1)).
-      subscribe(data => {
-        this.featureFlagData = data
-      });
-   }
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {}
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
@@ -152,4 +145,15 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
+  ngAfterViewInit() {
+    this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1))
+      .subscribe(flag => {
+        if (flag) {
+          this.dataGrid.instance.columnOption("burden", "visible", false);
+          this.dataGrid.instance.columnOption("fringe", "visible", false);
+          this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
+        }
+    });
+  }
 }

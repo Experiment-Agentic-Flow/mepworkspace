@@ -59,9 +59,17 @@
   cursor: pointer;
   font-family: "Open Sans", Arial, sans-serif;
   font-size: 24px;
-  padding: 12px;
-  border-radius: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  padding-left: 4px;
+  padding-top: 4px;
+  padding-right: 0px;
   padding-bottom: 0px;
+  margin-left: 8px;
+  margin-top: 8px;
+  margin-right: 8px;
+  margin-bottom: 0px;
   display: inline-block;
 }
 
@@ -76,4 +84,37 @@
   padding: 12px;
   padding-bottom: 0px;
   display: inline-block;
+}
+
+.user-icon-button {
+  background-color: transparent;
+  color: black;
+  border: none;
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 24px;
+  padding: 12px;
+  padding-bottom: 0px;
+  display: inline-block;
+}
+
+.sign-out-button {
+  width: 160px;
+  height: 40px;
+  background-color: #00437B;
+  color: white;
+  border: none;
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 100;
+  margin: 8px;
+  position: absolute;
+  bottom: 0;
+  left: 62px;
+}
+
+.user-dropdown {
+  width: 300px;
+  height: 300px;
+  background-color: white;
+  box-shadow: 2px 2px 8px rgba(0,0,0,.2);
 }

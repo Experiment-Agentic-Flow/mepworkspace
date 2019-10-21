@@ -20,8 +20,20 @@
         </div>
       </div>
       <div class="col">
-        <div class="account float-right">
-          <i class="ticons ticons-account_circle" title="Sign out" i18n-title="Sign out@@Sign_out" (click)="signOut()"></i>
+        <div class="float-right">
+          <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle user-icon-button" type="button" id="userDropDownButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <!--<i class="ticons ticons-account_circle" title="Sign out" i18n-title="Sign out@@Sign_out" (click)="signOut()"></i>-->
+                <i class="ticons ticons-account_circle" title="Sign out" i18n-title="Sign out@@Sign_out"></i>
+            </button>
+            <div class="dropdown-menu user-dropdown" aria-labelledby="userDropDownButton">
+                <!--<i class="ticons ticons-account_circle float-right" title="Sign out" i18n-title="Sign out@@Sign_out"></i>
+                <a class="dropdown-item" href="#">Action</a>
+                <a class="dropdown-item" href="#">Another action</a>
+                <a class="dropdown-item" href="#">Something else here</a>-->
+                <button class="sign-out-button" type="button" (click)="signOut()">SIGN OUT</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -30,7 +42,8 @@
         <div *ngIf="isMenuExpanded"><img src="../assets/images/default-company.png"/></div>
         <!-- <nav-menu></nav-menu> -->
         <div *ngFor="let item of menuItems">
-          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}" (click)="clickMenu(item.text)">
+          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}" (click)="clickMenu(item.text)"
+                [title]="isMenuExpanded ? '' : item.text">
             <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
             <div class="menu-link">{{item.text}}</div>
           </div>
