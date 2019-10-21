@@ -186,7 +186,7 @@ export class FiltersComponent implements OnInit {
       util.dropdownContent
     ).classList;
     const startsWith = items.some(a =>
-      a.name.toUpperCase().contains(event.event.target.value.toUpperCase())
+      a.name.toUpperCase().includes(event.event.target.value.toUpperCase())
     );
 
     if (startsWith) {
@@ -212,7 +212,7 @@ export class FiltersComponent implements OnInit {
       util.dropdownContent
     ).classList;
     const startsWith = Array.from(this.diametersSet).some(a =>
-      a.value.contains(event.event.target.value.toUpperCase())
+      a.value.includes(event.event.target.value.toUpperCase())
     );
 
     if (startsWith) {
