@@ -30,7 +30,7 @@
     ></dx-select-box>
   </div>
 </div>
-<div class="dx-field" *ngIf="isFitting">
+<div class="dx-field" *ngIf="isFitting && currentFitting">
   <div
     class="dx-field-label"
     [ngClass]="{ 'text-disabled': categories.length === 1 }"
@@ -46,9 +46,9 @@
       [disabled]="categories.length === 1"
       [dataSource]="categories"
       displayExpr="name"
-      valueExpr="name"
+      valueExpr="id"
       noDataText="No results"
-      [value]="currentFitting.name"
+      [value]="currentFitting.id"
       [searchMode]="searchModeOption"
       searchExpr="name"
       [searchTimeout]="searchTimeoutOption"

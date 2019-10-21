@@ -2,9 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Store } from '@ngrx/store';
+import { Store, select } from '@ngrx/store';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
 
@@ -25,7 +24,8 @@ export class FiltersComponent implements OnInit {
   @ViewChild('discipline', { static: false })
   disciplineDropdown: DxSelectBoxComponent;
 
-  categories: FilterItem[] = [];
+  categories = new Array<FilterItem>();
+
   disciplines: FilterItem[] = [];
   searchModeOption = 'startsWith';
   searchExprOption = 'name';
@@ -42,30 +42,28 @@ export class FiltersComponent implements OnInit {
   noResults = 'noResults';
   disciplineLabel = 'Filters.discipline';
   fittings = 'Filters.fittings';
-  isFitting: boolean;
+  isFitting = true;
   constructor(
-    private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
-    private readonly utilsService: util.UtilsService,
-    private readonly translateService: TranslateService
+    private readonly filtersStore: Store<fromESShellReducer.FiltersState>
   ) {}
 
   ngOnInit() {
-    if (UserConfig.category === 'Flowpath') {
-      this.categories = this.utilsService.addPipesCategories();
-      this.isFitting = false;
-    } else {
-      this.categories = this.utilsService.addFittingsCategories();
-      this.isFitting = true;
-    }
+    this.filtersStore.dispatch(fromESShellAction.initiliazeFilters());
 
-    if (this.categories && this.categories.length > 0) {
-      this.currentFitting = this.categories[0];
-      this.categories.forEach(category => {
-        this.translateService
-          .get(category.name)
-          .subscribe((res: string) => (category.name = res));
+    this.filtersStore
+      .pipe(select(fromESShellReducer.getFittings))
+      .subscribe(data => {
+        if (data.fittingsList && data.fitting) {
+          this.categories = data.fittingsList;
+          this.currentFitting =
+            this.categories.find(f => f.id === data.fitting) ||
+            this.categories[0];
+
+          if (UserConfig.pipesCategory === data.fitting) {
+            this.isFitting = false;
+          }
+        }
       });
-    }
 
     if (util.disciplines && util.disciplines.length > 0) {
       this.disciplines = util.disciplines;
@@ -193,9 +191,9 @@ export class FiltersComponent implements OnInit {
    * Resets search text on close dropdown discipline
    */
   resetSearchTextOnCloseDropdownDiscipline() {
-    if (this.disciplineDropdown.value !== this.currentDiscipline.name) {
+    if (this.disciplineDropdown.value !== this.currentDiscipline.id) {
       this.disciplineDropdown.instance.reset();
-      this.disciplineDropdown.value = this.currentDiscipline.name;
+      this.disciplineDropdown.value = this.currentDiscipline.id;
       this.disciplineDropdown.selectedItem = this.currentDiscipline;
     }
     if (this.currentDisciplineEvent) {
@@ -211,9 +209,9 @@ export class FiltersComponent implements OnInit {
    * Resets search text on close dropdown fitting
    */
   resetSearchTextOnCloseDropdownFitting() {
-    if (this.fittingDropdown.value !== this.currentFitting.name) {
+    if (this.fittingDropdown.value !== this.currentFitting.id) {
       this.fittingDropdown.instance.reset();
-      this.fittingDropdown.value = this.currentFitting.name;
+      this.fittingDropdown.value = this.currentFitting.id;
       this.fittingDropdown.selectedItem = this.currentFitting;
     }
     if (this.currentFittingEvent) {

@@ -15,19 +15,47 @@ import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
 
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { FiltersService } from '../filters/filters.service';
 
 @Injectable()
 export class ESEffects {
+  constructor(
+    private readonly actions$: Actions,
+    private readonly store$: Store<any>,
+    private readonly dataService: DataAccessMsdsService,
+    private readonly utilService: UtilsService,
+    private readonly filtersService: FiltersService
+  ) {}
+
+  /**
+   * Load categories$ of pseffects
+   */
+  loadFittingsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.initiliazeFilters),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.filtersService.loadCategories().pipe(
+          map(categoriesQueryResult =>
+            actions.loadFittingsSuccess({
+              fittingsList: categoriesQueryResult.categories,
+              newFitting: categoriesQueryResult.defaultFitting
+            })
+          )
+        )
+      )
+    )
+  );
+
   /**
    * Load manufacturers effect
    */
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
+        actions.loadFittingsSuccess,
         actions.changeFitting,
-        actions.changeDiscipline,
-        actions.InitiliazeTreeView
+        actions.changeDiscipline
       ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
@@ -57,9 +85,9 @@ export class ESEffects {
   treeViewShowLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
+        actions.loadFittingsSuccess,
         actions.changeFitting,
-        actions.changeDiscipline,
-        actions.InitiliazeTreeView
+        actions.changeDiscipline
       ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       map(([action, store]) => {
@@ -168,23 +196,17 @@ export class ESEffects {
    */
   loadSelectablePropertiesHeader$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.changeFitting),
+      ofType(actions.loadFittingsSuccess, actions.changeFitting),
       map(action => {
         return actions.loadSelectablePropertiesHeaderSuccess({
-          selectablePropertiesHeader:
-            UserConfig.category === 'Flowpath'
-              ? pipeCategories.get(action.newFitting)
-              : categories.get(action.newFitting)
+          selectablePropertiesHeader: pipeCategories.get(action.newFitting)
+            ? pipeCategories.get(action.newFitting)
+            : categories.get(action.newFitting)
+            ? categories.get(action.newFitting)
+            : categories[0]
         });
       }),
       catchError(err => of(actions.LoadFail({ newError: err })))
     )
   );
-
-  constructor(
-    private readonly actions$: Actions,
-    private readonly store$: Store<any>,
-    private readonly dataService: DataAccessMsdsService,
-    private readonly utilService: UtilsService
-  ) {}
 }

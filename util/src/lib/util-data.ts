@@ -64,26 +64,7 @@ export const categories: Map<string, Property[]> = new Map([
       }
     ]
   ],
-  [
-    'bend_to_check_error',
-    [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      },
-      {
-        propertyName: 'Diameter2Description',
-        translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
-      }
-    ]
-  ],
+
   [
     'connection',
     [

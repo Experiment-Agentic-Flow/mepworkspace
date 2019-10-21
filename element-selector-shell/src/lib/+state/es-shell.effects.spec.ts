@@ -16,6 +16,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/nx';
 import { using } from 'jasmine-test-cases';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('ESEfects', () => {
   let esEffects: ESEffects;
@@ -85,13 +86,18 @@ describe('ESEfects', () => {
       imports: [
         HttpClientTestingModule,
         NxModule.forRoot(),
-        EffectsModule.forRoot([])
+        EffectsModule.forRoot([]),
+        TranslateModule.forRoot()
       ],
       providers: [
         ESEffects,
         UtilsService,
         provideMockStore({ initialState }),
-        provideMockActions(() => actions$)
+        provideMockActions(() => actions$),
+        {
+          provide: 'msdsApiUrl',
+          useValue: ''
+        }
       ]
     });
     esEffects = TestBed.get(ESEffects);
@@ -109,7 +115,13 @@ describe('ESEfects', () => {
         actions.loadManufacturersSuccess(loadManufacturersEmptyResult)
       ],
       [
-        actions.InitiliazeTreeView(),
+        actions.loadFittingsSuccess({
+          fittingsList: [
+            { id: 'bend', name: 'Bend' },
+            { id: 'doubleTee', name: 'Double tee' }
+          ],
+          newFitting: 'bend'
+        }),
         [],
         actions.loadManufacturersSuccess(loadManufacturersEmptyResult)
       ],
@@ -158,7 +170,15 @@ describe('ESEfects', () => {
 
   using
     .cases(
-      [actions.InitiliazeTreeView()],
+      [
+        actions.loadFittingsSuccess({
+          fittingsList: [
+            { id: 'bend', name: 'Bend' },
+            { id: 'doubleTee', name: 'Double tee' }
+          ],
+          newFitting: 'bend'
+        })
+      ],
       [actions.changeFitting({ newFitting: 'test' })],
       [actions.changeDiscipline({ newDiscipline: 'test' })]
     )
