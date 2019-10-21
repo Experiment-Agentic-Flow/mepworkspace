@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders, Type } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FooterComponent } from './components/footer/footer.component';
 import { HeaderComponent } from './components/header/header.component';
@@ -13,7 +13,12 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { IssueController } from './controllers/issue-controller';
+import { EffectsModule } from '@ngrx/effects';
+import { IssueUIEffects } from './+state/issue-ui.effects';
+import { StoreModule } from '@ngrx/store';
+import { reducerIssueUI } from './+state/issue-ui.reducers';
+import { LocalTranslateLoader } from './services/local-translate-loader';
 
 @NgModule({
   imports: [
@@ -21,20 +26,48 @@ import { TranslateHttpLoader } from '@ngx-translate/http-loader';
     DxButtonModule,
     DxDataGridModule,
     HttpClientModule,
+    EffectsModule.forFeature([IssueUIEffects]),
+    StoreModule.forFeature('IssueUi', reducerIssueUI),
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
-        useFactory: HttpLoaderFactory,
-        deps: [HttpClient]
+        useFactory: LocalTranslateLoaderFactory,
+        deps: []
       }
     })
   ],
   declarations: [FooterComponent, HeaderComponent, IssueOverviewComponent, IssueUiComponent],
   exports: [IssueUiComponent]
 })
+export class SharedIssueUiModule {
+  /**
+   * Creates the issue-ui module
+   * @param issueController IssueController to use for callbacks
+   * @param includeNgrxRootModules Should the root ngrx StoreModule and EffectsModule be included in the result
+   * @returns ModuleWithProviders array with the SharedIssueUiModule and optionally the ngrx store/effects root module
+   */
+  public static forRoot(issueController: Type<IssueController>, includeNgrxRootModules: boolean): ModuleWithProviders[] {
+    return includeNgrxRootModules ?
+      [EffectsModule.forRoot([]),
+      StoreModule.forRoot({}, {
+        runtimeChecks: {
+          strictStateImmutability: true,
+          strictActionImmutability: true,
+          strictStateSerializability: true,
+          strictActionSerializability: true,
+        }
+      }),
+      {
+        ngModule: SharedIssueUiModule,
+        providers: [{provide: IssueController , useClass: issueController}]
+      }] :
+      [{
+        ngModule: SharedIssueUiModule,
+        providers: [{provide: IssueController , useClass: issueController}]
+      }];
+  }
+}
 
-export class SharedIssueUiModule {}
-
-export function HttpLoaderFactory(http: HttpClient): TranslateHttpLoader {
-  return new TranslateHttpLoader(http, 'assets/i18n/', '.json');
+export function LocalTranslateLoaderFactory(): LocalTranslateLoader {
+  return new LocalTranslateLoader();
 }

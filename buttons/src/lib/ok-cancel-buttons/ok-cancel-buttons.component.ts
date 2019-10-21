@@ -26,7 +26,7 @@ export class OkCancelButtonsComponent implements OnInit {
     if (UserConfig.trimbleId) {
       this.primaryButtonTextName = 'edit';
     } else {
-      if (UserConfig.category === 'Flowpath') {
+      if (UserConfig.category === UserConfig.pipesCategory) {
         this.primaryButtonTextName = 'draw';
       } else {
         this.primaryButtonTextName = 'place';
