@@ -58,11 +58,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.showDisabledMcaaLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe
       (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
-        if (this.isExistingEstimate || !(mcaaLaborFeatureFlag)) { // only show warning on create estimate when mcaa feature flag is enabled
-          return false;
-        }
 
-        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired) {
+        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate) {
           return true;
         }
 

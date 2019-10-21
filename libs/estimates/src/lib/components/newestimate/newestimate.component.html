@@ -36,10 +36,10 @@
     <dxi-item dataField="laborUnits" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Labor Units'}"
       [editorOptions]="{ items: allowedLaborUnits$ | async }">
     </dxi-item>
-
+    <!--[visible]="showDisabledMcaaLabor$ | async"-->
     <dxi-item #mcaaExpiredWarning data-test="mcaa-expired-warning" id="mcaaExpiredWarning" [visible]="showDisabledMcaaLabor$ | async">
       <dxo-label [visible]="false"></dxo-label>
-      <div id="mcaaTokenExpired" class="mcaa-expired dx-widget" data-test="mcaa-token-expired">
+      <div *dxTemplate id="mcaaTokenExpired" class="mcaa-expired dx-widget" data-test="mcaa-token-expired">
         MCAA Token expired. Click <a class="mcaa-link" id="mcaa-link" routerLink="/mcaaauthentication">here</a> to update token.
       </div>
     </dxi-item>
