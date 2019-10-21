@@ -1,3 +1,152 @@
-<div class="dx-fieldset">
-  <div id="webgl-viewer-comp" class="component-view w-100" #viewerParent></div>
+<div class="dx-fieldset list-height details-container">
+  <div class="selected-label">
+    <label>{{ 'selected valve' | translate }}</label>
+  </div>
+  <dx-tab-panel
+    #tabPanel
+    class="tab-panel"
+    height="100%"
+    [dataSource]="tabs"
+    [selectedIndex]="0"
+    [loop]="false"
+    [animationEnabled]="false"
+    [swipeEnabled]="false"
+  >
+    <div *dxTemplate="let tab of 'title'" class="tab-title">
+      <span>{{ tab.name | translate }}</span>
+    </div>
+
+    <div *dxTemplate="let tab of 'item'">
+      <div class="row prod-container">
+        <div *ngIf="entity" class="container-width">
+          <div class="row border-b-1 no-margin">
+            <div class="col-12">
+              <div
+                class="tab-content div-img-wrap"
+                id="myTabContent"
+                draggable="false"
+              >
+                <table class="wrapper">
+                  <tr [hidden]="!showImage" role="tabpanel">
+                    <td
+                      id="component-image"
+                      class="selectDisable"
+                      draggable="false"
+                    >
+                      <div class="img-div">
+                        <img
+                          draggable="false"
+                          class="component-view"
+                          alt="{{ entity.id }}"
+                          [src]="entity.image"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr [hidden]="showImage" role="tabpanel">
+                    <td>
+                      <div
+                        id="webgl-viewer-comp"
+                        class="component-view w-100"
+                        #viewerParent
+                      ></div>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="row no-margin properties-div">
+            <div class="col-12 ">
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'type' | translate }}
+                </div>
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  placement="left"
+                >
+                  {{ entity.category }}
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'manufacturer' | translate }}
+                </div>
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  placement="left"
+                >
+                  {{ entity.manufacturerName }}
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'article number' | translate }}
+                </div>
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  placement="left"
+                >
+                  {{ entity.articleNumber }}
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'gtin' | translate }}
+                </div>
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  placement="left"
+                >
+                  {{ entity.gtin }}
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-sm-12 col-md-6 label-text property-line-height">
+                  {{ 'pressure stage' | translate }}
+                </div>
+                <div class="col-sm-12 col-md-6 property-line-height">
+                  {{ entity.pressureStage }}
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'temperature range' | translate }}
+                </div>
+                <div class="col-sm-12 col-md-6 property-line-height">
+                  {{ entity.minimumMediumTemperature }}&#8451; -
+                  {{ entity.maximumMediumTemperature }}&#8451;
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-sm-12 col-md-6 label-text property-line-height">
+                  {{ 'mdp at' | translate }} 20&#8451;
+                </div>
+                <div class="col-sm-12 col-md-6 property-line-height">
+                  {{ entity.maximumPressureDifference }} bar
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="!entity" class="no-selection-container">
+          <span class="no-select-text">{{
+            'select to preview' | translate
+          }}</span>
+        </div>
+      </div>
+    </div>
+  </dx-tab-panel>
 </div>
