@@ -1,18 +1,72 @@
-<dx-data-grid
-    [dataSource]="issues"
-    [showBorders]="false"
-    [allowColumnReordering]="true">
+<div class="issue-overview-container">
+  <dx-data-grid
+    #grid
+    [dataSource]="store"
+    [hoverStateEnabled]="true"
+    [allowColumnReordering]="true"
+    [allowColumnResizing]="true"
+    [selectedRowKeys]="[]"
+    (onRowPrepared)="onRowPrepared($event)"
+    (onRowDblClick)="onIssueDoubleClick($event)"
+    (selectedRowKeysChange)="onIssueClick()"
+    (onToolbarPreparing)="onToolbarPreparing($event)"
+    (onContentReady)="onContentReady($event)">
 
-    <dxi-column dataField="type" caption="" cellTemplate="issueTypeTemplate" width="30px"></dxi-column>
-    <dxi-column dataField="name" caption="Name" [groupIndex]="0" groupCellTemplate="groupTemplate"></dxi-column>
-    <dxi-column dataField="affectedEntities" [caption]="'AffectedEntities' | translate"></dxi-column>
+    <dxo-sorting
+      mode="single"
+      [ascendingText]="'Sorting_AscendingText' | translate"
+      [descendingText]="'Sorting_DescendingText' | translate"
+      [clearText]="'Sorting_ClearText' | translate">
+    </dxo-sorting>
+    <dxo-selection mode="single"></dxo-selection>
+    <dxo-grouping
+      [contextMenuEnabled]="true"
+      [texts]="{'groupByThisColumn': 'Group_GroupByThisColumn' | translate,
+              'groupContinuedMessage': 'Group_GroupContinuedMessage' | translate,
+              'groupContinuesMessage': 'Group_GroupContinuesMessage' | translate,
+              'ungroup': 'Group_Ungroup' | translate,
+              'ungroupAll': 'Group_UngroupAll' | translate}"></dxo-grouping>
+    <dxo-group-panel [visible]="true" [emptyPanelText]="'GroupPanel_EmptyPanelText' | translate"></dxo-group-panel>
+    <dxo-header-filter
+      [height]="225"
+      [width]="206"
+      [visible]="true"
+      [texts]="{'ok': 'Filter_Ok' | translate,
+              'cancel': 'Filter_Cancel' | translate,
+              'emptyValue': 'Filter_EmptyValue' | translate}">
+    </dxo-header-filter>
 
-    <div *dxTemplate="let group of 'groupTemplate'">
-        <div>{{group.value}}</div>
+    <dxi-column dataField="type" caption="" alignment="left" fixed="true" [allowResizing]="false" [allowGrouping]="false" cellTemplate="issueTypeTemplate" width="30px">
+      <dxo-header-filter [dataSource]="typeHeaderFilters"></dxo-header-filter>
+    </dxi-column>
+    <dxi-column dataField="name" [caption]="'Column_Name' | translate" [groupIndex]="0"></dxi-column>
+    <dxi-column dataField="affectedEntities" [caption]="'Column_AffectedEntities' | translate"></dxi-column>
+
+    <div *dxTemplate="let item of 'GroupedOnTemplate'">
+      <div class="grouped-on-label" *ngIf="isGrouped">{{ 'GroupPanel_GroupOnLabel' | translate}}</div>
     </div>
+
     <div *dxTemplate="let issueType of 'issueTypeTemplate'">
-      <i *ngIf="issueType.value == 1" class="fa fa-times-circle"></i>
-      <i *ngIf="issueType.value == 2" class="fa fa-exclamation-triangle"></i>
-      <i *ngIf="issueType.value ==3" class="fa fa-info-circle"></i>
+      <div *ngIf="issueType.value == 1" class="icon-issue icon-issue-error"></div>
+      <div *ngIf="issueType.value == 2" class="icon-issue icon-issue-warning"></div>
+      <div *ngIf="issueType.value == 3" class="icon-issue icon-issue-info"></div>
+    </div>
+  </dx-data-grid>
+  <div class="extended-info-container">
+    <div class="extended-info-title" (click)="onExtendedInfoClick()">
+      <span
+      [ngClass]="{
+        'icon-expanded-arrow': showExtendedInformation,
+        'icon-collapsed-arrow': !showExtendedInformation,
+        'icon': true}"></span>
+      {{'ExtendedInfo_Title' | translate}}
+    </div>
+    <div [ngStyle]="{'display': showExtendedInformation ? 'block' : 'none' }" class="extended-info-box">
+      <ng-template [ngIf]="grid.selectedRowKeys.length == 0">{{ 'ExtendedInfo_NoIssueSelected' | translate}}</ng-template>
+      <ng-template [ngIf]="grid.selectedRowKeys.length > 0">
+        <strong>{{'ExtendedInfo_LongName' | translate}}:</strong> {{grid.instance.getSelectedRowsData()[0].longName}}<br />
+        <strong>{{'ExtendedInfo_Description' | translate}}:</strong> {{grid.instance.getSelectedRowsData()[0].description}}
+      </ng-template>
+    </div>
   </div>
-</dx-data-grid>
+</div>
