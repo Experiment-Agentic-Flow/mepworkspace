@@ -12,7 +12,7 @@ describe('CreateComponent', () => {
   let component: CreateComponent;
   let fixture: ComponentFixture<CreateComponent>;
   let estimateFacadeStub: EstimatesFacade;
- 
+
       estimateFacadeStub = <any>{
         get searchItemStatus$() {return of (false);},
         setEstimateCreatePopupVisibleStatus: () => {}

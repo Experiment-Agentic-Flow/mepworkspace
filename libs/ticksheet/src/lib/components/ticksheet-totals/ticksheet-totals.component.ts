@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { TakeoffFacade } from '@hcworkspace/persist';
+import { TakeoffFacade, EstimatesFacade, Currency } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-ticksheet-totals',
@@ -7,14 +7,11 @@ import { TakeoffFacade } from '@hcworkspace/persist';
   styleUrls: ['./ticksheet-totals.component.css']
 })
 export class TicksheetTotalsComponent implements OnInit {
-
   @Input() align;
   footerPriceTotal$ = this.takeoffFacade.footerPriceTotal$;
   footerLaborTotal$ = this.takeoffFacade.footerLaborTotal$;
+  currency$ = this.estimateFacade.currency$;
+  constructor(private takeoffFacade: TakeoffFacade, private estimateFacade: EstimatesFacade) {}
 
-  constructor(private takeoffFacade: TakeoffFacade) { }
-
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }
