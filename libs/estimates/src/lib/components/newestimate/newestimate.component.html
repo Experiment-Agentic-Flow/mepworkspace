@@ -37,6 +37,13 @@
       [editorOptions]="{ items: allowedLaborUnits$ | async }">
     </dxi-item>
 
+    <dxi-item #mcaaExpiredWarning data-test="mcaa-expired-warning" id="mcaaExpiredWarning" [visible]="showDisabledMcaaLabor$ | async">
+      <dxo-label [visible]="false"></dxo-label>
+      <div id="mcaaTokenExpired" class="mcaa-expired dx-widget" data-test="mcaa-token-expired">
+        MCAA Token expired. Click <a class="mcaa-link" id="mcaa-link" routerLink="/mcaaauthentication">here</a> to update token.
+      </div>
+    </dxi-item>
+
     <dxi-item dataField="measurementSystem" cssClass="form-row" editorType="dxRadioGroup"
       [editorOptions]="{ items: uoms, layout:'vertical'}" [label]="{text: 'Measurement Units'}">
       <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
