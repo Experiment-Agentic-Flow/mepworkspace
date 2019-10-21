@@ -123,7 +123,6 @@ describe('ElementSelectorShellComponent', () => {
 
   it('check if there is content or not', () => {
     spyOn((component as any).storeTrimbleId, 'pipe').and.returnValue(of(null));
-    spyOn(component as any, 'serializeOutputData').and.callFake(() => {});
 
     component.ngOnInit();
 
