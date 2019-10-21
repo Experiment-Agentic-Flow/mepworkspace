@@ -23,6 +23,7 @@ import { EstimatesResolverService } from './services/estimates-resolver.service'
 import { UserResolverService } from './services/user-resolver.service';
 import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const estimatesRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard],
@@ -46,7 +47,8 @@ export const estimatesRoutes: Route[] = [
     }),
     EffectsModule.forFeature([EstimatesEffects]),
     DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    FeatureToggleModule
   ],
   declarations: [
     EstimatesComponent, CreateComponent, EstimatesnavComponent,

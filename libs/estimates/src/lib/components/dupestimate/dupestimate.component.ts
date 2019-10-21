@@ -1,8 +1,11 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy } from '@angular/core';
-import { DuplicateEstimateViewModel, EstimatesFacade, Estimate } from '@hcworkspace/persist';
+import { DuplicateEstimateViewModel, EstimatesFacade, Estimate, AuthFacade, LicenseFacade, McaaAuthDetails } from '@hcworkspace/persist';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take, map } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
+import { BehaviorSubject, Subscription, Observable, combineLatest } from 'rxjs';
+import { Router } from '@angular/router';
+
 @Component({
   selector: 'mep-dupestimate',
   templateUrl: './dupestimate.component.html',
@@ -16,9 +19,15 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   @Input() model: DuplicateEstimateViewModel;
   @Output() duplicateComplete: EventEmitter<DuplicateEstimateViewModel> = new EventEmitter();
 
-  constructor(private estimateFacade: EstimatesFacade) {
+  mcaaAuthDetails$: Observable<McaaAuthDetails>;
+  disableLabor$: Observable<boolean>;
+
+  constructor(private estimateFacade: EstimatesFacade, private router: Router, private licenseFacade: LicenseFacade, authFacade: AuthFacade) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
+
+    this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
+    this.disableLabor$ = new BehaviorSubject(false);
   }
 
   ngOnInit() {
@@ -28,7 +37,22 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       this.estimates = data;
     });
 
+    this.disableLabor$ = combineLatest(this.licenseFacade.featureMCAALabor$, this.mcaaAuthDetails$).pipe(
+      map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
+        return mcaaLaborFeatureFlag && (mcaaAuthDetails.mcaaToken === undefined || mcaaAuthDetails.mcaaTokenExpired);
+      }));
+
+    this.disableLabor$.pipe(
+      take(1)
+    ).subscribe(disableLabor => {
+      this.model.laborColumn = !disableLabor;
+    });
+
     this.spyDuplicateEstimatePopupVisible();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
   onFormSubmit(e) {
@@ -40,7 +64,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       this.duplicateComplete.emit(copy);
     }
   }
-  
+
   validateCallBackEstimateNameNotTaken(e) {
     e.isValid = true;
     const selectedJobIndex = this.estimates.findIndex(
@@ -72,18 +96,18 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
   spyDuplicateEstimatePopupVisible() {
     this.estimateFacade.estimateDuplicatePopupVisibleStatus$.pipe(
-    watch('Duplicate Estimate Popup Visible', 500),
-    takeWhile(() => this.alive)
-  ).subscribe(duplicateEstimatePopupVisible => {
-    if (duplicateEstimatePopupVisible) {
-      setTimeout(() => {
-        this.nameTextBoxInstance.instance.focus();
-      }, 1000);
-    }
-  })
-}
+      watch('Duplicate Estimate Popup Visible', 500),
+      takeWhile(() => this.alive)
+    ).subscribe(duplicateEstimatePopupVisible => {
+      if (duplicateEstimatePopupVisible) {
+        setTimeout(() => {
+          this.nameTextBoxInstance.instance.focus();
+        }, 1000);
+      }
+    })
+  }
 
-  ngOnDestroy() {
-    this.alive = false;
+  updateMcaaToken() {
+    this.router.navigate(['/mcaaauthentication']);
   }
 }

@@ -1,45 +1,44 @@
 <form (submit)="onFormSubmit($event)" id="formDuplicate">
-
-  <dx-form #duplicateForm [formData]="model" [showColonAfterLabel]="false" labelLocation="top"
-    [showValidationSummary]="true">
-
+  <dx-form #duplicateForm [formData]="model" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true">
     <dxi-item dataField="originalId" [visible]="false" validationGroup="estimateData">
       <dxo-label [visible]="false"></dxo-label>
     </dxi-item>
 
     <dxi-item dataField="name" cssClass="form-row" [label]="{text: 'Job Name'}" id="txtEstimateName" #nameTextBox>
       <dxi-validation-rule type="required" message="job name is required"></dxi-validation-rule>
-      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateNameNotTaken" message="This is in use.  Enter a unique Estimate name.">
+      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateNameNotTaken"
+        message="This is in use. Enter a unique Estimate name.">
       </dxi-validation-rule>
     </dxi-item>
 
     <dxi-item dataField="estimateid" cssClass="form-row" [label]="{text: 'Estimate ID'}"
-    [editorOptions]="{ placeholder: 'ID number for job (optional)' }">
-    <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken"
-      message="This is in use.  Enter a unique Estimate ID.">
-    </dxi-validation-rule>
-  </dxi-item>
+      [editorOptions]="{ placeholder: 'ID number for job (optional)' }">
+      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken"
+        message="This is in use. Enter a unique Estimate ID.">
+      </dxi-validation-rule>
+    </dxi-item>
 
     <dxi-item itemType="group" caption="What to copy">
-
       <dxi-item itemType="simple" dataField="systems" editorType="dxCheckBox" cssClass="form-row"
         [editorOptions]="{ text: 'Systems' }">
-        <dxo-label [visible]="false">
-        </dxo-label>
+        <dxo-label [visible]="false"></dxo-label>
       </dxi-item>
 
       <dxi-item itemType="simple" dataField="closeout" editorType="dxCheckBox" cssClass="form-row"
         [editorOptions]="{ text: 'Closeout information' }">
-        <dxo-label [visible]="false">
-        </dxo-label>
+        <dxo-label [visible]="false"></dxo-label>
       </dxi-item>
 
       <dxi-item itemType="simple" dataField="laborColumn" editorType="dxCheckBox" cssClass="form-row"
-        [editorOptions]="{ text: 'Labor Units'}">
-        <dxo-label [visible]="false">
-        </dxo-label>
+        [editorOptions]="{ text: 'Labor Units', disabled: disableLabor$ | async }">
+        <dxo-label [visible]="false"></dxo-label>
       </dxi-item>
-
+      <dxi-item name="laborDisabledLabel" [visible]="disableLabor$ | async">
+        <dxo-label [visible]="false"></dxo-label>
+        <div class="mcaa-expired" data-test="mcaa-token-expired">
+          Unable to copy MCAA labor units due to expired MCAA token. Click <a class="mcaaLink" (click)="updateMcaaToken()">here</a> to update.
+        </div>
+      </dxi-item>
     </dxi-item>
 
     <dx-validation-summary id="summary" validationGroup="estimateData"></dx-validation-summary>
@@ -55,5 +54,4 @@
       </dx-button>
     </div>
   </div>
-
 </form>
