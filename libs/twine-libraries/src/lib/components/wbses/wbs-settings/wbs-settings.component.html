@@ -4,7 +4,7 @@
     <h1 id="wbsTypeName" style="font-size: 20px; margin-left: -6px">
       <text-input #wbsTypeNameInput [id]="'name-'" [textInput]="name" bind-placeHolder="'Enter a name...'"
         i18n-bind-placeHolder="Placeholder for Header Name@@WbsSettingsComponent_WbsNamePlaceholder"
-        [isCssMedium]="true" [maxLength]="consts.maxLengths.WbsName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
+        [isCssMedium]="true" [maxLength]="consts.maxLength.wbsHierarchyName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
         [escapeKeyReverts]="true" (editingComplete)="changeName()" [restoreFocusOnError]="false">
       </text-input>
     </h1>
@@ -71,7 +71,7 @@
           i18n="WBS Hierarchy Levels Label@@WbsSettingsComponent_WBS Hierarchy Levels">WBS
           Hierarchy Levels</label>
         <div class="total-hierarchy">Total Number of Hierarchies</div>
-        <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="durationLogic" [minimumValue]="1"
+        <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="durationLogic" [minimumValue]="1" [maximumValue]="consts.maxLengths.numberOfHierarchyLevels"
           minusButtonDisabled="true" plusButtonDisabled="true" inputDisabled="true" style="width:70%;opacity:0.5;">
         </plusminus-text-input>
       </div>
