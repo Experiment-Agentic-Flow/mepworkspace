@@ -66,7 +66,6 @@ export class UserConfig {
       this.systemTypes = undefined;
       this.category = undefined;
     }
-
     return this.resultBoundObjectName;
   }
 }
