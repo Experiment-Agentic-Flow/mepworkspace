@@ -43,6 +43,7 @@
             i18n-bind-placeHolder="Placeholder for name@@UnitsRowContainerComponent_NamePlaceholder"
             [isCssMedium]="true"
             [backgroundColor]="getColor"
+            (editingComplete)="applyNameChanges()"
             [maxLength]="consts.maxLengths.name + 1"
             [cssBorderBottom]="borderBottom"
             [disabled]="isDisabled || (units?.unitHasError && !units?.nameLogic?.hasError)"
@@ -68,6 +69,7 @@
               textAlign="left"
               setArrowDropdownIconColor="#767373"
               [cssBorderBottom]="borderBottom"
+              (onSelected)="onChangeType($event, units)"
             >
             </combo-box>
           </div>
@@ -81,7 +83,7 @@
               [isSelected]="true"
               [selectedValue]="systems[0].id"
               [includeMagicLabel]="false"
-              bind-placeHolder="'Select a type...'"
+              bind-placeHolder="'Select a system...'"
               icon="wizard:chevrondown"
               [itemListWidth]="'590px'"
               [changeStyle]="true"
@@ -91,6 +93,7 @@
               textAlign="left"
               setArrowDropdownIconColor="#767373"
               [cssBorderBottom]="borderBottom"
+              (onSelected)="onChangeSystem($event, units)"
             >
             </combo-box>
           </div>

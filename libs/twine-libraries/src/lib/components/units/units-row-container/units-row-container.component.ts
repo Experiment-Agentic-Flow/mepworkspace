@@ -6,6 +6,7 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { EditingUnitRow } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
 import { UnitsFacade } from '@hcworkspace/twine-persist';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -68,44 +69,42 @@ export class UnitsRowContainerComponent implements OnInit {
     return available;
   }
 
-  validateChanges(): boolean {
-    if (this.units.unitLogic.hasError) {
-      return false;
-    }
-
-    if (this.units.unitLogic.value == undefined) return false;
-    const name = this.units.unitLogic.value.trim();
-    if (name.length == 0) return false;
-    return true;
-  }
-
   applyNameChanges() {
     this.saveOrUpdate();
   }
 
   saveOrUpdate() {
-    if (!this.validateChanges()) {
-      return;
-    }
     if (this.units.isNewUnit) {
       const unitDto = this.units.toUnitVM().toDto();
-      if (this.units.unitLogic.value) {
-        const unit = this.units.unitLogic.value.trim();
-
-        unitDto.unit = unit;
-      }
-      if (this.units.nameLogic.value) {
-        const name = this.units.nameLogic.value.trim();
-
-        unitDto.name = name;
-      }
+      unitDto.unit = this.units.unitText;
       unitDto.unitSystemId = this.systems[0].id.toString();
       unitDto.unitTypeId = this.types[0].id.toString();
+
       if (unitDto.unit) {
         this.unitsFacade.createUnit(unitDto);
       }
     } else {
-      //TODO: Update units
+      this.applyChanges(this.units);
+    }
+  }
+
+  applyChanges(unit: EditingUnitRow) {
+    const patch = new JsonPatch();
+
+    if (unit.unitLogic.dirty) {
+      patch.replace('unit', unit.unitText);
+    }
+
+    if (unit.nameLogic.dirty) {
+      patch.replace('name', unit.name);
+    }
+
+    if (unit.aliasesLogic.dirty) {
+      patch.replace('aliases', unit.aliasesLogic.value);
+    }
+
+    if (patch.items.length > 0) {
+      this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
     }
   }
 
@@ -126,6 +125,7 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateUnitKey(): boolean {
+    this.units.dirty = true;
     if (this.units.unitLogic.value.length > this.consts.maxLengths.unit) {
       this.units.unitLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.units.unitLogic.errorArgs = { maxLength: this.consts.maxLengths.unit };
@@ -152,6 +152,7 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
+    this.units.dirty = true;
     if (this.units.nameLogic.value.length > this.consts.maxLengths.name) {
       this.units.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.units.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.name };
@@ -171,6 +172,26 @@ export class UnitsRowContainerComponent implements OnInit {
     }
     if (this.units.unitHasError) {
       return false;
+    }
+  }
+
+  onChangeType(type: MockUnitTypes, unit: EditingUnitRow) {
+    const patch = new JsonPatch();
+    if (type) {
+      patch.replace('unitTypeId', type.id);
+    }
+    if (patch.items.length > 0) {
+      this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
+    }
+  }
+
+  onChangeSystem(system: MockUnitSystems, unit: EditingUnitRow) {
+    const patch = new JsonPatch();
+    if (system) {
+      patch.replace('unitSystemId', system.id);
+    }
+    if (patch.items.length > 0) {
+      this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
     }
   }
 }

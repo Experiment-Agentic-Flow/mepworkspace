@@ -18,6 +18,11 @@ export class UnitsComponent implements OnInit {
   constructor(public unitsFacade: UnitsFacade) {}
 
   ngOnInit() {
+    this.unitsFacade.createdId$.subscribe(createdId => {
+      if (createdId) {
+        this.allUnits.map(au => (au.unit.id = createdId.toString()));
+      }
+    });
     this.setBreadcrumbs('UNITS TABLE');
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
@@ -31,7 +36,7 @@ export class UnitsComponent implements OnInit {
   addLevel() {
     if (!this.hasUnitError) {
       var unit = new UnitVM();
-      let unitRow = EditingUnitRow.fromunitVM(unit);
+      let unitRow = EditingUnitRow.fromUnitVM(unit);
       this.allUnits.push(unitRow);
 
       setTimeout(() => {
