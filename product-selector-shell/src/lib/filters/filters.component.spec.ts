@@ -34,8 +34,6 @@ describe('FiltersComponent', () => {
   let fixture: ComponentFixture<FiltersComponent>;
   let inputElement: any;
 
-  const stateDisabled = 'dx-state-disabled';
-
   const testCategories: FilterItem[] = [
     { id: 'id_butterfly_valve', name: 'test_butterfly_valve' },
     { id: 'id_ball_valve', name: 'test_ball_valve' }
