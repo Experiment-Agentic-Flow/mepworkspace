@@ -22,7 +22,10 @@ import {
   DxSelectBoxModule,
   DxTextBoxModule,
   DxDataGridModule,
-  DxTagBoxModule
+  DxTagBoxModule,
+  DxTabPanelModule,
+  DxCheckBoxModule,
+  DxTemplateModule
 } from 'devextreme-angular';
 import { PsUtilModule } from '@contentselectorworkspacenew/ps/util';
 import { StoreModule } from '@ngrx/store';
@@ -57,6 +60,9 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     DxTextBoxModule,
     DxDataGridModule,
     DxTagBoxModule,
+    DxTabPanelModule,
+    DxCheckBoxModule,
+    DxTemplateModule,
     StoreModule.forFeature('Filters', reducerFilters),
     StoreModule.forFeature('Products', reduceProducts),
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
