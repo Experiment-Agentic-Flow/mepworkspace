@@ -18,7 +18,7 @@ export class UnitsFacade {
 
   constructor(private store: Store<UnitsPartialState>) {}
 
-  loadAll() {
+  loadAllUnits() {
     this.store.dispatch(new LoadUnits());
   }
 
