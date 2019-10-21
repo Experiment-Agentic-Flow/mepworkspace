@@ -16,7 +16,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../coverage/libs/shared/buttons')
+      dir: join(__dirname, '../../../coverage/libs/shared/buttons'),
+      thresholds: {
+        emitWarning: true,
+        global: {
+          statements: 92,
+          branches: 100,
+          functions: 85,
+          lines: 90
+        }
+      }
     }
   });
 };

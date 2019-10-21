@@ -1,6 +1,8 @@
 @import '../../styles/common-styles.scss';
 
 .main-container {
+  font-size: 12px;
+  font-family: 'Segoe UI';
   box-sizing: border-box;
   height: 100%;
   padding-left: 17px;
@@ -16,7 +18,10 @@
   padding-bottom: 17px;
 }
 
-::ng-deep .dx-widget {
+.dx-widget, .dx-menu-base, .dx-popup-normal {
   font-size: 12px;
   font-family: 'Segoe UI';
+
+  transition: none !important;
 }
+
