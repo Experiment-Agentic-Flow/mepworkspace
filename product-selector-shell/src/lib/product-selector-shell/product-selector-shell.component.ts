@@ -18,16 +18,11 @@ export class ProductSelectorShellComponent implements OnInit {
   secondaryButtonTextName = 'cancel';
   enablePrimaryButton = true;
   foundTrimbleId = '';
-  systemType = '';
   serializedOutput = '';
   boundObjectName: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
-  parsedValue: {
-    trimble_id: string;
-    system_type: string;
-    error_code: string;
-  };
+  parsedValue: string;
 
   constructor(
     private readonly translateService: TranslateService,
@@ -50,11 +45,10 @@ export class ProductSelectorShellComponent implements OnInit {
       .subscribe(data => {
         this.foundTrimbleId = data;
         this.enablePrimaryButton = !!this.foundTrimbleId;
-        this.parsedValue = {
+        this.parsedValue = JSON.stringify({
           trimble_id: this.foundTrimbleId,
-          system_type: this.systemType,
           error_code: null
-        };
+        });
       });
   }
 }
