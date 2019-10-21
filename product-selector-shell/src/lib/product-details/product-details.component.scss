@@ -3,3 +3,145 @@
 * {
   font-family: 'Segoe UI', 'Open Sans', sans-serif;
 }
+.list-height {
+  height: auto !important;
+}
+.details-container {
+  margin-top: 23px;
+  font-size: 12px;
+  width: calc(100% - 40px);
+  display: flex;
+  flex-direction: column;
+
+  .selected-label {
+    position: absolute;
+    z-index: 1;
+  }
+  ::ng-deep .tab-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    .dx-tabpanel-tabs {
+      width: 148px;
+      .dx-tabs {
+        background-color: $col_gray_light;
+        border: none;
+      }
+      .dx-tab {
+        padding: 0px;
+        height: 20px;
+        font-size: 12px;
+        border-top: 0.5px solid $col_gray_dev_extreme_border;
+        border-left: 0.5px solid $col_gray_dev_extreme_border;
+        border-right: 0.5px solid $col_gray_dev_extreme_border;
+        margin-left: 4px;
+      }
+      .dx-tab.dx-tab-selected {
+        background-color: $col_white;
+        color: $col_trimble_blue_mid;
+      }
+      .dx-tab-selected:after {
+        border: none;
+      }
+    }
+
+    .prod-container {
+      height: 100%;
+      flex: 1 1 auto;
+      background-color: $col_white;
+      margin: 0;
+
+      color: $col_black;
+      border: 1px solid $col_gray_1;
+
+      .container-width {
+        width: 100%;
+        .border-b-1 {
+          border-bottom: 1px solid $col_gray_1;
+        }
+
+        .no-margin {
+          margin: 0;
+        }
+
+        .div-img-wrap {
+          background-color: $col_white;
+
+          .wrapper {
+            width: 100%;
+            margin: 0;
+            margin-bottom: 10px;
+            padding: 0;
+            border: 0;
+
+            td {
+              vertical-align: middle;
+              text-align: center;
+
+              .component-view {
+                min-height: 200px;
+                min-width: 200px;
+                height: 33.39vh;
+                overflow: auto;
+                resize: vertical;
+              }
+
+              .w-100 {
+                width: 100%;
+              }
+
+              .img-div {
+                height: 33.39vh;
+              }
+            }
+          }
+        }
+        .properties-div {
+          font-size: 12px;
+          .text-overflow {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .label-text {
+            color: #7b7a86;
+          }
+          .property-line-height {
+            line-height: 20px;
+          }
+          .no-padding-right {
+            padding-right: 0;
+          }
+        }
+      }
+
+      .no-selection-container {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-left: 15px;
+        padding-right: 15px;
+        .no-select-text {
+          color: $col_gray_3;
+          font-family: Arial, 'Segoe UI', sans-serif;
+          font-size: 12px;
+          font-style: italic;
+        }
+      }
+    }
+  }
+  ::ng-deep .dx-tabpanel {
+    .dx-multiview-wrapper {
+      border: none;
+    }
+    .dx-tabs-wrapper {
+      display: flex;
+      flex-direction: row-reverse;
+    }
+  }
+  ::ng-deep .dx-tabpanel.dx-state-focused .dx-multiview-wrapper {
+    border: none;
+  }
+}

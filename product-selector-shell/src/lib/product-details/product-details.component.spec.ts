@@ -5,6 +5,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { DxTabPanelModule } from 'devextreme-angular';
+import { of } from 'rxjs/internal/observable/of';
+import { Store, StoreModule } from '@ngrx/store';
+import { TranslateModule } from '@ngx-translate/core';
+
+const storeMock = {
+  pipe() {
+    return of({
+      products: [],
+      selectedProduct: null,
+      error: null
+    });
+  },
+  dispatch() {}
+};
 
 describe('ProductDetailsComponent', () => {
   let component: ProductDetailsComponent;
@@ -13,7 +28,18 @@ describe('ProductDetailsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ProductDetailsComponent],
-      imports: [HttpClientTestingModule]
+      imports: [
+        HttpClientTestingModule,
+        DxTabPanelModule,
+        TranslateModule.forRoot({}),
+        StoreModule.forRoot({})
+      ],
+      providers: [
+        {
+          provide: Store,
+          useValue: storeMock
+        }
+      ]
     }).compileComponents();
     fixture = TestBed.createComponent(ProductDetailsComponent);
     component = fixture.componentInstance;

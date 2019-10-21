@@ -7,7 +7,10 @@ import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 // import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
 // import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esnext/TrimbimPlugin';
 // import { Observable } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+// import { HttpClient } from '@angular/common/http';
+import { Store, select } from '@ngrx/store';
+import * as fromPSState from '../+state/ps-shell.reducer';
+import { Product } from 'libs/ps/util/src/lib/models/product';
 // import { Matrix4, Vector3 } from 'three';
 @Component({
   selector: 'app-product-details',
@@ -15,9 +18,35 @@ import { HttpClient } from '@angular/common/http';
   styleUrls: ['./product-details.component.scss']
 })
 export class ProductDetailsComponent implements OnInit {
-  ngOnInit(): void {}
+  tabs = [{ name: 'image' }, { name: '3D' }];
+  showImage = true;
+  entity: Product;
 
-  constructor(private readonly httpClient: HttpClient) {}
+  ngOnInit(): void {
+    this.productsStore
+      .pipe(select(fromPSState.getSelectedProduct))
+      .subscribe(selectedProduct => {
+        this.entity = selectedProduct;
+      });
+  }
+
+  constructor(
+    private readonly productsStore: Store<fromPSState.ProductsState>
+  ) {}
+
+  /**
+   * Views image
+   */
+  viewImage(): void {
+    this.showImage = true;
+  }
+
+  /**
+   * View3s d
+   */
+  view3D(): void {
+    this.showImage = false;
+  }
 
   // viewer: WebglViewer;
   // @ViewChild('viewerParent', { static: false }) viewerParent: ElementRef;
