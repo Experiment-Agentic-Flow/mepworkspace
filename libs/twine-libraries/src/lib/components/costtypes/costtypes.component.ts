@@ -134,7 +134,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     costType.pendingDelete = false;
     this.costTypeData.remove(costType);
     this.scrollToBottom();
-
+    costType.isDeleted = true;
     this.showSnackbar("CosttypeTableComponent_CostTypeDeleted", [costType.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: costType });
   }
 
