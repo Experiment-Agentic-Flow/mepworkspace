@@ -14,7 +14,7 @@ import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.se
 import { CookieService } from 'ngx-cookie-service';
 
 
-describe('Auth Effects', () => {
+fdescribe('Auth Effects', () => {
     let actions$: Observable<any>;
     let effects: AuthEffects;
     let store: MockStore<{
@@ -46,6 +46,12 @@ describe('Auth Effects', () => {
             'isTokenValid'
         ]
     );
+
+    const mockLicenseFacade = jasmine.createSpyObj('LicenseFacade',
+    [
+        'featureMCAALabor$'
+    ]
+);
 
     const initialState = {
         auth: {
@@ -87,13 +93,14 @@ describe('Auth Effects', () => {
                 { provide: CredentialService, useFactory: () => credentialService },
                 { provide: McaaAuthService, useValue: mockMcaaAuthService },
                 { provide: CookieService, useValue: cookieServiceMock },
+                { provide: CookieService, useValue: mockLicenseFacade },
                 provideMockActions(() => actions$)
             ]
         });
         effects = TestBed.get(AuthEffects);
     });
 
-    describe('auth effects', () => {
+    describe('authLogout$ (AuthActionTypes.LOG_OUT action)', () => {
 
         it('should log out', () => {
             actions$ = of(new Logout('payload'));
@@ -107,7 +114,9 @@ describe('Auth Effects', () => {
             expect(logoutSpy).toHaveBeenCalled();
 
         });
+    });
 
+    describe('getSession$ (AuthActionTypes.GetSession action)', () => {
         it('should get a sessions', () => {
             actions$ = of(new GetSession());
             const credServiceStub = TestBed.get(CredentialService);
@@ -118,32 +127,46 @@ describe('Auth Effects', () => {
             expect(isSessionValidSpy).toHaveBeenCalled();
         });
 
-        it('should call gainsigith', () => {
+    });
+
+    describe('gainSight$ (AuthActionTypes.SessionAcquired action)', () => {
+     
+        it('should call gainsight', () => {
             actions$ = of(new SessionAcquired());
             const emissions = [];
             effects.gainSight$.subscribe((x => { emissions.push }));
         });
 
-        describe('AuthenticateMcaaToken action', () => {
 
-            it('should call setMcaaAuthCookie if mcaa token is valid', () => {
-                const authEffects = TestBed.get(AuthEffects);
-                const setMcaaAuthCookieSpy = spyOn(authEffects, 'setMcaaAuthCookie');
+    });
+    
+    describe('featureFlagsSet$ (FeatureFlagSuccess action)', () => {
+        it('should get existing MCAA token from cookie if the MCAA feature flag is set to true', () => {
+            actions$ = of(new FeatureFlagSet());
+            const emissions = [];
+            effects.gainSight$.subscribe((x => { emissions.push }));
+        });
+    });
 
-                mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
 
-                const mcaaDetails = {
-                    mcaaToken: "zzzzzzzzzzzz",
-                    mcaaLinkDate: null,
-                    mcaaTokenExpired: false
-                };
-                actions$ = of(new AuthenticateMcaaToken(mcaaDetails, true, mcaaDetails));
+    describe('authenticateMcaaToken$ (AuthenticateMcaaToken action)', () => {
+        it('should call setMcaaAuthCookie if mcaa token is valid', () => {
+            const authEffects = TestBed.get(AuthEffects);
+            const setMcaaAuthCookieSpy = spyOn(authEffects, 'setMcaaAuthCookie');
 
-                const emissions = [];
-                effects.authenticateMcaaToken$.subscribe((x => { emissions.push }));
+            mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
 
-                expect(setMcaaAuthCookieSpy).toHaveBeenCalled();
-            });
+            const mcaaDetails = {
+                mcaaToken: "zzzzzzzzzzzz",
+                mcaaLinkDate: null,
+                mcaaTokenExpired: false
+            };
+            actions$ = of(new AuthenticateMcaaToken(mcaaDetails, true, mcaaDetails));
+
+            const emissions = [];
+            effects.authenticateMcaaToken$.subscribe((x => { emissions.push }));
+
+            expect(setMcaaAuthCookieSpy).toHaveBeenCalled();
         });
     });
 });

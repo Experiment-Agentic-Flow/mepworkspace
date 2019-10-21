@@ -33,8 +33,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.credentialService.isSessionValid(authToken).subscribe(sessionToken => {
       if (sessionToken != null) {
         this.store.dispatch(new SetToken(sessionToken));
-        isAuthenticated = true;
-        this.checkMcaaAuthDetails();
+        isAuthenticated = true;     
         this.router.navigate(['']);
       }
     })
@@ -60,7 +59,6 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.credentialService.loginAuthViaTpass(code, productId).subscribe(tpaasdata => {
           if (tpaasdata) {
             this.store.dispatch(new SetToken(tpaasdata));
-            this.checkMcaaAuthDetails();
             this.router.navigate(['']);
           }
         })
@@ -71,16 +69,5 @@ export class LoginComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-
-  checkMcaaAuthDetails() {
-    const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
-
-    if (mcaaAuthDetailsAsCookieString) {
-      const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
-
-      if (mcaaAuthDetails) {
-        this.authFacade.authenticateMcaaToken(mcaaAuthDetails, true);
-      }
-    }
-  }
+  
 }
