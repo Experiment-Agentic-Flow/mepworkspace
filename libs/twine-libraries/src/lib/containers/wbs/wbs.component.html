@@ -27,7 +27,7 @@
               </primary-button>
             </section-header>
             <div class="hierarchy-levels-label">
-              Hierarchy Levels Applied<span class="levels-applied">: {{ hierarchies?.length }}</span>
+              Hierarchy Levels Applied<span class="levels-applied">: {{ wbsHierarchies?.length }}</span>
             </div>
           </div>
         </div>
@@ -59,9 +59,8 @@
     </div>
     <div class="contanier scroll-bar-wrap" style="margin: 0px 12px 0px 15px; height: calc(100vh - 290px);">
       <div class="scroll-box" (scroll)="onScroll($event)">
-        <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="hierarchies" [level]="wbs"
-          [allLevels]="allWbses" (wbsLevelDeleted)="onWbsLevelDeleted($event)">
-        </wbs-items-container>
+        <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="wbsHierarchies" [wbs]="wbs"
+          [parentWbses]="wbses" [allWbses]="allWbses"></wbs-items-container>
       </div>
       <!-- For TypeScript strings -->
       <ng-container>

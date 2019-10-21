@@ -1,11 +1,16 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { empty } from "rxjs";
+import { empty, of } from "rxjs";
 import { TicksheetTotalsComponent } from './ticksheet-totals.component';
 import { Store } from '@ngrx/store';
+import { EstimatesFacade } from '@hcworkspace/persist';
 
 describe('TicksheetTotalsComponent', () => {
   let component: TicksheetTotalsComponent;
   let fixture: ComponentFixture<TicksheetTotalsComponent>;
+
+  const estimateFacadeStub = {
+   get currency$(){return of ("USD");},
+  };
 
   beforeEach(async(() => {
 
@@ -16,7 +21,8 @@ describe('TicksheetTotalsComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ TicksheetTotalsComponent ],
        providers: [
-        { provide: Store, useValue: storeStub }]
+        { provide: Store, useValue: storeStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub}]
     })
     .compileComponents();
   }));
