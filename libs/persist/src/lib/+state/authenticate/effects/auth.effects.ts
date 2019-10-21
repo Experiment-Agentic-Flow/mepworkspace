@@ -9,16 +9,10 @@ import { GainsightUser, GainsightAccount } from '../models/gainsight-models';
 import { LICENSE_FEATURE_KEY } from '../../license/license.reducer';
 import { CUSTOMER_FEATURE_KEY } from '../../license/customer.reducer';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
-import { ToastService } from '@hcworkspace/utils-common';
 import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { LicenseActionTypes } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
-import { Store } from '@ngrx/store';
-import { authQuery } from '../auth.selectors';
-import { AuthFacade } from '../auth.facade';
-
-
 
 @Injectable({
   providedIn: 'root'
@@ -91,6 +85,9 @@ export class AuthEffects {
             return this.isTokenValid$(mcaaAuthDetails,mcaaAuthDetails,true);
           }
         }
+       
+        return of();
+        
     }));
 
   @Effect()
@@ -161,6 +158,5 @@ export class AuthEffects {
     private mcaaAuthService: McaaAuthService,
     private cookieService: CookieService,
     private licenseFacade: LicenseFacade,
-    private authFacade: AuthFacade
   ) { }
 }
