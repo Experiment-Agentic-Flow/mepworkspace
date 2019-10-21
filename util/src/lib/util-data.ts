@@ -30,6 +30,7 @@ export const image = 'binaries.Icon.url';
 export const trimbimUrl = 'binaries.ModelGeometryTrimBim.url';
 
 export const noImage = 'assets/no-image.png';
+export const pumpCategory = 'pump';
 
 // electrical valves, endpiece valves, radiator valve
 export const valvesCategories: string[] = [
@@ -53,3 +54,8 @@ export const pumpsCategories: string[] = [
 
 // Css classes
 export const selectedItemCss = 'selected-item';
+export const stateDisabled = 'dx-state-disabled';
+export const dropdownContent =
+  '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
+export const redMarginDropdown = 'red-margins';
+export const noTopMarginDropdown = 'no-top-margin';

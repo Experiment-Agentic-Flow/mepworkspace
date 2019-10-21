@@ -9,19 +9,45 @@ import {
   DxTextBoxModule,
   DxTagBoxModule
 } from 'devextreme-angular';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick
+} from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
+import { By } from '@angular/platform-browser';
 
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersComponentDataMocks } from './filters.component.mocks';
 import { FiltersComponent } from './filters.component';
-import { UtilsService } from '@contentselectorworkspacenew/es/util';
+
+import {
+  FilterItem,
+  Value
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
+  let inputElement: any;
+
+  const testCategories: FilterItem[] = [
+    { id: 'id_butterfly_valve', name: 'test_butterfly_valve' },
+    { id: 'id_ball_valve', name: 'test_ball_valve' }
+  ];
+
+  const testManufacturers: FilterItem[] = [
+    { id: 'id_manufacturer_1', name: 'manufacturer_1' },
+    { id: 'id_manufacturer_2', name: 'manufacturer_2' }
+  ];
+
+  const testDiameters: Set<Value> = new Set<Value>([
+    { type: 'DN', value: 'DN15', sortingValue: 12 },
+    { type: 'Milimeters', value: '40', sortingValue: 40 }
+  ]);
 
   const initialState = {
     Filters: {
@@ -47,10 +73,14 @@ describe('FiltersComponent', () => {
         DxTagBoxModule
       ],
       declarations: [FiltersComponent],
-      providers: [provideMockStore({ initialState }), UtilsService]
+      providers: [provideMockStore({ initialState })]
     }).compileComponents();
 
     fixture = TestBed.createComponent(FiltersComponent);
+    // Create the input element. Use a copy of it.
+    inputElement = Object.assign(
+      fixture.debugElement.query(By.css('.input')).nativeElement
+    );
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -65,32 +95,40 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [[], [], []],
+      [[], [], [], []],
       [
+        FiltersComponentDataMocks.categoriesFromStore,
         FiltersComponentDataMocks.categories,
         FiltersComponentDataMocks.manufacturers,
         undefined
       ]
     )
-    .it('ngOnInit - no in state', (categories, manufacturers, diameters) => {
-      component.categories = undefined;
-      component.manufacturers = undefined;
-      component.groupedDiameters = undefined;
+    .it(
+      'ngOnInit - no in state',
+      (categories, expectedCategories, manufacturers, diameters) => {
+        component.categories = undefined;
+        component.manufacturers = undefined;
+        component.groupedDiameters = undefined;
 
-      spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-        of(categories),
-        of(manufacturers),
-        of(diameters)
-      );
+        spyOn((component as any).filtersStore, 'pipe').and.returnValues(
+          of(categories),
+          of(manufacturers),
+          of(diameters)
+        );
+        spyOn(
+          (component as any).filterService,
+          'translateCategories'
+        ).and.returnValue(expectedCategories);
 
-      component.ngOnInit();
-      expect(component.categories).toEqual(categories);
-      expect(component.manufacturers).toEqual(manufacturers);
+        component.ngOnInit();
+        expect(component.categories).toEqual(expectedCategories);
+        expect(component.manufacturers).toEqual(manufacturers);
 
-      if (diameters) {
-        expect(component.groupedDiameters.totalCount()).toBe(-1);
+        if (diameters) {
+          expect(component.groupedDiameters.totalCount()).toBe(-1);
+        }
       }
-    });
+    );
 
   it('ngOnInit - data in state', () => {
     component.categories = undefined;
@@ -98,10 +136,15 @@ describe('FiltersComponent', () => {
     component.groupedDiameters = undefined;
 
     spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-      of(FiltersComponentDataMocks.categories),
+      of(FiltersComponentDataMocks.categoriesFromStore),
       of(FiltersComponentDataMocks.manufacturers),
       of(FiltersComponentDataMocks.diameters)
     );
+
+    spyOn(
+      (component as any).filterService,
+      'translateCategories'
+    ).and.returnValue(FiltersComponentDataMocks.categories);
 
     component.ngOnInit();
     expect(component.categories).toEqual(FiltersComponentDataMocks.categories);
@@ -135,6 +178,150 @@ describe('FiltersComponent', () => {
         );
       }
     );
+
+  using
+    .cases(
+      [
+        testCategories[0].name,
+        0,
+        { opened: true, instance: { open: () => {} } }
+      ],
+      ['testCategories', 2, { opened: true, instance: { open: () => {} } }],
+      [
+        testCategories[0].name,
+        0,
+        { opened: false, instance: { open: () => {} } }
+      ],
+      [
+        testManufacturers[0].name,
+        2,
+        { opened: true, instance: { open: () => {} } }
+      ],
+      ['testManufacturer', 2, { opened: true, instance: { open: () => {} } }],
+      [
+        testManufacturers[0].name,
+        2,
+        { opened: false, instance: { open: () => {} } }
+      ]
+    )
+    .it(
+      'inputValueChangeforCategoriesAndManufacturers',
+      (targetValue, adjustEventClassList, filterComponent) => {
+        // Save the initial class list length for validations.
+        const initialClassListLength = inputElement.classList.length;
+
+        // Create the event.
+        const event = {
+          element: {
+            classList: inputElement.classList
+          },
+          event: {
+            target: {
+              value: targetValue
+            }
+          }
+        };
+
+        spyOn(filterComponent.instance, 'open').and.callFake(() => {});
+
+        spyOn(document, 'querySelector').and.callFake(() => {
+          return inputElement;
+        });
+
+        component.inputValueChangeForDropwdowns(
+          event,
+          filterComponent,
+          testCategories
+        );
+
+        const expectedLength = initialClassListLength + adjustEventClassList;
+        expect(component.currentEvent.length).toEqual(expectedLength);
+        expect(component.dropdownContent.length).toEqual(expectedLength);
+      }
+    );
+
+  using
+    .cases(
+      ['test', 2, { opened: true, instance: { open: () => {} } }],
+      ['DN', 0, { opened: false, instance: { open: () => {} } }]
+    )
+    .it(
+      'inputValueChangeforDiameters',
+      (targetValue, adjustEventClassList, filterComponent) => {
+        // Save the initial class list length for validations.
+        const initialClassListLength = inputElement.classList.length;
+
+        // Create the event.
+        const event = {
+          element: {
+            classList: inputElement.classList
+          },
+          event: {
+            target: {
+              value: targetValue
+            }
+          }
+        };
+
+        component.diametersSet = testDiameters;
+
+        spyOn(filterComponent.instance, 'open').and.callFake(() => {});
+
+        spyOn(document, 'querySelector').and.callFake(() => {
+          return inputElement;
+        });
+
+        component.inputValueChangeForDiameters(event, filterComponent);
+
+        const expectedLength = initialClassListLength + adjustEventClassList;
+        expect(component.currentEvent.length).toEqual(expectedLength);
+        expect(component.dropdownContent.length).toEqual(expectedLength);
+      }
+    );
+
+  it('remove margin dropdown with null event', () => {
+    spyOn(inputElement.classList, 'remove').and.callFake(() => {});
+    (component as any).removeMarginDropdown(null, inputElement.classList);
+    expect(inputElement.classList.remove).toHaveBeenCalledTimes(0);
+  });
+
+  it('add margin dropdown with null event', () => {
+    spyOn(inputElement.classList, 'add').and.callFake(() => {});
+
+    (component as any).addMarginDropdown(null, inputElement.classList);
+    expect(inputElement.classList.add).toHaveBeenCalledTimes(0);
+  });
+
+  using
+    .cases(
+      [{ opened: false, instance: { open: () => {} } }],
+      [{ opened: true, instance: { open: () => {} } }]
+    )
+    .it(
+      'test if dropdown opens on focus',
+      fakeAsync(filterComponent => {
+        spyOn(component, 'openList').and.callThrough();
+        spyOn(window, 'setTimeout').and.callThrough();
+        spyOn(filterComponent.instance, 'open');
+
+        component.openList(filterComponent);
+        tick(101);
+        fixture.detectChanges();
+
+        expect(window.setTimeout).toHaveBeenCalled();
+        expect(filterComponent.instance.open).toHaveBeenCalledTimes(
+          filterComponent.opened ? 0 : 1
+        );
+      })
+    );
+
+  it('test reset search text on close dropdown', () => {
+    spyOn(component as any, 'removeMarginDropdown').and.callFake(() => {});
+
+    component.resetSearchTextOnCloseDropdown();
+
+    expect((component as any).removeMarginDropdown).toHaveBeenCalledTimes(1);
+  });
 
   using
     .cases(['VALVE', 'VALVE', 0], ['VALVE', 'THREEWAYVALVE', 1])

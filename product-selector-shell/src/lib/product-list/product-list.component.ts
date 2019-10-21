@@ -8,11 +8,16 @@ import {
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as util from '@contentselectorworkspacenew/ps/util';
-import { Product } from 'libs/ps/util/src/lib/models/product';
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import { Subscription } from 'rxjs';
+
+import {
+  pumpCategory,
+  Product
+} from '@contentselectorworkspacenew/ps/util';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
   selector: 'app-product-list',
@@ -34,13 +39,14 @@ export class ProductListComponent implements OnInit, OnDestroy {
   cachedEntities = new Array<Product>();
 
   manufacturersSubscription: Subscription;
+
   productsSubscription: Subscription;
 
+  isPumpSelector = false;
   selectedRowItem: any;
 
   ngOnInit() {
-    this.categories = util.valvesCategories;
-
+    this.isPumpSelector = UserConfig.category === pumpCategory;
     this.manufacturersSubscription = this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {

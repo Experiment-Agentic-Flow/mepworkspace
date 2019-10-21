@@ -10,7 +10,12 @@ import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 // import { HttpClient } from '@angular/common/http';
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
-import { Product } from 'libs/ps/util/src/lib/models/product';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import {
+  pumpCategory,
+  Product
+} from '@contentselectorworkspacenew/ps/util';
+
 // import { Matrix4, Vector3 } from 'three';
 @Component({
   selector: 'app-product-details',
@@ -21,8 +26,10 @@ export class ProductDetailsComponent implements OnInit {
   tabs = [{ name: 'image' }, { name: '3D' }];
   showImage = true;
   entity: Product;
+  isPumpSelector = false;
 
   ngOnInit(): void {
+    this.isPumpSelector = UserConfig.category === pumpCategory;
     this.productsStore
       .pipe(select(fromPSState.getSelectedProduct))
       .subscribe(selectedProduct => {
