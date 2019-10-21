@@ -18,6 +18,18 @@ export class UnitsComponent implements OnInit {
   constructor(public unitsFacade: UnitsFacade) {}
 
   ngOnInit() {
+    this.unitsFacade.allUnits$.subscribe(results => {
+      this.allUnits = [];
+      results.forEach(result => {
+        let unitVM = new UnitVM();
+        unitVM.loadFromDto(result);
+        let unitRow = EditingUnitRow.fromUnitVM(unitVM);
+        this.allUnits.push(unitRow);
+      });
+    });
+
+    this.unitsFacade.loadAllUnits();
+
     this.unitsFacade.createdId$.subscribe(createdId => {
       if (createdId) {
         this.allUnits.map(au => (au.unit.id = createdId.toString()));
