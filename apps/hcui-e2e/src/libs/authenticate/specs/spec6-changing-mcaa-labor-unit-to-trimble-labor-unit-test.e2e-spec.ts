@@ -41,7 +41,7 @@ describe('Authenticate - Changing mcaa labor unit to Trimble labor and update to
     done();
   })
 
-  fit('Test 1 - ensure that takeoff items with correct labor unit and values are created for an estimate with mcaa labor unit', async () => {   
+  it('Test 1 - ensure that takeoff items with correct labor unit and values are created for an estimate with mcaa labor unit', async () => {   
     await createNewEstimateWithMCAALabor(estimateName);  
     await drawingsPage.uploadSingleFile(fileName);
     await drawingsPage.clickSelectSystemButton();
