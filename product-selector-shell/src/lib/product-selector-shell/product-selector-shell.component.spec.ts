@@ -8,7 +8,7 @@ import { FiltersComponent } from '../filters/filters.component';
 import { ProductDetailsComponent } from '../product-details/product-details.component';
 import { ProductListComponent } from '../product-list/product-list.component';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   DxTextBoxModule,
   DxSelectBoxModule,
@@ -22,6 +22,8 @@ import { of } from 'rxjs';
 describe('ProductSelectorShellComponent', () => {
   let component: ProductSelectorShellComponent;
   let fixture: ComponentFixture<ProductSelectorShellComponent>;
+  let translateService: TranslateService;
+  let spyUse: jasmine.Spy;
   const storeMock = {
     pipe() {
       return of({
@@ -61,6 +63,8 @@ describe('ProductSelectorShellComponent', () => {
     fixture = TestBed.createComponent(ProductSelectorShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    translateService = TestBed.get(TranslateService);
+    spyUse = spyOn(translateService, 'use').and.callThrough();
   });
 
   afterEach(() => {
@@ -69,5 +73,23 @@ describe('ProductSelectorShellComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should use default language', () => {
+    spyOn(translateService, 'getBrowserLang').and.returnValue('fr');
+
+    fixture = TestBed.createComponent(ProductSelectorShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(spyUse).toHaveBeenCalledWith(translateService.getDefaultLang());
+  });
+
+  it('check if there is content or not', () => {
+    spyOn((component as any).storeTrimbleId, 'pipe').and.returnValue(of(null));
+
+    component.ngOnInit();
+
+    expect(component.enablePrimaryButton).toEqual(false);
   });
 });

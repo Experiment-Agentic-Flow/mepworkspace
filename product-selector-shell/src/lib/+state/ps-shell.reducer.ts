@@ -54,10 +54,10 @@ export const getTrimbleId = createSelector(
 const trimbleIdReducer = createReducer(
   initialTrimbleIdState,
   on(
-    PSActions.foundTrimbleId,
-    (state, { trimbleId }): TrimbleIdState => ({
+    PSActions.selectProduct,
+    (state, { selectedProduct }): TrimbleIdState => ({
       ...state,
-      trimbleId
+      trimbleId: selectedProduct ? selectedProduct.id : ''
     })
   )
 );
@@ -241,8 +241,7 @@ const productsReducer = createReducer(
     PSActions.loadProductsSuccess,
     (state, { products }): ProductsState => ({
       ...state,
-      products,
-      selectedProduct: null
+      products
     })
   ),
   on(

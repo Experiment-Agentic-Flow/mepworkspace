@@ -129,4 +129,18 @@ export class PSEffects {
       )
     )
   );
+
+  /**
+   * DeselectProduct$ of pseffects
+   */
+  deselectProduct$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadProductsSuccess),
+      map(() => {
+        return actions.selectProduct({
+          selectedProduct: null
+        });
+      })
+    )
+  );
 }
