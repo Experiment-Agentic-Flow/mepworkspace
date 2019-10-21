@@ -2,11 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Store, select } from '@ngrx/store';
-import { DxSelectBoxComponent } from 'devextreme-angular';
 
 import {
   Manufacturer,
