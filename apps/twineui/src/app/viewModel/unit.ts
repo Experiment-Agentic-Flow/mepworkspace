@@ -14,10 +14,6 @@ export class UnitVM {
   isLocked?: boolean;
   pendingDelete?: boolean = false;
 
-  get isNewUnit(): boolean {
-    return this.id == null;
-  }
-
   loadFromDto(dto: UnitDto) {
     this.id = dto.id;
     this.unit = dto.unit;
@@ -80,7 +76,7 @@ export class EditingUnitRow {
     return this.unitLogic.hasError || this.nameLogic.hasError || this.aliasesLogic.hasError;
   }
 
-  static fromunitVM(unit: UnitVM): EditingUnitRow {
+  static fromUnitVM(unit: UnitVM): EditingUnitRow {
     let editingunitRow: EditingUnitRow;
 
     if (unit) {
