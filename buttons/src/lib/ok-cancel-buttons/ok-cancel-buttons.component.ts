@@ -15,11 +15,7 @@ export class OkCancelButtonsComponent implements OnInit {
   @Input() secondaryButtonTextName: string;
   @Input() primaryButtonEnableState = true;
   @Input() secondaryButtonEnableState = true;
-  @Input() parsedValue: {
-    trimble_id: string;
-    system_type: string;
-    error_code: string;
-  };
+  @Input() parsedValue: string;
   @Input() boundObjectName: string;
   @Input() boundMethodNamePrimaryButton = '';
   @Input() boundMethodNameSecondaryButton = '';
@@ -43,7 +39,7 @@ export class OkCancelButtonsComponent implements OnInit {
    */
   primaryBoundMethod() {
     window[this.boundObjectName][this.boundMethodNamePrimaryButton](
-      JSON.stringify(this.parsedValue)
+      this.parsedValue
     );
   }
 
