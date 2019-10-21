@@ -8,13 +8,16 @@ import {
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as util from '@contentselectorworkspacenew/ps/util';
-import { Product } from 'libs/ps/util/src/lib/models/product';
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import { Subscription } from 'rxjs';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
-import { pumpDefaultCategory } from '@contentselectorworkspacenew/ps/util';
+
+import {
+  pumpDefaultCategory,
+  Product
+} from '@contentselectorworkspacenew/ps/util';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
   selector: 'app-product-list',

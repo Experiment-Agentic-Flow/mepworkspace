@@ -3,11 +3,8 @@
  */
 
 import { createAction, props } from '@ngrx/store';
-import {
-  Manufacturer,
-  FilterItem
-} from '@contentselectorworkspacenew/shared/data-access-msds';
-import { Product } from 'libs/ps/util/src/lib/models/product';
+import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { Product } from '@contentselectorworkspacenew/ps/util';
 
 /**
  * Initiliaze Filters action
