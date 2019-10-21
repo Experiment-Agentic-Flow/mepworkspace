@@ -416,7 +416,7 @@ describe('NewestimateComponent', () => {
         expect(emits[0]).toContain({ text: 'MCAA Labor', disabled: true });
       });
 
-      fit('should show a warning on a new estimate if MCAA Labor token has expired',async () => {
+      it('should show a warning on a new estimate if MCAA Labor token has expired',async () => {
 
         const authFacade: AuthFacade = TestBed.get(AuthFacade);
         authFacade.mcaaAuthDetails$ = of({
@@ -429,16 +429,8 @@ describe('NewestimateComponent', () => {
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component=fixture.componentInstance;
         fixture.detectChanges();
-        await fixture.whenStable();
-        debugger;
-        const mcaaExpiredWarning = component.mcaaExpiredWarning;
-        console.log(mcaaExpiredWarning);
-        expect(true).toEqual(true);
-        
-//         const mcaaTokenWarning: DxiItemTestDoubleComponent = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-expired-warning']");
-// //         = fixture.debugElement.query(By.css('#mcaaExpiredWarning')).nativeElement;
-//         expect(mcaaTokenWarning).toBeDefined();
-//         expect(mcaaTokenWarning.visible).toBe(false);
+        const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+        expect(mcaaExpiredWarning.visible).toBe(true);       
         
       });
 
@@ -453,16 +445,15 @@ describe('NewestimateComponent', () => {
         const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
         licenseFacade.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
-        fixture.detectChanges();
         const component = fixture.componentInstance;
         component.isExistingEstimate = true;
         component.estimateViewModel = new EstimateViewModel("test");
+        component.estimateViewModel.id = "estimate-id";
+        fixture.detectChanges();
 
-        const mcaaTokenWarning: DxiItemTestDoubleComponent =fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-expired-warning']");
-
-        //const mcaaTokenWarning: DxiItemTestDoubleComponent = fixture.debugElement.query(By.css('#mcaaExpiredWarning')).nativeElement;
-        expect(mcaaTokenWarning).not.toBeDefined();
-        expect(mcaaTokenWarning.visible).toBe(true);      });
+        const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+        expect(mcaaExpiredWarning.visible).toBe(false);
+      });
 
       it('ngOnInit - should set the default Labor units to MCAA Labor on a new estimate (no estimate ID)', () => {
         const authFacade: AuthFacade = TestBed.get(AuthFacade);
