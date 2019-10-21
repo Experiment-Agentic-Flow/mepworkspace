@@ -7,11 +7,16 @@ import ArrayStore from 'devextreme/data/array_store';
 
 export class FiltersComponentDataMocks {
   static readonly categories = [
-    { id: 'VALVE', name: 'Globe valve' },
     { id: 'BALANCINGVALVE', name: 'Balancing valve' },
-    { id: 'BALLVALVE', name: 'Ball valve' }
+    { id: 'BALLVALVE', name: 'Ball valve' },
+    { id: 'VALVE', name: 'Globe valve' }
   ];
 
+  static readonly categoriesFromStore = [
+    'VALVE',
+    'BALANCINGVALVE',
+    'BALLVALVE'
+  ];
   static readonly manufacturers = [
     {
       id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',

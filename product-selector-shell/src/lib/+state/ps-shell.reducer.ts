@@ -11,11 +11,8 @@ import {
 } from '@ngrx/store';
 
 import * as PSActions from './ps-shell.actions';
-import { Product } from 'libs/ps/util/src/lib/models/product';
-import {
-  Manufacturer,
-  FilterItem
-} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { Product } from '@contentselectorworkspacenew/ps/util';
 
 // -------------------------------TRIMBLE ID--------------------------------------------
 
@@ -82,7 +79,7 @@ export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
  * Filters state interface
  */
 export interface FiltersState {
-  categories: FilterItem[];
+  categories: string[];
   manufacturers: Manufacturer[];
   diameters: number[];
 

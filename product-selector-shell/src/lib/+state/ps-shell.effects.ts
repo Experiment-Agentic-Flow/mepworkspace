@@ -8,7 +8,6 @@ import { switchMap, map, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { valvesCategories } from '@contentselectorworkspacenew/ps/util';
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
 
@@ -46,7 +45,7 @@ export class PSEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        actions.initiliazeFilters,
+        actions.loadCategoriesSuccess,
         actions.changeCategory,
         actions.changeDiameter
       ),
@@ -55,7 +54,7 @@ export class PSEffects {
         this.dataService
           .getManufacturersAndProductLines(
             'Piping',
-            store.selectedCategory ? [store.selectedCategory] : valvesCategories
+            store.selectedCategory ? [store.selectedCategory] : store.categories
           )
           .pipe(
             map(manufacturerQueryResult =>
@@ -74,7 +73,7 @@ export class PSEffects {
   loadDiameters$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        actions.initiliazeFilters,
+        actions.loadCategoriesSuccess,
         actions.changeCategory,
         actions.changeManufacturers
       ),
@@ -84,7 +83,7 @@ export class PSEffects {
           .getDiameters(
             store.selectedCategory
               ? [store.selectedCategory]
-              : valvesCategories,
+              : store.categories,
             store.selectedManufacturers
           )
           .pipe(
@@ -104,7 +103,7 @@ export class PSEffects {
   loadProducts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        actions.initiliazeProducts,
+        actions.loadCategoriesSuccess,
         actions.changeCategory,
         actions.changeManufacturers,
         actions.changeDiameter,
@@ -116,7 +115,7 @@ export class PSEffects {
           .getProductList(
             store.selectedCategory
               ? [store.selectedCategory]
-              : valvesCategories,
+              : store.categories,
             store.selectedManufacturers,
             store.selectedDiameter,
             store.searchedWord

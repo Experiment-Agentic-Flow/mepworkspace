@@ -27,8 +27,16 @@
       background-color: $col_white;
       border-radius: 0;
 
+      &.red-margins.dx-dropdowneditor-active {
+        border-bottom: 1px solid transparent !important;
+      }
+
       &.dx-state-hover:not(.dx-dropdowneditor-active) {
         border: 1px solid $col_trimble_blue_light;
+      }
+
+      &.dx-state-focused:not(.dx-dropdowneditor-active) {
+        border: 1px solid $col_trimble_blue_mid;
       }
 
       &.dx-dropdowneditor-active {
@@ -148,12 +156,27 @@
         }
       }
     }
+
+    ::ng-deep .dx-texteditor {
+      &.dx-dropdowneditor-active:not(.red-margins) {
+        border: 1px solid $col_trimble_blue_mid !important ;
+        border-bottom: none !important;
+        padding-bottom: 1px !important;
+      }
+
+      &.red-margins {
+        border: 1px solid $col_trimble_red !important;
+      }
+    }
   }
 }
 
 ::ng-deep .dx-overlay-wrapper {
   * {
     font-family: 'Segoe UI', 'Open Sans', sans-serif;
+  }
+  .no-top-margin {
+    border-top: none !important;
   }
   &.dx-tagbox-popup-wrapper .dx-overlay-content {
     .dx-popup-content {
@@ -212,6 +235,12 @@
     border-top: none;
     transition: none !important;
     max-height: 400px !important;
+
+    &.red-margins {
+      border-bottom-color: $col_trimble_red;
+      border-left-color: $col_trimble_red;
+      border-right-color: $col_trimble_red;
+    }
 
     .dx-popup-content {
       padding: 0;
