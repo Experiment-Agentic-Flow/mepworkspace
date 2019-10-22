@@ -1,3 +1,6 @@
+export * from './lib/+state/units/units.facade';
+export * from './lib/+state/units/units.reducer';
+export * from './lib/+state/units/units.selectors';
 export * from './lib/+state/wbs-items/wbs-items.facade';
 export * from './lib/+state/wbs-items/wbs-items.reducer';
 export * from './lib/+state/wbs-items/wbs-items.selectors';
