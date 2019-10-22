@@ -47,7 +47,7 @@ export class UnitsComponent implements OnInit {
 
   addLevel() {
     if (!this.hasUnitError) {
-      this.allUnits.forEach(units=>units.isExpanded = false);
+      this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
       let unitRow = EditingUnitRow.fromUnitVM(unit);
       unitRow.isExpanded = true;

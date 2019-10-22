@@ -29,7 +29,6 @@
             bind-placeHolder="'Separate Multiple aliases with commas...'"
             i18n-bind-placeHolder="Placeholder for aliases@@UnitsRowContainerComponent_AliasesPlaceholder"
             [isCssMedium]="true"
-            
             [backgroundColor]="getColor"
             [cssBorderBottom]="borderBottom"
             [disabled]="isDisabled || (units?.unitHasError && !units?.aliasesLogic?.hasError)"
@@ -54,50 +53,44 @@
         </div>
         <div class="col-2 pl-2">
           <div style="height: 37px;">
-            <combo-box
+            <bs-combo-box
               #comboBoxUnitType
-              [id]="'unit-type'+ units?.unit?.id"
-              [userOption]="false"
-              [isSelected]="true"
+              [id]="'unit-type' + units?.unit?.id"
+              [fontSize]="'14px'"
               [selectedValue]="types[0].id"
-              [includeMagicLabel]="false"
-              bind-placeHolder="'Select a type...'"
-              icon="wizard:chevrondown"
-              [itemListWidth]="'590px'"
-              [changeStyle]="true"
-              [isErrorchangeStyle]="true"
-              [source]="types"
+              fontIcon="true"
+              [icon]="'arrow_drop_down'"
+              iconSize="24px"
+              height="37px"
+              width="100%"
+              menuWidth="100%"
+              [itemsSource]="types"
               [disabled]="isDisabled || units?.unitHasError"
-              textAlign="left"
-              setArrowDropdownIconColor="#363545"
               [cssBorderBottom]="borderBottom"
-              (onSelected)="onChangeType($event, units)"
+              (onItem)="onChangeType($event, units)"
             >
-            </combo-box>
+            </bs-combo-box>
           </div>
         </div>
         <div class="col-2 pl-2">
           <div style="height: 37px;">
-            <combo-box
+            <bs-combo-box
               #comboBoxUnitSystem
-              [id]="'unit-system'+ units?.unit?.id"
-              [userOption]="false"
-              [isSelected]="true"
+              [id]="'unit-system' + units?.unit?.id"
+              [fontSize]="'14px'"
               [selectedValue]="systems[0].id"
-              [includeMagicLabel]="false"
-              bind-placeHolder="'Select a system...'"
-              icon="wizard:chevrondown"
-              [itemListWidth]="'590px'"
-              [changeStyle]="true"
-              [isErrorchangeStyle]="true"
-              [source]="systems"
+              fontIcon="true"
+              [icon]="'arrow_drop_down'"
+              iconSize="24px"
+              height="37px"
+              width="100%"
+              menuWidth="100%"
+              [itemsSource]="systems"
               [disabled]="isDisabled || units?.unitHasError"
-              textAlign="left"
-              setArrowDropdownIconColor="#363545"
               [cssBorderBottom]="borderBottom"
-              (onSelected)="onChangeSystem($event, units)"
+              (onItem)="onChangeSystem($event, units)"
             >
-            </combo-box>
+            </bs-combo-box>
           </div>
         </div>
       </div>
