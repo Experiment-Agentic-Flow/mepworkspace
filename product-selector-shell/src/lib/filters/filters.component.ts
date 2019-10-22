@@ -123,10 +123,16 @@ export class FiltersComponent implements OnInit {
    * Selects diameter
    */
   selectDiameter(event: any) {
-    if (event.value !== event.previousValue) {
+    if (
+      !!event.previousValue &&
+      event.value.value !== event.previousValue.value
+    ) {
+      const newDiameter = event.value.sortingValue
+        ? event.value.sortingValue
+        : event.value.value;
       this.filtersStore.dispatch(
         fromPSShellAction.changeDiameter({
-          newDiameter: event.value
+          newDiameter
         })
       );
     }
