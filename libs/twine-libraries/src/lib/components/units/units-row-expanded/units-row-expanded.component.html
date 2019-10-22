@@ -40,18 +40,22 @@
         applied.
       </div>
     </div>
-    <div class="row">
-      <div class="col" style="height: 37px; margin-top: 21px;">
-        <combo-box #comboBoxConvertFrom [id]="'convertFrom'" [userOption]="false" [isSelected]="true"
-        [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
-        [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
-        textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
-      </combo-box>
+    <div class="row col-8">
+      <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
+        <text-input
+            #textConvertFrom
+            [id]="'textConvertFrom'"
+            [textInput]="convertfromName"
+            [isCssMedium]="true"
+            [backgroundColor]="getColor"
+            [cssBorderBottom]="borderBottom"
+          >
+          </text-input>
       </div>
       <div class="col">
         <div class="total-hierarchy">Convert From</div>
         <div class="row">
-          <div class="col" style="height: 37px;">
+          <div class="col" style="height: 37px;padding-right: 24px;">
             <combo-box #comboBoxConvertFrom [id]="'convertFrom'" [userOption]="false" [isSelected]="true"
               [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
               [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
@@ -61,17 +65,21 @@
         </div>
 
       </div>
-      <div class="col" style="height: 37px; margin-top: 21px;">
-        <combo-box #comboBoxConvertFrom [id]="'convertFrom'" [userOption]="false" [isSelected]="true"
-              [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
-              [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
-              textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
-            </combo-box>
+      <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
+        <text-input
+            #textConvertTo
+            [id]="'textConvertTo'"
+            [textInput]="convertToName"
+            [isCssMedium]="true"
+            [backgroundColor]="getColor"
+            [cssBorderBottom]="borderBottom"
+          >
+          </text-input>
       </div>
       <div class="col">
         <div class="total-hierarchy">Convert To</div>
         <div class="row">
-          <div class="col" style="height: 37px;">
+          <div class="col" style="height: 37px;padding-right: 24px;">
             <combo-box #comboBoxConvertTo [id]="'convertTo'" [userOption]="false" [isSelected]="true"
               [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
               [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"

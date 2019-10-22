@@ -47,12 +47,13 @@ export class EditingUnitRow {
   nameLogic: TextInputLogic = new TextInputLogic();
   aliasesLogic: TextInputLogic = new TextInputLogic();
   unitInput: TextInputComponent;
-  isExpanded: boolean;
+  //isExpanded: boolean;
   isRowSelected: boolean;
   isDuplicated: boolean;
   dirty: boolean = false;
   isCreateSave: boolean = false;
-  onExpandOrCollapse: (isAutomatic: boolean, focusLevel?: EditingUnitRow) => void;
+  //onExpandOrCollapse: (isAutomatic: boolean, focusLevel?: EditingUnitRow) => void;
+  isExpanded: boolean =false;
 
   get unitText(): string {
     if (this.unitLogic.hasValue) {
