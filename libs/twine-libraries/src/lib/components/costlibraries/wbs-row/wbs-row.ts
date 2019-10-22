@@ -142,8 +142,16 @@ export class WbsRowComponent {
         return 0;
     }
 
+    //cancel bubble so the parent can know it was an outside click
+    clickWbsCell() {
+        if (event)
+            event.cancelBubble = true;
+    }
+
     //when the wbs cell gets focus or click the dropdown button
     initDropDown(wbsTypeId: string) {
+        if (event)
+            event.cancelBubble = true;
         this.collapseLists.emit(1);
 
         //get the index of this wbstype
@@ -362,7 +370,7 @@ export class WbsRowComponent {
     }
 
     //when click a dropdown arrow button
-    expandOrCollapse(wbsTypeId: string) {
+    expandOrCollapse(event: MouseEvent, wbsTypeId: string) {
         const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
 
         if (this.droplists[level])
@@ -372,6 +380,11 @@ export class WbsRowComponent {
             let elm = document.getElementById('wbs' + wbsTypeId);
             if (elm)
                 elm.focus();
+        }
+        
+        if (event) {
+            event.cancelBubble = true;
+            event.stopPropagation();
         }
     }
 
