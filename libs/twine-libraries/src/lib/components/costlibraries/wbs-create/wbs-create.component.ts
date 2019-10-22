@@ -46,7 +46,7 @@ export class WbsCreateComponent implements OnInit {
   public numberOfLevelsLogic: TextInputLogic;
   public name: TextInputLogic;
   public level: TextInputLogic;
-  public title: Number;
+  //public title: Number;
   public wbsCreateURL: string;
   public focusHelper = new FocusHelper();
   public allowFlat = false;
@@ -55,7 +55,7 @@ export class WbsCreateComponent implements OnInit {
 
   private Id: number;
   private defaultName: string = 'Work Breakdown Structure [{0}]';
-  wbs: WbsTypeDto[];
+  wbsTypes: WbsTypeDto[];
   consts = WbsCreationComponentConsts;
 
   enableOrDisableButtons: boolean = false;
@@ -77,7 +77,7 @@ export class WbsCreateComponent implements OnInit {
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
-    this.title = 1;
+    //this.title = 1;
     this.wbsCreateURL = '/libraries/wbs/create';
     this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.numberOfLevelsLogic.setInitialValue(1);
@@ -92,7 +92,7 @@ export class WbsCreateComponent implements OnInit {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
       var desArray = JSON.parse(JSON.stringify(result));
-      this.wbs = desArray;
+      this.wbsTypes = desArray;
       this.createWbsName();
     });
 
@@ -183,9 +183,9 @@ export class WbsCreateComponent implements OnInit {
   createWbsName() {
     this.Id = 1;
 
-    if (this.wbs) {
+    if (this.wbsTypes) {
       while (true) {
-        var existData = this.wbs.find(x => x.name === this.defaultName.format(this.Id.toString()));
+        var existData = this.wbsTypes.find(x => x.name === this.defaultName.format(this.Id.toString()));
         if (!existData) {
           this.name.value = this.defaultName.format(this.Id.toString());
           return;
@@ -458,8 +458,8 @@ export class WbsCreateComponent implements OnInit {
       if (this.name.hasError) return false;
     }
 
-    if (this.wbs && this.name.dirty) {
-      let nameInUse = this.wbs.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+    if (this.wbsTypes && this.name.dirty) {
+      let nameInUse = this.wbsTypes.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
       this.name.errorCode = nameInUse ? 'FieldDataError_WbsAlreadyExists' : '';
     }
     return true;
