@@ -1,15 +1,20 @@
-<div *ngIf="isExpanded" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;"
-  [style.display]="isExpanded ? 'block' : 'none'">
-
-  <div class="card pl-4 mw-100" [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'"
-    style="padding-bottom: 10px; padding-top: 10px; padding-right: 10px;">
+<div
+  *ngIf="isExpanded"
+  style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;"
+  [style.display]="isExpanded ? 'block' : 'none'"
+>
+  <div
+    class="card pl-4 mw-100"
+    [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'"
+    style="padding-bottom: 10px; padding-top: 10px; padding-right: 10px;"
+  >
     <div class="row">
       <div class="col pb-2" style="font-weight: 600;">
         Converting units
       </div>
     </div>
     <div class="row">
-      <div class="col pb-2"style="font-weight: 200;">
+      <div class="col pb-2" style="font-weight: 200;">
         If You are Converting between US Customary and Metric Units, you should pick a default conversion unit - this
         will ensure units are converted seamlessly between the two systems.
       </div>
@@ -19,14 +24,22 @@
         <div class="total-hierarchy">Default Conversion Unit</div>
         <div class="row">
           <div class="col col-3" style="height: 37px;">
-            <combo-box #comboBoxDefault [id]="'dafault'" [userOption]="false" [isSelected]="true"
-              [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
-              [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
-              textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
-            </combo-box>
+            <bs-combo-box
+              #comboBoxDefault
+              [id]="'default'"
+              [fontSize]="'14px'"
+              fontIcon="true"
+              [icon]="'arrow_drop_down'"
+              iconSize="24px"
+              height="37px"
+              width="100%"
+              menuWidth="100%"
+              [icon]="'arrow_drop_down'"
+              [disabled]="false"
+            >
+            </bs-combo-box>
           </div>
         </div>
-
       </div>
     </div>
     <div class="row">
@@ -42,52 +55,48 @@
     </div>
     <div class="row col-8">
       <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
-        <text-input
-            #textConvertFrom
-            [id]="'textConvertFrom'"
-            [textInput]="convertfromName"
-            [isCssMedium]="true"
-            [backgroundColor]="getColor"
-            [cssBorderBottom]="borderBottom"
-          >
-          </text-input>
+        <text-input #textConvertFrom [id]="'textConvertFrom'" [textInput]="convertfromName" [isCssMedium]="true">
+        </text-input>
       </div>
       <div class="col">
         <div class="total-hierarchy">Convert From</div>
         <div class="row">
           <div class="col" style="height: 37px;padding-right: 24px;">
-            <combo-box #comboBoxConvertFrom [id]="'convertFrom'" [userOption]="false" [isSelected]="true"
-              [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
-              [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
-              textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
-            </combo-box>
+            <text-input
+              #textConvertFrom
+              [id]="'textConvertFrom'"
+              [textInput]="convertfromName"
+              [isCssMedium]="true"
+              [disabled]="true"
+            >
+            </text-input>
           </div>
         </div>
-
       </div>
       <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
-        <text-input
-            #textConvertTo
-            [id]="'textConvertTo'"
-            [textInput]="convertToName"
-            [isCssMedium]="true"
-            [backgroundColor]="getColor"
-            [cssBorderBottom]="borderBottom"
-          >
-          </text-input>
+        <text-input #textConvertTo [id]="'textConvertTo'" [textInput]="convertToName" [isCssMedium]="true">
+        </text-input>
       </div>
       <div class="col">
         <div class="total-hierarchy">Convert To</div>
         <div class="row">
           <div class="col" style="height: 37px;padding-right: 24px;">
-            <combo-box #comboBoxConvertTo [id]="'convertTo'" [userOption]="false" [isSelected]="true"
-              [includeMagicLabel]="false" bind-placeHolder="'Select...'" icon="wizard:chevrondown"
-              [itemListWidth]="'590px'" [changeStyle]="true" [isErrorchangeStyle]="true" [source]="" [disabled]="false"
-              textAlign="left" setArrowDropdownIconColor="#767373" [cssBorderBottom]="borderBottom">
-            </combo-box>
+            <bs-combo-box
+              #comboBoxConvertTo
+              [id]="'convertTo'"
+              [fontSize]="'14px'"
+              fontIcon="true"
+              [icon]="'arrow_drop_down'"
+              iconSize="24px"
+              height="37px"
+              width="100%"
+              menuWidth="100%"
+              [icon]="'arrow_drop_down'"
+              [disabled]="false"
+            >
+            </bs-combo-box>
           </div>
         </div>
-
       </div>
     </div>
   </div>

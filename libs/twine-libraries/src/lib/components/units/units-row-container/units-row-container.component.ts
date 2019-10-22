@@ -27,7 +27,6 @@ export const UnitComponentConsts = {
 })
 export class UnitsRowContainerComponent implements OnInit {
   @Input() units: EditingUnitRow;
-  //@Input() unit: UnitVM;
   @Input() moreMenuItems: DropdownItem[];
   @Output() onNewRow = new EventEmitter<string>();
 
@@ -74,9 +73,11 @@ export class UnitsRowContainerComponent implements OnInit {
     this.units.aliasesLogic.validateBlur = () => this.validateAliasesBlur();
     if (this.units.isNewUnit) this.unitsRowExpanded = true;
   }
+
   toggleExpandUnit() {
     this.units.isExpanded = !this.units.isExpanded;
   }
+
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
     const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
@@ -175,7 +176,7 @@ export class UnitsRowContainerComponent implements OnInit {
       this.units.unitLogic.errorArgs = { minLength: this.consts.minLengths.unit };
       return false;
     }
-    
+
     return true;
   }
 
@@ -237,7 +238,7 @@ export class UnitsRowContainerComponent implements OnInit {
   onChangeType(type: MockUnitTypes, unit: EditingUnitRow) {
     const patch = new JsonPatch();
     if (type) {
-      patch.replace('unitTypeId', type.id);
+      patch.replace('unitTypeId', type);
     }
     if (patch.items.length > 0) {
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
@@ -247,7 +248,7 @@ export class UnitsRowContainerComponent implements OnInit {
   onChangeSystem(system: MockUnitSystems, unit: EditingUnitRow) {
     const patch = new JsonPatch();
     if (system) {
-      patch.replace('unitSystemId', system.id);
+      patch.replace('unitSystemId', system);
     }
     if (patch.items.length > 0) {
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
