@@ -74,3 +74,10 @@
     </div>
   </div>
 </div>
+
+<bs-simple-modal #costTypeCantChangeModal [id]="'costTypeCantChangeModal'"></bs-simple-modal>
+
+<ng-container>
+  <span hidden id="CostTypeCantChangeWarning_Title" i18n="CostTypeCantChangeWarning@@Title">Unable to Change Cost Type</span>
+  <span hidden id="CostTypeCantChangeWarning_Paragraph" i18n="CostTypeCantChangeWarning@@Paragraph">Changing the selected cost type is not supported as item in one or ore of your cost libraries are currently referencing it.</span>
+</ng-container>
