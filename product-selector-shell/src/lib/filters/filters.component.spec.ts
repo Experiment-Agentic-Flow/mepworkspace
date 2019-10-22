@@ -382,7 +382,19 @@ describe('FiltersComponent', () => {
     );
 
   using
-    .cases(['139.7', '139.7', 0], ['139.7', '35', 1])
+    .cases(
+      [{ value: '120', sortingValue: 132 }, null, 0],
+      [
+        { value: '120', sortingValue: 132 },
+        { value: '120', sortingValue: 132 },
+        0
+      ],
+      [
+        { value: '120', sortingValue: 132 },
+        { value: '70', sortingValue: 82 },
+        1
+      ]
+    )
     .it(
       'test selected category value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
