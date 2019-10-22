@@ -641,16 +641,18 @@
           },
           "configurations": {
             "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/twineui/src/environments/environment.ts",
+                  "with": "apps/twineui/src/environments/environment.dev.ts"
+                }
+              ]
             },
             "stg": {
               "fileReplacements": [
                 {
                   "replace": "apps/twineui/src/environments/environment.ts",
                   "with": "apps/twineui/src/environments/environment.stg.ts"
-                },
-                {
-                  "replace": "apps/twineui/src/assets/environment.js",
-                  "with": "apps/twineui/src/assets/environment.stg.js"
                 }
               ],
               "optimization": true,
@@ -659,7 +661,6 @@
               "extractCss": true,
               "namedChunks": false,
               "aot": true,
-              "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true
             },
@@ -668,10 +669,6 @@
                 {
                   "replace": "apps/twineui/src/environments/environment.ts",
                   "with": "apps/twineui/src/environments/environment.prod.ts"
-                },
-                {
-                  "replace": "apps/twineui/src/assets/environment.js",
-                  "with": "apps/twineui/src/assets/environment.prod.js"
                 }
               ],
               "optimization": true,
