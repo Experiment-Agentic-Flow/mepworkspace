@@ -16,12 +16,22 @@ export const WbsCreationComponentConsts = {
     numberOfHierarchyLevels: WbsHierarchyDto.constraints.wbsTypes.maxNumberOf
   },
   minLengths: {
-    wbsHierarchyName: WbsHierarchyDto.constraints.name.maxLength,
+    wbsHierarchyName: WbsHierarchyDto.constraints.name.minLength,
     wbsTypeName: WbsTypeDto.constraints.name.minLength,
     numberOfHierarchyLevels: 1
   },
   //key: 'wbs'
 };
+
+export const enum StepIndicators {
+  none = 0,  
+  step1of2 = 12,
+  step2of2 = 22,
+  // future
+  step1of3 = 13,
+  step2of3 = 23,
+  step3of3 = 33,
+}
 
 
 @Component({
@@ -39,6 +49,9 @@ export class WbsCreateComponent implements OnInit {
   public title: Number;
   public wbsCreateURL: string;
   public focusHelper = new FocusHelper();
+  public allowFlat = false;
+  public createHierarchyOfWbsTypes = true;
+  
 
   private Id: number;
   private defaultName: string = 'Work Breakdown Structure [{0}]';
@@ -70,9 +83,8 @@ export class WbsCreateComponent implements OnInit {
     this.level = new TextInputLogic();
     this.title = 1;
     this.wbsCreateURL = '/libraries/wbs/create';
-    let duration = 1;
     this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
-    this.numberOfLevelsLogic.value = duration.toString();
+    this.numberOfLevelsLogic.setInitialValue(1);
     if (this.hierarchyLevels.length == 0) {
       this.hierarchyAdd();
       this.name.validateKey = () => this.validateNameKey();
@@ -123,28 +135,30 @@ export class WbsCreateComponent implements OnInit {
     }
   }
 
-  // Creation steps from 1 to 2
-  step = 1;
+  // current design will be single-panel, just the second one
+  public firstStep = 2;
+  public lastStep = 2;
 
-  //Creation Wizard Steps Defined
+
+  // Creation steps from 1 to 2 (or 3 in the future)
+  public step = this.firstStep;
+  
   get currentStepIsLast(): boolean {
-    return this.step === 2;
+    return this.step === this.lastStep;
   }
 
   get currentStepIsFirst(): boolean {
-    return this.step === 1;
+    return this.step === this.firstStep;
   }
 
   previous() {
-    --this.step;
+    if (this.step > this.firstStep)
+        --this.step;
   }
 
   next() {
-    const oldStep = this.step;
-    if (this.step < 2) ++this.step;
-    if (this.step === oldStep) {
-      this.createWbs();
-    }
+    if (this.step < this.lastStep)
+        ++this.step;
   }
 
   createWbs() {
@@ -190,13 +204,87 @@ export class WbsCreateComponent implements OnInit {
   }
 
   get createButtonDisabled() {
-    if (this.step === 2) return this.step2Disabled;
+    if (this.step === this.lastStep) 
+        return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
+    
     return false;
   }
 
-  get step2Disabled() {
+  get nextButtonDisabled() {
     return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
   }
+
+
+  get stepIndicator(): StepIndicators {
+      let numberOfSteps = this.lastStep - this.firstStep + 1;
+
+      if (numberOfSteps == 2) {
+          if (this.step == 1)
+              return StepIndicators.step1of2;
+          if (this.step == 2)
+              return StepIndicators.step2of2;
+      } else if (numberOfSteps == 3) {
+          if (this.step == 1)
+              return StepIndicators.step1of3;
+          if (this.step == 2)
+              return StepIndicators.step2of3;
+          if (this.step == 3)
+              return StepIndicators.step3of3;
+      }  
+
+    return StepIndicators.none;
+
+  }
+  
+  get showingPreviousButton(): boolean {
+      return this.step > this.firstStep;
+  } 
+
+  get showingNextButton(): boolean {
+      return this.step < this.lastStep;
+  } 
+
+  get showingCreateButton(): boolean {
+      return this.step == this.lastStep;
+  } 
+
+  get showingCreateFromOptions(): boolean {
+      return this.step == 1;
+  } 
+
+  get showingDefineWbsHierarchy(): boolean {
+      return this.step == 2 && this.createHierarchyOfWbsTypes;
+  } 
+
+  get showingDefineWbsTypes(): boolean {
+      return (this.allowFlat && this.step == 3) || this.step == 2;
+  } 
+
+  // These are for a future mode where flat table creation is supported
+  get showingRadioOptions(): boolean {
+      return this.allowFlat && this.step == 2;
+  }
+
+  get showingDefineWbsTypesSingle(): boolean {
+      return this.step == 3 && this.hierarchyLevels.length == 1;
+  } 
+
+  get showingDefineWbsTypesHierarchical(): boolean {
+      return this.step == 3 && this.hierarchyLevels.length > 1;
+  } 
+
+  public setCreatingSingle(): void {
+      this.createHierarchyOfWbsTypes = false;
+      this.numberOfLevelsLogic.setValueDirect(1);
+      while (this.hierarchyLevels.length > 1)
+          this.hierarchyRemove();
+  }
+  
+  public setCreatingHierarchy(): void {
+      this.createHierarchyOfWbsTypes = true;
+  }
+  
+  // manage the definitipon of the wbsTypes 
 
   get hierarchyLevelHasError() {
     return this.hierarchyLevels.any(hl => hl.name.hasError);
