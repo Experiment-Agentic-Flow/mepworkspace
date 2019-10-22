@@ -12,3 +12,16 @@
 content {
     background-color: #f3f3f7;
 }
+
+.btn-secondary:focus {
+    outline: 2px solid rgba(5, 132, 250, 0.87);
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+}
+
+.btn-secondary:no-focus {
+    outline: none !important;
+    border: none !important;
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+}
