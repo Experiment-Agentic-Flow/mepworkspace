@@ -3,7 +3,7 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 
-import { EditingUnitRow } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
+import { EditingUnitRow, UnitVM } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
 import { UnitsFacade } from '@hcworkspace/twine-persist';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
@@ -11,7 +11,8 @@ import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 export const UnitComponentConsts = {
   maxLengths: {
     unit: 15,
-    name: 35
+    name: 35,
+    aliases: 15
   },
   minLengths: {
     unit: 1
@@ -26,6 +27,7 @@ export const UnitComponentConsts = {
 })
 export class UnitsRowContainerComponent implements OnInit {
   @Input() units: EditingUnitRow;
+  //@Input() unit: UnitVM;
   @Input() moreMenuItems: DropdownItem[];
   @Output() onNewRow = new EventEmitter<string>();
 
@@ -38,6 +40,8 @@ export class UnitsRowContainerComponent implements OnInit {
 
   public types: MockUnitTypes[] = [];
   public systems: MockUnitSystems[] = [];
+  public unitsRowExpanded: Boolean = false;
+  public allUnits: UnitVM[];
 
   moreItems: DropdownItem[] = [];
   consts = UnitComponentConsts;
@@ -65,8 +69,14 @@ export class UnitsRowContainerComponent implements OnInit {
 
     this.units.nameLogic.validateKey = () => this.validateNameKey();
     this.units.nameLogic.validateBlur = () => this.validateNameBlur();
+    this.units.aliasesLogic.validatorKey = () => true;
+    this.units.aliasesLogic.validateKey = () => this.validateAliasesKey();
+    this.units.aliasesLogic.validateBlur = () => this.validateAliasesBlur();
+    if (this.units.isNewUnit) this.unitsRowExpanded = true;
   }
-
+  toggleExpandUnit() {
+    this.units.isExpanded = !this.units.isExpanded;
+  }
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
     const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
@@ -136,6 +146,18 @@ export class UnitsRowContainerComponent implements OnInit {
       this.units.unitLogic.errorArgs = { maxLength: this.consts.maxLengths.unit };
       return false;
     }
+
+    if (this.units.unitLogic.value.startsWithNonNumber()) {
+      this.units.unitLogic.errorCode = 'FieldDataError_MustBeginWithNonNumber';
+      return false;
+    }
+
+    const res = this.units.unitLogic.value.isAlphaNumericWithSpace1();
+    if (res) {
+      this.units.unitLogic.errorCode = 'FieldDataError_FieldMustBeSpecial';
+      return false;
+    }
+
     this.units.unitLogic.errorCode = '';
     return true;
   }
@@ -153,6 +175,7 @@ export class UnitsRowContainerComponent implements OnInit {
       this.units.unitLogic.errorArgs = { minLength: this.consts.minLengths.unit };
       return false;
     }
+    
     return true;
   }
 
@@ -168,6 +191,37 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateNameBlur(): boolean {
+    return true;
+  }
+
+  validateAliasesKey(): boolean {
+    const aliasesLogicList = this.units.aliasesLogic.value.split(',');
+    for (let index = 0; index < aliasesLogicList.length; index++) {
+      const alias = aliasesLogicList[index];
+      if (alias.length > this.consts.maxLengths.aliases) {
+        this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.units.aliasesLogic.errorArgs = { maxLength: this.consts.maxLengths.aliases };
+        return false;
+      }
+
+      if (this.units.aliasesLogic.value.startsWithNonNumber()) {
+        this.units.aliasesLogic.errorCode = 'FieldDataError_MustBeginWithNonNumber';
+        return false;
+      }
+
+      const res = this.units.aliasesLogic.value.isAlphaNumericWithSpace1();
+      if (res) {
+        this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecial';
+        return false;
+      }
+    }
+    this.units.aliasesLogic.errorCode = '';
+    return true;
+  }
+
+  validateAliasesBlur(): boolean {
+    const aliasesLogicList = this.units.aliasesLogic.value.split(',').filter(e => e.trim());
+    this.units.aliasesLogic.setValueDirect([...new Set(aliasesLogicList)].map(e => e.trim()).join(','));
     return true;
   }
 
