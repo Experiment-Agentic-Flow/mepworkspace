@@ -1,28 +1,19 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CosttypeRowComponent } from './costtype-row.component';
-import { TextInputComponent } from '../../common/textinput/TextInputComponent';
-import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
-import { MoreMenuComponent, MoreKeys } from '../../common/MoreMenuComponent';
-import { InputLabelComponent } from '../../common/inputlabel/InputLabelComponent';
+import { MoreKeys } from '../../common/MoreMenuComponent';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
-import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorComponent';
 import { FormsModule } from '@angular/forms';
-import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
 import { CosttypeTableComponent } from '../costtypes/costtypes.component';
-import { ComboTitleComponent } from '../../common/combotitle/combo-title.component';
-import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
-import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonComponent';
 import { TestHelper } from '../../../test/TestHelper';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.component'
-import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
-import { BsComboBoxComponent } from "../../common/BsComboBoxComponent"
+import { CosttypesettingsComponent } from '../costtypesettings/costtypesettings.component'
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 
 describe('CosttypeRowComponent', () => {
   let component: CosttypeRowComponent;
@@ -39,29 +30,21 @@ describe('CosttypeRowComponent', () => {
       get error$() {
         return of([]);
       },
-      loadAllCostTypes() {},
-      createCostType: () => {},
-      editCostType: () => {}
+      get updateError$() {
+        return of([]);
+      },
+      loadAllCostTypes() { },
+      createCostType: () => { },
+      editCostType: () => { }
     };
     TestBed.configureTestingModule({
       declarations: [
         CosttypeRowComponent,
         CosttypesettingsComponent,
-        TextInputComponent,
-        ComboBoxComponent,
-        MoreMenuComponent,
-        InputLabelComponent,
-        TextInputErrorComponent,
-        ErrorMessagesComponent,
-        CosttypeTableComponent,
-        ComboTitleComponent,
-        IconButtonComponent,
-        PrimaryButtonComponent,
-        SidePanelComponent,
-        BsComboBoxComponent     
+        CosttypeTableComponent
       ],
-      imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
-      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub}]
+      imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({}), TwineCommonModule],
+      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
     }).compileComponents();
   }));
 
