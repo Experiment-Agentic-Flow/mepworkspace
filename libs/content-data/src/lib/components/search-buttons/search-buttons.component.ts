@@ -19,16 +19,14 @@ export class SearchButtonsComponent implements OnInit {
 
   ngOnInit() {
     this.facade.selectedContentId$
-      .pipe(
-        map(selectedId => {
-          if (!(selectedId == null)) {
-            this.btnSelectItem.disabled = false;
-          } else {
-            this.btnSelectItem.disabled = true;
-          }
-        })
-      )
-      .subscribe();
+      .pipe(take(1))
+      .subscribe(selectedId => {
+        if (!(selectedId == null)) {
+          this.btnSelectItem.disabled = false;
+        } else {
+          this.btnSelectItem.disabled = true;
+        }
+      });
   }
 
   onCancel() {
