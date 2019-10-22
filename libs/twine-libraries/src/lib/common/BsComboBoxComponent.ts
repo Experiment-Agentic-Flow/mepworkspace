@@ -32,6 +32,8 @@ export class BsComboBoxComponent extends BaseDropdown {
     @Input() isChangeBackgroungColor: string = '';
     @Input() disabled: boolean = false;
     @Input() isCssNoBorder: boolean = false;
+    @Input() itemIcon: string[];
+    @Input() itemFontIcon = false;
 
     @Output() focusout = new EventEmitter();
     @Output() OnFocusOutEvent = new EventEmitter();
@@ -69,7 +71,7 @@ export class BsComboBoxComponent extends BaseDropdown {
             return "2px solid #009AD9";
         else if (!this.isCssNoBorder)
             return "1px solid #EAEAEF";
-        
+
         return "none";
     }
 
