@@ -63,16 +63,6 @@ export class WbsCreateComponent implements OnInit {
   hierarchyLevels: HierarchyLevel[] = [];
   hierarchyLevelsDto: HierarchyLevelDto[] = [];
   spinnerFocusOutCalled: boolean;
-  nomenclature = {
-    createFromTemplate: 'Create From Template',
-    templatesOfWorkBreakdownStructures:
-      "We've provided some templates of the most common types of Work Breakdown Structures to help get you started. ",
-    importWBStable: 'Import Existing WBS Table',
-    existingWBS: 'Import existing WBS table definitions and edit the Work Breakdown Structures as needed.',
-    createYourOwn: 'Create Your Own',
-    controlOfWBS:
-      'Want complete control of your Work Breakdown Structure? Then this option is for you - define what your hierarchy looks like',
-  };
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
     this.name = new TextInputLogic();

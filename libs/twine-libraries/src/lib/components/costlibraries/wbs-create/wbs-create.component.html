@@ -13,8 +13,8 @@
 
     <!-- Title -->
     <div class="centerVertical">
-      <div *ngIf="showingCreateFrom" id="wizard1-title" class="create-new-wbs center-item" i18n="WbsCreate Page 1 Title@@WbsCreateComponent_Page_1_Title"></div>CREATE NEW WORK BREAKDOWN STRUCTURE TABLE</div>
-      <div *ngIf="showingDefineWbsHierarchy" id="wizard2-title" class="create-new-wbs center-item" i18n="WbsCreate Page 2 Title@@WbsCreateComponent_Page_2_Title"></div>DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY</div>
+      <div *ngIf="showingCreateFrom" id="wizard1-title" class="create-new-wbs center-item" i18n="WbsCreate Page 1 Title@@WbsCreateComponent_Page_1_Title">CREATE NEW WORK BREAKDOWN STRUCTURE TABLE</div>
+      <div *ngIf="showingDefineWbsHierarchy" id="wizard2-title" class="create-new-wbs center-item" i18n="WbsCreate Page 2 Title@@WbsCreateComponent_Page_2_Title">DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY</div>
       <!-- These are for future 3-panel wizard -->
       <div *ngIf="showingDefineWbsTypesSingle" id="wizard3-title" class="create-new-wbs center-item" i18n="WbsCreate Page 3 Title Flat@@WbsCreateComponent_Page_3_Title_Flat">NAME THE WBS TYPE</div>
       <div *ngIf="showingDefineWbsTypesHierarchical" id="wizard3-title" class="create-new-wbs center-item" i18n="WbsCreate Page 3 Title Hier@@WbsCreateComponent_Page_3_Title_Hier">NAME EACH OF THE WBS TYPES</div>
@@ -43,8 +43,8 @@
 
           <i class="ticons ticons-circle flex-column" style="font-size:24px;color:#BFBFC6"></i>
           <div class="flex-column" style="opacity: 0.5;">
-            <div id="create-template" class="common-wbs">{{ nomenclature.createFromTemplate }}</div>
-            <div id="wbs-template" class="typesOf-wbs">{{ nomenclature.templatesOfWorkBreakdownStructures }}</div>
+            <div id="create-template" class="common-wbs" i18n="WbsCreate From Template@@WbsCreateComponent_Page_1_FromTemplate">Create From Template</div>
+            <div id="wbs-template" class="typesOf-wbs" i18n="WbsCreate From Template Details@@WbsCreateComponent_Page_1_FromTemplate_details">We've provided some templates of the most common types of Work Breakdown Structures to help get you started.</div>
           </div>
         </div>
 
@@ -53,8 +53,8 @@
 
           <i class="ticons ticons-circle flex-column" style="font-size:24px;color:#BFBFC6"></i>
           <div class="flex-column" style="opacity: 0.5;">
-            <div id="existing-wbs" class="wbs-table-defintions">{{ nomenclature.importWBStable }}</div>
-            <div id="import-existing-wbs" class="wbs-table-edit">{{ nomenclature.existingWBS }}</div>
+            <div id="existing-wbs" class="wbs-table-defintions" i18n="WbsCreate From Import@@WbsCreateComponent_Page_1_FromImport">Import Existing WBS Table</div>
+            <div id="import-existing-wbs" class="wbs-table-edit" i18n="WbsCreate From Import@@WbsCreateComponent_Page_1_FromImport_Details">Import existing WBS table definitions and edit the Work Breakdown Structures as needed.</div>
 
           </div>
         </div>
@@ -64,8 +64,8 @@
 
           <i class="ticons ticons-disabled flex-column" style="font-size:24px;color:#005F9E"></i>
           <div class="flex-column">
-            <div id="create-wbs" class="wbs-option">{{ nomenclature.createYourOwn }}</div>
-            <div id="wbs-hierarchy" class="wbs-table-control">{{ nomenclature.controlOfWBS }}</div>
+            <div id="create-wbs" class="wbs-option" i18n="WbsCreate Custom@@WbsCreateComponent_Page_1_FromImport_Custom">Create Your Own</div>
+            <div id="wbs-hierarchy" class="wbs-table-control" i18n="WbsCreate Custom@@WbsCreateComponent_Page_1_Custom_Details">Want complete control of your Work Breakdown Structure? Then this option is for you - define what your hierarchy looks like</div>
           </div>
         </div>
       </div>
