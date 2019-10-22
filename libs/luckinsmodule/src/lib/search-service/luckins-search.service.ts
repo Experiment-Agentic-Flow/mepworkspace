@@ -25,7 +25,7 @@ export class LuckinsSearchService {
 
   getMore(params: any, items: LuckinsSearchResultsViewModel[]): Observable<any>{
     return this.httpClient.post(this.luckinsConfig.luckinsURI + '/luckins/moreResults' + params, items)
-    .pipe(catchError(this.handleError('get Luckins ContentData', null)));
+    .pipe(catchError(this.handleError('get more Luckins ContentData', null)));
   }
 
   getColumns(): Observable<GridColumn[]> {
