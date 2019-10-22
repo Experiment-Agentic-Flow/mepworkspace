@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DupestimateComponent } from './dupestimate.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { DuplicateEstimateViewModel, EstimatesFacade, PersistConfigService, Estimate, Currency, AuthFacade, LaborUnits, LicenseFacade } from '@hcworkspace/persist';
 import { of, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
@@ -150,7 +150,7 @@ describe('DupestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
-  fit('should disable labour option when labour units are MCAA Labour and MCAA token has expired', () => {
+  it('should disable labour option when labour units are MCAA Labour and MCAA token has expired', () => {
     const authFacade: AuthFacade = TestBed.get(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
@@ -176,7 +176,32 @@ describe('DupestimateComponent', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  fit('should not disable labour option when labour units are not MCAA Labour and MCAA token has expired', () => {
+  it('should display labour disabled label when labour units are MCAA Labour and MCAA token has expired', () => {
+    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    authFacade.mcaaAuthDetails$ = of({
+      mcaaToken: 'test-token',
+      mcaaLinkDate: undefined,
+      mcaaTokenExpired: true
+    });
+
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureMCAALabor$ = of(true);
+
+    const facadeStub = TestBed.get(EstimatesFacade);
+    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-2', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+    expect(mcaaExpiredWarning.visible).toBe(true);
+  });
+
+  it('should not disable labour option when labour units are not MCAA Labour and MCAA token has expired', () => {
     const authFacade: AuthFacade = TestBed.get(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
@@ -202,7 +227,33 @@ describe('DupestimateComponent', () => {
     expect(emits[0]).toEqual(false);
   });
 
-  fit('should not disable labour option when labour units are MCAA Labour and MCAA token has not expired', () => {
+  it('should not display labour disabled label when labour units are not MCAA Labour and MCAA token has expired', () => {
+    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    authFacade.mcaaAuthDetails$ = of({
+      mcaaToken: 'test-token',
+      mcaaLinkDate: undefined,
+      mcaaTokenExpired: true
+    });
+
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureMCAALabor$ = of(true);
+
+    const facadeStub = TestBed.get(EstimatesFacade);
+    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-1', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+    expect(mcaaExpiredWarning.visible).toBe(false);
+
+  });
+
+  it('should not disable labour option when labour units are MCAA Labour and MCAA token has not expired', () => {
     const authFacade: AuthFacade = TestBed.get(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
@@ -226,5 +277,30 @@ describe('DupestimateComponent', () => {
     const emits = [];
     component.disableLabor$.subscribe(v => emits.push(v));
     expect(emits[0]).toEqual(false);
+  });
+
+  it('should not display labour disabled label when labour units are MCAA Labour and MCAA token has not expired', () => {
+    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    authFacade.mcaaAuthDetails$ = of({
+      mcaaToken: 'test-token',
+      mcaaLinkDate: undefined,
+      mcaaTokenExpired: false
+    });
+
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureMCAALabor$ = of(true);
+
+    const facadeStub = TestBed.get(EstimatesFacade);
+    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-2', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+    expect(mcaaExpiredWarning.visible).toBe(false);
   });
 });
