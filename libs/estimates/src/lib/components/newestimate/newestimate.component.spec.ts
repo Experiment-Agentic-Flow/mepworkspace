@@ -357,7 +357,7 @@ describe('NewestimateComponent', () => {
     expect(component.buttonText).toEqual('Save estimate');
   });
 
-  fdescribe('MCAA Labor Units', () => {
+  describe('MCAA Labor Units', () => {
     describe('MCAA feature flag enabled', () => {
       it('should show MCAA Labor Units as an option if the user has a valid MCAA token which has not expired', () => {
         const authFacade: AuthFacade = TestBed.get(AuthFacade);
