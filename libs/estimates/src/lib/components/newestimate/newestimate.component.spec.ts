@@ -488,4 +488,32 @@ describe('NewestimateComponent', () => {
       expect(component.estimateViewModel.laborUnits).toEqual("Trimble Labor");
     });
   });
+
+  describe('UK Labour units' , () => {
+    it('should set the default labour units to "UK Labour" when UK Feature Flag is set on create estimate', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel("test");
+
+      component.ngOnInit();
+      expect(LaborUnits.UKLabour).toEqual(component.estimateViewModel.laborUnits);
+    });
+
+    it('should not show the "UK Labour" as an option when UK feature flag is disabled', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits).not.toContain(LaborUnits.UKLabour);
+    });
+  });
+
 });
