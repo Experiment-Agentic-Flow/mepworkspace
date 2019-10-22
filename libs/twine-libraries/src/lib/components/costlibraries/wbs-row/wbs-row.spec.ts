@@ -102,7 +102,7 @@ describe(WbsRowComponent.name, () => {
   it('should select a choice from the dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
 
-    comp.expandOrCollapse('1');
+    comp.expandOrCollapse(null, '1');
     fixture.detectChanges();
 
     helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
