@@ -36,6 +36,7 @@ export interface Estimate {
   datePriceUpdateAvailable: Date;
   physicalDrawings: PhysicalDrawing[];
   currency: Currency;
+  mcaaLaborAllowed: boolean;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -61,6 +62,7 @@ export class EstimateViewModel implements Estimate {
   priceUpdateAvailable: Boolean;
   physicalDrawings: PhysicalDrawing[] = [];
   currency: Currency;
+  mcaaLaborAllowed: boolean = false;
 }
 
 export class DuplicateEstimateViewModel {

@@ -78,7 +78,8 @@ describe('NewestimateComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborAllowed: false
     };
 
     const allEstimates = [est];
@@ -117,7 +118,8 @@ describe('NewestimateComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborAllowed: false
     };
 
     const allEstimates = [est];
@@ -163,7 +165,9 @@ describe('NewestimateComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborAllowed: false
+
     };
     const allEstimates = [est];
 
@@ -207,7 +211,8 @@ describe('NewestimateComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborAllowed: false
     };
 
     const allEstimates = [est];
@@ -257,7 +262,8 @@ describe('NewestimateComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborAllowed: false
     };
 
     const allEstimates = [est];
@@ -283,64 +289,7 @@ describe('NewestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
-  it('should create estimate on Form Submit', () => {
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
 
-    component.estimateViewModel = new EstimateViewModel('smokey');
-
-    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
-
-    const estimateFacadeStub = TestBed.get(EstimatesFacade);
-    const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
-
-    const logsFacadeStub = TestBed.get(LogsFacade);
-    logsFacadeStub.saveLog = () => { }
-
-    component.onFormSubmit({ preventDefault: function () { } });
-
-    expect(newEstimateSpy).toHaveBeenCalled();
-    component.estimateViewModel = new EstimateViewModel('smokey');
-    component.estimateViewModel.id = '124';
-
-    const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
-    component.onFormSubmit({ preventDefault: function () { } });
-
-    expect(editstimateSpy).toHaveBeenCalled();
-  });
-
-  it('should set GBP Currency when UK Feature Flag is set on Form Submit', () => {
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(true);
-
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.estimateViewModel = new EstimateViewModel('smokey');
-    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
-
-    component.onFormSubmit({ preventDefault: function () { } });
-
-    expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
-  });
-
- it('should set USD Currency when UK Feature Flag is not set on Form Submit', () => {
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(false);
-
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.estimateViewModel = new EstimateViewModel('smokey');
-    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
-
-    component.onFormSubmit({ preventDefault: function () { } });
-
-    expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
-  });
 
   it('should display the correct Save/Create button label when editing/creating an estimate', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
@@ -369,12 +318,34 @@ describe('NewestimateComponent', () => {
       licenseFacade.featureMCAALabor$ = of(true);
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel('smokey');
       fixture.detectChanges();
 
       const emits = [];
       component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
       expect(emits[0]).toContain('MCAA Labor');
     });
+
+    // it('should leave the estimateViewModel.mcaaLaborAllowed set to false if the user hasnt a valid MCAA token ', () => {
+    //   const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    //   authFacade.mcaaAuthDetails$ = of({
+    //     mcaaToken: 'ABCDE',
+    //     mcaaLinkDate: new Date(),
+    //     mcaaTokenExpired: true
+    //   });
+    //   const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    //   licenseFacade.featureMCAALabor$ = of(true);
+    //   const fixture = TestBed.createComponent(NewestimateComponent);
+    //   const component = fixture.componentInstance;
+    //   component.estimateViewModel = new EstimateViewModel('smokey');
+    //   fixture.detectChanges();
+
+    //   const emits = [];
+    //   component.allowedLaborUnits$.subscribe(() => {
+    //     expect(component.estimateViewModel.mcaaLaborAllowed).toEqual(false);
+    //   });
+     
+    // });
 
     it('should not show MCAA Labor Units as an option if the user has never entered an MCAA token and the estimate is a new estimate', () => {
       const authFacade: AuthFacade = TestBed.get(AuthFacade);
@@ -387,11 +358,53 @@ describe('NewestimateComponent', () => {
       licenseFacade.featureMCAALabor$ = of(true);
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel('smokey');
       fixture.detectChanges();
 
       const emits = [];
       component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
       expect(emits[0]).not.toContain('MCAA Labor');
+    });
+
+    it('should not show MCAA Labor Units as an option if the user has an existing estimate where estimateviewmodel.mcaaLaborAllowed is set to false and the user doesnt have a valid mcaa labor token', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: undefined,
+        mcaaLinkDate: undefined,
+        mcaaTokenExpired: undefined
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel('smokey');
+      component.estimateViewModel.id = "EXISTING";
+      fixture.detectChanges();
+
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits[0]).not.toContain('MCAA Labor');
+    });
+
+    it('should show MCAA Labor Units as an option if the user has an existing estimate where estimateviewmodel.mcaaLaborAllowed is set to true and the user doesnt have a valid mcaa labor token', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of({
+        mcaaToken: undefined,
+        mcaaLinkDate: undefined,
+        mcaaTokenExpired: undefined
+      });
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel('smokey');
+      component.estimateViewModel.id = "EXISTING";
+      component.estimateViewModel.mcaaLaborAllowed = true;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits[0]).toContain('MCAA Labor');
     });
 
     it('should not show MCAA Labor Units as an option if the user has an MCAA token which has expired and the estimate is a new estimate', () => {
@@ -405,6 +418,7 @@ describe('NewestimateComponent', () => {
       licenseFacade.featureMCAALabor$ = of(true);
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel('smokey');
       fixture.detectChanges();
 
       const emits = [];
@@ -445,6 +459,7 @@ describe('NewestimateComponent', () => {
       licenseFacade.featureMCAALabor$ = of(false);
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel('smokey');
       fixture.detectChanges();
 
       const emits = [];
@@ -486,6 +501,87 @@ describe('NewestimateComponent', () => {
 
       component.ngOnInit();
       expect(component.estimateViewModel.laborUnits).toEqual("Trimble Labor");
+    });
+
+    describe('onSubmit', () => {
+
+      it('should create estimate on Form Submit', () => {
+        const fixture = TestBed.createComponent(NewestimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+    
+        component.estimateViewModel = new EstimateViewModel('smokey');
+    
+        component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    
+        const estimateFacadeStub = TestBed.get(EstimatesFacade);
+        const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+    
+        const logsFacadeStub = TestBed.get(LogsFacade);
+        logsFacadeStub.saveLog = () => { }
+    
+        component.onFormSubmit({ preventDefault: function () { } });
+    
+        expect(newEstimateSpy).toHaveBeenCalled();
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        component.estimateViewModel.id = '124';
+    
+        const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
+        component.onFormSubmit({ preventDefault: function () { } });
+    
+        expect(editstimateSpy).toHaveBeenCalled();
+      });
+    
+      it('should set GBP Currency when UK Feature Flag is set on Form Submit', () => {
+        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+        licenseFacade.isUkLicenseFlag$ = of(true);
+    
+        const fixture = TestBed.createComponent(NewestimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+    
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    
+        component.onFormSubmit({ preventDefault: function () { } });
+    
+        expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
+      });
+    
+     it('should set USD Currency when UK Feature Flag is not set on Form Submit', () => {
+        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+        licenseFacade.isUkLicenseFlag$ = of(false);
+    
+        const fixture = TestBed.createComponent(NewestimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+    
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    
+        component.onFormSubmit({ preventDefault: function () { } });
+    
+        expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
+      });
+
+      it('should set estimateViewModel.mcaaLaborAllowed to true if the user has a valid MCAA token and has the MCAA Labor feature flag enabled', () => {
+        const authFacade: AuthFacade = TestBed.get(AuthFacade);
+        authFacade.mcaaAuthDetails$ = of({
+          mcaaToken: 'ABCDE',
+          mcaaLinkDate: new Date(),
+          mcaaTokenExpired: false
+        });
+        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+        licenseFacade.featureMCAALabor$ = of(true);
+        const fixture = TestBed.createComponent(NewestimateComponent);
+        const component = fixture.componentInstance;
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        fixture.detectChanges();
+
+        component.allowedLaborUnits$.subscribe(() => {
+          expect(component.estimateViewModel.mcaaLaborAllowed).toEqual(true);
+        });
+      });
     });
   });
 });
