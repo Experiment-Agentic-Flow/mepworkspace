@@ -16,6 +16,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   estimates: Estimate[];
   @ViewChild(DxFormComponent, { static: true }) duplicateForm: DxFormComponent;
   @ViewChild("nameTextBox", { static: true }) nameTextBoxInstance: DxSelectBoxComponent;
+  @ViewChild("mcaaExpiredWarning", { static: true }) mcaaExpiredWarning;
   @Input() model: DuplicateEstimateViewModel;
   @Output() duplicateComplete: EventEmitter<DuplicateEstimateViewModel> = new EventEmitter();
 

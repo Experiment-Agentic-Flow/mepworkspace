@@ -33,9 +33,9 @@
         [editorOptions]="{ text: 'Labor Units', disabled: disableLabor$ | async }">
         <dxo-label [visible]="false"></dxo-label>
       </dxi-item>
-      <dxi-item name="laborDisabledLabel" [visible]="disableLabor$ | async">
+      <dxi-item name="laborDisabledLabel" #mcaaExpiredWarning data-test="mcaa-expired-warning" id="mcaaExpiredWarning" [visible]="disableLabor$ | async">
         <dxo-label [visible]="false"></dxo-label>
-        <div class="mcaa-expired">
+        <div *dxTemplate id="mcaaTokenExpired" class="mcaa-expired dx-widget" data-test="mcaa-token-expired">
           Unable to copy MCAA labor units due to expired MCAA token. Click <a class="mcaaLink" (click)="updateMcaaToken()">here</a> to update.
         </div>
       </dxi-item>
