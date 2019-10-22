@@ -87,20 +87,18 @@ describe('WbsCreateComponent', () => {
   });
 
   it('should go to steps 1', () => {
-    component.next();
-    component.previous();
-    expect(component.step).toBe(1);
-
-    component.currentStepIsFirst == true;
-    expect(component.step).toBe(1);
+    if (component.firstStep != component.lastStep) {
+      component.next();
+      component.previous();
+      expect(component.step).toBe(component.firstStep);
+      }
   });
 
   it('should go to steps 2', () => {
-    component.next();
-    expect(component.step).toBe(2);
-
-    component.currentStepIsLast == true;
-    expect(component.step).toBe(2);
+    if (component.firstStep != component.lastStep) {
+      component.next();
+      expect(component.step).toBe(component.firstStep+1);
+    }
   });
 
   it('should not create wbs with less than min chars length', () => {
@@ -146,8 +144,10 @@ describe('WbsCreateComponent', () => {
     expect(component.name.hasError).toBeFalsy();
   });
   it('should have default values', () => {
-    expect(component.step).toBe(1);
-    expect(component.enableOrDisableButtons).toBeFalsy();
+    if (component.firstStep != component.lastStep) {
+      expect(component.step).toBe(this.firstStep);
+      expect(component.enableOrDisableButtons).toBeFalsy();
+    }
   });
 
 it("should be focused out", () => {
