@@ -82,21 +82,26 @@
     display: none;
 }
 
-.droplist {
+.wbs-droplist-container {
     max-height: 230px;
     width: 330px;
     overflow: auto;
     position: absolute;
     font-size: 14px;
     list-style-type: none;
-    padding-left: 10px;
-    padding-right: 10px;
-    padding-top: 4px;
-    padding-bottom: 4px;
+    padding: 0px;
     margin-top: 4px;
     z-index: 1000;
     background-color:white;
     border: 1px solid lightgrey;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.wbs-droplist-item {
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 4px;
+    padding-bottom: 4px;
 }
 
 .wbsicon {

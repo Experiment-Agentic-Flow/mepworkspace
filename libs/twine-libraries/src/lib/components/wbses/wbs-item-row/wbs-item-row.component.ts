@@ -31,7 +31,7 @@ export class WbsItemRowComponent implements OnInit {
       this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
     }
   }
-  @Input() allWbses:EditingWbsRow[];
+  @Input() allWbses: EditingWbsRow[];
   @Input() parentWbses: EditingWbsRow[];
 
   @ViewChild('textCode', { static: false })
@@ -74,9 +74,11 @@ export class WbsItemRowComponent implements OnInit {
   constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {
     // Mock units data
     let sampleUnits = new MockUnits();
+    sampleUnits.id = 1;
     sampleUnits.name = 'Unit 1';
     this.units.push(sampleUnits);
     sampleUnits = new MockUnits();
+    sampleUnits.id = 2;
     sampleUnits.name = 'Unit 2';
     this.units.push(sampleUnits);
   }
