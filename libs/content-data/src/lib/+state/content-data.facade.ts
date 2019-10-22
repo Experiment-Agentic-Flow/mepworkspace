@@ -1,10 +1,11 @@
+import { catchError, take } from 'rxjs/operators';
 import { GridColumn } from './../models/grid-column.model';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ContentDataPartialState } from './content-data.reducer';
 import { contentDataQuery } from './content-data.selectors';
-import { LoadContentData, RowItemSelected, ClearContentData } from './content-data.actions';
+import { LoadContentData, RowItemSelected, ClearContentData, ContentDataLoadError } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { DataFilter } from '../models/data-filter.model';
@@ -17,12 +18,12 @@ export class ContentDataFacade {
   selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
   itemDetails$: Observable<LuckinsFittingViewModel> = new Observable<LuckinsFittingViewModel>();
-  
+
   private IsSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isSearchingStatus$ = this.IsSearching.asObservable();
 
   setIsSearchingStatus(status: boolean) {
-    this.IsSearching.next(status)
+    this.IsSearching.next(status);
   }
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
@@ -39,7 +40,13 @@ export class ContentDataFacade {
 
   selectRowItem(itemId: string) {
     this.store.dispatch(new RowItemSelected(itemId));
-    this.itemDetails$ = this.contentDataService.getItemDetails(itemId);
+    this.itemDetails$ = this.contentDataService.getItemDetails(itemId).pipe(
+      take(1),
+      catchError(error => {
+        of(this.store.dispatch(new ContentDataLoadError(error)));
+        return EMPTY;
+      })
+    );
   }
 
   clearContentData() {
