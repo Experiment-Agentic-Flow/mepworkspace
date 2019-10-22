@@ -86,7 +86,7 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
 
     this.costTypesFacade.allCosttypes$.subscribe(results => {
       this.allCostTypes = results.map(dto => { const costType = new CostType(); costType.loadFromDto(dto); return costType; });
-      });
+    });
 
     this.name.setInitialValue(this.costType.name);
 
@@ -101,7 +101,7 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
     this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
 
     this.costTypesFacade.updateError$.subscribe(error => {
-      if (error != null && error.costType.id === this.costType.id) {
+      if (error != null && this.costType != null && error.costType != null && error.costType.id === this.costType.id) {
         let statusCode: string;
         let errorMessage: string;
 
@@ -127,7 +127,7 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy(): void{
+  ngOnDestroy(): void {
     this.costTypesFacade.clearCostTypeEditError();
   }
 
@@ -168,7 +168,6 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
       if (!(this.name.hasError && bsComboComponent.hasError)) {
         bsComboComponent.isError = false;
         bsComboComponent.focused = false;
-        // this.SaveOrUpdate();
       }
 
       if (this.name.hasError) {
@@ -342,7 +341,7 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
       available.push(duplicateEntry);
     }
 
-    const newResults = this.allCostTypes.filter(x=>x.isDeleted === null|| x.isDeleted === undefined || x.isDeleted === false);
+    const newResults = this.allCostTypes.filter(x => x.isDeleted === null || x.isDeleted === undefined || x.isDeleted === false);
     if (newResults.length > 1 || this.costType.isNewCostType) {
       if (canDelete) {
         const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
