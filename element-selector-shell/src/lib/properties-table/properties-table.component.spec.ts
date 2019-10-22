@@ -21,11 +21,12 @@ import { SharedLoadingScreenModule } from 'libs/shared/loading-screen/src/lib/sh
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   MeasureUnit,
-  SelectableItem,
   keyCodes
 } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+
+import { PropertiesTableComponentMocks } from './properties-tabel.component.mocks';
 
 describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
@@ -33,64 +34,10 @@ describe('PropertiesTableComponent', () => {
   let translate: TranslateService;
   let errorService: ErrorHandlerService;
 
-  const propertiesMock: Property[] = [
-    { propertyName: 'Type' },
-    { propertyName: 'Diameter1' },
-    { propertyName: 'Diameter2' }
-  ];
-  const itemMock: SelectableItem = {
-    displayValue: 'DN 10',
-    value: 'DN10',
-    measureUnit: MeasureUnit.DN,
-    disabled: false,
-    softSelected: false
-  };
-
-  const emptyString = '';
-  const noProductLineSelectedMessage = 'noProductLineSelected';
-  const noResultMessage = 'noResults';
-  const noDataToDisplayMesssage = 'noDataToDisplay';
-
-  const mockGetManufacturersAndProductLines = jasmine.createSpyObj(
-    'DataAccessMsdsService',
-    ['getManufacturersAndProductLines']
-  );
-  mockGetManufacturersAndProductLines.getManufacturersAndProductLines.and.returnValue(
+  PropertiesTableComponentMocks.mockGetManufacturersAndProductLines.getManufacturersAndProductLines.and.returnValue(
     of([])
   );
 
-  const storeMock = {
-    pipe() {
-      return of({
-        selectablePropertiesHeader: [],
-        selectablePropertiesContent: [],
-        components: []
-      });
-    },
-    dispatch() {}
-  };
-
-  const divMock = document.createElement('div') as HTMLElement;
-  const collectionMock: HTMLCollectionOf<Element> = {
-    ...[
-      {
-        ...divMock,
-        getElementsByClassName: () => {
-          return {
-            item: index => {
-              return divMock;
-            }
-          };
-        }
-      }
-    ],
-    item: () => {
-      return divMock;
-    },
-    namedItem: () => {
-      return divMock;
-    }
-  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -104,7 +51,7 @@ describe('PropertiesTableComponent', () => {
       ],
       declarations: [PropertiesTableComponent],
       providers: [
-        { provide: Store, useValue: storeMock },
+        { provide: Store, useValue: PropertiesTableComponentMocks.storeMock },
         {
           provide: 'msdsApiUrl',
           useValue:
@@ -123,7 +70,7 @@ describe('PropertiesTableComponent', () => {
     fixture = TestBed.createComponent(PropertiesTableComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    component.properties = propertiesMock;
+    component.properties = PropertiesTableComponentMocks.propertiesMock;
     translate = TestBed.get(TranslateService);
     errorService = TestBed.get(ErrorHandlerService);
   });
@@ -164,7 +111,7 @@ describe('PropertiesTableComponent', () => {
           (component as any).storeSelectableProperties,
           'pipe'
         ).and.returnValue(of(state));
-        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => { });
         component.selectedProductLineId = selectedProductLineId;
         const spyWarning = spyOn(errorService, 'noDataError');
         const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
@@ -186,7 +133,7 @@ describe('PropertiesTableComponent', () => {
         spyOn(component as any, 'selectDeselectElement');
         component.trySelectTimeout = trySelectTimeout;
         const event = {
-          itemData: itemMock
+          itemData: PropertiesTableComponentMocks.itemMock
         };
         const prop: Property = { propertyName: 'Type' };
         const propertyIndex = 1;
@@ -219,8 +166,8 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [{ ['Type']: ['TypeTest1', 'TypeTest2'] }, 'Type', false],
-      [{ ['Type']: ['TypeTest1', 'TypeTest2'] }, 'Diameter', true]
+      [PropertiesTableComponentMocks.selectableProps, 'Type', false],
+      [PropertiesTableComponentMocks.selectableProps, 'Diameter', true]
     )
     .it(
       'test if no productline is selected',
@@ -250,10 +197,10 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [true, false, false, emptyString],
-      [false, false, false, noProductLineSelectedMessage],
-      [false, true, true, noResultMessage],
-      [false, true, false, noDataToDisplayMesssage]
+      [true, false, false, PropertiesTableComponentMocks.emptyString],
+      [false, false, false, PropertiesTableComponentMocks.noProductLineSelectedMessage],
+      [false, true, true, PropertiesTableComponentMocks.noResultMessage],
+      [false, true, false, PropertiesTableComponentMocks.noDataToDisplayMesssage]
     )
     .it(
       'set placeholder',
@@ -277,63 +224,22 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [
-        {
-          isDeselection: true,
-          selectionItems: [
-            {
-              displayValue: 'DN 10',
-              value: 'DN10',
-              measureUnit: MeasureUnit.DN
-            }
-          ]
-        },
-        0
-      ],
-      [
-        {
-          isDeselection: false,
-          selectionItems: [
-            {
-              displayValue: 'DN 10',
-              value: 'DN10',
-              measureUnit: MeasureUnit.DN
-            },
-            {
-              displayValue: 'DN 11',
-              value: 'DN11',
-              measureUnit: MeasureUnit.DN
-            }
-          ]
-        },
-        0
-      ],
-      [
-        {
-          isDeselection: false,
-          selectionItems: [
-            {
-              displayValue: 'DN 10',
-              value: 'DN10',
-              measureUnit: MeasureUnit.DN
-            }
-          ]
-        },
-        1
-      ]
+      [true, PropertiesTableComponentMocks.oneSelectionItems, 0],
+      [false, PropertiesTableComponentMocks.multipleSelectionItems, 0],
+      [false, PropertiesTableComponentMocks.oneSelectionItems, 1]
     )
-    .it('test try selection on textbox', (input, expectedCallTimes) => {
+    .it('test try selection on textbox', (isDeselection, selectionItems, expectedCallTimes) => {
       spyOn(component as any, 'hasOneItemLeft').and.returnValue(
-        input.selectionItems.length === 1
+        selectionItems.length === 1
       );
       spyOn(component as any, 'getAvailableItems').and.returnValue(
-        input.selectionItems
+        selectionItems
       );
       spyOn(component as any, 'selectDeselectElement');
       spyOn(component as any, 'getListComponent').and.returnValue({
         selectedItems: []
       });
-      component.isDeselection = input.isDeselection;
+      component.isDeselection = isDeselection;
       const index = 0;
       const propertyName = 'Diameter';
 
@@ -347,31 +253,8 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [
-        [
-          {
-            displayValue: 'DN 10',
-            value: 'DN10',
-            measureUnit: MeasureUnit.DN
-          },
-          {
-            displayValue: 'DN 11',
-            value: 'DN11',
-            measureUnit: MeasureUnit.DN
-          }
-        ],
-        false
-      ],
-      [
-        [
-          {
-            displayValue: 'DN 11',
-            value: 'DN11',
-            measureUnit: MeasureUnit.DN
-          }
-        ],
-        true
-      ],
+      [PropertiesTableComponentMocks.hasTwoItemsLeft, false],
+      [PropertiesTableComponentMocks.hasOneItemLeft, true],
       [undefined, false]
     )
     .it('test if list has one item left', (listItems, expectedResult) => {
@@ -454,24 +337,13 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [{ event: { type: 'keyup' }, value: 'Flex Pipe' }],
-      [{ event: { type: 'keydown' }, value: 'Flex Pipe' }]
+      [PropertiesTableComponentMocks.selectionRemovedKeyUp],
+      [PropertiesTableComponentMocks.selectionRemovedKeyDown]
     )
     .it('test if selection is removed', event => {
       spyOn(component as any, 'selectDeselectElement');
       spyOn(component as any, 'passFocus');
-      (component as any).selectedItems = [
-        {
-          property: 'Type',
-          selectedValue: {
-            value: 'Flex Pipe',
-            searchValue: 'Flex Pipe',
-            disabled: false,
-            softSelected: false,
-            measureUnit: MeasureUnit.none
-          }
-        }
-      ];
+      (component as any).selectedItems = PropertiesTableComponentMocks.selectionRemovedSelectedItems;
       const propName = 'Type';
 
       component.onRemove(event, propName, 0);
@@ -491,27 +363,9 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [
-        {
-          event: { keyCode: 38 },
-          element: { nextElementSibling: { focus: () => {} } }
-        },
-        1
-      ],
-      [
-        {
-          event: { keyCode: 40 },
-          element: { nextElementSibling: { focus: () => {} } }
-        },
-        1
-      ],
-      [
-        {
-          event: { keyCode: undefined },
-          element: { nextElementSibling: { focus: () => {} } }
-        },
-        0
-      ]
+      [PropertiesTableComponentMocks.keyDownEventCode38, 1],
+      [PropertiesTableComponentMocks.keyDownEventCode40, 1],
+      [PropertiesTableComponentMocks.keyDownEventCodeUndefined, 0]
     )
     .it('test key down event handler', (event, expectedResult) => {
       spyOn(event.element.nextElementSibling, 'focus');
@@ -584,7 +438,7 @@ describe('PropertiesTableComponent', () => {
           }
         },
         {
-          getElementsByClassName(name: string) {}
+          getElementsByClassName(name: string) { }
         },
         1,
         document.createElement('div')
@@ -617,7 +471,7 @@ describe('PropertiesTableComponent', () => {
         if (elementsReturned) {
           spyOn(elementsReturned, 'item').and.returnValue(element);
           if (element) {
-            spyOn(element.classList, 'remove').and.callFake(() => {});
+            spyOn(element.classList, 'remove').and.callFake(() => { });
           }
         }
 
@@ -636,22 +490,10 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [null, 0, undefined, undefined, {}],
-      [{ value: undefined }, 0, undefined, undefined, {}],
-      [{ value: '-' }, 0, undefined, undefined, {}],
-      [
-        {
-          value: 'Test',
-          searchValue: 'Test',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: false
-        },
-        1,
-        'Test',
-        'Type',
-        ''
-      ]
+      PropertiesTableComponentMocks.selectDeselectNullItem,
+      PropertiesTableComponentMocks.selectDeselectUndefinedItem,
+      PropertiesTableComponentMocks.selectDeselectMinusItem,
+      PropertiesTableComponentMocks.selectDeselectTestItem
     )
     .it(
       'test Select Deselect Element',
@@ -717,40 +559,7 @@ describe('PropertiesTableComponent', () => {
       { propertyName: 'Type' },
       { propertyName: 'Diameter' }
     ];
-    component.selectableProperties = {
-      Type: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: MeasureUnit.none,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '14',
-          displayValue: '14',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: true
-        }
-      ],
-      Diameter: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '16',
-          displayValue: '16',
-          measureUnit: MeasureUnit.none,
-          disabled: true,
-          softSelected: false
-        }
-      ]
-    };
+    component.selectableProperties = PropertiesTableComponentMocks.clearPreviousFiltersSelectableProperties;
 
     (component as any).clearPreviousFilters();
 
@@ -791,108 +600,22 @@ describe('PropertiesTableComponent', () => {
   using
     .cases(
       [
-        [
-          {
-            selectedValue: {
-              value: '12',
-              displayValue: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.DN
-            },
-            property: 'Type'
-          },
-          {
-            selectedValue: {
-              value: '12',
-              displayValue: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.DN
-            },
-            property: 'Diameter1'
-          }
-        ],
-        [
-          {
-            selectedValue: {
-              value: '12',
-              displayValue: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.DN
-            },
-            property: 'Type'
-          }
-        ],
+        PropertiesTableComponentMocks.updateSelectionSelectedItemsTypeDiameter1,
+        PropertiesTableComponentMocks.updateSelectionExpectedSelectedItemsTypeDiameter1,
         true,
         ['Type'],
         ['Diameter1', 'Diameter2']
       ],
       [
-        [
-          {
-            selectedValue: {
-              value: '12',
-              displayValue: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.DN
-            },
-            property: 'Type'
-          }
-        ],
-        [
-          {
-            selectedValue: {
-              value: '12',
-              displayValue: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.DN
-            },
-            property: 'Type'
-          },
-          {
-            selectedValue: {
-              value: '12',
-              displayValue: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.DN
-            },
-            property: 'Diameter1'
-          }
-        ],
+        PropertiesTableComponentMocks.updateSelectionSelectedItemsType,
+        PropertiesTableComponentMocks.updateSelectionExpectedSelectedItemsType,
         false,
         ['Type', 'Diameter1'],
         ['Diameter2']
       ],
       [
-        [
-          {
-            selectedValue: {
-              value: '16',
-              displayValue: '16',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.DN
-            },
-            property: 'Diameter1'
-          }
-        ],
-        [
-          {
-            selectedValue: {
-              value: '12',
-              displayValue: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.DN
-            },
-            property: 'Diameter1'
-          }
-        ],
+        PropertiesTableComponentMocks.updateSelectionSelectedItemsDiameter1,
+        PropertiesTableComponentMocks.updateSelectionExpectedSelectedItemsDiameter1,
         false,
         ['Diameter1'],
         ['Type', 'Diameter2']
@@ -942,192 +665,18 @@ describe('PropertiesTableComponent', () => {
       [
         [],
         {
-          ['Type']: [
-            {
-              displayValue: '12',
-              value: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: true,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '16',
-              value: '16',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            }
-          ],
-          ['Diameter1']: [
-            {
-              displayValue: '12',
-              value: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '16',
-              value: '16',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            }
-          ],
-          ['Diameter2']: [
-            {
-              displayValue: '12',
-              value: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '16',
-              value: '16',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            }
-          ]
+          ['Type']: PropertiesTableComponentMocks.makeSoftSelectionSelectablePropsTypeListForEmptyUnselectPropsList,
+          ['Diameter1']: PropertiesTableComponentMocks.makeSoftSelectionSelectablePropsDiameter1List,
+          ['Diameter2']: PropertiesTableComponentMocks.makeSoftSelectionSelectablePropsDiameter2List
         },
         'testTrimbleId'
       ],
       [
         ['Type'],
         {
-          ['Type']: [
-            {
-              displayValue: '12',
-              value: '12',
-              disabled: true,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: true,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '16',
-              value: '16',
-              disabled: true,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            }
-          ],
-          ['Diameter1']: [
-            {
-              displayValue: '12',
-              value: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '16',
-              value: '16',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            }
-          ],
-          ['Diameter2']: [
-            {
-              displayValue: '12',
-              value: '12',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '14',
-              value: '14',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            },
-            {
-              displayValue: '16',
-              value: '16',
-              disabled: false,
-              softSelected: false,
-              measureUnit: MeasureUnit.none
-            }
-          ]
+          ['Type']: PropertiesTableComponentMocks.makeSoftSelectionSelectablePropsTypeList,
+          ['Diameter1']: PropertiesTableComponentMocks.makeSoftSelectionSelectablePropsDiameter1List,
+          ['Diameter2']: PropertiesTableComponentMocks.makeSoftSelectionSelectablePropsDiameter2List
         },
         'testTrimbleId'
       ],
@@ -7924,16 +7473,16 @@ describe('PropertiesTableComponent', () => {
 
   it('test if focus is passes', () => {
     spyOn(component, 'passFocus').and.callThrough();
-    spyOn(divMock, 'focus');
+    spyOn(PropertiesTableComponentMocks.divMock, 'focus');
     spyOn(document, 'getElementById').and.returnValue({
       getElementsByClassName: className => {
-        return collectionMock;
+        return PropertiesTableComponentMocks.collectionMock;
       }
     } as HTMLElement);
 
     component.passFocus(0);
     jasmine.clock().tick(50);
 
-    expect(divMock.focus).toHaveBeenCalledTimes(1);
+    expect(PropertiesTableComponentMocks.divMock.focus).toHaveBeenCalledTimes(1);
   });
 });
