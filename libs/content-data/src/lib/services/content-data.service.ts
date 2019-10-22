@@ -142,26 +142,28 @@ export class ContentDataService {
     );
   }
 
-  getDataSource(items: LuckinsSearchResultsViewModel[] | SearchResultsViewModel []): DataSource {
-
+  getDataSource(items: LuckinsSearchResultsViewModel[] | SearchResultsViewModel[]): DataSource {
     let dataSource = <any>{};
     this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUkLicense => {
       if (isUkLicense) {
         dataSource = new DataSource({
-          load: (loadOptions) => {
-            var params = '?';
-
+          load: loadOptions => {
+            let params = '?';
             params += 'skip=' + loadOptions.skip;
             params += '&take=' + loadOptions.take;
 
-            return this.luckinsSearchService.getMore(params, items as LuckinsSearchResultsViewModel[]).toPromise()
-            .then((data: any) => {
+            this.showGridSpinner(true);
+
+            return this.luckinsSearchService
+              .getMore(params, items as LuckinsSearchResultsViewModel[])
+              .toPromise()
+              .then((data: any) => {
+                this.showGridSpinner(false);
                 return {
-                    data: data.items,
-                    totalCount: data.totalCount
-                }
-            })
-            .catch(() => { throw 'Data Loading Error' });;
+                  data: data.items,
+                  totalCount: data.totalCount
+                };
+              });
           }
         });
       } else {
@@ -170,7 +172,6 @@ export class ContentDataService {
     });
 
     return dataSource;
-
   }
 
   private handleError<T>(operation = 'operation', result?: T) {
