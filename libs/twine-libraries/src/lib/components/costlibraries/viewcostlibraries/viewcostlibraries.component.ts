@@ -71,7 +71,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     return available;
   }
 
-  moreClicked(key: string, costLibrary: CostLibraryDto) {
+  moreClicked(key: string, costLibrary: CostLibraryDto, deleteInput: HTMLInputElement) {
     if (key == 'delete') {
       this.showDeletePopup(costLibrary);
     }
