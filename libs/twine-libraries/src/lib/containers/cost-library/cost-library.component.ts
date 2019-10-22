@@ -100,7 +100,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             WbsTypeVM.buildHierarchy(systemWbsTypes);
 
             const systemWbses = systemWbsDtos.map(wbsDto => WbsVM.fromDto(wbsDto, systemWbsTypes));
-            WbsVM.buildHierarchy(systemWbses);
+            WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
 
             const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
