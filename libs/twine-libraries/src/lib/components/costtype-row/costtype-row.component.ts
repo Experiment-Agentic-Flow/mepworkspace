@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, OnInit, ViewChild, Input, Output, EventEmitter, SimpleChanges, OnDestroy } from '@angular/core';
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
@@ -11,7 +11,8 @@ import { CostTypeTemplates, CostTypeTemplate } from "./costtype-templates";
 import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 import { Key } from "wijmo/wijmo"
 import { BsComboBoxComponent } from '../../common/BsComboBoxComponent';
-import * as $ from 'jquery';
+import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
+import { BaseModalData } from '../../common/modals/bs-base-modal';
 
 // this stuff now lives in a "static constraints" on the dto
 // export const costTypeConsts = {
@@ -39,7 +40,7 @@ import * as $ from 'jquery';
   templateUrl: './costtype-row.component.html',
   styleUrls: ['./costtype-row.component.scss']
 })
-export class CosttypeRowComponent implements OnInit {
+export class CosttypeRowComponent implements OnInit, OnDestroy {
   @Input() costType: CostType;
   //@Input() allCostTypes: CostTypeDto[];
 
@@ -52,6 +53,7 @@ export class CosttypeRowComponent implements OnInit {
 
   // ED: Added to fix prod compile error.
   @ViewChild('comboBoxCostType', { static: false }) comboBoxCostType: ComboBoxComponent;
+  @ViewChild('costTypeCantChangeModal', { static: true }) costTypeCantChangeModal: BsSimpleModalComponent;
 
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
@@ -64,8 +66,6 @@ export class CosttypeRowComponent implements OnInit {
 
   // Experimental; remove when bs combo is ready
   useBsCombo = false;
-
-  private _keyCantUpdateModal: string = '#cantUpdateModal';
 
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
@@ -117,12 +117,18 @@ export class CosttypeRowComponent implements OnInit {
         }
 
         if (statusCode === '424') {
-          $(this._keyCantUpdateModal).show();
           this.costTypeTemplate = CostTypeTemplates.matchTemplate(error.costType);
+          CostTypeTemplates.copyTemplate(this.costType, this.costTypeTemplate);
+          this.showCostTypeCantChangeModal();
         }
+
         this.costTypesFacade.clearCostTypeEditError();
       }
     });
+  }
+
+  ngOnDestroy(): void{
+    this.costTypesFacade.clearCostTypeEditError();
   }
 
   ngOnChanges(): void {
@@ -454,5 +460,23 @@ export class CosttypeRowComponent implements OnInit {
       else if (this.name.value || this.name.value.trim() == '') {
         this.name.revertToOriginal();
       }
+  }
+
+  private showCostTypeCantChangeModal() {
+    if (this.costTypeCantChangeModal) {
+      const data = new BaseModalData();
+      data.modalClass = "modal-lg";
+      data.width = "560px";
+
+      data.title = LocalizationManager.getElementText('CostTypeCantChangeWarning_Title');
+      data.paragraphs = [
+        LocalizationManager.getElementText('CostTypeCantChangeWarning_Paragraph')
+      ];
+
+      data.okText = LocalizationManager.getElementText('Generic_OK');
+
+      this.costTypeCantChangeModal.init(data);
+      this.costTypeCantChangeModal.show();
+    }
   }
 }

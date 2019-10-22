@@ -65,22 +65,6 @@
     </div>
 </div>
 
-<!-- Modal based on bootstrap's -->
-<div class="modal" id="cantUpdateModal">
-    <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
-        <!-- BS4 requires modal-content -->
-        <div class="modal-content flex-column" style="padding: 1.5em">
-            <div class="modal-title flex-column" style="padding-bottom: 15px"  i18n="Modal dialog title for unable to change cost type@@CosttypeTableComponent_ModalTitle_UnableToUpdateCostType">Unable to Change Cost Type</div>
-            <div class="flex-column" style="color: #6A6976; padding-bottom: 45px">
-                <span i18n="Modal dialog message for unable to update cost type@@CosttypeTableComponent_UnableToUpdateCostType">Changing the selected cost type is not supported as item in one or ore of your cost libraries are currently referencing it.</span>
-            </div>
-            <div class="modal-footer flex-row d-flex justify-content">
-                <primary-button text="OK" i18n-text="@@Generic_OK" (onButton)="closePopup()" style="float: right" isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
-            </div>
-        </div>
-    </div>
-  </div>
-
 <ng-container>
     <span hidden id="Generic_Add" i18n="@@Generic_Add">ADD</span>
     <span hidden id="CosttypeTableComponent_CostTypeDeleted" i18n="Snackbar message for cost type deletion@@CosttypeTableComponent_CostTypeDeleted">Cost type successfully deleted</span>
