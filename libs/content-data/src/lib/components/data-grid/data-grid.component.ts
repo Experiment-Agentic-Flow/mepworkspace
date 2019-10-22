@@ -2,7 +2,7 @@ import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/cor
 import { DomSanitizer } from '@angular/platform-browser';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
-import { map } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -45,14 +45,27 @@ export class DataGridComponent implements OnInit {
           }
 
           if (results == null || results.length == 0) {
-            if(this.firstInit) {
+            if (this.firstInit) {
               this.firstInit = false;
-            }
-            else {
+            } else {
               this.contentDataService.setNoDataGridText('No results found');
             }
+            this.contentDataService.setError(null); //if any error occurer previously, reset it
           }
-        })
+        }),
+        switchMap(() =>
+          this.contentDataService.error$.pipe(
+            map(error => {
+              if (!(error == null)) {
+                this.contentDataService.showGridSpinner(false);
+                if (error.message) {
+                  this.contentDataFacade.setIsSearchingStatus(false);
+                  this.contentDataService.setNoDataGridText('An error occurred with your search, please try again.');
+                }
+              }
+            })
+          )
+        )
       )
       .subscribe();
   }
@@ -77,7 +90,17 @@ export class DataGridComponent implements OnInit {
             this.contentDataService.showDetailsSpinner(false);
             this.contentDataService.showItemDetails(false);
           }
-        })
+          this.contentDataService.setError(null); //if any error occurer previously, reset it
+        }),
+        switchMap(() =>
+          this.contentDataService.error$.pipe(
+            map(error => {
+              if (!(error == null)) {
+                this.contentDataService.showDetailsSpinner(false);
+              }
+            })
+          )
+        )
       )
       .subscribe();
   }
