@@ -63,8 +63,20 @@ export class WbsCreateComponent implements OnInit {
   hierarchyLevels: HierarchyLevel[] = [];
   hierarchyLevelsDto: HierarchyLevelDto[] = [];
   spinnerFocusOutCalled: boolean;
+  
+  // keep track of where in the wizard we are
+  public step
+  public firstStep;
+  public lastStep;
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
+
+    // current design will be single-panel, just the second one
+    this.firstStep = 2;
+    this.lastStep = 2;
+    
+    this.step = this.firstStep;
+
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
     //this.title = 1;
@@ -121,14 +133,6 @@ export class WbsCreateComponent implements OnInit {
     }
   }
 
-  // current design will be single-panel, just the second one
-  public firstStep = 2;
-  public lastStep = 2;
-
-
-  // Creation steps from 1 to 2 (or 3 in the future)
-  public step = this.firstStep;
-  
   get currentStepIsLast(): boolean {
     return this.step === this.lastStep;
   }
