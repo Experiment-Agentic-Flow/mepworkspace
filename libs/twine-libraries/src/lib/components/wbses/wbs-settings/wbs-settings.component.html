@@ -4,7 +4,7 @@
     <h1 id="wbsTypeName" style="font-size: 20px; margin-left: -6px">
       <text-input #wbsTypeNameInput [id]="'name-'" [textInput]="name" bind-placeHolder="'Enter a name...'"
         i18n-bind-placeHolder="Placeholder for Header Name@@WbsSettingsComponent_WbsNamePlaceholder"
-        [isCssMedium]="true" [maxLength]="consts.maxLength.wbsHierarchyName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
+        [isCssMedium]="true" [maxLength]="consts.maxLengths.wbsHierarchyName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
         [escapeKeyReverts]="true" (editingComplete)="changeName()" [restoreFocusOnError]="false">
       </text-input>
     </h1>
