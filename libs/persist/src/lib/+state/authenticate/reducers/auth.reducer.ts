@@ -79,7 +79,7 @@ export function authreducer(
           mcaaToken: action.mcaaAuthDetails.mcaaToken,
           mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
           mcaaTokenExpired: action.mcaaAuthDetails.mcaaTokenExpired,
-          invalidMccaToken: true
+          invalidMcaaToken: true
         }
       }
     }
