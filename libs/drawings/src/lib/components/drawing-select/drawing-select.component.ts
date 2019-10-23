@@ -16,13 +16,14 @@ import { watch } from 'rxjs-watcher';
 export class DrawingSelectComponent implements OnInit, OnDestroy {
   drawingIdSelected: string;
   popupVisible: boolean;
-  alive = true;
-  sortedDrawings$: Observable<Drawing[]>;
+  alive = true;  
+  sortedDrawings$: Observable<any[]>;
   sortedDigitalDrawings$: Observable<Drawing[]>;
   selectedId$ = this.drawingsFacade.selectedId$;
   loadDrawingsBusy$: Observable<boolean>;
   showManageDrawings$ = new BehaviorSubject(false);
   featureFlags$: Observable<any>;
+  physicalDrawingsLoaded$ = new BehaviorSubject(false);
 
   showUploadDrawing$: Observable<boolean>;
 
@@ -49,9 +50,16 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   ngOnInit() {
-    this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
+    this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$, this.stateService.physicalDrawings$]).pipe(
       watch('drawing select', 500),
-      map(([selectedDrawing, allDrawings]) => {
+      map(([selectedDrawing, allDrawings, physicalDrawings]) => {
+
+        if (physicalDrawings && physicalDrawings.length > 0){   
+          this.physicalDrawingsLoaded$.next(true); 
+          return physicalDrawings;
+        }
+
+
         if (allDrawings && allDrawings.length > 0) {
           allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
           if (!selectedDrawing) { this.drawingsFacade.selectDrawing(allDrawings[0].id); }
@@ -70,9 +78,11 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(
+    this.loadDrawingsBusy$ = combineLatest([this.drawingsFacade.loaded$, this.physicalDrawingsLoaded$]).pipe(
       takeWhile(() => this.alive),
-      map(hasloaded => !hasloaded)
+      map((digitalHasloaded, physicalHasLoaded) => {
+        return !digitalHasloaded  || !physicalHasLoaded;
+      })
     );
 
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
