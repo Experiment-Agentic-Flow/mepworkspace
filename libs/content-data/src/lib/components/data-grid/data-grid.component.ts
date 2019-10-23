@@ -76,7 +76,7 @@ export class DataGridComponent implements OnInit {
             this.contentDataService.showDetailsSpinner(false);
             this.contentDataService.showItemDetails(false);
           }
-          this.contentDataService.setError(null); //if any error occurer previously, reset it
+          this.contentDataService.setError(null); //if any error occured previously, reset it
         }),
         switchMap(() =>
           this.contentDataService.error$.pipe(

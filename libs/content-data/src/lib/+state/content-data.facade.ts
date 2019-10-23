@@ -10,8 +10,7 @@ import {
   RowItemSelected,
   ClearContentData,
   ClearSelectedId,
-  LoadItemDetails,
-  ContentDataLoadError
+  LoadItemDetails
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
@@ -46,15 +45,7 @@ export class ContentDataFacade {
 
   selectRowItem(itemId: string) {
     this.store.dispatch(new RowItemSelected(itemId));
-
     this.loadItemDetails(itemId);
-    this.itemDetails$.pipe(
-      take(1),
-      catchError(error => {
-        of(this.store.dispatch(new ContentDataLoadError(error)));
-        return EMPTY;
-      })
-    );
   }
 
   clearContentData() {
