@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { FilterSource, FilterItem } from "./filter-source";
 import * as fc from "./filter-conditions"
+import { Key } from 'wijmo/wijmo';
 
 @Component({
     selector: "filter-combobox",
@@ -104,6 +105,12 @@ export class FilterComboBoxComponent {
         this.showFilterOptions = !this.showFilterOptions;
     }
 
+    onKeyDownValue(event: KeyboardEvent) {
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.onExpandCollapseClick();
+        }
+    }
+
     filterData() {
         this.searchFilter.emit();
         this.closeDropdown();
@@ -180,6 +187,12 @@ export class FilterComboBoxComponent {
     // Filter by Condition
     toggleCondition() {
         this.showFilterCondition = !this.showFilterCondition;
+    }
+
+    onKeyDownCond(event: KeyboardEvent) {
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.toggleCondition();
+        }
     }
 
     onComboChanged(selected: { id: string, name: string }){
