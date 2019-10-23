@@ -52,6 +52,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
+    this.setPrimaryButtonText();
 
     this.storeError.pipe(select(fromESState.getError)).subscribe(data => {
       this.currentError = JSON.stringify(data);
@@ -95,6 +96,21 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
     }
     if (this.selPropsSub) {
       this.selPropsSub.unsubscribe();
+    }
+  }
+
+  /**
+   * set input name for primary button
+   */
+  setPrimaryButtonText() {
+    if (UserConfig.trimbleId) {
+      this.primaryButtonTextName = 'edit';
+    } else {
+      if (UserConfig.category === UserConfig.pipesCategory) {
+        this.primaryButtonTextName = 'draw';
+      } else {
+        this.primaryButtonTextName = 'place';
+      }
     }
   }
 }
