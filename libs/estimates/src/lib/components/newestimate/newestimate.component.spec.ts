@@ -79,7 +79,7 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborAllowed: false
+      mcaaLaborChosen: false
     };
 
     const allEstimates = [est];
@@ -119,7 +119,7 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborAllowed: false
+      mcaaLaborChosen: false
     };
 
     const allEstimates = [est];
@@ -166,7 +166,7 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborAllowed: false
+      mcaaLaborChosen: false
 
     };
     const allEstimates = [est];
@@ -212,7 +212,7 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborAllowed: false
+      mcaaLaborChosen: false
     };
 
     const allEstimates = [est];
@@ -263,7 +263,7 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborAllowed: false
+      mcaaLaborChosen: false
     };
 
     const allEstimates = [est];
@@ -325,28 +325,7 @@ describe('NewestimateComponent', () => {
       component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
       expect(emits[0]).toContain('MCAA Labor');
     });
-
-    // it('should leave the estimateViewModel.mcaaLaborAllowed set to false if the user hasnt a valid MCAA token ', () => {
-    //   const authFacade: AuthFacade = TestBed.get(AuthFacade);
-    //   authFacade.mcaaAuthDetails$ = of({
-    //     mcaaToken: 'ABCDE',
-    //     mcaaLinkDate: new Date(),
-    //     mcaaTokenExpired: true
-    //   });
-    //   const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-    //   licenseFacade.featureMCAALabor$ = of(true);
-    //   const fixture = TestBed.createComponent(NewestimateComponent);
-    //   const component = fixture.componentInstance;
-    //   component.estimateViewModel = new EstimateViewModel('smokey');
-    //   fixture.detectChanges();
-
-    //   const emits = [];
-    //   component.allowedLaborUnits$.subscribe(() => {
-    //     expect(component.estimateViewModel.mcaaLaborAllowed).toEqual(false);
-    //   });
-     
-    // });
-
+    
     it('should not show MCAA Labor Units as an option if the user has never entered an MCAA token and the estimate is a new estimate', () => {
       const authFacade: AuthFacade = TestBed.get(AuthFacade);
       authFacade.mcaaAuthDetails$ = of({
@@ -366,7 +345,7 @@ describe('NewestimateComponent', () => {
       expect(emits[0]).not.toContain('MCAA Labor');
     });
 
-    it('should not show MCAA Labor Units as an option if the user has an existing estimate where estimateviewmodel.mcaaLaborAllowed is set to false and the user doesnt have a valid mcaa labor token', () => {
+    it('should not show MCAA Labor Units as an option if the user has an existing estimate where estimateviewmodel.mcaaLaborChosen is set to false and the user doesnt have a valid mcaa labor token', () => {
       const authFacade: AuthFacade = TestBed.get(AuthFacade);
       authFacade.mcaaAuthDetails$ = of({
         mcaaToken: undefined,
@@ -386,7 +365,7 @@ describe('NewestimateComponent', () => {
       expect(emits[0]).not.toContain('MCAA Labor');
     });
 
-    it('should show MCAA Labor Units as an option if the user has an existing estimate where estimateviewmodel.mcaaLaborAllowed is set to true and the user doesnt have a valid mcaa labor token', () => {
+    it('should show MCAA Labor Units as an option if the user has an existing estimate where estimateviewmodel.mcaaLaborChosen is set to true and the user doesnt have a valid mcaa labor token', () => {
       const authFacade: AuthFacade = TestBed.get(AuthFacade);
       authFacade.mcaaAuthDetails$ = of({
         mcaaToken: undefined,
@@ -399,7 +378,7 @@ describe('NewestimateComponent', () => {
       const component = fixture.componentInstance;
       component.estimateViewModel = new EstimateViewModel('smokey');
       component.estimateViewModel.id = "EXISTING";
-      component.estimateViewModel.mcaaLaborAllowed = true;
+      component.estimateViewModel.mcaaLaborChosen = true;
       fixture.detectChanges();
 
       const emits = [];
@@ -564,23 +543,22 @@ describe('NewestimateComponent', () => {
         expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
       });
 
-      it('should set estimateViewModel.mcaaLaborAllowed to true if the user has a valid MCAA token and has the MCAA Labor feature flag enabled', () => {
-        const authFacade: AuthFacade = TestBed.get(AuthFacade);
-        authFacade.mcaaAuthDetails$ = of({
-          mcaaToken: 'ABCDE',
-          mcaaLinkDate: new Date(),
-          mcaaTokenExpired: false
-        });
+      it('should set estimateViewModel.mcaaLaborChosen to true if the user has set the current Labor Unit to MCAA Labor', () => {
         const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(true);
+        licenseFacade.isUkLicenseFlag$ = of(false);
+    
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
-        component.estimateViewModel = new EstimateViewModel('smokey');
         fixture.detectChanges();
+    
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+        component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    
+        component.onFormSubmit({ preventDefault: function () { } });
 
-        component.allowedLaborUnits$.subscribe(() => {
-          expect(component.estimateViewModel.mcaaLaborAllowed).toEqual(true);
-        });
+        expect(component.estimateViewModel.mcaaLaborChosen).toEqual(true);
+        
       });
     });
   });
