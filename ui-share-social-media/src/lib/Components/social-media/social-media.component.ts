@@ -20,7 +20,7 @@ export class SocialMediaComponent implements OnInit {
   public loadScript() {
     let isFound = false;
     const scripts = document.getElementsByTagName('script');
-   
+
     // tslint:disable-next-line: prefer-for-of
     for (let i = 0; i < scripts.length; ++i) {
       if (
