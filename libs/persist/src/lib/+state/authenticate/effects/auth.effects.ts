@@ -101,25 +101,24 @@ export class AuthEffects {
      
   isTokenValid$ = (mcaaAuthDetails,existingMcaaAuthDetails ,isAuthenticationCheck ) => {
     return this.mcaaAuthService.isTokenValid(mcaaAuthDetails.mcaaToken).pipe(
-    map(result => {
-      const linkDate = mcaaAuthDetails.mcaaLinkDate ? mcaaAuthDetails.mcaaLinkDate : new Date();
-      if (result === true) {
-        this.setMcaaAuthCookie(mcaaAuthDetails.mcaaToken, linkDate, false);
-        return new SaveMcaaDetails({
-          mcaaToken: mcaaAuthDetails.mcaaToken,
-          mcaaLinkDate: linkDate,
-          mcaaTokenExpired: false
-        });
+    map(tokenValid => {
+      
+      const mcaaAuthDetailsToSave = {
+        mcaaToken: mcaaAuthDetails.mcaaToken,
+        mcaaLinkDate: mcaaAuthDetails.mcaaLinkDate ? mcaaAuthDetails.mcaaLinkDate : new Date(),
+        mcaaTokenExpired: false,
+      };
+      
+      if (tokenValid === true) {
+        this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
+        return new SaveMcaaDetails(mcaaAuthDetailsToSave);
       }
 
       if (isAuthenticationCheck) {
         //Can assume the token has expired
-        this.setMcaaAuthCookie(mcaaAuthDetails.mcaaToken, linkDate, true);
-        return new ExpireMcaaToken({
-          mcaaToken: mcaaAuthDetails.mcaaToken,
-          mcaaLinkDate: linkDate,
-          mcaaTokenExpired: true
-        });
+        mcaaAuthDetailsToSave.mcaaTokenExpired = true;
+        this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
+        return new ExpireMcaaToken(mcaaAuthDetailsToSave);
       }
       else {
         return new FailedMcaaAuthentication(existingMcaaAuthDetails);
@@ -130,25 +129,21 @@ export class AuthEffects {
         // return of(new FailedMcaaAuthentication(action.existingMcaaAuthDetails));
         // HON-2040 MW 01/10/19 : [MCAA] Backstop for WebLem service unavailability
         //                        The commented lines above can be reinstated once MCAA services are stabilised.
-        const linkDate = mcaaAuthDetails.mcaaLinkDate ? mcaaAuthDetails.mcaaLinkDate : new Date();
-        this.setMcaaAuthCookie(mcaaAuthDetails.mcaaToken, linkDate, false);
-        return of(new SaveMcaaDetails({
+      
+        const mcaaAuthDetailsToSave = {
           mcaaToken: mcaaAuthDetails.mcaaToken,
-          mcaaLinkDate: linkDate,
-          mcaaTokenExpired: false
-        }));
+          mcaaLinkDate: mcaaAuthDetails.mcaaLinkDate ? mcaaAuthDetails.mcaaLinkDate : new Date(),
+          mcaaTokenExpired: false,
+        };
+
+        this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
+        return of(new SaveMcaaDetails(mcaaAuthDetailsToSave));
       })
     );
   }
 
-  setMcaaAuthCookie(mcaaToken, mcaaLinkDate, mcaaTokenExpired) {
-    const mcaaAuthDetails = {
-      mcaaToken: mcaaToken,
-      mcaaLinkDate: mcaaLinkDate,
-      mcaaTokenExpired: mcaaTokenExpired
-    }
-
-    this.cookieService.set('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90);
+  setMcaaAuthCookie(mcaaAuthDetailsToSave) {
+    this.cookieService.set('MEPMcaa', JSON.stringify(mcaaAuthDetailsToSave), 90);
   }
 
   constructor(
