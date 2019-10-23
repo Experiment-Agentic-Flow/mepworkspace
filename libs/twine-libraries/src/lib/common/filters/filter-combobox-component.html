@@ -49,10 +49,10 @@
 
                     <!--Select all & Clear-->
                     <div style="margin-top:6px;padding-bottom: 16px;">
-                        <a (click)="selectAll()" class="link-btn"
+                        <a (click)="selectAll()" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
                            i18n="@@FilterComboBoxComponent_SelectAll" id="select-all" tabindex="0">Select All</a>
                         <span style="margin: 5px 5px;">&nbsp;</span>
-                        <a (click)="clearFilterOption()" class="link-btn"
+                        <a (click)="clearFilterOption()" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
                            i18n="@@FilterComboBoxComponent_Clear" id="clear" tabindex="0">Clear</a>
                     </div>
                     <!--Search textbox-->
@@ -93,7 +93,7 @@
                 <div class="flex-fill"></div>
                 <div id="cancel-button">
                     <primary-button text="OK" i18n-text="@@Generic_Ok" (onButton)="filterData()" isButtonMedium="true" width="7em" height="2.5em"
-                        [disabled]="!hasConditionInputs"></primary-button>
+                        [disabled]="okDisabled"></primary-button>
                 </div>
             </div>
         </div>
