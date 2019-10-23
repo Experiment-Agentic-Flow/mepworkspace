@@ -119,9 +119,12 @@ describe('LuckinsSearchService', () => {
       const id = '100';
       const itemDetailsUri = config.luckinsURI + '/luckins/itemdetail/' + id;
 
-      let items = [];
-      service.getItemDetails(id).subscribe(result => {
-        items.push(result);
+      let errors = [];
+      service.getItemDetails(id).subscribe(
+        {
+          error: (result) => {
+          errors.push(result);
+        }
       });
 
       const testRequest = httpTestingController.expectOne(itemDetailsUri);
@@ -132,7 +135,7 @@ describe('LuckinsSearchService', () => {
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(itemDetailsUri);
-      expect(items.length).toEqual(0);
+      expect(errors.length).toEqual(1);
 
       const expectedError = `Http failure response for ${itemDetailsUri}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(`get Luckins ItemDetails failed: ${expectedError}`, 'error');
@@ -191,8 +194,9 @@ describe('LuckinsSearchService', () => {
       config.luckinsURI = 'https://dev-luckinsserviceTest';
       const contentDataUri = config.luckinsURI + '/luckins';
 
-      let data: LuckinsSearchResultsViewModel[];
-      service.getContentData(<any>{ searchWords: 'keywordSearch' }).subscribe(result => (data = result));
+      let errors = [];
+      service.getContentData(<any>{ searchWords: 'keywordSearch' }).subscribe(
+        { error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(contentDataUri);
 
@@ -202,7 +206,7 @@ describe('LuckinsSearchService', () => {
 
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(contentDataUri);
-      expect(data).toBeUndefined;
+      expect(errors.length).toBe(1);
 
       const expectedError = `Http failure response for ${contentDataUri}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(`get Luckins ContentData failed: ${expectedError}`, 'error');
