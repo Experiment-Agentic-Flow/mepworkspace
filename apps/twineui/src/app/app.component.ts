@@ -5,6 +5,7 @@ import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { CredentialService } from '@hcworkspace/persist';
+import { Key } from 'wijmo/wijmo';
 
 @Component({
   selector: 'twine-root',
@@ -83,6 +84,12 @@ export class AppComponent implements OnInit {
 
       //select this one
       match.selected = true;
+    }
+  }
+
+  OnKeyExpandCollapse(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.clickMenuExpandCollapse();
     }
   }
 

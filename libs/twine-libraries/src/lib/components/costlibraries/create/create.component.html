@@ -8,23 +8,43 @@
     <div id="esc-text" class="esc-text" (click)="cancel()" (keyup)="onTabKeyEscape($event)" tabindex="0">Esc</div>
   </div>
 
+  <!-- For 2-Screen Wizard, put this back to div: [ngSwitch]="step"-->
   <div
-    [ngSwitch]="step"
     class="content"
     ondragstart="return true;"
     ondrop="return false;"
     style="width:689px !important"
   >
-    <div *ngSwitchCase="1">
+    <!-- 2-Screen: *ngSwitchCase="1"-->
+    <div>
       <div class="centerVertical">
         <div id="wizard1-title" class="create-new-costlibrary center-item">{{ nomenclature.wizard1Title }}</div>
       </div>
+      <!-- 2-Screen
       <div>
         <div class="cost-step-indicator">
           <mat-icon id="wizard1-step-indicator" svgIcon="wizard:eststep10f2complete" inline="true"></mat-icon>
         </div>
       </div>
-      <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 68px;">
+      -->
+      <!-- 1-Screen -->
+      <div class="flexRowStatic cost-library-name-row" style="margin-top: 68px;">
+        <text-input
+          [id]="'name'" #nameEditor
+          [textInput]="name"
+          [includeMagicLabel]="true"
+          label="Cost Library Name"
+          i18n-bind-label="Cost Library Name Label@@CostLibraryCreationComponent_CostLibraryNameLabel"
+          placeHolder="Cost Library Name"
+          [maxLength]="consts.maxLengths.costLibraryName + 1"
+          [isCssTextInput]="true"
+          (initialized)="nameEditor.autoFocus(false)"
+          [restoreFocusOnError]="false">
+        </text-input>
+      </div>
+
+      <!-- 2-Screen: Remove mt-5, and move style attr from above to here -->
+      <div id="wbs-box" class="row w-100 ml-0 mr-0 mt-5">
         <chip-wbsbox
           [id]="'cl-wizard-wbs'"
           [config]="wizardWbsChipConfig"
@@ -89,6 +109,7 @@
       </div>
     </div>
 
+    <!--Uncomment it for For 2-Screen Wizard
     <div *ngSwitchCase="2">
       <div class="centerVertical">
         <div id="wizard2-title" class="create-new-costlibrary center-item">{{ nomenclature.wizard2Title }}</div>
@@ -99,7 +120,7 @@
         </div>
       </div>
 
-      <!-- Cost Library Name field -->
+      // Cost Library Name field       
       <div class="flexRowStatic cost-library-name-row">
         <text-input
           [id]="'name'" #nameEditor
@@ -113,7 +134,7 @@
           (initialized)="nameEditor.autoFocus(false)">
         </text-input>
       </div>
-
+      
       <div class="row w-100 mt-3 ml-0 mr-0">
         <div class="col-md border form-view">
           <div id="form-view-radio-button" class="row float-right">
@@ -204,11 +225,12 @@
           </div>
         </div>
       </div>
-    </div>
+    </div>-->
 
     <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
       <!-- Tests require ids -->
       <div id="previous-button">
+        <!-- 2-Screen
         <primary-button
           *ngIf="step > 1"
           width="180px"
@@ -222,10 +244,11 @@
           [rightIcon]="false"
           (onButton)="previous()"
         >
-        </primary-button>
+        </primary-button>-->
       </div>
       <div class="flex-fill"></div>
       <div id="next-button">
+        <!-- 2-Screen
         <primary-button
           *ngIf="!currentStepIsLast"
           width="180px"
@@ -239,11 +262,11 @@
           [disabled]="nextDisabled"
           (onButton)="next()"
         >
-        </primary-button>
+        </primary-button>-->
       </div>
       <div id="create-button">
+        <!-- 2-Screen: Move *ngIf="currentStepIsLast" to PB -->
         <primary-button
-          *ngIf="currentStepIsLast"
           width="180px"
           height="44px"
           id="create"
@@ -253,8 +276,9 @@
           i18n-title="Create page aria label for arrow@@CostLibraryCreationComponent_CreateArrowAriaLabel"
           [svgIcon]="'wizard:rightarrow'"
           [disabled]="createButtonDisabled"
-          (onButton)="next()"
+          (onButton)="createCostLibrary()"
         >
+        <!-- 2-Screen: Put next back to onButton -->
         </primary-button>
       </div>
     </div>

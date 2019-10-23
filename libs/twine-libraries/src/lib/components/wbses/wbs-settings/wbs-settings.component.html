@@ -4,9 +4,8 @@
     <h1 id="wbsTypeName" style="font-size: 20px; margin-left: -6px">
       <text-input #wbsTypeNameInput [id]="'name-'" [textInput]="name" bind-placeHolder="'Enter a name...'"
         i18n-bind-placeHolder="Placeholder for Header Name@@WbsSettingsComponent_WbsNamePlaceholder"
-        [isCssMedium]="true" [maxLength]="consts.maxLengths.WbsName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
-        [escapeKeyReverts]="true" (editingComplete)="changeName()" [restoreFocusOnError]="false"
-        [disabled]="wbsTypeNameDisabled">
+        [isCssMedium]="true" [maxLength]="consts.maxLengths.wbsHierarchyName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
+        [escapeKeyReverts]="true" (editingComplete)="changeName()" [restoreFocusOnError]="false">
       </text-input>
     </h1>
   </div>
@@ -41,7 +40,8 @@
 
           <div class="d-flex flex-row justify-content-between">
             <div>Allow sharing of Wbs Table</div>
-            <div class="custom-control custom-switch align-self-end" style="height: 20px !important" [ngClass]="{ 'toggle-focused' : onlineFocused }">
+            <div class="custom-control custom-switch align-self-end" style="height: 20px !important"
+              [ngClass]="{ 'toggle-focused' : onlineFocused }">
               <input id="toggleOnlineSwitch" type="checkbox" class="custom-control-input" tabindex="0"
                 [ngModel]="wbsType.isOnline" (ngModelChange)="toggleOnline($event)" (keyup)="onKeyUpOnline($event)"
                 (focus)="onlineFocused=true" (focusout)="onlineFocused=false" />
@@ -71,7 +71,7 @@
           i18n="WBS Hierarchy Levels Label@@WbsSettingsComponent_WBS Hierarchy Levels">WBS
           Hierarchy Levels</label>
         <div class="total-hierarchy">Total Number of Hierarchies</div>
-        <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="durationLogic" [minimumValue]="1"
+        <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="numberOfLevelsLogic" [minimumValue]="1" [maximumValue]="consts.maxLengths.numberOfHierarchyLevels"
           minusButtonDisabled="true" plusButtonDisabled="true" inputDisabled="true" style="width:70%;opacity:0.5;">
         </plusminus-text-input>
       </div>
@@ -83,7 +83,8 @@
   </div>
   <div class="flex-column hierarchy-level-scrollbar">
     <div *ngFor="let hierarchyLevel of levels;let i = index">
-      <hcworkspace-wbssettingslevel [hierarchyLevel]="hierarchyLevel" [hierarchyLevels]="levels" (saveHierarchy)="onSaveHierarchy()">
+      <hcworkspace-wbssettingslevel [hierarchyLevel]="hierarchyLevel" [hierarchyLevels]="levels"
+        (saveHierarchy)="onSaveHierarchy()">
       </hcworkspace-wbssettingslevel>
     </div>
   </div>
