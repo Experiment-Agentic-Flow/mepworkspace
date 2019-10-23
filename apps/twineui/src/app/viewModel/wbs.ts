@@ -58,11 +58,19 @@ export class WbsVM {
     return vm;
   }
 
-  static buildHierarchy(wbses: WbsVM[]) {
+  static buildHierarchy(wbsTypes: WbsTypeVM[], wbses: WbsVM[]) {
     wbses.forEach(wbs => {
       if (wbs.parentWorkBreakDownId) {
         //@ts-ignore
-        wbs.parent = wbses.firstOrDefault(wt => wt.id === wbs.parentWorkBreakDownId);
+        wbs.parent = wbses.firstOrDefault(w => w.id === wbs.parentWorkBreakDownId);
+      }
+
+      // connect to the wbsType
+      if (wbs.workBreakDownTypeId) {
+        wbs.wbsType = wbsTypes.firstOrDefault(wt => wt.id === wbs.workBreakDownTypeId);
+        if ( ! wbs.wbsType.wbses)
+          wbs.wbsType.wbses = [];
+        wbs.wbsType.wbses.push(wbs);
       }
     });
   }
