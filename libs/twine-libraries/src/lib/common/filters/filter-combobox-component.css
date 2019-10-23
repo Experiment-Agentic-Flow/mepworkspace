@@ -109,8 +109,9 @@ div.rotate {
 }
 
 .link-btn {
-    font-size: 13px; 
-    font-weight: 600; 
+    color: #009AD9;
+    font-size: 14px; 
+    height: 19px;
     cursor: pointer; 
 }
 
