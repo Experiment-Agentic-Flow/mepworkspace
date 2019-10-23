@@ -46,13 +46,13 @@ export class UnitsRowContainerComponent implements OnInit {
   consts = UnitComponentConsts;
 
   constructor(private unitsFacade: UnitsFacade) {
-    this.types.push({ id: 'd2ee1f40-a880-4b7a-aea3-536d81be5117', name: 'Length' });
-    this.types.push({ id: '3cd54144-5539-4b2a-93ca-05e636186559', name: 'Count' });
-    this.types.push({ id: '8f0cd05c-b4b8-44f6-8144-edcd560663ee', name: 'Area' });
-    this.types.push({ id: 'ad45c139-8039-482a-abd1-50f6b6418a96', name: 'Money' });
-    this.types.push({ id: 'c26306a0-fa9f-4cfa-911c-0655789c0010', name: 'Time' });
-    this.types.push({ id: '10958c27-e4bb-4e9d-9f23-347fa71720bd', name: 'Volume' });
-    this.types.push({ id: '4b18f4bd-9137-4700-a7de-4f0811b400eb', name: 'Weight' });
+    this.types.push({ id: '8f0cd05c-b4b8-44f6-8144-edcd560663ee', name: 'Area', fontIcon: 'design' });
+    this.types.push({ id: '3cd54144-5539-4b2a-93ca-05e636186559', name: 'Count', fontIcon: 'hashtag' });
+    this.types.push({ id: 'd2ee1f40-a880-4b7a-aea3-536d81be5117', name: 'Length', fontIcon: 'measure-vertical' });
+    this.types.push({ id: 'ad45c139-8039-482a-abd1-50f6b6418a96', name: 'Money', fontIcon: 'attach_money' });
+    this.types.push({ id: 'c26306a0-fa9f-4cfa-911c-0655789c0010', name: 'Time', fontIcon: 'access_time' });
+    this.types.push({ id: '10958c27-e4bb-4e9d-9f23-347fa71720bd', name: 'Volume', fontIcon: 'axon_default' });
+    this.types.push({ id: '4b18f4bd-9137-4700-a7de-4f0811b400eb', name: 'Weight', fontIcon: 'weight' });
 
     this.systems.push({ id: '22ede704-0710-42d9-8194-0299cfdf5783', name: 'US Customary' });
     this.systems.push({ id: 'f8b6797c-61b9-4cde-a1be-372c3016d132', name: 'Metric' });
@@ -94,7 +94,7 @@ export class UnitsRowContainerComponent implements OnInit {
       const unitDto = this.units.toUnitVM().toDto();
       unitDto.unit = this.units.unitText;
       unitDto.unitSystemId = this.systems[0].id.toString();
-      unitDto.unitTypeId = this.types[0].id.toString();
+      unitDto.unitTypeId = this.types[1].id.toString();
 
       if (unitDto.unit) {
         this.unitsFacade.createUnit(unitDto);
@@ -254,11 +254,20 @@ export class UnitsRowContainerComponent implements OnInit {
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
     }
   }
+
+  get getTypeIcon(): string[] {
+    let fontIcon: string[] = [];
+    this.types.forEach(tf => {
+      fontIcon.push(tf.fontIcon);
+    });
+    return fontIcon;
+  }
 }
 
 export class MockUnitTypes {
   id: string;
   name: string;
+  fontIcon: string;
 }
 
 export class MockUnitSystems {

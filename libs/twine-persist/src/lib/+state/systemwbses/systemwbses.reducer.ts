@@ -19,6 +19,7 @@ export interface WbsTypeEntity {
   order: number;
   parentWorkBreakDownTypeId: string;
   rootWorkBreakDownTypeId: string;
+  wbsHierarchyId: string;
   isJobCostCategory: boolean;
   wbses: WbsEntities;
   lastModified: Date;
