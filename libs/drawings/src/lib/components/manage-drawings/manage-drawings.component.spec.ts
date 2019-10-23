@@ -125,7 +125,7 @@ describe('ManageDrawingComponent', () => {
 
     const saveButton = fixture.debugElement.query(By.css('[data-test="save-changes"]')).nativeElement;
     const component = fixture.componentInstance;
-    const instance = { getDataSource: () => { } };
+    const instance = { getDataSource: () => { }, saveEditData() { } };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(['drawing1', 'drawing2']);
 
@@ -134,7 +134,7 @@ describe('ManageDrawingComponent', () => {
     component.dataGrid.instance = <any>instance;
 
     const saveSpy = spyOn(component.onSave, 'emit').and.callThrough();
-    saveButton.dispatchEvent(new Event('click'));
+    saveButton.click();
 
     expect(saveSpy).toHaveBeenCalledWith(['drawing1', 'drawing2']);
   });
@@ -155,7 +155,7 @@ describe('ManageDrawingComponent', () => {
     const cancelButton = fixture.debugElement.query(By.css('[data-test="cancel-changes"]')).nativeElement;
     const component = fixture.componentInstance;
     const cancelSpy = spyOn(component.onCancel, 'emit');
-    cancelButton.dispatchEvent(new Event('click'));
+    cancelButton.click();
 
     expect(cancelSpy).toHaveBeenCalled();
   });
