@@ -15,7 +15,7 @@ export class OkCancelButtonsComponent implements OnInit {
   @Input() secondaryButtonTextName: string;
   @Input() primaryButtonEnableState = true;
   @Input() secondaryButtonEnableState = true;
-  @Input() parsedSerializedValue: string;
+  @Input() parsedValue: string;
   @Input() boundObjectName: string;
   @Input() boundMethodNamePrimaryButton = '';
   @Input() boundMethodNameSecondaryButton = '';
@@ -39,7 +39,7 @@ export class OkCancelButtonsComponent implements OnInit {
    */
   primaryBoundMethod() {
     window[this.boundObjectName][this.boundMethodNamePrimaryButton](
-      this.parsedSerializedValue
+      this.parsedValue
     );
   }
 

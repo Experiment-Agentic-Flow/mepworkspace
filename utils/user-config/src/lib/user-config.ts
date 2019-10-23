@@ -10,7 +10,6 @@ export class UserConfig {
   static trimbleId = UserConfig.stringEmpty;
   static region = UserConfig.stringEmpty;
   static category = UserConfig.stringEmpty;
-  static systemTypes: Array<string> = new Array<string>();
   static accessToken = UserConfig.stringEmpty;
   static language = UserConfig.stringEmpty;
   static inputObjectName = UserConfig.stringEmpty;
@@ -25,7 +24,6 @@ export class UserConfig {
     const resultBoundObjectNameWPF = 'resultBoundObjectName';
     const languageWPF = 'uILanguage';
     const trimbleIdWPF = 'trimbleID';
-    const systemTypesWPF = 'systemTypes';
     const categoryWPF = 'category';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
@@ -49,9 +47,6 @@ export class UserConfig {
       this.trimbleId = window[this.inputObjectName][trimbleIdWPF]
         ? window[this.inputObjectName][trimbleIdWPF]
         : undefined;
-      this.systemTypes = window[this.inputObjectName][systemTypesWPF]
-        ? window[this.inputObjectName][systemTypesWPF]
-        : undefined;
       this.category =
         window[this.inputObjectName][categoryWPF] &&
         window[this.inputObjectName][categoryWPF].toString()
@@ -63,10 +58,8 @@ export class UserConfig {
       this.resultBoundObjectName = undefined;
       this.language = undefined;
       this.trimbleId = undefined;
-      this.systemTypes = undefined;
       this.category = undefined;
     }
-
     return this.resultBoundObjectName;
   }
 }
