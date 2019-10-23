@@ -31,15 +31,13 @@ describe('UserConfig', () => {
           region: 'testRegion',
           resultBoundObjectName: 'testBoundObject',
           uILanguage: 'testLanguage',
-          trimbleID: 'testTrimbleID',
-          systemTypes: 'systemTypes'
+          trimbleID: 'testTrimbleID'
         },
         'testToken',
         'testRegion',
         'testBoundObject',
         'testLanguage',
         'testTrimbleID',
-        'systemTypes',
         'inputObject'
       ],
       [
@@ -49,7 +47,6 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         undefined,
-        undefined,
         'inputObject'
       ],
       [
@@ -59,12 +56,10 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         undefined,
-        undefined,
         'inputObject'
       ],
       [
         {},
-        undefined,
         undefined,
         undefined,
         undefined,
@@ -82,7 +77,6 @@ describe('UserConfig', () => {
         resultObject,
         language,
         trimbleId,
-        systemTypes,
         inputObjectName
       ) => {
         const params = new URL('http://test.com/');
@@ -97,7 +91,6 @@ describe('UserConfig', () => {
         expect(UserConfig.resultBoundObjectName).toBe(resultObject);
         expect(UserConfig.language).toBe(language);
         expect(UserConfig.trimbleId).toBe(trimbleId);
-        expect(UserConfig.systemTypes).toBe(systemTypes);
         expect(resultObjectName).toBe(resultObject);
       }
     );
