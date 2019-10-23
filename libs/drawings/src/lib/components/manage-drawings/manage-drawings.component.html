@@ -10,8 +10,10 @@
   <div class="drawing-list-grid-holder" [mepBusy]="showBusy$ | async" mepBusySize="large">
     <dx-data-grid id="physicalDrawingsGrid" #physicalDrawingsGrid [dataSource]="dataSource$ | async"
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" [focusedRowEnabled]="true" keyExpr="id"
-      (onInitNewRow)="onInitNewRow($event)" (onRowInserted)="onRowInserted($event)"
-      (onEditorPreparing)="onEditorPreparing($event)" (onRowValidating)="onRowValidating($event)">
+      noDataText="No Drawings"
+      (onContentReady)="onContentReady($event)"
+      (onEditorPreparing)="onEditorPreparing($event)"
+      (onRowValidating)="onRowValidating($event)">
 
       <dxo-scrolling mode="virtual"></dxo-scrolling>
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>

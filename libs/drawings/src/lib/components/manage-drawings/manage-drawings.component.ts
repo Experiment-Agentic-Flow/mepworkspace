@@ -1,6 +1,6 @@
-import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, Output, EventEmitter, ViewChild, OnDestroy, OnInit } from '@angular/core';
 import { Observable, BehaviorSubject, combineLatest } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { map, take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 
 import { PhysicalDrawing } from '@hcworkspace/persist';
@@ -12,13 +12,16 @@ import { DxDataGridComponent } from 'devextreme-angular';
   templateUrl: './manage-drawings.component.html',
   styleUrls: ['./manage-drawings.component.scss']
 })
-export class ManageDrawingsComponent {
+export class ManageDrawingsComponent implements OnInit, OnDestroy {
+  alive = true;
+  added = false;
+  gridRowLength: number;
+
   public dataSource$: Observable<PhysicalDrawing[]>;
   public showBusy$: Observable<boolean>;
   private selectedEstimateId: BehaviorSubject<string>;
   private selectedEstimateLoaded$: Observable<boolean>;
-  private physicalDrawings$: Observable<PhysicalDrawing[]>;
-  private newRowId;
+  private physicalDrawings$: BehaviorSubject<PhysicalDrawing[]>;
 
   @ViewChild('physicalDrawingsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -28,7 +31,10 @@ export class ManageDrawingsComponent {
   constructor(private stateService: StateService) {
     this.selectedEstimateId = new BehaviorSubject('');
     this.selectedEstimateLoaded$ = this.stateService.selectedEstimateLoaded$;
-    this.physicalDrawings$ = this.stateService.physicalDrawings$;
+    this.physicalDrawings$ = new BehaviorSubject(undefined);
+    this.stateService.physicalDrawings$.pipe(takeWhile(() => this.alive)).subscribe(pd => {
+      this.physicalDrawings$.next(pd);
+    });
     this.showBusy$ = this.selectedEstimateLoaded$.pipe(map(v => !v));
     this.dataSource$ = combineLatest(this.selectedEstimateLoaded$, this.physicalDrawings$).pipe(map(([estimateLoaded, physicalDrawings]) => {
       return estimateLoaded ? [...physicalDrawings] : [];
@@ -37,15 +43,26 @@ export class ManageDrawingsComponent {
     this.stateService.loadEstimate(this.selectedEstimateId.value);
   }
 
-  onInitNewRow(e) {
-    this.newRowId = Guid.create().toString();
-    e.data.id = this.newRowId;
-    e.data.name = 'New Drawing';
-    e.data.code = '';
+  ngOnInit(): void {
   }
 
-  onRowInserted(e) {
-    this.dataGrid.focusedRowKey = this.newRowId;
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
+  onContentReady(e) {
+    const gridRowLengthCurrent = this.gridRowLength - 1;
+    this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
+    if (this.gridRowLength !== gridRowLengthCurrent) {  // Don't do this twice as onContentReady fires multiple times
+      if (this.added) {
+        this.added = false;
+        setTimeout(() => {
+          const cell = this.dataGrid.instance.getCellElement(this.gridRowLength, 'name');
+          this.dataGrid.instance.focus(cell);
+          this.dataGrid.instance.editCell(this.gridRowLength, 'name');
+        }, 700);
+      }
+    }
   }
 
   onEditorPreparing(e) {
@@ -67,8 +84,7 @@ export class ManageDrawingsComponent {
       // Inserting a new row (e.newData will contain the full record)
       e.isValid = !allDrawings.find(d => d.name === thisDrawing.name && d.code === thisDrawing.code);
     }
-    else
-    {
+    else {
       // Editing an existing row (e.newData will only contain the newly edited cell)
       e.isValid = !otherDrawings.find(d => d.name === thisDrawing.name && d.code === thisDrawing.code);
     }
@@ -79,13 +95,22 @@ export class ManageDrawingsComponent {
   }
 
   addDrawing() {
-    this.dataGrid.instance.addRow();
+    const newRowId = Guid.create().toString();
+    const newData = { id: newRowId, name: 'New Drawing', code: '' };
+    this.physicalDrawings$.pipe(take(1)).subscribe(pd => {
+      pd.push(newData);
+      this.physicalDrawings$.next(pd);
+      this.added = true;
+    });
   }
 
   save() {
-    const dataItems: PhysicalDrawing[] = this.dataGrid.instance.getDataSource().items();
-    this.onSave.emit(dataItems);
-    this.onCancel.emit();  // Close the popup
+    this.dataGrid.instance.saveEditData();  // Commits the current cell edit
+
+    this.physicalDrawings$.pipe(take(1)).subscribe(pd => {
+      this.onSave.emit(pd);
+      this.onCancel.emit();  // Close the popup
+    });
   }
 
   cancel() {
