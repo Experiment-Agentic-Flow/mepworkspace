@@ -38,7 +38,7 @@ export class ESEffects {
         this.filtersService.loadCategories().pipe(
           map(categoriesQueryResult =>
             actions.loadFittingsSuccess({
-              fittingsList: categoriesQueryResult.categories,
+              fittingsList: categoriesQueryResult.categoriesList,
               newFitting: categoriesQueryResult.defaultFitting
             })
           )
