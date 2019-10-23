@@ -48,9 +48,10 @@
         </div>
 
         <div *ngIf="!x.status">
-          <div *ngFor="let y of x.elements" class="row">
-            <div class="col system-table-row" id="{{x.type + y.id}}" style="cursor:pointer; margin-left: 19px;height: 48px; padding-top:15px;
-                 font-size:14px;border-bottom: 1px solid #E2E2E7;" tabindex="0" (click)="navigateToTable(y, x.type)"
+          <div *ngFor="let y of x.elements" class="row system-table-row" 
+            style="cursor:pointer; padding-left: 48px; height: 48px; padding-top:15px; 
+            font-size:14px; border-bottom: 1px solid #E2E2E7;" tabindex="0">
+            <div class="col" id="{{x.type + y.id}}" (click)="navigateToTable(y, x.type)"
               (keyup)="onTabKey($event, y, x.type)" (keypress)="onKeyPress($event)">
               <div class="row">
                 <div class="col-4 name" [id]="'table-name-' + x.type + y.id" style="margin-left:10px;">{{ y.name }}
@@ -59,7 +60,6 @@
                 <div class="col-3 owner" [id]="'owner-name-' + x.type + y.id"
                   style="margin-left: 26px;margin-top: 0px;">
                   <span>{{ y.createdBy }}</span>
-
                 </div>
                 <div class="col-3 date" [id]="'last-modified-' + x.type + y.id"
                   style="margin-left: 7px;margin-top: 0px;">
@@ -75,7 +75,7 @@
                 </div>
               </div>
             </div>
-            <div *ngIf="x.type === 'wbsType'" class="col-auto" style="background-color:#F9F9FB; padding-top: 8px">
+            <div *ngIf="x.type === 'wbsType'" class="col-auto" style="margin-top:-10px">
               <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y)"></more-menu>
             </div>
           </div>

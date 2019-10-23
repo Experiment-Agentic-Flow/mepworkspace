@@ -18,7 +18,6 @@ export interface ContentDataState {
   showSearchResults: boolean;
   selectedId?: string | number; // which ContentData record has been selected
   loaded: boolean; // has the ContentData list been loaded
-  error?: any; // last none error (if any)
 }
 
 export interface ContentDataPartialState {
