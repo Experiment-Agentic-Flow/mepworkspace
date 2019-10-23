@@ -27,7 +27,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
     // Event
     @Input() escapeKeyReverts: boolean = false;
-    @Input() restoreFocusOnError: boolean = true;
+    @Input() restoreFocusOnError: boolean = false;
 
     _simulateNextInputControlOnEnter: boolean = true;
 
