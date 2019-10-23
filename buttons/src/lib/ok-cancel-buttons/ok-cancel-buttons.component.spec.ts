@@ -33,31 +33,4 @@ describe('OkCancelButtonsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('check primary text button with value', () => {
-    UserConfig.trimbleId = 'test';
-
-    component.ngOnInit();
-
-    expect(component.primaryButtonTextName).toEqual('edit');
-  });
-
-  it('check primary text button without value', () => {
-    UserConfig.trimbleId = null;
-
-    component.ngOnInit();
-
-    expect(component.primaryButtonTextName).not.toEqual('edit');
-  });
-
-  using
-    .cases([null, 'flowpath', 'draw'], [null, null, 'place'])
-    .it('1', (trimbleID, category, expectedResult) => {
-      UserConfig.trimbleId = trimbleID;
-      UserConfig.category = category;
-
-      component.ngOnInit();
-
-      expect(component.primaryButtonTextName).toEqual(expectedResult);
-    });
 });
