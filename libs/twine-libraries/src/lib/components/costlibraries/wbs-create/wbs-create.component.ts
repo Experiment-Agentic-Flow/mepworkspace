@@ -37,7 +37,10 @@ export const enum StepIndicators {
 @Component({
   selector: 'hcworkspace-wbs-create',
   templateUrl: './wbs-create.component.html',
-  styleUrls: ['./wbs-create.component.scss', '../../../common/textinput/TextInputComponent.css']
+  styleUrls: ['./wbs-create.component.scss', '../../../common/textinput/TextInputComponent.css'],
+  host: {
+    '(document:keyup)': 'onKeyUp($event)'
+  }
 })
 export class WbsCreateComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
@@ -118,6 +121,14 @@ export class WbsCreateComponent implements OnInit {
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
       this.router.navigate(['/libraries']);
+    }
+  }
+
+  private onKeyUp(event: KeyboardEvent) {
+    switch (event.keyCode) {
+      case Key.Escape:
+        this.cancel();
+        break;
     }
   }
 
