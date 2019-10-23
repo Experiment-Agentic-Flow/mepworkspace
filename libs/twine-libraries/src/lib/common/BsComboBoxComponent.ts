@@ -16,7 +16,7 @@ import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
 })
 export class BsComboBoxComponent extends BaseDropdown {
     // Need true for valid itemTemplate
-    @ContentChild(TemplateRef, {static:true}) itemTemplate: TemplateRef<any>;
+    @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
 
     // Optional
     @Input() placeholder: string;
@@ -30,10 +30,12 @@ export class BsComboBoxComponent extends BaseDropdown {
     @Input() fontSize = "16px";
     @Input() cssBorderBottom: string;
     @Input() isChangeBackgroungColor: string = '';
+    @Input() inheritBackground: boolean = false;
     @Input() disabled: boolean = false;
     @Input() isCssNoBorder: boolean = false;
 
     @Output() focusout = new EventEmitter();
+    @Output() focus = new EventEmitter();
     @Output() OnFocusOutEvent = new EventEmitter();
     @Output() OnValidateSelectedValue = new EventEmitter<any>();
 
@@ -69,13 +71,17 @@ export class BsComboBoxComponent extends BaseDropdown {
             return "2px solid #009AD9";
         else if (!this.isCssNoBorder)
             return "1px solid #EAEAEF";
-        
+
         return "none";
     }
 
     get backgroundColor() {
-        if (this.disabled)
+        if (this.inheritBackground) {
+            return "inherit";
+        }
+        else if (this.disabled) {
             return "#F9F9FB";
+        }
 
         return "white";
     }
@@ -175,11 +181,16 @@ export class BsComboBoxComponent extends BaseDropdown {
         } else {
             document.getElementById(this.id).focus();
             this.focused = true;
-            if (event){
+            if (event) {
                 event.preventDefault();
                 event.stopPropagation();
             }
         }
+    }
+
+    onFocus(){
+        this.focused = true;
+        this.focus.emit();
     }
 
     validateSelectedValue() {
