@@ -65,7 +65,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         }
 
         const ShowMccaLaborUnits = (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !mcaaAuthDetails.mcaaTokenExpired) ||
-          (this.isExistingEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor);
+          (this.isExistingEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) ||  
+          (this.estimateViewModel && this.estimateViewModel.mcaaLaborChosen);
 
         return laborUnits.filter(laborUnit => {
           if ((laborUnit === LaborUnits.MCAALabor) && !ShowMccaLaborUnits) {
@@ -162,6 +163,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.estimateViewModel.currency = Currency.GBP;
     } else {
       this.estimateViewModel.currency = Currency.USD;
+    }
+
+    if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor){
+      this.estimateViewModel.mcaaLaborChosen = true;
     }
 
     // UPDATE

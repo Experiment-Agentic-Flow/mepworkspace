@@ -256,7 +256,7 @@ describe('ViewComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborAllowed: true
+      mcaaLaborChosen: true
     };
     const index = 1;
 
