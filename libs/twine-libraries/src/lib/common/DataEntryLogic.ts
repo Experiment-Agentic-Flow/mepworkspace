@@ -58,7 +58,7 @@ export class DataEntryLogic {
             this.textInputLogic = new TextInputLogic(mode, dataEntryInfo.format);
             this.textInputLogic.setInitialValue(valueStringOrNumber);
             this.textInputEscapeKeyReverts = true;
-            this.textInputRestoreFocusOnError = true;
+            this.textInputRestoreFocusOnError = false;
             
             // these are basic that you can get  for just sending in a textInputRules, if you need something more complicated implement it on the textInputLogic after you create this constructor completes
             if (this.dataEntryInfo.textInputRules) {
