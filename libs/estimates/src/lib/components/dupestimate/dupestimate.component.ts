@@ -4,7 +4,6 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-dupestimate',
@@ -22,14 +21,16 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
   mcaaLaborFeatureFlag$: Observable<boolean>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
+  hasMcaaMcaaToken$: BehaviorSubject<boolean>;
   disableLabor$: Observable<boolean>;
 
-  constructor(private estimateFacade: EstimatesFacade, private router: Router, licenseFacade: LicenseFacade, authFacade: AuthFacade) {
+  constructor(private estimateFacade: EstimatesFacade, licenseFacade: LicenseFacade, authFacade: AuthFacade) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 
     this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
+    this.hasMcaaMcaaToken$ = new BehaviorSubject(false);
     this.disableLabor$ = new BehaviorSubject(false);
   }
 
@@ -42,6 +43,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
       this.disableLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe(
         map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
+          this.hasMcaaMcaaToken$.next(mcaaAuthDetails.mcaaToken !== undefined);
           return originalEstimate.laborUnits === LaborUnits.MCAALabor &&
             mcaaLaborFeatureFlag !== undefined && (mcaaAuthDetails.mcaaToken === undefined || mcaaAuthDetails.mcaaTokenExpired);
         }));
@@ -110,9 +112,5 @@ export class DupestimateComponent implements OnInit, OnDestroy {
         }, 1000);
       }
     })
-  }
-
-  updateMcaaToken() {
-    this.router.navigate(['/mcaaauthentication']);
   }
 }
