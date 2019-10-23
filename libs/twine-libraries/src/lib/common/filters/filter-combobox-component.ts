@@ -33,8 +33,7 @@ export class FilterComboBoxComponent {
         if (value.length > 0)
             value = value.trim();
         if (value.length === 0) {
-            if (this.filterSource.foundItems.length > 0)
-                this.clearSearch();
+            this.clearSearch();
             return;
         }
 
@@ -204,9 +203,9 @@ export class FilterComboBoxComponent {
         const info = fc.filterConditionInfos[key];
         this.filterSource.condition = info.factory();
     }
-
-    get hasConditionInputs(){
-        return !this.filterSource.useCondition || this.filterSource.useCondition && this.filterSource.condition.hasInputs;
-    }
     // End of Filter by Condition
+
+    get okDisabled(){
+        return this.filterSource.filterCount == 0 || this.filterSource.useCondition && !this.filterSource.condition.hasInputs;
+    }
 }
