@@ -36,7 +36,12 @@
       <dxi-item name="laborDisabledLabel" #mcaaExpiredWarning data-test="mcaa-expired-warning" id="mcaaExpiredWarning" [visible]="disableLabor$ | async">
         <dxo-label [visible]="false"></dxo-label>
         <div *dxTemplate id="mcaaTokenExpired" class="mcaa-expired dx-widget" data-test="mcaa-token-expired">
-          Unable to copy MCAA labor units due to expired MCAA token. Click <a class="mcaaLink" (click)="updateMcaaToken()">here</a> to update.
+          <div *ngIf="!(hasMcaaMcaaToken$ | async)">
+            Unable to copy MCAA labor units due to not having MCAA. Click <a class="mcaaLink" routerLink="/mcaaauthentication">here</a> to add MCAA token.
+          </div>
+          <div *ngIf="(hasMcaaMcaaToken$ | async)">
+            Unable to copy MCAA labor units due to expired MCAA token. Click <a class="mcaaLink" routerLink="/mcaaauthentication">here</a> to update.
+          </div>
         </div>
       </dxi-item>
     </dxi-item>
