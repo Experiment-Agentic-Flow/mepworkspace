@@ -53,7 +53,7 @@
     </div>
   </dx-popup>
 
-  <dx-popup [width]="550" [height]="440" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="true"
+  <dx-popup [width]="550" [height]="440" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="false"
     [showCloseButton]="false" [visible]="showManageDrawings$ | async" (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
     <div *dxTemplate="let data of 'content'">
   
