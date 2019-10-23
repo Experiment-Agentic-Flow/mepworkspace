@@ -100,7 +100,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             WbsTypeVM.buildHierarchy(systemWbsTypes);
 
             const systemWbses = systemWbsDtos.map(wbsDto => WbsVM.fromDto(wbsDto, systemWbsTypes));
-            WbsVM.buildHierarchy(systemWbses);
+            WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
 
             const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
@@ -275,22 +275,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this._chipWbsTypes = null;
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
-    var library = this.library;
 
-    // Does it need to add WBS item for the type?
     this.costLibraryService
       .update(this.library.id, patch)
       .subscribe(
         (data: LibraryDataDto) => {
-          library.addWbsType(addMe);
+          this.library.addWbsType(addMe);
           this.chipPanelService.chipAdded.emit({panelId: "panelWbsTypes", vm: addMe});
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
           this.library.lastModified = data.lastModified;
           this.library.lastModifiedBy = data.lastModifiedBy;
+          this._chipWbsTypes = undefined;
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
@@ -324,6 +322,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
           //this.library.lastModified = data.lastModified;
           //this.library.lastModifiedBy = data.lastModifiedBy;
+          this._chipWbsTypes = undefined;
         },
         err => console.log(err) // TODO: Handle error correctly.
     );

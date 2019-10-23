@@ -1,7 +1,10 @@
 import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { HierarchyLevel, WbsCreationComponentConsts } from '../wbs-settings.component';
+import { HierarchyLevel, } from '../wbs-settings.component';
 import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
+import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsCreationComponentConsts } from '../../../costlibraries/wbs-create/wbs-create.component';
 
 @Component({
   selector: 'hcworkspace-wbssettingslevel',
@@ -23,15 +26,15 @@ export class WbsSettingsLevelComponent {
 
   public hierarchyLevel: HierarchyLevel;
 
-  consts = WbsCreationComponentConsts;
+  public consts = WbsCreationComponentConsts; 
 
   constructor(private systemWbsesFacade: SystemwbsesFacade) {
   }
 
   validateHierarchyLevelKey(): boolean {
-    if (this.hierarchyLevel.nameLogic.value!=null && this.hierarchyLevel.nameLogic.value.length > this.consts.maxLengths.hierarchyLevelName) {
+    if (this.hierarchyLevel.nameLogic.value!=null && this.hierarchyLevel.nameLogic.value.length > this.consts.maxLengths.wbsTypeName) {
       this.hierarchyLevel.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.hierarchyLevel.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.hierarchyLevelName }
+      this.hierarchyLevel.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.wbsTypeName }
 
       return false;
     }
