@@ -408,8 +408,8 @@ export class WBSCreationWizard {
         common.pageScrollBottom();
         systemLevelTables.newTableButton.click();
         systemLevelTables.newTableDropDownListItems.get(0).click();
-        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
-        this.nextButton.click();
+        // browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonWBSCreationWizard.title.pageTitle);
+        // this.nextButton.click();
         browserWaitHelper.waitForTextToBePresentInElement(this.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
         this.nameTheWBS();
         this.wbsHierarchyInput.click();
