@@ -5,21 +5,34 @@ import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/Te
 import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
-    WbsName: 35,
-    hierarchyLevelName: 35,
-    hierarchyLevels: 7
+    wbsHierarchyName: WbsHierarchyDto.constraints.name.maxLength,
+    wbsTypeName: WbsTypeDto.constraints.name.maxLength,
+    numberOfHierarchyLevels: WbsHierarchyDto.constraints.wbsTypes.maxNumberOf
   },
   minLengths: {
-    WbsName: 3,
-    hierarchyLevels: 1
+    wbsHierarchyName: WbsHierarchyDto.constraints.name.minLength,
+    wbsTypeName: WbsTypeDto.constraints.name.minLength,
+    numberOfHierarchyLevels: 1
   },
-  key: 'wbs'
+  //key: 'wbs'
 };
+
+export const enum StepIndicators {
+  none = 0,  
+  step1of2 = 12,
+  step2of2 = 22,
+  // future
+  step1of3 = 13,
+  step2of3 = 23,
+  step3of3 = 33,
+}
+
 
 @Component({
   selector: 'hcworkspace-wbs-create',
@@ -30,45 +43,46 @@ export class WbsCreateComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @ViewChildren('hierarchyLevelRef') hierarchyLevelRefs: QueryList<TextInputComponent>;
 
-  public durationLogic: TextInputLogic;
+  public numberOfLevelsLogic: TextInputLogic;
   public name: TextInputLogic;
   public level: TextInputLogic;
-  public title: Number;
+  //public title: Number;
   public wbsCreateURL: string;
   public focusHelper = new FocusHelper();
+  public allowFlat = false;
+  public createHierarchyOfWbsTypes = true;
+  
 
   private Id: number;
   private defaultName: string = 'Work Breakdown Structure [{0}]';
-  wbs: WbsTypeDto[];
+  wbsTypes: WbsTypeDto[];
   consts = WbsCreationComponentConsts;
+
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
   hierarchyLevels: HierarchyLevel[] = [];
   hierarchyLevelsDto: HierarchyLevelDto[] = [];
   spinnerFocusOutCalled: boolean;
-  nomenclature = {
-    wizard1Title: 'CREATE NEW WORK BREAKDOWN STRUCTURE TABLE',
-    wizard2Title: 'DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY',
-    createFromTemplate: 'Create From Template',
-    templatesOfWorkBreakdownStructures:
-      "We've provided some templates of the most common types of Work Breakdown Structures to help get you started. ",
-    importWBStable: 'Import Existing WBS Table',
-    existingWBS: 'Import existing WBS table definitions and edit the Work Breakdown Structures as needed.',
-    createYourOwn: 'Create Your Own',
-    controlOfWBS:
-      'Want complete control of your Work Breakdown Structure? Then this option is for you - define what your hierarchy looks like',
-    createYourOwnWbsHierarchy:
-      'To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.'
-  };
+  
+  // keep track of where in the wizard we are
+  public step
+  public firstStep;
+  public lastStep;
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
+
+    // current design will be single-panel, just the second one
+    this.firstStep = 2;
+    this.lastStep = 2;
+    
+    this.step = this.firstStep;
+
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
-    this.title = 1;
+    //this.title = 1;
     this.wbsCreateURL = '/libraries/wbs/create';
-    let duration = 1;
-    this.durationLogic = new TextInputLogic(TextInputLogicMode.Integer);
-    this.durationLogic.value = duration.toString();
+    this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
+    this.numberOfLevelsLogic.setInitialValue(1);
     if (this.hierarchyLevels.length == 0) {
       this.hierarchyAdd();
       this.name.validateKey = () => this.validateNameKey();
@@ -80,7 +94,7 @@ export class WbsCreateComponent implements OnInit {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
       var desArray = JSON.parse(JSON.stringify(result));
-      this.wbs = desArray;
+      this.wbsTypes = desArray;
       this.createWbsName();
     });
 
@@ -119,28 +133,22 @@ export class WbsCreateComponent implements OnInit {
     }
   }
 
-  // Creation steps from 1 to 2
-  step = 1;
-
-  //Creation Wizard Steps Defined
   get currentStepIsLast(): boolean {
-    return this.step === 2;
+    return this.step === this.lastStep;
   }
 
   get currentStepIsFirst(): boolean {
-    return this.step === 1;
+    return this.step === this.firstStep;
   }
 
   previous() {
-    --this.step;
+    if (this.step > this.firstStep)
+        --this.step;
   }
 
   next() {
-    const oldStep = this.step;
-    if (this.step < 2) ++this.step;
-    if (this.step === oldStep) {
-      this.createWbs();
-    }
+    if (this.step < this.lastStep)
+        ++this.step;
   }
 
   createWbs() {
@@ -169,9 +177,9 @@ export class WbsCreateComponent implements OnInit {
   createWbsName() {
     this.Id = 1;
 
-    if (this.wbs) {
+    if (this.wbsTypes) {
       while (true) {
-        var existData = this.wbs.find(x => x.name === this.defaultName.format(this.Id.toString()));
+        var existData = this.wbsTypes.find(x => x.name === this.defaultName.format(this.Id.toString()));
         if (!existData) {
           this.name.value = this.defaultName.format(this.Id.toString());
           return;
@@ -186,13 +194,87 @@ export class WbsCreateComponent implements OnInit {
   }
 
   get createButtonDisabled() {
-    if (this.step === 2) return this.step2Disabled;
+    if (this.step === this.lastStep) 
+        return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
+    
     return false;
   }
 
-  get step2Disabled() {
-    return this.name.hasError || this.durationLogic.hasError || this.hierarchyLevelHasError;
+  get nextButtonDisabled() {
+    return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
   }
+
+
+  get stepIndicator(): StepIndicators {
+      let numberOfSteps = this.lastStep - this.firstStep + 1;
+
+      if (numberOfSteps == 2) {
+          if (this.step == 1)
+              return StepIndicators.step1of2;
+          if (this.step == 2)
+              return StepIndicators.step2of2;
+      } else if (numberOfSteps == 3) {
+          if (this.step == 1)
+              return StepIndicators.step1of3;
+          if (this.step == 2)
+              return StepIndicators.step2of3;
+          if (this.step == 3)
+              return StepIndicators.step3of3;
+      }  
+
+    return StepIndicators.none;
+
+  }
+  
+  get showingPreviousButton(): boolean {
+      return this.step > this.firstStep;
+  } 
+
+  get showingNextButton(): boolean {
+      return this.step < this.lastStep;
+  } 
+
+  get showingCreateButton(): boolean {
+      return this.step == this.lastStep;
+  } 
+
+  get showingCreateFromOptions(): boolean {
+      return this.step == 1;
+  } 
+
+  get showingDefineWbsHierarchy(): boolean {
+      return this.step == 2 && this.createHierarchyOfWbsTypes;
+  } 
+
+  get showingDefineWbsTypes(): boolean {
+      return (this.allowFlat && this.step == 3) || this.step == 2;
+  } 
+
+  // These are for a future mode where flat table creation is supported
+  get showingRadioOptions(): boolean {
+      return this.allowFlat && this.step == 2;
+  }
+
+  get showingDefineWbsTypesSingle(): boolean {
+      return this.step == 3 && this.hierarchyLevels.length == 1;
+  } 
+
+  get showingDefineWbsTypesHierarchical(): boolean {
+      return this.step == 3 && this.hierarchyLevels.length > 1;
+  } 
+
+  public setCreatingSingle(): void {
+      this.createHierarchyOfWbsTypes = false;
+      this.numberOfLevelsLogic.setValueDirect(1);
+      while (this.hierarchyLevels.length > 1)
+          this.hierarchyRemove();
+  }
+  
+  public setCreatingHierarchy(): void {
+      this.createHierarchyOfWbsTypes = true;
+  }
+  
+  // manage the definitipon of the wbsTypes 
 
   get hierarchyLevelHasError() {
     return this.hierarchyLevels.any(hl => hl.name.hasError);
@@ -201,7 +283,7 @@ export class WbsCreateComponent implements OnInit {
   hierarchyAdd() {
     if (this.spinnerFocusOutCalled == true) {
       let previousValue = this.hierarchyLevels.length.toString();
-      this.durationLogic.value = previousValue;
+      this.numberOfLevelsLogic.value = previousValue;
       this.spinnerFocusOutCalled = false;
       return;
     }
@@ -226,37 +308,37 @@ export class WbsCreateComponent implements OnInit {
         }
       });
     } else {
-      this.durationLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
+      this.numberOfLevelsLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
     }
   }
 
   hierarchysValidation() {
-    if (Number.parseInt(this.durationLogic.value) > 7) {
-      this.durationLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
+    if (Number.parseInt(this.numberOfLevelsLogic.value) > 7) {
+      this.numberOfLevelsLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
     }
   }
 
   hierarchysAdd(index: string) {
-    if (Number.parseInt(this.durationLogic.value) == 0) {
+    if (Number.parseInt(this.numberOfLevelsLogic.value) == 0) {
       this.hierarchyLevels = [];
-      this.durationLogic.value = '1';
+      this.numberOfLevelsLogic.value = '1';
     }
-    if (this.durationLogic.value == '') {
+    if (this.numberOfLevelsLogic.value == '') {
       let previousValue = this.hierarchyLevels.length.toString();
-      this.durationLogic.value = previousValue;
+      this.numberOfLevelsLogic.value = previousValue;
     }
-    if (Number.parseInt(this.durationLogic.value) > 7) {
+    if (Number.parseInt(this.numberOfLevelsLogic.value) > 7) {
       let previousValue = this.hierarchyLevels.length.toString();
-      this.durationLogic.value = previousValue;
-      this.durationLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
+      this.numberOfLevelsLogic.value = previousValue;
+      this.numberOfLevelsLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
       this.spinnerFocusOutCalled = true;
     }
-    if (Number.parseInt(this.durationLogic.value) > 0) {
-      this.durationLogic.errorCode = '';
+    if (Number.parseInt(this.numberOfLevelsLogic.value) > 0) {
+      this.numberOfLevelsLogic.errorCode = '';
     }
 
-    if (Number.parseInt(this.durationLogic.value) > this.hierarchyLevels.length) {
-      for (var ip = 1; ip <= Number.parseInt(this.durationLogic.value) - this.hierarchyLevels.length; ip + length) {
+    if (Number.parseInt(this.numberOfLevelsLogic.value) > this.hierarchyLevels.length) {
+      for (var ip = 1; ip <= Number.parseInt(this.numberOfLevelsLogic.value) - this.hierarchyLevels.length; ip + length) {
         let hierarchy = new HierarchyLevel();
         hierarchy.name = new TextInputLogic();
         hierarchy.id = this.hierarchyLevels.length + 1;
@@ -288,7 +370,7 @@ export class WbsCreateComponent implements OnInit {
       });
     } else {
       var length = this.hierarchyLevels.length;
-      for (var ip = 1; ip <= length - Number.parseInt(this.durationLogic.value); ip++) {
+      for (var ip = 1; ip <= length - Number.parseInt(this.numberOfLevelsLogic.value); ip++) {
         this.hierarchyLevels.pop();
       }
     }
@@ -297,7 +379,7 @@ export class WbsCreateComponent implements OnInit {
   hierarchyRemove() {
     if (this.spinnerFocusOutCalled == true) {
       let previousValue = this.hierarchyLevels.length.toString();
-      this.durationLogic.value = previousValue;
+      this.numberOfLevelsLogic.value = previousValue;
       this.spinnerFocusOutCalled = false;
       return;
     }
@@ -336,9 +418,9 @@ export class WbsCreateComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+    if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
 
@@ -355,23 +437,23 @@ export class WbsCreateComponent implements OnInit {
       let trim = this.name.value.trim();
       if (this.name.value != trim) this.name.value = trim;
 
-      if (this.name.value.length > this.consts.maxLengths.WbsName) {
+      if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
         this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+        this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
         return false;
       }
 
-      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.wbsHierarchyName) {
         this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-        this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
+        this.name.errorArgs = { minLength: this.consts.minLengths.wbsHierarchyName };
         return false;
       }
 
       if (this.name.hasError) return false;
     }
 
-    if (this.wbs && this.name.dirty) {
-      let nameInUse = this.wbs.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+    if (this.wbsTypes && this.name.dirty) {
+      let nameInUse = this.wbsTypes.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
       this.name.errorCode = nameInUse ? 'FieldDataError_WbsAlreadyExists' : '';
     }
     return true;
@@ -382,9 +464,9 @@ export class WbsCreateComponent implements OnInit {
       .filter(hl => !hl.name.hasError || hl.name.errorCode == 'FieldDataError_FieldMustBeFewerChars')
       .forEach(hl => {
         let name = hl.name.value.trim();
-        if (name.length > 0 && name.length > this.consts.maxLengths.hierarchyLevelName) {
+        if (name.length > 0 && name.length > this.consts.maxLengths.wbsTypeName) {
           hl.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-          hl.name.errorArgs = { maxLength: this.consts.maxLengths.hierarchyLevelName };
+          hl.name.errorArgs = { maxLength: this.consts.maxLengths.wbsTypeName };
         } else {
           hl.name.errorCode = '';
         }

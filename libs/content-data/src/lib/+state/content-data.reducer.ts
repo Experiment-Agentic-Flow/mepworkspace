@@ -19,7 +19,6 @@ export interface ContentDataState {
   showSearchResults: boolean;
   selectedId?: string | number; // which ContentData record has been selected
   loaded: boolean; // has the ContentData list been loaded
-  error?: any; // last none error (if any)
   itemDetailsLoaded?: boolean;
   itemDetails?: LuckinsFittingViewModel;
 }
@@ -32,7 +31,7 @@ export const initialState: ContentDataState = {
   list: [],
   showSearchResults: false,
   loaded: false,
-  itemDetailsLoaded:false,
+  itemDetailsLoaded: false,
   itemDetails: null
 };
 
@@ -68,18 +67,18 @@ export function contentDataReducer(
       break;
     }
     case ContentDataActionTypes.ClearSelectedId: {
-        state = {
-          ...state,
-          selectedId: null
-        };
-        break;
-      }
+      state = {
+        ...state,
+        selectedId: null
+      };
+      break;
+    }
     case ContentDataActionTypes.ItemDetailsLoaded: {
       state = {
         ...state,
         itemDetailsLoaded: true,
         itemDetails: action.payload
-      }
+      };
     }
   }
   return state;

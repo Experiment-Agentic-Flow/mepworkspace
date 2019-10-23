@@ -1,3 +1,4 @@
+import { tap } from 'node_modules/rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 
@@ -53,5 +54,13 @@ export class ContentDataEffects {
     )
   );
 
+  @Effect({ dispatch: false })
+  loadError$ = this.actions$.pipe(
+    ofType(ContentDataActionTypes.ContentDataLoadError),
+    map((action: ContentDataLoadError) => action.payload),
+    tap(error => {
+      this.contentDataService.setError(error);
+    })
+  );
   constructor(private actions$: Actions, private contentDataService: ContentDataService) {}
 }

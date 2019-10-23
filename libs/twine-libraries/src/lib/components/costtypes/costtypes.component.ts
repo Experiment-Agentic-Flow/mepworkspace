@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, EventEmitter, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, AfterViewChecked, ViewChild } from '@angular/core';
 import { CosttypesFacade, CostCenter, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
@@ -12,6 +12,8 @@ import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
+import * as $ from 'jquery';
+import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -30,6 +32,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   isSidePanel = false;
   public name: TextInputLogic;
   hasError: Boolean;
+  showSettingsPanel = false;
 
   get disableExistingRowsExceptNewRow() {
     if (this.costTypeData) {
@@ -43,6 +46,8 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   public focusHelper = new FocusHelper();
 
+  @ViewChild('costTypeSettingsPanel', { static: false }) costTypeSettingsPanel: SidePanelComponent;
+  
   constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade, 
     private readonly _snackbarService: SnackbarService) {
     this.dateModified = new Date();
@@ -133,7 +138,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     costType.pendingDelete = false;
     this.costTypeData.remove(costType);
     this.scrollToBottom();
-
+    costType.isDeleted = true;
     this.showSnackbar("CosttypeTableComponent_CostTypeDeleted", [costType.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: costType });
   }
 
@@ -195,6 +200,12 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     }
   }
 
+  private _keyCantUpdateModal:string ='#cantUpdateModal';
+  
+  closePopup() {
+    $(this._keyCantUpdateModal).hide();
+  }
+
   // Snackbar stuff
   showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
     this._snackbarService.show("cost-types", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
@@ -208,5 +219,16 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
       this.costTypeData.push(data.item);
       this.scrollToBottom();
     }
+  }
+
+  openSettings() {
+    if (this.costTypeSettingsPanel) {
+      this.showSettingsPanel = true;
+      this.costTypeSettingsPanel.show();
+    }
+  }
+
+  onCloseSettings() {
+    this.showSettingsPanel = false;
   }
 }

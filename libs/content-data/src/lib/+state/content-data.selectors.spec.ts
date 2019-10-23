@@ -104,12 +104,6 @@ describe('ContentData Selectors', () => {
       expect(result).toBe(true);
     });
 
-    it("getError() should return the current 'error' storeState", () => {
-      const result = contentDataQuery.getError(storeState);
-
-      expect(result).toBe(ERROR_MSG);
-    });
-
     it('getSelectedId() should return the selected item id', () => {
       const result = contentDataQuery.getSelectedId(storeState);
 

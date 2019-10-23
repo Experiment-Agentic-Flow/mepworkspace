@@ -17,7 +17,8 @@
             [isExpanded]="isExpanded"
             [active]="active"
             (fieldChanged)="itemFieldChanged(itemRow, $event)" 
-            (focusChanged)="focusChanged(itemRow, $event)">
+            (focusChanged)="focusChanged(itemRow, $event)"
+            (window:resize)="onResize()">
         </item-form-item-row>
         <!-- (costItemAdded)="costItemAdded(itemRow, $event)" 
         (costItemRemoved)="costItemRemoved(itemRow, $event)" -->
@@ -84,7 +85,7 @@
                     [disabled]="itemRow.item.isNewRow">
                     <!-- Ditto -->
                     <!-- [style.height]="tabContentHeight(id + '-tab2content')"-->
-                    <div id="{{id}}-tab2content" class="tab-div">
+                    <div id="{{id}}-tab2content" class="tab-div" (click)="collapseWbsLists()">
                         <div style="padding-bottom: 8px; margin-left: 16px">
                             <ng-container *ngFor="let wbsType of selectedChipWbsTypes">
                                 <wbs-row *ngIf="!wbsType.isJobCostCategory" [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
