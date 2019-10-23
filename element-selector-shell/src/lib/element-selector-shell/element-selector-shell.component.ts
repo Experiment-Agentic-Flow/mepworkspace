@@ -20,7 +20,6 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   secondaryButtonTextName = 'Cancel';
   enablePrimaryButton = true;
   foundTrimbleId = '';
-  systemType = '';
   serializedOutput = '';
   boundObjectName: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
@@ -29,6 +28,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   selPropsSub: Subscription;
   numberOfColumns: number;
   currentError: string;
+  parsedValue: string;
   readonly totalColumnsNumberRef = 4;
 
   constructor(
@@ -55,7 +55,10 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
 
     this.storeError.pipe(select(fromESState.getError)).subscribe(data => {
       this.currentError = JSON.stringify(data);
-      this.serializeOutputData();
+      this.parsedValue = JSON.stringify({
+        trimble_id: this.foundTrimbleId,
+        error_code: this.currentError
+      });
       const boundObjectSetErrorMethod = 'setErrorCode';
       if (window[this.boundObjectName]) {
         window[this.boundObjectName][boundObjectSetErrorMethod](
@@ -70,7 +73,10 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
       .subscribe(data => {
         this.foundTrimbleId = data;
         this.enablePrimaryButton = !!this.foundTrimbleId;
-        this.serializeOutputData();
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.foundTrimbleId,
+          error_code: this.currentError
+        });
       });
 
     this.selPropsSub = this.storeSelProps
@@ -90,16 +96,5 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
     if (this.selPropsSub) {
       this.selPropsSub.unsubscribe();
     }
-  }
-
-  /**
-   * Serializes output data
-   */
-  serializeOutputData() {
-    this.serializedOutput = JSON.stringify({
-      trimble_id: this.foundTrimbleId,
-      system_type: this.systemType,
-      error_code: this.currentError
-    });
   }
 }
