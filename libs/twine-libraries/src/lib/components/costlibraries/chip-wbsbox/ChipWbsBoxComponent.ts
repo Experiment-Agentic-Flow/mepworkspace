@@ -59,7 +59,7 @@ export class ChipWbsBoxComponent {
   @Output() onFocusEvent = new EventEmitter();
   @Output() onFocusOutEvent = new EventEmitter();
   @Output() onEditingCompletedEvent = new EventEmitter();
-  @Input() restoreFocusOnError: boolean = true;
+  @Input() restoreFocusOnError: boolean = false;
   @Input() escapeKeyReverts: boolean = false;
 
   @Output() selectedWbs = new EventEmitter();
