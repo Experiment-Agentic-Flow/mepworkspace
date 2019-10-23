@@ -43,7 +43,8 @@ export class ESEffects {
             })
           )
         )
-      )
+      ),
+      catchError(err => of(actions.LoadFail({ newError: err })))
     )
   );
 
