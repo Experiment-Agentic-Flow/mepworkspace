@@ -97,8 +97,9 @@
             </items-container>
           </div> 
         </div>
-        <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;">
-          <cost-library-settings [library]="library" (libraryUpdated)="onLibraryUpdated($event)" (costCenterRemoved)="removeCostCenter($event)"
+        <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;"
+          (close)="clSettings.onPanelClose()">
+          <cost-library-settings #clSettings [library]="library" (libraryUpdated)="onLibraryUpdated($event)" (costCenterRemoved)="removeCostCenter($event)"
             (wbsTypeRemoved)="onRemoveWbsType($event)"></cost-library-settings>
         </side-panel>
       </div>

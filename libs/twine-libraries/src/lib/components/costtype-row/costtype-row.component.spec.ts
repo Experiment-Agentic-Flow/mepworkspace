@@ -15,7 +15,7 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
 import { CosttypesettingsComponent } from '../costtypesettings/costtypesettings.component'
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 
-xdescribe('CosttypeRowComponent', () => {
+describe('CosttypeRowComponent', () => {
   let component: CosttypeRowComponent;
   let fixture: ComponentFixture<CosttypeRowComponent>;
 

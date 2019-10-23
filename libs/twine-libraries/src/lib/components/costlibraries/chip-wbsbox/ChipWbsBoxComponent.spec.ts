@@ -93,7 +93,7 @@ describe(ChipWbsBoxComponent.name, () => {
     it("should be focused out", () => {
         component.validateNameBlur();
         fixture.detectChanges();
-        expect(component.textInput.errorCode).toBeTruthy;
+        expect(component.textInput.errorCode).toBeTruthy();
     });
 
 });
