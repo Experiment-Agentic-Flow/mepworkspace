@@ -40,7 +40,10 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
       return estimateLoaded ? [...physicalDrawings] : [];
     }));
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe(value => this.selectedEstimateId.next(value));
-    this.stateService.loadEstimate(this.selectedEstimateId.value);
+
+    setTimeout(() => {
+      this.stateService.loadEstimate(this.selectedEstimateId.value);
+    });
   }
 
   ngOnInit(): void {
