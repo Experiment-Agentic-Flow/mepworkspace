@@ -150,7 +150,7 @@ describe('DupestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
-  it('should disable labour option when labour units are MCAA Labour and MCAA token has expired', () => {
+  it('should disable labor option when labor units are MCAA labor and MCAA token has expired', () => {
     const authFacade: AuthFacade = TestBed.get(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
@@ -176,7 +176,7 @@ describe('DupestimateComponent', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('should display labour disabled label when labour units are MCAA Labour and MCAA token has expired', () => {
+  it('should display labor disabled label when labor units are MCAA labor and MCAA token has expired', () => {
     const authFacade: AuthFacade = TestBed.get(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
@@ -201,7 +201,7 @@ describe('DupestimateComponent', () => {
     expect(mcaaExpiredWarning.visible).toBe(true);
   });
 
-  it('should not disable labour option when labour units are not MCAA Labour and MCAA token has expired', () => {
+  it('should not disable labor option when labor units are not MCAA labor and MCAA token has expired', () => {
     const authFacade: AuthFacade = TestBed.get(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
@@ -227,7 +227,7 @@ describe('DupestimateComponent', () => {
     expect(emits[0]).toEqual(false);
   });
 
-  it('should not display labour disabled label when labour units are not MCAA Labour and MCAA token has expired', () => {
+  it('should not display labor disabled label when labor units are not MCAA labor and MCAA token has expired', () => {
     const authFacade: AuthFacade = TestBed.get(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
@@ -253,7 +253,7 @@ describe('DupestimateComponent', () => {
 
   });
 
-  it('should not disable labour option when labour units are MCAA Labour and MCAA token has not expired', () => {
+  it('should not disable labor option when labor units are MCAA labor and MCAA token has not expired', () => {
     const authFacade: AuthFacade = TestBed.get(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
@@ -279,7 +279,7 @@ describe('DupestimateComponent', () => {
     expect(emits[0]).toEqual(false);
   });
 
-  it('should not display labour disabled label when labour units are MCAA Labour and MCAA token has not expired', () => {
+  it('should not display labor disabled label when labor units are MCAA labor and MCAA token has not expired', () => {
     const authFacade: AuthFacade = TestBed.get(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
