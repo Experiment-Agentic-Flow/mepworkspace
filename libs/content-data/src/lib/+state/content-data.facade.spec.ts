@@ -160,30 +160,6 @@ describe('ContentDataFacade', () => {
     expect(action).toEqual(jasmine.any(RowItemSelected));
   });
 
-  it('should dispatch a ContentDataLoadError action when trying to get itemDetails$', () => {
-    const service = TestBed.get(ContentDataService);
-    const subject = new ContentDataFacade(store, service);
-
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const getItemDetailsSpy = spyOn(service, 'getItemDetails').and.returnValue(
-      throwError('Error getting item details')
-    );
-
-    subject.selectRowItem('item');
-
-    const emits = [];
-    subject.itemDetails$.pipe(take(1)).subscribe(result => {
-      emits.push(result);
-    });
-
-    expect(emits[0]).toBeUndefined();
-    expect(getItemDetailsSpy).toHaveBeenCalled();
-
-    expect(2).toEqual(dispatchSpy.calls.count());
-    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(jasmine.any(RowItemSelected));
-    expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(jasmine.any(ContentDataLoadError));
-  });
-
   describe('grid Columns', () => {
     it('should load gridColumns$ on ctor', () => {
       const contentDataService = TestBed.get(ContentDataService);

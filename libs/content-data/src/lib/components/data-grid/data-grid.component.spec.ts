@@ -168,8 +168,9 @@ describe('DataGridComponent', () => {
 
   it('should display text "No results found" when results.length = 0', () => {
     const service = TestBed.get(ContentDataService);
+    const facade = TestBed.get(ContentDataFacade);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
-    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
@@ -186,10 +187,10 @@ describe('DataGridComponent', () => {
   it('should display text "No results found" when results == null', () => {
     const service = TestBed.get(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
-    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
-
+ 
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(facade, 'allContentData$').and.returnValue(of(null));
+    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
@@ -244,21 +245,20 @@ describe('DataGridComponent', () => {
 
   it('showDetailsSpinner should be hidden when an error happened when trying to get item details', () => {
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
-    spyOnProperty(facade, 'itemDetails$').and.returnValue(of(<any>{}));
+    spyOnProperty(facade, 'itemDetails$').and.returnValue(of(undefined));
 
     const service = TestBed.get(ContentDataService);
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
-    const setErrorSpy = spyOn(service, 'setError');
-
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     spyOnProperty(service, 'error$').and.returnValue(of(<any>{ message: 'error Message' }));
-    spyOn(component.itemDetailsEvent, 'emit');
-
-    component.rowClicked({ data: { tsiItemCode: 'id' } });
-
-    expect(setErrorSpy).toHaveBeenCalledWith(null);
-    expect(showDetailsSpinnerSpy).toHaveBeenCalledTimes(3);
-    expect(showDetailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
+   
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false)
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledTimes(2);   
+    expect(showDetailsSpinnerSpy.calls.all()[0].args[0]).toEqual(false);
     expect(showDetailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
-    expect(showDetailsSpinnerSpy.calls.all()[2].args[0]).toEqual(false);
   });
 });
