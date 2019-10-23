@@ -65,40 +65,48 @@ describe('WBS Landing Page', () => {
     expect(wbsLandingPage.expandCollapseIcon.first().isDisplayed()).toBeFalsy();
   });
 
-  // it("User should not be allowed to tab out of the description field without entering either code or description", () => {
-  //   browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB).then(() => {
-  //     common.borderBottomRed(wbsLandingPage.descField.first());
-  //     common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.requiredField);
-  //   });
-  // });
+  it("User should not be allowed to tab out of the description field without entering either code or description", () => {
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB).then(() => {
+      common.borderBottomRed(wbsLandingPage.descField.first());
+      common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.requiredField);
+    });
+  });
 
-  // it("Code field should accept upto 30 characters", () => {
-  //   wbsLandingPage.inputCode.first().sendKeys(jsonCommon.textBoxInput.input30Characters);
-  //   common.borderBottomWhite(wbsLandingPage.descField.first());
-  //   common.borderBottomBlue(wbsLandingPage.codeField.first());
-  // });
+  it("User should not be allowed to add any new level without defining the existing set of hierarchy", () => {
+    wbsLandingPage.addLevelButtonShouldNotBeAccessibleWhenThereIsAnError(wbsLandingPage.addLevel1Btn);
+  });
 
-  // it("Code field must be no more than 30 characters long", () => {
-  //   browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
-  //   common.borderBottomRed(wbsLandingPage.codeField.first());
-  //   common.retrieveErrorString(wbsLandingPage.codeError, jsonCommon.errorString.maxLength30char);
-  // });
+  it("Code field should accept upto 30 characters", () => {
+    wbsLandingPage.inputCode.first().sendKeys(jsonCommon.textBoxInput.input30Characters);
+    common.borderBottomWhite(wbsLandingPage.descField.first());
+    common.borderBottomBlue(wbsLandingPage.codeField.first());
+  });
 
-  // it("Code field - Keystroke should be stopped upon reaching the max length plus one", () => {
-  //   common.ensureKeystrokeStopsOnReachingMaxLengthPlus1(wbsLandingPage.inputCode.first(), wbsLandingPage.codeField.first(), wbsLandingPage.codeError, jsonCommon.errorString.maxLength30char, "title", 31);
-  // });
+  it("Code field must be no more than 30 characters long", () => {
+    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
+    common.borderBottomRed(wbsLandingPage.codeField.first());
+    common.retrieveErrorString(wbsLandingPage.codeError, jsonCommon.errorString.maxLength30char);
+  });
 
-  // it("Verify that on clearing a 31st character, Error message displayed for max length under code field should disappear", () => {
-  //   common.clearTextUsingBackspace(wbsLandingPage.inputCode.first(), 1);
-  //   common.borderBottomBlue(wbsLandingPage.codeField.first());
-  // });
+  it("User should not be allowed to access any of the add level buttons when is there is an error in any of the code fields", () => {
+    wbsLandingPage.addLevelButtonShouldNotBeAccessibleWhenThereIsAnError(wbsLandingPage.addLevel1Btn);
+  });
 
-  // it("Code field should accept alphanumeric characters", () => {
-  //   browser.sleep(2000);
-  //   common.clearTextUsingBackspace(wbsLandingPage.inputCode.first(), 30);
-  //   browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.inputAlphanumeric);
-  //   common.borderBottomBlue(wbsLandingPage.codeField.first());
-  // });
+  it("Code field - Keystroke should be stopped upon reaching the max length plus one", () => {
+    common.ensureKeystrokeStopsOnReachingMaxLengthPlus1(wbsLandingPage.inputCode.first(), wbsLandingPage.codeField.first(), wbsLandingPage.codeError, jsonCommon.errorString.maxLength30char, "title", 31);
+  });
+
+  it("Verify that on clearing a 31st character, Error message displayed for max length under code field should disappear", () => {
+    common.clearTextUsingBackspace(wbsLandingPage.inputCode.first(), 1);
+    common.borderBottomBlue(wbsLandingPage.codeField.first());
+  });
+
+  it("Code field should accept alphanumeric characters", () => {
+    browser.sleep(2000);
+    common.clearTextUsingBackspace(wbsLandingPage.inputCode.first(), 30);
+    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.inputAlphanumeric);
+    common.borderBottomBlue(wbsLandingPage.codeField.first());
+  });
 
   it("Code field should accept all the special characters", () => {
     common.clearTextUsingBackspace(wbsLandingPage.inputCode.first(), 30);
@@ -108,7 +116,7 @@ describe('WBS Landing Page', () => {
 
   it("Add level 2 button should be enabled only after defining either code or description field", () => {
     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB).then(() => {
-      browser.sleep(2000);
+      browser.sleep(3000);
       common.retrieveColor(wbsLandingPage.levelRows.first(), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
       common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.addLevelbutton.first(), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.addLevelButtonEnable);
     });
@@ -181,11 +189,17 @@ describe('WBS Landing Page', () => {
 
   // it("None of the parent level in the current branch should be allowed to collapse")
 
-  it("User should not be allowed to click away from the code and description fields without defining any one of those with valid entry", () => {
+  it("User should not be allowed to click away from the code and description fields without defining any one of those with a valid entry", () => {
     wbsLandingPage.expandCollapseIcon.first().click();
     common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.first(), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
     common.borderBottomRed(wbsLandingPage.descField.last());
     common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.requiredField);
+  });
+
+  it("User should not be allowed to add any new level without defining the existing set of hierarchy", () => {
+    wbsLandingPage.addLevelButtonShouldNotBeAccessibleWhenThereIsAnError(wbsLandingPage.addLevel1Btn);
+    wbsLandingPage.addLevelButtonShouldNotBeAccessibleWhenThereIsAnError(wbsLandingPage.addLevelbutton.first());
+    wbsLandingPage.addLevelButtonShouldNotBeAccessibleWhenThereIsAnError(wbsLandingPage.addLevelbutton.get(1));
   });
 
   it("Description field should accept upto 200 characters", () => {
@@ -197,6 +211,12 @@ describe('WBS Landing Page', () => {
     browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
     common.borderBottomRed(wbsLandingPage.descField.get(2));
     common.retrieveErrorString(wbsLandingPage.descError, jsonCommon.errorString.maxLength200char);
+  });
+
+  it("User should not be allowed to access any of the add level buttons when is there is an error in any of the description fields", () => {
+    wbsLandingPage.addLevelButtonShouldNotBeAccessibleWhenThereIsAnError(wbsLandingPage.addLevel1Btn);
+    wbsLandingPage.addLevelButtonShouldNotBeAccessibleWhenThereIsAnError(wbsLandingPage.addLevelbutton.first());
+    wbsLandingPage.addLevelButtonShouldNotBeAccessibleWhenThereIsAnError(wbsLandingPage.addLevelbutton.get(1));
   });
 
   it("Description field - Keystroke should be stopped upon reaching the max length plus one", () => {
@@ -231,7 +251,7 @@ describe('WBS Landing Page', () => {
     wbsLandingPage.inputDescription.get(2).sendKeys(jsonCommon.textBoxInput.singleCharWithLeadingAndTrailingSpace, protractor.Key.TAB).then(() => {
       browser.sleep(2000);
       common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.inputDescription.get(2), "ng-reflect-model", jsonCommon.textBoxInput.singleChar);
-    })
+    });
   });
 
   it("User should be allowed to enter a valid description", () => {
@@ -259,12 +279,10 @@ describe('WBS Landing Page', () => {
 
   it("Existing parent in the expanded state should get collapsed upon adding a new sibling of the same level", () => {
     wbsLandingPage.existingParentShouldGetCollapsedOnAddingANewSiblingOfTheSameLevel();
-    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.addLevelbutton.get(2), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.addLevelButtonEnable);
   });
 
   it("Existing root node in the expanded state should get collapsed upon adding a new sibling of the same level", () => {
     wbsLandingPage.existingRootNodeShouldGetCollapsedOnAddingANewSiblingOfTheSameLevel();
-    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.addLevelbutton.get(3), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.addLevelButtonEnable);
   });
 
   // it("User should able to add multiple children under each parent level", () => {

@@ -95,7 +95,9 @@ export class WBSLandingPage {
   addAChildUnderAParent(addLevelNButton, newlyAddedlevelRowIndexNumber, expectedLevelName): void {
     addLevelNButton.click();
     this.verifyUXOfNewlyAddedLevelRow(newlyAddedlevelRowIndexNumber, expectedLevelName);
-    browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar(), protractor.Key.TAB, protractor.Key.TAB);
+    browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar(), protractor.Key.TAB, protractor.Key.TAB).then(() => {
+      browser.sleep(2000);
+    })
   };
 
   //Method to expand/collpase a parent level by pressing enter/spacebar key when the respective expand/collapse icon has the tab focus
@@ -129,6 +131,7 @@ export class WBSLandingPage {
     common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
     common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
     this.verifyTheUXOfAddLevelButton(2, jsonWBSLandingPageData.buttonText.addLevel3);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.addLevelbutton.get(2), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.addLevelButtonEnable);
     common.retrieveColor(this.levelRows.get(3), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
   };
 
@@ -140,7 +143,37 @@ export class WBSLandingPage {
     expect(this.levelRows.get(3).isDisplayed()).toBeFalsy();
     common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
     this.verifyTheUXOfAddLevelButton(3, jsonWBSLandingPageData.buttonText.addLevel2);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.addLevelbutton.get(3), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.addLevelButtonEnable);
     common.retrieveColor(this.levelRows.get(4), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
   };
+
+  //Method to make sure that the user is not allowed to add any new level when there is an error message in the page
+  addLevelButtonShouldNotBeAccessibleWhenThereIsAnError(addLevelButton): void {
+    this.retrieveLevelRowCountBeforeAdditionDeletion();
+    this.descError.isPresent().then(isDescError => {
+      if (isDescError === true) {
+        browser.driver.actions().mouseMove(addLevelButton).click().perform()
+        this.retrieveLevelRowCountAfterAdditionDeletion().then(() => {
+          expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion);
+        });
+      }
+      else {
+        this.codeError.isPresent().then(isCodeError => {
+          if (isCodeError === true) {
+            browser.driver.actions().mouseMove(addLevelButton).click().perform()
+            this.retrieveLevelRowCountAfterAdditionDeletion().then(() => {
+              expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion);
+            });
+          }
+          else {
+            browser.driver.actions().mouseMove(addLevelButton).click().perform()
+            this.retrieveLevelRowCountAfterAdditionDeletion().then(() => {
+              expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion + 1);
+            });
+          }
+        })
+      }
+    })
+  }
 
 };
