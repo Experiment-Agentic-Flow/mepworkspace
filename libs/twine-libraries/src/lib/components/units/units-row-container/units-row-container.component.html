@@ -34,20 +34,47 @@
         </div>
         <div class="col-2 pl-2">
           <div style="height: 37px;">
-            <bs-combo-box #comboBoxUnitType [id]="'unit-type' + units?.unit?.id" [fontSize]="'14px'"
-              [selectedValue]="types[1].id" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px"
-              width="100%" menuWidth="100%" [itemsSource]="types" [disabled]="isDisabled || units?.unitHasError"
-              [cssBorderBottom]="borderBottom" (onItem)="onChangeType($event, units)" [itemFontIcon]=true
-              [itemIcon]="getTypeIcon">
+            <bs-combo-box
+              #comboBoxUnitType
+              [id]="'unit-type' + units?.unit?.id"
+              [fontSize]="'14px'"
+              fontIcon="true"
+              [icon]="'arrow_drop_down'"
+              iconSize="24px"
+              height="37px"
+              width="100%"
+              menuWidth="100%"
+              [itemsSource]="unitTypes"
+              [selectedValue]="unitTypes?.length > 0 ? units?.unit?.unitTypeId : undefined"
+              [textPath]="'typeName'"
+              [keyPath]="'id'"
+              [disabled]="isDisabled || units?.unitHasError"
+              [cssBorderBottom]="borderBottom"
+              (onItem)="onChangeType($event, units)"
+            >
             </bs-combo-box>
           </div>
         </div>
         <div class="col-2 pl-2">
           <div style="height: 37px;">
-            <bs-combo-box #comboBoxUnitSystem [id]="'unit-system' + units?.unit?.id" [fontSize]="'14px'"
-              [selectedValue]="systems[0].id" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px"
-              width="100%" menuWidth="100%" [itemsSource]="systems" [disabled]="isDisabled || units?.unitHasError"
-              [cssBorderBottom]="borderBottom" (onItem)="onChangeSystem($event, units)">
+            <bs-combo-box
+              #comboBoxUnitSystem
+              [id]="'unit-system' + units?.unit?.id"
+              [fontSize]="'14px'"
+              fontIcon="true"
+              [icon]="'arrow_drop_down'"
+              iconSize="24px"
+              height="37px"
+              width="100%"
+              menuWidth="100%"
+              [itemsSource]="unitSystems"
+              [selectedValue]="unitSystems?.length > 0 ? units?.unit?.unitSystemId : undefined"
+              [textPath]="'systemName'"
+              [keyPath]="'id'"
+              [disabled]="isDisabled || units?.unitHasError"
+              [cssBorderBottom]="borderBottom"
+              (onItem)="onChangeSystem($event, units)"
+            >
             </bs-combo-box>
           </div>
         </div>

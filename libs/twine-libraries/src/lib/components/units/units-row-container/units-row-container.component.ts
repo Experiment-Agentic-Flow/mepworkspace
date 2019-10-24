@@ -9,6 +9,8 @@ import { TextInputComponent } from '../../../common/textinput/TextInputComponent
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 import { BaseModalData } from '../../../common/modals/bs-base-modal';
+import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
+import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -31,6 +33,8 @@ export class UnitsRowContainerComponent implements OnInit {
   @ViewChild('truncateMaximumAliasChar', { static: true }) truncateMaximumAliasChar: BsSimpleModalComponent;
   @Input() units: EditingUnitRow;
   @Input() moreMenuItems: DropdownItem[];
+  @Input() unitTypes: UnitTypeVM[];
+  @Input() unitSystems: UnitSystemVM[];
   @Output() onNewRow = new EventEmitter<string>();
 
   @ViewChild('textUnit', { static: false })
@@ -39,9 +43,6 @@ export class UnitsRowContainerComponent implements OnInit {
       this.units.unitInput = value;
     }
   }
-
-  public types: MockUnitTypes[] = [];
-  public systems: MockUnitSystems[] = [];
   public unitsRowExpanded: Boolean = false;
   @Input() allUnits: EditingUnitRow[];
 
@@ -49,18 +50,7 @@ export class UnitsRowContainerComponent implements OnInit {
   consts = UnitComponentConsts;
   isExpand : boolean = true;
 
-  constructor(private unitsFacade: UnitsFacade) {
-    this.types.push({ id: '8f0cd05c-b4b8-44f6-8144-edcd560663ee', name: 'Area', fontIcon: 'design' });
-    this.types.push({ id: '3cd54144-5539-4b2a-93ca-05e636186559', name: 'Count', fontIcon: 'hashtag' });
-    this.types.push({ id: 'd2ee1f40-a880-4b7a-aea3-536d81be5117', name: 'Length', fontIcon: 'measure-vertical' });
-    this.types.push({ id: 'ad45c139-8039-482a-abd1-50f6b6418a96', name: 'Money', fontIcon: 'attach_money' });
-    this.types.push({ id: 'c26306a0-fa9f-4cfa-911c-0655789c0010', name: 'Time', fontIcon: 'access_time' });
-    this.types.push({ id: '10958c27-e4bb-4e9d-9f23-347fa71720bd', name: 'Volume', fontIcon: 'axon_default' });
-    this.types.push({ id: '4b18f4bd-9137-4700-a7de-4f0811b400eb', name: 'Weight', fontIcon: 'weight' });
-
-    this.systems.push({ id: '22ede704-0710-42d9-8194-0299cfdf5783', name: 'US Customary' });
-    this.systems.push({ id: 'f8b6797c-61b9-4cde-a1be-372c3016d132', name: 'Metric' });
-  }
+  constructor(private unitsFacade: UnitsFacade) {}
 
   ngOnInit() {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -109,8 +99,8 @@ export class UnitsRowContainerComponent implements OnInit {
     if (this.units.isNewUnit) {
       const unitDto = this.units.toUnitVM().toDto();
       unitDto.unit = this.units.unitText;
-      unitDto.unitSystemId = this.systems[0].id.toString();
-      unitDto.unitTypeId = this.types[1].id.toString();
+      unitDto.unitTypeId = this.units.unit.unitTypeId;
+      unitDto.unitSystemId = this.units.unit.unitSystemId;
 
       if (unitDto.unit) {
         this.unitsFacade.createUnit(unitDto);
@@ -281,7 +271,7 @@ export class UnitsRowContainerComponent implements OnInit {
     return this.allUnits.any(units => units.unit.id !== this.units.unit.id && this.units.unitHasError);
   }
 
-  onChangeType(type: MockUnitTypes, unit: EditingUnitRow) {
+  onChangeType(type: UnitTypeVM, unit: EditingUnitRow) {
     const patch = new JsonPatch();
     if (type) {
       patch.replace('unitTypeId', type);
@@ -291,7 +281,7 @@ export class UnitsRowContainerComponent implements OnInit {
     }
   }
 
-  onChangeSystem(system: MockUnitSystems, unit: EditingUnitRow) {
+  onChangeSystem(system: UnitSystemVM, unit: EditingUnitRow) {
     const patch = new JsonPatch();
     if (system) {
       patch.replace('unitSystemId', system);
@@ -301,13 +291,13 @@ export class UnitsRowContainerComponent implements OnInit {
     }
   }
 
-  get getTypeIcon(): string[] {
-    let fontIcon: string[] = [];
-    this.types.forEach(tf => {
-      fontIcon.push(tf.fontIcon);
-    });
-    return fontIcon;
-  }
+  // get getTypeIcon(): string[] {
+  //   let fontIcon: string[] = [];
+  //   this.types.forEach(tf => {
+  //     fontIcon.push(tf.fontIcon);
+  //   });
+  //   return fontIcon;
+  // }
 
   //To Display Popup
   showTruncatePopupModal(truncatedValues: MockAliasesTruncation[]) {
@@ -337,25 +327,4 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   confirmOk() {}
-}
-
-export class MockUnitTypes {
-  id: string;
-  name: string;
-  fontIcon: string;
-}
-
-export class MockUnitSystems {
-  id: string;
-  name: string;
-}
-
-export class MockAliasesTruncation {
-  originalValue: string;
-  truncatedValue: string;
-
-  constructor(_originalValue: string, _truncatedValue: string) {
-    this.originalValue = _originalValue;
-    this.truncatedValue = _truncatedValue;
-  }
 }
