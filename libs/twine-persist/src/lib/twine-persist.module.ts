@@ -42,6 +42,20 @@ import { WbsItemsFacade } from './+state/wbs-items/wbs-items.facade';
 import { UNITS_FEATURE_KEY, initialStateUnits as unitsInitialState, unitsReducer } from './+state/units/units.reducer';
 import { UnitsEffects } from './+state/units/units.effects';
 import { UnitsFacade } from './+state/units/units.facade';
+import {
+  UNITTYPES_FEATURE_KEY,
+  initialStateUnitType as unitTypeInitialState,
+  unitTypeReducer
+} from './+state/unittypes/unittypes.reducer';
+import { UnittypesEffects } from './+state/unittypes/unittypes.effects';
+import { UnittypesFacade } from './+state/unittypes/unittypes.facade';
+import {
+  UNITSYSTEMS_FEATURE_KEY,
+  initialStateUnitSystems as unitSystemInitialState,
+  unitSystemReducer
+} from './+state/unitsystems/unitsystems.reducer';
+import { UnitsystemsEffects } from './+state/unitsystems/unitsystems.effects';
+import { UnitsystemsFacade } from './+state/unitsystems/unitsystems.facade';
 
 @NgModule({
   imports: [
@@ -61,9 +75,21 @@ import { UnitsFacade } from './+state/units/units.facade';
     StoreModule.forFeature(WBSITEMS_FEATURE_KEY, wbsItemsReducer, { initialState: wbsItemsInitialState }),
     EffectsModule.forFeature([WbsItemsEffects]),
     StoreModule.forFeature(UNITS_FEATURE_KEY, unitsReducer, { initialState: unitsInitialState }),
-    EffectsModule.forFeature([UnitsEffects])
+    EffectsModule.forFeature([UnitsEffects]),
+    StoreModule.forFeature(UNITTYPES_FEATURE_KEY, unitTypeReducer, { initialState: unitTypeInitialState }),
+    EffectsModule.forFeature([UnittypesEffects]),
+    StoreModule.forFeature(UNITSYSTEMS_FEATURE_KEY, unitSystemReducer, { initialState: unitSystemInitialState }),
+    EffectsModule.forFeature([UnitsystemsEffects])
   ],
-  providers: [CostLibrariesFacade, CosttypesFacade, CosttypesettingsFacade, WbsItemsFacade, UnitsFacade]
+  providers: [
+    CostLibrariesFacade,
+    CosttypesFacade,
+    CosttypesettingsFacade,
+    WbsItemsFacade,
+    UnitsFacade,
+    UnittypesFacade,
+    UnitsystemsFacade
+  ]
 })
 export class TwinePersistModule {
   public static forRoot(config: TwinePersistConfig): ModuleWithProviders {
