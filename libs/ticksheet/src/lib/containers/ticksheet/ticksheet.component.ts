@@ -1,12 +1,13 @@
 import { Component, OnInit, OnDestroy, Inject, LOCALE_ID } from '@angular/core';
 import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel, COMMAND, CanvasCommandRequest, ToolsService, PicklistsFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { getLocaleCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '../../services/ticksheet.service';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-ticksheet',
@@ -57,16 +58,24 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 
 
   private streamDrawingSelected() {
-    this.drawingsFacade.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(selectedDrawing => {
-      if (selectedDrawing) {
-        this.activeDrawing = selectedDrawing;
-        this.takeoffFacade.unloadTakeoff();
-        this.takeoffFacade.loadAll(selectedDrawing.id);
-      }
-      else {
-        this.takeoffFacade.unloadTakeoff();
-      }
-    });
+    combineLatest([this.drawingsFacade.selectedDrawing$, this.estimatesFacade.selectedPhysicalDrawing$]).pipe(
+      takeWhile(() => this.alive) ,     
+      map(([selectedDrawing, selectedPhysicalDrawing]) => {
+        if (selectedDrawing) {
+          this.activeDrawing = selectedDrawing;
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedDrawing.id);
+        }
+        else if (selectedPhysicalDrawing) {
+          this.activeDrawing = selectedDrawing;
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedPhysicalDrawing.id);
+        }
+        else {
+          this.takeoffFacade.unloadTakeoff();
+        }
+      })
+     ).subscribe()
   }
 
   //devnote: this is the ticksheet grid datasource
