@@ -92,9 +92,11 @@ export class PropertiesTableComponent implements OnInit {
     this.selectedItems = [];
     this.selectedProperties = [];
     this.unselectedProperties = [];
-    this.properties.forEach(prop => {
-      this.searchValuesMap[prop.propertyName] = '';
-    });
+    if (this.properties && this.properties.length > 0) {
+      this.properties.forEach(prop => {
+        this.searchValuesMap[prop.propertyName] = '';
+      });
+    }
   }
 
   /**
