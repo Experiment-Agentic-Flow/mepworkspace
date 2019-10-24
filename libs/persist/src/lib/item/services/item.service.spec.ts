@@ -1,5 +1,5 @@
 import { Discriminator } from '@hcworkspace/adminpicklist';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { PersistConfig } from '@hcworkspace/persist';
 import { TestBed } from '@angular/core/testing';
 
@@ -43,12 +43,21 @@ describe('ItemService', () => {
       licenseFacade.isUkLicenseFlag$ = of(true);
       const discriminator = Discriminator.UK;
       config.estimateURI = 'https://dev-estimateserviceTest';
-      const result = service.getEstimateSystemSetup();
 
-      expect(result).toBeTruthy();
-      result.subscribe();
+      let data: SystemSetupViewModel[];
+      service.getEstimateSystemSetup().subscribe(result => data = result);
+
+      const resultToReturn = <any>[{
+        id: "1234UK",
+        discriminator: discriminator
+      }];
 
       const testRequest = httpTestingController.expectOne(config.estimateURI + '/system/systemsetup/' + discriminator + '?api-version=2.0');
+      testRequest.flush(resultToReturn);
+
+      expect(data.length).toBe(1);
+      expect(data[0]).toEqual(resultToReturn[0]);
+
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.estimateURI + '/system/systemsetup/' + discriminator + '?api-version=2.0');
     });
@@ -61,12 +70,21 @@ describe('ItemService', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       const discriminator = Discriminator.US;
       config.estimateURI = 'https://dev-estimateserviceTest';
-      const result = service.getEstimateSystemSetup();
 
-      expect(result).toBeTruthy();
-      result.subscribe();
+      let data: SystemSetupViewModel[];
+      service.getEstimateSystemSetup().subscribe(result => data = result);
+
+      const resultToReturn = <any>[{
+        id: "1234US",
+        discriminator: discriminator
+      }];
 
       const testRequest = httpTestingController.expectOne(config.estimateURI + '/system/systemsetup/' + discriminator + '?api-version=2.0');
+      testRequest.flush(resultToReturn);
+
+      expect(data.length).toBe(1);
+      expect(data[0]).toEqual(resultToReturn[0]);
+
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.estimateURI + '/system/systemsetup/' + discriminator + '?api-version=2.0');
     });
@@ -83,8 +101,7 @@ describe('ItemService', () => {
 
       const estimateRequestUri = config.estimateURI + '/system/systemsetup/' + Discriminator.US + '?api-version=2.0';
 
-      let error;
-      service.getEstimateSystemSetup().subscribe(result => error = result);
+      service.getEstimateSystemSetup().subscribe();
 
       const testRequest = httpTestingController.expectOne(estimateRequestUri);
 
@@ -94,7 +111,6 @@ describe('ItemService', () => {
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(estimateRequestUri);
-      expect(error).toBeNull();
 
       const expectedError = `Http failure response for ${estimateRequestUri}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(`get estimate system setup, context is tenant failed: ${expectedError}`, 'error');
@@ -111,12 +127,21 @@ describe('ItemService', () => {
       const discriminator = Discriminator.UK;
       licenseFacade.isUkLicenseFlag$ = of(true);
       config.estimateURI = 'https://dev-estimateserviceTest';
-      const result = service.getEstimateSystemSetupForEstimate(id);
 
-      expect(result).toBeTruthy();
-      result.subscribe();
+      let data: SystemSetupViewModel[];
+      service.getEstimateSystemSetupForEstimate(id).subscribe(result => data = result);
+
+      const resultToReturn = <any>[{
+        id: id,
+        discriminator: discriminator
+      }];
 
       const testRequest = httpTestingController.expectOne(config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0');
+      testRequest.flush(resultToReturn);
+
+      expect(data.length).toBe(1);
+      expect(data[0]).toEqual(resultToReturn[0]);
+
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0');
     });
@@ -130,12 +155,21 @@ describe('ItemService', () => {
       const discriminator = Discriminator.US;
       licenseFacade.isUkLicenseFlag$ = of(false);
       config.estimateURI = 'https://dev-estimateserviceTest';
-      const result = service.getEstimateSystemSetupForEstimate(id);
 
-      expect(result).toBeTruthy();
-      result.subscribe();
+      let data: SystemSetupViewModel[];
+      service.getEstimateSystemSetupForEstimate(id).subscribe(result => data = result);
+
+      const resultToReturn = <any>[{
+        id: id,
+        discriminator: discriminator
+      }];
 
       const testRequest = httpTestingController.expectOne(config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0');
+      testRequest.flush(resultToReturn);
+
+      expect(data.length).toBe(1);
+      expect(data[0]).toEqual(resultToReturn[0]);
+
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0');
     });
@@ -153,8 +187,7 @@ describe('ItemService', () => {
       const id = '1234'
       const estimateRequestUri = config.estimateURI + '/system/systemsetup/' + id + '/' +  Discriminator.US + '?api-version=2.0';
 
-      let error;
-      service.getEstimateSystemSetupForEstimate(id).subscribe(result => error = result);
+      service.getEstimateSystemSetupForEstimate(id).subscribe();
 
       const testRequest = httpTestingController.expectOne(estimateRequestUri);
 
@@ -164,7 +197,6 @@ describe('ItemService', () => {
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(estimateRequestUri);
-      expect(error).toBeNull();
 
       const expectedError = `Http failure response for ${estimateRequestUri}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(`get estimate system setup, context is estimate failed: ${expectedError}`, 'error');
@@ -181,12 +213,21 @@ describe('ItemService', () => {
       const discriminator = Discriminator.UK;
       licenseFacade.isUkLicenseFlag$ = of(true);
       config.estimateURI = 'https://dev-estimateserviceTest';
-      const result = service.getEstimateTenantSetup(id);
 
-      expect(result).toBeTruthy();
-      result.subscribe();
+      let data: PickListSetupViewModel[];
+      service.getEstimateTenantSetup(id).subscribe(result => data = result);
+
+      const resultToReturn = <any>[{
+        id: id,
+        discriminator: discriminator
+      }];
 
       const testRequest = httpTestingController.expectOne(config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0');
+      testRequest.flush(resultToReturn);
+
+      expect(data.length).toBe(1);
+      expect(data[0]).toEqual(resultToReturn[0]);
+
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0');
     });
@@ -200,12 +241,21 @@ describe('ItemService', () => {
       const discriminator = Discriminator.US;
       licenseFacade.isUkLicenseFlag$ = of(false);
       config.estimateURI = 'https://dev-estimateserviceTest';
-      const result = service.getEstimateTenantSetup(id);
 
-      expect(result).toBeTruthy();
-      result.subscribe();
+      let data: PickListSetupViewModel[];
+      service.getEstimateTenantSetup(id).subscribe(result => data = result);
+
+      const resultToReturn = <any>[{
+        id: id,
+        discriminator: discriminator
+      }];
 
       const testRequest = httpTestingController.expectOne(config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0');
+      testRequest.flush(resultToReturn);
+
+      expect(data.length).toBe(1);
+      expect(data[0]).toEqual(resultToReturn[0]);
+
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0');
     });
@@ -223,8 +273,7 @@ describe('ItemService', () => {
       const id = '1234'
       const estimateRequestUri = config.estimateURI + '/picklist/estimatelist/' + id + '/' +  Discriminator.US + '?api-version=2.0';
 
-      let error;
-      service.getEstimateTenantSetup(id).subscribe(result => error = result);
+      service.getEstimateTenantSetup(id).subscribe();
 
       const testRequest = httpTestingController.expectOne(estimateRequestUri);
 
@@ -234,7 +283,6 @@ describe('ItemService', () => {
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(estimateRequestUri);
-      expect(error).toBeNull();
 
       const expectedError = `Http failure response for ${estimateRequestUri}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(`get estimate tenant picklist setup, context is tenant failed: ${expectedError}`, 'error');
@@ -250,15 +298,23 @@ describe('ItemService', () => {
       licenseFacade.isUkLicenseFlag$ = of(true);
       config.estimateURI = 'https://dev-estimateserviceTest';
 
+      let data: SystemSetupViewModel[];
       let system = <any>{discriminator: Discriminator.US};
-      const result = service.saveEstimateSystemSetup(system);
+      service.saveEstimateSystemSetup(system).subscribe(result => data = result);
 
-      expect(result).toBeTruthy();
-      result.subscribe();
+      const resultToReturn = <any>[{
+        id: "1234UK",
+        discriminator: Discriminator.UK
+      }];
+
+      const testRequest = httpTestingController.expectOne(config.estimateURI  + '/system/systemsetup', system);
+      testRequest.flush(resultToReturn);
+
+      expect(data.length).toBe(1);
+      expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(system.discriminator).toBe(Discriminator.UK);
 
-      const testRequest = httpTestingController.expectOne(config.estimateURI  + '/system/systemsetup', system);
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(config.estimateURI  + '/system/systemsetup', system);
     });
@@ -271,15 +327,23 @@ describe('ItemService', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       config.estimateURI = 'https://dev-estimateserviceTest';
 
+      let data: SystemSetupViewModel[];
       let system = <any>{discriminator: Discriminator.UK};
-      const result = service.saveEstimateSystemSetup(system);
+      service.saveEstimateSystemSetup(system).subscribe(result => data = result);
 
-      expect(result).toBeTruthy();
-      result.subscribe();
+      const resultToReturn = <any>[{
+        id: "1234UK",
+        discriminator: Discriminator.US
+      }];
+
+      const testRequest = httpTestingController.expectOne(config.estimateURI  + '/system/systemsetup', system);
+      testRequest.flush(resultToReturn);
+
+      expect(data.length).toBe(1);
+      expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(system.discriminator).toBe(Discriminator.US);
 
-      const testRequest = httpTestingController.expectOne(config.estimateURI  + '/system/systemsetup', system);
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(config.estimateURI  + '/system/systemsetup', system);
     });
@@ -296,8 +360,7 @@ describe('ItemService', () => {
 
       const estimateRequestUri = config.estimateURI  + '/system/systemsetup';
 
-      let error;
-      service.saveEstimateSystemSetup(<any>{}).subscribe(result => error = result);
+      service.saveEstimateSystemSetup(<any>{}).subscribe();
 
       const testRequest = httpTestingController.expectOne(estimateRequestUri, <any>{});
 
@@ -307,7 +370,6 @@ describe('ItemService', () => {
 
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(estimateRequestUri);
-      expect(error).toBeNull();
 
       const expectedError = `Http failure response for ${estimateRequestUri}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(`save estimate systems setup failed: ${expectedError}`, 'error');
