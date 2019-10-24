@@ -1,4 +1,4 @@
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, McaaAuthDetails, LicenseFacade, Currency } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -7,6 +7,7 @@ import { DxFormComponent, DxSelectBoxComponent} from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService } from '@hcworkspace/utils-common';
+import { McaaAuthDetails } from '@hcworkspace/mepauthenticate';
 @Component({
   selector: 'mep-newestimate',
   templateUrl: './newestimate.component.html',
