@@ -4,11 +4,11 @@
     window.__environment.isUnitTestEnvironment = "false";
     window.__environment.production = "true";
     window.__environment.showToasts = false;
-    window.__environment.tpassUrl = "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
-    window.__environment.redirectUrl = "https://stg-twineui.trimbleplatform.ninja/login";
+    window.__environment.tpassUrl = "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
+    window.__environment.redirectUrl = "https://stg-twine.trimbleplatform.ninja/login";
     window.__environment.clientIdQ = "&client_id=";
-    window.__environment.consumerKey = "aq7xKXVZA5rzfYx8poH2XTC17yYa";
-    window.__environment.productId = "763d129c-b42c-492c-b42e-0f87315069e9";
+    window.__environment.consumerKey = "umk4N_zRRYKLAvzYfYVCjGfmJgYa";
+    window.__environment.productId = "8d6290af-d059-4a6d-a422-8fc4f6c36ce0";
     window.__environment.logoutUrl = "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fstg-twine.trimbleplatform.ninja%3A%2Flogin";
     window.__environment.authenticationURI = "https://stg-services.trimbleplatform.ninja/authentications";
     window.__environment.licenseURI = "https://stg-services.trimbleplatform.ninja/licenses";
