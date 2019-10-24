@@ -33,6 +33,8 @@ export class BsComboBoxComponent extends BaseDropdown {
     @Input() inheritBackground: boolean = false;
     @Input() disabled: boolean = false;
     @Input() isCssNoBorder: boolean = false;
+    @Input() itemIcon: string[];
+    @Input() itemFontIcon = false;
 
     @Output() focusout = new EventEmitter();
     @Output() focus = new EventEmitter();

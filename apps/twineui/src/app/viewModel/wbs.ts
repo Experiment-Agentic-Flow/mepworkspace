@@ -68,9 +68,14 @@ export class WbsVM {
       // connect to the wbsType
       if (wbs.workBreakDownTypeId) {
         wbs.wbsType = wbsTypes.firstOrDefault(wt => wt.id === wbs.workBreakDownTypeId);
-        if ( ! wbs.wbsType.wbses)
-          wbs.wbsType.wbses = [];
-        wbs.wbsType.wbses.push(wbs);
+        if (wbs.wbsType) {
+            if ( ! wbs.wbsType.wbses)
+              wbs.wbsType.wbses = [];
+            
+            wbs.wbsType.wbses.push(wbs);
+        } else {
+          console.log("non-existent wbsTypeId " + wbs.workBreakDownTypeId + " referenced by wbsItem with id " + wbs.id);
+        }
       }
     });
   }
