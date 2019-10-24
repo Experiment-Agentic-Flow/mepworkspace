@@ -3,15 +3,14 @@ import { DataPersistence } from '@nrwl/nx';
 import { Observable, of } from 'rxjs';
 import { AuthEffects } from './auth.effects';
 import { EffectsModule } from '@ngrx/effects';
-// import { StoreModule } from '@ngrx/store';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NxModule } from '@nrwl/nx';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { CredentialService } from '../../../authenticate/services/credential.service';
 import { Logout, GetSession, SessionAcquired, AuthenticateMcaaToken } from '../actions/actions';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 import { CookieService } from 'ngx-cookie-service';
+import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 
 
 describe('Auth Effects', () => {
@@ -84,7 +83,7 @@ describe('Auth Effects', () => {
                 AuthEffects,
                 DataPersistence,
                 provideMockStore({ initialState }),
-                { provide: CredentialService, useFactory: () => credentialService },
+                { provide: MepCredentialService, useFactory: () => credentialService },
                 { provide: McaaAuthService, useValue: mockMcaaAuthService },
                 { provide: CookieService, useValue: cookieServiceMock },
                 provideMockActions(() => actions$)
@@ -97,7 +96,7 @@ describe('Auth Effects', () => {
 
         it('should log out', () => {
             actions$ = of(new Logout('payload'));
-            const credServiceStub = TestBed.get(CredentialService);
+            const credServiceStub = TestBed.get(MepCredentialService);
             const logoutSpy = spyOn(credServiceStub, 'logout').and.callFake(() => of(true));
             const emissions = [];
             effects.authLogout$.subscribe((x) => {
@@ -110,7 +109,7 @@ describe('Auth Effects', () => {
 
         it('should get a sessions', () => {
             actions$ = of(new GetSession());
-            const credServiceStub = TestBed.get(CredentialService);
+            const credServiceStub = TestBed.get(MepCredentialService);
             const isSessionValidSpy = spyOn(credServiceStub, 'isSessionValid').and.callFake((x) => of(true));
             const emissions = [];
             effects.getSession$.subscribe((x => { emissions.push }));
@@ -118,7 +117,7 @@ describe('Auth Effects', () => {
             expect(isSessionValidSpy).toHaveBeenCalled();
         });
 
-        it('should call gainsigith', () => {
+        it('should call gainsight', () => {
             actions$ = of(new SessionAcquired());
             const emissions = [];
             effects.gainSight$.subscribe((x => { emissions.push }));
