@@ -145,10 +145,11 @@ describe('TicksheetComponent', () => {
   it('should get USD currency from EstimatesFacade and call getCurrencySymbol', () => {
     const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
     const expectedCurrency = Currency.USD;
-    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue('$');
+    const expectedCurrencySymbol = '$';
+    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
     spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-    spyOnProperty(helper, 'getCurrencySymbol', 'get').and.returnValue(getCurrentSymbolSpy);
+    spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
 
     fixture = TestBed.createComponent(TicksheetComponent);
     component = fixture.componentInstance;
@@ -164,16 +165,17 @@ describe('TicksheetComponent', () => {
     expect(emits.length).toBe(1);
     expect(expectedCurrency).toEqual(emits[0]);
     expect(helper.getCurrencySymbol).toHaveBeenCalled();
-    expect(component.currencyCode).toEqual('$');
+    expect(expectedCurrencySymbol).toEqual(component.currencyCode);
   });
 
   it('should get GBP currency from EstimatesFacade and call getCurrencySymbol', () => {
     const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
     const expectedCurrency = Currency.GBP;
-    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue('£');
+    const expectedCurrencySymbol = '£';
+    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
     spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-    spyOnProperty(helper, 'getCurrencySymbol', 'get').and.returnValue(getCurrentSymbolSpy);
+    spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
 
     fixture = TestBed.createComponent(TicksheetComponent);
     component = fixture.componentInstance;
@@ -189,6 +191,6 @@ describe('TicksheetComponent', () => {
     expect(emits.length).toBe(1);
     expect(expectedCurrency).toEqual(emits[0]);
     expect(helper.getCurrencySymbol).toHaveBeenCalled();
-    expect(component.currencyCode).toEqual('£');
+    expect(expectedCurrencySymbol).toEqual(component.currencyCode);
   });
 });
