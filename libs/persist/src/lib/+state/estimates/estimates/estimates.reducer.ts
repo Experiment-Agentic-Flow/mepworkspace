@@ -112,6 +112,26 @@ export function estimatesReducer(
       break;
     };
 
+    case EstimatesActionTypes.SelectPhysicalDrawing:  {
+      const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.drawingId);
+      const estimate = state.estimateList[targetEstimateIndex];
+
+      const updatedEstimate = {
+        ...estimate,
+        selectedPhysicalDrawingId: action.drawingId
+      };
+
+      const estimatelist = [...state.estimateList];
+      estimatelist[targetEstimateIndex] = updatedEstimate;
+
+      state = {
+        ...state,
+        estimateList: estimatelist,
+
+      };
+      break;
+    };
+
     case EstimatesActionTypes.EstimateEdited: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];

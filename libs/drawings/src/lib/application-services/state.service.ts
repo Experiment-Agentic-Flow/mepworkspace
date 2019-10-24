@@ -13,4 +13,6 @@ export abstract class StateService {
     abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
     abstract saveEstimate(estimate);
     abstract loadEstimate(id: string);
+    abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
+    abstract selectPhysicalDrawing(drawingId: string);
 }

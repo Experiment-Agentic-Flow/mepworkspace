@@ -7,6 +7,7 @@ import { map, takeWhile, take } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
 import { StateService } from '../../application-services/state.service';
 import { watch } from 'rxjs-watcher';
+import { observableToBeFn } from 'rxjs/internal/testing/TestScheduler';
 
 @Component({
   selector: 'mep-drawing-select',
@@ -18,6 +19,8 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   popupVisible: boolean;
   alive = true;  
   sortedDrawings$: Observable<any[]>;
+  hasPhysicalDrawings$: Observable<boolean>;
+  physicalDrawings$: Observable<any[]>;
   sortedDigitalDrawings$: Observable<Drawing[]>;
   selectedId$ = this.drawingsFacade.selectedId$;
   loadDrawingsBusy$: Observable<boolean>;
@@ -36,6 +39,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) {
+    
   }
 
   get headers$(): Observable<{ Authorization: string }> {
@@ -50,16 +54,29 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   ngOnInit() {
-    this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$, this.stateService.physicalDrawings$]).pipe(
-      watch('drawing select', 500),
-      map(([selectedDrawing, allDrawings, physicalDrawings]) => {
 
-        if (physicalDrawings && physicalDrawings.length > 0){   
-          this.physicalDrawingsLoaded$.next(true); 
+    this.hasPhysicalDrawings$ = this.stateService.physicalDrawings$.pipe(
+      map((physicalDrawings) => {
+        return physicalDrawings && physicalDrawings.length > 0;
+      }));
+    
+      this.physicalDrawings$ = combineLatest([this.stateService.physicalDrawings$, this.stateService.selectedPhysicalDrawing$]).pipe(       
+        map(([physicalDrawings, selectedPhysicalDrawing]) => {
+          if (physicalDrawings && physicalDrawings.length > 0){
+            if (!selectedPhysicalDrawing) { 
+              this.stateService.selectPhysicalDrawing(physicalDrawings[0].id); 
+            }  
+          }
+          else{
+            physicalDrawings = [];
+          }
           return physicalDrawings;
-        }
+        }));
 
 
+    this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
+      watch('drawing select', 500),
+      map(([selectedDrawing, allDrawings]) => {
         if (allDrawings && allDrawings.length > 0) {
           allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
           if (!selectedDrawing) { this.drawingsFacade.selectDrawing(allDrawings[0].id); }
@@ -78,11 +95,9 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.loadDrawingsBusy$ = combineLatest([this.drawingsFacade.loaded$, this.physicalDrawingsLoaded$]).pipe(
+    this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(
       takeWhile(() => this.alive),
-      map((digitalHasloaded, physicalHasLoaded) => {
-        return !digitalHasloaded  || !physicalHasLoaded;
-      })
+      map(hasloaded => !hasloaded)
     );
 
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
