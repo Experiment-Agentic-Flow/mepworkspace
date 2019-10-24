@@ -400,6 +400,12 @@ export class CostLibrarySettingsComponent {
 
         this.confirmWhat = undefined;
     }
+
+    onPanelClose() {
+        if (this.name.hasError) {
+            this.name.revertToOriginal();
+        }
+    }
 }
 
 enum ModalOps {
