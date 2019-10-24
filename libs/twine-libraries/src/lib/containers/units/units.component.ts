@@ -3,10 +3,10 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
-import { UnitsFacade } from '@hcworkspace/twine-persist';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
+import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'hcworkspace-units',
@@ -19,8 +19,14 @@ export class UnitsComponent implements OnInit {
   readonly breadcrumbItems: [string, string][] = [];
   moreMenuItems: DropdownItem[] = [];
   allUnits: EditingUnitRow[] = [];
+  public unitTypes: UnitTypeVM[] = [];
+  public unitSystems: UnitSystemVM[] = [];
 
-  constructor(public unitsFacade: UnitsFacade) {}
+  constructor(
+    public unitsFacade: UnitsFacade,
+    private unitTypesFacade: UnittypesFacade,
+    private unitSystemsFacade: UnitsystemsFacade
+  ) {}
 
   ngOnInit() {
     this.unitsFacade.allUnits$.subscribe(results => {
@@ -44,6 +50,29 @@ export class UnitsComponent implements OnInit {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
+
+    this.unitTypesFacade.allUnittypes$.subscribe(allTypes => {
+      if (allTypes) {
+        this.unitTypes = allTypes.map(dto => {
+          const unitType = new UnitTypeVM();
+          unitType.loadFromDto(dto);
+          return unitType;
+        });
+      }
+    });
+
+    this.unitSystemsFacade.allUnitsystems$.subscribe(allSystems => {
+      if (allSystems) {
+        this.unitSystems = allSystems.map(dto => {
+          const unitSystem = new UnitSystemVM();
+          unitSystem.loadFromDto(dto);
+          return unitSystem;
+        });
+      }
+    });
+
+    this.unitTypesFacade.loadAllUnitTypes();
+    this.unitSystemsFacade.loadAllUnitSystems();
   }
 
   get hasUnitError(): boolean {
@@ -54,6 +83,8 @@ export class UnitsComponent implements OnInit {
     if (!this.hasUnitError) {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
+      unit.unitTypeId = this.unitTypes.firstOrDefault(ut => ut.typeName == "Count").id;
+      unit.unitSystemId = this.unitSystems.firstOrDefault(us => us.systemName == "US Customary").id;
       let unitRow = EditingUnitRow.fromUnitVM(unit);
       unitRow.isExpanded = true;
       this.allUnits.push(unitRow);
