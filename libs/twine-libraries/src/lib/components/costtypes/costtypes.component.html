@@ -10,16 +10,7 @@
     <div id="div-costtype-table" class="box-system" style="background-color:white;">
         <div class=" d-flex flex-row justify-content-between w-100 m-4">
             <div id="cost-type-tables-title-bar" class="title-bar d-flex align-items-center">
-                <!--<span id="cost-type-tables-text-title" class="text-title" data-toggle="tooltip" data-placement="top" title="COST TYPE TABLE">
-                   <span id="cost-type-tables" i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes">COST TYPES > COST TYPE TABLE</span>
-                </span>-->
-                <a class="crumb-title" style="margin-right: 3px;color:#007bff; cursor: pointer"
-                    (click)="navigateToLibrariesPage()" (keyup)="onTabKey($event)" tabindex="0">
-                    <span style="color:#007bff">COST TYPES</span>
-                </a>
-                <span style="margin-right: 3px;font-size: 20px;font-weight: 300;"> > </span>
-                <span class="text-title"
-                    style="font-weight:500;color: #6A6976;font-size: 16px;margin-top: 0px;">{{costTypeName}}</span>
+                <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
             </div>
             <div class="d-flex align-items-center" style="margin-top: 15px;">
                 <!-- remove the settings cog icon temporarily
@@ -51,7 +42,7 @@
             </div>
             <div class="col-1"></div>
         </div>
-        <div class="contanier" [style.height]="gridContainerHeight" style="overflow:auto;">
+        <div class="contanier" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
             <div class="row align-items-center w-100 cost-type-rows m-0" *ngFor="let costType of costTypeData">
                 <hcworkspace-costtype-row class="w-100" id="costcategory" [costType]="costType"
                     [isEnabled]="costType.isNewCostType? !disableExistingRowsExceptNewRow : disableExistingRowsExceptNewRow"
@@ -69,12 +60,14 @@
 
 <ng-container>
     <span hidden id="Generic_Add" i18n="@@Generic_Add">ADD</span>
+    <span hidden id="Generic_Cost_Types" i18n="@@Generic_Cost_Types">COST TYPES</span>
+    <span hidden id="Cost_Types_List" i18n="@@Cost_Types_List">Cost Type Table</span>
     <span hidden id="CosttypeTableComponent_CostTypeDeleted"
         i18n="Snackbar message for cost type deletion@@CosttypeTableComponent_CostTypeDeleted">Cost type successfully
         deleted</span>
     <span hidden id="CostTypeCantChangeWarning_Title" i18n="CostTypeCantChangeWarning@@Title">Unable to Change Cost
         Type</span>
     <span hidden id="CostTypeCantChangeWarning_Paragraph" i18n="CostTypeCantChangeWarning@@Paragraph">Changing the
-        selected cost type is not supported as item in one or ore of your cost libraries are currently referencing
+        selected cost type is not supported as item in one or more of your cost libraries are currently referencing
         it.</span>
 </ng-container>
