@@ -621,16 +621,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     // Use library's cost types that are used by its items (costs)
     this.costTypesWithNone = [];
 
-    const ctNone = new CostTypeVM();
-    ctNone.id = CostLibraryComponent.noneCtId;
-    ctNone.name = LocalizationManager.getElementText("CostType_Name_Blanks");
-    this.costTypesWithNone.push(ctNone);
+    if (this.library.items.length > 0) {
+      const ctNone = new CostTypeVM();
+      ctNone.id = CostLibraryComponent.noneCtId;
+      ctNone.name = LocalizationManager.getElementText("CostType_Name_Blanks");
+      this.costTypesWithNone.push(ctNone);
 
-    this.library.systemCostTypes.forEach(ct => {
-      if (this.library.itemUsesCostTypeById(ct.id)) {
-        this.costTypesWithNone.push(ct);
-      }
-    });
+      this.library.systemCostTypes.forEach(ct => {
+        if (this.library.itemUsesCostTypeById(ct.id)) {
+          this.costTypesWithNone.push(ct);
+        }
+      });
+    }
 
     this.dataCostCategory.source = this.costTypesWithNone;
     if (initSource) {
