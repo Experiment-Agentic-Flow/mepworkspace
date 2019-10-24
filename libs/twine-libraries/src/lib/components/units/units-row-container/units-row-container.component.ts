@@ -32,6 +32,7 @@ export const UnitComponentConsts = {
 export class UnitsRowContainerComponent implements OnInit {
   @ViewChild('truncateMaximumAliasChar', { static: true }) truncateMaximumAliasChar: BsSimpleModalComponent;
   @Input() units: EditingUnitRow;
+  @Input() allUnits: EditingUnitRow[];
   @Input() moreMenuItems: DropdownItem[];
   @Input() unitTypes: UnitTypeVM[];
   @Input() unitSystems: UnitSystemVM[];
@@ -44,11 +45,9 @@ export class UnitsRowContainerComponent implements OnInit {
     }
   }
   public unitsRowExpanded: Boolean = false;
-  @Input() allUnits: EditingUnitRow[];
-
   moreItems: DropdownItem[] = [];
   consts = UnitComponentConsts;
-  isExpand : boolean = true;
+  isExpand: boolean = true;
 
   constructor(private unitsFacade: UnitsFacade) {}
 
@@ -259,8 +258,6 @@ export class UnitsRowContainerComponent implements OnInit {
     return true;
   }
 
- 
-
   get isDisabled(): boolean {
     if (this.units.isNewUnit) {
       return false;
@@ -327,4 +324,14 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   confirmOk() {}
+}
+
+export class MockAliasesTruncation {
+  originalValue: string;
+  truncatedValue: string;
+
+  constructor(_originalValue: string, _truncatedValue: string) {
+    this.originalValue = _originalValue;
+    this.truncatedValue = _truncatedValue;
+  }
 }
