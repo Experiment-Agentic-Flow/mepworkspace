@@ -5,7 +5,8 @@
       <span id="system-level-tables-text-title" class="text-title" data-toggle="tooltip" data-placement="top"
         title="SYSTEM LEVEL TABLES">
         <span id="system-level-tables"
-          i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes"> SYSTEM-LEVEL TABLES </span>
+          i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes"> SYSTEM-LEVEL TABLES
+        </span>
       </span>
     </div>
     <div class="d-flex align-items-center" style="margin-top:-18px;">
@@ -32,12 +33,11 @@
   <div class="scroll-bar-wrap">
     <div #scroll class="scroll-box" tabindex="-1">
       <div class="align-items-center" *ngFor="let x of libraryTypes">
-        <div class="row d-flex align-items-center ml-0 mr-0 system-table-type-row" [id]="'name + x.type'" (click)="status(x)"
-          (keyup)="onKeyUpStatus($event, x)"
-          style="height: 48px; font-size:14px; border-bottom: 1px solid #E2E2E7; cursor: pointer; ">
+        <div class="row d-flex align-items-center ml-0 mr-0 system-table-type-row" [id]="'name + x.type'"
+          (click)="status(x)" (keyup)="onKeyUpStatus($event, x)" (keypress)="onKeyPress($event)">
           <span class="centerVertical" style="padding: 10px; float: right">
             <i id="grid-icon-button" [ngClass]="x.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'"
-              style="position: relative; font-size: 24px" tabindex="0" (keypress)="onKeyPress($event)">
+              style="position: relative; font-size: 24px" tabindex="0">
             </i>
           </span>
           <div id="{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
@@ -48,11 +48,9 @@
         </div>
 
         <div *ngIf="!x.status">
-          <div *ngFor="let y of x.elements" class="row system-table-row" 
-            style="cursor:pointer; padding-left: 48px; height: 48px; padding-top:15px; 
-            font-size:14px; border-bottom: 1px solid #E2E2E7;" tabindex="0">
-            <div class="col" id="{{x.type + y.id}}" (click)="navigateToTable(y, x.type)"
-              (keyup)="onTabKey($event, y, x.type)" (keypress)="onKeyPress($event)">
+          <div *ngFor="let y of x.elements" class="row system-table-row" [ngClass]="{ 'focused' : y.focused }">
+            <div class="col"  id="{{x.type + y.id}}" (click)="navigateToTable(y, x.type)" (focus)="y.focused = true" (focusout)="y.focused = false" (keyup)="onTabKey($event, y, x.type)"
+              (keypress)="onKeyPress($event)" tabindex="0">
               <div class="row">
                 <div class="col-4 name" [id]="'table-name-' + x.type + y.id" style="margin-left:10px;">{{ y.name }}
                 </div>
@@ -75,7 +73,7 @@
                 </div>
               </div>
             </div>
-            <div *ngIf="x.type === 'wbsType'" class="col-auto" style="margin-top:-10px">
+            <div *ngIf="x.type === 'wbsType'" class="col-auto more-menu">
               <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y)"></more-menu>
             </div>
           </div>
@@ -104,7 +102,8 @@
   </div>
 </div>
 
-<bs-confirm-modal #wbsTypeDeleteConfirmModal [id]="'wbsTypeDeleteConfirmModal'" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()">
+<bs-confirm-modal #wbsTypeDeleteConfirmModal [id]="'wbsTypeDeleteConfirmModal'" (okClicked)="confirmOk()"
+  (cancelClicked)="confirmCancel()">
 </bs-confirm-modal>
 <bs-simple-modal #wbsTypeCantDeleteModal [id]="'wbsTypeCantDeleteModal'"></bs-simple-modal>
 
