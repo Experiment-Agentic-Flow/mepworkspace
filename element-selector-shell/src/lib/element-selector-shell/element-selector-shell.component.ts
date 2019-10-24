@@ -102,7 +102,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   /**
    * set input name for primary button
    */
-  setPrimaryButtonText() {
+  private setPrimaryButtonText() {
     if (UserConfig.trimbleId) {
       this.primaryButtonTextName = 'edit';
     } else {

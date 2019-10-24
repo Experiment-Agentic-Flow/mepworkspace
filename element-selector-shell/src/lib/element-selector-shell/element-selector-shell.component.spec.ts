@@ -91,7 +91,7 @@ describe('ElementSelectorShellComponent', () => {
   it('check primary text button with value', () => {
     UserConfig.trimbleId = 'test';
 
-    component.setPrimaryButtonText();
+    (component as any).setPrimaryButtonText();
 
     expect(component.primaryButtonTextName).toEqual('edit');
   });
@@ -99,7 +99,7 @@ describe('ElementSelectorShellComponent', () => {
   it('check primary text button without value', () => {
     UserConfig.trimbleId = null;
 
-    component.setPrimaryButtonText();
+    (component as any).setPrimaryButtonText();
 
     expect(component.primaryButtonTextName).not.toEqual('edit');
   });
@@ -110,7 +110,7 @@ describe('ElementSelectorShellComponent', () => {
       UserConfig.trimbleId = trimbleID;
       UserConfig.category = category;
 
-      component.setPrimaryButtonText();
+      (component as any).setPrimaryButtonText();
 
       expect(component.primaryButtonTextName).toEqual(expectedResult);
     });
