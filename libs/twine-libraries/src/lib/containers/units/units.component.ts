@@ -4,9 +4,9 @@ import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
-import { ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
-import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
+import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
+import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 
 @Component({
   selector: 'hcworkspace-units',
@@ -14,7 +14,7 @@ import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/tw
   styleUrls: ['./units.component.scss']
 })
 export class UnitsComponent implements OnInit {
-  
+
   @ViewChild('truncateMaximumAliasChar', { static: true }) truncateMaximumAliasChar: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
   moreMenuItems: DropdownItem[] = [];
