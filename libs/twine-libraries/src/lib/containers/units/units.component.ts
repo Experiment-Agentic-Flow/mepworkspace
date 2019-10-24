@@ -45,7 +45,7 @@ export class UnitsComponent implements OnInit {
     return this.allUnits.any(unit => unit.isNewUnit || unit.unitHasError);
   }
 
-  addLevel() {
+  addUnit() {
     if (!this.hasUnitError) {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
