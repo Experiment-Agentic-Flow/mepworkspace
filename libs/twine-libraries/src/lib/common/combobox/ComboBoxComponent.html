@@ -8,7 +8,7 @@
         <div [ngClass]="(textStyle)?'combo-icon-medium':'svg-size'" class="flex-column" *ngIf="iconLeft">
             <mat-icon [ngClass]="(textStyle)?'svg-icon-medium':''" [svgIcon]="iconLeft" inline="true"></mat-icon>
         </div>
-        <div class="flex-column useEllipses w-100 d-flex justify-content-between">
+        <div class="flex-column useEllipses w-100 d-flex justify-content-between" style="padding-left: 1em">
             <!-- TODO: Switch to text input after template I18N is done -->
             <!-- (ED - 121918) Not sure about using integer comparison here.  What if combobox works off something other than an int id?  Not generic enough. -->
             <!-- (DVR - 02MAY20129) With the change to Mongo, in most cases ids are now strings.  Changed selectedValue test to check "!= undefined" rather than ">= 0." This means "-1" is not a legit way to represent unassigned - use "undefined" instead-->
