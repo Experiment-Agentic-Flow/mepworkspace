@@ -1,9 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { UnitsFacade } from '@hcworkspace/twine-persist';
+import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
+import { ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
+import { BaseModalData } from '../../common/modals/bs-base-modal';
 
 @Component({
   selector: 'hcworkspace-units',
@@ -11,6 +14,8 @@ import { UnitsFacade } from '@hcworkspace/twine-persist';
   styleUrls: ['./units.component.scss']
 })
 export class UnitsComponent implements OnInit {
+  
+  @ViewChild('truncateMaximumAliasChar', { static: true }) truncateMaximumAliasChar: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
   moreMenuItems: DropdownItem[] = [];
   allUnits: EditingUnitRow[] = [];
@@ -30,11 +35,11 @@ export class UnitsComponent implements OnInit {
 
     this.unitsFacade.loadAllUnits();
 
-    this.unitsFacade.createdId$.subscribe(createdId => {
-      if (createdId) {
-        this.allUnits.map(au => (au.unit.id = createdId.toString()));
-      }
-    });
+    // this.unitsFacade.createdId$.subscribe(createdId => {
+    //   if (createdId) {
+    //     this.allUnits.map(au => (au.unit.id = createdId.toString()));
+    //   }
+    // });
     this.setBreadcrumbs('UNITS TABLE');
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
