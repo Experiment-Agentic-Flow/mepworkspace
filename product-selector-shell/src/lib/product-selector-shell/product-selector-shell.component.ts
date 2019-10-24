@@ -56,7 +56,7 @@ export class ProductSelectorShellComponent implements OnInit {
   /**
    * set input name for primary button
    */
-  setPrimaryButtonText() {
+  private setPrimaryButtonText() {
     if (UserConfig.trimbleId) {
       this.primaryButtonTextName = 'edit';
     } else {

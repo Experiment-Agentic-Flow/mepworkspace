@@ -80,7 +80,7 @@ describe('ProductSelectorShellComponent', () => {
   it('check primary text button with value', () => {
     UserConfig.trimbleId = 'test';
 
-    component.setPrimaryButtonText();
+    (component as any).setPrimaryButtonText();
 
     expect(component.primaryButtonTextName).toEqual('edit');
   });
@@ -88,7 +88,7 @@ describe('ProductSelectorShellComponent', () => {
   it('check primary text button without value', () => {
     UserConfig.trimbleId = null;
 
-    component.setPrimaryButtonText();
+    (component as any).setPrimaryButtonText();
 
     expect(component.primaryButtonTextName).toEqual('place');
   });
