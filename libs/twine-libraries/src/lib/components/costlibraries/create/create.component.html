@@ -38,7 +38,8 @@
           placeHolder="Cost Library Name"
           [maxLength]="consts.maxLengths.costLibraryName + 1"
           [isCssTextInput]="true"
-          (initialized)="nameEditor.autoFocus(false)">
+          (initialized)="nameEditor.autoFocus(false)"
+          [restoreFocusOnError]="false">
         </text-input>
       </div>
 
