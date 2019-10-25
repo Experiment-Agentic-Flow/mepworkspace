@@ -100,7 +100,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     });
   }
 
-  cancelPhysicalDrawings() {
+  closePhysicalDrawings() {
     this.showManageDrawings$.next(false);
   }
 
