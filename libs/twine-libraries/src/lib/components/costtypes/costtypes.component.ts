@@ -22,7 +22,6 @@ import { SidePanelComponent } from '../../common/side-panel/side-panel.component
 })
 export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   @Input() textInput: TextInputLogic;
-  costTypeName: string;
   recentModifiedDate: Date;
   getElementText = LocalizationManager.getElementText;
   costtypes$ = null;
@@ -33,6 +32,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   public name: TextInputLogic;
   hasError: Boolean;
   showSettingsPanel = false;
+  readonly breadcrumbItems: [string, string][] = [];
 
   get disableExistingRowsExceptNewRow() {
     if (this.costTypeData) {
@@ -55,12 +55,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     this.name = new TextInputLogic();
   }
 
-  async ngOnInit() {
-
-    this.costtypeSettingsFacade.costtypesettings$.subscribe(result => {
-      this.costTypeName = result.name;
-      //this.costtypeSettings.datemodified = this.dateModifiedSettings;
-    });
+  ngOnInit() {
     this.costtypefacade.allCosttypes$.subscribe(results => {
       this.costTypeData = [];
       results.forEach(result => {
@@ -76,6 +71,9 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
     this.costtypes$ = this.costtypefacade.allCosttypes$;
     this.costtypefacade.loadAllCostTypes();
+
+    this.setBreadcrumbs();
+
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
@@ -106,10 +104,6 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
-
-    this.costtypeSettingsFacade.costtypesettings$.subscribe(result => {
-      this.costTypeName = result.name;
-    });
   }
 
   costTypeUpdated(costType: CostType) {
@@ -186,9 +180,6 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     }
 
   }
-  get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 280 + "px";
-  }
 
   navigateToLibrariesPage() {
     this.router.navigate(['/libraries/cost']);
@@ -230,5 +221,11 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   onCloseSettings() {
     this.showSettingsPanel = false;
+  }
+
+  setBreadcrumbs() {
+    this.breadcrumbItems.clear();
+    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Cost_Types'), '/libraries/cost']);
+    this.breadcrumbItems.push([LocalizationManager.getElementText('Cost_Types_List'), '']);
   }
 }
