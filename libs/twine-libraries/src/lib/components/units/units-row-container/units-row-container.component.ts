@@ -4,9 +4,13 @@ import { DropdownItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 
 import { EditingUnitRow, UnitVM } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
-import { UnitsFacade } from '@hcworkspace/twine-persist';
+import { UnitsFacade, unitsReducer } from '@hcworkspace/twine-persist';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
+import { BaseModalData } from '../../../common/modals/bs-base-modal';
+import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
+import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -26,8 +30,12 @@ export const UnitComponentConsts = {
   styleUrls: ['./units-row-container.component.scss']
 })
 export class UnitsRowContainerComponent implements OnInit {
+  @ViewChild('truncateMaximumAliasChar', { static: true }) truncateMaximumAliasChar: BsSimpleModalComponent;
   @Input() units: EditingUnitRow;
+  @Input() allUnits: EditingUnitRow[];
   @Input() moreMenuItems: DropdownItem[];
+  @Input() unitTypes: UnitTypeVM[];
+  @Input() unitSystems: UnitSystemVM[];
   @Output() onNewRow = new EventEmitter<string>();
 
   @ViewChild('textUnit', { static: false })
@@ -36,27 +44,12 @@ export class UnitsRowContainerComponent implements OnInit {
       this.units.unitInput = value;
     }
   }
-
-  public types: MockUnitTypes[] = [];
-  public systems: MockUnitSystems[] = [];
   public unitsRowExpanded: Boolean = false;
-  public allUnits: UnitVM[];
-
   moreItems: DropdownItem[] = [];
   consts = UnitComponentConsts;
+  isExpand: boolean = true;
 
-  constructor(private unitsFacade: UnitsFacade) {
-    this.types.push({ id: 'd2ee1f40-a880-4b7a-aea3-536d81be5117', name: 'Length' });
-    this.types.push({ id: '3cd54144-5539-4b2a-93ca-05e636186559', name: 'Count' });
-    this.types.push({ id: '8f0cd05c-b4b8-44f6-8144-edcd560663ee', name: 'Area' });
-    this.types.push({ id: 'ad45c139-8039-482a-abd1-50f6b6418a96', name: 'Money' });
-    this.types.push({ id: 'c26306a0-fa9f-4cfa-911c-0655789c0010', name: 'Time' });
-    this.types.push({ id: '10958c27-e4bb-4e9d-9f23-347fa71720bd', name: 'Volume' });
-    this.types.push({ id: '4b18f4bd-9137-4700-a7de-4f0811b400eb', name: 'Weight' });
-
-    this.systems.push({ id: '22ede704-0710-42d9-8194-0299cfdf5783', name: 'US Customary' });
-    this.systems.push({ id: 'f8b6797c-61b9-4cde-a1be-372c3016d132', name: 'Metric' });
-  }
+  constructor(private unitsFacade: UnitsFacade) {}
 
   ngOnInit() {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -68,7 +61,7 @@ export class UnitsRowContainerComponent implements OnInit {
 
     this.units.nameLogic.validateKey = () => this.validateNameKey();
     this.units.nameLogic.validateBlur = () => this.validateNameBlur();
-    this.units.aliasesLogic.validatorKey = () => true;
+    //this.units.aliasesLogic.validatorKey = () => true;
     this.units.aliasesLogic.validateKey = () => this.validateAliasesKey();
     this.units.aliasesLogic.validateBlur = () => this.validateAliasesBlur();
     if (this.units.isNewUnit) this.unitsRowExpanded = true;
@@ -76,6 +69,18 @@ export class UnitsRowContainerComponent implements OnInit {
 
   toggleExpandUnit() {
     this.units.isExpanded = !this.units.isExpanded;
+  }
+
+  get toolTipUnitName() {
+    return this.units.unitLogic.hasValue ? this.units.unitLogic.value : '';
+  }
+
+  get toolTipAliasName() {
+    return this.units.aliasesLogic.hasValue ? this.units.aliasesLogic.value : '';
+  }
+
+  get toolTipName() {
+    return this.units.nameLogic.hasValue ? this.units.nameLogic.value : '';
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
@@ -93,8 +98,8 @@ export class UnitsRowContainerComponent implements OnInit {
     if (this.units.isNewUnit) {
       const unitDto = this.units.toUnitVM().toDto();
       unitDto.unit = this.units.unitText;
-      unitDto.unitSystemId = this.systems[0].id.toString();
-      unitDto.unitTypeId = this.types[0].id.toString();
+      unitDto.unitTypeId = this.units.unit.unitTypeId;
+      unitDto.unitSystemId = this.units.unit.unitSystemId;
 
       if (unitDto.unit) {
         this.unitsFacade.createUnit(unitDto);
@@ -164,6 +169,11 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateUnitBlur(): boolean {
+    if (this.isDisabled) {
+      this.units.unitLogic.focused = false;
+      return false;
+    }
+
     if (!this.units.unitLogic.hasValue) {
       this.units.unitLogic.setValueDirect(this.units.unitLogic.value != null ? this.units.unitLogic.value.trim() : '');
       this.units.unitLogic.errorCode = 'FieldDataError_FieldIsRequired';
@@ -177,6 +187,59 @@ export class UnitsRowContainerComponent implements OnInit {
       return false;
     }
 
+    if (this.units.unitLogic.dirty && this.units.unitLogic.value != undefined) {
+      let idInUse = this.allUnits.any(i => i.unit.id !== this.units.unit.id && i.unitText === this.units.unitText);
+      if (idInUse) {
+        this.units.unitLogic.errorCode = 'FieldDataError_UnitAlreadyExists';
+      }
+      if (this.units.unitLogic.hasError) return false;
+    }
+    return true;
+  }
+
+  validateAliasesKey(): boolean {
+    const aliasesLogicList = this.units.aliasesLogic.value.split(',');
+    for (let index = 0; index < aliasesLogicList.length; index++) {
+      const alias = aliasesLogicList[index];
+      // if (alias.length > this.consts.maxLengths.aliases) {
+      //   this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      //   this.units.aliasesLogic.errorArgs = { maxLength: this.consts.maxLengths.aliases };
+      //   return false;
+      // }
+
+      if (alias.startsWithNonNumber()) {
+        this.units.aliasesLogic.errorCode = 'FieldDataError_MustBeginWithNonNumber';
+        return false;
+      }
+
+      const res = alias.isAlphaNumericWithSpace1();
+      if (res) {
+        this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecial';
+        return false;
+      }
+    }
+    this.units.aliasesLogic.errorCode = '';
+    return true;
+  }
+
+  validateAliasesBlur(): boolean {
+    let truncatedValues: MockAliasesTruncation[] = [];
+    const aliasesLogicList = this.units.aliasesLogic.value.split(',').filter(e => e.trim());
+    this.units.aliasesLogic.setValueDirect(
+      [...new Set(aliasesLogicList)]
+        .map(e => {
+          let result = e.trim();
+          if (e.length > this.consts.maxLengths.aliases) {
+            truncatedValues.push(new MockAliasesTruncation(result, (result = result.substring(0, 15))));
+          }
+          return result;
+        })
+        .join(',')
+    );
+
+    if (truncatedValues.length > 0) {
+      this.showTruncatePopupModal(truncatedValues);
+    }
     return true;
   }
 
@@ -195,37 +258,6 @@ export class UnitsRowContainerComponent implements OnInit {
     return true;
   }
 
-  validateAliasesKey(): boolean {
-    const aliasesLogicList = this.units.aliasesLogic.value.split(',');
-    for (let index = 0; index < aliasesLogicList.length; index++) {
-      const alias = aliasesLogicList[index];
-      if (alias.length > this.consts.maxLengths.aliases) {
-        this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.units.aliasesLogic.errorArgs = { maxLength: this.consts.maxLengths.aliases };
-        return false;
-      }
-
-      if (this.units.aliasesLogic.value.startsWithNonNumber()) {
-        this.units.aliasesLogic.errorCode = 'FieldDataError_MustBeginWithNonNumber';
-        return false;
-      }
-
-      const res = this.units.aliasesLogic.value.isAlphaNumericWithSpace1();
-      if (res) {
-        this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecial';
-        return false;
-      }
-    }
-    this.units.aliasesLogic.errorCode = '';
-    return true;
-  }
-
-  validateAliasesBlur(): boolean {
-    const aliasesLogicList = this.units.aliasesLogic.value.split(',').filter(e => e.trim());
-    this.units.aliasesLogic.setValueDirect([...new Set(aliasesLogicList)].map(e => e.trim()).join(','));
-    return true;
-  }
-
   get isDisabled(): boolean {
     if (this.units.isNewUnit) {
       return false;
@@ -233,9 +265,10 @@ export class UnitsRowContainerComponent implements OnInit {
     if (this.units.unitHasError) {
       return false;
     }
+    return this.allUnits.any(units => units.unit.id !== this.units.unit.id && this.units.unitHasError);
   }
 
-  onChangeType(type: MockUnitTypes, unit: EditingUnitRow) {
+  onChangeType(type: UnitTypeVM, unit: EditingUnitRow) {
     const patch = new JsonPatch();
     if (type) {
       patch.replace('unitTypeId', type);
@@ -245,7 +278,7 @@ export class UnitsRowContainerComponent implements OnInit {
     }
   }
 
-  onChangeSystem(system: MockUnitSystems, unit: EditingUnitRow) {
+  onChangeSystem(system: UnitSystemVM, unit: EditingUnitRow) {
     const patch = new JsonPatch();
     if (system) {
       patch.replace('unitSystemId', system);
@@ -254,14 +287,51 @@ export class UnitsRowContainerComponent implements OnInit {
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
     }
   }
+
+  // get getTypeIcon(): string[] {
+  //   let fontIcon: string[] = [];
+  //   this.types.forEach(tf => {
+  //     fontIcon.push(tf.fontIcon);
+  //   });
+  //   return fontIcon;
+  // }
+
+  //To Display Popup
+  showTruncatePopupModal(truncatedValues: MockAliasesTruncation[]) {
+    if (this.truncateMaximumAliasChar) {
+      const data = new BaseModalData();
+      data.width = '400px';
+
+      data.title = LocalizationManager.getElementText('UnitsComponent_TruncateMessage_Title');
+      data.paragraphs = [
+        ...truncatedValues.map(value => {
+          let paragraph = LocalizationManager.getElementText('UnitsComponent_TruncateMessage_Paragraph');
+          return paragraph
+            .replace('@@OriginalValue@@', value.originalValue)
+            .replace('@@TruncatedValue@@', value.truncatedValue);
+        })
+      ];
+
+      // data.inputLabel = LocalizationManager.getElementText('ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmTextIndicator');
+      // data.confirmText = LocalizationManager.getElementText("ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmText").toLocaleLowerCase();
+
+      // data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+      data.okText = LocalizationManager.getElementText('Generic_OK');
+
+      this.truncateMaximumAliasChar.init(data);
+      this.truncateMaximumAliasChar.show();
+    }
+  }
+
+  confirmOk() {}
 }
 
-export class MockUnitTypes {
-  id: string;
-  name: string;
-}
+export class MockAliasesTruncation {
+  originalValue: string;
+  truncatedValue: string;
 
-export class MockUnitSystems {
-  id: string;
-  name: string;
+  constructor(_originalValue: string, _truncatedValue: string) {
+    this.originalValue = _originalValue;
+    this.truncatedValue = _truncatedValue;
+  }
 }

@@ -25,6 +25,7 @@ export class AuthFacade {
   // this role -- theron-admin -- is used to control access to the Items menu so that only users with this role can
   // manage the New User's Database of systems, materials, and items.
   isTrimbleAdmin$ = this.store.select(authQuery.isTrimbleAdmin);
+  isLogRocketEnabled$ = this.store.select(authQuery.isLogRocketEnabled);
 
   expiration$ = this.store.select(authQuery.expiration);
   validAuthentication$ = this.store.select(authQuery.validAuthentication);
