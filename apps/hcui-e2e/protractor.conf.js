@@ -18,8 +18,8 @@ exports.config = {
     // './src/**/spec3-mcaa-authentication-fail-tests.e2e-spec.ts',
     // './src/**/spec4-estimate-with-mcaa-labour-unit-and-takeoff-items-tests.e2e-spec.ts',
     // './src/**/spec5-estimate-with-trimble-labour-unit-and-takeoff-items-tests.e2e-spec.ts',
-    './src/**/spec6-changing-mcaa-labor-unit-to-trimble-labor-unit-test.e2e-spec.ts',
-    './src/**/spec7-changing-trimble-labor-unit-to-mcaa-labor-unit-test.e2e-spec.ts'
+    // './src/**/spec6-changing-mcaa-labor-unit-to-trimble-labor-unit-test.e2e-spec.ts',
+    // './src/**/spec7-changing-trimble-labor-unit-to-mcaa-labor-unit-test.e2e-spec.ts'
     // './src/**/spec5-estimate-with-mcaa-labour-unit-and-takeoff-items-tests.e2e-spec.ts'
   ],
 
