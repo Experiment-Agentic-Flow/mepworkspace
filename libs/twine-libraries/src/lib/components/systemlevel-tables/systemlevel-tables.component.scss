@@ -1,7 +1,7 @@
 .new-library-text {
   height: 40px;
-  color: #FFFFFF;
-  font-family: "Open Sans";
+  color: #ffffff;
+  font-family: 'Open Sans';
   font-size: 15px;
   font-weight: 600;
   line-height: 20px;
@@ -17,7 +17,7 @@
 }
 
 .text-title {
-  color: #6A6976;
+  color: #6a6976;
   font-size: 16px;
   font-weight: 300;
   margin-top: 19px;
@@ -31,7 +31,7 @@
 }
 
 .status-text {
-   top: 9px;
+  top: 9px;
   right: 6px;
   font-size: 14px;
   margin-left: 30px;
@@ -98,18 +98,18 @@
   font-weight: 600;
   color: #363545;
 }
-.modal-content{
+.modal-content {
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 0px;
 }
 
-.modal-footer{
+.modal-footer {
   padding: 0px !important;
   border-top: none;
   margin-bottom: 5px;
 }
 
-.delete-textinput{
+.delete-textinput {
   height: 48px;
   width: 154px;
   border: 1px solid #dcdcdd;
@@ -122,8 +122,8 @@
 #cantRemoveModal button {
   height: 32px;
   width: 112px;
-  color: #FFFFFF;
-  background-color: #005F9E;
+  color: #ffffff;
+  background-color: #005f9e;
   font-size: 12px;
   font-weight: 600;
   text-align: center;
@@ -133,17 +133,47 @@
 
 .system-table-type-row {
   background-color: white;
-}
+  height: 48px;
+  font-size: 14px;
+  border-bottom: 1px solid #e2e2e7;
+  cursor: pointer;
 
-  .system-table-type-row:hover {
-    background-color: #ECF3F8;
+  &:hover {
+    background-color: #ecf3f8;
   }
+}
 
 .system-table-row {
-  background-color: #F9F9FB;
+  background-color: #f9f9fb;
+  cursor: pointer;
+  height: 48px;
+  font-size: 14px;
+  border-bottom: 1px solid #e2e2e7;
+
+  &:hover {
+    background-color: #ecf3f8;
+  }
+
+  .col {
+    padding-top: 15px;
+    outline: none;
+  }
+
+  .name {
+    padding-left: 48px;
+  }
+
+  .more-menu {
+    padding-top: 5px;
+    outline: none !important;
+  }
 }
 
-  .system-table-row:hover {
-    background-color: #ECF3F8;
-  }
-  
+.system-table-row.focused {
+  outline: 1px dotted;
+  outline: 5px auto -webkit-focus-ring-color;
+}
+
+.system-table-row:hover {
+  background-color: #ecf3f8;
+}

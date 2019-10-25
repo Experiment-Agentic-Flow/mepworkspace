@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { FilterSource, FilterItem } from "./filter-source";
 import * as fc from "./filter-conditions"
+import { Key } from 'wijmo/wijmo';
 
 @Component({
     selector: "filter-combobox",
@@ -32,8 +33,7 @@ export class FilterComboBoxComponent {
         if (value.length > 0)
             value = value.trim();
         if (value.length === 0) {
-            if (this.filterSource.foundItems.length > 0)
-                this.clearSearch();
+            this.clearSearch();
             return;
         }
 
@@ -102,6 +102,12 @@ export class FilterComboBoxComponent {
 
     onExpandCollapseClick() {
         this.showFilterOptions = !this.showFilterOptions;
+    }
+
+    onKeyDownValue(event: KeyboardEvent) {
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.onExpandCollapseClick();
+        }
     }
 
     filterData() {
@@ -182,6 +188,12 @@ export class FilterComboBoxComponent {
         this.showFilterCondition = !this.showFilterCondition;
     }
 
+    onKeyDownCond(event: KeyboardEvent) {
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.toggleCondition();
+        }
+    }
+
     onComboChanged(selected: { id: string, name: string }){
         this.selectedConditionId = selected.id;
         this.createCondition(selected.id);
@@ -191,9 +203,9 @@ export class FilterComboBoxComponent {
         const info = fc.filterConditionInfos[key];
         this.filterSource.condition = info.factory();
     }
-
-    get hasConditionInputs(){
-        return !this.filterSource.useCondition || this.filterSource.useCondition && this.filterSource.condition.hasInputs;
-    }
     // End of Filter by Condition
+
+    get okDisabled(){
+        return this.filterSource.filterCount == 0 || this.filterSource.useCondition && !this.filterSource.condition.hasInputs;
+    }
 }
