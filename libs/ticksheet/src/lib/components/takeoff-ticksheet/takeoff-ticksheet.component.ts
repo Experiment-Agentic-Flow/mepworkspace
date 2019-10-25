@@ -486,6 +486,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       event.data.systemName = this.activeAuditTrail[activeAuditTrialLength].systemName;
       event.data.picklistId = this.activeAuditTrail[activeAuditTrialLength].picklistId;
       event.data.flatId = this.activeAuditTrail[activeAuditTrialLength].flatId;//is concatenation of this.activeAuditTrail[activeAuditTrialLength].picklistId + '|' + this.activeAuditTrail[activeAuditTrialLength].systemId;
+      event.data.jobItem = this.activeAuditTrail[activeAuditTrialLength].jobItem;
       event.data.type = null; //will set this accordingly in takeoffItemChanged function
       event.data.sizeId = null; //will set this to previous row's sizeId in takeoffItemChanged function
       this.systems.forEach(x => {
