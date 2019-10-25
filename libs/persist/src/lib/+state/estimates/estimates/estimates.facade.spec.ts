@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -160,6 +160,15 @@ describe('EstimatesFacade', () => {
         done.fail(err);
       }
     });
+
+    it('selectPhysicalDrawing should dispatch a selectPhysicalDrawing action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.selectPhysicalDrawing('estimate-id');
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(SelectPhysicalDrawing));
+  });
 
     it('LoadEstimate should dispatch a load estimate action', () => {
         const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();

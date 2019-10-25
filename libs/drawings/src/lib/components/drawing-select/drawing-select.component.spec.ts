@@ -413,8 +413,6 @@ describe('DrawingSelectComponent', () => {
         { id: 'pd3', name: 'physical drawing-3', code: '456784112'}
       ]);
 
-      stateService.physicalDrawings$ = <any>of([]);
-
       const fixture = TestBed.createComponent(DrawingSelectComponent)
       const component = fixture.componentInstance;
       fixture.detectChanges();
