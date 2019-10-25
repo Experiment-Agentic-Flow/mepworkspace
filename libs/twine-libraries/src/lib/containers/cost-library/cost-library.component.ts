@@ -289,6 +289,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.library.lastModified = data.lastModified;
           this.library.lastModifiedBy = data.lastModifiedBy;
           this._chipWbsTypes = undefined;
+          
+          // we are making an assumption here that newly added chips are set to "selected" when added
+          this.selectedChipWbsTypes.push(addMe);
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
