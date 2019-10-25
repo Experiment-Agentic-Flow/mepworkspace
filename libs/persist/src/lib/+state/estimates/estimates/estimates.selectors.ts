@@ -84,15 +84,21 @@ const getCurrency = createSelector(
   }
 );
 
-const getSelectedPhysicalDrawing = createSelector(getSelectedEstimatePhysicalDrawings, getSelectedEstimate, (drawings, estimate) => {
-  if (estimate){
-    const result = drawings.find(it => it['physicalDrawingId'] === estimate.selectedPhysicalDrawingId);
+const getSelectedPhysicalDrawingId = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => state.selectedPhysicalDrawingId
+);
+
+const getSelectedPhysicalDrawing = createSelector(
+  getSelectedEstimatePhysicalDrawings, 
+  getSelectedPhysicalDrawingId, (physicalDrawings, SelectedPhysicalDrawingId) => {
+  if (physicalDrawings){
+    const result = physicalDrawings.find(it => it['physicalDrawingId'] === SelectedPhysicalDrawingId);
     return result ? result : null;
   }
-  else{
+  
     return null;
   }
-}
 );
 
 export const estimatesQuery = {
@@ -107,5 +113,6 @@ export const estimatesQuery = {
   getIsSelectedEstimateImperial,
   getEstimateLaborChangeSaving,
   getCurrency,
+  getSelectedPhysicalDrawingId,
   getSelectedPhysicalDrawing
 };
