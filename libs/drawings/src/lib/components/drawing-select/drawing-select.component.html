@@ -76,8 +76,8 @@
 
   <div *ngIf="hasPhysicalDrawings$ | async">
 
-      <ng-select [items]="physicalDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id" id="drawingSelect"
-        (change)="onDrawingChanged($event)" [disabled]="isDisabled" [ngModel]="selectedId$ | async" data-test="select-drawings">
+      <ng-select [items]="physicalDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id" id="physicalDrawingSelect"
+        (change)="onDrawingChanged($event)" [disabled]="isDisabled" [ngModel]="selectedId$ | async" data-test="select-physical-drawings">
   
         <ng-template ng-option-tmp let-item="item">
           <div title="{{item.name}}">{{item.name}}</div>
@@ -85,11 +85,11 @@
         </ng-template>
   
         <ng-template ng-footer-tmp data-test="footer-template">
-          <div *ngIf="showUploadDrawing$ | async" style="text-align: left" data-test="upload-drawing" id="upload-drawing">
+          <div *ngIf="showUploadDrawing$ | async" style="text-align: left" data-test="upload-physical-drawing" id="upload-physical-drawing">
             <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
           </div>
             <div *ngIf="manageDrawings" style="text-align: left">
-              <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-drawings-option">Manage Drawing List</a>
+              <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-physical-drawings-option">Manage Drawing List</a>
             </div>
     
         </ng-template>
