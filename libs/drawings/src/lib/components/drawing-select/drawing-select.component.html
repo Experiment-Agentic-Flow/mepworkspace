@@ -59,7 +59,7 @@
   
       <mep-manage-drawings *ngIf="showManageDrawings$ | async"
         (onSave)="savePhysicalDrawings($event)"
-        (onCancel)="cancelPhysicalDrawings()"
+        (onClose)="closePhysicalDrawings()"
       >
       </mep-manage-drawings>
   

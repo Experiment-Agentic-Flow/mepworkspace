@@ -1,6 +1,6 @@
 <div class="drawings-list" data-test="manage-drawings">
   <div>
-    <dx-button id="btnAddDrawing" template="buttonTemplate" (onClick)="addDrawing();$event.stopPropagation;">
+    <dx-button id="btnAddDrawing" data-test="add-drawing" template="buttonTemplate" (onClick)="addDrawing();$event.stopPropagation;">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
         <i class="ticons ticons-add_circle_outline" style="font-size: 20px; display: block;"></i>Add a Drawing
       </div>
