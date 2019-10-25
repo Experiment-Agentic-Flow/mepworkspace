@@ -211,7 +211,7 @@ export class ChipWbsBoxComponent {
       this.inputElem.nativeElement.style.width = '100%';
     }
     else {
-      if (!this.inputElem.nativeElement.readOnly) {
+      if (!this.inputElem.nativeElement.readOnly || this.textInput.hasValue) {
         this.inputElem.nativeElement.style.width = 'auto';
         this.inputElem.nativeElement.style.minWidth = '30px';
 
@@ -323,8 +323,7 @@ export class ChipWbsBoxComponent {
       this.inputElem.nativeElement.style.width = '100%';
       return;
     }
-
-    if (this.textInput.focused && !this.inputElem.nativeElement.readOnly) {
+    if ((this.textInput.focused && !this.inputElem.nativeElement.readOnly) || this.textInput.hasValue) {
       this.inputElem.nativeElement.style.width = `calc(100% - ${this.inputElem.nativeElement.offsetLeft + 5}px)`;
     }
     else {
@@ -402,12 +401,13 @@ export class ChipWbsBoxComponent {
       this.inputBlur();
 
       if (!this.textInput.hasError) {
-        let moved = this.simulateTabToNextInputControl(me);
-        // if we did not actually move, then do the editCompleted
-        if (!moved) {
-          this.editCompleted();
+        // let moved = this.simulateTabToNextInputControl(me);
+        // // if we did not actually move, then do the editCompleted
+        // if (!moved) {
+        //   this.editCompleted();
           if (this.escapeKeyReverts) this.textInput.commitChanges();
-        }
+        // }
+        this.textInput.focused = true;
       }
     } else if (event.keyCode === Key.Escape) {
       if (this.escapeKeyReverts) {
