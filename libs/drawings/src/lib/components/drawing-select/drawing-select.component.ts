@@ -26,8 +26,6 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   loadDrawingsBusy$: Observable<boolean>;
   showManageDrawings$ = new BehaviorSubject(false);
   featureFlags$: Observable<any>;
-  physicalDrawingsLoaded$ = new BehaviorSubject(false);
-
   showUploadDrawing$: Observable<boolean>;
 
   @Input() manageDrawings: boolean;
