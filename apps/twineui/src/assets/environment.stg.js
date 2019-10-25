@@ -2,7 +2,7 @@
     window.__environment = window.__environment || {};
 
     window.__environment.isUnitTestEnvironment = "false";
-    window.__environment.production = "true";
+    window.__environment.production = "false";
     window.__environment.showToasts = false;
     window.__environment.tpassUrl = "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
     window.__environment.redirectUrl = "https://stg-twine.trimbleplatform.ninja/login";
