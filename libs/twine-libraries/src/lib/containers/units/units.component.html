@@ -16,7 +16,7 @@
       </div>
       <div class="d-flex align-items-center" style="margin-top: 15px;">
         <span id="units-add-button" class="mr-5 new-library-text">
-          <primary-button charIcon="+" text="ADD" [rightIcon]="false" height="2.5em" (onButton)="addLevel()">
+          <primary-button charIcon="+" text="ADD" [rightIcon]="false" height="2.5em" (onButton)="addUnit()">
           </primary-button>
         </span>
       </div>
@@ -57,10 +57,13 @@
       <div class="col-auto" style="width:80px;"></div>
     </div>
     <div class="contanier" style="height: calc(100vh - 280px); overflow-y:auto;">
-      <div class="row align-items-center w-100 unit-rows m-0" style="padding-top: 9px;" *ngFor="let units of allUnits">
+      <div class="row align-items-center w-100 unit-rows m-0" *ngFor="let units of allUnits">
         <div class="col">
           <hcworkspace-units-row-container
             [units]="units"
+            [allUnits]="allUnits"
+            [unitTypes]="unitTypes"
+            [unitSystems]="unitSystems"
             [moreMenuItems]="moreMenuItems"
             (onNewRow)="unitAdded($event)"
           >
@@ -70,7 +73,14 @@
     </div>
   </div>
 </div>
+<!--
+<bs-simple-modal #truncateMaximumAliasChar [id]="'truncateMaximumAliasChar'" (okClicked) = "confirmOk()">
+</bs-simple-modal> -->
 <ng-container>
   <span hidden id="Generic_Add" i18n="@@Generic_Add">ADD</span>
   <span hidden id="Generic_Units" i18n="@@Generic_Units">UNITS</span>
+  <span hidden id="UnitsComponent_TruncateMessage_Title"
+  i18n="UnitsComponen@@TruncateMessage@@Title">Information</span>
+<span hidden id="UnitsComponent_TruncateMessage_Paragraph"
+  i18n="UnitsComponent@@TruncateMessage@@Paragraph">"@@OriginalValue@@" is more than 15 characters. So it's truncated to "@@TruncatedValue@@"</span>
 </ng-container>
