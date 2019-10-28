@@ -8,7 +8,6 @@ import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core"
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
-import { LocaleService } from "@hcworkspace/share";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
 import { hot } from "jasmine-marbles";
@@ -97,7 +96,6 @@ describe('Priced items component', () => {
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         { provide: StateService, useValue: { userId$: of() } },
-        { provide: LocaleService, useFactory: () => localeFacade },
         { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
       ]
