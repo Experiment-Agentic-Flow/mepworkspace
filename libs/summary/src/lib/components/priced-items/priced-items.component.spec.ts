@@ -1,20 +1,21 @@
 import { SummaryFacade } from "../../+state/summary.facade";
 import { of, BehaviorSubject } from "rxjs";
-import { TestBed, async, ComponentFixture } from "@angular/core/testing";
+import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
-import { Directive, Input, Pipe, PipeTransform, Component, Output } from "@angular/core";
+import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
 import { LocaleService } from "@hcworkspace/share";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
-import { hot, cold } from "jasmine-marbles";
-import { AuthFacade } from "@hcworkspace/persist";
+import { hot } from "jasmine-marbles";
+import { EstimatesFacade, Currency } from "@hcworkspace/persist";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
+import * as helper from '@angular/common';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -45,7 +46,7 @@ class LocaleFormatterPipeStub implements PipeTransform {
 class WarningBoxTestDoubleComponent { }
 
 @Component({ selector: 'mep-price-update-information-box', template: '' })
-class PriceUpdateTestDoubleComponent { 
+class PriceUpdateTestDoubleComponent {
 }
 
 describe('Priced items component', () => {
@@ -74,6 +75,12 @@ describe('Priced items component', () => {
       getItemTypeIndex() { return; }
     }
 
+    const estimatesStub = <any>{
+      get currency$() {
+        return of();
+      }
+    }
+
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
@@ -92,6 +99,7 @@ describe('Priced items component', () => {
         { provide: StateService, useValue: { userId$: of() } },
         { provide: LocaleService, useFactory: () => localeFacade },
         { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
+        { provide: EstimatesFacade, useFactory: () => estimatesStub },
       ]
     }).compileComponents();
   }));
@@ -108,20 +116,20 @@ describe('Priced items component', () => {
 
     summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
     summaryFacade.priceUpdateStatus$ =  new BehaviorSubject(PriceUpdateStatus.Pending);
-    
+
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const subject: PricedItemsComponent = fixture.componentInstance;
-    
+
     const emits = [];
     subject.showBusy$.subscribe(e => emits.push(e));
 
     fixture.detectChanges();
-    
+
     expect(emits[0]).toBeTruthy();
 
     summaryFacade.priceUpdateStatus$.next(PriceUpdateStatus.Undefined)
     expect(emits[1]).toBeTruthy();
-    
+
     summaryFacade.summaryLoaded$.next(true);
     expect(emits[2]).toBeFalsy();
 
@@ -367,32 +375,6 @@ describe('Priced items component', () => {
     });
   });
 
-  it('formatPriceSummaryTotal, should format the price summary totals to two decimal places when the value is a whole number', () => {
-
-    // Arrange
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    const eventData = { value: '100' }
-
-    // Act
-    const result = subject.formatPriceSummaryTotal(eventData);
-
-    // Assert
-    expect(result).toEqual("100.00");
-  })
-
-  it('formatLaborSummaryTotal, should format the labour summary totals to two decimal places when the value is a whole number', () => {
-
-    // Arrange
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    const eventData = { value: '100' }
-
-    // Act
-    const result = subject.formatLaborSummaryTotal(eventData);
-
-    // Assert
-    expect(result).toEqual("100.000");
-  })
-
   describe('isWarningNecessary', () => {
     it('should return true if datafield is netPrice and cell value is undefined', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -477,7 +459,7 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       expect(subject.isManuallyChanged({ column: { allowEditing: false } })).toEqual(false);
     });
-  
+
     it('should return false if cell is editable but value has not been changed', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       expect(subject.isManuallyChanged({
@@ -490,9 +472,9 @@ describe('Priced items component', () => {
         }
       }
       )).toEqual(false);
-  
+
     });
-  
+
     it('should return true if cell is editable and value has not been changed', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       expect(subject.isManuallyChanged({
@@ -510,7 +492,7 @@ describe('Priced items component', () => {
 
   describe('isPriceChanged$', () => {
     it('should return an observable that emits false if the field is not price', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent); 
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const result = subject.isPriceChanged$({ column: { dataField: 'other' }, data: { isPriceChanged: true } });
 
       const emissions = [];
@@ -519,7 +501,7 @@ describe('Priced items component', () => {
     });
 
     it('should return an observable that emits false if the price has not changed', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent); 
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: false } });
 
       const emissions = [];
@@ -528,7 +510,7 @@ describe('Priced items component', () => {
     });
 
     it('should return an observable that emits true if the price has changed and the priceUpdateStatus is Success', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent); 
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Success);
 
@@ -540,7 +522,7 @@ describe('Priced items component', () => {
     });
 
     it('should return an observable that emits false if the price has changed and the priceUpdateStatus is not Success', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent); 
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Pending);
 
@@ -559,7 +541,7 @@ describe('Priced items component', () => {
       const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
       const compareSpy = spyOn(pricedItemsOrderServiceFacade, 'compareItemTypes').and.callThrough();
       const subject = TestBed.get(PricedItemsComponent);
-      
+
 
       const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
       const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
@@ -588,7 +570,7 @@ describe('Priced items component', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.detectChanges();
       const subject: PricedItemsComponent = fixture.componentInstance;
-      
+
 
       const dataSourceStub = <any>{
         sort: () => [],
@@ -611,7 +593,7 @@ describe('Priced items component', () => {
 
       const expandSpy = spyOn(eventData.component, 'expandRow');
 
-      
+
       // Act
       subject.onContentReady(eventData);
 
@@ -706,7 +688,7 @@ describe('Priced items component', () => {
 
       // Assert
       expect(selectRowsSpy).toHaveBeenCalledTimes(1);
-      
+
       const result = selectRowsSpy.calls.argsFor(0)[0];
       expect(result).toEqual(['1', '2']);
     })
@@ -1018,7 +1000,7 @@ describe('Priced items component', () => {
       );
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      
+
 
       const emits = [];
       subject.totalLaborHours$.subscribe(v => emits.push(v));
@@ -1037,7 +1019,7 @@ describe('Priced items component', () => {
       ]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      
+
 
       const emits = [];
       subject.totalMaterialCost$.subscribe(v => emits.push(v));
@@ -1053,7 +1035,7 @@ describe('Priced items component', () => {
       summaryFacade.pricedItems$ = of([]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      
+
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -1067,7 +1049,7 @@ describe('Priced items component', () => {
       summaryFacade.pricedItems$ = of([]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      
+
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -1085,7 +1067,7 @@ describe('Priced items component', () => {
       ]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      
+
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -1100,7 +1082,7 @@ describe('Priced items component', () => {
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.currentFilter = ['a', '=', 'b'];
-      
+
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -1108,7 +1090,7 @@ describe('Priced items component', () => {
       expect(emits.map(datasource => datasource.filter())).toEqual([['a', '=', 'b']]);
     });
   });
-  
+
   describe('Summary saving', () => {
     it('should not save when the component first loads', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -1116,7 +1098,7 @@ describe('Priced items component', () => {
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({})
 
-      
+
 
       expect(summaryFacade.saveSummary).not.toHaveBeenCalled();
     });
@@ -1127,7 +1109,7 @@ describe('Priced items component', () => {
       summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      
+
 
       expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(1);
       expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
@@ -1136,7 +1118,7 @@ describe('Priced items component', () => {
     it('should unsubscribe when the component is destroyed',async () => {
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-      
+
       summaryFacade.summary$ = hot('ab', { a: { id: 'summary-1' }, b: { id: 'summary-1' } });
 
       let unsubscribeStub;
@@ -1155,12 +1137,12 @@ describe('Priced items component', () => {
 
       // reset the spy so when we render the component UI the un-intercepted version of the subscribe method is called and we can preserve our subscription to make sure it gets unsubscribed
       summarySpy.and.callThrough();
-      
+
       const subject = fixture.componentInstance;
 
-      // 
+      //
       fixture.detectChanges();
-      
+
       subject.ngOnDestroy();
 
       expect(unsubscribeStub).toHaveBeenCalled();
@@ -1204,9 +1186,9 @@ describe('Priced items component', () => {
   describe('price update information box', () => {
     it('should request prices to be updated when the price update event is fired', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
-      
+
       fixture.detectChanges();
-      
+
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.applyPricingUpdate = jasmine.createSpy('applyPricingUpdate');
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
@@ -1215,7 +1197,7 @@ describe('Priced items component', () => {
       priceUpdateBox.nativeElement.dispatchEvent(new Event('updatePricesClicked'));
 
       expect(summaryFacade.applyPricingUpdate).toHaveBeenCalled();
-     
+
     });
   });
 
@@ -1225,9 +1207,9 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      
-      
-      expect(fixture.componentInstance.gridStateKey$.value).toBe('priced-items-grid-user-state-user-id');   
+
+
+      expect(fixture.componentInstance.gridStateKey$.value).toBe('priced-items-grid-user-state-user-id');
     });
 
     it('saveState should save to local storage', () => {
@@ -1235,8 +1217,8 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      
-      
+
+
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other'});
 
@@ -1248,8 +1230,8 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      
-      
+
+
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: [ 'a', 'b' ] });
 
@@ -1261,8 +1243,8 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      
-      
+
+
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other', searchText:'xyz' });
 
@@ -1274,8 +1256,8 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      
-      
+
+
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('not valid JSON');
       fixture.componentInstance.loadState();
 
@@ -1287,8 +1269,8 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      
-      
+
+
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('{ "otherState": "other" }');
       fixture.componentInstance.loadState();
 
@@ -1300,8 +1282,8 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      
-      
+
+
       window.localStorage.getItem = jasmine.createSpy('getItem');
       fixture.componentInstance.loadState();
 
@@ -1347,7 +1329,7 @@ describe('Priced items component', () => {
         expect(options.totalValue).toEqual(0);
       });
     });
-      
+
     describe('exportToExcel', () => {
       it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
         const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -1395,4 +1377,29 @@ describe('Priced items component', () => {
     });
   });
 
+  it('should get the currency$ from EstimatesFacade and set the belonging currencySymbol', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const expectedCurrency = Currency.GBP;
+    const expectedCurrencySymbol = '£';
+    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+
+    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
+    spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.currency$).toBeDefined;
+
+    const emits = [];
+    component.currency$.subscribe(data => {
+      emits.push(data);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(expectedCurrency).toEqual(emits[0]);
+    expect(helper.getCurrencySymbol).toHaveBeenCalled();
+    expect(expectedCurrencySymbol).toEqual(component.currencyCode);
+  });
 });

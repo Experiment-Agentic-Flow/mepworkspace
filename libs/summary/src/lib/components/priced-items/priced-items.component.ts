@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy, AfterViewInit } from "@angular/core";
-import { formatNumber, formatDate } from "@angular/common";
+import { formatDate, getCurrencySymbol } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -7,11 +7,11 @@ import { PricedItem } from "../../models/priced-item.model";
 import { map, distinctUntilChanged, take, skip } from "rxjs/operators";
 import { Observable, combineLatest, BehaviorSubject,  Subscription, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
-import { LocaleService } from "@hcworkspace/share";
 import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
+import { EstimatesFacade } from "@hcworkspace/persist";
 
 interface GroupRowInfo {
   key: string[],
@@ -60,6 +60,9 @@ export class PricedItemsComponent implements  OnDestroy {
   private pickedGroupsSubscription: Subscription;
   private gridStateKeySubscription: Subscription;
 
+  currency$ = this.estimatesFacade.currency$;
+  currencyCode: string;
+
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
   get selectedPricedItems$() {
@@ -77,8 +80,8 @@ export class PricedItemsComponent implements  OnDestroy {
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
-    private localeService: LocaleService,
-    private itemTypeOrderService: PricedItemsOrderService) {
+    private itemTypeOrderService: PricedItemsOrderService,
+    private estimatesFacade: EstimatesFacade) {
 
       this.summarySubscription = this.summaryFacade.summary$.pipe(
         skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
@@ -89,29 +92,29 @@ export class PricedItemsComponent implements  OnDestroy {
         ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
       );
 
-    
+
       this.gridStateKeySubscription = this.stateService.userId$.pipe(
         map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
-        
+
       this.pickedGroups$.subscribe(columns => {
         if(!this.dataGrid || !this.dataGrid.instance) { return; }
-  
+
         this.dataGrid.instance.clearGrouping();
-  
+
         for(let i = 0; i < columns.length; i++) {
           this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
         }
       });
-    
+
       this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
         map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
       );
-    
+
       this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
         map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
       );
-    
-    
+
+
       this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
         map(([items, groups]) => {
           const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
@@ -127,7 +130,9 @@ export class PricedItemsComponent implements  OnDestroy {
   }
 
   ngOnInit() {
-
+    this.currency$.pipe(take(1)).subscribe(currency => {
+      this.currencyCode = getCurrencySymbol(currency.toString(),"narrow");
+    });
   }
 
 
@@ -195,13 +200,6 @@ export class PricedItemsComponent implements  OnDestroy {
     this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
   }
 
-  formatPriceSummaryTotal = (e) => {
-    return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.2-2');
-  }
-
-  formatLaborSummaryTotal = (e) => {
-    return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.3-3');
-  }
 
   isManuallyChanged(cell) {
     if (cell.column.allowEditing) {
