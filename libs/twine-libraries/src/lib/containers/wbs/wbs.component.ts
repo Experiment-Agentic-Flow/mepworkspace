@@ -121,7 +121,7 @@ export class WbsComponent implements OnInit {
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
-    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Wbses'), '/libraries/wbs']);
+    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Wbses'), '/libraries/wbsType']);
     this.breadcrumbItems.push([libName, '']);
   }
 

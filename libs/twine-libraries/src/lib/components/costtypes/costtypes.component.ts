@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, EventEmitter, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, AfterViewChecked, ViewChild } from '@angular/core';
 import { CosttypesFacade, CostCenter, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
@@ -13,6 +13,7 @@ import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import * as $ from 'jquery';
+import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -21,7 +22,6 @@ import * as $ from 'jquery';
 })
 export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   @Input() textInput: TextInputLogic;
-  costTypeName: string;
   recentModifiedDate: Date;
   getElementText = LocalizationManager.getElementText;
   costtypes$ = null;
@@ -31,6 +31,8 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   isSidePanel = false;
   public name: TextInputLogic;
   hasError: Boolean;
+  showSettingsPanel = false;
+  readonly breadcrumbItems: [string, string][] = [];
 
   get disableExistingRowsExceptNewRow() {
     if (this.costTypeData) {
@@ -44,6 +46,8 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   public focusHelper = new FocusHelper();
 
+  @ViewChild('costTypeSettingsPanel', { static: false }) costTypeSettingsPanel: SidePanelComponent;
+  
   constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade, 
     private readonly _snackbarService: SnackbarService) {
     this.dateModified = new Date();
@@ -51,12 +55,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     this.name = new TextInputLogic();
   }
 
-  async ngOnInit() {
-
-    this.costtypeSettingsFacade.costtypesettings$.subscribe(result => {
-      this.costTypeName = result.name;
-      //this.costtypeSettings.datemodified = this.dateModifiedSettings;
-    });
+  ngOnInit() {
     this.costtypefacade.allCosttypes$.subscribe(results => {
       this.costTypeData = [];
       results.forEach(result => {
@@ -72,6 +71,9 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
     this.costtypes$ = this.costtypefacade.allCosttypes$;
     this.costtypefacade.loadAllCostTypes();
+
+    this.setBreadcrumbs();
+
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
@@ -102,10 +104,6 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
-
-    this.costtypeSettingsFacade.costtypesettings$.subscribe(result => {
-      this.costTypeName = result.name;
-    });
   }
 
   costTypeUpdated(costType: CostType) {
@@ -182,9 +180,6 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     }
 
   }
-  get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 280 + "px";
-  }
 
   navigateToLibrariesPage() {
     this.router.navigate(['/libraries/cost']);
@@ -215,5 +210,22 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
       this.costTypeData.push(data.item);
       this.scrollToBottom();
     }
+  }
+
+  openSettings() {
+    if (this.costTypeSettingsPanel) {
+      this.showSettingsPanel = true;
+      this.costTypeSettingsPanel.show();
+    }
+  }
+
+  onCloseSettings() {
+    this.showSettingsPanel = false;
+  }
+
+  setBreadcrumbs() {
+    this.breadcrumbItems.clear();
+    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Cost_Types'), '/libraries/cost']);
+    this.breadcrumbItems.push([LocalizationManager.getElementText('Cost_Types_List'), '']);
   }
 }

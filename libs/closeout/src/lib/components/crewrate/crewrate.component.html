@@ -1,4 +1,4 @@
-<div> 
+<div>
   <div class="center-grid">
     <dx-data-grid id="gridContainerCrewRate" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
       (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
@@ -13,25 +13,25 @@
 
       <!-- Column Definitions-->
       <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
+        [allowEditing]="true" [cssClass]="'editable-cell'">
         <dxi-validation-rule type="required" message="Description is a required value"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70" [editorOptions]="{onKeyPress: onKeyPress, step:0}">
+        [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, step:0}">
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
           message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="defaultCell" width="100"
+      <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
         <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
         message="Cost must be a number between 0.00 and 1,000,000,000.00"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
+      <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.000', step:0 }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
@@ -39,7 +39,7 @@
         <dxi-validation-rule type="required" message="Burden is a required value"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="defaultCell" width="100"
+      <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
@@ -47,7 +47,7 @@
         <dxi-validation-rule type="required" message="Fringe is a required value"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell" width="100"
+      <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell"
         [allowEditing]="false" alignment="right"  [editorOptions]="{format: '#0.00'}">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
       </dxi-column>
