@@ -19,10 +19,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { SharedLoadingScreenModule } from 'libs/shared/loading-screen/src/lib/shared-loading-screen.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import {
-  MeasureUnit,
-  keyCodes
-} from '@contentselectorworkspacenew/es/util';
+import { MeasureUnit, keyCodes } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
@@ -43,7 +40,6 @@ describe('PropertiesTableComponent', () => {
     of([])
   );
 
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -59,8 +55,7 @@ describe('PropertiesTableComponent', () => {
         { provide: Store, useValue: PropertiesTableComponentMocks.storeMock },
         {
           provide: 'msdsApiUrl',
-          useValue:
-            ''
+          useValue: ''
         },
         UtilsService,
         ErrorHandlerService
@@ -69,7 +64,6 @@ describe('PropertiesTableComponent', () => {
 
     jasmine.clock().uninstall();
     jasmine.clock().install();
-
   });
 
   beforeEach(() => {
@@ -117,7 +111,7 @@ describe('PropertiesTableComponent', () => {
           (component as any).storeSelectableProperties,
           'pipe'
         ).and.returnValue(of(state));
-        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => { });
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
         component.selectedProductLineId = selectedProductLineId;
         const spyWarning = spyOn(errorService, 'noDataError');
         const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
@@ -204,9 +198,19 @@ describe('PropertiesTableComponent', () => {
   using
     .cases(
       [true, false, false, PropertiesTableComponentMocks.emptyString],
-      [false, false, false, PropertiesTableComponentMocks.noProductLineSelectedMessage],
+      [
+        false,
+        false,
+        false,
+        PropertiesTableComponentMocks.noProductLineSelectedMessage
+      ],
       [false, true, true, PropertiesTableComponentMocks.noResultMessage],
-      [false, true, false, PropertiesTableComponentMocks.noDataToDisplayMesssage]
+      [
+        false,
+        true,
+        false,
+        PropertiesTableComponentMocks.noDataToDisplayMesssage
+      ]
     )
     .it(
       'set placeholder',
@@ -227,35 +231,6 @@ describe('PropertiesTableComponent', () => {
         expect(result).toEqual(expectedResult);
       }
     );
-
-  // using
-  //   .cases(
-  //     [true, PropertiesTableComponentMocks.selectableItem, 0],
-  //     [false, PropertiesTableComponentMocks.selectableItems, 0],
-  //     [false, PropertiesTableComponentMocks.selectableItem, 1]
-  //   )
-  //   .it('test try selection on textbox', (isDeselection, selectionItems, expectedCallTimes) => {
-  //     spyOn(component as any, 'hasOneItemLeft').and.returnValue(
-  //       selectionItems.length === 1
-  //     );
-  //     spyOn(component as any, 'getAvailableItems').and.returnValue(
-  //       selectionItems
-  //     );
-  //     spyOn(component as any, 'selectDeselectElement');
-  //     spyOn(component as any, 'getListComponent').and.returnValue({
-  //       selectedItems: []
-  //     });
-  //     component.isDeselection = isDeselection;
-  //     const index = 0;
-  //     const propertyName = 'Diameter';
-
-  //     component.trySelectOnTextBox(propertyName, index);
-  //     jasmine.clock().tick(200);
-
-  //     expect((component as any).selectDeselectElement).toHaveBeenCalledTimes(
-  //       expectedCallTimes
-  //     );
-  //   });
 
   using
     .cases(
@@ -349,7 +324,8 @@ describe('PropertiesTableComponent', () => {
     .it('test if selection is removed', event => {
       spyOn(component as any, 'selectDeselectElement');
       spyOn(component as any, 'passFocus');
-      (component as any).selectedItems = PropertiesTableComponentMocks.selectedItemInList;
+      (component as any).selectedItems =
+        PropertiesTableComponentMocks.selectedItemInList;
       const propName = 'Type';
 
       component.onRemove(event, propName, 0);
@@ -444,7 +420,7 @@ describe('PropertiesTableComponent', () => {
           }
         },
         {
-          getElementsByClassName(name: string) { }
+          getElementsByClassName(name: string) {}
         },
         1,
         document.createElement('div')
@@ -477,7 +453,7 @@ describe('PropertiesTableComponent', () => {
         if (elementsReturned) {
           spyOn(elementsReturned, 'item').and.returnValue(element);
           if (element) {
-            spyOn(element.classList, 'remove').and.callFake(() => { });
+            spyOn(element.classList, 'remove').and.callFake(() => {});
           }
         }
 
@@ -499,10 +475,7 @@ describe('PropertiesTableComponent', () => {
       [null, 0, undefined, undefined, {}],
       [{ value: undefined }, 0, undefined, undefined, {}],
       [{ value: '-' }, 0, undefined, undefined, {}],
-      [PropertiesTableComponentMocks.selectedItem, 1,
-        'Test',
-        'Type',
-        '']
+      [PropertiesTableComponentMocks.selectedItem, 1, 'Test', 'Type', '']
     )
     .it(
       'test Select Deselect Element',
@@ -568,7 +541,8 @@ describe('PropertiesTableComponent', () => {
       { propertyName: 'Type' },
       { propertyName: 'Diameter' }
     ];
-    component.selectableProperties = PropertiesTableComponentMocks.selectableProperties;
+    component.selectableProperties =
+      PropertiesTableComponentMocks.selectableProperties;
 
     (component as any).clearPreviousFilters();
 
@@ -607,8 +581,7 @@ describe('PropertiesTableComponent', () => {
   });
 
   using
-    .cases
-    (
+    .cases(
       [
         PropertiesTableComponentMocks.selectedDiameter16Item,
         PropertiesTableComponentMocks.selectedDiameter12Item,
@@ -631,7 +604,6 @@ describe('PropertiesTableComponent', () => {
         ['Diameter2']
       ]
     )
-
     .it(
       'test Update Selection',
       (
@@ -658,7 +630,7 @@ describe('PropertiesTableComponent', () => {
           property: 'Diameter1'
         };
 
-        (component as any).updateSelection(0);
+        (component as any).updateSelection();
 
         expect(selectedItems).toEqual(expectedSelectedItems);
         expect(component.isDeselection).toBe(expectedIsDeselection);
@@ -749,22 +721,13 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [
-        PropertiesTableComponentMocks.softSelectedItem,
-        false
-      ],
-      [
-        PropertiesTableComponentMocks.softSelectedDiameterItem,
-        true
-      ],
+      [PropertiesTableComponentMocks.softSelectedItem, false],
+      [PropertiesTableComponentMocks.softSelectedDiameterItem, true],
       [
         PropertiesTableComponentMocks.selectedItemWithInvalidSelectedValue,
         true
       ],
-      [
-        PropertiesTableComponentMocks.selectedItemWithInvalidDisplayValue,
-        true
-      ],
+      [PropertiesTableComponentMocks.selectedItemWithInvalidDisplayValue, true],
       [[], true],
       [null, true]
     )
@@ -781,14 +744,8 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [
-        PropertiesTableComponentMocks.softSelectedItem,
-        'Cover'
-      ],
-      [
-        PropertiesTableComponentMocks.softSelectedDiameterItem,
-        undefined
-      ],
+      [PropertiesTableComponentMocks.softSelectedItem, 'Cover'],
+      [PropertiesTableComponentMocks.softSelectedDiameterItem, undefined],
       [
         PropertiesTableComponentMocks.selectedItemWithInvalidSelectedValue,
         undefined
@@ -896,17 +853,51 @@ describe('PropertiesTableComponent', () => {
       }
     );
 
-  // it('test if focus is passes', () => {
-  //   spyOn(component, 'passFocus').and.callThrough();
-  //   spyOn(PropertiesTableComponentMocks.divMock, 'focus');
-  //   spyOn(document, 'getElementById').and.returnValue({
-  //     getElementsByClassName: className => {
-  //       return PropertiesTableComponentMocks.collectionMock;
-  //     }
-  //   } as HTMLElement);
+  it('test if focus is passes', () => {
+    spyOn(component, 'passFocus').and.callThrough();
+    spyOn(PropertiesTableComponentMocks.divMock, 'focus');
+    spyOn(document, 'getElementById').and.returnValue({
+      getElementsByClassName: className => {
+        return PropertiesTableComponentMocks.collectionMock;
+      }
+    } as HTMLElement);
 
-  //   component.passFocus(0);
-  //   jasmine.clock().tick(50);
-  //   expect(PropertiesTableComponentMocks.divMock.focus).toHaveBeenCalledTimes(1);
-  // });
+    component.passFocus(0);
+    jasmine.clock().tick(50);
+    expect(PropertiesTableComponentMocks.divMock.focus).toHaveBeenCalledTimes(
+      1
+    );
+  });
+
+  using
+    .cases(
+      [true, PropertiesTableComponentMocks.selectableItem, 0],
+      [false, PropertiesTableComponentMocks.selectableItems, 0],
+      [false, PropertiesTableComponentMocks.selectableItem, 1]
+    )
+    .it(
+      'test try selection on textbox',
+      (isDeselection, selectionItems, expectedCallTimes) => {
+        spyOn(component as any, 'hasOneItemLeft').and.returnValue(
+          selectionItems.length === 1
+        );
+        spyOn(component as any, 'getAvailableItems').and.returnValue(
+          selectionItems
+        );
+        spyOn(component as any, 'selectDeselectElement');
+        spyOn(component as any, 'getListComponent').and.returnValue({
+          selectedItems: []
+        });
+        component.isDeselection = isDeselection;
+        const index = 0;
+        const propertyName = 'Diameter';
+
+        component.trySelectOnTextBox(propertyName, index);
+        jasmine.clock().tick(200);
+
+        expect((component as any).selectDeselectElement).toHaveBeenCalledTimes(
+          expectedCallTimes
+        );
+      }
+    );
 });
