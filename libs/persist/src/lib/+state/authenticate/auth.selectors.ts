@@ -39,6 +39,11 @@ const isTrimbleAdmin = createSelector(
     (token: SessionToken) => token  && token.roles.findIndex( x => x === 'theron-admin') !== -1 ? true : false
 )
 
+const isLogRocketEnabled = createSelector(
+    getSessionToken,
+    (token: SessionToken) => token  && token.roles.findIndex( x => x === 'rocketeer') !== -1 ? true : false
+)
+
 const expiration = createSelector(
     getSessionToken,
     (token: SessionToken) => token ? token.expires: null
@@ -86,5 +91,6 @@ export const authQuery = {
     validAuthentication,
     getUserName,
     getUserEmail,
-    getMcaaAuthDetails
+    getMcaaAuthDetails,
+    isLogRocketEnabled
 }

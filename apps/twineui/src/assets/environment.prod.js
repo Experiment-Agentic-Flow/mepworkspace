@@ -5,7 +5,7 @@
     window.__environment.production = "true";
     window.__environment.showToasts = false;
     window.__environment.tpassUrl = "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
-    window.__environment.redirectUrl = "https://twineui.trimbleplatform.com/login";
+    window.__environment.redirectUrl = "https://twine.trimbleplatform.com/login";
     window.__environment.clientIdQ = "&client_id=";
     window.__environment.consumerKey = "aq7xKXVZA5rzfYx8poH2XTC17yYa";
     window.__environment.productId = "763d129c-b42c-492c-b42e-0f87315069e9";

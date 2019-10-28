@@ -25,10 +25,10 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
   wizardState: WizardState = 'Initial';
   showBusy$: Observable<boolean>;
   mcaaAuthDetailsSub: Subscription;
-  featureToggleData$ = this.licenseService.featureFlagData$;
+  featureToggleData$ = this.licenseFacade.featureFlagData$;
   disableSaveButton = true;
 
-  constructor(private licenseService: LicenseFacade, private authFacade: AuthFacade, private router: Router) {
+  constructor(private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private router: Router) {
     this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
     ).subscribe(mcaaDetails => {
       if (this.wizardState === 'Authenticating') {
@@ -70,7 +70,7 @@ export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
     }, false);
   }
 
-  onNavToEstimates() {
+  onNavigateToEstimates() {
     this.router.navigate(['/estimates']);
   }
 

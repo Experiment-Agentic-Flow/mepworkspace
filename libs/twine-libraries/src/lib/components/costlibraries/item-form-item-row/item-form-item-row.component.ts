@@ -213,7 +213,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                         this.logicItemCode.textInputLogic.validatorKey = () => this.validateItemCodeOnKey();
                         this.logicItemCode.textInputLogic.validatorBlur = () => this.validateItemCodeOnBlur();
                         
-                        logic.textInputRestoreFocusOnError = true;
+                        logic.textInputRestoreFocusOnError = false;
                     } else if (entry.fieldName === this.nameof<Item>("formulaId")) {
                         this.setupFormulaLogic(logic);
                     } else {

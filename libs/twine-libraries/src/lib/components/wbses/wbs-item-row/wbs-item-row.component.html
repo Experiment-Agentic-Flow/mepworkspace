@@ -25,10 +25,10 @@
           </div>
         </div>
       </div>
-      <div class="col-3 pl-2">
+      <div class="col-4 pl-2">
         <div class="wbs-row-input">
-          <text-input #textCode [textInput]="wbs?.codeLogic" [id]="'wbs-code'"
-            bind-placeHolder="'Specify code...'" [disabled]="isDisabled"
+          <text-input #textCode [textInput]="wbs?.codeLogic" [id]="'wbs-code'" bind-placeHolder="'Specify code...'"
+            [disabled]="isDisabled"
             i18n-bind-placeHolder="Placeholder for wbs code@@WbsItemRowComponent_wbsCodePlaceholder"
             [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true"
             [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [title]="this.wbs.code" [isCssNoBorder]="true"
@@ -37,7 +37,7 @@
           </text-input>
         </div>
       </div>
-      <div class="col-4 pl-2">
+      <div class="col-6 pl-2">
         <div class="wbs-row-input">
           <text-input #textDescription [textInput]="wbs?.nameLogic" [id]="'wbs-desc'"
             bind-placeHolder="'Add description...'" [disabled]="isDisabled"
@@ -49,17 +49,15 @@
           </text-input>
         </div>
       </div>
-      <div class="col-3 pl-2" [ngClass]="(wbs?.wbsHasError || isDisabled) ? 'disableClickEvent' : 'enableClickEvent'">
+      <!-- <div class="col-3 pl-2" [ngClass]="(wbs?.wbsHasError || isDisabled) ? 'disableClickEvent' : 'enableClickEvent'">
         <div class="wbs-row-input" style="height: 38px;">
-          <combo-box #comboBoxUnit [id]="'wbs-unit'" [userOption]="false" [isSelected]="true"
-            [includeMagicLabel]="false" bind-placeHolder="'Select a unit...'" icon="wizard:chevrondown" [source]="units"
-            [itemListWidth]="'590px'" [changeStyle]="true" [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)"
-            [isErrorchangeStyle]="true" (onSelected)="onFocus()" (click)="onFocus()" (onFocusVisible)="onFocus()"
-            (OnFocusOutEvent)="onFocusOut()" textAlign="left" setArrowDropdownIconColor="#767373"
-            [disabled]="wbs?.wbsHasError || isDisabled">
-          </combo-box>
+          <bs-combo-box #bsComboBoxCostType [id]="'wbs-unit'" [itemsSource]="units" (onItem)="onFocus()" [disabled]="(wbs?.wbsHasError || isDisabled)"
+            (OnFocusOutEvent)="onFocusOut()" height="38px" width="100%" menuWidth="100%" menuHeight="auto"
+            bind-placeholder="'Select a cost type...'" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#767373"
+            iconSize="24px" [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [inheritBackground]="true" (focus)="onFocus()"> 
+          </bs-combo-box>
         </div>
-      </div>
+      </div> -->
     </div>
   </div>
   <div class="col-auto wbs-row-level-button pl-2" style="width: 85px;">
