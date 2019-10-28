@@ -53,7 +53,8 @@ export class SystemlevelTablesComponent implements OnInit {
           lastModified: '',
           action: 'newPage',
           route: '/libraries/cost/costtypetable',
-          isOnline: false
+          isOnline: false,
+          focused: false
         }
       ]
     },
@@ -75,7 +76,8 @@ export class SystemlevelTablesComponent implements OnInit {
           lastModified: '',
           action: 'newPage',
           route: '/libraries/units/unitstable',
-          isOnline: false
+          isOnline: false,
+          focused: false
         }
       ]
     }
@@ -114,14 +116,15 @@ export class SystemlevelTablesComponent implements OnInit {
               lastModified: wbsType.lastModified ? wbsType.lastModified.toString() : "",
               action: 'newPage',
               isOnline: wbsType.isOnline,
-              route: `/libraries/wbs/${wbsType.rootWorkBreakDownTypeId}`
+              route: `/libraries/wbs/${wbsType.rootWorkBreakDownTypeId}`,
+              focused: false
             });
           });
 
           libraryType.elements = elements;
 
           setTimeout(() => {
-            if (this.route.snapshot.url[0] != null && this.route.snapshot.url[0].path === 'wbsType') {
+            if (this.route.snapshot.url.last() != null && this.route.snapshot.url.last().path === 'wbsType') {
               this.isResetedToSelectedRow = false;
               this.resetToSelectedWbs();
             }
@@ -175,8 +178,8 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   resetToSelectedWbs() {
-    if (this.route.snapshot.url[0] != null && this.myScrollContainer && !this.isResetedToSelectedRow) {
-      const path = this.route.snapshot.url[0].path;
+    if (this.route.snapshot.url.last() != null && this.myScrollContainer && !this.isResetedToSelectedRow) {
+      const path = this.route.snapshot.url.last().path;
       const ltype = this.libraryTypes.find(lt => lt.type === path);
       ltype.status = false;
       this.myScrollContainer.nativeElement.focus();
@@ -381,4 +384,5 @@ export class LibraryElement {
   action: string;
   route: string;
   isOnline: boolean;
+  focused: boolean;
 }
