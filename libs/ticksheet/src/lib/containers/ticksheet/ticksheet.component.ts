@@ -67,7 +67,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
           this.takeoffFacade.loadAll(selectedDrawing.id);
         }
         else if (selectedPhysicalDrawing) {
-          this.activeDrawing = selectedDrawing;
+          this.activeDrawing = selectedPhysicalDrawing;
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedPhysicalDrawing.id);
         }
