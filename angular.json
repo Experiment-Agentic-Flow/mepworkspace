@@ -98,7 +98,7 @@
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true
-             }
+            }
           }
         },
         "serve": {
@@ -640,10 +640,8 @@
             "es5BrowserSupport": true
           },
           "configurations": {
-            "dev": {
-            },
-            "stg": {
-            },
+            "dev": {},
+            "stg": {},
             "prod": {
               "fileReplacements": [
                 {
@@ -1069,6 +1067,30 @@
           "styleext": "scss"
         }
       }
+    },
+    "ipaddress": {
+      "projectType": "library",
+      "root": "libs/ipaddress",
+      "sourceRoot": "libs/ipaddress/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/ipaddress/tsconfig.lib.json", "libs/ipaddress/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/ipaddress/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/ipaddress/src/test.ts",
+            "tsConfig": "libs/ipaddress/tsconfig.spec.json",
+            "karmaConfig": "libs/ipaddress/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
     }
   },
   "cli": {
