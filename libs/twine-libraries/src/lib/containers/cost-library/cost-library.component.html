@@ -68,7 +68,7 @@
                   [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
                   addButtonTitle="+ Add Cost Center" i18n-addButtonTitle="+ Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
-                  [itemsSource]="library.costCenters"
+                  [itemsSource]="getChipCostCenters()"
                   (onSelect)="onSelectCostCenter($event)">
                   <!-- Notice [] for id and restoreFocusOnError, where the latter gives up focus for other inputs -->
                   <text-input #panelCostCentersEditor [id]="'panelCostCenters-editor'" 
