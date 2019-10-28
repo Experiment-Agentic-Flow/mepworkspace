@@ -91,12 +91,12 @@ const getSelectedPhysicalDrawingId = createSelector(
 
 const getSelectedPhysicalDrawing = createSelector(
   getSelectedEstimatePhysicalDrawings, 
-  getSelectedPhysicalDrawingId, (physicalDrawings, SelectedPhysicalDrawingId) => {
+  getSelectedPhysicalDrawingId, (physicalDrawings, selectedPhysicalDrawingId) => {
   if (physicalDrawings){
-    const result = physicalDrawings.find(it => it['physicalDrawingId'] === SelectedPhysicalDrawingId);
+    const result = physicalDrawings.find(it => it['id'] === selectedPhysicalDrawingId);
     return result ? result : null;
   }
-  
+
     return null;
   }
 );
