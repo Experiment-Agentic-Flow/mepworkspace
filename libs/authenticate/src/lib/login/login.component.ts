@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { takeWhile } from 'rxjs/operators';
-import { CredentialService, AuthState, SetToken, AuthFacade } from '@hcworkspace/persist';
+import { CredentialService, AuthState, SetToken, AuthFacade, McaaAuthDetails } from '@hcworkspace/persist';
 import { CookieService } from 'ngx-cookie-service';
 
 @Component({
@@ -78,9 +78,17 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (mcaaAuthDetailsAsCookieString) {
       const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
 
-      if (mcaaAuthDetails) {
+      if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
         this.authFacade.authenticateMcaaToken(mcaaAuthDetails, true);
       }
     }
+  }
+
+  private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails
+  {
+
+    const mcaa = cookie as McaaAuthDetails;
+    return  mcaa.mcaaTokenExpired !== undefined && mcaa.mcaaLinkDate !== undefined && mcaa.mcaaToken !== undefined;
+
   }
 }
