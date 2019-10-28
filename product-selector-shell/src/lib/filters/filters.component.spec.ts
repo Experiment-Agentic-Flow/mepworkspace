@@ -103,7 +103,7 @@ describe('FiltersComponent', () => {
         undefined
       ]
     )
-    .it(
+    .fit(
       'ngOnInit - no in state',
       (categories, expectedCategories, manufacturers, diameters) => {
         component.categories = undefined;
