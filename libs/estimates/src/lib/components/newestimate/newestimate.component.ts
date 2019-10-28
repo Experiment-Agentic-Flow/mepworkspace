@@ -3,7 +3,7 @@ import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } 
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
-import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
+import { DxFormComponent, DxSelectBoxComponent} from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService } from '@hcworkspace/utils-common';
@@ -16,6 +16,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   alive = true;
   @ViewChild(DxFormComponent, { static: true }) estimateForm: DxFormComponent;
   @ViewChild("nameTextBox", { static: true }) nameTextBoxInstance: DxSelectBoxComponent;
+  @ViewChild("mcaaExpiredWarning", { static: true }) mcaaExpiredWarning;
 
   authState: Observable<AuthState>;
 
@@ -29,7 +30,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   dateInvalidMessage: string;
 
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
-  allowedLaborUnits$: Observable<LaborUnits[]>;
+  allowedLaborUnits$;
+  showDisabledMcaaLabor$: Observable<boolean>;
   uoms: string[] = [...Object.values(MeasurementSystem)];
   estimates: Estimate[];
   buttonText: string;
@@ -47,32 +49,46 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
-
+    
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1),
       map(isUkLicense => this.isUkLicense = isUkLicense))
       .subscribe();
+    this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
 
-    this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, of(this.laborUnits)).pipe(
-      map(([mcaaLaborFeatureFlag, mcaaAuthDetails, laborUnits]) => {
-        this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
+    this.showDisabledMcaaLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe
+      (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
 
-        // Default new estimates to "Trimble Labor" if "MCAA Labour" is unavailable
+        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate) {
+          return true;
+        }
+
+        return false;
+
+      }));
+    this.allowedLaborUnits$ = combineLatest(
+      this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, this.showDisabledMcaaLabor$, of(this.laborUnits)).pipe(
+      map(([mcaaLaborFeatureFlag, mcaaAuthDetails,disableMcaaLabor, laborUnits]) => {
+
+        // Default new estimates to "Trimble Labor" if "MCAA Labor" is unavailable
         if (!mcaaLaborFeatureFlag || !mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaTokenExpired) {
           if (this.estimateViewModel && !this.isExistingEstimate) {
             this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
           }
         }
 
-        const ShowMccaLaborUnits = (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !mcaaAuthDetails.mcaaTokenExpired) ||
+        const ShowMccaLaborUnits = (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken) ||
           (this.isExistingEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor);
 
+        
         return laborUnits.filter(laborUnit => {
           if ((laborUnit === LaborUnits.MCAALabor) && !ShowMccaLaborUnits) {
             return false;
           }
           return true;
-        });
+        }).map((unit) => {
+          return unit === LaborUnits.MCAALabor && disableMcaaLabor ? { text: unit, disabled: true } : unit;
+        })
       }));
   }
 

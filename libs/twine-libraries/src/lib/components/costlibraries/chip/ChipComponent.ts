@@ -461,7 +461,8 @@ export class ChipComponent implements AfterViewChecked {
   // Private stuff
   private getWidth() {
     let elem = document.getElementById(this.id) as HTMLElement;
-    this.item.width = elem.getBoundingClientRect().width + 4; // margins
+    if (elem && this.item) //possible work-around for failing tests
+      this.item.width = elem.getBoundingClientRect().width + 4; // margins
   }
 
   private _hasMouse = false;
