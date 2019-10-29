@@ -47,6 +47,9 @@ import { ContentDataStateService } from './module-services/content-data-state.se
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { authConfig } from './module-configs/authConfig';
+import { MepAuthApi, MepauthenticateModule } from '@hcworkspace/mepauthenticate';
+import { MepAuthApiService } from './module-services/MepAuthApi.service';
+import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 
 @NgModule({
@@ -56,6 +59,7 @@ import { IpaddressModule } from '@hcworkspace/ipaddress';
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: MepAuthApi, useExisting: MepAuthApiService},
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
@@ -68,7 +72,6 @@ import { IpaddressModule } from '@hcworkspace/ipaddress';
     DxPopoverModule,
     NxModule.forRoot(),
     HotkeyModule.forRoot(),
-    AuthenticateModule,
     EstimatesModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
@@ -88,6 +91,8 @@ import { IpaddressModule } from '@hcworkspace/ipaddress';
     IpaddressModule,
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
+    MepauthenticateModule.forRoot(mepAuthConfig),
+
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.

@@ -2,7 +2,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxBoxModule } from 'devextreme-angular';
 import { SearchComponent } from './components/search/search.component';
-import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { SearchItemComponent } from './containers/search-item/search-item.component';
 import { Route } from '@angular/router';
 import { DataGridComponent } from './components/data-grid/data-grid.component';
@@ -20,6 +19,7 @@ import { ItemDetailsComponent } from './components/item-details/item-details.com
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DxiItemModule } from 'devextreme-angular/ui/nested/item-dxi';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemComponent, canActivate: [MepAuthGuard] }];
 

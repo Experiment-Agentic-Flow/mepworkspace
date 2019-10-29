@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, combineLatest } from 'rxjs/operators';
-import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes, LoadEstimate, 
+import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LoadEstimate, 
          CloseoutActionTypes, TakeoffActionTypes } from '@hcworkspace/persist';
 import { Action } from '@ngrx/store';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';
+import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 
 
 @Injectable()
@@ -87,7 +88,7 @@ export class OrchestrationEffects {
 
  
   constructor(private actions$: Actions, private router: Router,
-    private authFacade: AuthFacade, private credentialsService: CredentialService) { }
+    private authFacade: AuthFacade, private credentialsService: MepCredentialService) { }
 
    navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
