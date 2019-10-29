@@ -64,7 +64,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
       }));
     
       this.physicalDrawings$ = combineLatest([this.stateService.physicalDrawings$, this.stateService.selectedPhysicalDrawing$, this.stateService.selectedEstimateId$]).pipe(       
-        map(([physicalDrawings, selectedPhysicalDrawing, estimateId]) => {
+        map(([[...physicalDrawings], selectedPhysicalDrawing, estimateId]) => {
           if (physicalDrawings && physicalDrawings.length > 0){
             if (!physicalDrawings.find(item => item.id === estimateId)){
               //add the no drawing which will be the estimate id, but dont save in the physical drawing list
