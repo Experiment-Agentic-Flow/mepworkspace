@@ -185,6 +185,8 @@ describe('Element Selector Advanced', async () => {
 
   it('Test if there are no results after search', async () => {
     await page.getFittingsFilter().click();
+    await browser.sleep(defaultTime);
+
     await page.sendKeyEvent(wrongString);
 
     expect(await element(by.className(dxItem)).isPresent()).toBe(false);
@@ -399,6 +401,7 @@ describe('Element Selector Advanced', async () => {
     await page.getSearchSelectBoxByID(0).click();
     await page.sendKeyEvent('F');
     await page.sendKeyEvent(protractor.Key.ENTER);
+    await browser.sleep(defaultTime);
     expect(
       await page
         .getSelectablePropertiesById(0)
@@ -406,7 +409,6 @@ describe('Element Selector Advanced', async () => {
         .get(3)
         .getAttribute(classAttribute)
     ).toContain(selectedItemClass);
-
     const inputElement = await element
       .all(by.className('property-container'))
       .get(0)
@@ -519,6 +521,7 @@ describe('Element Selector Advanced', async () => {
     await page.getFittingsFilter().click();
 
     await page.selectItem(2);
+    await browser.sleep(defaultTime);
 
     await page
       .getSearchBox()
@@ -528,6 +531,7 @@ describe('Element Selector Advanced', async () => {
     await page.sendKeyEvent('co');
 
     await page.sendKeyEvent(protractor.Key.ENTER);
+    await browser.sleep(defaultTime);
 
     expect(
       await page
@@ -541,6 +545,7 @@ describe('Element Selector Advanced', async () => {
     await page.getFittingsFilter().click();
 
     await page.selectItem(2);
+    await browser.sleep(defaultTime);
 
     await page
       .getSearchBox()
@@ -548,6 +553,7 @@ describe('Element Selector Advanced', async () => {
       .click();
 
     await page.sendKeyEvent(wrongString);
+    await browser.sleep(defaultTime);
 
     expect(
       await page
