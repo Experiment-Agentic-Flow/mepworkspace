@@ -1,6 +1,5 @@
 import * as AuthActions from '../actions/actions';
-import { SessionToken } from '../../../authenticate/model/sessionToken.model';
-import { McaaAuthDetails } from '../../../authenticate/model/mcaa-auth-details.model';
+import { SessionToken, McaaAuthDetails } from '@hcworkspace/mepauthenticate';
 
 export const AUTH_FEATURE_KEY = 'auth';
 
