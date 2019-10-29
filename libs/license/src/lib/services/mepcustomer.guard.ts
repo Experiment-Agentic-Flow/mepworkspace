@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { UrlTree, CanActivate, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { CustomerFacade } from '@hcworkspace/persist';
-import { filter, take, switchMap, withLatestFrom } from 'rxjs/operators';
+import { filter, take, switchMap, withLatestFrom, combineLatest } from 'rxjs/operators';
 import { watch } from "rxjs-watcher";
 import { AuthFacade } from '@hcworkspace/persist';
 
@@ -74,6 +74,7 @@ export class MepcustomerGuard implements CanActivate {
       switchMap( (valid) => {
         if (valid) {
           return this.customerService.loaded$.pipe(
+            watch('customers loaded', 60),
             switchMap(loaded => {
               if (loaded ) {
                 return this.isValid();

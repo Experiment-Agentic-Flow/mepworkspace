@@ -53,48 +53,8 @@ export class CredentialService {
   public logout(uuid: string): Observable<boolean> {
     return this.http.delete<boolean>(this.env.authenticationURI + '/authentication/' + uuid);
   }
-
-
-
-
-  // placeholder for requesting a license when license server is done.
-  // todo verify parameters
-  private requestLicense(tenant: string, userId: string, licenseKey: string) {
-    //for now just return
-    return 'license';
-
-    //uncomment
-    // const body = {
-    //     tenant: tenant,
-    //     userId: userId,
-    //     licenseKey: licenseKey
-    // };
-
-    // return this.http.post(
-    //     //replace with real url
-    //     this.licenseUri + "/license", body,
-    //     { headers: new HttpHeaders() }).catch(e => Observable.of({ failure: e }));;
-  }
-
-
-  // getTpassList() {
-  //   return this.tpassVars;
-  // }
-
-  // getLicenseList() {
-  //   return this.entitlementVars;
-  // }
-
 }
 
 
-export class TpassVars {
-  Name: string;
-  Value: string;
-}
 
-export class EntitlementVars {
-  Name: string;
-  Value: string;
-}
 

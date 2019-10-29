@@ -1,11 +1,10 @@
 import { Injectable } from "@angular/core";
 import { Store } from "@ngrx/store";
-import { SessionToken } from "../../authenticate/model/sessionToken.model";
 import { AuthState } from "./reducers/auth.reducer";
 import { tap, take } from "rxjs/operators";
-import { Logout, GetSession, ClearSession, AuthenticateMcaaToken } from "./actions/actions";
+import { Logout, GetSession, ClearSession, SetToken, AuthenticateMcaaToken } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
-import { McaaAuthDetails } from "../../authenticate/model/mcaa-auth-details.model";
+import { SessionToken, McaaAuthDetails } from "@hcworkspace/mepauthenticate";
 
 @Injectable({
   providedIn: 'root'
@@ -42,9 +41,16 @@ export class AuthFacade {
     this.store.dispatch(new GetSession());
   }
 
-  clearSession() {
-    this.store.dispatch(new ClearSession());
-  }
+    clearSession() {
+        this.store.dispatch(new ClearSession());
+    }
+
+    setToken(sessionToken: SessionToken) {
+        this.store.dispatch(new SetToken(sessionToken));
+    }
+    
+    
+    
 
   authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails, authenticationCheck: boolean) {
     this.store.select(authQuery.getMcaaAuthDetails).pipe(

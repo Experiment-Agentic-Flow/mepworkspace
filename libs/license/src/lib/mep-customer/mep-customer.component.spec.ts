@@ -2,14 +2,16 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MepCustomerComponent } from './mep-customer.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
+import { CustomerFacade, LicenseFacade, Customer } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 
 describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
   let fixture: ComponentFixture<MepCustomerComponent>;
 
+  const customer: Customer = <any> {}
   const customerFacade: CustomerFacade = <any> {
+    get allCustomer$() { return of([customer])},
     selectCustomer(id: string ){},
     get customerCount$() {return of(0) ;}
   }

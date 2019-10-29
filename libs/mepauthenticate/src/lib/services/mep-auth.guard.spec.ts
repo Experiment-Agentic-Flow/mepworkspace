@@ -1,10 +1,9 @@
-import { TestBed, async, inject } from '@angular/core/testing';
-
+import { TestBed, inject } from '@angular/core/testing';
 import { MepAuthGuard } from './mep-auth.guard';
-import { AuthFacade } from '@hcworkspace/persist';
-import { hot, readFirst, cold } from '@nrwl/nx/testing';
+import { hot, readFirst } from '@nrwl/nx/testing';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
+import { MepAuthApi } from '../publicapi/MepAuthApi';
 
 describe('MepAuthGuard', () => {
   let gguard: MepAuthGuard;
@@ -15,14 +14,15 @@ describe('MepAuthGuard', () => {
     }
   }
 
-  const authFacade: AuthFacade = <any> {
+  const appApi: MepAuthApi = <any> {
     get validAuthentication$() {return;}
+
   }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [MepAuthGuard,
-        { provide: AuthFacade, useFactory: () => authFacade},
+        { provide: MepAuthApi, useFactory: () => appApi},
         {provide: Router, useClass: RouterStub }
       ]
     });
@@ -40,7 +40,7 @@ describe('MepAuthGuard', () => {
   });
 
   it('should activate', async() => {
-    const testFacade = TestBed.get(AuthFacade);
+    const testFacade = TestBed.get(MepAuthApi);
     const validAuthMarbles = hot('a', {a: true});
     const expected$ = hot('d', { d: true });
 
@@ -49,7 +49,7 @@ describe('MepAuthGuard', () => {
   })
 
   it('should not activate', async() => {
-    const testFacade = TestBed.get(AuthFacade);
+    const testFacade = TestBed.get(MepAuthApi);
     const validAuthMarbles = hot('a', {a: false});
 
     spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
