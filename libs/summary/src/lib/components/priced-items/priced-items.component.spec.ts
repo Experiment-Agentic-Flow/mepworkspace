@@ -65,9 +65,6 @@ describe('Priced items component', () => {
       saveSummary(){}
     };
 
-    const localeFacade = <any>{
-      getCountryCode() { return 'en-US'; }
-    }
 
     const pricedItemsOrderServiceFacade = <any>{
       compareItemTypes() { return; },
@@ -1388,8 +1385,8 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.currency$).toBeDefined;
-
+     //verify currency value from facade
+    expect(component.currency$).toBeDefined();
     const emits = [];
     component.currency$.subscribe(data => {
       emits.push(data);
@@ -1397,7 +1394,16 @@ describe('Priced items component', () => {
 
     expect(emits.length).toBe(1);
     expect(expectedCurrency).toEqual(emits[0]);
+
+     //verify currency symbol value
+    expect(component.currencySymbol$).toBeDefined();
+    const emitsSymbol = [];
+    component.currencySymbol$.subscribe(data => {
+      emitsSymbol.push(data);
+    });
+
+    expect(emitsSymbol.length).toBe(1);
+    expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
     expect(helper.getCurrencySymbol).toHaveBeenCalled();
-    expect(expectedCurrencySymbol).toEqual(component.currencyCode);
   });
 });

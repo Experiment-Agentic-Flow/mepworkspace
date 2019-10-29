@@ -49,7 +49,7 @@
           </dxi-group-item>
 
           <dxi-group-item column="totalLabor" summaryType="sum" displayFormat="{0}"
-            [customizeText]="formatLaborSummaryTotal" [showInGroupFooter]="false" [alignByColumn]="true">
+          [customizeText]="formatLaborSummaryTotal" [showInGroupFooter]="false" [alignByColumn]="true">
           </dxi-group-item>
 
           <dxi-group-item summaryType="custom" name="itemTypeSummary"></dxi-group-item>
@@ -157,19 +157,19 @@
         </div>
 
         <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">
-          Price ({{currencyCode}})</div>
+          Price ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'discountMultiplierHeader'" [attr.data-test-header]="cell.column.dataField">
           Discount<br>Multiplier</div>
 
         <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-          Net<br>Price ({{currencyCode}})</div>
+          Net<br>Price ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">Labor<br>(hrs)
         </div>
 
         <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-          Total<br>Price ({{currencyCode}})</div>
+          Total<br>Price ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>Labor
           (hrs)
