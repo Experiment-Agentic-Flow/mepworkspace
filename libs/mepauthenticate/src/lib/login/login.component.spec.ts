@@ -134,7 +134,7 @@ describe('LoginComponent', () => {
     it('should call authFacade.authenticateMcaaToken() when a valid cookie string is parsed', () => {
       fixture = TestBed.createComponent(LoginComponent);
       component = fixture.componentInstance;
-      cookieServiceMock.get.and.returnValue('{"mcaaLinkDate":null, "mcaaTokenExpired":true}');
+      cookieServiceMock.get.and.returnValue('{"mcaaLinkDate":"01/01/2019", "mcaaTokenExpired":true, "mcaaToken":"ABCDEF"}');
 
       const mockApi = TestBed.get(MepAuthApi);
       const spy = spyOn(mockApi, 'authenticateMcaaToken');
@@ -144,9 +144,7 @@ describe('LoginComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    // NOTE: This test is being disabled for now in order to get MCAA Phase 1 done.
-    //       Will need revisiting for Phase 2, as it occasionally fails (works when it's the only test though!)
-    it('should Not call authFacade.authenticateMcaaToken() when an invalid cookie is parsed', () => {
+    it('should NOT call .authenticateMcaaToken() when an invalid cookie is parsed', () => {
       fixture = TestBed.createComponent(LoginComponent);
       component = fixture.componentInstance;
       cookieServiceMock.get.and.returnValue('');

@@ -38,25 +38,21 @@ describe('LoginComponent', () => {
     jwt: ''
   }
 
-  const mockCredentialService = jasmine.createSpyObj('CredentialService',
-  [
-    'tpassUrl',
-    'isSessionValid',
-    'loginAuthViaTpass'
-  ]
-); 
+  const credentialServicewMock =<any> {
+    tpassUrl: () => {},
+    isSessionValid: () => {},
+    loginAuthViaTpass: () => {}
+  }
+   
 
-  const cookieServiceMock =  jasmine.createSpyObj('CookieService',
-  [
-    'get'
-  ]
-); 
+  const cookieServiceMock = {
+    get: () => { }
+  }
 
-const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
-  [
-    'authenticateMcaaToken'
-  ]
-  ); 
+  
+  const authFacadeMock = {
+    authenticateMcaaToken: () => { }
+  }
   
   const routerMock = {
     navigate: () => { }
@@ -70,11 +66,11 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
       imports: [RouterTestingModule],
       declarations: [LoginComponent],
       providers: [
-        { provide: CredentialService, useValue: mockCredentialService },
+        { provide: CredentialService, useFactory: ()=> credentialServicewMock },
         { provide: Store, useFactory: () => storeStub },
-        { provide: CookieService, useValue : cookieServiceMock},
+        { provide: CookieService, useFactory :()=> cookieServiceMock},
         { provide: ActivatedRoute, useValue : activatedRouteMock},
-        { provide: AuthFacade, useValue: authFacadeMock },
+        { provide: AuthFacade, useFactory:  () => authFacadeMock },
         { provide: Router, useValue: routerMock }
       ]
     }).compileComponents();
@@ -90,10 +86,10 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
   describe('isUserAuthenticated', () => {
 
     it('should call checkMcaaAuthDetails() when a valid session token is detected', () => {
+      spyOn(credentialServicewMock,'isSessionValid').and.returnValue(of(token));
       fixture = TestBed.createComponent(LoginComponent);
       component = fixture.componentInstance;
-      const checkMcaaAuthDetailsSpy = spyOn(component,'checkMcaaAuthDetails');
-      mockCredentialService.isSessionValid.and.returnValue(of(token));
+      const checkMcaaAuthDetailsSpy = spyOn(component, 'checkMcaaAuthDetails');
 
       component.isUserAuthenticated();
 
@@ -102,10 +98,10 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
     });
 
     it('should NOT call checkMcaaAuthDetails() when an invalid session token is detected', () => {
+      spyOn(credentialServicewMock,'isSessionValid').and.returnValue(of());
       fixture = TestBed.createComponent(LoginComponent);
       component = fixture.componentInstance;
       const checkMcaaAuthDetailsSpy = spyOn(component,'checkMcaaAuthDetails');
-      mockCredentialService.isSessionValid.and.returnValue(of());
        
       component.isUserAuthenticated();
 
@@ -117,11 +113,11 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
   describe('ngOnInit', () => {
 
     it('should call checkMcaaAuthDetails() when a valid session token is detected', () => {
+      spyOn(credentialServicewMock, 'isSessionValid').and.returnValue(of());
+      spyOn(credentialServicewMock,'loginAuthViaTpass').and.returnValue(of(token));
       fixture = TestBed.createComponent(LoginComponent);
       component = fixture.componentInstance;
       const checkMcaaAuthDetailsSpy = spyOn(component,'checkMcaaAuthDetails');
-      mockCredentialService.isSessionValid.and.returnValue(of());
-      mockCredentialService.loginAuthViaTpass.and.returnValue(of(token));
       
       component.ngOnInit();
 
@@ -129,11 +125,12 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
     });
 
     it('should NOT call checkMcaaAuthDetails() when an invalid session token is detected', () => {
+      spyOn(credentialServicewMock, 'isSessionValid').and.returnValue(of());
+      spyOn(credentialServicewMock,'loginAuthViaTpass').and.returnValue(of());
       fixture = TestBed.createComponent(LoginComponent);
       component = fixture.componentInstance;
       const checkMcaaAuthDetailsSpy = spyOn(component,'checkMcaaAuthDetails');
-      mockCredentialService.isSessionValid.and.returnValue(of());
-      mockCredentialService.loginAuthViaTpass.and.returnValue(of());
+
       component.ngOnInit();
 
       expect(checkMcaaAuthDetailsSpy).not.toHaveBeenCalled();
@@ -143,22 +140,21 @@ const authFacadeMock =  jasmine.createSpyObj('AuthFacade',
   describe('checkMcaaAuthDetails', () => {
 
     it('should call authFacade.authenticateMcaaToken() when a valid cookie string is parsed', () => {
+      spyOn(cookieServiceMock, 'get').and.callFake(() =>  '{"mcaaLinkDate":"01/01/2019", "mcaaTokenExpired":true, "mcaaToken":"ABCDEF"}' );
+        
       fixture = TestBed.createComponent(LoginComponent);
       component = fixture.componentInstance;
-      cookieServiceMock.get.and.returnValue('{"mcaaLinkDate":"01/01/2019", "mcaaTokenExpired":true, "mcaaToken":"ABCDEF"}');
-
-      const authFacadeSpy = authFacadeMock.authenticateMcaaToken;
+      const authFacadeSpy = spyOn(authFacadeMock, 'authenticateMcaaToken').and.callThrough();
       component.checkMcaaAuthDetails();
 
       expect(authFacadeSpy).toHaveBeenCalled();
     });
 
-    it('should Not call authFacade.authenticateMcaaToken() when an invalid cookie is parsed', () => {
-      fixture = TestBed.createComponent(LoginComponent);
+    it('should NOT call authFacade.authenticateMcaaToken() when an invalid cookie is parsed', () => {
+      spyOn(cookieServiceMock, 'get').and.callFake(() => 'notacookie');
       component = fixture.componentInstance;
-      cookieServiceMock.get.and.returnValue('');
       
-      const authFacadeSpy = authFacadeMock.authenticateMcaaToken;
+      const authFacadeSpy = spyOn(authFacadeMock, 'authenticateMcaaToken').and.callThrough();
       component.checkMcaaAuthDetails();
 
       expect(authFacadeSpy).not.toHaveBeenCalled();

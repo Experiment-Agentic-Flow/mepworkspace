@@ -19,7 +19,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     private router: Router,
     private store: Store<{auth: AuthState}>,
     private route: ActivatedRoute,
-    private cookieService: CookieService,private authFacade: AuthFacade) {  }
+    private cookieService: CookieService,
+    private authFacade: AuthFacade) {  }
 
   isUserAuthenticated(): boolean {
     let isAuthenticated = false;
@@ -31,7 +32,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     });  
 
     const authToken = authData.accessToken;
-    this.credentialService.isSessionValid(authToken).subscribe(sessionToken => {
+    this.credentialService.isSessionValid(authToken).pipe(takeWhile(() => this.alive)).subscribe(sessionToken => {
       if (sessionToken != null) {
         this.store.dispatch(new SetToken(sessionToken));
         isAuthenticated = true;
@@ -58,7 +59,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       }
       else {
 
-        this.credentialService.loginAuthViaTpass(code, productId).subscribe(tpaasdata => {
+        this.credentialService.loginAuthViaTpass(code, productId).pipe(takeWhile(()=>this.alive)).subscribe(tpaasdata => {
           if (tpaasdata) {
             this.store.dispatch(new SetToken(tpaasdata));
             this.checkMcaaAuthDetails();
@@ -77,7 +78,12 @@ export class LoginComponent implements OnInit, OnDestroy {
     const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
 
     if (mcaaAuthDetailsAsCookieString) {
-      const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
+      let mcaaAuthDetails;
+      try
+      {
+        mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
+      }
+      catch(e) {}
 
       if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
         this.authFacade.authenticateMcaaToken(mcaaAuthDetails, true);
@@ -89,7 +95,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   {
 
     const mcaa = cookie as McaaAuthDetails;
-    return  mcaa.mcaaTokenExpired !== undefined && mcaa.mcaaLinkDate !== undefined && mcaa.mcaaToken !== undefined;
+    return  mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
 
   }
 }
