@@ -5,10 +5,11 @@ import { OrchestrationEffects } from "./orchestration.effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade, LicenseLoadError, CustomerSelected, Customer, 
+import { EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, Customer, 
   CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate, 
   ApiErrorEstimates, ApiErrorCloseout, ApiErrorTakeoff } from "@hcworkspace/persist";
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
+import { MepCredentialService } from "@hcworkspace/mepauthenticate";
 
 describe('Orchestration effects', () => {
 
@@ -31,7 +32,7 @@ describe('Orchestration effects', () => {
       providers: [
         OrchestrationEffects,
         { provide: Router, useFactory: () => router },
-        { provide: CredentialService, useFactory: () => credentialsService },
+        { provide: MepCredentialService, useFactory: () => credentialsService },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         provideMockActions(() => actions$)
       ]
@@ -79,7 +80,7 @@ describe('Orchestration effects', () => {
       return of(false);
     });
 
-    const credentialsServiceStub = TestBed.get(CredentialService);
+    const credentialsServiceStub = TestBed.get(MepCredentialService);
     spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url')
 
     const router = TestBed.get(Router);
@@ -258,7 +259,7 @@ describe('Orchestration effects api errors', () => {
       providers: [
         OrchestrationEffects,
         { provide: Router, useFactory: () => router },
-        { provide: CredentialService, useFactory: () => credentialsService },
+        { provide: MepCredentialService, useFactory: () => credentialsService },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         provideMockActions(() => actions$)
       ]
