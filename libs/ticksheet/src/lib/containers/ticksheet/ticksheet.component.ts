@@ -71,9 +71,8 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 
   private streamDrawingSelected() {
     combineLatest([this.drawingsFacade.selectedDrawing$, this.estimatesFacade.selectedPhysicalDrawing$,this.estimatesFacade.selectedEstimateId$]).pipe(
-      takeWhile(() => this.alive),     
-      map(([selectedDrawing, selectedPhysicalDrawing, selectedEstimateId]) => {
-
+      takeWhile(() => this.alive))
+      .subscribe(([selectedDrawing, selectedPhysicalDrawing, selectedEstimateId]) => {
         if (selectedPhysicalDrawing) {
           this.activeDrawing = selectedPhysicalDrawing;
           this.takeoffFacade.unloadTakeoff();
@@ -93,8 +92,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedEstimateId);
         }
-      })
-     ).subscribe()
+      });
   }
 
   //devnote: this is the ticksheet grid datasource
