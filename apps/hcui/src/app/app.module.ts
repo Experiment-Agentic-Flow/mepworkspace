@@ -47,6 +47,7 @@ import { ContentDataStateService } from './module-services/content-data-state.se
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { authConfig } from './module-configs/authConfig';
+import { IpaddressModule } from '@hcworkspace/ipaddress';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
@@ -84,7 +85,8 @@ import { authConfig } from './module-configs/authConfig';
     AuthenticateModule.forRoot(authConfig),
     LicenseModule,
     ContentDataModule,
-    StoreModule.forRoot (reducers, {metaReducers} ),
+    IpaddressModule,
+    StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
