@@ -224,4 +224,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
+
+  ngAfterViewInit() {
+    if(this.isUkLicense) {
+      this.estimateForm.instance.itemOption("laborUnits", "visible", false);
+    }
+  }
 }

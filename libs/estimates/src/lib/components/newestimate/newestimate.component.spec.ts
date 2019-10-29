@@ -316,10 +316,14 @@ describe('NewestimateComponent', () => {
 
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
+    component.estimateForm = <any> {
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    }
     fixture.detectChanges();
 
     component.estimateViewModel = new EstimateViewModel('smokey');
-    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onFormSubmit({ preventDefault: function () { } });
 
@@ -513,6 +517,39 @@ describe('NewestimateComponent', () => {
       const emits = [];
       component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
       expect(emits).not.toContain(LaborUnits.UKLabour);
+    });
+
+    it('should not show Labour Units option for UK license', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any> {
+        instance: {
+          itemOption: jasmine.createSpy('itemOption')
+        }
+      }
+      fixture.detectChanges();
+
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(1);
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("laborUnits", "visible", false);
+    });
+
+    it('should show Labour Units option for US license', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any> {
+        instance: {
+          itemOption: jasmine.createSpy('itemOption')
+        }
+      }
+      fixture.detectChanges();
+
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(0);
     });
   });
 
