@@ -202,6 +202,7 @@ export class ItemService {
 
   getEstimateSystemSetup(): Observable<SystemSetupViewModel[]> {
     return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
       switchMap( isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
         return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/'+ discriminator + '?api-version=2.0').pipe(
@@ -213,6 +214,7 @@ export class ItemService {
 
   getEstimateSystemSetupForEstimate(id: string): Observable<SystemSetupViewModel[]> {
     return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
       switchMap(isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
         return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0').pipe(
@@ -224,6 +226,7 @@ export class ItemService {
 
   getEstimateTenantSetup(id: string): Observable<PickListSetupViewModel[]> {
     return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
       switchMap(isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
         return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0').pipe(
@@ -235,6 +238,7 @@ export class ItemService {
 
   saveEstimateSystemSetup(systems: SystemSetupPayload): Observable<SystemSetupViewModel[]> {
     return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
       switchMap(isUKLicense => {
         systems.discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
         return this.httpClient.post<SystemSetupPayload>(this.config.estimateURI + '/system/systemsetup', systems).pipe(
