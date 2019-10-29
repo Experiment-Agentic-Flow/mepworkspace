@@ -2,17 +2,18 @@ import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSess
 import { Injectable } from "@angular/core";
 import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map, catchError, take, switchMapTo } from "rxjs/operators";
-import { CredentialService } from '../../../authenticate/services/credential.service';
 import { DataPersistence } from '@nrwl/nx';
 import { AuthState, AUTH_FEATURE_KEY } from '../reducers/auth.reducer';
 import { GainsightUser, GainsightAccount } from '../models/gainsight-models';
 import { LICENSE_FEATURE_KEY } from '../../license/license.reducer';
 import { CUSTOMER_FEATURE_KEY } from '../../license/customer.reducer';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
+import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { LicenseActionTypes } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
+
 
 @Injectable({
   providedIn: 'root'
@@ -149,9 +150,9 @@ export class AuthEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<AuthState>,
-    private credentialSerivce: CredentialService,
+    private credentialSerivce: MepCredentialService,
     private mcaaAuthService: McaaAuthService,
     private cookieService: CookieService,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) { }
 }

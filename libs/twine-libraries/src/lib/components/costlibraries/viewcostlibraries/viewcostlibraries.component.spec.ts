@@ -84,13 +84,15 @@ describe(ViewCostLibrariesComponent.name, () => {
       id: '123',
       isOnline: false
     }
+
+    var del = HTMLInputElement
     var cdto = { "id": library.id, "IsOnline": library.isOnline };
     const patch = new JsonPatch();
     patch.replace("isOnline", cdto.IsOnline);
     library.isOnline = true;
 
     const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
-    component.moreClicked('Enable Library Sharing', library);
+    component.moreClicked('Enable Library Sharing', library , null );
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
   });

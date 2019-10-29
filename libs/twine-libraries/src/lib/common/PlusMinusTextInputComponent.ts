@@ -138,13 +138,13 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     }
 
     onKeyUpPlus(event: KeyboardEvent) {
-        if ((event.keyCode === Key.Enter || event.keyCode === Key.Space) && !this.plusButtonDisabled) {
+        if ((event.keyCode === Key.Enter) && !this.plusButtonDisabled) {
             this.onClickPlus(event);
         }
     }
 
     onKeyUpMinus(event: KeyboardEvent) {
-        if ((event.keyCode === Key.Enter || event.keyCode === Key.Space) && !this.minusButtonDisabled) {
+        if ((event.keyCode === Key.Enter) && !this.minusButtonDisabled) {
             this.onClickMinus(event);
         }
     }
