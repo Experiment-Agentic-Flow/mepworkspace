@@ -14,6 +14,7 @@ export class DrawingsStateService extends StateService {
   accessToken$: Observable<string>;
   isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
+  selectedPhysicalDrawingId$: Observable<string>;
 
   constructor(
     licenseFacade: LicenseFacade,
@@ -30,6 +31,7 @@ export class DrawingsStateService extends StateService {
     this.physicalDrawings$ = estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.isSelectedEstimateImperial$ = estimatesFacade.isSelectedEstimateImperial$;
     this.selectedPhysicalDrawing$ = estimatesFacade.selectedPhysicalDrawing$;
+    this.selectedPhysicalDrawingId$ = estimatesFacade.selectedPhysicalDrawingId$;
     }
 
   clearSession() {

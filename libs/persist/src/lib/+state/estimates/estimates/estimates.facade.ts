@@ -28,6 +28,8 @@ export class EstimatesFacade {
 
   selectedPhysicalDrawing$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawing);
 
+  selectedPhysicalDrawingId$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawingId);
+
   estimateLaborChangeSaving$ = this.store.select(estimatesQuery.getEstimateLaborChangeSaving);
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
