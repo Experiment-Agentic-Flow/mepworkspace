@@ -4,9 +4,9 @@ import { TrimbleButtonComponent } from './components/trimble-button/trimble-butt
 import { TrimbleInputfieldComponent } from './components/trimble-inputField/trimble-inputField.component';
 import { UiCommonComponent } from './containers/ui-common/ui-common.component';
 import { Route, RouterModule } from '@angular/router';
-import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-info-box.component'
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 export const uiCommonRoutes: Route[] = [
   {path: '', component: UiCommonComponent, canActivate: [MepAuthGuard]}
