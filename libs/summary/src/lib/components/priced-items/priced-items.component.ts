@@ -61,7 +61,7 @@ export class PricedItemsComponent implements  OnDestroy {
   private gridStateKeySubscription: Subscription;
 
   currency$ = this.estimatesFacade.currency$;
-  currencyCode: string;
+  currencySymbol$: Observable<string>;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -130,9 +130,11 @@ export class PricedItemsComponent implements  OnDestroy {
   }
 
   ngOnInit() {
-    this.currency$.pipe(take(1)).subscribe(currency => {
-      this.currencyCode = getCurrencySymbol(currency.toString(),"narrow");
-    });
+    this.currencySymbol$ = this.currency$.pipe(
+      map( data => {
+        return getCurrencySymbol(data.toString(),"narrow")
+      }
+    ));
   }
 
 
@@ -198,6 +200,15 @@ export class PricedItemsComponent implements  OnDestroy {
 
   onSelectionChanged(e) {
     this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
+  }
+
+  //TO DO when the translation will be applied
+  formatPriceSummaryTotal = (e) => {
+   // return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.2-2');
+  }
+
+  formatLaborSummaryTotal = (e) => {
+   // return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.3-3');
   }
 
 
