@@ -7,14 +7,14 @@ import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-ms
 import { Product } from '@contentselectorworkspacenew/ps/util';
 
 /**
- * Initiliaze Filters action
+ * Initialize Filters action
  */
-export const initiliazeFilters = createAction('[Filters] Init filters');
+export const initializeFilters = createAction('[Filters] Init filters');
 
 /**
- * Initiliaze Products action
+ * Initialize Products action
  */
-export const initiliazeProducts = createAction('[Products] Init products');
+export const initializeProducts = createAction('[Products] Init products');
 
 /**
  * Load Fail action

@@ -53,7 +53,7 @@ export class FiltersComponent implements OnInit {
   minSearchLengthOption = 0;
 
   ngOnInit() {
-    this.filtersStore.dispatch(fromPSShellAction.initiliazeFilters());
+    this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
 
     this.filtersStore
       .pipe(select(fromPSState.getCategories))
@@ -146,7 +146,7 @@ export class FiltersComponent implements OnInit {
     diameters.forEach(element => {
       if (element.value && element.value.toUpperCase().includes('DN')) {
         element.type = 'DN';
-      } else if (element.value && element.value.includes('\'\'')) {
+      } else if (element.value && element.value.includes("''")) {
         element.type = 'Inches';
       } else {
         element.type = 'Milimeters';
