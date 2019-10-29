@@ -81,3 +81,7 @@ footer {
 ::ng-deep select.form-control {
     height: 36px;
 }
+
+::ng-deep .dx-revert-button {
+    display: none !important;
+  }
