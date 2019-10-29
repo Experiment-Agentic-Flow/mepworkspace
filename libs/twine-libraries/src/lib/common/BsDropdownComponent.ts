@@ -16,13 +16,13 @@ import { BaseDropdown, DropdownItem, BsBaseItem } from "./BaseDropdown"
     ]
 })
 export class BsDropdownComponent extends BaseDropdown {
-    @ContentChild(TemplateRef, /* TODO: add static flag */ {static:false}) itemTemplate: TemplateRef<any>;
+    @ContentChild(TemplateRef, /* TODO: add static flag */ { static: false }) itemTemplate: TemplateRef<any>;
 
     // Optional
     @Input() text: string;
     @Input() buttonClass = "text-button primary-button";
     @Input() charIcon: string;
-    @Input() isChevronIconNotVisible: boolean= false;
+    @Input() isChevronIconNotVisible: boolean = false;
     @Input() allignItems: boolean = false;
     @Input() toolTipTextForButton: string = '';
 
