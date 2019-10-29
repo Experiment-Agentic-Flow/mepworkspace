@@ -4,6 +4,7 @@ import { MepCredentialService } from '../services/credential.service';
 import { MepAuthApi } from '../publicapi/MepAuthApi';
 import { takeWhile } from 'rxjs/operators';
 import { CookieService } from 'ngx-cookie-service';
+import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
 
 @Component({
   selector: 'mep-login',
@@ -68,10 +69,18 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (mcaaAuthDetailsAsCookieString) {
       const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
 
-      if (mcaaAuthDetails) {
+      if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
         this.appApi.authenticateMcaaToken(mcaaAuthDetails, true);
       }
     }
+  }
+
+  private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails
+  {
+
+    const mcaa = cookie as McaaAuthDetails;
+    return  mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
+
   }
 
   ngOnDestroy() {
