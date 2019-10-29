@@ -44,7 +44,6 @@ export const enum StepIndicators {
 })
 export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
-  @ViewChildren('hierarchyLevelRef') hierarchyLevelRefs: QueryList<TextInputComponent>;
 
   public numberOfLevelsLogic: TextInputLogic;
   public name: TextInputLogic;
@@ -343,11 +342,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     if (this.hierarchyLevels.length < this.consts.maxLengths.numberOfHierarchyLevels) {
       this.hierarchyLevels.push(hierarchy);
-      setTimeout(() => {
-        if (this.hierarchyLevelRefs.last) {
-          this.hierarchyLevelRefs.last.input.nativeElement.focus();
-        }
-      });
     } else {
       this.numberOfLevelsLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
     }
@@ -394,21 +388,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
         hierarchy.name.errorCode = hierarchyLevelInUse ? 'FieldDataError_WbsHierarchyLevelAlreadyExists' : '';
         this.hierarchyLevels.push(hierarchy);
       }
-
-      setTimeout(() => {
-        let hierarchyLevels = this.hierarchyLevels.filter(hl => hl.name.hasError);
-        if (hierarchyLevels && hierarchyLevels.length > 0) {
-          let hl = this.hierarchyLevelRefs.find(
-            hl => hl.id == hierarchyLevels[hierarchyLevels.length - 1].id.toString()
-          );
-
-          if (hl) {
-            hl.input.nativeElement.focus();
-          }
-        } else {
-          this.hierarchyLevelRefs.last.input.nativeElement.focus();
-        }
-      });
     } else {
       var length = this.hierarchyLevels.length;
       for (var ip = 1; ip <= length - Number.parseInt(this.numberOfLevelsLogic.value); ip++) {
