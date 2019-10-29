@@ -366,6 +366,7 @@ describe('Element Selector Advanced', async () => {
 
     for (index = 0; index < 3; index++) {
       await page.getSearchSelectBoxByID(index).click();
+      await browser.sleep(defaultTime);
 
       await page.sendKeyEvent(wrongString);
       await browser.sleep(defaultTime);
@@ -379,12 +380,16 @@ describe('Element Selector Advanced', async () => {
     await page.selectManufacturer(0);
 
     await page.selectManufacturer(1);
+    await browser.sleep(defaultTime);
 
     await page.sendKeyEvent(wrongString);
+    await browser.sleep(defaultTime);
 
     await page.getSearchSelectBoxByID(0).click();
+    await browser.sleep(defaultTime);
 
     await page.sendKeyEvent(wrongString);
+    await browser.sleep(defaultTime);
 
     expect(
       await element
