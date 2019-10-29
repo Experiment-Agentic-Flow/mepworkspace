@@ -1,6 +1,6 @@
 import { LuckinsDataFilter } from './../models/luckins-data-filter.model';
 import { GridColumn } from './../models/grid-column.model';
-import { TestBed, inject } from '@angular/core/testing';
+import { TestBed, flush, fakeAsync } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
 import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
@@ -45,6 +45,9 @@ describe('ContentDataService', () => {
         return of();
       },
       getItemDetails() {
+        return of();
+      },
+      getMore() {
         return of();
       }
     };
@@ -370,5 +373,44 @@ describe('ContentDataService', () => {
     service.tsiItemCode$.pipe(take(1)).subscribe(result => {
       expect(result).toBe(id);
     });
+  });
+
+  fit('should getDataSource() with paging when using a UK license', fakeAsync(() => {
+    const luckinsSearch = TestBed.get(LuckinsSearchService);
+    const stateService: StateService = TestBed.get(StateService);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    stateService.isUkLicense$ = of(true);
+
+    const luckinsSearchSpy = spyOn(luckinsSearch, 'getMore').and.returnValue(
+      of(<any>{ items: [<any>{ tsiItemCode: '1234' }], totalCount: 1 })
+    );
+
+    const dataSource = service.getDataSource([<any>{ tsiItemCode: '1234' }]);
+    expect(dataSource).toBeTruthy();
+
+    dataSource.load();
+
+    flush();
+
+    expect(luckinsSearchSpy).toHaveBeenCalled();
+    expect(dataSource.items().length).toBe(1);
+    expect(dataSource.items()[0]).toEqual(<any>{ tsiItemCode: '1234' });
+  }));
+
+  it('should getDataSource() with no paging when using a US license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    stateService.isUkLicense$ = of(false);
+
+    let items = [<any>{ fittingEntryID: '1234US' }];
+    const dataSource = service.getDataSource(items);
+    expect(dataSource).toBeTruthy();
+
+    dataSource.load();
+
+    expect(dataSource.items().length).toBe(1);
+    expect(dataSource.items()[0]).toEqual(items[0]);
   });
 });
