@@ -550,7 +550,7 @@ describe('DrawingSelectComponent', () => {
       expect(stateService.saveEstimate).toHaveBeenCalledWith({ id: 'estimate-id', physicalDrawings: [{ id: 'drawing-id' }] });
     });
 
-    it('should close the manage drawings dialog when cancelPhysicalDrawings is called', () => {
+    it('should close the manage drawings dialog when closePhysicalDrawings is called', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
       stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
@@ -566,7 +566,7 @@ describe('DrawingSelectComponent', () => {
       const subject = fixture.componentInstance;
 
       // Act
-      subject.cancelPhysicalDrawings();
+      subject.closePhysicalDrawings();
 
       // Assert
       fixture.componentInstance.showManageDrawings$.pipe(take(1)).subscribe(v => expect(v).toEqual(false));
