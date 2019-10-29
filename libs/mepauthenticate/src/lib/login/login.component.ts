@@ -27,7 +27,6 @@ export class LoginComponent implements OnInit, OnDestroy {
         if (sessionToken != null) {
           this.appApi.setToken(sessionToken);
           isAuthenticated = true;
-          this.checkMcaaAuthDetails();
           this.router.navigate(['']);
         }
       })
@@ -54,26 +53,13 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.credentialService.loginAuthViaTpass(code, productId).subscribe(tpaasdata => {
           if (tpaasdata) {
             this.appApi.setToken(tpaasdata);
-            this.checkMcaaAuthDetails();
             this.router.navigate(['']);
           }
         })
       }
     }
   }
-
-  checkMcaaAuthDetails() {
-    const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
-
-    if (mcaaAuthDetailsAsCookieString) {
-      const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
-
-      if (mcaaAuthDetails) {
-        this.appApi.authenticateMcaaToken(mcaaAuthDetails, true);
-      }
-    }
-  }
-
+  
   ngOnDestroy() {
     this.alive = false;
   }
