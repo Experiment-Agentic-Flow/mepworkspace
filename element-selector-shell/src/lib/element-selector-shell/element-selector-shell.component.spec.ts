@@ -21,6 +21,8 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { using } from 'jasmine-test-cases';
 
 describe('ElementSelectorShellComponent', () => {
   let component: ElementSelectorShellComponent;
@@ -85,6 +87,33 @@ describe('ElementSelectorShellComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('check primary text button with value', () => {
+    UserConfig.trimbleId = 'test';
+
+    (component as any).setPrimaryButtonText();
+
+    expect(component.primaryButtonTextName).toEqual('edit');
+  });
+
+  it('check primary text button without value', () => {
+    UserConfig.trimbleId = null;
+
+    (component as any).setPrimaryButtonText();
+
+    expect(component.primaryButtonTextName).not.toEqual('edit');
+  });
+
+  using
+    .cases([null, 'flowpath', 'draw'], [null, null, 'place'])
+    .it('1', (trimbleID, category, expectedResult) => {
+      UserConfig.trimbleId = trimbleID;
+      UserConfig.category = category;
+
+      (component as any).setPrimaryButtonText();
+
+      expect(component.primaryButtonTextName).toEqual(expectedResult);
+    });
 
   it('unsubscribes when destroyed', () => {
     const spyTrimbleId = spyOn(
