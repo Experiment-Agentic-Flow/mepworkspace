@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PicklistComponent } from './containers/picklist/picklist.component';
-import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
 import { DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
   DxListModule, DxPopupModule, DxFormModule
@@ -24,6 +23,7 @@ import {
 } from '@hcworkspace/persist';
 import { PicklistsEffects, PicklistsFacade } from '@hcworkspace/persist';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent, canActivate: [MepAuthGuard] }];
 

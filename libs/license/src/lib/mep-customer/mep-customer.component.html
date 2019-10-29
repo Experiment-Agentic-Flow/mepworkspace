@@ -4,8 +4,8 @@
     <div class="dx-field">
       <div class="dx-field-label">Change Selected Customer</div>
       <div class="dx-field-value">
-        <dx-select-box #selectBox [items]="customers$ | async" displayExpr="accountName"
-          [value]="(customers$ | async)[0]" (onValueChanged)="onValueChanged($event)">
+        <dx-select-box #selectBox [items]="customers" displayExpr="accountName"
+          [value]="customers[0]"  (onValueChanged)="onValueChanged($event)" >
           <dx-validator>
             <dxi-validation-rule type="required" message="Customer is required"></dxi-validation-rule>
           </dx-validator>

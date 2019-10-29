@@ -1,6 +1,5 @@
 import * as AuthActions from '../actions/actions';
-import { SessionToken } from '../../../authenticate/model/sessionToken.model';
-import { McaaAuthDetails } from '../../../authenticate/model/mcaa-auth-details.model';
+import { SessionToken, McaaAuthDetails } from '@hcworkspace/mepauthenticate';
 
 export const AUTH_FEATURE_KEY = 'auth';
 
@@ -79,7 +78,7 @@ export function authreducer(
           mcaaToken: action.mcaaAuthDetails.mcaaToken,
           mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
           mcaaTokenExpired: action.mcaaAuthDetails.mcaaTokenExpired,
-          invalidMccaToken: true
+          invalidMcaaToken: true
         }
       }
     }
