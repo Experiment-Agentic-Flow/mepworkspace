@@ -341,7 +341,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     );
     hierarchy.name.errorCode = hierarchyLevelInUse ? 'FieldDataError_WbsHierarchyLevelAlreadyExists' : '';
 
-    if (this.hierarchyLevels.length < 7) {
+    if (this.hierarchyLevels.length < this.consts.maxLengths.numberOfHierarchyLevels) {
       this.hierarchyLevels.push(hierarchy);
       setTimeout(() => {
         if (this.hierarchyLevelRefs.last) {
@@ -354,7 +354,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   hierarchysValidation() {
-    if (Number.parseInt(this.numberOfLevelsLogic.value) > 7) {
+    if (Number.parseInt(this.numberOfLevelsLogic.value) > this.consts.maxLengths.numberOfHierarchyLevels) {
       this.numberOfLevelsLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
     }
   }
@@ -368,7 +368,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       let previousValue = this.hierarchyLevels.length.toString();
       this.numberOfLevelsLogic.value = previousValue;
     }
-    if (Number.parseInt(this.numberOfLevelsLogic.value) > 7) {
+    if (Number.parseInt(this.numberOfLevelsLogic.value) > this.consts.maxLengths.numberOfHierarchyLevels) {
       let previousValue = this.hierarchyLevels.length.toString();
       this.numberOfLevelsLogic.value = previousValue;
       this.numberOfLevelsLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
