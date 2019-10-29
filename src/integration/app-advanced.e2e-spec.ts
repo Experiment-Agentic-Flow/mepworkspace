@@ -441,6 +441,7 @@ describe('Element Selector Advanced', async () => {
     const clearButton = await browser.findElements(by.className(dxIcon));
 
     await clearButton[3].click();
+    await browser.sleep(defaultTime);
 
     expect(
       await page
@@ -457,6 +458,7 @@ describe('Element Selector Advanced', async () => {
     await page.selectManufacturer(1);
     await browser.sleep(defaultTime);
     await page.getSearchSelectBoxByID(0).click();
+    await browser.sleep(defaultTime);
     const numberOfItemsBeforeSearch = await page
       .getSelectablePropertiesById(0)
       .all(by.className(dxListItem))
@@ -494,6 +496,7 @@ describe('Element Selector Advanced', async () => {
 
   it('Check if when a node from manufacturer tree is selected there are leaves', async () => {
     await page.selectManufacturer(0);
+    await browser.sleep(defaultTime);
     expect(
       await element
         .all(by.className(treeviewLeaf))
@@ -504,7 +507,7 @@ describe('Element Selector Advanced', async () => {
 
   it('Check if filtering is working properly on tree', async () => {
     await page.getFittingsFilter().click();
-
+    await browser.sleep(defaultTime);
     await page.selectItem(2);
 
     await browser.sleep(defaultTime);
@@ -513,6 +516,7 @@ describe('Element Selector Advanced', async () => {
       .get(0)
       .click();
 
+    await browser.sleep(defaultTime);
     await page.sendKeyEvent('co');
     await browser.sleep(defaultTime);
     const numberOfProductLine = await element
