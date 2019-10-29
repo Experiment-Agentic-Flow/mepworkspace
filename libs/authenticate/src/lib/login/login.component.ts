@@ -35,8 +35,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.credentialService.isSessionValid(authToken).pipe(takeWhile(() => this.alive)).subscribe(sessionToken => {
       if (sessionToken != null) {
         this.store.dispatch(new SetToken(sessionToken));
-        isAuthenticated = true;
-        this.checkMcaaAuthDetails();
+        isAuthenticated = true;     
         this.router.navigate(['']);
       }
     })
@@ -62,7 +61,6 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.credentialService.loginAuthViaTpass(code, productId).pipe(takeWhile(()=>this.alive)).subscribe(tpaasdata => {
           if (tpaasdata) {
             this.store.dispatch(new SetToken(tpaasdata));
-            this.checkMcaaAuthDetails();
             this.router.navigate(['']);
           }
         })
@@ -73,29 +71,5 @@ export class LoginComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-
-  checkMcaaAuthDetails() {
-    const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
-
-    if (mcaaAuthDetailsAsCookieString) {
-      let mcaaAuthDetails;
-      try
-      {
-        mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
-      }
-      catch(e) {}
-
-      if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
-        this.authFacade.authenticateMcaaToken(mcaaAuthDetails, true);
-      }
-    }
-  }
-
-  private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails
-  {
-
-    const mcaa = cookie as McaaAuthDetails;
-    return  mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
-
-  }
+  
 }
