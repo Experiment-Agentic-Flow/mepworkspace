@@ -2,7 +2,6 @@ import { NgModule, ModuleWithProviders, Injector } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { DrawingComponent } from './containers/drawing/drawing.component';
-import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -40,6 +39,7 @@ import { DrawingRotationComponent } from './components/drawing-rotation/drawing-
 import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
 import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
