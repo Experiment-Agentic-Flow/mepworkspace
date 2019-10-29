@@ -69,6 +69,7 @@ export class UpdatePricedItemVendor implements Action {
   constructor(public payload: { ids: string[], vendor: string }) { }
 }
 
+
 export class UpdatePricedItemLaborHours implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemLaborHours;
   constructor(public payload: { ids: string[], laborHours: number }) { }
