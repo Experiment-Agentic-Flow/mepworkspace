@@ -124,6 +124,14 @@ export class UnitsRowContainerComponent implements OnInit {
       patch.replace('aliases', unit.aliasesLogic.value);
     }
 
+    if (unit.sourceValueLogic.hasChanges) {
+      patch.replace('sourcevalue', unit.sourceValue);
+    }
+
+    if (unit.targetValueLogic.hasChanges) {
+      patch.replace('targetvalue', unit.targetValue);
+    }
+
     if (patch.items.length > 0) {
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
     }
