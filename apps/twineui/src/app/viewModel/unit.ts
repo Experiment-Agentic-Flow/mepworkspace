@@ -10,7 +10,8 @@ export class UnitVM {
   unitTypeId: string;
   unitSystemId: string;
   isDeleted: boolean;
-
+  sourceValue?: number;
+  targetValue?: number;
   isLocked?: boolean;
   pendingDelete?: boolean = false;
 
@@ -21,6 +22,8 @@ export class UnitVM {
     this.aliases = dto.aliases;
     this.unitSystemId = dto.unitSystemId;
     this.unitTypeId = dto.unitTypeId;
+    this.sourceValue = dto.sourceValue;
+    this.targetValue = dto.targetValue;
   }
 
   toDto(): UnitDto {
@@ -31,6 +34,8 @@ export class UnitVM {
     dto.aliases = this.aliases;
     dto.unitTypeId = this.unitTypeId;
     dto.unitSystemId = this.unitSystemId;
+    dto.sourceValue = this.sourceValue;
+    dto.targetValue = this.targetValue;
     return dto;
   }
 
@@ -46,6 +51,8 @@ export class EditingUnitRow {
   unitLogic: TextInputLogic = new TextInputLogic();
   nameLogic: TextInputLogic = new TextInputLogic();
   aliasesLogic: TextInputLogic = new TextInputLogic();
+  sourceValueLogic: TextInputLogic = new TextInputLogic();
+  targetValueLogic: TextInputLogic = new TextInputLogic();
   unitInput: TextInputComponent;
   isExpanded: boolean = false;
   isRowSelected: boolean;
@@ -67,12 +74,26 @@ export class EditingUnitRow {
     return '';
   }
 
+  get sourceValue(): string {
+    if (this.sourceValueLogic.hasValue) {
+      return this.sourceValueLogic.value.trim();
+    }
+    return '';
+  }
+
+  get targetValue(): string {
+    if (this.targetValueLogic.hasValue) {
+      return this.targetValueLogic.value.trim();
+    }
+    return '';
+  }
+
   get isNewUnit(): boolean {
     return this.unit == null || this.unit.id == null;
   }
 
   get unitHasError(): boolean {
-    return this.unitLogic.hasError || this.nameLogic.hasError || this.aliasesLogic.hasError;
+    return this.unitLogic.hasError || this.nameLogic.hasError || this.aliasesLogic.hasError || this.sourceValueLogic.hasError || this.targetValueLogic.hasError;
   }
 
   static fromUnitVM(unit: UnitVM): EditingUnitRow {
@@ -83,6 +104,8 @@ export class EditingUnitRow {
       editingunitRow.unit = unit;
       editingunitRow.unitLogic.setInitialValue(unit.unit);
       editingunitRow.nameLogic.setInitialValue(unit.name);
+      editingunitRow.sourceValueLogic.setInitialValue(unit.sourceValue);
+      editingunitRow.targetValueLogic.setInitialValue(unit.targetValue);
     }
 
     return editingunitRow;
@@ -93,6 +116,8 @@ export class EditingUnitRow {
     unit = this.unit;
     unit.unit = this.unitText;
     unit.name = this.name;
+    unit.sourceValue = +this.sourceValue;
+    unit.targetValue = +this.targetValue;
 
     return unit;
   }

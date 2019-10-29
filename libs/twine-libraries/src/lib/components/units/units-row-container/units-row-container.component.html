@@ -85,6 +85,6 @@
     </div>
   </div>
 </div>
-<hcworkspace-units-row-expanded *ngIf="units?.isExpanded"></hcworkspace-units-row-expanded>
+<hcworkspace-units-row-expanded *ngIf="units?.isExpanded" [unit]="units" (onConversionValues)="applyNameChanges($event)"></hcworkspace-units-row-expanded>
 <bs-simple-modal #truncateMaximumAliasChar [id]="'truncateMaximumAliasChar'+units?.unit?.id " (okClicked)="confirmOk()">
 </bs-simple-modal>

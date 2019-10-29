@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
+import { EditingUnitRow } from 'apps/twineui/src/app/viewModel/unit';
 
 @Component({
   selector: 'hcworkspace-units-row-expanded',
@@ -7,16 +8,23 @@ import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
   styleUrls: ['./units-row-expanded.component.scss']
 })
 export class UnitsRowExpandedComponent implements OnInit {
+  @Input('unit') set setUnit(value: EditingUnitRow) {
+    if (value != null) {
+      this.unit = value;
+      this.convertDisableValue.setInitialValue(value.unitText);
+    }
+  }
+  @Output() onConversionValues = new EventEmitter<any>();
+
+  public convertDisableValue = new TextInputLogic();
+  unit: EditingUnitRow;
   isExpanded: boolean = true;
-  public convertfromName = new TextInputLogic();
-  public convertToName = new TextInputLogic();
-  public convertDisableValue = new TextInputLogic()
 
   constructor() {}
 
-  ngOnInit() {
-    this.convertfromName.setInitialValue('1');
-    this.convertToName.setInitialValue('1');
-    this.convertDisableValue.setInitialValue('Unit');
+  ngOnInit() {}
+
+  updateConversionValues() {
+    this.onConversionValues.emit();
   }
 }
