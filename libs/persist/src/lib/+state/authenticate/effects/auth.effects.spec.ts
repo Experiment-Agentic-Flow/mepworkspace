@@ -7,12 +7,12 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NxModule } from '@nrwl/nx';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { CredentialService } from '../../../authenticate/services/credential.service';
 import { Logout, GetSession, SessionAcquired, AuthenticateMcaaToken } from '../actions/actions';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 import { CookieService } from 'ngx-cookie-service';
 import { FeatureFlagSuccess } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
+import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
@@ -104,7 +104,7 @@ describe('Auth Effects', () => {
                 AuthEffects,
                 DataPersistence,
                 provideMockStore({ initialState }),
-                { provide: CredentialService, useFactory: () => credentialService },
+                { provide: MepCredentialService, useFactory: () => credentialService },
                 { provide: McaaAuthService, useValue: mockMcaaAuthService },
                 { provide: CookieService, useValue: {} },
                 { provide: LicenseFacade, useValue: {} },      
@@ -118,7 +118,7 @@ describe('Auth Effects', () => {
 
         it('should log out', () => {
             actions$ = of(new Logout('payload'));
-            const credServiceStub = TestBed.get(CredentialService);
+            const credServiceStub = TestBed.get(MepCredentialService);
             const logoutSpy = spyOn(credServiceStub, 'logout').and.callFake(() => of(true));
             const emissions = [];
             
@@ -135,7 +135,7 @@ describe('Auth Effects', () => {
     describe('getSession$ (AuthActionTypes.GetSession action)', () => {
         it('should get a sessions', () => {
             actions$ = of(new GetSession());
-            const credServiceStub = TestBed.get(CredentialService);
+            const credServiceStub = TestBed.get(MepCredentialService);
             const isSessionValidSpy = spyOn(credServiceStub, 'isSessionValid').and.callFake((x) => of(true));
             const emissions = [];
 

@@ -43,30 +43,32 @@
             </section-header>
             <div class="row chip-panels" style="margin-top: 20px">
               <div class="col-6 pr-3">
-                <chip-panel #panelWbsTypes id="panelWbsTypes" 
+                <chip-panel #panelWbsTypes id="panelWbsTypes"
                   [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
                   addButtonTitle="+ Add WBS" i18n-addButtonTitle="+ Add WBS@@CostLibraryComponent_Labels_AddWbsType"
                   [itemsSource]="getChipWbsTypes()"
                   (onSelect)="onSelectWbsType($event)">
                   <!-- Add new wbs type editor -->
-                  <simple-text-input-with-auto-suggest-options #panelWbsTypesEditor id="panelWbsTypes-editor"                    
+                </chip-panel>
+                <div style="width: 200px">
+                  <simple-text-input-with-auto-suggest-options #panelWbsTypesEditor id="panelWbsTypes-editor"
                     *ngIf="panelWbsTypes.isAdding" 
                     (init)="panelWbsTypesEditor.focus()"
                     [getSuggestions]="getAddWbsTypeSuggestions.bind(this)"
                     [formatter]="wbsTypeToStringFormatter"
                     (optionSelected)="onWbsTypeAdd($event)"
                     isFloating="true">
-                  </simple-text-input-with-auto-suggest-options>                
-                </chip-panel>
-              </div>              
+                  </simple-text-input-with-auto-suggest-options>
+                </div>
+              </div>
               <div class="col-6 pl-3" *ngIf="hasCostCenters">
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
                 <chip-panel #panelCostCenters id="panelCostCenters" 
                   [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
                   addButtonTitle="+ Add Cost Center" i18n-addButtonTitle="+ Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
-                  [itemsSource]="library.costCenters"
+                  [itemsSource]="getChipCostCenters()"
                   (onSelect)="onSelectCostCenter($event)">
                   <!-- Notice [] for id and restoreFocusOnError, where the latter gives up focus for other inputs -->
                   <text-input #panelCostCentersEditor [id]="'panelCostCenters-editor'" 
@@ -95,8 +97,9 @@
             </items-container>
           </div> 
         </div>
-        <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;">
-          <cost-library-settings [library]="library" (libraryUpdated)="onLibraryUpdated($event)" (costCenterRemoved)="removeCostCenter($event)"
+        <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;"
+          (close)="clSettings.onPanelClose()">
+          <cost-library-settings #clSettings [library]="library" (libraryUpdated)="onLibraryUpdated($event)" (costCenterRemoved)="removeCostCenter($event)"
             (wbsTypeRemoved)="onRemoveWbsType($event)"></cost-library-settings>
         </side-panel>
       </div>
