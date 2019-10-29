@@ -40,7 +40,7 @@ export class AppPage {
     return element(by.tagName('dx-tree-view'));
   }
   getTreeViewItem() {
-    return element.all(by.className('dx-treeview-item'));
+    return element.all(by.className('dx-item dx-treeview-item'));
   }
   getSearchBox() {
     return element.all(by.className('dx-list-search'));
