@@ -20,7 +20,8 @@ describe('DataGridComponent', () => {
     setError: () => {},
     get error$() {
       return of();
-    }
+    },
+    getDataSource: () => {}
   };
   let contentDataFacade: ContentDataFacade;
   contentDataFacade = <any>{
@@ -180,6 +181,11 @@ describe('DataGridComponent', () => {
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+    component.dataGrid = <any>{
+      instance: {
+        pageIndex: jasmine.createSpy('pageIndex')
+      }
+    };
     component.firstInit = false;
     fixture.detectChanges();
 
@@ -187,6 +193,7 @@ describe('DataGridComponent', () => {
     fixture.detectChanges();
 
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
+    expect(component.dataGrid.instance.pageIndex).toHaveBeenCalledWith(0);
   });
 
   it('should display text "No results found" when results == null', () => {
@@ -198,6 +205,11 @@ describe('DataGridComponent', () => {
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+    component.dataGrid = <any>{
+      instance: {
+        pageIndex: jasmine.createSpy('pageIndex')
+      }
+    };
     component.firstInit = false;
     fixture.detectChanges();
 
@@ -205,6 +217,7 @@ describe('DataGridComponent', () => {
     fixture.detectChanges();
 
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
+    expect(component.dataGrid.instance.pageIndex).toHaveBeenCalledWith(0);
   });
 
   it('showGridSpinner$ should be initially false', () => {
@@ -216,6 +229,11 @@ describe('DataGridComponent', () => {
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+    component.dataGrid = <any>{
+      instance: {
+        pageIndex: jasmine.createSpy('pageIndex')
+      }
+    };
     component.firstInit = false;
     fixture.detectChanges();
 
@@ -223,6 +241,7 @@ describe('DataGridComponent', () => {
     fixture.detectChanges();
 
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(component.dataGrid.instance.pageIndex).toHaveBeenCalledWith(0);
   });
 
   it('gridSpinner$ should be hidden when an error happened when trying to get the search results', () => {
@@ -264,5 +283,26 @@ describe('DataGridComponent', () => {
     expect(showDetailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
     expect(showDetailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
     expect(showDetailsSpinnerSpy.calls.all()[2].args[0]).toEqual(false);
+  });
+
+  it('should getDataSource when there are search results', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'allContentData$').and.returnValue(of([<any>{tsiItemCode: '12'}, <any>{tsiItemCode: '13'}]));
+
+    const service = TestBed.get(ContentDataService);
+    const getDataSourceSpy = spyOn(service, 'getDataSource');
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    component.dataGrid = <any>{
+      instance: {
+        pageIndex: jasmine.createSpy('pageIndex')
+      }
+    };
+    component.firstInit = false;
+    fixture.detectChanges();
+
+    expect(getDataSourceSpy).toHaveBeenCalledWith([<any>{tsiItemCode: '12'}, <any>{tsiItemCode: '13'}]);
+    expect(component.dataGrid.instance.pageIndex).toHaveBeenCalledWith(0);
   });
 });
