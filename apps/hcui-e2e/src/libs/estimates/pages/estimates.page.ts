@@ -1,7 +1,9 @@
-import { browser, by, protractor, ElementFinder } from 'protractor';
+import { browser, by, protractor, ElementFinder, ExpectedConditions } from 'protractor';
 import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
-import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
+import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
+import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 
 export class EstimatesPage {
     static pageUrl = browser.baseUrl + '/estimates';
@@ -21,6 +23,7 @@ export class EstimatesPage {
     getEstimateCardElement(estimateName) : ElementFinder { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getEstimateMenuLinkElement(estimateName){ return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName){ return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
+    getEditEstimateButtonElement(estimateName){ return this.getEstimateCardElement(estimateName).element(by.id('editEstimateKebabMenu'))}
     getImageElementDisplayedOnEstimateCard(estimateName){ return this.getEstimateCardElement(estimateName).element(by.css('img'))}
 
     async navigate() {
@@ -82,8 +85,8 @@ export class EstimatesPage {
         return (await this.getDisplayedEstimateNames()).length;
     }
 
-    clickEstimateMenuLink(estimateName) {
-        return this.getEstimateMenuLinkElement(estimateName).click();
+    async clickEstimateMenuLink(estimateName) {
+        await this.getEstimateMenuLinkElement(estimateName).click();
     }
 
     async inputTextInEstimateSearchBox(searchText, sendEnterKey: boolean = false) {

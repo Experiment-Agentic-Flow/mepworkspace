@@ -4,8 +4,8 @@ import { Storage, AppState } from './+state/app.reducer';
 import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable } from 'rxjs';
-import { CredentialService } from '@hcworkspace/persist';
 import { Key } from 'wijmo/wijmo';
+import { CredentialService } from '@hcworkspace/persist';
 
 @Component({
   selector: 'twine-root',

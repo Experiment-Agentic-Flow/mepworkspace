@@ -263,17 +263,38 @@ export class WbsRowComponent {
         //save change to db
         let patch = new JsonPatch();
         if (bottomwbs.id) {
-            patch.add("workBreakdownIds/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
+            patch.add("workBreakDownIds/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
             //patch.replace("workBreakdownIds", { [bottomwbs.wbsType.code] : bottomwbs.id }); //add or update
+        } else {
+            patch.remove("workBreakDownIds/" + bottomwbs.wbsType.code);
         }
-        else
-            patch.remove("workBreakdownIds/" + bottomwbs.wbsType.code);
 
         this.itemUpdateSub = this.itemService.update(this.item.id, patch).subscribe(data => {
             let item = data;
 
             //success, so update the local wbs and view model
+            
+            //the assigned wbs
+            this.wbses[bottomlevel] = bottomwbs;
+            //update the view model
+            this.item.wbses[bottomwbs.wbsType.code] = bottomwbs;
 
+            //populate up the hierarchy
+            let popwbs = bottomwbs;
+            for (let wix = bottomlevel - 1; wix >= 0; wix--) {
+                let wt = this._wbstypes[wix];
+
+                if (popwbs.id) {
+                    popwbs = popwbs.parent;
+                } else {
+                    popwbs = this.createPlaceHolder(wt);
+                }
+
+                this.item.wbses[popwbs.wbsType.code] = popwbs;
+                this.wbses[wix] = popwbs;
+            }
+
+            /*
             //the wbs that was changed
             this.wbses[level] = wbs;
             //update the view model
@@ -317,6 +338,7 @@ export class WbsRowComponent {
                 this.item.wbses[popwbs.wbsType.code] = popwbs;
                 this.wbses[wix] = popwbs;
             }
+            */
         },
         error => {
             //let user know

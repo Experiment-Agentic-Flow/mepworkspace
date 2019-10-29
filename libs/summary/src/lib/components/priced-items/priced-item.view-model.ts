@@ -12,12 +12,14 @@ export class PricedItemViewModel {
   price;
   laborFactor;
   laborHours;
-  laborHoursManuallyChanged
+  laborHoursManuallyChanged;
   discountMultiplier;
-  discountMultiplierManuallyChanged
+  discountMultiplierManuallyChanged;
   netPrice;
   netPriceManuallyChanged;
   subProductName;
+  vendor;
+  vendorManuallyChanged;
 
   private pricedItems: PricedItem[] = [];
 
@@ -37,12 +39,14 @@ export class PricedItemViewModel {
       this.price = item.price;
       this.laborFactor = item.laborFactor;
       this.laborHours = item.laborHours;
-      this.laborHoursManuallyChanged = item.laborHoursManuallyChanged
+      this.laborHoursManuallyChanged = item.laborHoursManuallyChanged;
       this.discountMultiplier = item.discountMultiplier;
       this.discountMultiplierManuallyChanged = item.discountMultiplierManuallyChanged;
       this.netPrice = item.netPrice;
       this.netPriceManuallyChanged = item.netPriceManuallyChanged;
       this.subProductName = 'default'; //TODO: change this when subProductName is provided from takeOff
+      this.vendor = item.vendor;
+      this.vendorManuallyChanged = item.vendorManuallyChanged;
     }
 
     this.pricedItems.push(item);
