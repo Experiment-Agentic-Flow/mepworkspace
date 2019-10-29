@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
 import { AuthState, initialState } from "./reducers/auth.reducer";
-import { SessionToken } from "../../authenticate/model/sessionToken.model";
+import { SessionToken } from "@hcworkspace/mepauthenticate";
 
 const getAuthState = createFeatureSelector<AuthState>('auth');
 
@@ -37,6 +37,11 @@ const getAccessToken = createSelector(
 const isTrimbleAdmin = createSelector(
     getSessionToken,
     (token: SessionToken) => token  && token.roles.findIndex( x => x === 'theron-admin') !== -1 ? true : false
+)
+
+const isLogRocketEnabled = createSelector(
+    getSessionToken,
+    (token: SessionToken) => token  && token.roles.findIndex( x => x === 'rocketeer') !== -1 ? true : false
 )
 
 const expiration = createSelector(
@@ -86,5 +91,6 @@ export const authQuery = {
     validAuthentication,
     getUserName,
     getUserEmail,
-    getMcaaAuthDetails
+    getMcaaAuthDetails,
+    isLogRocketEnabled
 }

@@ -56,7 +56,7 @@
               "sourceMap": false,
               "extractCss": true,
               "namedChunks": false,
-              "aot": true,
+              "aot": false,
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true
@@ -643,35 +643,12 @@
             "dev": {
             },
             "stg": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/twineui/src/environments/environment.ts",
-                  "with": "apps/twineui/src/environments/environment.stg.ts"
-                },
-                {
-                  "replace": "apps/twineui/src/assets/environment.js",
-                  "with": "apps/twineui/src/assets/environment.stg.js"
-                }
-              ],
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true
             },
             "prod": {
               "fileReplacements": [
                 {
                   "replace": "apps/twineui/src/environments/environment.ts",
                   "with": "apps/twineui/src/environments/environment.prod.ts"
-                },
-                {
-                  "replace": "apps/twineui/src/assets/environment.js",
-                  "with": "apps/twineui/src/assets/environment.prod.js"
                 }
               ],
               "optimization": true,
@@ -1090,6 +1067,41 @@
       "schematics": {
         "@nrwl/angular:component": {
           "styleext": "scss"
+        }
+      }
+    },
+    "mepauthenticate": {
+      "projectType": "library",
+      "root": "libs/mepauthenticate",
+      "sourceRoot": "libs/mepauthenticate/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/mepauthenticate/tsconfig.lib.json",
+            "project": "libs/mepauthenticate/ng-package.json"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/mepauthenticate/src/test.ts",
+            "tsConfig": "libs/mepauthenticate/tsconfig.spec.json",
+            "karmaConfig": "libs/mepauthenticate/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/mepauthenticate/tsconfig.lib.json",
+              "libs/mepauthenticate/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
         }
       }
     }

@@ -65,7 +65,7 @@
   [closeOnOutsideClick]="false" [visible]="isDuplicateEstimatePopupVisible$ | async" id="popupDuplicateEstimate" [showCloseButton]="false">
   <div id="dupeEstimateContent" *dxTemplate="let data of 'content'">
     <dx-scroll-view [useNative]='false'>
-      <mep-dupestimate [model]="dupEstimateViewModel" (duplicateComplete)="onEstimateDuplicate($event)" (canceled)="onEstimateDuplicateCanceled()"></mep-dupestimate>
+      <mep-dupestimate *ngIf="isDuplicateEstimatePopupVisible$ | async" [model]="dupEstimateViewModel" (duplicateComplete)="onEstimateDuplicate($event)" (canceled)="onEstimateDuplicateCanceled()"></mep-dupestimate>
     </dx-scroll-view>
   </div>
 </dx-popup>
