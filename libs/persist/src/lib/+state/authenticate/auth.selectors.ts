@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
 import { AuthState, initialState } from "./reducers/auth.reducer";
-import { SessionToken } from "../../authenticate/model/sessionToken.model";
+import { SessionToken } from "@hcworkspace/mepauthenticate";
 
 const getAuthState = createFeatureSelector<AuthState>('auth');
 
