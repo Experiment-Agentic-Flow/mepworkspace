@@ -67,19 +67,17 @@ export class ProductListComponent implements OnInit, OnDestroy {
    * Gets entities
    */
   getEntities() {
-    this.productsStore.dispatch(fromPSShellAction.initializeProducts());
-    this.filtersStore
-      .pipe(select(fromPSState.getFiltersState))
-      .subscribe(store => {
-        this.setCustomStore(
-          this.dataService,
-          store.selectedCategory ? [store.selectedCategory] : store.categories,
-          store.selectedManufacturers,
-          store.selectedDiameter,
-          store.searchedWord,
-          this.manufacturersList
-        );
-      });
+    this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
+      this.setCustomStore(
+        this.dataService,
+        store.selectedCategory ? [store.selectedCategory] : store.categories,
+        store.selectedManufacturers,
+        store.selectedDiameter,
+        store.searchedWord,
+        this.manufacturersList,
+        true
+      );
+    });
   }
 
   setCustomStore(
@@ -88,7 +86,8 @@ export class ProductListComponent implements OnInit, OnDestroy {
     selectedManufacturers: string[],
     selectedDiameter: number,
     searchedWord: string,
-    manufacturersList: Manufacturer[]
+    manufacturersList: Manufacturer[],
+    resetPage: boolean = false
   ) {
     this.customStore = new CustomStore({
       load() {
@@ -97,10 +96,12 @@ export class ProductListComponent implements OnInit, OnDestroy {
             selectedCategory,
             selectedManufacturers,
             selectedDiameter,
-            searchedWord
+            searchedWord,
+            resetPage
           )
           .toPromise()
           .then(productsQueryResults => {
+            resetPage = false;
             const entities = new Array<Product>();
             let data;
             data = productsQueryResults.data;

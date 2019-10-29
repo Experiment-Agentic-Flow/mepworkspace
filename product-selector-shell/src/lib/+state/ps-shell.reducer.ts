@@ -193,6 +193,20 @@ export const getManufacturers = createSelector(
 );
 
 /**
+ * manufacturers selector
+ */
+export const getFilters = createSelector(
+  getFiltersState,
+  (state: FiltersState) => ({
+    selectedCategory: state.selectedCategory,
+    selectedDiameter: state.selectedDiameter,
+    selectedManufacturers: state.selectedManufacturers,
+    searchedWord: state.searchedWord,
+    categories: state.categories
+  })
+);
+
+/**
  * diameters selector
  */
 export const getDiameters = createSelector(
