@@ -21,7 +21,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
 
   activeDrawing = null;
-  activeDrawing$ = this.drawingsFacade.selectedDrawing$;
+  activeDrawing$;
 
   activeEstimate = null;
   activeCommand = null;
@@ -45,7 +45,19 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     private router: Router,
     private ticksheetService: TicksheetService,
     private picklistFacade: PicklistsFacade,
-    @Inject(LOCALE_ID) public locale: string) { }
+    @Inject(LOCALE_ID) public locale: string) {
+
+      this.activeDrawing$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.estimatesFacade.selectedPhysicalDrawing$]).pipe(
+        takeWhile(() => this.alive),     
+        map(([selectedDrawing, selectedPhysicalDrawing]) => {
+          if (selectedPhysicalDrawing) {
+            drawingsFacade.clearSelectedDrawing();
+           return selectedPhysicalDrawing;
+          }
+         
+          return selectedDrawing;
+        }));
+     }
 
   ngOnInit() {
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
@@ -59,17 +71,18 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 
   private streamDrawingSelected() {
     combineLatest([this.drawingsFacade.selectedDrawing$, this.estimatesFacade.selectedPhysicalDrawing$]).pipe(
-      takeWhile(() => this.alive) ,     
+      takeWhile(() => this.alive),     
       map(([selectedDrawing, selectedPhysicalDrawing]) => {
-        if (selectedDrawing) {
-          this.activeDrawing = selectedDrawing;
-          this.takeoffFacade.unloadTakeoff();
-          this.takeoffFacade.loadAll(selectedDrawing.id);
-        }
-        else if (selectedPhysicalDrawing) {
+
+        if (selectedPhysicalDrawing) {
           this.activeDrawing = selectedPhysicalDrawing;
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedPhysicalDrawing.id);
+        }
+        else if (selectedDrawing) {
+          this.activeDrawing = selectedDrawing;
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedDrawing.id);
         }
         else {
           this.takeoffFacade.unloadTakeoff();
