@@ -22,7 +22,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   hasPhysicalDrawings$: Observable<boolean>;
   physicalDrawings$: Observable<any[]>;
   sortedDigitalDrawings$: Observable<Drawing[]>;
-  selectedId$ = this.drawingsFacade.selectedId$;
+  selectedId$;
   loadDrawingsBusy$: Observable<boolean>;
   showManageDrawings$ = new BehaviorSubject(false);
   featureFlags$: Observable<any>;
@@ -38,6 +38,11 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) {
     
+    this.selectedId$ = combineLatest([this.drawingsFacade.selectedId$, this.stateService.selectedPhysicalDrawingId$]).pipe(
+      takeWhile(() => this.alive),
+      map(([selectedDrawingId, selectedPhysicalDrawingId]) => {
+        return selectedPhysicalDrawingId || selectedDrawingId;
+      }));
   }
 
   get headers$(): Observable<{ Authorization: string }> {
@@ -61,6 +66,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
       this.physicalDrawings$ = combineLatest([this.stateService.physicalDrawings$, this.stateService.selectedPhysicalDrawing$]).pipe(       
         map(([physicalDrawings, selectedPhysicalDrawing]) => {
           if (physicalDrawings && physicalDrawings.length > 0){
+            
             if (!selectedPhysicalDrawing) { 
               this.stateService.selectPhysicalDrawing(physicalDrawings[0].id); 
             }  
@@ -126,6 +132,14 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   cancelPhysicalDrawings() {
     this.showManageDrawings$.next(false);
+  }
+
+  onPhysicalDrawingChanged(event) {
+    if (event) {
+      this.popupVisible = false;
+      this.stateService.selectPhysicalDrawing(event.id);
+      this.onDrawingSelected(event);
+    }
   }
 
   onDrawingChanged(event) {
