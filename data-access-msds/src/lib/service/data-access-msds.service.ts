@@ -280,21 +280,6 @@ export class DataAccessMsdsService {
     // tslint:disable-next-line: semicolon
   };
 
-  // /**
-  //  * Gets data from MS DS
-  //  * @returns collection list
-  //  */
-  // getProductList(
-  //   categories: string[],
-  //   manufacturers: string[],
-  //   diameter: number,
-  //   searchedWord: string
-  // ): Observable<any> {
-  //   return this.getBatchData(
-  //     this.productsUrl(manufacturers, categories, diameter, searchedWord)
-  //   );
-  // }
-
   /**
    * Gets data from MS DS
    * @returns collection list
@@ -303,9 +288,10 @@ export class DataAccessMsdsService {
     categories: string[],
     manufacturers: string[],
     diameter: number,
-    searchedWord: string
+    searchedWord: string,
+    resetPage: boolean = false
   ): Observable<any> {
-    let obs = this.batchGetOnePage(this.getOnePage, {
+    const products$ = this.batchGetOnePage(this.getOnePage, {
       url: this.productsUrl(manufacturers, categories, diameter, searchedWord),
       http: this.httpClient,
       pageToken: false,
@@ -315,8 +301,12 @@ export class DataAccessMsdsService {
         data: batch.data
       }))
     );
-    this.currentPage++;
-    return obs;
+    if (resetPage) {
+      this.currentPage = 1;
+    } else {
+      this.currentPage++;
+    }
+    return products$;
   }
 
   getDiameters(
