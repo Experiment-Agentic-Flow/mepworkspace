@@ -441,7 +441,6 @@ describe('Element Selector Advanced', async () => {
     const clearButton = await browser.findElements(by.className(dxIcon));
 
     await clearButton[3].click();
-    await browser.sleep(defaultTime);
 
     expect(
       await page
@@ -458,7 +457,6 @@ describe('Element Selector Advanced', async () => {
     await page.selectManufacturer(1);
     await browser.sleep(defaultTime);
     await page.getSearchSelectBoxByID(0).click();
-    await browser.sleep(defaultTime);
     const numberOfItemsBeforeSearch = await page
       .getSelectablePropertiesById(0)
       .all(by.className(dxListItem))
@@ -496,7 +494,6 @@ describe('Element Selector Advanced', async () => {
 
   it('Check if when a node from manufacturer tree is selected there are leaves', async () => {
     await page.selectManufacturer(0);
-    await browser.sleep(defaultTime);
     expect(
       await element
         .all(by.className(treeviewLeaf))
