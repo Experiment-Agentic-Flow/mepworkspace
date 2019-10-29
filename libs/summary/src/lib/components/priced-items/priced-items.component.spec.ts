@@ -1151,32 +1151,12 @@ describe('Priced items component', () => {
 
     it('should unsubscribe when the component is destroyed',async () => {
 
-      //const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-      
-      //summaryFacade.summary$ = hot('ab', { a: { id: 'summary-1' }, b: { id: 'summary-1' } });
-
-      
-      //const subscribe = summaryFacade.summary$.subscribe;
-
-      // intercept call to summaryFacade.summary$ subscribe and return our own subscription rather than the private subscription in the component
-      // const summarySpy = spyOn(summaryFacade.summary$, 'subscribe').and.callFake(next => {
-      //   console.log('summary facade subscribe');
-      //   const sub = subscribe.call(summaryFacade.summary$, next);
-       
-      //   return sub;
-      // });
-
       // instantiate the component but don't render the component UI yet as we have a second subscription to summary$ which means that the subscription returned above gets replaced
       const fixture = TestBed.createComponent(PricedItemsComponent);
-
-      // reset the spy so when we render the component UI the un-intercepted version of the subscribe method is called and we can preserve our subscription to make sure it gets unsubscribed
-      //summarySpy.and.callThrough();
-      
       const subject = fixture.componentInstance;
       subject.alive;
-      // 
+    
       fixture.detectChanges();
-      
       subject.ngOnDestroy();
 
       expect(subject.alive).toEqual(false)
