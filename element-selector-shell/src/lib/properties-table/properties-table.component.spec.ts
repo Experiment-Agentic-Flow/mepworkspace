@@ -19,7 +19,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { SharedLoadingScreenModule } from 'libs/shared/loading-screen/src/lib/shared-loading-screen.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { MeasureUnit, keyCodes } from '@contentselectorworkspacenew/es/util';
+import { MeasureUnit, keyCodes, emptyString, noProductLinesMessage, noResults, noDataToDisplay } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
@@ -111,7 +111,7 @@ describe('PropertiesTableComponent', () => {
           (component as any).storeSelectableProperties,
           'pipe'
         ).and.returnValue(of(state));
-        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => { });
         component.selectedProductLineId = selectedProductLineId;
         const spyWarning = spyOn(errorService, 'noDataError');
         const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
@@ -197,19 +197,19 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [true, false, false, PropertiesTableComponentMocks.emptyString],
+      [true, false, false, emptyString],
       [
         false,
         false,
         false,
-        PropertiesTableComponentMocks.noProductLineSelectedMessage
+        noProductLinesMessage
       ],
-      [false, true, true, PropertiesTableComponentMocks.noResultMessage],
+      [false, true, true, noResults],
       [
         false,
         true,
         false,
-        PropertiesTableComponentMocks.noDataToDisplayMesssage
+        noDataToDisplay
       ]
     )
     .it(
@@ -420,7 +420,7 @@ describe('PropertiesTableComponent', () => {
           }
         },
         {
-          getElementsByClassName(name: string) {}
+          getElementsByClassName(name: string) { }
         },
         1,
         document.createElement('div')
@@ -453,7 +453,7 @@ describe('PropertiesTableComponent', () => {
         if (elementsReturned) {
           spyOn(elementsReturned, 'item').and.returnValue(element);
           if (element) {
-            spyOn(element.classList, 'remove').and.callFake(() => {});
+            spyOn(element.classList, 'remove').and.callFake(() => { });
           }
         }
 
