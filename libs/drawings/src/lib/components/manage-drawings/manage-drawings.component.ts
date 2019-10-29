@@ -31,6 +31,9 @@ export class ManageDrawingsComponent {
     this.physicalDrawings$ = this.stateService.physicalDrawings$;
     this.showBusy$ = this.selectedEstimateLoaded$.pipe(map(v => !v));
     this.dataSource$ = combineLatest(this.selectedEstimateLoaded$, this.physicalDrawings$).pipe(map(([estimateLoaded, physicalDrawings]) => {
+      
+      
+      
       return estimateLoaded ? [...physicalDrawings] : [];
     }));
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe(value => this.selectedEstimateId.next(value));
