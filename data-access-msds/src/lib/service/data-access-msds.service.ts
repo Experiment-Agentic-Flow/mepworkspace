@@ -37,6 +37,8 @@ export class DataAccessMsdsService {
   private readonly nameAttr = 'name';
   private readonly manufacturerAttr = 'manufacturer';
 
+  private currentPage = 1;
+
   /**
    * Base url of  msds service
    */
@@ -55,13 +57,13 @@ export class DataAccessMsdsService {
   private readonly manufacturerUrl = (
     baseUrl: string
   ) => `${baseUrl}ManufacturerCollections/list?CurrentPage=
-                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`
+                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Product line url of msds service
    */
   private readonly productLineUrl = (baseUrl: string) =>
-    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`
+    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Sheet url of msds service
@@ -225,10 +227,9 @@ export class DataAccessMsdsService {
     diameter: number,
     searchedWord: string,
     currentPage = this.firstPage,
-    itemsOnPage = this.maxStep
+    itemsOnPage = 15
   ) => {
     let filters = this.stringEmpty;
-
     // set diameter filter
     if (diameter) {
       filters += `attributeSets.catalogArticle.data.Diameter1=${diameter}&&`;
@@ -267,6 +268,7 @@ export class DataAccessMsdsService {
       // trim the last ',' from searchTerm
       searchTerm = searchTerm.substring(0, searchTerm.length - 1);
     }
+    currentPage = this.currentPage;
     if (filters) {
       return (
         `${this.baseUrl}ComponentCollections/list?CurrentPage=${currentPage}&&ItemsOnPage=${itemsOnPage}&&Filters=` +
@@ -278,19 +280,43 @@ export class DataAccessMsdsService {
     // tslint:disable-next-line: semicolon
   };
 
+  // /**
+  //  * Gets data from MS DS
+  //  * @returns collection list
+  //  */
+  // getProductList(
+  //   categories: string[],
+  //   manufacturers: string[],
+  //   diameter: number,
+  //   searchedWord: string
+  // ): Observable<any> {
+  //   return this.getBatchData(
+  //     this.productsUrl(manufacturers, categories, diameter, searchedWord)
+  //   );
+  // }
+
   /**
    * Gets data from MS DS
    * @returns collection list
    */
-  getProductList(
+  getProductListWithPagination(
     categories: string[],
     manufacturers: string[],
     diameter: number,
     searchedWord: string
   ): Observable<any> {
-    return this.getBatchData(
-      this.productsUrl(manufacturers, categories, diameter, searchedWord)
+    let obs = this.batchGetOnePage(this.getOnePage, {
+      url: this.productsUrl(manufacturers, categories, diameter, searchedWord),
+      http: this.httpClient,
+      pageToken: false,
+      pageNumber: this.currentPage
+    }).pipe(
+      map(batch => ({
+        data: batch.data
+      }))
     );
+    this.currentPage++;
+    return obs;
   }
 
   getDiameters(
@@ -402,11 +428,25 @@ export class DataAccessMsdsService {
   }
 
   /**
+   * Batchs get
+   * @param getter :any
+   * @param params :any
+   * @returns Observable<any>
+   */
+  private batchGetOnePage(getter: any, params: any): Observable<any> {
+    return getter(params).pipe(
+      concatMap((result: any) => {
+        return of(result);
+      })
+    );
+  }
+
+  /**
    * Gets one page
    * @param url, http, pageToken, pageNumber
    * @returns one page
    */
-  private getOnePage({ url, http, pageToken, pageNumber }): Observable<any> {
+  getOnePage({ url, http, pageToken, pageNumber }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
 
     url = url.replace(regex, `CurrentPage=${pageNumber}`);
@@ -422,7 +462,6 @@ export class DataAccessMsdsService {
             pageNumber: ++pageNumber
           }
         };
-
         return result;
       })
     );
