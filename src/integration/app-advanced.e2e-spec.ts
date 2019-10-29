@@ -38,7 +38,8 @@ describe('Element Selector Advanced', async () => {
   });
   beforeEach(async () => {
     await page.navigateTo();
-    browser.waitForAngular();
+    await browser.waitForAngular();
+    await browser.sleep(defaultTime);
   });
 
   // BUTTONS
