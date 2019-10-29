@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ViewChildren, QueryList, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ViewChildren, QueryList, ElementRef, AfterViewInit, AfterViewChecked } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
@@ -42,7 +42,7 @@ export const enum StepIndicators {
     '(document:keyup)': 'onKeyUp($event)'
   }
 })
-export class WbsCreateComponent implements OnInit {
+export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @ViewChildren('hierarchyLevelRef') hierarchyLevelRefs: QueryList<TextInputComponent>;
 
@@ -78,7 +78,7 @@ export class WbsCreateComponent implements OnInit {
     this.firstStep = 2;
     this.lastStep = 2;
     
-    this.step = this.firstStep;
+    this.setStep(this.firstStep);
 
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
@@ -91,6 +91,14 @@ export class WbsCreateComponent implements OnInit {
       this.name.validateKey = () => this.validateNameKey();
       this.name.validateBlur = () => this.validateNameBlur();
     }
+  }
+
+  ngAfterViewInit() {
+      this.initializePanelFocus();
+  }
+
+  ngAfterViewChecked() {
+      this.focusHelper.setFocusOnPendingId();
   }
 
   ngOnInit() {
@@ -153,13 +161,36 @@ export class WbsCreateComponent implements OnInit {
   }
 
   previous() {
-    if (this.step > this.firstStep)
-        --this.step;
+      this.setStep(this.step - 1);
   }
 
   next() {
-    if (this.step < this.lastStep)
-        ++this.step;
+      this.setStep(this.step + 1);
+  }
+
+  // set the the step value and then set the correct initial focus  
+  setStep(step: number) {
+      if (step < this.firstStep)
+          step = this.firstStep; // don't allow stepping before first step
+      else if (step > this.firstStep)
+          step = this.lastStep; // don't allow stepping after last step
+      
+      this.step = step;
+      this.initializePanelFocus();
+  }
+
+  initializePanelFocus(): void {
+      let focusId = "";
+      if (this.showingCreateFromOptions) {
+          focusId = "next-button"; // TODO: waiting for the dialog to support actual radio buttons or soemthing elese we can set focus on
+      } else if (this.showingDefineWbsHierarchy) {
+          focusId= "name";
+      } else if (this.showingRadioOptions) {
+          focusId = this.createHierarchyOfWbsTypes ? "hierarchical-wbs-types" : "single-wbs=types";
+      }
+
+      if (focusId)
+          this.focusHelper.requestFocusOnId(focusId);
   }
 
   createWbs() {
@@ -233,8 +264,7 @@ export class WbsCreateComponent implements OnInit {
               return StepIndicators.step3of3;
       }  
 
-    return StepIndicators.none;
-
+     return StepIndicators.none;
   }
   
   get showingPreviousButton(): boolean {
