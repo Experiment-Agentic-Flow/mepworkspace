@@ -1,4 +1,6 @@
-import { NgModule } from '@angular/core';
+import { IpaddressConfigService } from './config/services/ipaddress-config.service';
+import { IpaddressConfig } from './config/models/ipaddress-config';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -14,4 +16,16 @@ import * as fromIpaddress from './+state/ipaddress.reducer';
     EffectsModule.forFeature([IpaddressEffects])
   ]
 })
-export class IpaddressModule {}
+export class IpaddressModule {
+  public static forRoot(config: IpaddressConfig): ModuleWithProviders {
+    return {
+      ngModule: IpaddressModule,
+      providers: [
+        {
+          provide: IpaddressConfigService,
+          useValue: config
+        }
+      ]
+    };
+  }
+}

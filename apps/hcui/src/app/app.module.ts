@@ -51,6 +51,7 @@ import { MepAuthApi, MepauthenticateModule } from '@hcworkspace/mepauthenticate'
 import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
+import { ipaddressConfig } from './module-configs/ipaddressConfig';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
@@ -88,7 +89,7 @@ import { IpaddressModule } from '@hcworkspace/ipaddress';
     AuthenticateModule.forRoot(authConfig),
     LicenseModule,
     ContentDataModule,
-    IpaddressModule,
+    IpaddressModule.forRoot(ipaddressConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
     MepauthenticateModule.forRoot(mepAuthConfig),
