@@ -142,7 +142,7 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
 
     it('Test09 - ensure that when user clicks on to another page (Closeout, Takeoff, etc.) and return to Summary page, the indicator is no longer there', async () => {
         await secondaryNavigationPage.clickSystemsLink();
-        await browserWaitUntilElementIsClickable(systemsPage.takeoffButton, 120000);
+        await browserWaitUntilElementIsClickable(systemsPage.beginTakeoffButton, 120000);
         await secondaryNavigationPage.clickSummaryLink();
         await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 120000);
         await expect(pricedItemsPage.isGridCellHighlighted(0)).toBeFalsy();
