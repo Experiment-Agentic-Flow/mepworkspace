@@ -3,9 +3,9 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, protractor} from 'protractor';
+import { browser, protractor } from 'protractor';
 
-describe('Element Selector', async () => {
+describe('Element Selector Basic', async () => {
   let page: AppPage;
   let index = 0;
   const localhost = 'http://localhost:4200/';

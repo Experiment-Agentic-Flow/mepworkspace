@@ -5,9 +5,10 @@
 import { AppPage } from '../support/app.po';
 import { browser, protractor, by, element } from 'protractor';
 
-describe('Element Selector', async () => {
+describe('Element Selector Advanced', async () => {
   let page: AppPage;
   let index = 0;
+  const defaultTime = 1000;
   const disabledAttribute = 'ng-reflect-disabled';
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
@@ -358,12 +359,13 @@ describe('Element Selector', async () => {
     await page.selectManufacturer(0);
 
     await page.selectManufacturer(1);
+    await browser.sleep(defaultTime);
 
     for (index = 0; index < 3; index++) {
       await page.getSearchSelectBoxByID(index).click();
 
       await page.sendKeyEvent(wrongString);
-
+      await browser.sleep(defaultTime);
       expect(
         await page.getSearchSelectBoxByID(index).getAttribute(classAttribute)
       ).toContain(borderRedClass);
@@ -393,6 +395,7 @@ describe('Element Selector', async () => {
   it('Test if there is a single option in list after search and press enter to select that option it must be displayed in searchBox with font-weight bold', async () => {
     await page.selectManufacturer(0);
     await page.selectManufacturer(1);
+    await browser.sleep(defaultTime);
     await page.getSearchSelectBoxByID(0).click();
     await page.sendKeyEvent('F');
     await page.sendKeyEvent(protractor.Key.ENTER);
@@ -444,7 +447,7 @@ describe('Element Selector', async () => {
     await page.selectManufacturer(0);
 
     await page.selectManufacturer(1);
-
+    await browser.sleep(defaultTime);
     await page.getSearchSelectBoxByID(0).click();
     const numberOfItemsBeforeSearch = await page
       .getSelectablePropertiesById(0)
@@ -452,6 +455,7 @@ describe('Element Selector', async () => {
       .count();
     expect(numberOfItemsBeforeSearch).toBe(4);
     await page.sendKeyEvent('F');
+    await browser.sleep(defaultTime);
     const numberOfItemsAfterSearch = await page
       .getSelectablePropertiesById(0)
       .all(by.className(dxListItem))
@@ -467,6 +471,7 @@ describe('Element Selector', async () => {
   });
 
   it('Check if when opening the app the are two manufacturer displayed', async () => {
+    await browser.sleep(defaultTime);
     const numberOfProductLine = await element(
       by.className(treeviewNodeContainer)
     )
@@ -494,13 +499,14 @@ describe('Element Selector', async () => {
 
     await page.selectItem(2);
 
+    await browser.sleep(defaultTime);
     await page
       .getSearchBox()
       .get(0)
       .click();
 
     await page.sendKeyEvent('co');
-
+    await browser.sleep(defaultTime);
     const numberOfProductLine = await element
       .all(by.className(treeviewNodeContainer))
       .first()
