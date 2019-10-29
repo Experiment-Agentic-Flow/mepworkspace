@@ -80,7 +80,8 @@ const getCurrency = createSelector(
   getSelectedId,
   (estimates: Estimate[], id: string) => {
     const selectedEstimate = estimates.find(est => est['id'] === id);
-    return selectedEstimate.currency;
+
+    return selectedEstimate ? selectedEstimate.currency : undefined;
   }
 );
 
@@ -90,13 +91,14 @@ const getSelectedPhysicalDrawingId = createSelector(
 );
 
 const getSelectedPhysicalDrawing = createSelector(
+  getSelectedId,
   getSelectedEstimatePhysicalDrawings, 
-  getSelectedPhysicalDrawingId, (physicalDrawings, selectedPhysicalDrawingId) => {
+  getSelectedPhysicalDrawingId, (estimateId,physicalDrawings, selectedPhysicalDrawingId) => {
   if (physicalDrawings){
+    //No drawing not saved as in the future takeoff will be against the estimate when no drawing selected
     const result = physicalDrawings.find(it => it['id'] === selectedPhysicalDrawingId);
-    return result ? result : null;
+    return result ? result : {id: estimateId, name: "No Drawing"};
   }
-
     return null;
   }
 );
