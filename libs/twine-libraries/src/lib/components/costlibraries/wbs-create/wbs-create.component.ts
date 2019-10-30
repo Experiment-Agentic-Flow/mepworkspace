@@ -103,7 +103,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   ngOnInit() {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
-      var desArray = JSON.parse(JSON.stringify(result));
+      let desArray = JSON.parse(JSON.stringify(result));
       this.wbsTypes = desArray;
       this.createWbsName();
     });
@@ -197,13 +197,13 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     wbsTypeDto.name = this.name.value;
     wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
 
-    var wbsCreateCollection = [];
+    let wbsCreateCollection = [];
     wbsCreateCollection.push(wbsTypeDto);
 
     this.hierarchyLevelsDto = [];
 
     this.hierarchyLevels.forEach(hLevel => {
-      var hierarchyLevelDto = new HierarchyLevelDto();
+      let hierarchyLevelDto = new HierarchyLevelDto();
       hierarchyLevelDto.name = hLevel.name.value;
       hierarchyLevelDto.code = hierarchyLevelDto.name.toIdentifier();
 
@@ -220,7 +220,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     if (this.wbsTypes) {
       while (true) {
-        var existData = this.wbsTypes.find(x => x.name === this.defaultName.format(this.Id.toString()));
+        let existData = this.wbsTypes.find(x => x.name === this.defaultName.format(this.Id.toString()));
         if (!existData) {
           this.name.value = this.defaultName.format(this.Id.toString());
           return;
@@ -378,7 +378,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
 
     if (this.numberOfLevelsLogic.integerValue > this.hierarchyLevels.length) {
-      for (var ip = 1; ip <= this.numberOfLevelsLogic.integerValue - this.hierarchyLevels.length; ip + length) {
+      for (let ip = 1; ip <= this.numberOfLevelsLogic.integerValue - this.hierarchyLevels.length; ip + length) {
         let hierarchyLevel = this.createNewHierarchyLevel();
         let hierarchyLevelInUse = this.hierarchyLevels.any(
           p => p.name.value.toLowerCase() === hierarchyLevel.name.value.toLowerCase()
@@ -387,8 +387,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
         this.hierarchyLevels.push(hierarchyLevel);
       }
     } else {
-      var length = this.hierarchyLevels.length;
-      for (var ip = 1; ip <= length - this.numberOfLevelsLogic.integerValue; ip++) {
+      let length = this.hierarchyLevels.length;
+      for (let ip = 1; ip <= length - this.numberOfLevelsLogic.integerValue; ip++) {
         this.hierarchyLevels.pop();
       }
     }
