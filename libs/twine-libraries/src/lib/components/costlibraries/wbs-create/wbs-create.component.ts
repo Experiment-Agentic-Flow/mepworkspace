@@ -63,7 +63,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
   hierarchyLevels: HierarchyLevel[] = [];
-  hierarchyLevelsDto: HierarchyLevelDto[] = [];
   spinnerFocusOutCalled: boolean;
   
   // keep track of where in the wizard we are
@@ -200,17 +199,17 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     let wbsCreateCollection = [];
     wbsCreateCollection.push(wbsTypeDto);
 
-    this.hierarchyLevelsDto = [];
+    let dtos: WbsTypeDto[] = [];
 
     this.hierarchyLevels.forEach(hLevel => {
-      let hierarchyLevelDto = new HierarchyLevelDto();
-      hierarchyLevelDto.name = hLevel.name.value;
-      hierarchyLevelDto.code = hierarchyLevelDto.name.toIdentifier();
+      let dto = new WbsTypeDto();
+      dto.name = hLevel.name.value;
+      dto.code = dto.name.toIdentifier();
 
-      this.hierarchyLevelsDto.push(hierarchyLevelDto);
+      dtos.push(dto);
     });
 
-    this.hierarchyLevelsDto.forEach(h => wbsCreateCollection.push(h));
+    dtos.forEach(dto => wbsCreateCollection.push(dto));
 
     this.systemWbsesFacade.createWbs(wbsCreateCollection);
   }
@@ -553,9 +552,3 @@ export class HierarchyLevel {
   }
 }
 
-export class HierarchyLevelDto {
-  name: string;
-  id: number;
-  label: number;
-  code: string;
-}
