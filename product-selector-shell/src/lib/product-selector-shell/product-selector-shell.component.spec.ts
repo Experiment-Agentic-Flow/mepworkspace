@@ -18,6 +18,8 @@ import {
 } from 'devextreme-angular';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { using } from 'jasmine-test-cases';
 
 describe('ProductSelectorShellComponent', () => {
   let component: ProductSelectorShellComponent;
@@ -73,6 +75,22 @@ describe('ProductSelectorShellComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('check primary text button with value', () => {
+    UserConfig.trimbleId = 'test';
+
+    (component as any).setPrimaryButtonText();
+
+    expect(component.primaryButtonTextName).toEqual('edit');
+  });
+
+  it('check primary text button without value', () => {
+    UserConfig.trimbleId = null;
+
+    (component as any).setPrimaryButtonText();
+
+    expect(component.primaryButtonTextName).toEqual('place');
   });
 
   it('should use default language', () => {
