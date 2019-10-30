@@ -79,6 +79,10 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
           if (!selectedPhysicalDrawing) { 
             this.stateService.selectPhysicalDrawing(physicalDrawings[0].id); 
           }  
+          else{
+            this.stateService.selectPhysicalDrawing(selectedPhysicalDrawing.id); 
+          }
+
         }
         else{
           physicalDrawings = [];

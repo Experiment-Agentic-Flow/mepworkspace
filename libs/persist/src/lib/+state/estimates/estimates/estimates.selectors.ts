@@ -91,13 +91,12 @@ const getSelectedPhysicalDrawingId = createSelector(
 );
 
 const getSelectedPhysicalDrawing = createSelector(
-  getSelectedId,
   getSelectedEstimatePhysicalDrawings, 
-  getSelectedPhysicalDrawingId, (estimateId,physicalDrawings, selectedPhysicalDrawingId) => {
+  getSelectedPhysicalDrawingId, (physicalDrawings, selectedPhysicalDrawingId) => {
   if (physicalDrawings){
     //No drawing not saved as in the future takeoff will be against the estimate when no drawing selected
     const result = physicalDrawings.find(it => it['id'] === selectedPhysicalDrawingId);
-    return result ? result : {id: estimateId, name: "No Drawing"};
+    return result ? result : undefined;
   }
     return null;
   }
