@@ -502,6 +502,27 @@ describe('Element Selector Advanced', async () => {
     ).toBe(true);
   });
 
+  it('Check if filtering is working properly on tree', async () => {
+    await page.getFittingsFilter().click();
+    await browser.sleep(defaultTime);
+    await page.selectItem(2);
+
+    await browser.sleep(defaultTime);
+    await page
+      .getSearchBox()
+      .get(0)
+      .click();
+
+    await browser.sleep(defaultTime);
+    await page.sendKeyEvent('co');
+    const numberOfProductLine = await element
+      .all(by.className(treeviewNodeContainer))
+      .first()
+      .all(by.className(treeviewLeaf))
+      .count();
+    expect(numberOfProductLine).toBe(1);
+  });
+
   it('Check if there is a single possible match after search and press enter the available item will be selected', async () => {
     await page.getFittingsFilter().click();
 
@@ -585,32 +606,10 @@ describe('Element Selector Advanced', async () => {
     ).not.toContain(selectedTreeItem);
   });
 
-  it('Check if filtering is working properly on tree', async () => {
-    await page.getFittingsFilter().click();
-    await browser.sleep(defaultTime);
-    await page.selectItem(2);
-
-    await browser.sleep(defaultTime);
-    await page
-      .getSearchBox()
-      .get(0)
-      .click();
-
-    await browser.sleep(defaultTime);
-    await page.sendKeyEvent('co');
-    const numberOfProductLine = await element
-      .all(by.className(treeviewNodeContainer))
-      .first()
-      .all(by.className(treeviewLeaf))
-      .count();
-    expect(numberOfProductLine).toBe(1);
-  });
-
   it('Check if selected item has a font weight bold', async () => {
     await page.selectManufacturer(0);
 
     await page.selectManufacturer(1);
-    await browser.sleep(defaultTime);
 
     const inputElement = await page
       .getSearchBox()
@@ -621,5 +620,48 @@ describe('Element Selector Advanced', async () => {
       .get(0)
       .all(by.className(dxTexteditorInput));
     expect(await inputElement[0].getCssValue(fontWeightClass)).toBe('700');
+  });
+
+  // GENERAL FLOW
+  it('Test if when we select an item from last list there is a soft-selected item in the previous list and there are filtered items in the other lists', async () => {
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(1);
+
+    await page.selectItemFromPropiesTableList(dxListItem, 2, 7);
+
+    expect(
+      await page
+        .getSelectablePropertiesById(0)
+        .all(by.className(dxListItem))
+        .get(3)
+        .getAttribute(classAttribute)
+    ).toContain(stateDisabled);
+
+    expect(
+      await page
+        .getSelectablePropertiesById(1)
+        .all(by.className(itemContent))
+        .get(7)
+        .getAttribute(classAttribute)
+    ).toContain(softselection);
+  });
+
+  it('Test if you search for a disabled item', async () => {
+    await page.selectManufacturer(0);
+
+    await page.selectManufacturer(1);
+
+    await page.selectItemFromPropiesTableList(dxListItem, 0, 1);
+    await page.selectItemFromPropiesTableList(dxListItem, 1, 2);
+    await page.getSearchSelectBoxByID(2);
+    await page.sendKeyEvent('28');
+    expect(
+      await page
+        .getSelectablePropertiesById(2)
+        .all(by.className(dxListItem))
+        .get(1)
+        .getAttribute(classAttribute)
+    ).toContain(stateDisabled);
   });
 });
