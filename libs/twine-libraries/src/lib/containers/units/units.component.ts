@@ -53,11 +53,12 @@ export class UnitsComponent implements OnInit {
 
     this.unitTypesFacade.allUnittypes$.subscribe(allTypes => {
       if (allTypes) {
-        this.unitTypes = allTypes.map(dto => {
+        let unitTypes = allTypes.map(dto => {
           const unitType = new UnitTypeVM();
           unitType.loadFromDto(dto);
           return unitType;
         });
+        this.unitTypes = unitTypes.sort((a, b) => a.typeName.localeCompare(b.typeName));
       }
     });
 
@@ -83,8 +84,8 @@ export class UnitsComponent implements OnInit {
     if (!this.hasUnitError) {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
-      unit.unitTypeId = this.unitTypes.firstOrDefault(ut => ut.typeName == "Count").id;
-      unit.unitSystemId = this.unitSystems.firstOrDefault(us => us.systemName == "US Customary").id;
+      unit.unitTypeId = this.unitTypes.find(ut => ut.typeName == "Count").id;
+      unit.unitSystemId = this.unitSystems.find(us => us.systemName == "US Customary").id;
       let unitRow = EditingUnitRow.fromUnitVM(unit);
       unitRow.isExpanded = true;
       this.allUnits.push(unitRow);

@@ -1,6 +1,7 @@
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
+import { VendorView } from '../models/vendor.model';
 
 describe('Summary Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -9,6 +10,7 @@ describe('Summary Selectors', () => {
   let storeState: { [SUMMARY_FEATURE_KEY]: SummaryState};
 
   beforeEach(() => {
+ 
     const createPricedItem = (id: string, name = '') => ({
       id,
       name: name || `name-${id}`
@@ -78,5 +80,6 @@ describe('Summary Selectors', () => {
 
       expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summary);    
     });
+
   });
 });
