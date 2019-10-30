@@ -11,7 +11,7 @@ import { By } from "@angular/platform-browser";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
 import { hot } from "jasmine-marbles";
-import { EstimatesFacade, Currency } from "@hcworkspace/persist";
+import { EstimatesFacade, Currency, LicenseFacade } from "@hcworkspace/persist";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import * as helper from '@angular/common';
@@ -77,6 +77,12 @@ describe('Priced items component', () => {
       }
     }
 
+    const licenseFacadeStub = <any> {
+      get isUkLicenseFlag$() {
+        return of(false);
+      }
+    };
+
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
@@ -95,6 +101,7 @@ describe('Priced items component', () => {
         { provide: StateService, useValue: { userId$: of() } },
         { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -369,6 +376,34 @@ describe('Priced items component', () => {
         <any>{ location: 'before', template: 'groupPicker' }, { name: 'exportButton', template: 'exportButton' }])
     });
   });
+
+  it('formatPriceSummaryTotal, should format the price summary totals to two decimal places when the value is a whole number', () => {
+
+    // Arrange
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const eventData = { value: '100' }
+    // Act
+    const result = component.formatPriceSummaryTotal(eventData);
+
+    // Assert
+    expect(result).toEqual("100.00");
+  })
+
+  it('formatLaborSummaryTotal, should format the labour summary totals to two decimal places when the value is a whole number', () => {
+
+    // Arrange
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const eventData = { value: '100' }
+    // Act
+    const result = component.formatLaborSummaryTotal(eventData);
+
+    // Assert
+    expect(result).toEqual("100.000");
+  })
 
   describe('isWarningNecessary', () => {
     it('should return true if datafield is netPrice and cell value is undefined', () => {
@@ -1406,4 +1441,16 @@ describe('Priced items component', () => {
     expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
     expect(helper.getCurrencySymbol).toHaveBeenCalled();
   });
+
+  it('should set the countryCode ', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+
+    expect(licenseFacade.isUkLicenseFlag$).toBeDefined();
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.countryCode).toEqual("en-US");
+  })
 });

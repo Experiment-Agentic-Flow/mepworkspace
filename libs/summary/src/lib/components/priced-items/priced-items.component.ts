@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy, AfterViewInit } from "@angular/core";
-import { formatDate, getCurrencySymbol } from "@angular/common";
+import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -11,7 +11,7 @@ import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } fr
 import { DxDataGridComponent } from "devextreme-angular";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
-import { EstimatesFacade } from "@hcworkspace/persist";
+import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 
 interface GroupRowInfo {
   key: string[],
@@ -62,6 +62,7 @@ export class PricedItemsComponent implements  OnDestroy {
 
   currency$ = this.estimatesFacade.currency$;
   currencySymbol$: Observable<string>;
+  countryCode: string;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -81,7 +82,8 @@ export class PricedItemsComponent implements  OnDestroy {
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private itemTypeOrderService: PricedItemsOrderService,
-    private estimatesFacade: EstimatesFacade) {
+    private estimatesFacade: EstimatesFacade,
+    private licenseFacade: LicenseFacade) {
 
       this.summarySubscription = this.summaryFacade.summary$.pipe(
         skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
@@ -135,6 +137,14 @@ export class PricedItemsComponent implements  OnDestroy {
         return getCurrencySymbol(data.toString(),"narrow")
       }
     ));
+
+    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(isUKLicense => {
+      if (isUKLicense) {
+        this.countryCode = "en-GB";
+      } else {
+        this.countryCode = "en-US";
+      }
+    });
   }
 
 
@@ -202,13 +212,12 @@ export class PricedItemsComponent implements  OnDestroy {
     this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
   }
 
-  //TO DO when the translation will be applied
   formatPriceSummaryTotal = (e) => {
-   // return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.2-2');
+    return formatNumber(parseFloat(e.value),this.countryCode, '1.2-2');
   }
 
   formatLaborSummaryTotal = (e) => {
-   // return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.3-3');
+    return formatNumber(parseFloat(e.value), this.countryCode, '1.3-3');
   }
 
 
