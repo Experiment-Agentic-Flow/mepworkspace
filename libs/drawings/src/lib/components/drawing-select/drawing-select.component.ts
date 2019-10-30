@@ -38,13 +38,15 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) {
     
-    this.selectedId$ = combineLatest([this.drawingsFacade.selectedId$, this.stateService.selectedPhysicalDrawingId$, this.drawingsFacade.allDrawings$]).pipe(
+    this.selectedId$ = combineLatest([
+      this.drawingsFacade.selectedId$, this.stateService.selectedPhysicalDrawingId$, this.drawingsFacade.allDrawings$,this.stateService.selectedEstimateId$
+    ]).pipe(
       takeWhile(() => this.alive),
-      map(([selectedDrawingId, selectedPhysicalDrawingId, allDrawings]) => {
+      map(([selectedDrawingId, selectedPhysicalDrawingId, allDrawings, estimateId]) => {
         if (allDrawings.length > 1){
           return selectedDrawingId;
         }
-        return selectedPhysicalDrawingId || selectedDrawingId;
+        return selectedPhysicalDrawingId || estimateId;
       }));
   }
 
@@ -76,13 +78,10 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
               name: "No Drawing"
             });
           }
+
           if (!selectedPhysicalDrawing) { 
             this.stateService.selectPhysicalDrawing(physicalDrawings[0].id); 
           }  
-          else{
-            this.stateService.selectPhysicalDrawing(selectedPhysicalDrawing.id); 
-          }
-
         }
         else{
           physicalDrawings = [];
