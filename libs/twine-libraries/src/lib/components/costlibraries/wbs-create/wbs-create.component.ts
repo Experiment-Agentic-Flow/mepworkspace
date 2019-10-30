@@ -327,8 +327,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       hierarchy.name.value = 'Level ' + (hierarchy.index + 1);
       hierarchy.label = 'Hierarchy Level ' + (hierarchy.index + 1);
       hierarchy.code = 'code' + (hierarchy.index + 1);
-      hierarchy.name.validateKey = () => this.validateHierarchyLevel(hierarchy.index);
-      hierarchy.name.validateBlur = () => this.validateHierarchyLevel(hierarchy.index);
+      hierarchy.name.validateKey = () => this.validateHierarchyLevel(hierarchy.index, true);
+      hierarchy.name.validateBlur = () => this.validateHierarchyLevel(hierarchy.index, false);
       
       return hierarchy;
   }
@@ -478,7 +478,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     return true;
   }
 
-  validateHierarchyLevel(index: number): boolean {
+  validateHierarchyLevel(index: number, onKey: boolean): boolean {
     this.hierarchyLevels
       .filter(hl => !hl.name.hasError || hl.name.errorCode == 'FieldDataError_FieldMustBeFewerChars')
       .forEach(hl => {
@@ -507,14 +507,16 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
         if (hl && !hl.name.hasError) {
           if (hls.filter(hl => hl.name.hasError).length < hls.length - 1) {
-            hl.name.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+            if ( ! onKey)
+              hl.name.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
           }
         } else {
           if (hls.filter(hl => hl.name.hasError).length == hls.length) {
             hls[0].name.errorCode = '';
             let i = 0;
             for (i = 1; i < hls.length; i++) {
-              hls[i].name.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+              if ( ! onKey)
+                hls[i].name.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
             }
           }
         }
