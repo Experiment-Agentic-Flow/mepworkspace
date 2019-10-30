@@ -21,7 +21,7 @@ describe('Element Selector Basic', async () => {
   });
   beforeEach(async () => {
     await page.navigateTo();
-    browser.waitForAngular();
+    await browser.waitForAngular();
   });
 
   // GENERAL
@@ -57,44 +57,44 @@ describe('Element Selector Basic', async () => {
     await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
 
-    expect(page.getFittingsFilter().getAttribute(classAttribute)).toContain(
-      dxStateFocused
-    );
-
-    await browser.driver.sleep(sleepTime);
-    await page.sendKeyEvent(protractor.Key.TAB);
-
-    expect(page.selectSearchBox(0)).toContain(dxStateFocused);
-
-    await browser.driver.sleep(sleepTime);
-    await page.sendKeyEvent(protractor.Key.TAB);
-
-    expect(page.getTreeView().getAttribute(classAttribute)).toContain(
-      dxStateFocused
-    );
-
-    await browser.driver.sleep(sleepTime);
-    await page.sendKeyEvent(protractor.Key.TAB);
-
-    expect(page.selectSearchBox(1)).toContain(dxStateFocused);
-
-    await browser.driver.sleep(sleepTime);
-    await page.sendKeyEvent(protractor.Key.TAB);
-
     expect(
-      page.getSelectablePropertiesById(0).getAttribute(classAttribute)
+      await page.getFittingsFilter().getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
 
-    expect(page.selectSearchBox(2)).toContain(dxStateFocused);
+    expect(await page.selectSearchBox(0)).toContain(dxStateFocused);
+
+    await browser.driver.sleep(sleepTime);
+    await page.sendKeyEvent(protractor.Key.TAB);
+
+    expect(await page.getTreeView().getAttribute(classAttribute)).toContain(
+      dxStateFocused
+    );
+
+    await browser.driver.sleep(sleepTime);
+    await page.sendKeyEvent(protractor.Key.TAB);
+
+    expect(await page.selectSearchBox(1)).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(
-      page.getSelectablePropertiesById(1).getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(0).getAttribute(classAttribute)
+    ).toContain(dxStateFocused);
+
+    await browser.driver.sleep(sleepTime);
+    await page.sendKeyEvent(protractor.Key.TAB);
+
+    expect(await page.selectSearchBox(2)).toContain(dxStateFocused);
+
+    await browser.driver.sleep(sleepTime);
+    await page.sendKeyEvent(protractor.Key.TAB);
+
+    expect(
+      await page.getSelectablePropertiesById(1).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
@@ -106,20 +106,20 @@ describe('Element Selector Basic', async () => {
     await page.sendKeyEvent(protractor.Key.TAB);
 
     expect(
-      page.getSelectablePropertiesById(2).getAttribute(classAttribute)
+      await page.getSelectablePropertiesById(2).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
     await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
 
-    expect(page.getPlaceButton().getAttribute(classAttribute)).toContain(
+    expect(await page.getPlaceButton().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
 
     await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
 
-    expect(page.getCancelButton().getAttribute(classAttribute)).toContain(
+    expect(await page.getCancelButton().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
     await browser.driver.sleep(sleepTime);
