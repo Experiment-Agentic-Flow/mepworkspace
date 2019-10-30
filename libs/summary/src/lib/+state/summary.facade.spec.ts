@@ -10,7 +10,8 @@ import {
   UpdateSelectedPricedItems,
   BulkUpdatePricedItemDiscountMultiplier, 
   SaveSummary, 
-  ApplyPricingUpdate } from './summary.actions';
+  ApplyPricingUpdate, 
+  UpdatePricedItemVendor} from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 import { cold } from 'jasmine-marbles';
 
@@ -199,4 +200,16 @@ describe('SummaryFacade', () => {
 
     expect(store.dispatch).toHaveBeenCalledWith(new ApplyPricingUpdate());
   });
+
+  it('updatePricedItemVendor should dispatch an UpdatePricedItemVendor action', () => {
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.updatePricedItemVendor(['id'], "Sears");
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemVendor({ ids: ['id'], vendor: "Sears"}));
+  });
+
 });

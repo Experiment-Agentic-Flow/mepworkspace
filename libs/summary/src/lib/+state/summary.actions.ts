@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { VendorView } from '../models/vendor.model';
 
 export enum SummaryActionTypes {
   LoadSummary = '[Summary] Load',
@@ -10,6 +11,7 @@ export enum SummaryActionTypes {
   UpdatePricedItemNetPrice = '[Summary] Update Priced Item Net Price',
   UpdatePricedItemLaborHours = '[Summary] Update Priced Item Labor Hours',
   UpdateSelectedPricedItems = '[Summary] Update Selected Priced Items',
+  UpdatePricedItemVendor = '[Summary] Update Priced Items Vendor',
   SaveSummary = '[Summary] Save',
   SummarySaved = '[Summary] Saved',
   SummarySaveError = '[Summary] Save Error',
@@ -62,6 +64,12 @@ export class UpdatePricedItemNetPrice implements Action {
   constructor(public payload: { ids: string[], netPrice: number }) { }
 }
 
+export class UpdatePricedItemVendor implements Action {
+  readonly type = SummaryActionTypes.UpdatePricedItemVendor;
+  constructor(public payload: { ids: string[], vendor: string }) { }
+}
+
+
 export class UpdatePricedItemLaborHours implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemLaborHours;
   constructor(public payload: { ids: string[], laborHours: number }) { }
@@ -87,9 +95,10 @@ export class ApplyPricingUpdateError implements Action {
   constructor(public payload: any) {}
 }
 
+
 export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |
   BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems |
-  SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError;
+  SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError | UpdatePricedItemVendor;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -100,6 +109,7 @@ export const fromSummaryActions = {
   UpdatePricedItemNetPrice,
   UpdatePricedItemLaborHours,
   UpdateSelectedPricedItems,
+  UpdatePricedItemVendor,
   SaveSummary,
   SummarySaved,
   SummarySaveError
