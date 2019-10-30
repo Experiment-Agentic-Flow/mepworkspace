@@ -3,7 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TicksheetComponent } from './ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistConfigService, EstimatesFacade, ToolsService, TakeoffFacade, TakeoffDataModel, PicklistsFacade } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, ToolsService, TakeoffFacade, TakeoffDataModel, PicklistsFacade, Currency } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
@@ -14,7 +14,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetService } from '../../services/ticksheet.service';
-import { DeleteDrawingPopUpPage } from 'common_e2e_files/pages/drawings/delete-drawing-pop-up.page';
+import * as helper from '@angular/common';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent { }
@@ -54,8 +54,11 @@ describe('TicksheetComponent', () => {
 
   estimatesFacadeStub = <any>{
     selectedEstimates$: of(['123']),
-    selectedPhysicalDrawing$: of()
+    selectedPhysicalDrawing$: of(),
 
+    get currency$() {
+      return of();
+    }
   }
   takeoffFacadeStub = <any>{
     loaded$: of([]),
@@ -194,4 +197,55 @@ describe('TicksheetComponent', () => {
 
 
 
+  it('should get USD currency from EstimatesFacade and call getCurrencySymbol', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const expectedCurrency = Currency.USD;
+    const expectedCurrencySymbol = '$';
+    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+
+    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
+    spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
+
+    fixture = TestBed.createComponent(TicksheetComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.currency$).toBeDefined;
+
+    const emits = [];
+    component.currency$.subscribe(data => {
+      emits.push(data);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(expectedCurrency).toEqual(emits[0]);
+    expect(helper.getCurrencySymbol).toHaveBeenCalled();
+    expect(expectedCurrencySymbol).toEqual(component.currencyCode);
+  });
+
+  it('should get GBP currency from EstimatesFacade and call getCurrencySymbol', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const expectedCurrency = Currency.GBP;
+    const expectedCurrencySymbol = '£';
+    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+
+    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
+    spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
+
+    fixture = TestBed.createComponent(TicksheetComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.currency$).toBeDefined;
+
+    const emits = [];
+    component.currency$.subscribe(data => {
+      emits.push(data);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(expectedCurrency).toEqual(emits[0]);
+    expect(helper.getCurrencySymbol).toHaveBeenCalled();
+    expect(expectedCurrencySymbol).toEqual(component.currencyCode);
+  });
 });

@@ -1,8 +1,8 @@
-import { Component, OnInit, OnDestroy, Inject, LOCALE_ID } from '@angular/core';
+import { Component, OnInit, OnDestroy} from '@angular/core';
 import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel, COMMAND, CanvasCommandRequest, ToolsService, PicklistsFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { takeWhile, map } from 'rxjs/operators';
-import { getLocaleCurrencySymbol } from '@angular/common';
+import { takeWhile, map, take } from 'rxjs/operators';
+import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
@@ -27,6 +27,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   activeCommand = null;
   alive = true;
   currencyCode: string;
+  currency: string;
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
   showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(false);
@@ -35,6 +36,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
+  currency$ = this.estimatesFacade.currency$;
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
   constructor(
@@ -44,8 +46,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private router: Router,
     private ticksheetService: TicksheetService,
-    private picklistFacade: PicklistsFacade,
-    @Inject(LOCALE_ID) public locale: string) {
+    private picklistFacade: PicklistsFacade) {
 
       this.activeDrawing$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.estimatesFacade.selectedPhysicalDrawing$]).pipe(
         takeWhile(() => this.alive),     
@@ -60,7 +61,10 @@ export class TicksheetComponent implements OnInit, OnDestroy {
      }
 
   ngOnInit() {
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);
+    this.currency$.pipe(take(1)).subscribe(currency => {
+      this.currencyCode = getCurrencySymbol(currency.toString(),"narrow");
+    });
+
     this.activeEstimate = this.estimatesFacade.selectedEstimates$;
     this.activeCommand = this.takeoffFacade.activeCommand$;
 
