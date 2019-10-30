@@ -11,7 +11,9 @@ import {
   CreateUnit,
   UnitCreated,
   UnitEdit,
-  UnitEdited
+  UnitEdited,
+  DeleteUnit,
+  UnitDeleted
 } from './units.actions';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { map, mergeMap } from 'rxjs/operators';
@@ -51,9 +53,28 @@ export class UnitsEffects {
     run: (action: UnitEdit) => {
       return this.unitService
         .update<UnitDto>(action.payload.id, action.patch)
-        .pipe(mergeMap(data => [new UnitEdited(data)]));
+        .pipe(mergeMap(data => 
+          {
+            return [new UnitEdited(data)];
+          }));
     },
     onError: (action: UnitEdit, error) => {
+      console.error('Error', error);
+      return new UnitsLoadError(error);
+    }
+  });
+
+  @Effect()
+  deleteUnit$ = this.dataPersistence.pessimisticUpdate(UnitsActionTypes.DeleteUnit, {
+    run: (action: DeleteUnit) => {
+      return this.unitService
+        .delete(action.payload)
+        .pipe(mergeMap(data => 
+          {
+            return [new UnitDeleted(action.payload)];
+          }));
+    },
+    onError: (action: DeleteUnit, error) => {
       console.error('Error', error);
       return new UnitsLoadError(error);
     }
