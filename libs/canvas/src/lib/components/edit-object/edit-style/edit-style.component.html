@@ -1,0 +1,103 @@
+<form class="form-inline">
+  <div class="col-sm-8 my-2">
+
+    <div class="row mb-2">
+      <div class="col">
+        <div class="form-group">
+
+          <label class="px-2">System</label>
+          <dx-select-box [dataSource]="systems" displayExpr="name" valueExpr="id" [value]="styleProperties.layerId" (onValueChanged)="onLayerChanged($event)"
+            fieldTemplate="field">
+            <div *dxTemplate="let data of 'field'">
+              <div class="custom-item">
+                <i [ngClass]="data.icon" class="fa-2x" [ngStyle]="{'color': data.color}"></i>&nbsp;
+                <dx-text-box class="product-name-active" [value]="data.name" [readOnly]="true"></dx-text-box>
+              </div>
+            </div>
+            <div *dxTemplate="let data of 'item'">
+              <div class="custom-item">
+                <i [ngClass]="data.icon" class="fa-2x" [ngStyle]="{'color': data.color}"></i>&nbsp;
+                <div class="product-name">
+                  {{data.name}}
+                </div>
+              </div>
+            </div>
+          </dx-select-box>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+
+        <div class="form-group">
+
+          <label class="px-2">Style</label>
+          <dx-select-box [dataSource]="styles" displayExpr="name" valueExpr="id" [value]="styleProperties.styleId" (onValueChanged)="onStyleChanged($event)"
+            fieldTemplate="field">
+            <div *dxTemplate="let data of 'field'">
+              <div class="custom-item">
+                <i class="fas fa-pen fa-2x" [ngStyle]="{'color': data.stroke}"></i>&nbsp;
+                <i class="far fa-circle fa-2x" [ngStyle]="{'color': data.vertexStroke}"></i>&nbsp;
+                <i class="fas fa-circle fa-2x" [ngStyle]="{'color': data.fill}"></i>&nbsp;
+                <dx-text-box class="product-name-active" [value]="data.name" [readOnly]="true"></dx-text-box>
+              </div>
+            </div>
+            <div *dxTemplate="let data of 'item'">
+              <div class="custom-item">
+                <i class="fas fa-pen fa-2x" [ngStyle]="{'color': data.stroke}"></i>&nbsp;
+                <i class="far fa-circle fa-2x" [ngStyle]="{'color': data.vertexStroke}"></i>&nbsp;
+                <i class="fas fa-circle fa-2x" [ngStyle]="{'color': data.fill}"></i>&nbsp;
+                <div class="product-name">
+                  {{data.name}}
+                </div>
+              </div>
+            </div>
+          </dx-select-box>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="col-sm-4 align-top text-right">
+    <button class="btn btn-link" id="btnEditStyle" (click)="editStyle=!editStyle">Customize</button>
+    <div *ngIf="editStyle">
+      <div class="form-group ">
+        <label class="px-2">Line </label>
+        <dx-color-box class="form-control" style="width: 80px;" applyValueMode="instantly" acceptCustomValue="false" [(value)]="styleProperties.baseStroke">
+        </dx-color-box>
+      </div>
+
+      <div class="form-group ">
+        <label class="px-2">Fill </label>
+        <dx-color-box class="form-control" style="width: 80px;" applyValueMode="instantly" acceptCustomValue="false" [(value)]="styleProperties.baseFill">
+        </dx-color-box>
+      </div>
+
+      <div class="form-group ">
+        <label class="px-2">Circle </label>
+        <dx-color-box class="form-control" style="width: 80px;" applyValueMode="instantly" acceptCustomValue="false" [(value)]="styleProperties.baseVertexStroke">
+        </dx-color-box>
+      </div>
+
+      <div class="form-group ">
+        <label class="px-2">Width </label>
+        <input class="form-control" style="width: 80px;" type="number" name="width" [(ngModel)]="styleProperties.strokeWidth" />
+      </div>
+
+      <div class="form-group ">
+        <label class="px-2">Radius </label>
+        <input class="form-control" style="width: 80px;" type="number" name="radius" [(ngModel)]="styleProperties.radius" />
+      </div>
+
+      <button class="btn btn-primary" id="btnApplyStyleChanges" (click)="applyChanges()">
+        Apply
+      </button>
+    </div>
+
+  </div>
+
+</form>
