@@ -329,12 +329,12 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
     var hierarchy = new HierarchyLevel();
     hierarchy.name = new TextInputLogic();
-    hierarchy.id = this.hierarchyLevels.length + 1;
-    hierarchy.name.value = 'Level ' + hierarchy.id;
-    hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
-    hierarchy.code = 'code' + hierarchy.id;
-    hierarchy.name.validateKey = () => this.validateHierarchyLevel(hierarchy.id);
-    hierarchy.name.validateBlur = () => this.validateHierarchyLevel(hierarchy.id);
+    hierarchy.index = this.hierarchyLevels.length;
+    hierarchy.name.value = 'Level ' + (hierarchy.index + 1);
+    hierarchy.label = 'Hierarchy Level ' + (hierarchy.index + 1);
+    hierarchy.code = 'code' + (hierarchy.index + 1);
+    hierarchy.name.validateKey = () => this.validateHierarchyLevel(hierarchy.index);
+    hierarchy.name.validateBlur = () => this.validateHierarchyLevel(hierarchy.index);
     let hierarchyLevelInUse = this.hierarchyLevels.any(
       p => p.name.value.toLowerCase() === hierarchy.name.value.toLowerCase()
     );
@@ -376,12 +376,12 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       for (var ip = 1; ip <= Number.parseInt(this.numberOfLevelsLogic.value) - this.hierarchyLevels.length; ip + length) {
         let hierarchy = new HierarchyLevel();
         hierarchy.name = new TextInputLogic();
-        hierarchy.id = this.hierarchyLevels.length + 1;
-        hierarchy.name.value = 'Level ' + hierarchy.id;
-        hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
-        hierarchy.code = 'code' + hierarchy.id;
-        hierarchy.name.validateKey = () => this.validateHierarchyLevel(hierarchy.id);
-        hierarchy.name.validateBlur = () => this.validateHierarchyLevel(hierarchy.id);
+        hierarchy.index = this.hierarchyLevels.length;
+        hierarchy.name.value = 'Level ' + (hierarchy.index + 1);
+        hierarchy.label = 'Hierarchy Level ' + (hierarchy.index + 1);
+        hierarchy.code = 'code' + (hierarchy.index + 1);
+        hierarchy.name.validateKey = () => this.validateHierarchyLevel(hierarchy.index);
+        hierarchy.name.validateBlur = () => this.validateHierarchyLevel(hierarchy.index);
         let hierarchyLevelInUse = this.hierarchyLevels.any(
           p => p.name.value.toLowerCase() === hierarchy.name.value.toLowerCase()
         );
@@ -479,7 +479,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     return true;
   }
 
-  validateHierarchyLevel(id: number): boolean {
+  validateHierarchyLevel(index: number): boolean {
     this.hierarchyLevels
       .filter(hl => !hl.name.hasError || hl.name.errorCode == 'FieldDataError_FieldMustBeFewerChars')
       .forEach(hl => {
@@ -504,7 +504,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       let hls = groupedHierarchyLevel[key];
 
       if (hls.length > 1) {
-        let hl = hls.find(hl => hl.id === id);
+        let hl = hls.find(hl => hl.index === index);
 
         if (hl && !hl.name.hasError) {
           if (hls.filter(hl => hl.name.hasError).length < hls.length - 1) {
@@ -535,7 +535,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
         if (this.hierarchyLevels[i].name.value != trim) this.hierarchyLevels[i].name.value = trim;
 
         if (!this.hierarchyLevels[i].name.value) {
-          this.hierarchyLevels[i].name.value = 'Level ' + this.hierarchyLevels[i].id;
+          this.hierarchyLevels[i].name.value = 'Level ' + (this.hierarchyLevels[i].index + 1);
         }
       }
     }
@@ -544,9 +544,13 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
 export class HierarchyLevel {
   name: TextInputLogic;
-  id: number;
+  index: number; // 0 based
   label: string;
   code: string;
+
+  get id(): string {
+    return "wbsType" + this.index;
+  }
 }
 
 export class HierarchyLevelDto {
