@@ -14,7 +14,7 @@ import { SummaryConfig } from './config/summary.config';
 import {
   DxDataGridModule, DxCheckBoxModule,
   DxPopupModule, DxButtonModule,
-  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule, DxSelectBoxComponent, DxSelectBoxModule
+  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule
 } from 'devextreme-angular';
 import { SummaryService } from './services/summary.service';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
