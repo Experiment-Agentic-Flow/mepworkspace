@@ -3,7 +3,7 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, protractor, by } from 'protractor';
+import { browser, protractor } from 'protractor';
 
 describe('Element Selector Basic', async () => {
   let page: AppPage;
@@ -14,11 +14,7 @@ describe('Element Selector Basic', async () => {
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
   const dxStateFocused = 'dx-state-focused';
-  const itemContent = 'dx-item-content';
-  const softselection = 'soft-selection';
   const sleepTime = 1000;
-  const dxListItem = 'dx-list-item';
-  const stateDisabled = 'dx-state-disabled';
 
   beforeAll(async () => {
     page = new AppPage();
@@ -26,7 +22,6 @@ describe('Element Selector Basic', async () => {
   beforeEach(async () => {
     await page.navigateTo();
     browser.waitForAngular();
-    await browser.sleep(sleepTime);
   });
 
   // GENERAL
@@ -53,48 +48,6 @@ describe('Element Selector Basic', async () => {
     expect(await browser.isElementPresent(page.getOkCancelButtons())).toEqual(
       true
     );
-  });
-
-  it('Test if when we select an item from last list there is a soft-selected item in the previous list and there are filtered items in the other lists', async () => {
-    await page.selectManufacturer(0);
-
-    await page.selectManufacturer(1);
-
-    await page.selectItemFromPropiesTableList(dxListItem, 2, 7);
-
-    expect(
-      await page
-        .getSelectablePropertiesById(0)
-        .all(by.className(dxListItem))
-        .get(3)
-        .getAttribute(classAttribute)
-    ).toContain(stateDisabled);
-
-    expect(
-      await page
-        .getSelectablePropertiesById(1)
-        .all(by.className(itemContent))
-        .get(7)
-        .getAttribute(classAttribute)
-    ).toContain(softselection);
-  });
-
-  it('Test if you search for a disabled item', async () => {
-    await page.selectManufacturer(0);
-
-    await page.selectManufacturer(1);
-
-    await page.selectItemFromPropiesTableList(dxListItem, 0, 1);
-    await page.selectItemFromPropiesTableList(dxListItem, 1, 2);
-    await page.getSearchSelectBoxByID(2);
-    await page.sendKeyEvent('28');
-    expect(
-      await page
-        .getSelectablePropertiesById(2)
-        .all(by.className(dxListItem))
-        .get(1)
-        .getAttribute(classAttribute)
-    ).toContain(stateDisabled);
   });
 
   it('Should check the order of the TAB elements', async () => {
