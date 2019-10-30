@@ -7,7 +7,7 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NxModule } from '@nrwl/nx';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Logout, GetSession, SessionAcquired, AuthenticateMcaaToken } from '../actions/actions';
+import { Logout, GetSession, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails, ExpireMcaaToken, FailedMcaaAuthentication } from '../actions/actions';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 import { CookieService } from 'ngx-cookie-service';
 import { FeatureFlagSuccess } from '../../license/license.actions';
@@ -16,30 +16,6 @@ import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
-    let effects: AuthEffects;
-    let store: MockStore<{
-        auth: {
-            token: {
-                uuid: 'abc',
-                email: 'email',
-                name: 'name'
-            }
-        },
-        license: {
-            productSku: 'sku'
-        },
-        customer: {
-            accountId: '123',
-            accountName: 'accname',
-            sku: 'sku'
-        },
-        mcaaAuthDetails: {
-            mcaaToken: undefined,
-            mcaaLinkDate: undefined,
-            mcaaTokenExpired: undefined
-          }
-
-    }>;
 
     const mockMcaaAuthService = jasmine.createSpyObj('McaaAuthService',
         [
@@ -47,14 +23,6 @@ describe('Auth Effects', () => {
         ]
     );
 
-    
-
-
-    const mockLicenseFacade = jasmine.createSpyObj('LicenseFacade',
-    [
-        'featureMCAALabor$'
-    ]
-);
 
     const initialState = {
         auth: {
@@ -96,11 +64,11 @@ describe('Auth Effects', () => {
                 { provide: MepCredentialService, useFactory: () => credentialService },
                 { provide: McaaAuthService, useValue: mockMcaaAuthService },
                 { provide: CookieService, useValue: {} },
-                { provide: LicenseFacade, useValue: {} },      
+                { provide: LicenseFacade, useValue: {} },
                 provideMockActions(() => actions$)
             ]
         });
-        
+
     });
 
     describe('authLogout$ (AuthActionTypes.LOG_OUT action)', () => {
@@ -110,7 +78,7 @@ describe('Auth Effects', () => {
             const credServiceStub = TestBed.get(MepCredentialService);
             const logoutSpy = spyOn(credServiceStub, 'logout').and.callFake(() => of(true));
             const emissions = [];
-            
+
             const authEffects = TestBed.get(AuthEffects);
             authEffects.authLogout$.subscribe((x) => {
                 emissions.push(x);
@@ -140,14 +108,109 @@ describe('Auth Effects', () => {
         it('should call gainsight', () => {
             actions$ = of(new SessionAcquired());
             const emissions = [];
-            
+
             const authEffects = TestBed.get(AuthEffects);
             authEffects.gainSight$.subscribe((x => { emissions.push }));
+
+
         });
     });
-    
+
     describe('featureFlagsSet$ (FeatureFlagSuccess action)', () => {
-        it('should call the MCAA AuthService if has the MCAA feature flag is set to true and there is an existing valid MCAA cookie', () => {
+        it('should call IsTokenValid$ if a valid MCAA cookie exists and the featureMCAALabor flag is true', () => {
+
+            const cookieService = TestBed.get(CookieService);
+
+            const mcaaDetailsAsString = JSON.stringify({
+                mcaaToken: "PASSED",
+                mcaaLinkDate: new Date('01/01/2019'),
+                mcaaTokenExpired: false
+            });
+
+            cookieService.get = () => {
+                return mcaaDetailsAsString;
+            }
+
+            cookieService.set = () => { }
+
+            const licenseFacade = TestBed.get(LicenseFacade);
+            licenseFacade.featureMCAALabor$ = of(true);
+
+            actions$ = of(new FeatureFlagSuccess(['']));
+            const emissions = [];
+            const authEffects = TestBed.get(AuthEffects);
+            const authEffectsSpy = spyOn(authEffects, 'isTokenValid$')
+            authEffects.featureFlagsSet$.subscribe(x => {
+                emissions.push(x);
+            });
+
+            expect(authEffectsSpy).toHaveBeenCalledWith({ mcaaToken: 'PASSED', mcaaLinkDate: '2019-01-01T00:00:00.000Z', mcaaTokenExpired: false }, undefined, true);
+
+        });
+
+
+        it('should not call IsTokenValid$ if a valid MCAA cookie exists and the featureMCAALabor flag is false', () => {
+
+            const cookieService = TestBed.get(CookieService);
+
+            const mcaaDetailsAsString = JSON.stringify({
+                mcaaToken: "PASSED",
+                mcaaLinkDate: new Date('01/01/2019'),
+                mcaaTokenExpired: false
+            });
+
+            cookieService.get = () => {
+                return mcaaDetailsAsString;
+            }
+
+            cookieService.set = () => { }
+
+            const licenseFacade = TestBed.get(LicenseFacade);
+            licenseFacade.featureMCAALabor$ = of(false);
+
+            actions$ = of(new FeatureFlagSuccess(['']));
+            const emissions = [];
+            const authEffects = TestBed.get(AuthEffects);
+            const authEffectsSpy = spyOn(authEffects, 'isTokenValid$')
+            authEffects.featureFlagsSet$.subscribe(x => {
+                emissions.push(x);
+            });
+
+            expect(authEffectsSpy).not.toHaveBeenCalled();
+
+        });
+
+        it('should not call IsTokenValid$ if an invalid MCAA cookie exists and the featureMCAALabor flag is true', () => {
+
+            const cookieService = TestBed.get(CookieService);
+
+            const mcaaDetailsAsString = JSON.stringify({
+                mcaaLinkDate: new Date('01/01/2019'),
+                mcaaTokenExpired: false
+            });
+
+            cookieService.get = () => {
+                return mcaaDetailsAsString;
+            }
+
+            cookieService.set = () => { }
+
+            const licenseFacade = TestBed.get(LicenseFacade);
+            licenseFacade.featureMCAALabor$ = of(true);
+
+            actions$ = of(new FeatureFlagSuccess(['']));
+            const emissions = [];
+            const authEffects = TestBed.get(AuthEffects);
+            const authEffectsSpy = spyOn(authEffects, 'isTokenValid$');
+            authEffects.featureFlagsSet$.subscribe(x => {
+                emissions.push(x);
+            });
+
+            expect(authEffectsSpy).not.toHaveBeenCalled();
+
+        });
+
+        it('should return a SaveMcaaDetails action if a valid MCAA cookie exists and the featureMCAALabor flag is true', () => {
 
             const cookieService = TestBed.get(CookieService);
             mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
@@ -162,43 +225,60 @@ describe('Auth Effects', () => {
                 return mcaaDetailsAsString;
             }
 
-            cookieService.set = () => {
-               
-            }
+            cookieService.set = () => { }
+
             const licenseFacade = TestBed.get(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(true);
-         
+
             actions$ = of(new FeatureFlagSuccess(['']));
             const emissions = [];
-            const authEffects = TestBed.get(AuthEffects);
-            const setMcaaAuthCookieSpy = spyOn(authEffects, 'setMcaaAuthCookie');
-            authEffects.featureFlagsSet$.subscribe(x => { 
+            const authEffects = TestBed.get(AuthEffects);            
+            authEffects.featureFlagsSet$.subscribe(x => {
                 emissions.push(x);
-               
+            });       
+      
+            expect(emissions).toEqual([new SaveMcaaDetails(<any>{ 
+                mcaaToken: 'PASSED', 
+                mcaaLinkDate: '2019-01-01T00:00:00.000Z', 
+                mcaaTokenExpired: false 
+            })]);
+          });
+
+         
+
+          it('should return an ExpireMcaaToken action if a valid MCAA cookie exists and the featureMCAALabor flag is true, but the authservice.isTokenValid returns false', () => {
+
+            const cookieService = TestBed.get(CookieService);
+            mockMcaaAuthService.isTokenValid.and.returnValue(of(false));
+
+            const mcaaDetailsAsString = JSON.stringify({
+                mcaaToken: "PASSED",
+                mcaaLinkDate: new Date('01/01/2019'),
+                mcaaTokenExpired: false
             });
 
-            expect(setMcaaAuthCookieSpy).toHaveBeenCalled();
-           
-        });
+            cookieService.get = () => {
+                return mcaaDetailsAsString;
+            }
 
-        it('should NOT call the MCAA AuthService if the MCAA feature flag is not set to true', () => {
+            cookieService.set = () => { }
 
             const licenseFacade = TestBed.get(LicenseFacade);
-            licenseFacade.featureMCAALabor$ = of();
-         
+            licenseFacade.featureMCAALabor$ = of(true);
+
             actions$ = of(new FeatureFlagSuccess(['']));
             const emissions = [];
-            const authEffects = TestBed.get(AuthEffects);
-            const setMcaaAuthCookieSpy = spyOn(authEffects, 'setMcaaAuthCookie');
-            authEffects.featureFlagsSet$.subscribe(x => { 
+            const authEffects = TestBed.get(AuthEffects);            
+            authEffects.featureFlagsSet$.subscribe(x => {
                 emissions.push(x);
-               
-            });
-
-            expect(setMcaaAuthCookieSpy).toHaveBeenCalled();
-           
-        });
-
+            });       
+      
+            expect(emissions).toEqual([new ExpireMcaaToken(<any>{ 
+                mcaaToken: 'PASSED', 
+                mcaaLinkDate: '2019-01-01T00:00:00.000Z', 
+                mcaaTokenExpired: true 
+            })]);
+          });
     });
 
     describe('authenticateMcaaToken$ (AuthenticateMcaaToken action)', () => {
@@ -239,5 +319,57 @@ describe('Auth Effects', () => {
 
             expect(setMcaaAuthCookieSpy).toHaveBeenCalled();
         });
+
+        it('should return a FailedMcaaAuthentication action if a valid MCAA cookie exists and the featureMCAALabor flag is true, but the authservice.isTokenValid returns false and not isAtLogonCheck', () => {
+
+            const cookieService = TestBed.get(CookieService);
+            mockMcaaAuthService.isTokenValid.and.returnValue(of(false));
+
+            const mcaaAuthDetails = {
+                mcaaToken: "PASSED",
+                mcaaLinkDate: new Date('01/01/2019'),
+                mcaaTokenExpired: false
+            }
+
+            cookieService.set = () => { }
+
+            const licenseFacade = TestBed.get(LicenseFacade);
+            licenseFacade.featureMCAALabor$ = of(true);
+            const isAtLogonCheck = false;        
+
+            actions$ = of(new AuthenticateMcaaToken(mcaaAuthDetails, isAtLogonCheck, <any>{test: 'test'}));
+            const emissions = [];
+            const authEffects = TestBed.get(AuthEffects);            
+            authEffects.authenticateMcaaToken$.subscribe(x => {
+                emissions.push(x);
+            });     
+            expect(emissions).toEqual([new FailedMcaaAuthentication(<any>{test: 'test'})]);
+          });
+
+          it('should return a SaveMcaaDetails action if a valid MCAA cookie exists and the featureMCAALabor flag is true', () => {
+
+            const cookieService = TestBed.get(CookieService);
+            mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
+
+            const mcaaAuthDetails = {
+                mcaaToken: "PASSED",
+                mcaaLinkDate: new Date('01/01/2019'),
+                mcaaTokenExpired: false
+            }
+
+            cookieService.set = () => { }
+
+            const licenseFacade = TestBed.get(LicenseFacade);
+            licenseFacade.featureMCAALabor$ = of(true);
+            const isAtLogonCheck = false;        
+
+            actions$ = of(new AuthenticateMcaaToken(mcaaAuthDetails, isAtLogonCheck, <any>{test: 'test'}));
+            const emissions = [];
+            const authEffects = TestBed.get(AuthEffects);            
+            authEffects.authenticateMcaaToken$.subscribe(x => {
+                emissions.push(x);
+            });     
+            expect(emissions).toEqual([new SaveMcaaDetails(<any>mcaaAuthDetails)]);
+          });
     });
 });
