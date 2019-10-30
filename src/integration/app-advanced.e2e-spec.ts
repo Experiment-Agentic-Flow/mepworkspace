@@ -504,16 +504,13 @@ describe('Element Selector Advanced', async () => {
 
   it('Check if filtering is working properly on tree', async () => {
     await page.getFittingsFilter().click();
-    await browser.sleep(defaultTime);
     await page.selectItem(2);
 
-    await browser.sleep(defaultTime);
     await page
       .getSearchBox()
       .get(0)
       .click();
 
-    await browser.sleep(defaultTime);
     await page.sendKeyEvent('co');
     const numberOfProductLine = await element
       .all(by.className(treeviewNodeContainer))
