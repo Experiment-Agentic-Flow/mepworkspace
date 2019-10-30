@@ -1,0 +1,22 @@
+<div class="row">
+  <div class="col-2 px-2 border-right">
+    <div class="btn-group-vertical">
+      <button class="btn btn-link" id="btnEditStyle" *ngIf="showStyleEditor" (click)="editStyle=true;editTakeoff=false;editText=false;">Style</button>
+      <button class="btn btn-link" id="btnEditTakeoff" *ngIf="showTakeoffEditor" (click)="editTakeoff=true;editStyle=false;editText=false;">Takeoff</button>
+      <button class="btn btn-link" id="btnEditText" *ngIf="showTextEditor" (click)="editText=true;editStyle=false;editTakeoff=false;">Text</button>
+    </div>
+  </div>
+  <div class="col px-2">
+    <div *ngIf="showStyleEditor && editStyle">
+      <mep-edit-style [styleProperties]="styleProperties" [styles]="styles" [systems]="systems" (styleChanged)="onStyleChanged($event)"></mep-edit-style>
+    </div>
+
+    <div *ngIf="showTextEditor && editText">
+      <mep-edit-text [textProperties]="textProperties" (textChanged)="onTextChanged($event)"></mep-edit-text>
+    </div>
+
+    <div *ngIf="showTakeoffEditor && editTakeoff">
+      <mep-edit-takeoff [takeoffProperties]="takeoffProperties" [takeoffItems]="takeoffItems" (takeoffChanged)="onTakeoffChanged($event)"></mep-edit-takeoff>
+    </div>
+  </div>
+</div>

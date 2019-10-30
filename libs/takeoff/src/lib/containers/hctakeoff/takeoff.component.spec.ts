@@ -1,11 +1,8 @@
-import { PersistConfigService, TakeoffDataModel, EstimatesFacade, CanvasCommandRequest, PicklistsFacade } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, CanvasCommandRequest, PicklistsFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
-import { ToolbarComponent } from '../../components/toolbar/toolbar.component';
-import { CanvasComponent } from '../../components/canvas/canvas.component';
-import { ContextMenuComponent } from '../../components/context-menu/context-menu.component';
-import { EditObjectComponent } from '../../components/edit-object/edit-object.component';
+import { CanvasModule } from '@hcworkspace/canvas';
 
 import {
   DxDataGridModule,
@@ -19,16 +16,8 @@ import {
   DxListModule,
   DxFileUploaderModule
 } from 'devextreme-angular';
-import { IMEPCanvas, MEPCanvas } from '../../interfaces/IMEPCanvas';
-import { SelectedObjectBarComponent } from '../../components/selected-object-bar/selected-object-bar.component';
-import { AutoCountComponent } from '../../components/auto-count/auto-count.component';
-import { EditStyleComponent } from '../../components/edit-object/edit-style/edit-style.component';
-import { EditTakeoffComponent } from '../../components/edit-object/edit-takeoff/edit-takeoff.component';
-import { EditTextComponent } from '../../components/edit-object/edit-text/edit-text.component';
+import { IMEPCanvas, MEPCanvas } from '../../../../../canvas/src/lib/interfaces/IMEPCanvas';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
-import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
-import { FilterTakeoffComponent } from '../../components/filter-takeoff/filter-takeoff.component';
-import { NotificationPanelComponent } from '../../components/notification-panel/notification-panel.component';
 import {
   ToolsService,
   CanvasCommand,
@@ -121,19 +110,19 @@ describe('TakeoffComponent', () => {
     allTakeoff$: of([]),
     canvasMetrics$: of([]),
     auditTrail$: of([]),
-    loadAll(id: any) {},
-    deleteTakeoff(id: any, ids: any) {},
-    saveTakeoff(id: any, model: TakeoffDataModel) {},
+    loadAll() {},
+    deleteTakeoff() {},
+    saveTakeoff() {},
     unloadTakeoff() {},
     canvasCommands$: of([mockCommand]),
     activeCommand$: of(mockCommand),
-    addCanvasCommand(command: any) {},
-    changeScale(scale: any) {},
+    addCanvasCommand() {},
+    changeScale() {},
     clearCanvasCommand() {},
     collapseTicksheetPanel() {},
-    runEnded(id: string) {},
-    runCancelled(id: string) {},
-    runStarted(id: string) {}
+    runEnded() {},
+    runCancelled() {},
+    runStarted() {}
   };
 
   drawingFacadeStub = <any>{
@@ -170,7 +159,7 @@ describe('TakeoffComponent', () => {
     suggestedScale$: of({}),
     allDrawings$: of(mockDrawings),
     loadAllScales() {},
-    editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
+    editDrawingScale() {}
   };
 
   estimatesFacadeStub = <any>{
@@ -183,31 +172,31 @@ describe('TakeoffComponent', () => {
 
   ticksheetStub = <any> {
     showTakeoffInstructions$(){},
-    showScaleInstructions$(show: boolean) {}
+    showScaleInstructions$() {}
   }
 
   MEPCanvasStub = {
-    init: (options: any) => true,
-    setViewport: (viewport: any) => null,
-    setActiveRevisionId: (id: string) => null,
-    setActiveRevisionName: (name: string) => null,
-    setDrawingDPI: (dpi: number) => null,
-    setDrawingScale: (scale: any) => null,
-    setPosition: (position: any) => null,
-    changeMode: (mode: any) => null,
-    changeTool: (mode: any) => null,
-    drawTestShape: (testShapes: any, backgroundUrl: string) => null,
-    setBackgroundImage: (imageUrl: string) => null,
-    loadAnnotations: (annotations: any, notify: boolean, defaultSelectedId: string) => null,
-    toggleShadows: (state: boolean) => null,
-    setPolarMode: (state: boolean) => null,
+    init: () => true,
+    setViewport: () => null,
+    setActiveRevisionId: () => null,
+    setActiveRevisionName: () => null,
+    setDrawingDPI: () => null,
+    setDrawingScale: () => null,
+    setPosition: () => null,
+    changeMode: () => null,
+    changeTool: () => null,
+    drawTestShape: () => null,
+    setBackgroundImage: () => null,
+    loadAnnotations: () => null,
+    toggleShadows: () => null,
+    setPolarMode: () => null,
     hideAnnotations: () => null,
     showAnnotations: () => null,
-    cancelRun: (externalRequest: boolean) => null,
+    cancelRun: () => null,
     clearAnnotations: () => null,
-    rotateDrawing: (rotation: any) => null,
-    loadDrawing: (drawing: any) => null,
-    endRun: (externalRequest: boolean) => null
+    rotateDrawing: () => null,
+    loadDrawing: () => null,
+    endRun: () => null
   };
 
   mockDrawings = [
@@ -268,7 +257,7 @@ describe('TakeoffComponent', () => {
     const logsFacade: LogsFacade = <any> {
       get allLogs$() {return;},
       loadUserLogs() {},
-      saveLog(op, msg) {}
+      saveLog() {}
     }
 
     const routes: Routes = [{ path: 'summary', component: FakeComponent }];
@@ -276,25 +265,25 @@ describe('TakeoffComponent', () => {
     TestBed.configureTestingModule({
       declarations: [
         TakeoffComponent,
-        ToolbarComponent,
+      //  ToolbarComponent,
         MockComponent(DrawingSelectComponent),
         DrawingListComponent,
         DrawingListItemComponent,
-        CanvasComponent,
-        ContextMenuComponent,
-        EditObjectComponent,
-        SelectedObjectBarComponent,
-        EditObjectComponent,
-        AutoCountComponent,
-        EditStyleComponent,
-        EditTakeoffComponent,
-        EditTextComponent,
+       // CanvasComponent,
+      //  ContextMenuComponent,
+      //  EditObjectComponent,
+      //  SelectedObjectBarComponent,
+       // EditObjectComponent,
+      //  AutoCountComponent,
+      //  EditStyleComponent,
+      //  EditTakeoffComponent,
+      //  EditTextComponent,
         FileUploadComponent,
-        HoverPanelComponent,
+      //  HoverPanelComponent,
         DrawingScaleComponent,
         DrawingRotationComponent,
-        FilterTakeoffComponent,
-        NotificationPanelComponent,
+     //   FilterTakeoffComponent,
+      //  NotificationPanelComponent,
         BusyStubDirective,
         FakeComponent,
         UniqueDrawingNameValidatorStubDirective,
@@ -317,6 +306,7 @@ describe('TakeoffComponent', () => {
         DxTreeViewModule,
         NgSelectModule,
         HttpClientTestingModule,
+        CanvasModule,
         RouterTestingModule.withRoutes(routes)
       ],
       providers: [

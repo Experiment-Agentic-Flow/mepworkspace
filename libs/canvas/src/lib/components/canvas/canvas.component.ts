@@ -11,7 +11,7 @@ import {
   ElementRef,
   AfterViewInit
 } from '@angular/core';
-import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
+
 import {
   CanvasCommand,
   TOOL_TYPE,
@@ -20,6 +20,7 @@ import {
   CANVAS_CALLBACK_TYPE,
   CANVAS_CALLBACK
 } from '@hcworkspace/persist';
+import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
 
 @Component({
   selector: 'mep-canvas',
