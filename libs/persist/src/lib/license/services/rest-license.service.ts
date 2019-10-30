@@ -74,7 +74,7 @@ export class RestLicenseService {
 
   validateLicense(): Observable<any> {
     return this.httpClient.get<any>(this.env.licenseURIv2 + '/license/validate').pipe(
-      catchError(this.handleError('validateLicense', ValidationError))
+      //  catchError(this.handleError('validateLicense', ValidationError))
     );
   }
 
