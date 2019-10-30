@@ -14,7 +14,6 @@ import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
   styleUrls: ['./units.component.scss']
 })
 export class UnitsComponent implements OnInit {
-
   @ViewChild('truncateMaximumAliasChar', { static: true }) truncateMaximumAliasChar: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
   moreMenuItems: DropdownItem[] = [];
@@ -84,8 +83,8 @@ export class UnitsComponent implements OnInit {
     if (!this.hasUnitError) {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
-      unit.unitTypeId = this.unitTypes.find(ut => ut.typeName == "Count").id;
-      unit.unitSystemId = this.unitSystems.find(us => us.systemName == "US Customary").id;
+      unit.unitTypeId = this.unitTypes.find(ut => ut.typeName == 'Count').id;
+      unit.unitSystemId = this.unitSystems.find(us => us.systemName == 'None').id;
       let unitRow = EditingUnitRow.fromUnitVM(unit);
       unitRow.isExpanded = true;
       this.allUnits.push(unitRow);

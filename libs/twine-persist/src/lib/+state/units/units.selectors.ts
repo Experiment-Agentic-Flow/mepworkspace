@@ -26,14 +26,6 @@ const getAllUnits = createSelector(
   }
 );
 
-const getAllOppositeUnitSystemUnits = createSelector(
-  getUnitsState,
-  getLoaded,
-  (state: UnitsState, isLoaded) => {
-    return isLoaded ? state.OppositeUnitSystemUnitsList : [];
-  }
-);
-
 const getSelectedId = createSelector(
   getUnitsState,
   (state: UnitsState) => state.selectedId
@@ -56,7 +48,6 @@ export const unitsQuery = {
   getLoaded,
   getError,
   getAllUnits,
-  getAllOppositeUnitSystemUnits,
   getSelectedUnits,
   getCreatedId,
   getCreated

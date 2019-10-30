@@ -35,7 +35,9 @@
               width="100%"
               menuWidth="100%"
               [itemsSource]="defaultConversionUnits"
-              [selectedValue]="unit?.unit?.defaultConversionUnitId"
+              [selectedValue]="defaultConversionUnits?.length > 0 ? unit?.unit?.defaultConversionUnitId : undefined"
+              [textPath]="'unit'"
+              [keyPath]="'id'"
               (onItem)="onSetConversionUnit($event, unit)"
               [icon]="'arrow_drop_down'"
               [disabled]="false"
@@ -99,8 +101,8 @@
         <div class="row">
           <div class="col" style="height: 37px;padding-right: 24px;">
             <bs-combo-box
-              #comboBoxConvertTo
-              [id]="'convertTo'"
+              #comboBoxTargetUnits
+              [id]="'convert-to' + unit?.unit?.id"
               [fontSize]="'14px'"
               fontIcon="true"
               [icon]="'arrow_drop_down'"
@@ -108,6 +110,11 @@
               height="37px"
               width="100%"
               menuWidth="100%"
+              [itemsSource]="targetUnits"
+              [selectedValue]="targetUnits?.length > 0 ? unit?.unit?.targetUnitId : undefined"
+              [textPath]="'unit'"
+              [keyPath]="'id'"
+              (onItem)="onSetTargetUnit($event, unit)"
               [icon]="'arrow_drop_down'"
               [disabled]="false"
             >

@@ -11,10 +11,7 @@ import {
   CreateUnit,
   UnitCreated,
   UnitEdit,
-  UnitEdited,
-  OppositeUnitSystemUnitsLoadError,
-  LoadOppositeUnitSystemUnits,
-  OppositeUnitSystemUnitsLoaded
+  UnitEdited
 } from './units.actions';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { map, mergeMap } from 'rxjs/operators';
@@ -35,21 +32,6 @@ export class UnitsEffects {
     onError: (action: LoadUnits, error) => {
       console.error('Error', error);
       return new UnitsLoadError(error);
-    }
-  });
-
-  @Effect() loadOppositeUnitSystemUnits$ = this.dataPersistence.fetch(UnitsActionTypes.LoadOppositeUnitSystemUnits, {
-    run: (action: LoadOppositeUnitSystemUnits) => {
-      return this.unitService.getOppositeUnitSystemUnits(action.unitSystemId, action.unitTypeId).pipe(
-        map(data => {
-          return new OppositeUnitSystemUnitsLoaded(data);
-        })
-      );
-    },
-
-    onError: (action: LoadOppositeUnitSystemUnits, error) => {
-      console.error('Error', error);
-      return new OppositeUnitSystemUnitsLoadError(error);
     }
   });
 

@@ -14,7 +14,6 @@ export const UNITS_FEATURE_KEY = 'units';
 
 export interface UnitsState {
   list: UnitDto[]; // list of Units; analogous to a sql normalized table
-  OppositeUnitSystemUnitsList: UnitDto[]; // list of Opposite Unit System Units List; analogous to a sql normalized table
   selectedId?: string | number; // which Units record has been selected
   loaded: boolean; // has the Units list been loaded
   error?: any; // last none error (if any)
@@ -28,7 +27,6 @@ export interface UnitsPartialState {
 
 export const initialStateUnits: UnitsState = {
   list: [],
-  OppositeUnitSystemUnitsList: [],
   loaded: false
 };
 
@@ -38,15 +36,6 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       state = {
         ...state,
         list: action.payload,
-        loaded: true
-      };
-      break;
-    }
-
-    case UnitsActionTypes.OppositeUnitSystemUnitsLoaded: {
-      state = {
-        ...state,
-        OppositeUnitSystemUnitsList: action.payload,
         loaded: true
       };
       break;
