@@ -149,12 +149,19 @@ export class DataAccessMsdsService {
 
     for (const entry of queryResult) {
       const itemData = this.getJsonProperty(entry, this.attributeSetsItemData);
-      const element: ProductLine = {
-        id: this.getJsonProperty(entry, this.idAttr),
-        name: this.getJsonProperty(itemData, this.nameAttr),
-        manufacturerId: this.getJsonProperty(itemData, this.manufacturerAttr)
-      };
-      list.push(element);
+      if (itemData !== this.noPropValue) {
+        const element: ProductLine = {
+          id: this.getJsonProperty(entry, this.idAttr),
+          name: this.getJsonProperty(itemData, this.nameAttr),
+          manufacturerId: this.getJsonProperty(itemData, this.manufacturerAttr)
+        };
+        if (
+          element.id !== this.noPropValue &&
+          element.name !== this.noPropValue
+        ) {
+          list.push(element);
+        }
+      }
     }
     return list;
   }
@@ -172,12 +179,19 @@ export class DataAccessMsdsService {
 
     for (const entry of queryResult) {
       const itemData = this.getJsonProperty(entry, this.attributeSetsItemData);
-      const element: Manufacturer = {
-        id: this.getJsonProperty(entry, this.idAttr),
-        name: this.getJsonProperty(itemData, this.nameAttr),
-        productLineList: []
-      };
-      list.push(element);
+      if (itemData !== this.noPropValue) {
+        const element: Manufacturer = {
+          id: this.getJsonProperty(entry, this.idAttr),
+          name: this.getJsonProperty(itemData, this.nameAttr),
+          productLineList: []
+        };
+        if (
+          element.id !== this.noPropValue &&
+          element.name !== this.noPropValue
+        ) {
+          list.push(element);
+        }
+      }
     }
     return list;
   }
@@ -344,16 +358,23 @@ export class DataAccessMsdsService {
     element = element.replace(/\[(\w+)\]/g, '.$1'); // convert indexes to properties
     element = element.replace(/^\./, this.stringEmpty); // strip a leading dot
     const chunks = element.split('.');
-    for (let i = 0, n = chunks.length; i < n; ++i) {
-      const k = chunks[i];
-
-      if (source && k in source) {
-        source = source[k];
+    for (const chunk of chunks) {
+      if (source && chunk in source) {
+        source = source[chunk];
       } else {
         return this.noPropValue;
       }
     }
-    return source;
+
+    if (
+      source !== undefined &&
+      source !== null &&
+      source !== this.stringEmpty
+    ) {
+      return source;
+    } else {
+      return this.noPropValue;
+    }
   }
 
   /**
