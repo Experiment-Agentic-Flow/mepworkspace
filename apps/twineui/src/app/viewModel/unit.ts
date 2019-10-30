@@ -12,6 +12,7 @@ export class UnitVM {
   isDeleted: boolean;
   sourceValue?: number;
   targetValue?: number;
+  defaultConversionUnitId?: string;
   isLocked?: boolean;
   pendingDelete?: boolean = false;
 
@@ -24,6 +25,7 @@ export class UnitVM {
     this.unitTypeId = dto.unitTypeId;
     this.sourceValue = dto.sourceValue;
     this.targetValue = dto.targetValue;
+    this.defaultConversionUnitId = dto.defaultConversionUnitId;
   }
 
   toDto(): UnitDto {
@@ -36,6 +38,7 @@ export class UnitVM {
     dto.unitSystemId = this.unitSystemId;
     dto.sourceValue = this.sourceValue;
     dto.targetValue = this.targetValue;
+    dto.defaultConversionUnitId = this.defaultConversionUnitId;
     return dto;
   }
 
