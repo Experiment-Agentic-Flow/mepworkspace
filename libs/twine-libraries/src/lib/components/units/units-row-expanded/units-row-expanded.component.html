@@ -26,7 +26,7 @@
           <div class="col col-3" style="height: 37px;">
             <bs-combo-box
               #comboBoxDefault
-              [id]="'default'"
+              [id]="'default-conversion-unit' + unit?.unit?.id"
               [fontSize]="'14px'"
               fontIcon="true"
               [icon]="'arrow_drop_down'"
@@ -35,6 +35,8 @@
               width="100%"
               menuWidth="100%"
               [itemsSource]="defaultConversionUnits"
+              [selectedValue]="unit?.unit?.defaultConversionUnitId"
+              (onItem)="onSetConversionUnit($event, unit)"
               [icon]="'arrow_drop_down'"
               [disabled]="false"
             >

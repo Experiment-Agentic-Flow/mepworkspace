@@ -23,6 +23,7 @@ export class UnitDto {
   unitSystemId: string;
   sourceValue?: number;
   targetValue?: number;
+  defaultConversionUnitId?: string;
   isDeleted?: boolean;
 
   constructor(id: string, name: string) {

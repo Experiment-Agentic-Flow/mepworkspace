@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { UnitsFacade } from '@hcworkspace/twine-persist';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 @Component({
   selector: 'hcworkspace-units-row-expanded',
@@ -42,5 +43,15 @@ export class UnitsRowExpandedComponent implements OnInit {
 
   updateConversionValues() {
     this.onConversionValues.emit();
+  }
+
+  onSetConversionUnit(conversionUnitId: string, unit: EditingUnitRow){
+    const patch = new JsonPatch();
+    if (conversionUnitId) {
+      patch.replace('defaultConversionUnitId', conversionUnitId);
+    }
+    if (patch.items.length > 0) {
+      this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
+    }
   }
 }
