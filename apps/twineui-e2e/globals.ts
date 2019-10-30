@@ -32,6 +32,8 @@ export class MyGlobals {
     static retrievedSystemTime = "";
     static subtractedSysTime = "";
     static addedSysTime = "";
+    static wbsItemCode = "";
+    static wbsItemDescription = "";
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
     static costCategoryListItems = new Array();
