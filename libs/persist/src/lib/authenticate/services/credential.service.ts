@@ -1,11 +1,12 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError, of } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { map, catchError } from 'rxjs/operators';
 import { SessionToken } from '../model/sessionToken.model';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
+import { Logout } from '../../+state/authenticate/actions/actions';
 
 @Injectable({
   providedIn: 'root'
@@ -51,11 +52,16 @@ export class CredentialService {
   }
 
   public logout(uuid: string): Observable<boolean> {
-    return this.http.delete<boolean>(this.env.authenticationURI + '/authentication/' + uuid);
+    return this.http.delete<boolean>(this.env.authenticationURI + '/authentication/' + uuid).pipe(
+      catchError(this.handleError('logout'))
+    );
   }
 
-
-
+  private handleError(operation = 'operation') {
+    return (error: any) =>  {
+      return of(true);
+    };
+  }
 
   // placeholder for requesting a license when license server is done.
   // todo verify parameters
