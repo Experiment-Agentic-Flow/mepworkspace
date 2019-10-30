@@ -354,32 +354,32 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   hierarchysValidation() {
-    if (Number.parseInt(this.numberOfLevelsLogic.value) > this.consts.maxLengths.numberOfHierarchyLevels) {
+    if (this.numberOfLevelsLogic.integerValue > this.consts.maxLengths.numberOfHierarchyLevels) {
       this.numberOfLevelsLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
     }
   }
 
   hierarchysAdd(index: string) {
-    if (Number.parseInt(this.numberOfLevelsLogic.value) == 0) {
+    if (this.numberOfLevelsLogic.integerValue == 0) {
       this.hierarchyLevels = [];
-      this.numberOfLevelsLogic.value = '1';
+      this.numberOfLevelsLogic.setInitialValue(1);
     }
     if (this.numberOfLevelsLogic.value == '') {
-      let previousValue = this.hierarchyLevels.length.toString();
-      this.numberOfLevelsLogic.value = previousValue;
+      let previousValue = this.hierarchyLevels.length;
+      this.numberOfLevelsLogic.setValueDirect(previousValue);
     }
-    if (Number.parseInt(this.numberOfLevelsLogic.value) > this.consts.maxLengths.numberOfHierarchyLevels) {
-      let previousValue = this.hierarchyLevels.length.toString();
-      this.numberOfLevelsLogic.value = previousValue;
+    if (this.numberOfLevelsLogic.integerValue > this.consts.maxLengths.numberOfHierarchyLevels) {
+      let previousValue = this.hierarchyLevels.length;
+      this.numberOfLevelsLogic.setValueDirect(previousValue);
       this.numberOfLevelsLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
       this.spinnerFocusOutCalled = true;
     }
-    if (Number.parseInt(this.numberOfLevelsLogic.value) > 0) {
+    if (this.numberOfLevelsLogic.integerValue > 0) {
       this.numberOfLevelsLogic.errorCode = '';
     }
 
-    if (Number.parseInt(this.numberOfLevelsLogic.value) > this.hierarchyLevels.length) {
-      for (var ip = 1; ip <= Number.parseInt(this.numberOfLevelsLogic.value) - this.hierarchyLevels.length; ip + length) {
+    if (this.numberOfLevelsLogic.integerValue > this.hierarchyLevels.length) {
+      for (var ip = 1; ip <= this.numberOfLevelsLogic.integerValue - this.hierarchyLevels.length; ip + length) {
         let hierarchyLevel = this.createNewHierarchyLevel();
         let hierarchyLevelInUse = this.hierarchyLevels.any(
           p => p.name.value.toLowerCase() === hierarchyLevel.name.value.toLowerCase()
@@ -389,7 +389,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       }
     } else {
       var length = this.hierarchyLevels.length;
-      for (var ip = 1; ip <= length - Number.parseInt(this.numberOfLevelsLogic.value); ip++) {
+      for (var ip = 1; ip <= length - this.numberOfLevelsLogic.integerValue; ip++) {
         this.hierarchyLevels.pop();
       }
     }
