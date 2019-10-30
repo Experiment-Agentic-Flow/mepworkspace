@@ -45,7 +45,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         return this._selectedItem;
     }
     @Input() set selectedItem(value: any) {
-        if (this.items)
+        if (value && this.items && this.items.length > 0)
             this.findSelected(value);
     }
 
@@ -53,7 +53,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         return this._selectedValue;
     }
     @Input() set selectedValue(value: string) {
-        if (this.items) {
+        if (value && this.items && this.items.length > 0) {
             this.findSelectedValue(value);
         }
     }
@@ -190,7 +190,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         }
     }
 
-    onFocus(){
+    onFocus() {
         this.focused = true;
         this.focus.emit();
     }
