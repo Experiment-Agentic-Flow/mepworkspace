@@ -136,7 +136,7 @@ describe('WBS Landing Page', () => {
   });
 
   it("User should be allowed to add a child under a parent by pressing the enter key when the add level button has the tab focus", () => {
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB, protractor.Key.ENTER);
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER);
     wbsLandingPage.verifyUXOfNewlyAddedLevelRow(1, MyGlobals.existingLevelNamesList[1]);
     common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.addLevelbutton.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.addLevelButtonDisable);
   })
@@ -156,17 +156,22 @@ describe('WBS Landing Page', () => {
     common.borderBottomWhite(wbsLandingPage.codeField.get(1));
   });
 
-  it("On entering a single character into description field, Error message for minimum length has to be displayed on focus out", () => {
-    common.ensureMinLengthErrMessageIsDisplayedOnFocusOut(wbsLandingPage.inputDescription.get(1), wbsLandingPage.descField.get(1), wbsLandingPage.descError);
+  it("Description field should accept even a single character input", () => {
+    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar, protractor.Key.TAB);
+    common.borderBottomWhite(wbsLandingPage.descField.get(1));
   });
 
-  it("Error message thrown for minimum length has to be retained until the user enters third character", () => {
-    common.ensureMinLengthErrMessageIsDisplayedOnFocusOut(wbsLandingPage.inputDescription.get(1), wbsLandingPage.descField.get(1), wbsLandingPage.descError);
-  });
+  // it("On entering a single character into description field, Error message for minimum length has to be displayed on focus out", () => {
+  //   common.ensureMinLengthErrMessageIsDisplayedOnFocusOut(wbsLandingPage.inputDescription.get(1), wbsLandingPage.descField.get(1), wbsLandingPage.descError);
+  // });
 
-  it("As soon as the user enters the third character, Error message displayed for minimum length should disappear", () => {
-    common.ensureMinLengthErrorMessageDisappearsOnEnteringTheThirdCharacter(wbsLandingPage.inputDescription.get(1), wbsLandingPage.descField.get(1));
-  });
+  // it("Error message thrown for minimum length has to be retained until the user enters third character", () => {
+  //   common.ensureMinLengthErrMessageIsDisplayedOnFocusOut(wbsLandingPage.inputDescription.get(1), wbsLandingPage.descField.get(1), wbsLandingPage.descError);
+  // });
+
+  // it("As soon as the user enters the third character, Error message displayed for minimum length should disappear", () => {
+  //   common.ensureMinLengthErrorMessageDisappearsOnEnteringTheThirdCharacter(wbsLandingPage.inputDescription.get(1), wbsLandingPage.descField.get(1));
+  // });
 
   it("Add level 3 button should be enabled after defining either code or description field", () => {
     common.retrieveColor(wbsLandingPage.levelRows.get(1), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
@@ -174,7 +179,7 @@ describe('WBS Landing Page', () => {
   });
 
   it("User should be allowed to add a child under a parent by pressing the spacebar key when the add level button has the tab focus", () => {
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.SPACE);
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
     wbsLandingPage.verifyUXOfNewlyAddedLevelRow(2, MyGlobals.existingLevelNamesList[2]);
   });
 
@@ -285,10 +290,218 @@ describe('WBS Landing Page', () => {
     wbsLandingPage.existingRootNodeShouldGetCollapsedOnAddingANewSiblingOfTheSameLevel();
   });
 
-  // it("User should able to add multiple children under each parent level", () => {
-  //   wbsLandingPage.addAChildUnderAParent(wbsLandingPage.addLevelbutton.first(), 4, MyGlobals.existingLevelNamesList[1]);
-  //   wbsLandingPage.verifyTheUXOfAddLevelButton(3, jsonWBSLandingPageData.buttonText.addLevel3);
-  //   common.retrieveColor(wbsLandingPage.levelRows.get(4), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
+  it("User should be able to edit the item code", () => {
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputCode.first(), 0, wbsLandingPage.codeField.first(), common.fnRandomChar());
+  });
+
+  it("User should be able to edit the description", () => {
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.first(), 0, wbsLandingPage.descField.first(), common.fnRandomChar());
+  });
+
+  it("For Level 1, The item code, if it exists, has to be unique among its siblings in the current branch", () => {
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputCode.get(4), 4, wbsLandingPage.codeField.get(4), MyGlobals.wbsItemCode);
+    common.borderBottomRed(wbsLandingPage.codeField.get(4));
+    common.retrieveErrorString(wbsLandingPage.codeError, jsonWBSLandingPageData.errorString.duplicateCode);
+  });
+
+  it("User should be allowed to tab out of the code field when it has an error message associated with it", () => {
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    common.borderBottomRed(wbsLandingPage.codeField.get(4));
+    common.retrieveErrorString(wbsLandingPage.codeError, jsonWBSLandingPageData.errorString.duplicateCode);
+    common.borderBottomBlue(wbsLandingPage.descField.get(4));
+  });
+
+  it("For Level 1, If the code is not blank, the description need not be unique among its siblings in the current branch", () => {
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.get(4), 4, wbsLandingPage.descField.get(4), MyGlobals.wbsItemDescription);
+    common.borderBottomBlue(wbsLandingPage.descField.get(4));
+    common.borderBottomRed(wbsLandingPage.codeField.get(4));
+    common.retrieveErrorString(wbsLandingPage.codeError, jsonWBSLandingPageData.errorString.duplicateCode);
+  });
+
+  it("For Level 1, Item code should be case sensitive among its siblings in the current branch", () => {
+    const caseSensitiveInput = MyGlobals.wbsItemCode.toLowerCase()
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputCode.get(4), 4, wbsLandingPage.codeField.get(4), caseSensitiveInput);
+    common.borderBottomBlue(wbsLandingPage.codeField.get(4));
+  });
+
+  it("Upon editing, no error message should be displayed when the user clears the code", () => {
+    common.clearTextUsingBackspace(wbsLandingPage.inputCode.get(4), 4);
+    common.borderBottomBlue(wbsLandingPage.codeField.get(4));
+  });
+
+  // it("User should not be allowed to click away from the line item which has an error message associated with it", () => {
+  //   wbsLandingPage.inputCode.first().click();
+  //   common.retrieveColor(wbsLandingPage.levelRows.first(), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
+  //   common.borderBottomRed(wbsLandingPage.descField.get(4));
+  //   common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.requiredField);
   // });
+
+  // it("Mandatory field error message has to be disappeared when the user type in a valid code or description", () => {
+  //   wbsLandingPage.inputDescription.get(4).sendKeys(MyGlobals.wbsItemDescription);
+  //   common.borderBottomBlue(wbsLandingPage.descField.get(4));
+  //   wbsLandingPage.inputCode.first().click();
+  // });
+
+  it("For Level 1, If the code is blank, the description must be unique among its siblings in the current branch", () => {
+    common.clearTextUsingBackspace(wbsLandingPage.inputCode.first(), 4);
+    common.borderBottomBlue(wbsLandingPage.codeField.get(0));
+    common.borderBottomRed(wbsLandingPage.descField.get(0));
+    common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.duplicateDescription);
+  });
+
+  it("For Level 1, Description should be case sensitive among its siblings in the current branch", () => {
+    const caseSensitiveInput = MyGlobals.wbsItemDescription.toLowerCase()
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.first(), 0, wbsLandingPage.descField.first(), caseSensitiveInput);
+    common.borderBottomBlue(wbsLandingPage.descField.first());
+  });
+
+  it("User should be able to add a new child under a parent by clicking on the add level button", () => {
+    wbsLandingPage.addAChildUnderAParent(wbsLandingPage.addLevelbutton.get(3), 5, MyGlobals.existingLevelNamesList[1], wbsLandingPage.inputCode.get(5), common.fnRandomChar());
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.get(5), 5, wbsLandingPage.descField.get(5), common.fnRandomChar());
+    expect(wbsLandingPage.expandCollapseIcon.get(4).isDisplayed()).toBeTruthy();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(2), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+  });
+
+  it("For Level 2 and Beyond, The item code, if it exists, has to be unique among its siblings in the current branch", () => {
+    wbsLandingPage.addAChildUnderAParent(wbsLandingPage.addLevelbutton.get(3), 6, MyGlobals.existingLevelNamesList[1], wbsLandingPage.inputCode.get(6), MyGlobals.wbsItemCode);
+    common.borderBottomRed(wbsLandingPage.codeField.get(6));
+    common.retrieveErrorString(wbsLandingPage.codeError, jsonWBSLandingPageData.errorString.duplicateCode);
+  });
+
+  it("For Level 2 and Beyond, Item code should be case sensitive among its siblings in the current branch", () => {
+    const caseSensitiveInput = MyGlobals.wbsItemCode.toLowerCase()
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputCode.get(6), 6, wbsLandingPage.codeField.get(6), caseSensitiveInput);
+    common.borderBottomBlue(wbsLandingPage.codeField.get(6));
+  });
+
+  it("For Level 2 and Beyond, If the code is not blank, the description need not be unique among its siblings in the current branch", () => {
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.get(6), 6, wbsLandingPage.descField.get(6), MyGlobals.wbsItemDescription);
+    common.borderBottomBlue(wbsLandingPage.descField.get(6));
+  });
+
+  it("User can have any number of branches in expanded state", () => {
+    wbsLandingPage.expandCollapseIcon.first().click();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+    wbsLandingPage.expandCollapseIcon.get(1).click();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+  });
+
+  it("Upon editing, User should not be allowed to tab out of the description field when both the code and description are empty", () => {
+    common.clearTextUsingBackspace(wbsLandingPage.inputCode.get(3), 4)
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB);
+    common.borderBottomRed(wbsLandingPage.descField.get(3));
+    common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.requiredField);
+  });
+
+  it("When a subnode has an error message, User should not be allowed to collapse its immediate parent/grandparent/root node", () => {
+    wbsLandingPage.expandCollapseIcon.first().click();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.first(), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+  });
+
+  it("When a subnode has an error message, User should be allowed to collapse its siblings in the current branch", () => {
+    wbsLandingPage.expandCollapseIcon.get(1).click();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
+    expect(wbsLandingPage.levelRows.get(2).isDisplayed()).toBeFalsy();
+  });
+
+  it("When a node/subnode of a hierarchy set has an error message, User should be allowed to collapse the other hierarchy sets across the given WBS Table", () => {
+    wbsLandingPage.expandCollapseIcon.get(4).click();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(2), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
+    expect(wbsLandingPage.levelRows.get(5).isDisplayed()).toBeFalsy();
+    expect(wbsLandingPage.levelRows.get(6).isDisplayed()).toBeFalsy();
+  });
+
+  it("When a node/subnode of a hierarchy set has an error message, User should be allowed to expand the other hierarchy sets across the given WBS Table", () => {
+    wbsLandingPage.expandCollapseIcon.get(4).click();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.get(2), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+    expect(wbsLandingPage.levelRows.get(5).isDisplayed()).toBeTruthy();
+    expect(wbsLandingPage.levelRows.get(6).isDisplayed()).toBeTruthy();
+  });
+
+  it("A subnode of the same level across different hierarchy sets can have duplicate description", () => {
+    wbsLandingPage.inputDescription.get(3).sendKeys(MyGlobals.wbsItemDescription);
+    common.borderBottomBlue(wbsLandingPage.descField.get(3));
+  });
+
+  it("A subnode of the same level across different hierarchy sets can have duplicate code", () => {
+    wbsLandingPage.inputCode.get(3).sendKeys(MyGlobals.wbsItemCode);
+    common.borderBottomBlue(wbsLandingPage.codeField.get(3));
+    common.borderBottomWhite(wbsLandingPage.descField.get(3));
+  });
+
+  it("For Level 2 and beyond, If the code is blank, the description must be unique among its siblings in the current branch", () => {
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.get(1), 1, wbsLandingPage.descField.get(1), MyGlobals.wbsItemDescription);
+    common.clearTextUsingBackspace(wbsLandingPage.inputCode.get(3), 4);
+    common.borderBottomRed(wbsLandingPage.descField.get(3));
+    common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.duplicateDescription);
+  });
+
+  it("User should be allowed to access the more button even when there are error messages across the given WBS table", () => {
+    wbsLandingPage.retrieveLevelRowCountBeforeAdditionDeletion();
+    wbsLandingPage.moreButton.get(1).click();
+    expect(wbsLandingPage.moreMenu.get(1).isDisplayed()).toBeTruthy();
+  });
+
+  it("Verify the content of more menu item", () => {
+    expect(wbsLandingPage.moreMenuItems.get(1).getText()).toBe(jsonWBSLandingPageData.expectedText.moreMenuItem);
+  });
+
+  it("Clicking away from the more button should close the more menu", () => {
+    wbsLandingPage.bcrumbWBSTableName.click();
+    expect(wbsLandingPage.moreMenu.get(1).isDisplayed()).toBeFalsy();
+  });
+
+  it("Clicking on the more button should open the more menu if it is closed and close the more menu if it is opened", () => {
+    common.clickOnComboBoxToOpenOrCloseDropDownList(wbsLandingPage.moreButton.get(1), wbsLandingPage.moreMenu.get(1));
+  });
+
+  it("Pressing the enter key when the more button has the focus should open the more menu if it is closed and close the moremenu if it is opened", () => {
+    common.validateKeyboardAccessibilityOfComboBox(wbsLandingPage.addLevelbutton.get(1), protractor.Key.ENTER, wbsLandingPage.moreMenu.get(1));
+  });
+
+  it("Pressing the spacebar key when the more button has the focus should open the more menu if it is closed and close the moremenu if it is opened", () => {
+    common.validateKeyboardAccessibilityOfComboBox(wbsLandingPage.addLevelbutton.get(1), protractor.Key.SPACE, wbsLandingPage.moreMenu.get(1));
+  });
+
+  it("Verify the UX of delete confirmation modal", () => {
+    wbsLandingPage.moreButton.get(1).click();
+    common.verifyUXOfConfirmDeleteModal(wbsLandingPage.moreMenuItems.get(1), wbsLandingPage.modal, wbsLandingPage.confirmDeleteModalHeader.get(1), jsonWBSLandingPageData.expectedText.modalHeader, wbsLandingPage.deleteTextInputField.get(1), wbsLandingPage.confirmDeleteModalDescription.get(1), jsonWBSLandingPageData.expectedText.modalDescription, wbsLandingPage.typedeleteLabel.get(1), jsonWBSLandingPageData.expectedText.typeDeleteLabel, wbsLandingPage.deleteButton.get(1), wbsLandingPage.cancelButton.get(1));
+  });
+
+  it("Clicking on the cancel button should close the modal", () => {
+    wbsLandingPage.cancelButton.get(1).click();
+    expect(wbsLandingPage.modal.get(1).isDisplayed()).toBeFalsy();
+  });
+
+  //Clicking away from the modal, enter/spacebar on cancel button
+
+  it("Verify that Delete option is enabled only upon entering valid text", () => {
+    common.verifyDeleteIsEnabledOnlyUponEnteringValidText(wbsLandingPage.moreButton.get(1), wbsLandingPage.moreMenuItems.get(1), wbsLandingPage.deleteButton.get(1), wbsLandingPage.cancelButton.get(1), jsonCommon.modalInputText.deleteUppercase, true);
+    common.verifyDeleteIsEnabledOnlyUponEnteringValidText(wbsLandingPage.moreButton.get(1), wbsLandingPage.moreMenuItems.get(1), wbsLandingPage.deleteButton.get(1), wbsLandingPage.cancelButton.get(1), jsonCommon.modalInputText.deleteLowercase, true);
+    common.verifyDeleteIsEnabledOnlyUponEnteringValidText(wbsLandingPage.moreButton.get(1), wbsLandingPage.moreMenuItems.get(1), wbsLandingPage.deleteButton.get(1), wbsLandingPage.cancelButton.get(1), jsonCommon.modalInputText.deleteTextWithLeadingTrailingSpace, true);
+  });
+
+  it("Delete option should not be enabled upon entering invalid text", () => {
+    common.verifyDeleteIsEnabledOnlyUponEnteringValidText(wbsLandingPage.moreButton.get(1), wbsLandingPage.moreMenuItems.get(1), wbsLandingPage.deleteButton.get(1), wbsLandingPage.cancelButton.get(1), jsonCommon.textBoxInput.inputAlphanumeric, false);
+    common.verifyDeleteIsEnabledOnlyUponEnteringValidText(wbsLandingPage.moreButton.get(1), wbsLandingPage.moreMenuItems.get(1), wbsLandingPage.deleteButton.get(1), wbsLandingPage.cancelButton.get(1), jsonCommon.textBoxInput.specialCharacters, false);
+    common.verifyDeleteIsEnabledOnlyUponEnteringValidText(wbsLandingPage.moreButton.get(1), wbsLandingPage.moreMenuItems.get(1), wbsLandingPage.deleteButton.get(1), wbsLandingPage.cancelButton.get(1), " ", false);
+  });
+
+  it("User should be able to delete a WBS item", () => {
+    common.deleteAWBSItemOrACostLibrary(wbsLandingPage.moreButton.get(1), wbsLandingPage.moreMenu.get(1), wbsLandingPage.moreMenuItems.get(1), wbsLandingPage.deleteButton.get(1), wbsLandingPage.deleteSnackbar, jsonWBSLandingPageData.expectedText.deleteSnackbar);
+  });
+
+  it("Make sure that upon deleting a parent node all its child nodes get deleted", () => {
+    wbsLandingPage.retrieveLevelRowCountAfterAdditionDeletion().then(() => {
+      expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion - 2);
+    });
+  });
+
+  it("Duplicate description error message displayed should disappear upon deleting any of the existing duplicate WBS item", () => {
+    common.borderBottomGrey(wbsLandingPage.descField.get(1));
+    wbsLandingPage.expandCollapseIcon.first().click();
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.first(), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
+    expect(wbsLandingPage.levelRows.get(1).isDisplayed()).toBeFalsy();
+  });
 
 });
