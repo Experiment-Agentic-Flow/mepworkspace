@@ -143,15 +143,25 @@ export class WbsRowComponent {
     }
 
     //cancel bubble so the parent can know it was an outside click
-    clickWbsCell() {
-        if (event)
-            event.cancelBubble = true;
+    clickWbsCell(evt: MouseEvent) {
+        if (evt) {
+            evt.cancelBubble = true;
+            evt.stopPropagation();
+        }
+    }
+
+    isTypeSelected(wbsTypeId: string) {
+        const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
+
+        if (level >= 0 && this.droplists[level]) {
+            return true;
+        }
+
+        return false;
     }
 
     //when the wbs cell gets focus or click the dropdown button
     initDropDown(wbsTypeId: string) {
-        if (event)
-            event.cancelBubble = true;
         this.collapseLists.emit(1);
 
         //get the index of this wbstype
@@ -293,52 +303,6 @@ export class WbsRowComponent {
                 this.item.wbses[popwbs.wbsType.code] = popwbs;
                 this.wbses[wix] = popwbs;
             }
-
-            /*
-            //the wbs that was changed
-            this.wbses[level] = wbs;
-            //update the view model
-            this.item.wbses[wbsType.code] = wbs;
-
-            //populate up the hierarchy
-            let popwbs = wbs;
-            for (let wix = level - 1; wix >= 0; wix--) {
-                let wt = this._wbstypes[wix];
-
-                if (wbs.id) {
-                    popwbs = popwbs.parent;
-                } else {
-                    popwbs = this.createPlaceHolder(wt);
-                }
-
-                this.item.wbses[popwbs.wbsType.code] = popwbs;
-                this.wbses[wix] = popwbs;
-            }
-
-            //populate down the hierarchy
-            popwbs = wbs;
-            for (let wix = level + 1; wix < this.wbses.length; wix++) {
-                let wt = this._wbstypes[wix];
-
-                if (popwbs.id) {
-                    //find the first child (as sorted by code and name)
-                    let wbses = this.library.systemWbses.filter( w => w.parent && w.parent.id == popwbs.id ).sort(this.compareWbs);
-
-                    //TODO: handle when no child wbses exist
-                    popwbs = wbses[0];
-                } else {
-                    //create a placeholder wbs
-                    popwbs = new WbsVM();
-                    popwbs.wbsType = wt;
-                    popwbs.id = "";
-                    popwbs.code = "";
-                    popwbs.name = "";
-                }
-
-                this.item.wbses[popwbs.wbsType.code] = popwbs;
-                this.wbses[wix] = popwbs;
-            }
-            */
         },
         error => {
             //let user know
@@ -392,7 +356,7 @@ export class WbsRowComponent {
     }
 
     //when click a dropdown arrow button
-    expandOrCollapse(event: MouseEvent, wbsTypeId: string) {
+    expandOrCollapse(evt: MouseEvent, wbsTypeId: string) {
         const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
 
         if (this.droplists[level])
@@ -404,9 +368,9 @@ export class WbsRowComponent {
                 elm.focus();
         }
         
-        if (event) {
-            event.cancelBubble = true;
-            event.stopPropagation();
+        if (evt) {
+            evt.cancelBubble = true;
+            evt.stopPropagation();
         }
     }
 
