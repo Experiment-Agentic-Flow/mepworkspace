@@ -195,7 +195,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   createWbs() {
     const wbsTypeDto = new WbsTypeDto();
     wbsTypeDto.name = this.name.value;
-    wbsTypeDto.code = '111';
+    wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
 
     var wbsCreateCollection = [];
     wbsCreateCollection.push(wbsTypeDto);
@@ -205,7 +205,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.hierarchyLevels.forEach(hLevel => {
       var hierarchyLevelDto = new HierarchyLevelDto();
       hierarchyLevelDto.name = hLevel.name.value;
-      hierarchyLevelDto.code = hLevel.code;
+      hierarchyLevelDto.code = hierarchyLevelDto.name.toIdentifier();
 
       this.hierarchyLevelsDto.push(hierarchyLevelDto);
     });
@@ -326,7 +326,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       hierarchyLevel.index = this.hierarchyLevels.length;
       hierarchyLevel.name.value = 'Level ' + (hierarchyLevel.index + 1);
       hierarchyLevel.label = 'Hierarchy Level ' + (hierarchyLevel.index + 1);
-      hierarchyLevel.code = 'code' + (hierarchyLevel.index + 1);
       hierarchyLevel.name.validateKey = () => this.validateHierarchyLevel(hierarchyLevel.index, true);
       hierarchyLevel.name.validateBlur = () => this.validateHierarchyLevel(hierarchyLevel.index, false);
       
