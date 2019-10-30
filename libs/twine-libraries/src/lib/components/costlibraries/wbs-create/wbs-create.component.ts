@@ -321,16 +321,16 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   createNewHierarchyLevel(): HierarchyLevel {
-      let hierarchy = new HierarchyLevel();
-      hierarchy.name = new TextInputLogic();
-      hierarchy.index = this.hierarchyLevels.length;
-      hierarchy.name.value = 'Level ' + (hierarchy.index + 1);
-      hierarchy.label = 'Hierarchy Level ' + (hierarchy.index + 1);
-      hierarchy.code = 'code' + (hierarchy.index + 1);
-      hierarchy.name.validateKey = () => this.validateHierarchyLevel(hierarchy.index, true);
-      hierarchy.name.validateBlur = () => this.validateHierarchyLevel(hierarchy.index, false);
+      let hierarchyLevel = new HierarchyLevel();
+      hierarchyLevel.name = new TextInputLogic();
+      hierarchyLevel.index = this.hierarchyLevels.length;
+      hierarchyLevel.name.value = 'Level ' + (hierarchyLevel.index + 1);
+      hierarchyLevel.label = 'Hierarchy Level ' + (hierarchyLevel.index + 1);
+      hierarchyLevel.code = 'code' + (hierarchyLevel.index + 1);
+      hierarchyLevel.name.validateKey = () => this.validateHierarchyLevel(hierarchyLevel.index, true);
+      hierarchyLevel.name.validateBlur = () => this.validateHierarchyLevel(hierarchyLevel.index, false);
       
-      return hierarchy;
+      return hierarchyLevel;
   }
 
   hierarchyAdd() {
