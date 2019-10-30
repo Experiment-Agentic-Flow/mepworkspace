@@ -21,6 +21,7 @@ import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { nameof } from "../../../utils/nameof";
 import { TwineCommon } from "../../../utils/common/common";
+import { ItemFieldNames } from "apps/twineui/src/app/dto/item";
 
 @Component({
     selector: "items-container",
@@ -55,9 +56,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
         {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
         {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
-        {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
         {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
-        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: "19%"},//250
+        {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
+        {fieldName: ItemFieldNames.costTypes, fieldDisplayName: "Cost Category", width: "19%"},//250
     ];
   
     public focusHelper = new FocusHelper();

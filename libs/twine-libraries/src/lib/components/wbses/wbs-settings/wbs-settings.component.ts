@@ -7,18 +7,8 @@ import { Key } from 'wijmo/wijmo';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { PlusMinusTextInputComponent } from 'libs/twine-libraries/src/lib/common/PlusMinusTextInputComponent';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
-export const WbsCreationComponentConsts = {
-  maxLengths: {
-    WbsName: 35,
-    hierarchyLevelName: 35,
-    hierarchyLevels: 7
-  },
-  minLengths: {
-    WbsName: 3,
-    hierarchyLevels: 1
-  },
-  key: 'wbs'
-};
+import { WbsCreationComponentConsts } from '../../costlibraries/wbs-create/wbs-create.component';
+
 
 @Component({
   selector: 'hcworkspace-wbssettings',
@@ -42,7 +32,7 @@ export class WbsSettingsComponent implements OnInit {
       }
 
       if (this.wbsHierarchies && this.wbsHierarchies.length > 0) {
-        this.durationLogic.setInitialValue(this.wbsHierarchies.length);
+        this.numberOfLevelsLogic.setInitialValue(this.wbsHierarchies.length);
         this.levels = (this.wbsHierarchies as WbsTypeVM[]).map((wt, index) => {
           let hierarchyLevel = new HierarchyLevel();
           hierarchyLevel.id = wt.id;
@@ -54,22 +44,21 @@ export class WbsSettingsComponent implements OnInit {
     }
   }
   public name = new TextInputLogic();
-  public durationLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
+  public numberOfLevelsLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
   public levels: HierarchyLevel[] = [];
   private idNameWbs: { [id: string]: string } = {};
 
-  wbsTypeNameDisabled: boolean = true;
   onlineFocused: boolean = false;
   lastModified: Date;
   lastModifiedBy: string;
 
-  consts = WbsCreationComponentConsts;
-
+  public consts = WbsCreationComponentConsts;
+ 
   constructor(
     public readonly dateTimeFormats: DateTimeFormats,
     public systemWbsesFacade: SystemwbsesFacade,
     public wbsItemsFacade: WbsItemsFacade
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(
@@ -118,8 +107,6 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   beginEdit() {
-    this.wbsTypeNameDisabled = false;
-
     setTimeout(() => {
       if (this.wbsTypeNameInput != null) {
         this.wbsTypeNameInput.input.nativeElement.focus();
@@ -134,9 +121,9 @@ export class WbsSettingsComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+    if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
 
@@ -153,15 +140,15 @@ export class WbsSettingsComponent implements OnInit {
 
     this.name.setValueDirect(this.name.value.trim());
 
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.wbsHierarchyName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
+      this.name.errorArgs = { minLength: this.consts.minLengths.wbsHierarchyName };
       return false;
     }
 
-    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+    if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
 
@@ -183,17 +170,15 @@ export class WbsSettingsComponent implements OnInit {
       //Set it Back
       this.name.value = this.name.value.trim();
     }
-    this.wbsTypeNameDisabled = true;
     return !nameInUse1;
   }
 
   changeName() {
     this.saveSettings();
-    this.wbsTypeNameDisabled = true;
   }
 
   toggleOnline(event) {
-    this.wbsType.isOnline = event.checked;
+    this.wbsType.isOnline = event;
     this.saveSettings();
   }
 

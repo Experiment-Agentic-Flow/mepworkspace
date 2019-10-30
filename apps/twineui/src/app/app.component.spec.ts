@@ -17,7 +17,7 @@ import { IconButtonComponent } from "../../../../libs/twine-libraries/src/lib/co
 import "../../../../libs/twine-libraries/src/lib/components/extensions/ArrayExtensions";
 import { PersistConfigService } from '@hcworkspace/persist';
 import { LoggerConfigService } from '@hcworkspace/logger';
-
+import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -59,11 +59,12 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
-        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent, 
+        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent,
         SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {}},
+        { provide: MepAuthConfigService, useValue: {}},
         { provide: LoggerConfigService, useValue: {}}
       ]
     }).compileComponents();
