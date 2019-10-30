@@ -95,17 +95,6 @@ describe('DataAccessMsdsService', () => {
       }
     );
 
-  it('getProductList', () => {
-    spyOn(service as any, 'getBatchData').and.returnValue(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.productLineQueryResult })
-    );
-    expect(
-      service.getProductList(['generic'], ['danfoss'], 25, '')
-    ).toBeObservable(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.productLineQueryResult })
-    );
-  });
-
   using
     .cases(
       [undefined, undefined],
