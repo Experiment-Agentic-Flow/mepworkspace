@@ -4,6 +4,7 @@ import { Storage, AppState } from './+state/app.reducer';
 import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable } from 'rxjs';
+import { Key } from 'wijmo/wijmo';
 import { CredentialService } from '@hcworkspace/persist';
 
 @Component({
@@ -83,6 +84,12 @@ export class AppComponent implements OnInit {
 
       //select this one
       match.selected = true;
+    }
+  }
+
+  OnKeyExpandCollapse(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.clickMenuExpandCollapse();
     }
   }
 

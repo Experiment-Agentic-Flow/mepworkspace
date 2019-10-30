@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of } from 'rxjs';
-import { CloseoutFacade, EquipmentPayloadModel, EquipmentViewModel, RateType, UpdatablePropertyNamesEquipment } from '@hcworkspace/persist';
+import { CloseoutFacade, EquipmentPayloadModel, EquipmentViewModel, RateType, UpdatablePropertyNamesEquipment, LicenseFacade } from '@hcworkspace/persist';
 
 describe('EquipmenttabComponent', () => {
 
@@ -15,14 +15,20 @@ describe('EquipmenttabComponent', () => {
         return of();
       }
     };
-
+  
+    const licenseFacadeStub = <any> {
+      get isUkLicenseFlag$() {
+        return of(true);
+      }
+    };
 
     TestBed.configureTestingModule({
       declarations: [EquipmenttabComponent],
       imports: [DevextremeTestDoublesModule],
       providers: [
         EquipmenttabComponent,
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade }
+        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     })
       .compileComponents();
@@ -30,7 +36,11 @@ describe('EquipmenttabComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EquipmenttabComponent);
-    component = fixture.componentInstance;
+    component = fixture.componentInstance;    
+    component.dataGrid = <any>{ instance: { 
+      columnOption: jasmine.createSpy('columnOption')
+      }
+    };
     fixture.detectChanges();
   });
 
@@ -82,7 +92,7 @@ describe('EquipmenttabComponent', () => {
   it('should handle dataSourceDeleting', () => {
     class EquipMock implements EquipmentPayloadModel {
       id: string;
-      estimateId: string;
+      estimateId: string;     
       equipmentList: EquipmentViewModel[];
       equipmentInitialCost: number;
       equipmentTotalCost: number;
@@ -718,7 +728,31 @@ describe('EquipmenttabComponent', () => {
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
+    
+  describe('ngAfterViewInit', () => {
+    it('should hide tax column for UK license', () => {  
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false); 
+    });
+
+    it('should hide overhead column for UK license', () => {   
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false); 
+    });
+
+    it('should NOT hide `overhead` and `tax` columns for US license', () => {        
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, "isUkLicenseFlag$").and.returnValue(of(false));   
+
+      fixture = TestBed.createComponent(EquipmenttabComponent);
+      component = fixture.componentInstance;                    
+      component.dataGrid = <any>{ instance: { 
+          columnOption: jasmine.createSpy('columnOption'),
+        } 
+      };      
+      fixture.detectChanges();
+
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+    });
+  });
 });
-
-
-

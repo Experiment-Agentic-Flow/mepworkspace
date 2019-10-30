@@ -2,11 +2,12 @@ import { AuthFacade } from '@hcworkspace/persist';
 import { Component, Renderer2, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
-import { filter, switchMapTo, mapTo, delay, distinct, takeWhile } from 'rxjs/operators';
+import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
-import { Observable, race, merge, of } from 'rxjs';
+import { Observable, race, merge, of, combineLatest } from 'rxjs';
 import { NavigationService } from './services/navigation.service';
 import * as LogRocket from 'logrocket';
+import { watch } from 'rxjs-watcher';
 
 
 @Component({
@@ -41,28 +42,24 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
 
+    this.authFacade.sessionToken$.pipe(
+      takeWhile(() => this.alive),
+      filter(token => token !== null),
+      withLatestFrom(this.authFacade.isLogRocketEnabled$),
+      watch('LR setup')
+    ).subscribe(  ([x, lr]) => {
 
-
-    this.authFacade.sessionToken$.pipe(takeWhile(() => this.alive), filter(token => token !== null)).subscribe(x => {
+      if (lr) {
         this.userName = x.name;
         this.userEmail = x.email;
-
-
-        //if (!env.production) {
+  
         LogRocket.init('nrtgow/truest');
-        //}
-
+  
         LogRocket.identify(
           this.userName,
           { name: this.userName, email: this.userEmail }
-          //devnote: logrocket textbook example commented out here
-          // 'THE_USER_ID_IN_YOUR_APP', {
-          // name: 'James Morrison',
-          // email: 'jamesmorrison@example.com',
-          // // Add your own custom user variables here, ie:
-          // subscriptionType: 'pro'
-          //}
         );
+      }
     });
 
     const routeStarted$ = this.router.events.pipe(

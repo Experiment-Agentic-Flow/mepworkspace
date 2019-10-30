@@ -27,7 +27,7 @@
               </primary-button>
             </section-header>
             <div class="hierarchy-levels-label">
-              Hierarchy Levels Applied<span class="levels-applied">: {{ hierarchies?.length }}</span>
+              Hierarchy Levels Applied<span class="levels-applied">: {{ wbsHierarchies?.length }}</span>
             </div>
           </div>
         </div>
@@ -37,21 +37,21 @@
       <div class="col">
         <div class="row">
           <div class="col-2"></div>
-          <div class="col-3 pl-2">
+          <div class="col-4 pl-2">
             <div id="code" class="col-3 column-header" data-toggle="tooltip" data-placement="top" title="Code">Code
             </div>
           </div>
-          <div class="col-4 pl-2">
+          <div class="col-6 pl-2">
             <div id="description" class="col-3 column-header" data-toggle="tooltip" data-placement="top"
               title="Description">
               Description
             </div>
           </div>
-          <div class="col-3 pl-2">
+          <!-- <div class="col-3 pl-2">
             <div id="unit" class="col-2 column-header" data-toggle="tooltip" data-placement="top" title="Unit">
               Unit
             </div>
-          </div>
+          </div> -->
         </div>
       </div>
       <div class="col-auto" style="width: 130px">
@@ -59,9 +59,8 @@
     </div>
     <div class="contanier scroll-bar-wrap" style="margin: 0px 12px 0px 15px; height: calc(100vh - 290px);">
       <div class="scroll-box" (scroll)="onScroll($event)">
-        <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="hierarchies" [level]="wbs"
-          [allLevels]="allWbses" (wbsLevelDeleted)="onWbsLevelDeleted($event)">
-        </wbs-items-container>
+        <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="wbsHierarchies" [wbs]="wbs"
+          [parentWbses]="wbses" [allWbses]="allWbses"></wbs-items-container>
       </div>
       <!-- For TypeScript strings -->
       <ng-container>

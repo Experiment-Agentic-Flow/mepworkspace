@@ -31,7 +31,7 @@ export class SeedDataUtils {
     const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
     const estimate = await this.createEstimate(estimateName, estimateId);
     const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 2);
-    
+
     await this.uploadTakeoff(estimate.id, uploadedDrawingId, path.basename(drawingName), data);
   }
 
@@ -53,12 +53,12 @@ export class SeedDataUtils {
       const drawings = await this.getDrawings(estimateId);
 
       const uploadedDrawing = <any>drawings.find((d) => d.originalFileName === drawingName);
-      if(!uploadedDrawing && retryCount > 0)  {
+      if (!uploadedDrawing && retryCount > 0) {
         return await this.drawingUpload(estimateId, drawingName, absolutePathToDrawing, --retryCount);
       }
       return uploadedDrawing.id;
     }
-    catch(err) {
+    catch (err) {
       console.log(err);
     }
   }
@@ -78,12 +78,33 @@ export class SeedDataUtils {
       this.estimatesUrl,
       {
         dueDate: '2019-05-01T09:54:00.000Z',
-        estimateid: estimateId,
+        estimatorName: 'qa.solihull qa.solihull',
         laborUnits: 'Trimble Labor',
         measurementSystem: 'US customary units (feet, inches)',
         priceUpdateAvailable: true,
         physicalDrawings: [],
         name
+      });
+  }
+
+  createEstimateWithMCAAUnit(name: string, estimateId: string): Promise<Estimate> {
+    console.log(`Creating estimate ${name}/${estimateId}...`);
+    let today = new Date();
+    const dd = String(today.getDate());
+    const mm = String(today.getMonth() + 2); //January is 0!
+    const yyyy = today.getFullYear();
+    const dueDate = mm + '/' + dd + '/' + yyyy;
+
+    return this.httpService.post(
+      this.estimatesUrl,
+      {
+        dueDate: '',
+        estimateid: estimateId,
+        estimatorName: 'qa.solihull qa.solihull',
+        laborUnits: 'MCAA Labor',
+        measurementSystem: 'US customary units (feet, inches)',
+        physicalDrawings: [],
+        name: name
       });
   }
 
@@ -121,7 +142,7 @@ export class SeedDataUtils {
       takeoffItems[i].estimateId = estimateId;
       takeoffItems[i].drawingId = drawingId;
       takeoffItems[i].drawingName = drawingName;
-      
+
       const takeOffId = (await this.httpService.put<{ itemId: string }>(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
@@ -142,7 +163,7 @@ export class SeedDataUtils {
 
     const drawings = await this.getDrawings(estimate.id);
     const drawingId = drawings[0].id;
-    
+
     for (let i = 0; i < takeoffItems.length; i++) {
       takeoffItems[i].estimateId = estimate.estimateid;
       takeoffItems[i].drawingName = drawingName;
@@ -157,7 +178,7 @@ export class SeedDataUtils {
 
   async uploadTakeoffForExistingEstimateWithoutDrawing(estimate: Estimate, takeoffItems: Takeoff[]) {
     console.log(`Uploading ${takeoffItems.length} takeoff items...`);
-    
+
     for (let i = 0; i < takeoffItems.length; i++) {
       takeoffItems[i].estimateId = estimate.estimateid;
       await this.httpService.put(this.takeoffUrl, {

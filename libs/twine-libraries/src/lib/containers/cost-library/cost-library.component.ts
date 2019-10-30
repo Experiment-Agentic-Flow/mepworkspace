@@ -30,6 +30,7 @@ import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
+import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -99,7 +100,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             WbsTypeVM.buildHierarchy(systemWbsTypes);
 
             const systemWbses = systemWbsDtos.map(wbsDto => WbsVM.fromDto(wbsDto, systemWbsTypes));
-            WbsVM.buildHierarchy(systemWbses);
+            WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
 
             const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
@@ -235,6 +236,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       .filter(swt => swt.name.toLowerCase().includes(value))
       // Filter out the job cost category types
       .filter(swt => ! swt.isJobCostCategory)
+      // Filter out offline types
+      .filter(swt => swt.isOnline)
       // Filter out children of hierarchical types
       .filter(swt => ! swt.parent);
 
@@ -246,6 +249,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       noResults.name = "No matches found";
 
       return [noResults];
+  }
+
+  private _chipCostCenters: CostCenterVM[];
+
+  getChipCostCenters(): CostCenterVM[] {
+      if (this.library && this.library.costCenters && ! this._chipCostCenters)
+          this._chipCostCenters = this.library.costCenters.slice();
+
+      return this._chipCostCenters;
   }
 
   private _chipWbsTypes: WbsTypeVM[];
@@ -272,22 +284,23 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this._chipWbsTypes = null;
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
-    var library = this.library;
 
-    // Does it need to add WBS item for the type?
     this.costLibraryService
       .update(this.library.id, patch)
       .subscribe(
         (data: LibraryDataDto) => {
-          library.addWbsType(addMe);
+          this.library.addWbsType(addMe);
           this.chipPanelService.chipAdded.emit({panelId: "panelWbsTypes", vm: addMe});
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
           this.library.lastModified = data.lastModified;
           this.library.lastModifiedBy = data.lastModifiedBy;
+          this._chipWbsTypes = undefined;
+          
+          // we are making an assumption here that newly added chips are set to "selected" when added
+          this.selectedChipWbsTypes.push(addMe);
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
@@ -321,6 +334,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
           //this.library.lastModified = data.lastModified;
           //this.library.lastModifiedBy = data.lastModifiedBy;
+          this._chipWbsTypes = undefined;
         },
         err => console.log(err) // TODO: Handle error correctly.
     );
@@ -386,6 +400,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costCenterAdded(dto: CostCenterDto){
     let vm = CostCenterVM.fromDto(dto);
     this.library.costCenters.push(vm);
+    this._chipCostCenters = undefined;
 
     this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: vm});
     this.addingCostCenter = false;
@@ -413,6 +428,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterService.delete(id).subscribe(
         () => {
           this.library.costCenters.remove(cc);
+          this._chipCostCenters = undefined;
           this.itemsContainerComponent.costCenterDeleted(cc.name);
 
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
@@ -608,16 +624,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     // Use library's cost types that are used by its items (costs)
     this.costTypesWithNone = [];
 
-    const ctNone = new CostTypeVM();
-    ctNone.id = CostLibraryComponent.noneCtId;
-    ctNone.name = LocalizationManager.getElementText("CostType_Name_Blanks");
-    this.costTypesWithNone.push(ctNone);
+    if (this.library.items.length > 0) {
+      const ctNone = new CostTypeVM();
+      ctNone.id = CostLibraryComponent.noneCtId;
+      ctNone.name = LocalizationManager.getElementText("CostType_Name_Blanks");
+      this.costTypesWithNone.push(ctNone);
 
-    this.library.systemCostTypes.forEach(ct => {
-      if (this.library.itemUsesCostTypeById(ct.id)) {
-        this.costTypesWithNone.push(ct);
-      }
-    });
+      this.library.systemCostTypes.forEach(ct => {
+        if (this.library.itemUsesCostTypeById(ct.id)) {
+          this.costTypesWithNone.push(ct);
+        }
+      });
+    }
 
     this.dataCostCategory.source = this.costTypesWithNone;
     if (initSource) {
@@ -690,12 +708,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.updateItemCostTypesForFilter();
       }
     }
-    else if (fieldName == "code"){
+    else if (fieldName == ItemFieldNames.code){
       const filter = this.dataItemCode.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
       if (filter) {
-          filter.text = values["code"];
+          filter.text = values[ItemFieldNames.code];
       }
-    } else if (fieldName == "costTypes") {
+    } else if (fieldName == ItemFieldNames.costTypes) {
       this.updateItemCostTypesForFilter();
     }
   }

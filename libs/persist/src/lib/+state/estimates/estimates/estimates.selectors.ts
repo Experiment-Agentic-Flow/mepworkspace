@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
-import { MeasurementSystem } from './models/estimate';
+import { MeasurementSystem, Estimate } from './models/estimate';
 
 // Lookup the 'Estimates' feature state managed by NgRx
 const getEstimatesState = createFeatureSelector<EstimatesState>('estimates');
@@ -37,7 +37,7 @@ const getSelectedEstimate = createSelector(
   getAllEstimates,
   getSelectedId,
   (estimates, id) => {
-    const result = estimates.find(it => it['id'] === id);    
+    const result = estimates.find(it => it['id'] === id);
     return result ? Object.assign({}, result) : undefined;
   }
 );
@@ -50,7 +50,6 @@ const getSelectedEstimatePhysicalDrawings = createSelector(
     else
       return []
   }
-   
 );
 
 const getSelectedEstimateMeasurementSystem = createSelector(
@@ -65,7 +64,7 @@ const getSelectedEstimateMeasurementSystem = createSelector(
 const getIsSelectedEstimateImperial = createSelector(
   getSelectedEstimateMeasurementSystem,
   (uom) => {
-    return uom === MeasurementSystem.UsScale ? true : false; 
+    return uom === MeasurementSystem.UsScale ? true : false;
   }
 )
 
@@ -73,6 +72,15 @@ const getEstimateLaborChangeSaving = createSelector(
   getEstimatesState,
   (state: EstimatesState) => {
     return state.estimateLaborChangeSaving;
+  }
+);
+
+const getCurrency = createSelector(
+  getAllEstimates,
+  getSelectedId,
+  (estimates: Estimate[], id: string) => {
+    const selectedEstimate = estimates.find(est => est['id'] === id);
+    return selectedEstimate.currency;
   }
 );
 
@@ -86,5 +94,6 @@ export const estimatesQuery = {
   getSelectedEstimatePhysicalDrawings,
   getSelectedEstimateMeasurementSystem,
   getIsSelectedEstimateImperial,
-  getEstimateLaborChangeSaving
+  getEstimateLaborChangeSaving,
+  getCurrency
 };

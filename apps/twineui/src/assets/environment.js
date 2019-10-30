@@ -29,5 +29,6 @@
     //window.__environment.estimateURI = "http://localhost:49791/estimates";
     //window.__environment.takeoffURI = "http://localhost:49792/takeoffs";
     window.__environment.costLibraryURI = "http://localhost:49792/costlibraries";
+    window.__environment.unitURI = "http://localhost:49791/units";
 
 }(this));

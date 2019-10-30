@@ -1,6 +1,6 @@
 import { initialState, authreducer, AuthState } from "./auth.reducer";
 import { SetToken, ClearToken, SessionAcquired, ClearSession } from "../actions/actions";
-import { SessionToken } from "../../../authenticate/model/sessionToken.model";
+import { SessionToken } from "@hcworkspace/mepauthenticate";
 
 describe('auth reducer', () => {
 
