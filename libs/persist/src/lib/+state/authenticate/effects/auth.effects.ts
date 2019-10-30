@@ -83,7 +83,8 @@ export class AuthEffects {
           const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
 
           if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
-            return this.isTokenValid$(mcaaAuthDetails,mcaaAuthDetails,true);
+            //Existing Auth details will be undefined otherwise would be passing the same value twice
+            return this.isTokenValid$(mcaaAuthDetails,undefined,true);
           }
         }
        
@@ -96,11 +97,11 @@ export class AuthEffects {
     .pipe(
       ofType(AuthActionTypes.AuthenticateMcaaToken),
       switchMap((action: AuthenticateMcaaToken) => {
-        return this.isTokenValid$(action.mcaaAuthDetails,action.existingMcaaAuthDetails,action.isAuthenticationCheck);
+        return this.isTokenValid$(action.mcaaAuthDetails,action.existingMcaaAuthDetails,action.isAtLogonCheck);
     }));
      
      
-  isTokenValid$ = (mcaaAuthDetails,existingMcaaAuthDetails ,isAuthenticationCheck ) => {
+  isTokenValid$ = (mcaaAuthDetails,existingMcaaAuthDetails ,isAtLogonCheck ) => {
     return this.mcaaAuthService.isTokenValid(mcaaAuthDetails.mcaaToken).pipe(
     map(tokenValid => {
       
@@ -116,7 +117,7 @@ export class AuthEffects {
       }
 
       
-      if (isAuthenticationCheck) {
+      if (isAtLogonCheck) {
         //Can assume the token has expired
         mcaaAuthDetailsToSave.mcaaTokenExpired = true;
         this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
