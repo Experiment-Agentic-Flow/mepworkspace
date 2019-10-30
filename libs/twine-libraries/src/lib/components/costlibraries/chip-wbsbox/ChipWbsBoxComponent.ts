@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef, ViewChild, ElementRef, ViewChildren, QueryList } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, InputChipItem } from '../chip/ChipComponent';
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, InputChipItem, ChipComponent } from '../chip/ChipComponent';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 
@@ -67,6 +67,7 @@ export class ChipWbsBoxComponent {
   // Shortcuts
   private inputId: string;
 
+  @ViewChildren(ChipComponent) chipComPonentChildrenList: QueryList<ChipComponent>;
   @ViewChild('inputElem', { static: false }) inputElem: ElementRef;
 
   constructor(private changeDetectionRef: ChangeDetectorRef) {
@@ -228,8 +229,16 @@ export class ChipWbsBoxComponent {
 
   onInputDivFocus() {
     if (!this.inputElem) return;
-
-    this.inputElem.nativeElement.focus();
+    let allowFocus = true;
+    var chipComponentItems = this.chipComPonentChildrenList.toArray();
+    if (chipComponentItems.length > 0) {
+      chipComponentItems.forEach(element => {
+        if (element.isEditing)
+          allowFocus = false;
+      });
+    }
+    if (allowFocus)
+      this.inputElem.nativeElement.focus();
   }
 
   addingCostCenter() {
@@ -308,10 +317,20 @@ export class ChipWbsBoxComponent {
   }
 
   onFocus() {
-    this.setReadOnlyOnFocusIEFix(true);
-    this.textInput.focused = true;
-    this.onFocusEvent.emit();
-    this.setInputWidth();
+    let allowFocus = true;
+    var chipComponentItems = this.chipComPonentChildrenList.toArray();
+    if (chipComponentItems.length > 0) {
+      chipComponentItems.forEach(element => {
+        if (element.isEditing)
+          allowFocus = false;
+      });
+    }
+    if (allowFocus) {
+      this.setReadOnlyOnFocusIEFix(true);
+      this.textInput.focused = true;
+      this.onFocusEvent.emit();
+      this.setInputWidth();
+    }
   }
 
   setInputWidth() {
