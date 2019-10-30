@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
-import { EditingUnitRow } from 'apps/twineui/src/app/viewModel/unit';
+import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
+import { UnitsFacade } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'hcworkspace-units-row-expanded',
@@ -17,12 +18,27 @@ export class UnitsRowExpandedComponent implements OnInit {
   @Output() onConversionValues = new EventEmitter<any>();
 
   public convertDisableValue = new TextInputLogic();
+  defaultConversionUnits: UnitVM[] = [];
   unit: EditingUnitRow;
   isExpanded: boolean = true;
 
-  constructor() {}
+  constructor(private unitsFacade: UnitsFacade) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.unitsFacade.allOppositeUnitSystemUnits$.subscribe(res => {
+      if (res) {
+        let units = res.map(dto => {
+          const unit = new UnitVM();
+          unit.loadFromDto(dto);
+          return unit;
+        });
+        this.defaultConversionUnits = units;
+      }
+    });
+    if (this.unit.unit) {
+      this.unitsFacade.loadOppositeUnitSystemUnits(this.unit.unit.unitSystemId, this.unit.unit.unitTypeId);
+    }
+  }
 
   updateConversionValues() {
     this.onConversionValues.emit();
