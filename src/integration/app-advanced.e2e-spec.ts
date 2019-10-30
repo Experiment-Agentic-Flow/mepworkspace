@@ -507,7 +507,7 @@ describe('Element Selector Advanced', async () => {
     await browser.sleep(defaultTime);
     await page.selectItem(2);
 
-    // await browser.sleep(defaultTime);
+    await browser.sleep(defaultTime);
     await page
       .getSearchBox()
       .get(0)
@@ -515,7 +515,6 @@ describe('Element Selector Advanced', async () => {
 
     await browser.sleep(defaultTime);
     await page.sendKeyEvent('co');
-    // await browser.sleep(defaultTime);
     const numberOfProductLine = await element
       .all(by.className(treeviewNodeContainer))
       .first()
