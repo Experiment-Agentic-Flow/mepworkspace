@@ -19,7 +19,7 @@ export class PricedItemViewModel {
   netPriceManuallyChanged;
   subProductName;
   vendor;
-  vendorManuallyChanged;
+  
 
   private pricedItems: PricedItem[] = [];
 
@@ -46,7 +46,6 @@ export class PricedItemViewModel {
       this.netPriceManuallyChanged = item.netPriceManuallyChanged;
       this.subProductName = 'default'; //TODO: change this when subProductName is provided from takeOff
       this.vendor = item.vendor;
-      this.vendorManuallyChanged = item.vendorManuallyChanged;
     }
 
     this.pricedItems.push(item);
