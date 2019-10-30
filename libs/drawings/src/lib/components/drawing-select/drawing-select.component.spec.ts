@@ -71,7 +71,7 @@ describe('DrawingSelectComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedId$ = <any>of("digital-drawing");
       drawingsFacade.selectedDrawing$ = <any>of();
-      drawingsFacade.allDrawings$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.selectedDrawing$ = <any>of();
 
       const stateService: StateService = TestBed.get(StateService);
@@ -82,11 +82,12 @@ describe('DrawingSelectComponent', () => {
       stateService.physicalDrawings$ =  <any>of();
 
       const fixture = TestBed.createComponent(DrawingSelectComponent);
-      fixture.detectChanges();
+      
       const component = fixture.componentInstance;
 
       const emissions = [];
       component.selectedId$.subscribe(v => emissions.push(v));
+      fixture.detectChanges();
 
       expect(emissions).toEqual(['physical-drawing']);
     });
@@ -95,7 +96,7 @@ describe('DrawingSelectComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedId$ = <any>of("digital-drawing");
       drawingsFacade.selectedDrawing$ = <any>of();
-      drawingsFacade.allDrawings$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.selectedDrawing$ = <any>of();
 
       const stateService: StateService = TestBed.get(StateService);
@@ -126,7 +127,7 @@ describe('DrawingSelectComponent', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
       stateService.physicalDrawings$ =  <any>of([]);
-
+      
 
       const fixture = TestBed.createComponent(DrawingSelectComponent)
       fixture.detectChanges();
@@ -139,14 +140,11 @@ describe('DrawingSelectComponent', () => {
     });
 
     it('physicalDrawings$ add a No drawing as the first drawing and then should emit a list of physical drawings, if there are physical drawings associated with the estimate', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of();
-      drawingsFacade.selectedDrawing$ = <any>of();
-
+     
       const stateService: StateService = TestBed.get(StateService);
       stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
       stateService.selectedEstimateId$ = of('selected-estimate-id');
-      stateService.selectedPhysicalDrawing$ = <any>of({});
+      stateService.selectedPhysicalDrawing$ = <any>of(undefined);
 
       stateService.physicalDrawings$ = <any>of([
         { id: 'pd1', name: 'physical drawing-1', code: '123456'},
@@ -155,9 +153,9 @@ describe('DrawingSelectComponent', () => {
       ]);
 
       const fixture = TestBed.createComponent(DrawingSelectComponent)
-      const component = fixture.componentInstance;
       fixture.detectChanges();
-
+      const component = fixture.componentInstance;
+     
       const emissions = [];
       component.physicalDrawings$.subscribe(v => {
         emissions.push(v);
@@ -173,8 +171,8 @@ describe('DrawingSelectComponent', () => {
 
     it('physicalDrawings$ should select the No Drawing item if no drawing has been selected and there are physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of();
-      drawingsFacade.selectedDrawing$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
+      drawingsFacade.selectedDrawing$ = <any>of(undefined);
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
@@ -195,9 +193,9 @@ describe('DrawingSelectComponent', () => {
 
     });
 
-    it('physicalDrawings$ should NOT select the first physical drawing if a drawing has been selected and there are physical drawings', () => {
+    it('physicalDrawings$ should re-select the selected physical drawing if there are physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.selectedDrawing$ = <any>of();
 
       const stateService: StateService = TestBed.get(StateService);
@@ -213,16 +211,15 @@ describe('DrawingSelectComponent', () => {
       ]);
 
       const fixture = TestBed.createComponent(DrawingSelectComponent)
-      const component = fixture.componentInstance;
       fixture.detectChanges();
-      expect(stateService.selectPhysicalDrawing).not.toHaveBeenCalled();
+      expect(stateService.selectPhysicalDrawing).toHaveBeenCalled();
 
     });
 
 
     it('physicalDrawings$ should emit a list of physical drawings, if there are physical drawings associated with the estimate, including a no drawing item as the first item', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.selectedDrawing$ = <any>of();
 
       const stateService: StateService = TestBed.get(StateService);
@@ -255,7 +252,7 @@ describe('DrawingSelectComponent', () => {
 
     it('physicalDrawings$ should emit an empty list, if there are no physical drawings associated with the estimate', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.selectedDrawing$ = <any>of();
 
       const stateService: StateService = TestBed.get(StateService);
@@ -280,7 +277,7 @@ describe('DrawingSelectComponent', () => {
 
     it('hasPhysicalDrawings$ should emit true, if there are physical drawings associated with the estimate', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.selectedDrawing$ = <any>of();
 
       const stateService: StateService = TestBed.get(StateService);
@@ -308,7 +305,7 @@ describe('DrawingSelectComponent', () => {
 
     it('hasPhysicalDrawings$ should emit false, if there are no physical drawings associated with the estimate', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.selectedDrawing$ = <any>of();
 
       const stateService: StateService = TestBed.get(StateService);
