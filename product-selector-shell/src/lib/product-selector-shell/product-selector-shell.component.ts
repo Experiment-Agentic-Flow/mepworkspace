@@ -39,6 +39,7 @@ export class ProductSelectorShellComponent implements OnInit {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
+    this.setPrimaryButtonText();
 
     this.storeTrimbleId
       .pipe(select(fromPSState.getTrimbleId))
@@ -50,5 +51,16 @@ export class ProductSelectorShellComponent implements OnInit {
           error_code: null
         });
       });
+  }
+
+  /**
+   * set input name for primary button
+   */
+  private setPrimaryButtonText() {
+    if (UserConfig.trimbleId) {
+      this.primaryButtonTextName = 'edit';
+    } else {
+      this.primaryButtonTextName = 'place';
+    }
   }
 }
