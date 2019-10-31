@@ -55,7 +55,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public createHierarchyOfWbsTypes = true;
   
 
-  private Id: number;
   private defaultName: string = 'Work Breakdown Structure [{0}]';
   wbsTypes: WbsTypeDto[];
   consts = WbsCreationComponentConsts;
@@ -215,20 +214,20 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   createWbsName() {
-    this.Id = 1;
+    let index = 1;
 
     if (this.wbsTypes) {
       while (true) {
-        let existData = this.wbsTypes.find(x => x.name === this.defaultName.format(this.Id.toString()));
+        let existData = this.wbsTypes.find(x => x.name === this.defaultName.format(index.toString()));
         if (!existData) {
-          this.name.value = this.defaultName.format(this.Id.toString());
+          this.name.value = this.defaultName.format(index.toString());
           return;
         } else {
-          this.Id++;
+          index++;
         }
       }
     } else {
-      this.name.value = this.defaultName.format(this.Id.toString());
+      this.name.value = this.defaultName.format(index.toString());
       return;
     }
   }
