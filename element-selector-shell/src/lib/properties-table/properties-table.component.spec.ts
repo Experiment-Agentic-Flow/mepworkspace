@@ -19,7 +19,14 @@ import { TranslateService } from '@ngx-translate/core';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { SharedLoadingScreenModule } from 'libs/shared/loading-screen/src/lib/shared-loading-screen.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { MeasureUnit, keyCodes, emptyString, noProductLinesMessage, noResults, noDataToDisplay } from '@contentselectorworkspacenew/es/util';
+import {
+  MeasureUnit,
+  keyCodes,
+  emptyString,
+  noProductLinesMessage,
+  noResults,
+  noDataToDisplay
+} from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 

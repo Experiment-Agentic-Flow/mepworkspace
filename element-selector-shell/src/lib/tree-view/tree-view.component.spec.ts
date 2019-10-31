@@ -22,13 +22,10 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { of, Subscription } from 'rxjs';
-import {
-  ProductLine,
-  Manufacturer
-} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { of } from 'rxjs';
 import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
-import { keyCodes, keyEvent } from '@contentselectorworkspacenew/es/util';
+import { keyEvent } from '@contentselectorworkspacenew/es/util';
+import { TreeViewComponentMocks } from './tree-view.component.mocks';
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
@@ -36,32 +33,6 @@ describe('TreeViewComponent', () => {
   let service: ErrorHandlerService;
   let spyUse: jasmine.Spy;
   let translate: TranslateService;
-
-  const storeMock = {
-    pipe() {
-      return of({
-        manufacturers: []
-      });
-    },
-    dispatch() {}
-  };
-
-  const productLineMock = {
-    id: 'test',
-    manufacturerId: '1',
-    name: 'TestProduct'
-  };
-
-  const filterItemMock = {
-    id: 'testItem',
-    name: 'Test Item'
-  };
-
-  const emptyProductLine: ProductLine = {
-    id: '',
-    manufacturerId: '',
-    name: ''
-  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -75,7 +46,7 @@ describe('TreeViewComponent', () => {
         TranslateModule.forRoot()
       ],
       providers: [
-        { provide: Store, useValue: storeMock },
+        { provide: Store, useValue: TreeViewComponentMocks.store },
         UtilsService,
         ErrorHandlerService
       ]
@@ -109,37 +80,25 @@ describe('TreeViewComponent', () => {
     .cases(
       // deselect
       [
-        { itemData: productLineMock },
-        {
-          searchValue: '',
-          selectedProductLine: emptyProductLine,
-          callTimes: 1
-        }
+        { itemData: TreeViewComponentMocks.productLine },
+        TreeViewComponentMocks.deselectItem
       ],
       // clicking on a manufacturer
       [
-        { itemData: { ...productLineMock, productLineList: ['mock'] } },
-        {
-          searchValue: 'test',
-          selectedProductLine: productLineMock,
-          callTimes: 0
-        }
+        { itemData: { ...TreeViewComponentMocks.productLine, productLineList: ['mock'] } },
+        TreeViewComponentMocks.clickOnManufacturerItem
       ],
       // select
       [
-        { itemData: { ...productLineMock, id: '2' } },
-        {
-          searchValue: '',
-          selectedProductLine: { ...productLineMock, id: '2' },
-          callTimes: 1
-        }
+        { itemData: { ...TreeViewComponentMocks.productLine, id: '2' } },
+        TreeViewComponentMocks.selectItem
       ]
     )
     .it('test select item event', (event, expectedResult) => {
       spyOn((component as any).filtersStore, 'dispatch');
       spyOn(component, 'selectItem').and.callThrough();
       component.searchValue = 'test';
-      component.selectedProductLine = productLineMock;
+      component.selectedProductLine = TreeViewComponentMocks.productLine;
 
       component.selectItem(event);
 
@@ -156,76 +115,24 @@ describe('TreeViewComponent', () => {
     .cases(
       // try to select on enter with no searchValue and 1 productLine in list
       [
-        {
-          searchValue: '',
-          manufacturers: [
-            { ...filterItemMock, productLineList: [productLineMock] }
-          ] as Manufacturer[],
-          focusOut: false
-        },
-        {
-          selectLastCall: 1,
-          selectedId: productLineMock.id,
-          selectItemCall: 1
-        }
+        TreeViewComponentMocks.noSearchValueNoFocus,
+        TreeViewComponentMocks.noSearchValueNoFocusExpected
       ],
       // try to select with no searchValue on losing focus with 1 productline in list
       [
-        {
-          searchValue: '',
-          manufacturers: [
-            { ...filterItemMock, productLineList: [productLineMock] }
-          ],
-          focusOut: true
-        },
-        {
-          selectLastCall: 0,
-          selectedId: undefined,
-          selectItemCall: 0
-        }
+        TreeViewComponentMocks.noSearchValueFocus,
+        TreeViewComponentMocks.noSearchValueFocusExpected
       ],
       // try to select with searchValue and 1 result
       [
-        {
-          searchValue: 'test',
-          manufacturers: [
-            {
-              ...filterItemMock,
-              productLineList: [
-                productLineMock,
-                { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-              ]
-            }
-          ],
-          focusOut: false
-        },
-        {
-          selectLastCall: 0,
-          selectedId: productLineMock.id,
-          selectItemCall: 1
-        }
+        TreeViewComponentMocks.searchValueOneResult,
+        TreeViewComponentMocks.searchValueOneResultExpected
       ],
 
       // try to select with no matching productLines
       [
-        {
-          searchValue: 'noresults',
-          manufacturers: [
-            {
-              ...filterItemMock,
-              productLineList: [
-                productLineMock,
-                { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-              ]
-            }
-          ],
-          focusOut: false
-        },
-        {
-          selectLastCall: 0,
-          selectedId: undefined,
-          selectItemCall: 0
-        }
+        TreeViewComponentMocks.searchValueNoMatch,
+        TreeViewComponentMocks.searchValueNoMatchExpected
       ]
     )
     .it('test if selection is made', (input, expectedResult) => {
@@ -255,26 +162,17 @@ describe('TreeViewComponent', () => {
     .cases(
       // on up arrow key press
       [
-        {
-          event: { keyCode: keyCodes.ArrowUp },
-          element: { nextElementSibling: { focus: () => {} } }
-        },
+        TreeViewComponentMocks.upArrowKeyPressed,
         1
       ],
       // on down arrow key press
       [
-        {
-          event: { keyCode: keyCodes.ArrowDown },
-          element: { nextElementSibling: { focus: () => {} } }
-        },
+        TreeViewComponentMocks.downArrowKeyPressed,
         1
       ],
       // on pressing another key
       [
-        {
-          event: { keyCode: keyCodes.BackSpace },
-          element: { nextElementSibling: { focus: () => {} } }
-        },
+        TreeViewComponentMocks.anotherKeyPressed,
         0
       ]
     )
@@ -333,28 +231,22 @@ describe('TreeViewComponent', () => {
   }));
 
   it('test if selected ProductLine is emptied when list values change', () => {
-    component.selectedProductLine = productLineMock;
+    component.selectedProductLine = TreeViewComponentMocks.productLine;
     spyOn(component, 'resetList').and.callThrough();
 
     component.resetList();
 
-    expect(component.selectedProductLine).toEqual(emptyProductLine);
+    expect(component.selectedProductLine).toEqual(TreeViewComponentMocks.emptyProductLine);
   });
 
   using
     .cases(
       [
-        {
-          manufacturersSubscription: new Subscription(),
-          loadingScreenSubscription: new Subscription()
-        },
+        TreeViewComponentMocks.newSubscriptions,
         false
       ],
       [
-        {
-          manufacturersSubscription: undefined,
-          loadingScreenSubscription: undefined
-        },
+        TreeViewComponentMocks.undefinedSubscriptions,
         true
       ]
     )
@@ -384,162 +276,18 @@ describe('TreeViewComponent', () => {
       [[], []],
       // no generic manufacturer in array
       [
-        [
-          {
-            ...filterItemMock,
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            id: '2',
-            name: 'manufacturerMock',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          }
-        ],
-        [
-          {
-            id: '2',
-            name: 'manufacturerMock',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            ...filterItemMock,
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          }
-        ]
+        TreeViewComponentMocks.noGenericManufacturerInArray,
+        TreeViewComponentMocks.noGenericManufacturerInArrayExpected
       ],
       // array contains generic manufacturer (array already sorted)
       [
-        [
-          {
-            id: '2',
-            name: 'Unspecified',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            id: '4',
-            name: 'Copper',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            ...filterItemMock,
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          }
-        ],
-        [
-          {
-            id: '2',
-            name: 'Generic',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            id: '4',
-            name: 'Copper',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            ...filterItemMock,
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          }
-        ]
+        TreeViewComponentMocks.genericManufacturerInSortedArray,
+        TreeViewComponentMocks.genericManufacturerInSortedArrayExpected
       ],
       // array contains generic manufacturer (array not sorted)
       [
-        [
-          {
-            id: '3',
-            name: 'AnotherMock',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            id: '2',
-            name: 'Unspecified',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            id: '4',
-            name: 'AnotherMock',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            ...filterItemMock,
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          }
-        ],
-        [
-          {
-            id: '2',
-            name: 'Generic',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            id: '3',
-            name: 'AnotherMock',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            id: '4',
-            name: 'AnotherMock',
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          },
-          {
-            ...filterItemMock,
-            productLineList: [
-              productLineMock,
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' }
-            ]
-          }
-        ]
+        TreeViewComponentMocks.genericManufacturerInArray,
+        TreeViewComponentMocks.genericManufacturerInArrayExpected
       ]
     )
     .it(
@@ -559,57 +307,7 @@ describe('TreeViewComponent', () => {
     .cases(
       // store has data
       [
-        [
-          {
-            id: '3',
-            name: 'AnotherMock',
-            productLineList: [
-              { ...productLineMock, id: '2', name: 'mock', tags: 'mock' },
-              productLineMock
-            ]
-          },
-          {
-            id: '2',
-            name: 'Unspecified',
-            productLineList: [
-              productLineMock,
-              {
-                manufacturerId: '423',
-                id: '2',
-                name: 'procuctLineMock',
-                tags: 'mock'
-              },
-              {
-                manufacturerId: '4234',
-                id: '243',
-                name: 'anotherMock',
-                tags: 'mock'
-              },
-              {
-                manufacturerId: '4234',
-                id: '2321',
-                name: 'anotherMock',
-                tags: 'mock'
-              }
-            ]
-          },
-          {
-            id: '4',
-            name: 'Copper',
-            productLineList: []
-          },
-          {
-            ...filterItemMock,
-            productLineList: [
-              {
-                ...productLineMock,
-                id: '2',
-                name: 'anotherMock',
-                tags: 'mock'
-              }
-            ]
-          }
-        ],
+        TreeViewComponentMocks.storeData,
         false
       ],
       // store returns no data
@@ -626,7 +324,7 @@ describe('TreeViewComponent', () => {
             noContent: storeNoContent
           });
         },
-        dispatch() {}
+        dispatch() { }
       };
 
       component.ngOnInit();
