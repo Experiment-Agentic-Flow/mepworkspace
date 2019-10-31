@@ -81,7 +81,7 @@ export class TreeViewComponentMocks {
             selectLastCall: 1,
             selectedId: TreeViewComponentMocks.productLine.id,
             selectItemCall: 1
-        }
+        };
     }
 
     static get noSearchValueFocus() {
@@ -91,7 +91,7 @@ export class TreeViewComponentMocks {
                 { ...TreeViewComponentMocks.filterItem, productLineList: [TreeViewComponentMocks.productLine] }
             ],
             focusOut: true
-        }
+        };
     }
 
     static get noSearchValueFocusExpected() {
@@ -99,7 +99,7 @@ export class TreeViewComponentMocks {
             selectLastCall: 0,
             selectedId: undefined,
             selectItemCall: 0
-        }
+        };
     }
 
     static get searchValueOneResult() {
@@ -123,7 +123,7 @@ export class TreeViewComponentMocks {
             selectLastCall: 0,
             selectedId: TreeViewComponentMocks.productLine.id,
             selectItemCall: 1
-        }
+        };
     }
 
     static get searchValueNoMatch() {
@@ -154,21 +154,21 @@ export class TreeViewComponentMocks {
         return {
             event: { keyCode: keyCodes.ArrowUp },
             element: { nextElementSibling: { focus: () => { } } }
-        }
+        };
     }
 
     static get downArrowKeyPressed() {
         return {
             event: { keyCode: keyCodes.ArrowDown },
             element: { nextElementSibling: { focus: () => { } } }
-        }
+        };
     }
 
     static get anotherKeyPressed() {
         return {
             event: { keyCode: keyCodes.BackSpace },
             element: { nextElementSibling: { focus: () => { } } }
-        }
+        };
     }
 
     static get newSubscriptions() {
@@ -222,7 +222,7 @@ export class TreeViewComponentMocks {
                     { ...TreeViewComponentMocks.productLine, id: '2', name: 'mock', tags: 'mock' }
                 ]
             }
-        ]
+        ];
     }
 
     static get genericManufacturerInSortedArray() {
