@@ -143,15 +143,25 @@ export class WbsRowComponent {
     }
 
     //cancel bubble so the parent can know it was an outside click
-    clickWbsCell() {
-        if (event)
-            event.cancelBubble = true;
+    clickWbsCell(evt: MouseEvent) {
+        if (evt) {
+            evt.cancelBubble = true;
+            evt.stopPropagation();
+        }
+    }
+
+    isTypeSelected(wbsTypeId: string) {
+        const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
+
+        if (level >= 0 && this.droplists[level]) {
+            return true;
+        }
+
+        return false;
     }
 
     //when the wbs cell gets focus or click the dropdown button
     initDropDown(wbsTypeId: string) {
-        if (event)
-            event.cancelBubble = true;
         this.collapseLists.emit(1);
 
         //get the index of this wbstype
@@ -263,55 +273,31 @@ export class WbsRowComponent {
         //save change to db
         let patch = new JsonPatch();
         if (bottomwbs.id) {
-            patch.add("workBreakdownIds/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
+            patch.add("workBreakDownIds/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
             //patch.replace("workBreakdownIds", { [bottomwbs.wbsType.code] : bottomwbs.id }); //add or update
+        } else {
+            patch.remove("workBreakDownIds/" + bottomwbs.wbsType.code);
         }
-        else
-            patch.remove("workBreakdownIds/" + bottomwbs.wbsType.code);
 
         this.itemUpdateSub = this.itemService.update(this.item.id, patch).subscribe(data => {
             let item = data;
 
             //success, so update the local wbs and view model
-
-            //the wbs that was changed
-            this.wbses[level] = wbs;
+            
+            //the assigned wbs
+            this.wbses[bottomlevel] = bottomwbs;
             //update the view model
-            this.item.wbses[wbsType.code] = wbs;
+            this.item.wbses[bottomwbs.wbsType.code] = bottomwbs;
 
             //populate up the hierarchy
-            let popwbs = wbs;
-            for (let wix = level - 1; wix >= 0; wix--) {
-                let wt = this._wbstypes[wix];
-
-                if (wbs.id) {
-                    popwbs = popwbs.parent;
-                } else {
-                    popwbs = this.createPlaceHolder(wt);
-                }
-
-                this.item.wbses[popwbs.wbsType.code] = popwbs;
-                this.wbses[wix] = popwbs;
-            }
-
-            //populate down the hierarchy
-            popwbs = wbs;
-            for (let wix = level + 1; wix < this.wbses.length; wix++) {
+            let popwbs = bottomwbs;
+            for (let wix = bottomlevel - 1; wix >= 0; wix--) {
                 let wt = this._wbstypes[wix];
 
                 if (popwbs.id) {
-                    //find the first child (as sorted by code and name)
-                    let wbses = this.library.systemWbses.filter( w => w.parent && w.parent.id == popwbs.id ).sort(this.compareWbs);
-
-                    //TODO: handle when no child wbses exist
-                    popwbs = wbses[0];
+                    popwbs = popwbs.parent;
                 } else {
-                    //create a placeholder wbs
-                    popwbs = new WbsVM();
-                    popwbs.wbsType = wt;
-                    popwbs.id = "";
-                    popwbs.code = "";
-                    popwbs.name = "";
+                    popwbs = this.createPlaceHolder(wt);
                 }
 
                 this.item.wbses[popwbs.wbsType.code] = popwbs;
@@ -370,7 +356,7 @@ export class WbsRowComponent {
     }
 
     //when click a dropdown arrow button
-    expandOrCollapse(event: MouseEvent, wbsTypeId: string) {
+    expandOrCollapse(evt: MouseEvent, wbsTypeId: string) {
         const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
 
         if (this.droplists[level])
@@ -382,9 +368,9 @@ export class WbsRowComponent {
                 elm.focus();
         }
         
-        if (event) {
-            event.cancelBubble = true;
-            event.stopPropagation();
+        if (evt) {
+            evt.cancelBubble = true;
+            evt.stopPropagation();
         }
     }
 
