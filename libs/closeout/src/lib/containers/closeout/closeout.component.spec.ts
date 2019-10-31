@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
-import { CloseoutFacade, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel } from '@hcworkspace/persist';
+import { CloseoutFacade, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, EstimatesFacade, Currency } from '@hcworkspace/persist';
 import { ActivatedRoute } from '@angular/router';
 import { LaborComponent } from '../../components/labor/labor.component';
 import { MockComponent } from 'ng-mocks';
@@ -13,6 +13,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Router } from '@angular/router';
 import { Directive, Input } from '@angular/core';
 import { of } from 'rxjs';
+import * as helper from '@angular/common';
+
 @Directive({
   // tslint:disable-next-line:directive-selector
   selector: '[routerLink]'
@@ -52,6 +54,12 @@ describe('CloseoutComponent', () => {
 
   }
 
+  const estimatesStub = <any>{
+    get currency$() {
+      return of();
+    }
+  }
+
   beforeEach(async(() => {
     const activatedRoute: ActivatedRoute = <any>{};
 
@@ -70,7 +78,9 @@ describe('CloseoutComponent', () => {
         { provide: ActivatedRoute, useFactory: () => activatedRoute },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: Store, useFactory: () => storeStub },
-        { provide: Router, useFactory: () => router }]
+        { provide: Router, useFactory: () => router },
+        { provide: EstimatesFacade, useFactory: () => estimatesStub },
+      ]
     })
       .compileComponents();
     }));
@@ -382,4 +392,39 @@ describe('CloseoutComponent', () => {
 //     expect(component.showLabor).toBeTruthy();
 
 //   });
+
+  it('should get the currency$ from EstimatesFacade and set the belonging currencySymbol$', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const expectedCurrency = Currency.GBP;
+    const expectedCurrencySymbol = '£';
+    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+
+    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
+    spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
+
+    const fixture = TestBed.createComponent(CloseoutComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    //verify currency value from facade
+    expect(component.currency$).toBeDefined();
+    const emits = [];
+    component.currency$.subscribe(data => {
+      emits.push(data);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(expectedCurrency).toEqual(emits[0]);
+
+    //verify currency symbol value
+    expect(component.currencySymbol$).toBeDefined();
+    const emitsSymbol = [];
+    component.currencySymbol$.subscribe(data => {
+      emitsSymbol.push(data);
+    });
+
+    expect(emitsSymbol.length).toBe(1);
+    expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
+    expect(helper.getCurrencySymbol).toHaveBeenCalled();
+  });
 });

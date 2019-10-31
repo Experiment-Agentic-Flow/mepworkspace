@@ -1,10 +1,11 @@
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade } from '@hcworkspace/persist';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade, EstimatesFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Inject, LOCALE_ID, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
-import { getLocaleCurrencySymbol } from '@angular/common';
+import { getLocaleCurrencySymbol, getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-closeout',
@@ -32,10 +33,12 @@ export class CloseoutComponent implements OnInit {
   finalPricingPayloadModel: FinalPricingPayloadModel;
   alive = true;
   paramObj = {};
+  currency$ = this.estimatesFacade.currency$;
+  currencySymbol$: Observable<string>;
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
 
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private route: ActivatedRoute) { }
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private route: ActivatedRoute,private estimatesFacade: EstimatesFacade ) { }
 
   ngOnInit() {
 
@@ -46,6 +49,12 @@ export class CloseoutComponent implements OnInit {
     //stay on the labor page via LaborLandingShow(true)
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.closeoutFacade.loadFinalPricing();
+
+    this.currencySymbol$ = this.currency$.pipe(
+      map( data => {
+        return getCurrencySymbol(data.toString(),"narrow")
+      }
+    ));
 
     this.closeoutFacade.finalPricing$.pipe(
       takeWhile( () => this.alive)
