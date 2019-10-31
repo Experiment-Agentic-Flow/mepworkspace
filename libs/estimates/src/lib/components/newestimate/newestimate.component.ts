@@ -60,7 +60,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.showDisabledMcaaLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe
       (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
 
-        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate) {
+        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate && !this.isUkLicense) {
           return true;
         }
 
@@ -87,7 +87,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
 
         return laborUnits.filter(laborUnit => {
-          if ((laborUnit === LaborUnits.MCAALabor || laborUnit === LaborUnits.UKLabour) && !ShowMccaLaborUnits) {
+          if ((laborUnit === LaborUnits.MCAALabor) && !ShowMccaLaborUnits) {
+            return false;
+          }
+          if (laborUnit === LaborUnits.UKLabour) {
             return false;
           }
           return true;
