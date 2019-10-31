@@ -1,7 +1,6 @@
 import { UnitsAction, UnitsActionTypes } from './units.actions';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 
-
 export const UNITS_FEATURE_KEY = 'units';
 
 /**
@@ -13,14 +12,10 @@ export const UNITS_FEATURE_KEY = 'units';
 
 /* tslint:disable:no-empty-interface */
 
-
 export interface UnitsState {
   list: UnitDto[]; // list of Units; analogous to a sql normalized table
-  selectedId?: string | number; // which Units record has been selected
   loaded: boolean; // has the Units list been loaded
   error?: any; // last none error (if any)
-  created?: UnitDto;
-  createdId?: string | number;
 }
 
 export interface UnitsPartialState {
@@ -63,13 +58,18 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       break;
     }
 
+    case UnitsActionTypes.UnitDeleted: {
+      state = {
+        ...state,
+        list: state.list.filter(unit => unit.id !== action.payload)
+      };
+      break;
+    }
+
     case UnitsActionTypes.UnitCreated: {
       state = {
         ...state,
-        list: [...state.list, action.payload],
-        createdId: action.payload.id,
-        created: action.payload,
-        selectedId: action.payload.id
+        list: [...state.list, action.payload]
       };
       break;
     }
