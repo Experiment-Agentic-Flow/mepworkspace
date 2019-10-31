@@ -5,7 +5,8 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { NsNodeSolverShellModule} from '@contentselectorworkspacenew/ns/node-solver-shell';
-
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
 import { AppComponent } from './app.component';
 import { SolutionService } from 'libs/ns/node-solver-shell/src/lib/solution-service/solution-service.service';
 
@@ -13,7 +14,9 @@ import { SolutionService } from 'libs/ns/node-solver-shell/src/lib/solution-serv
   declarations: [AppComponent],
   imports: [
     BrowserModule,
-    NsNodeSolverShellModule
+    NsNodeSolverShellModule,
+    EffectsModule.forRoot([]),
+    StoreModule.forRoot({}),
   ],
   providers: [
     SolutionService
