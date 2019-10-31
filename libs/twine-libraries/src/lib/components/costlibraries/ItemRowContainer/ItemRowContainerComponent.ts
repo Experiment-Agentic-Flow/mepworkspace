@@ -54,6 +54,43 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     public unitSearchProvider; // TODO
     private _updatedSubscription: Subscription;
 
+    private _flatWbses: WbsTypeVM[] = [];
+    private _hierWbses: WbsTypeVM[] = [];
+
+    get selectedHierWbsTypes(): WbsTypeVM[] {
+        this._hierWbses = [];
+
+        this.selectedChipWbsTypes.forEach (wt => {
+            //if wt has no, or only one child wbs type, this is a flat type
+            let child = this.library.systemWbsTypes.find(cwt => cwt.parentId == wt.id);
+
+            if (child)
+                child = this.library.systemWbsTypes.find(cwt => cwt.parentId == child.id);
+
+            if (child)
+                this._hierWbses.push(wt);
+        });
+
+        return this._hierWbses;
+    }
+
+    get selectedFlatWbsTypes(): WbsTypeVM[] {
+        this._flatWbses = [];
+
+        this.selectedChipWbsTypes.forEach (wt => {
+            //if wt has no, or only one child wbs type, this is a flat type
+            let child = this.library.systemWbsTypes.find(cwt => cwt.parentId == wt.id);
+
+            if (child)
+                child = this.library.systemWbsTypes.find(cwt => cwt.parentId == child.id);
+
+            if (! child)
+                this._flatWbses.push(wt);
+        });
+
+        return this._flatWbses;
+    }
+
     // Experiment
     public active = false;
     @Input() useOptimize: boolean;
