@@ -1,6 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { SUMMARY_FEATURE_KEY, SummaryState } from './summary.reducer';
- 
+import { VendorView, VendorModel } from '../models/vendor.model';
+
 
 const getSummaryState = createFeatureSelector<SummaryState>(SUMMARY_FEATURE_KEY);
 
@@ -20,11 +21,34 @@ const getSelectedPricedItemIds = createSelector(getSummaryState, getSummaryLoade
   return isLoaded ? state.selectedPricedItemIds : []
 });
 
+
+const getVendors = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
+  let vendorViewArray = new Array<VendorView>();
+  if(isLoaded){ 
+    if(state.summary){
+      if(state.summary.pricedItems){
+  const summarRecs = state.summary.pricedItems;
+  
+  const vendorArray = [...new Set(summarRecs.map(pi => pi.vendor))];
+  vendorArray.sort();
+  
+  vendorArray.forEach(x => {
+    const venViewSingle = new VendorModel();
+    venViewSingle.vendor = x;
+    vendorViewArray.push(venViewSingle);
+  });
+}
+}
+}
+  return isLoaded ? vendorViewArray : []
+});
+
 export const summaryQuery = {
   getSummaryLoaded,
   getSummary,
   getError,
   getPricedItems,
   getSelectedPricedItemIds,
-  getPriceUpdateStatus
+  getPriceUpdateStatus,
+  getVendors
 };

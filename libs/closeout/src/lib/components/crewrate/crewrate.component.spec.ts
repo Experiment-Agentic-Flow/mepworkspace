@@ -3,7 +3,7 @@ import { CrewrateComponent } from './crewrate.component';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
-import { CloseoutFacade, LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, LaborRateType, LaborCrewItemModel, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('CrewrateComponent', () => {
@@ -37,13 +37,20 @@ describe('CrewrateComponent', () => {
     LaborLandingShow(x: boolean) {}
   }
 
+  const licenseFacadeStub = <any> {
+    get isUkLicenseFlag$() {
+      return of(true);
+    }
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ CrewrateComponent,
         MockComponent(SwitchRateComponent)
-       ], 
+       ],
        providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ],
       imports: [DevextremeTestDoublesModule],
     })
@@ -53,6 +60,11 @@ describe('CrewrateComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CrewrateComponent);
     component = fixture.componentInstance;
+    component.dataGrid = <any> {
+      instance: {
+        columnOption: jasmine.createSpy('columnOption')
+      }
+    }
     fixture.detectChanges();
   });
 
@@ -95,7 +107,7 @@ describe('CrewrateComponent', () => {
     expect(component.updatedLaborPayload.rateType).toEqual(LaborRateType.Crew);
     expect(component.saveLabor.emit).toHaveBeenCalledTimes(5);
   });
-  
+
   it('should change cell background with onCellPrepared call', () => {
     var fakeEl = {
       rowType: 'data',
@@ -131,5 +143,33 @@ describe('CrewrateComponent', () => {
     fakeEvent.event.keyCode = 46;
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should hide "Burden" column for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
+    });
+
+    it('should hide "Fringe" column for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+    });
+
+    it('should display "Burden" and "Fringe" columns for US license', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+
+      fixture = TestBed.createComponent(CrewrateComponent);
+      component = fixture.componentInstance;
+      component.dataGrid = <any> {
+        instance: {
+          columnOption: jasmine.createSpy('columnOption')
+        }
+      };
+      fixture.detectChanges();
+
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+    });
   });
 });

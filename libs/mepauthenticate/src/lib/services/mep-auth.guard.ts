@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { AuthFacade } from '@hcworkspace/persist';
 import { switchMap } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
+import { MepAuthApi } from '../publicapi/MepAuthApi';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +11,7 @@ import { watch } from 'rxjs-watcher';
 
 export class MepAuthGuard implements CanActivate {
 
-  constructor(private authFacade: AuthFacade, private router: Router) {}
+  constructor(private appApi: MepAuthApi, private router: Router) {}
 
   buildTree() : Observable<UrlTree> {
     const url = 'login';
@@ -21,7 +21,7 @@ export class MepAuthGuard implements CanActivate {
 
 
   canActivate(): Observable<boolean |  UrlTree>  {
-    return this.authFacade.validAuthentication$.pipe(
+    return this.appApi.validAuthentication$.pipe(
       watch('authentication check', 60),
       switchMap( (valid) => {
         if (valid) {

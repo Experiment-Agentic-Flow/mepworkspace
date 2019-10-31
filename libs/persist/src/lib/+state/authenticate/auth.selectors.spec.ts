@@ -1,6 +1,6 @@
 import { AuthState } from "./reducers/auth.reducer";
 import { authQuery } from "./auth.selectors";
-import { SessionToken } from "../../authenticate/model/sessionToken.model";
+import { SessionToken } from "@hcworkspace/mepauthenticate";
 
 describe('Auth Selectors', () => {
   let storeState: {
