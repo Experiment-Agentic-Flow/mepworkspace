@@ -2,9 +2,21 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { ContentDataFacade } from './content-data.facade';
-import { LoadContentData, RowItemSelected, ClearContentData, ContentDataLoadError } from './content-data.actions';
+import {
+  LoadContentData,
+  RowItemSelected,
+  ClearContentData,
+  ClearSelectedId,
+  LoadItemDetails,
+  ContentDataLoadError
+} from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
-import { FittingDataFilter, ContentDataService, contentDataQuery } from '@hcworkspace/content-data';
+import {
+  FittingDataFilter,
+  ContentDataService,
+  contentDataQuery,
+  LuckinsFittingViewModel
+} from '@hcworkspace/content-data';
 import { of } from 'rxjs/internal/observable/of';
 import { take } from 'rxjs/operators';
 import { EMPTY, throwError } from 'rxjs';
@@ -68,10 +80,10 @@ describe('ContentDataFacade', () => {
   });
 
   it('selectedContentId$ should return the selectedContentId$', () => {
-    const SELECTED_ID = '12345';
+    const selectedId = '12345';
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contentDataQuery.getSelectedId) {
-        return of(SELECTED_ID);
+        return of(selectedId);
       }
       return EMPTY;
     });
@@ -86,7 +98,7 @@ describe('ContentDataFacade', () => {
     facade.selectedContentId$.subscribe(selectedId => {
       emits.push(selectedId);
     });
-    expect(emits).toEqual([SELECTED_ID]);
+    expect(emits).toEqual([selectedId]);
   });
 
   it('allContentData$ should return the allContentData$', () => {
@@ -133,49 +145,19 @@ describe('ContentDataFacade', () => {
     expect(emits).toEqual(['selected-content-data']);
   });
 
-  it('should dispatch a RowItemSelected action and get itemDetails$ as observable', () => {
+  it('should dispatch a RowItemSelected action and call loadItemDetails', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    TestBed.get(ContentDataFacade);
 
     const service = TestBed.get(ContentDataService);
     const subject = new ContentDataFacade(store, service);
-    const itemDetail = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
 
-    spyOn(service, 'getItemDetails').and.returnValue(of(itemDetail));
-
+    spyOn(subject, 'loadItemDetails');
     subject.selectRowItem('item');
     const action = dispatchSpy.calls.first().args[0];
 
-    const emits = [];
-    subject.itemDetails$.pipe(take(1)).subscribe(result => {
-      emits.push(result);
-    });
-
-    expect(emits[0]).toEqual(itemDetail);
+    expect(subject.loadItemDetails).toHaveBeenCalled();
     expect(action).toEqual(jasmine.any(RowItemSelected));
-  });
-
-  it('should dispatch a ContentDataLoadError action when trying to get itemDetails$', () => {
-    const service = TestBed.get(ContentDataService);
-    const subject = new ContentDataFacade(store, service);
-
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const getItemDetailsSpy = spyOn(service, 'getItemDetails').and.returnValue(
-      throwError('Error getting item details')
-    );
-
-    subject.selectRowItem('item');
-
-    const emits = [];
-    subject.itemDetails$.pipe(take(1)).subscribe(result => {
-      emits.push(result);
-    });
-
-    expect(emits[0]).toBeUndefined();
-    expect(getItemDetailsSpy).toHaveBeenCalled();
-
-    expect(2).toEqual(dispatchSpy.calls.count());
-    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(jasmine.any(RowItemSelected));
-    expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(jasmine.any(ContentDataLoadError));
   });
 
   describe('grid Columns', () => {
@@ -221,5 +203,50 @@ describe('ContentDataFacade', () => {
 
       expect(action).toEqual(jasmine.any(ClearContentData));
     });
+  });
+
+  it('itemDetails$ should return the itemDetails$', () => {
+    const itemDetails: LuckinsFittingViewModel = <any>{};
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === contentDataQuery.getItemDetails) {
+        return of(itemDetails);
+      }
+      return EMPTY;
+    });
+
+    const service = TestBed.get(ContentDataService);
+    const facade = new ContentDataFacade(store, service);
+
+    expect(facade.itemDetails$).toBeDefined;
+    expect(facade.itemDetails$).toBeObservable;
+
+    const emits = [];
+    facade.itemDetails$.subscribe(itemDetails => {
+      emits.push(itemDetails);
+    });
+
+    expect(emits).toEqual([itemDetails]);
+  });
+
+  it('clearSelectedId should dispatch a ClearSelectedId action', () => {
+    const service = TestBed.get(ContentDataService);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const subject = new ContentDataFacade(store, service);
+
+    subject.clearSelectedId();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(ClearSelectedId));
+  });
+
+  it('loadItemDetails should dispatch a LoadItemDetails action', () => {
+    const service = TestBed.get(ContentDataService);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const subject = new ContentDataFacade(store, service);
+
+    subject.loadItemDetails('itemId');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(LoadItemDetails));
   });
 });
