@@ -1,13 +1,11 @@
-<div id="priced-items-container-wrapper" >
+<div id="priced-items-container-wrapper">
   <div id="priced-items-container" [mepBusy]="showBusy$ | async" mepBusySize="large">
     <div class="info-container">
-      <mep-missing-information-warning-box class="info-item"
-        (showItemsClicked)="applyMissingInformationFilter()"
+      <mep-missing-information-warning-box class="info-item" (showItemsClicked)="applyMissingInformationFilter()"
         (showAllItemsClicked)="clearFilter()">
       </mep-missing-information-warning-box>
 
-      <mep-price-update-information-box class="info-item"
-        (updatePricesClicked)="applyPricingUpdate()">
+      <mep-price-update-information-box class="info-item" (updatePricesClicked)="applyPricingUpdate()">
       </mep-price-update-information-box>
 
     </div>
@@ -34,8 +32,8 @@
         <dxo-filter-row [visible]="false" [applyFilter]="applyFilterWhen">
         </dxo-filter-row>
 
-        <dxo-export [enabled]="true" fileName="Priced items"
-          [allowExportSelectedData]="true" [customizeExcelCell]="customizeExcelCell">
+        <dxo-export [enabled]="true" fileName="Priced items" [allowExportSelectedData]="true"
+          [customizeExcelCell]="customizeExcelCell">
         </dxo-export>
 
         <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
@@ -94,6 +92,13 @@
 
         <dxi-column dataField="manufacturer" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="140" width="140" [allowEditing]="false">
+        </dxi-column>
+
+        <dxi-column dataField="vendor" headerCellTemplate="defaultHeaderCell" groupCellTemplate="groupedHeaderCell"
+          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async"
+          [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCellNoBold">
+          <dxo-lookup [dataSource]="vendorList" displayExpr="vendor" valueExpr="vendor">
+          </dxo-lookup>
         </dxi-column>
 
         <dxi-column dataField="quantity" headerCellTemplate="defaultHeaderCell" cellTemplate="quantityCell"
@@ -175,6 +180,11 @@
           (hrs)
         </div>
 
+        <div *dxTemplate="let cell of 'defaultCellNoBold'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField">
+          {{cell.text}}
+        </div>
+
         <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField" [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}">
           {{cell.text}}
@@ -210,9 +220,7 @@
         </div>
 
         <div *dxTemplate="let data of 'groupPicker'">
-          <mep-grouping
-            [selectedColumns]="pickedGroups$ | async"
-            (selectedColumnsChange)="pickedGroups$.next($event)"
+          <mep-grouping [selectedColumns]="pickedGroups$ | async" (selectedColumnsChange)="pickedGroups$.next($event)"
             [availableColumns]="groupPickerOptions">
           </mep-grouping>
         </div>

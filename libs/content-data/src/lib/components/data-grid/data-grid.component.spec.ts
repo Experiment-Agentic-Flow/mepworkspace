@@ -40,13 +40,14 @@ describe('DataGridComponent', () => {
       return;
     },
     get itemDetails$() {
-      return;
+      return of();
     },
     loadAll() {},
     selectRowItem: function() {},
     onAddNewBDItem() {},
     loadGridColumns() {},
     clearContentData() {},
+    loadItemDetails() {},
     setIsSearchingStatus() {}
   };
 
@@ -71,27 +72,16 @@ describe('DataGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call contentDataFacade selectRowItem and emit itemDetails in itemDetailsEvent', () => {
+  it('should call contentDataFacade selectRowItem', () => {
     const ID = '1234myId';
-    const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
 
     spyOn(contentDataFacade, 'selectRowItem');
-    spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
-    spyOn(component.itemDetailsEvent, 'emit');
-
-    const service = TestBed.get(ContentDataService);
-    const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
-    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
 
     fixture.detectChanges();
 
     component.rowClicked({ data: { fittingEntryID: ID } });
 
     expect(contentDataFacade.selectRowItem).toHaveBeenCalledWith(ID);
-    expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);
-
-    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
-    expect(showItemDetailsSpy).toHaveBeenCalledWith(true);
   });
 
   it('should showDetailsSpinner, hide item details and details text when tsiItemCode is defined', () => {
@@ -119,17 +109,19 @@ describe('DataGridComponent', () => {
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     spyOn(component.itemDetailsEvent, 'emit');
 
-    component.rowClicked({ data: { tsiItemCode: 'id' } });
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-    expect(showItemDetailsSpy).toHaveBeenCalledTimes(2);
-    expect(showItemDetailsSpy.calls.all()[0].args[0]).toEqual(false);
-    expect(showItemDetailsSpy.calls.all()[1].args[0]).toEqual(true);
+    getTestScheduler().flush();
+    fixture.detectChanges();
 
-    expect(detailsSpinnerSpy).toHaveBeenCalledTimes(2);
-    expect(detailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
-    expect(detailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(true);
+    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
 
-    expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);
+    fixture.whenStable().then(() => {
+      expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);
+    });
   });
 
   it('should NOT set itemDetails and NOT show spinner when results are undefined', () => {
@@ -138,19 +130,19 @@ describe('DataGridComponent', () => {
     const service = TestBed.get(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
-    spyOn(component.itemDetailsEvent, 'emit');
+    const itemDetailsEventSpy = spyOn(component.itemDetailsEvent, 'emit');
 
-    component.rowClicked({ data: { tsiItemCode: '123' } });
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-    expect(showItemDetailsSpy).toHaveBeenCalledTimes(2);
-    expect(showItemDetailsSpy.calls.all()[0].args[0]).toEqual(false);
-    expect(showItemDetailsSpy.calls.all()[1].args[0]).toEqual(false);
+    getTestScheduler().flush();
+    fixture.detectChanges();
 
-    expect(detailsSpinnerSpy).toHaveBeenCalledTimes(2);
-    expect(detailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
-    expect(detailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
 
-    expect(component.itemDetailsEvent.emit).not.toHaveBeenCalled();
+    expect(itemDetailsEventSpy).not.toHaveBeenCalled();
   });
 
   it('should NOT set itemDetails and NOT show spinner when results are null', () => {
@@ -159,24 +151,26 @@ describe('DataGridComponent', () => {
     const service = TestBed.get(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
-    spyOn(component.itemDetailsEvent, 'emit');
+    const itemDetailsEventSpy = spyOn(component.itemDetailsEvent, 'emit');
 
-    component.rowClicked({ data: { tsiItemCode: '123' } });
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-    expect(showItemDetailsSpy).toHaveBeenCalledTimes(2);
-    expect(showItemDetailsSpy.calls.all()[0].args[0]).toEqual(false);
-    expect(showItemDetailsSpy.calls.all()[1].args[0]).toEqual(false);
+    getTestScheduler().flush();
+    fixture.detectChanges();
 
-    expect(detailsSpinnerSpy).toHaveBeenCalledTimes(2);
-    expect(detailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
-    expect(detailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+    expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
 
-    expect(component.itemDetailsEvent.emit).not.toHaveBeenCalled();
+    expect(itemDetailsEventSpy).not.toHaveBeenCalled();
   });
 
   it('should display text "No results found" when results.length = 0', () => {
     const service = TestBed.get(ContentDataService);
+    const facade = TestBed.get(ContentDataFacade);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
+    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
@@ -187,14 +181,16 @@ describe('DataGridComponent', () => {
     fixture.detectChanges();
 
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
+    expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
   });
 
   it('should display text "No results found" when results == null', () => {
     const service = TestBed.get(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
-
+ 
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(facade, 'allContentData$').and.returnValue(of(null));
+    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
@@ -205,6 +201,7 @@ describe('DataGridComponent', () => {
     fixture.detectChanges();
 
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
+    expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
   });
 
   it('showGridSpinner$ should be initially false', () => {
@@ -248,21 +245,20 @@ describe('DataGridComponent', () => {
 
   it('showDetailsSpinner should be hidden when an error happened when trying to get item details', () => {
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
-    spyOnProperty(facade, 'itemDetails$').and.returnValue(of(<any>{}));
+    spyOnProperty(facade, 'itemDetails$').and.returnValue(of(undefined));
 
     const service = TestBed.get(ContentDataService);
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
-    const setErrorSpy = spyOn(service, 'setError');
-
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     spyOnProperty(service, 'error$').and.returnValue(of(<any>{ message: 'error Message' }));
-    spyOn(component.itemDetailsEvent, 'emit');
-
-    component.rowClicked({ data: { tsiItemCode: 'id' } });
-
-    expect(setErrorSpy).toHaveBeenCalledWith(null);
-    expect(showDetailsSpinnerSpy).toHaveBeenCalledTimes(3);
-    expect(showDetailsSpinnerSpy.calls.all()[0].args[0]).toEqual(true);
+   
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false)
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledTimes(2);   
+    expect(showDetailsSpinnerSpy.calls.all()[0].args[0]).toEqual(false);
     expect(showDetailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
-    expect(showDetailsSpinnerSpy.calls.all()[2].args[0]).toEqual(false);
   });
 });

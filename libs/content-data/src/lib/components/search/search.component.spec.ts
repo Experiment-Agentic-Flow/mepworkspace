@@ -32,6 +32,9 @@ describe('SearchComponent', () => {
     },
     setItemEntryId() {
       return;
+    },
+    showDetailsSpinner() {
+      return;
     }
   };
 
@@ -55,7 +58,8 @@ describe('SearchComponent', () => {
     selectRowItem(item) {},
     onAddNewBDItem(item) {},
     clearContentData() {},
-    setIsSearchingStatus() {}
+    setIsSearchingStatus() {},
+    clearSelectedId() {}
   };
 
   const licenseFacadeStub = {
@@ -104,8 +108,21 @@ describe('SearchComponent', () => {
         }
       }
     };
+    const facade = TestBed.get(ContentDataFacade);
+    const service = TestBed.get(ContentDataService);
+
     const spy = spyOn(component.searchForm.instance, 'resetValues');
+    const clearContentDataSpy = spyOn(facade, 'clearContentData');
+    const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+    const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+
     component.resetForm();
+
+    expect(clearSelectedIdSpy).toHaveBeenCalled();
+    expect(clearContentDataSpy).toHaveBeenCalled();
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -158,5 +175,14 @@ describe('SearchComponent', () => {
     component.onSearch();
 
     expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should set the selectedId to null when onSearch() is called', () => {
+    const facade = TestBed.get(ContentDataFacade);
+    const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
+
+    component.onSearch();
+
+    expect(clearSelectedIdSpy).toHaveBeenCalled();
   });
 });
