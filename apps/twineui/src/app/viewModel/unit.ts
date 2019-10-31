@@ -63,12 +63,17 @@ export class EditingUnitRow {
   aliasesLogic: TextInputLogic = new TextInputLogic();
   sourceValueLogic: TextInputLogic = new TextInputLogic();
   targetValueLogic: TextInputLogic = new TextInputLogic();
+  unitTypeId: string;
+  unitSystemId: string;
+  defaultConversionUnitId: string;
+  targetUnitId: string
   unitInput: TextInputComponent;
   isExpanded: boolean = false;
   isRowSelected: boolean;
   isDuplicated: boolean;
   dirty: boolean = false;
   isCreateSave: boolean = false;
+  sourceUnitLogic: TextInputLogic = new TextInputLogic();
 
   get unitText(): string {
     if (this.unitLogic.hasValue) {
@@ -130,6 +135,10 @@ export class EditingUnitRow {
     unit.abbreviations = EditingUnitRow.splitAlias(this.aliases);
     unit.sourceValue = +this.sourceValue;
     unit.targetValue = +this.targetValue;
+    unit.defaultConversionUnitId = this.defaultConversionUnitId;
+    unit.unitSystemId = this.unitSystemId;
+    unit.unitTypeId = this.unitTypeId;
+    unit.targetUnitId = this.unitTypeId;
 
     return unit;
   }
@@ -137,13 +146,19 @@ export class EditingUnitRow {
   applyVMChanges() {
     if (this.unit) {
       this.unitLogic.setInitialValue(this.unit.unit);
+      this.sourceUnitLogic.setInitialValue(this.unit.unit);
       this.nameLogic.setInitialValue(this.unit.name);
 
       if (this.unit.abbreviations) {
         this.aliasesLogic.setInitialValue(EditingUnitRow.joinAlias(this.unit.abbreviations));
-        }
-        this.sourceValueLogic.setInitialValue(unit.sourceValue);
-        this.targetValueLogic.setInitialValue(unit.targetValue);
+      }
+
+      this.sourceValueLogic.setInitialValue(this.unit.sourceValue);
+      this.targetValueLogic.setInitialValue(this.unit.targetValue);
+      this.unitTypeId = this.unit.unitTypeId;
+      this.unitSystemId = this.unit.unitSystemId;
+      this.defaultConversionUnitId = this.unit.defaultConversionUnitId;
+      this.targetUnitId = this.unit.targetUnitId;
     }
   }
 

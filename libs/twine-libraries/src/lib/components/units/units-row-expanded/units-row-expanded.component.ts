@@ -2,7 +2,6 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { UnitsFacade } from '@hcworkspace/twine-persist';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 
 @Component({
@@ -11,65 +10,75 @@ import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.serv
   styleUrls: ['./units-row-expanded.component.scss']
 })
 export class UnitsRowExpandedComponent implements OnInit {
-  @Input('unit') set setUnit(value: EditingUnitRow) {
-    if (value != null) {
-      this.unit = value;
-      this.convertDisableValue.setInitialValue(value.unitText);
+  @Input('unit') unit:EditingUnitRow;
+  @Input('isDisabled') isDisabled: boolean;
+
+  @Input('unitSystemId') set setUnitSystemId(value:string){
+    if(value){
+      this.unitSystemId = value;
+      this.loadUnitsByUnitSystemAndUnitType();
     }
   }
-  @Output() onConversionValues = new EventEmitter<any>();
 
-  public convertDisableValue = new TextInputLogic();
+  @Input('unitTypeId') set setUnitTypeId(value:string){
+    if(value){
+      this.unitTypeId = value;
+      this.loadUnitsByUnitType();
+      this.loadUnitsByUnitSystemAndUnitType();
+    }
+  }
+
+  @Output() onFieldChanges = new EventEmitter<any>();
+
   defaultConversionUnits: UnitVM[] = [];
   targetUnits: UnitVM[] = [];
-  unit: EditingUnitRow;
-  isExpanded: boolean = true;
+  unitSystemId:string;
+  unitTypeId:string;
 
-  constructor(private unitsFacade: UnitsFacade, private unitService: UnitService) {}
+  constructor(private unitsFacade: UnitsFacade, private unitService: UnitService) { }
 
   ngOnInit() {
-    this.unitService
-      .getOppositeUnitSystemUnits(this.unit.unit.unitSystemId, this.unit.unit.unitTypeId)
-      .subscribe(result => {
-        this.defaultConversionUnits = result.map(dto => {
-          const units = new UnitVM();
-          units.loadFromDto(dto);
-          return units;
-        });
-      });
+  }
 
-    this.unitService
-      .getUnitsByUnitTypeAndSystem(this.unit.unit.unitSystemId, this.unit.unit.unitTypeId)
-      .subscribe(result => {
-        this.targetUnits = result.map(dto => {
-          const units = new UnitVM();
-          units.loadFromDto(dto);
-          return units;
+  loadUnitsByUnitSystemAndUnitType() {
+    if (this.unitSystemId && this.unitTypeId) {
+      this.unitService
+        .getOppositeUnitSystemUnits(this.unitSystemId, this.unitTypeId)
+        .subscribe(result => {
+          this.defaultConversionUnits = result.map(dto => {
+            const units = new UnitVM();
+            units.loadFromDto(dto);
+            return units;
+          });
         });
-      });
+    }
+  }
+
+  loadUnitsByUnitType() {
+    if (this.unitTypeId) {
+      this.unitService
+        .getUnitsByUnitType(this.unitTypeId)
+        .subscribe(result => {
+          this.targetUnits = result.map(dto => {
+            const units = new UnitVM();
+            units.loadFromDto(dto);
+            return units;
+          });
+        });
+    }
   }
 
   updateConversionValues() {
-    this.onConversionValues.emit();
+    this.onFieldChanges.emit();
   }
 
-  onSetConversionUnit(conversionUnitId: string, unit: EditingUnitRow) {
-    const patch = new JsonPatch();
-    if (conversionUnitId) {
-      patch.replace('defaultConversionUnitId', conversionUnitId);
-    }
-    if (patch.items.length > 0) {
-      this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
-    }
+  onSetConversionUnit(conversionUnitId: string) {
+    this.unit.defaultConversionUnitId = conversionUnitId;
+    this.onFieldChanges.emit();
   }
 
-  onSetTargetUnit(targetUnitId: string, unit: EditingUnitRow) {
-    const patch = new JsonPatch();
-    if (targetUnitId) {
-      patch.replace('targetUnitId', targetUnitId);
-    }
-    if (patch.items.length > 0) {
-      this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
-    }
+  onSetTargetUnit(targetUnitId: string) {
+    this.unit.targetUnitId = targetUnitId;
+    this.onFieldChanges.emit();
   }
 }
