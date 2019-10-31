@@ -21,5 +21,6 @@ export class PricedItem {
   laborHoursManuallyChanged: boolean;
   laborFactor: number;
   subProductName = 'default';
-  drawingName: string
+  drawingName: string;
+  vendor: string;
 }

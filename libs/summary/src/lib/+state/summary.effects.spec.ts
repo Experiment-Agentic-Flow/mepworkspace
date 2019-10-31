@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot, getTestScheduler } from '@nrwl/nx/testing';
+import { hot, getTestScheduler, cold } from '@nrwl/nx/testing';
 
 import { SummaryEffects } from './summary.effects';
 import { SummaryLoaded, SummaryLoadError, LoadSummary, SaveSummary, SummarySaved, SummarySaveError, ApplyPricingUpdate, ApplyPricingUpdateError, ApplyPricingUpdateSuccess } from './summary.actions';
@@ -28,11 +28,12 @@ describe('SummaryEffects', () => {
   beforeEach(() => {
 
     const summaryService: SummaryService = <any>{
-      getSummary() { return of() }
+      getSummary() { return of() },
+      putSummary() { return of() },
     };
 
     const toastServiceStub = <any>{
-      error(message:string) { }
+      error(message: string) { }
     }
 
     TestBed.configureTestingModule({
@@ -41,8 +42,8 @@ describe('SummaryEffects', () => {
         SummaryEffects,
         { provide: SummaryService, useFactory: () => summaryService },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: StateService, useValue: {}},
-        { provide: LogsFacade, useValue: { saveLog: ()=>{}} },
+        { provide: StateService, useValue: {} },
+        { provide: LogsFacade, useValue: { saveLog: () => { } } },
         DataPersistence,
         provideMockActions(() => actions$)]
     });
@@ -71,10 +72,10 @@ describe('SummaryEffects', () => {
       const config: StateService = TestBed.get(StateService);
       config.selectedEstimateId$ = of('estimate-id');
 
-      const pricedItem: PricedItem =<any> {
+      const pricedItem: PricedItem = <any>{
         id: 'id'
       }
-        
+
       const summary: TakeoffSummary = {
         id: '1',
         pricedItems: [pricedItem]
@@ -116,7 +117,7 @@ describe('SummaryEffects', () => {
 
       expect(summaryService.putSummary).toHaveBeenCalledWith({ id: 'summary-id' });
     });
-
+    
     it('should return an observable of SummarySaved', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
@@ -183,6 +184,7 @@ describe('SummaryEffects', () => {
       expect(logsFacade.saveLog).toHaveBeenCalled();
     });
   });
+
 });
 
 
