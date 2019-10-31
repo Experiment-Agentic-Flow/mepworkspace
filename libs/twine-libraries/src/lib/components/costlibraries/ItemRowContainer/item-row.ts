@@ -32,6 +32,8 @@ export class ItemUpdate<T> {
 
 export class ItemRow {
     public item: Item;
+    // Needed to hold selected CT ids since costItems are affected by selecting CT AND CC
+    public selectedCostTypeIds: string[];
     private _costItems: CostItem[];
     private _wbsItems: WbsItem[];
     private _grandCostItems: GrandCostItem[];
