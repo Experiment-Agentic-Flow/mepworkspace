@@ -3,8 +3,6 @@
  */
 import { Component, OnInit, Input } from '@angular/core';
 
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-
 @Component({
   selector: 'app-ok-cancel-buttons',
   templateUrl: './ok-cancel-buttons.component.html',
@@ -22,17 +20,7 @@ export class OkCancelButtonsComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit() {
-    if (UserConfig.trimbleId) {
-      this.primaryButtonTextName = 'edit';
-    } else {
-      if (UserConfig.category === UserConfig.pipesCategory) {
-        this.primaryButtonTextName = 'draw';
-      } else {
-        this.primaryButtonTextName = 'place';
-      }
-    }
-  }
+  ngOnInit() {}
 
   /**
    * Primarys bound method

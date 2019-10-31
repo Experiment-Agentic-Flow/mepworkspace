@@ -7,10 +7,10 @@ export class DataAccessMSDSServiceMocks {
     'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/';
   static mepSchemaComponentCollectionsBaseUrl =
     'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list';
-  static mepSchemaUrlGenericDanfoss = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=500&&Filters=(item.data.manufacturer%3D%22generic%22)%26%26(item.data.category%3D%22danfoss%22)`;
-  static mepSchemaUrlDanfossSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=500&&Filters=attributeSets.catalogArticle.data.Diameter1%3D25%26%26(item.data.category%3D%22danfoss%22)&SearchTerm=danfoss`;
-  static mepSchemaUrlGeneric = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=500&&Filters=attributeSets.catalogArticle.data.Diameter1%3D25%26%26(item.data.manufacturer%3D%22generic%22)`;
-  static mepSchemaUrlGenericValveSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=500&&Filters=(item.data.manufacturer%3D%22generic%22%7C%7Citem.data.manufacturer%3D%22spirax%22)%26%26(item.data.category%3D%22valve%22%7C%7Citem.data.category%3D%22ballValve%22)&SearchTerm=Spirax`;
+  static mepSchemaUrlGenericDanfoss = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=15&&Filters=(item.data.manufacturer%3D%22generic%22)%26%26(item.data.category%3D%22danfoss%22)`;
+  static mepSchemaUrlDanfossSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=15&&Filters=attributeSets.catalogArticle.data.Diameter1%3D25%26%26(item.data.category%3D%22danfoss%22)&SearchTerm=danfoss`;
+  static mepSchemaUrlGeneric = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=15&&Filters=attributeSets.catalogArticle.data.Diameter1%3D25%26%26(item.data.manufacturer%3D%22generic%22)`;
+  static mepSchemaUrlGenericValveSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=15&&Filters=(item.data.manufacturer%3D%22generic%22%7C%7Citem.data.manufacturer%3D%22spirax%22)%26%26(item.data.category%3D%22valve%22%7C%7Citem.data.category%3D%22ballValve%22)&SearchTerm=Spirax`;
 
   static componentJsonResult = {
     id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
@@ -64,6 +64,9 @@ export class DataAccessMSDSServiceMocks {
           BodyOuterDiameter: 0,
           InsulationThickness: 0,
           ArticleProviderName: 'test',
+          NullProperty: null,
+          UndefinedProperty: undefined,
+          EmptyStringProperty: '',
           ETIMArticleClass: 'EC003024',
           GTIN: '4021343326127',
           ManufacturerArtNo: '124002A12',
@@ -425,6 +428,123 @@ export class DataAccessMSDSServiceMocks {
       'item.data.category': 'THREEWAYVALVE',
       'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99',
       'item.data.productLine': '18c3912b-e437-41d2-8566-5e6d6543ee1df'
+    }
+  ];
+  static productLineEmptyItemQueryResult = [
+    {
+      attributeSets: {
+        MEPInformation: {
+          data: {
+            module: 'Piping',
+            productLine: 'Danfoss'
+          },
+          metadata: {
+            creationTime: '2019-06-04T12:58:24Z',
+            lastModifiedTime: '2019-06-04T12:58:24Z',
+            state: 'Valid',
+            typeName: 'MEPInformation',
+            typeVersion: '1.0',
+            version: 1
+          }
+        },
+        item: null
+      },
+      id: '18c3912b-e437-41d2-8566-5e6d654ee1df'
+    }
+  ];
+  static productLineEmptyIdQueryResult = [
+    {
+      attributeSets: {
+        MEPInformation: {
+          data: {
+            module: 'Piping',
+            productLine: 'Danfoss'
+          },
+          metadata: {
+            creationTime: '2019-06-04T12:58:24Z',
+            lastModifiedTime: '2019-06-04T12:58:24Z',
+            state: 'Valid',
+            typeName: 'MEPInformation',
+            typeVersion: '1.0',
+            version: 1
+          }
+        },
+        item: {
+          data: {
+            description: 'Piping',
+            manufacturer: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+            name: 'Danfoss',
+            title: 'Danfoss'
+          },
+          metadata: {
+            creationTime: '2019-06-04T12:58:24Z',
+            lastModifiedTime: '2019-06-04T12:58:24Z',
+            state: 'Valid',
+            typeName: 'ProductLine',
+            typeVersion: '1.0',
+            version: 1
+          }
+        }
+      },
+      id: ''
+    }
+  ];
+  static manufacturerEmptyItemQueryResult = [
+    {
+      attributeSets: {
+        MEPInformation: {
+          data: {
+            gln: '5790001082253',
+            provider: 'Danfoss'
+          },
+          metadata: {
+            creationTime: '2019-06-04T12:56:54Z',
+            lastModifiedTime: '2019-06-04T12:56:54Z',
+            state: 'Valid',
+            typeName: 'MEPInformation',
+            typeVersion: '1.0',
+            version: 1
+          }
+        },
+        item: undefined
+      },
+      id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+    }
+  ];
+  static manufacturerEmptyIdQueryResult = [
+    {
+      attributeSets: {
+        MEPInformation: {
+          data: {
+            gln: '5790001082253',
+            provider: 'Danfoss'
+          },
+          metadata: {
+            creationTime: '2019-06-04T12:56:54Z',
+            lastModifiedTime: '2019-06-04T12:56:54Z',
+            state: 'Valid',
+            typeName: 'MEPInformation',
+            typeVersion: '1.0',
+            version: 1
+          }
+        },
+        item: {
+          data: {
+            description: 'Danfoss',
+            name: 'Danfoss',
+            title: 'Danfoss'
+          },
+          metadata: {
+            creationTime: '2019-06-04T12:56:54Z',
+            lastModifiedTime: '2019-06-04T12:56:54Z',
+            state: 'Valid',
+            typeName: 'Manufacturer',
+            typeVersion: '1.0',
+            version: 1
+          }
+        }
+      },
+      id: ''
     }
   ];
 }
