@@ -95,17 +95,6 @@ describe('DataAccessMsdsService', () => {
       }
     );
 
-  it('getProductList', () => {
-    spyOn(service as any, 'getBatchData').and.returnValue(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.productLineQueryResult })
-    );
-    expect(
-      service.getProductList(['generic'], ['danfoss'], 25, '')
-    ).toBeObservable(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.productLineQueryResult })
-    );
-  });
-
   using
     .cases(
       [undefined, undefined],
@@ -181,6 +170,26 @@ describe('DataAccessMsdsService', () => {
 
   using
     .cases(
+      [DataAccessMSDSServiceMocks.productLineEmptyItemQueryResult, 1],
+      [DataAccessMSDSServiceMocks.productLineEmptyIdQueryResult, 4]
+    )
+    .it(
+      'mapProductLinesIncompleteJson',
+      (queryResult, calledGetJsonpropertyTimes) => {
+        spyOn(service as any, 'getJsonProperty').and.callThrough();
+
+        const expectedPlsList = [];
+        const plsList = service.mapProductLines(queryResult);
+
+        expect((service as any).getJsonProperty).toHaveBeenCalledTimes(
+          calledGetJsonpropertyTimes
+        );
+        expect(plsList).toEqual(expectedPlsList);
+      }
+    );
+
+  using
+    .cases(
       [
         DataAccessMSDSServiceMocks.manufacturerQueryResult,
         DataAccessMSDSServiceMocks.mapManufacturerResult
@@ -203,6 +212,26 @@ describe('DataAccessMsdsService', () => {
       }
     });
 
+  using
+    .cases(
+      [DataAccessMSDSServiceMocks.manufacturerEmptyItemQueryResult, 1],
+      [DataAccessMSDSServiceMocks.manufacturerEmptyIdQueryResult, 3]
+    )
+    .it(
+      'mapManufacturersIncompleteJson',
+      (queryResult, calledGetJsonpropertyTimes) => {
+        spyOn(service as any, 'getJsonProperty').and.callThrough();
+
+        const expectedManufacturersList = [];
+        const manufacturerList = service.mapManufacturers(queryResult);
+
+        expect((service as any).getJsonProperty).toHaveBeenCalledTimes(
+          calledGetJsonpropertyTimes
+        );
+        expect(manufacturerList).toEqual(expectedManufacturersList);
+      }
+    );
+
   it('getCollectionList', () => {
     spyOn(service as any, 'getBatchData').and.returnValue(
       cold('a', { a: DataAccessMSDSServiceMocks.getCollectionListResult })
@@ -224,6 +253,9 @@ describe('DataAccessMsdsService', () => {
       ['attributeSets.item.data.category', 'BEND'],
       ['attributeSets.item.data.catalog', '-'],
       ['', '-'],
+      ['attributeSets.catalogArticle.data.NullProperty', '-'],
+      ['attributeSets.catalogArticle.data.UndefinedProperty', '-'],
+      ['attributeSets.catalogArticle.data.EmptyStringProperty', '-'],
       [undefined, '-']
     )
     .it('getJsonProperty', (toRead, read) => {
