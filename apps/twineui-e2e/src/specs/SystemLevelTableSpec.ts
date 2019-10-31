@@ -159,7 +159,7 @@ describe('System Level Table', () => {
   });
 
   it('Crate a new WBS from system lavel tables', () => {
-    wbsCreationWizard.createNewWBS();
+    wbsCreationWizard.createNewWBS(1);
     wbsCreationWizard.createButton.click();
   })
 
