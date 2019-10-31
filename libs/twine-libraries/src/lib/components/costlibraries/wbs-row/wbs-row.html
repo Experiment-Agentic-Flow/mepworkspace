@@ -1,4 +1,4 @@
-<div style="display: inline-block; flex: none;" [id]="'flat' + id" *ngIf="wbses.length == 1">
+<div style="display: inline-block;" [id]="'flat' + id" *ngIf="wbses.length == 1">
     <ng-container *ngFor="let wbs of wbses; let i = index">
         <div class="flat-wbs-block">
             <div>
@@ -48,7 +48,7 @@
         <div class="wbsicon"><i class="ticons ticons-model_tree"></i></div>
         <div class="hierarchy-name">{{wbses.length > 1 ? wbsType.name : ""}}</div>
     </div>
-    <div>
+    <div> 
         <ng-container *ngFor="let wbs of wbses; let i = index">
             <div class="hier-wbs-block">
                 <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
