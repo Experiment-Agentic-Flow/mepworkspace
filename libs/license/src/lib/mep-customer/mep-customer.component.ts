@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CustomerFacade, Customer, LicenseFacade } from '@hcworkspace/persist';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, filter, first } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 
 @Component({
@@ -11,11 +11,23 @@ import { watch } from 'rxjs-watcher';
 export class MepCustomerComponent implements OnInit, OnDestroy {
   customers$ = this.customerService.allCustomer$;
   selectedCustomer$ = this.customerService.selectedCustomer$;
-  customerSelected$ = this.customerService.customerSelected$;
   alive = true;
+  customers: Customer[];
+
 
   constructor(private customerService: CustomerFacade, private licenseFacade: LicenseFacade) {
     this.onValueChanged = this.onValueChanged.bind(this);
+
+    customerService.allCustomer$.pipe(
+      takeWhile(() => this.alive),
+      filter(x => x.length > 0),
+      watch('mep customers', 10),
+      first()
+    ).subscribe(
+      data => {
+        this.customers = data;
+      }
+    );
   }
 
   onValueChanged(e) {
