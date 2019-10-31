@@ -522,7 +522,7 @@ describe('Element Selector Advanced', async () => {
 
   it('Check if there is a single possible match after search and press enter the available item will be selected', async () => {
     await page.getFittingsFilter().click();
-
+    await browser.sleep(defaultTime);
     await page.selectItem(2);
     await browser.sleep(defaultTime);
 
