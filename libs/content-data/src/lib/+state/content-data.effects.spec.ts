@@ -1,5 +1,5 @@
 import { cold, hot } from 'jasmine-marbles';
-import { SearchResultsViewModel, DataFilter } from '@hcworkspace/content-data';
+import { SearchResultsViewModel, DataFilter, LuckinsFittingViewModel } from '@hcworkspace/content-data';
 import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
@@ -12,7 +12,7 @@ import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/nx';
 
 import { ContentDataEffects } from './content-data.effects';
-import { ContentDataLoadError, LoadContentData, ContentDataLoaded } from './content-data.actions';
+import { ContentDataLoadError, LoadContentData, ContentDataLoaded, LoadItemDetails, ItemDetailsLoaded } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 
 describe('ContentDataEffects', () => {
@@ -22,7 +22,8 @@ describe('ContentDataEffects', () => {
   const contentDataServiceStub: ContentDataService = <any>{
     searchItemProvided(id) {},
     getContentData(searchTerm): any {},
-    getGridColumns: function() {}
+    getGridColumns: function() {},
+    getItemDetails(id): any {}
   };
 
   beforeEach(() => {
@@ -74,6 +75,36 @@ describe('ContentDataEffects', () => {
       spyOn(contentDataServiceStub, 'getContentData').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.loadContentData$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
+    });
+  });
+
+  describe('loadItemDetails$', () => {
+    it('should return a ItemDetailsLoaded action with the payload that includes LuckinsFittingViewModel', () => {
+      const itemId: string = 'aaaa';
+      actions$ = of(new LoadItemDetails(itemId));
+
+      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const initialData: LuckinsFittingViewModel = <any>{};
+      const serviceSpy = spyOn(contentDataServiceStub, 'getItemDetails').and.returnValue(of(initialData));
+
+      let resultData: any = null;
+      subject.loadItemDetails$.subscribe(d => resultData = d);
+
+      expect(resultData).toEqual(new ItemDetailsLoaded(initialData));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(subject.loadContentData$).toBeDefined;
+      expect(subject.loadContentData$).toBeObservable;
+    });
+
+    it('should emit a ContentDataLoadError when an error occurs', () => {
+      const itemId: string = 'aaaa';
+      actions$ = hot('a', { a: new LoadItemDetails(itemId) });
+
+      const contentDataServiceStub = TestBed.get(ContentDataService);
+      spyOn(contentDataServiceStub, 'getItemDetails').and.returnValue(cold('#', {}, 'error!'));
+
+      expect(subject.loadItemDetails$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
     });
   });
 });
