@@ -476,7 +476,7 @@ describe('UtilsService', () => {
           }
         },
         {
-          Diameter1Description: diameter1DescriptionEmptyMock
+          Diameter1Description: []
         }
       ],
       [

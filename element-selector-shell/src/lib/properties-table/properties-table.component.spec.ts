@@ -118,7 +118,7 @@ describe('PropertiesTableComponent', () => {
           (component as any).storeSelectableProperties,
           'pipe'
         ).and.returnValue(of(state));
-        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => { });
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
         component.selectedProductLineId = selectedProductLineId;
         const spyWarning = spyOn(errorService, 'noDataError');
         const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
@@ -205,19 +205,9 @@ describe('PropertiesTableComponent', () => {
   using
     .cases(
       [true, false, false, emptyString],
-      [
-        false,
-        false,
-        false,
-        noProductLinesMessage
-      ],
+      [false, false, false, noProductLinesMessage],
       [false, true, true, noResults],
-      [
-        false,
-        true,
-        false,
-        noDataToDisplay
-      ]
+      [false, true, false, noDataToDisplay]
     )
     .it(
       'set placeholder',
@@ -427,7 +417,7 @@ describe('PropertiesTableComponent', () => {
           }
         },
         {
-          getElementsByClassName(name: string) { }
+          getElementsByClassName(name: string) {}
         },
         1,
         document.createElement('div')
@@ -460,7 +450,7 @@ describe('PropertiesTableComponent', () => {
         if (elementsReturned) {
           spyOn(elementsReturned, 'item').and.returnValue(element);
           if (element) {
-            spyOn(element.classList, 'remove').and.callFake(() => { });
+            spyOn(element.classList, 'remove').and.callFake(() => {});
           }
         }
 
