@@ -37,7 +37,6 @@ import {
 } from '@contentselectorworkspacenew/es/util';
 
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { SharedUiBreadcrumbsModule } from '@contentselectorworkspacenew/shared/ui-breadcrumbs';
 
 /**
  * Https loader factory
@@ -66,7 +65,6 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     EffectsModule.forRoot([ESEffects]),
     SharedDataAccessMsdsModule,
     HttpClientModule,
-    SharedUiBreadcrumbsModule,
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,

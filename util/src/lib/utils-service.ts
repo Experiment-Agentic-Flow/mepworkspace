@@ -162,9 +162,8 @@ export class UtilsService {
       sortingValueToAdd =
         sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
 
-      const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
-
-      if (valueToAdd) {
+      if (valueToAdd !== this.noPropValue) {
+        const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
         let displayValue = valueToAdd.replace(/DN/im, 'DN ');
         displayValue = displayValue.replace(/''/im, ' in');
         selectableProperties[selectableProperty.propertyName].addSelectableItem(
