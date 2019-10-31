@@ -82,11 +82,11 @@ export class BaseDropdown {
   @Input() height = '2.5em';
 
   // Items of default type
-  @Input() items: BsBaseItem[];
+  @Input() protected items: BsBaseItem[];
 
   // Alternative to items, set this for built-in types or objects with text/key properties
   // Elements must be same (base) type
-  @Input() itemsSource: any[];
+  @Input() protected itemsSource: any[];
   // Their text/key property names
   @Input() textPath: string = 'name';
   @Input() keyPath: string = 'id';
