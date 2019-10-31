@@ -1,18 +1,39 @@
 @import '../../../../../styles/colors.scss';
 @import '../../../../../styles/mixins.scss';
 
-.breadcrumb-container {
-  background-color: $breadcrumb_background_color;
-  border-bottom: 1px solid #f4f4f4;
+.breadcrumb-container,
+.breadcrumb {
   width: 100%;
+  height: 40px;
+  background-color: $breadcrumb_background_color;
+  margin-bottom: 30px;
+}
+
+.breadcrumb > li a,
+.breadcrumb > li i,
+.breadcrumb > li em,
+.breadcrumb > li span {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 13px;
+  color: $col_red_light;
+  font-weight: normal;
+  font-style: normal;
+}
+
+.breadcrumb > li a:hover {
+  color: $col_red_hover_link;
+  text-decoration: underline;
+}
+
+.breadcrumb > li span.current-page {
+  color: $col_trimble_gray;
 }
 
 .breadcrumb {
-  background-color: transparent;
   @include border-radius(0);
   margin-bottom: 0;
   padding-left: 0;
-  font-size: 12px;
+  padding-top: 6px;
 }
 
 .breadcrumb li,
@@ -23,14 +44,6 @@
 .angle-right {
   font-size: 11px;
   padding: 0px 10px;
-}
-
-.breadcrumb > li a,
-.breadcrumb > li i,
-.breadcrumb > li em {
-  color: $col_red_light;
-  font-weight: 400;
-  font-family: 'Open Sans', sans-serif;
 }
 
 .breadcrumb > .active,
