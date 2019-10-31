@@ -60,6 +60,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     get selectedHierWbsTypes(): WbsTypeVM[] {
         this._hierWbses = [];
 
+        if (!this.selectedChipWbsTypes)
+            return this._hierWbses;
+
         this.selectedChipWbsTypes.forEach (wt => {
             //if wt has no, or only one child wbs type, this is a flat type
             let child = this.library.systemWbsTypes.find(cwt => cwt.parentId == wt.id);
@@ -76,6 +79,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
     get selectedFlatWbsTypes(): WbsTypeVM[] {
         this._flatWbses = [];
+
+        if (!this.selectedChipWbsTypes)
+            return this._flatWbses;
 
         this.selectedChipWbsTypes.forEach (wt => {
             //if wt has no, or only one child wbs type, this is a flat type
