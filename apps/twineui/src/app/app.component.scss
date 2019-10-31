@@ -28,6 +28,10 @@
     background-color: black;
   }
 
+  .menu-item:focus {
+    background-color: #222222;
+  }
+
 .menu-item-selected {
   height: 48px;
   background-color: black;
@@ -37,6 +41,10 @@
   overflow: hidden;
   white-space: nowrap
 }
+
+  .menu-item-selected:focus {
+    background-color: #222222;
+  }
 
 .menu-icon {
   font-family: "Open Sans", Arial, sans-serif;
@@ -71,9 +79,14 @@
   margin-right: 8px;
   margin-bottom: 0px;
   display: inline-block;
+  outline: none;
 }
 
   .hamburger:hover {
+    background-color: #009AD922;
+  }
+
+  .hamburger:focus {
     background-color: #009AD922;
   }
 
