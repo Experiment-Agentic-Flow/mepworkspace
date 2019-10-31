@@ -93,8 +93,8 @@ export class DataAccessMSDSServiceMocks {
           }
         }
       }
-    }
-  };
+    };
+  }
 
   static get getCollectionListResult() {
     return [
