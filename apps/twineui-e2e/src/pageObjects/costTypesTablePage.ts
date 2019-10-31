@@ -14,7 +14,7 @@ const itemsAssemblies = new ItemsAssemblies();
 
 export class CostTypeTable {
 
-    costTypesBreadCrumb = element(by.css("a[class='crumb-title']"));
+    costTypesBreadCrumb = element(by.id("bcrumb0"));
     pageHeader = element(by.css("span[title='COST LIBRARIES AND SYSTEM-LEVEL TABLES']"));
     costTypeTextTitle = element(by.css("div[id='cost-type-tables-title-bar'] > a > span"));
     moreButton = element.all(by.id("cost-type-more-menuButton"));
