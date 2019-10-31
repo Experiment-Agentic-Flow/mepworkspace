@@ -42,10 +42,11 @@ export class DataGridComponent implements OnInit {
             if (this.firstInit) {
               this.firstInit = false;
             } else {
+              this.contentDataFacade.setIsSearchingStatus(false);
               this.contentDataService.setNoDataGridText('No results found');
             }
-            this.contentDataService.setError(null); //if any error occurer previously, reset it
-          }
+            this.contentDataService.setError(null); //if any error occured previously, reset it            
+          }         
         }),
         switchMap(() =>
           this.contentDataService.error$.pipe(
@@ -62,15 +63,6 @@ export class DataGridComponent implements OnInit {
         )
       )
       .subscribe();
-  }
-
-  rowClicked(event) {
-    this.selectedItemId = event.data.fittingEntryID || event.data.tsiItemCode;
-    this.contentDataFacade.selectRowItem(this.selectedItemId);
-    if (event.data.tsiItemCode) {
-      this.contentDataService.showDetailsSpinner(true);
-      this.contentDataService.showItemDetails(false);
-    }
 
     this.contentDataFacade.itemDetails$
       .pipe(
@@ -84,7 +76,7 @@ export class DataGridComponent implements OnInit {
             this.contentDataService.showDetailsSpinner(false);
             this.contentDataService.showItemDetails(false);
           }
-          this.contentDataService.setError(null); //if any error occurer previously, reset it
+          this.contentDataService.setError(null); //if any error occured previously, reset it
         }),
         switchMap(() =>
           this.contentDataService.error$.pipe(
@@ -97,5 +89,14 @@ export class DataGridComponent implements OnInit {
         )
       )
       .subscribe();
+  }
+
+  rowClicked(event) {
+    this.selectedItemId = event.data.fittingEntryID || event.data.tsiItemCode;
+    this.contentDataFacade.selectRowItem(this.selectedItemId);
+    if (event.data.tsiItemCode) {
+      this.contentDataService.showDetailsSpinner(true);
+      this.contentDataService.showItemDetails(false);
+    }
   }
 }
