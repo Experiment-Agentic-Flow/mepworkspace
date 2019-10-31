@@ -5,7 +5,7 @@ import { switchMap, catchError, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TicksheetService, CreateJobItemModel } from '@hcworkspace/persist';
+import { TicksheetService } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
 import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';

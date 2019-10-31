@@ -295,15 +295,15 @@ describe('ContentDataService', () => {
 
   it('should set value to showItemDetails$ when showItemDetails is called', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
-    const ITEM = true;
+    const status = true;
 
-    service.showItemDetails(ITEM);
+    service.showItemDetails(status);
 
     const emits = [];
     service.showItemDetails$.subscribe(message => {
       emits.push(message);
     });
-    expect(emits[0]).toEqual(ITEM);
+    expect(emits[0]).toEqual(status);
   });
 
   it('should set value to showDetailsSpinner$ when showDetailsSpinner is called', () => {
@@ -375,7 +375,7 @@ describe('ContentDataService', () => {
     });
   });
 
-  fit('should getDataSource() with paging when using a UK license', fakeAsync(() => {
+  it('should getDataSource() with paging when using a UK license', fakeAsync(() => {
     const luckinsSearch = TestBed.get(LuckinsSearchService);
     const stateService: StateService = TestBed.get(StateService);
     const service: ContentDataService = TestBed.get(ContentDataService);
