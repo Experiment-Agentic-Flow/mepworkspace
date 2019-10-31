@@ -32,62 +32,54 @@
             <twn-tabs tabWidth="350px" linePadding="16px" [reselectTab]="isExpanded && item && item.isNewRow">
                 <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white"
                     [disabled]="itemRow.item.isNewRow">
-                    <ng-container *ngIf="isExpanded">
-                        <div *ngIf="itemRow.selectedCostTypeIds.length && hasSelectedCostCenters; else noCost">
-                            <!-- Don't set height here for below or ExpressionChangedAfterItHasBeenCheckedError will be thrown for dev -->
-                            <!-- [style.height]="tabContentHeight(id + '-tab1content')"-->
-                            <div id="{{id}}-tab1content" class="tab-div">
-                                <div class="pl-3 pb-3">
-                                    <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
-                                        <item-form-cost-row 
-                                            id="crow-{{row}}"
+                    <div *ngIf="isExpanded && itemRow.costItems.length; else noCost">
+                        <!-- Don't set height here for below or ExpressionChangedAfterItHasBeenCheckedError will be thrown for dev -->
+                        <!-- [style.height]="tabContentHeight(id + '-tab1content')"-->
+                        <div id="{{id}}-tab1content" class="tab-div">
+                            <div class="pl-3 pb-3">
+                                <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
+                                    <item-form-cost-row 
+                                        id="crow-{{row}}"
+                                        [item]="itemRow.item"
+                                        [costItem]="costItem" 
+                                        [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
+                                        [updated$]="itemRow.costItemUpdated$"
+                                        (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)">
+                                    </item-form-cost-row>
+                                </ng-container>
+                            </div>
+                             <div style="width: 100%; background-color: #F3F3F7;">
+                                <div class="pl-3 pb-3 centerVertical">
+                                    <ng-container *ngFor="let grandCostItem of itemRow.grandCostItems">
+                                        <item-form-grand-row 
+                                            id="grow-{{row}}"
                                             [item]="itemRow.item"
-                                            [costItem]="costItem" 
-                                            [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
-                                            [updated$]="itemRow.costItemUpdated$"
-                                            (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)">
-                                        </item-form-cost-row>
+                                            [grandCostItem]="grandCostItem" 
+                                            [updated$]="itemRow.grandCostItemUpdated$"
+                                            (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)">
+                                        </item-form-grand-row>
                                     </ng-container>
                                 </div>
-                                    <div style="width: 100%; background-color: #F3F3F7;">
-                                    <div class="pl-3 pb-3 centerVertical">
-                                        <ng-container *ngFor="let grandCostItem of itemRow.grandCostItems">
-                                            <item-form-grand-row 
-                                                id="grow-{{row}}"
-                                                [item]="itemRow.item"
-                                                [grandCostItem]="grandCostItem" 
-                                                [updated$]="itemRow.grandCostItemUpdated$"
-                                                (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)">
-                                            </item-form-grand-row>
-                                        </ng-container>
-                                    </div>
-                                    </div>
-                            </div>
+                             </div>
                         </div>
-                        <ng-template #noCost>
-                            <table id="{{id}}-nocost" class="nocost-table">
-                                <tr>
-                                    <td>
-                                        <div style="margin-right: 5px; width: 120px; height: 100px">
-                                            <mat-icon svgIcon="common:emptystateitem" inline="true"></mat-icon>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div style="text-align: left">
-                                            <ng-container *ngIf="itemRow.selectedCostTypeIds.length == 0; else noCostCenter">
-                                                <div class="nocost-text" style="font-size: 20px" i18n="No Cost Type 1@@ItemRowContainer_NoCostType1">No Cost Fields</div>
-                                                <div class="nocost-text" style="font-size: 14px" i18n="No Cost Type 2@@ItemRowContainer_NoCostType2">Try adding a cost category for this item by selecting from the Cost Types list above.</div>
-                                            </ng-container>
-                                            <ng-template #noCostCenter>
-                                                <div class="nocost-text" style="font-size: 20px" i18n="No Cost Center 1@@ItemRowContainer_NoCostCenter1">No Cost Information Available</div>
-                                                <div class="nocost-text" style="font-size: 14px" i18n="No Cost Center 2@@ItemRowContainer_NoCostCenter2">Try enabling a cost center filter to view information.</div>
-                                            </ng-template>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </ng-template>
-                    </ng-container>
+                    </div>
+                    <ng-template #noCost>
+                        <table id="{{id}}-nocost" class="nocost-table">
+                            <tr>
+                                <td>
+                                    <div style="margin-right: 5px; width: 120px; height: 100px">
+                                        <mat-icon svgIcon="common:emptystateitem" inline="true"></mat-icon>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="text-align: left">
+                                        <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoCost1">No Cost Information Available</div>
+                                        <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoCost2">Try adding a cost category for this item.</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </ng-template>
                 </twn-tab>
                 <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab"
                     [disabled]="itemRow.item.isNewRow">

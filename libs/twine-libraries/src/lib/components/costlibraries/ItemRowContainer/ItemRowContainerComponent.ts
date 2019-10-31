@@ -140,9 +140,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
       return this.itemRow ? this.itemRow.item : undefined; 
     }
 
-    get hasSelectedCostCenters() {
-        return this.library.costCenters.any(cc => cc.isSelected);
-    }
 
     initFromInputs() {
     }
