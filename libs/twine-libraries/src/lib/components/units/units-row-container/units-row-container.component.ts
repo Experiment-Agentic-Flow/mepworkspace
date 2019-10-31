@@ -130,7 +130,7 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   applyChanges(unit: EditingUnitRow) {
-    const patch = new JsonPatch();
+    let patch = new JsonPatch();
 
     if (unit.unitLogic.dirty) {
       patch.replace('unit', unit.unitText);
@@ -152,8 +152,8 @@ export class UnitsRowContainerComponent implements OnInit {
       patch.replace('unitSystemId', unit.unitSystemId);
     }
 
-    if (unit.defaultConversionUnitId !== unit.unit.defaultConversionUnitId) {
-      patch.replace('defaultConversionUnitId', unit.defaultConversionUnitId);
+    if (unit.defaultConversionUnitID !== unit.unit.defaultConversionUnitID) {
+      patch.replace('defaultConversionUnitID', unit.defaultConversionUnitID);
     }
 
     if (unit.sourceValueLogic.hasChanges) {
@@ -164,11 +164,17 @@ export class UnitsRowContainerComponent implements OnInit {
       patch.replace('targetvalue', unit.targetValue);
     }
 
-    if (unit.targetUnitId !== unit.unit.targetUnitId) {
-      patch.replace('targetUnitId', unit.targetUnitId);
+    if (unit.targetUnitID !== unit.unit.targetUnitID) {
+      patch.replace('targetUnitID', unit.targetUnitID);
     }
 
     if (patch.items.length > 0) {
+      if (unit.aliasesLogic.dirty) {
+        patch.replace('abbreviations', []);
+        this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
+        patch = new JsonPatch();
+        patch.replace('abbreviations', EditingUnitRow.splitAlias(unit.aliases));
+      }
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
     }
   }
@@ -367,7 +373,7 @@ export class UnitsRowContainerComponent implements OnInit {
 
   onChangeSystem(unitSystemId: string, saveChanges: boolean = true) {
     this.units.unitSystemId = unitSystemId;
-    this.units.defaultConversionUnitId = this.units.targetUnitId = undefined;
+    this.units.defaultConversionUnitID = this.units.targetUnitID = undefined;
 
     if (saveChanges) {
       this.saveChanges();

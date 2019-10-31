@@ -22,11 +22,11 @@ export class UnitDto {
   unitSystemId: string;
   isDefault: boolean;
   abbreviations: string[];
-  sourceValue?: number;
-  targetValue?: number;
-  defaultConversionUnitId?: string;
-  targetUnitId?: string;
-  isDeleted?: boolean;
+  sourceValue: number;
+  targetValue: number;
+  defaultConversionUnitID: string;
+  targetUnitID: string;
+  isDeleted: boolean;
 
   constructor() {
   }

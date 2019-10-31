@@ -12,11 +12,11 @@ export class UnitVM {
   isDeleted: boolean;
   isDefault: boolean;
 
-  sourceValue?: number;
-  targetValue?: number;
-  defaultConversionUnitId?: string;
-  targetUnitId?: string;
-  isLocked?: boolean;
+  sourceValue: number;
+  targetValue: number;
+  defaultConversionUnitID: string;
+  targetUnitID: string;
+  isLocked: boolean;
 
   loadFromDto(dto: UnitDto) {
     this.id = dto.id;
@@ -29,8 +29,8 @@ export class UnitVM {
     this.isDefault = dto.isDefault;
     this.sourceValue = dto.sourceValue;
     this.targetValue = dto.targetValue;
-    this.defaultConversionUnitId = dto.defaultConversionUnitId;
-    this.targetUnitId = dto.targetUnitId;
+    this.defaultConversionUnitID = dto.defaultConversionUnitID;
+    this.targetUnitID = dto.targetUnitID;
   }
 
   toDto(): UnitDto {
@@ -44,8 +44,8 @@ export class UnitVM {
     dto.isDefault = this.isDefault;
     dto.sourceValue = this.sourceValue;
     dto.targetValue = this.targetValue;
-    dto.defaultConversionUnitId = this.defaultConversionUnitId;
-    dto.targetUnitId = this.targetUnitId;
+    dto.defaultConversionUnitID = this.defaultConversionUnitID;
+    dto.targetUnitID = this.targetUnitID;
     return dto;
   }
 
@@ -65,8 +65,8 @@ export class EditingUnitRow {
   targetValueLogic: TextInputLogic = new TextInputLogic();
   unitTypeId: string;
   unitSystemId: string;
-  defaultConversionUnitId: string;
-  targetUnitId: string
+  defaultConversionUnitID: string;
+  targetUnitID: string
   unitInput: TextInputComponent;
   isExpanded: boolean = false;
   isRowSelected: boolean;
@@ -135,10 +135,10 @@ export class EditingUnitRow {
     unit.abbreviations = EditingUnitRow.splitAlias(this.aliases);
     unit.sourceValue = +this.sourceValue;
     unit.targetValue = +this.targetValue;
-    unit.defaultConversionUnitId = this.defaultConversionUnitId;
+    unit.defaultConversionUnitID = this.defaultConversionUnitID;
     unit.unitSystemId = this.unitSystemId;
     unit.unitTypeId = this.unitTypeId;
-    unit.targetUnitId = this.unitTypeId;
+    unit.targetUnitID = this.targetUnitID;
 
     return unit;
   }
@@ -157,8 +157,8 @@ export class EditingUnitRow {
       this.targetValueLogic.setInitialValue(this.unit.targetValue);
       this.unitTypeId = this.unit.unitTypeId;
       this.unitSystemId = this.unit.unitSystemId;
-      this.defaultConversionUnitId = this.unit.defaultConversionUnitId;
-      this.targetUnitId = this.unit.targetUnitId;
+      this.defaultConversionUnitID = this.unit.defaultConversionUnitID;
+      this.targetUnitID = this.unit.targetUnitID;
     }
   }
 

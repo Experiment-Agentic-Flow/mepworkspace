@@ -55,7 +55,7 @@ export class UnitsEffects {
         .update<UnitDto>(action.payload.id, action.patch)
         .pipe(mergeMap(data => 
           {
-            return [new UnitEdited(data)];
+            return [new UnitEdited(action.payload)];
           }));
     },
     onError: (action: UnitEdit, error) => {

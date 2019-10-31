@@ -19,7 +19,7 @@
             <bs-combo-box #comboBoxDefault [id]="'default-conversion-unit' + unit?.unit?.id" [fontSize]="'14px'"
               fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
               [itemsSource]="defaultConversionUnits"
-              [selectedValue]="defaultConversionUnits?.length > 0 ? unit?.defaultConversionUnitId : undefined"
+              [selectedValue]="defaultConversionUnits?.length > 0 ? unit?.defaultConversionUnitID : undefined"
               [textPath]="'unit'" [keyPath]="'id'" (onItem)="onSetConversionUnit($event)" [icon]="'arrow_drop_down'"
               [disabled]="false" [disabled]="isDisabled">
             </bs-combo-box>
@@ -67,9 +67,9 @@
           <div class="col" style="height: 37px;padding-right: 24px;">
             <bs-combo-box #comboBoxTargetUnits [id]="'convert-to' + unit?.unit?.id" [fontSize]="'14px'" fontIcon="true"
               [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
-              [itemsSource]="targetUnits"
-              [selectedValue]="targetUnits?.length > 0 ? unit?.targetUnitId : undefined" [textPath]="'unit'"
-              [keyPath]="'id'" (onItem)="onSetTargetUnit($event)" [icon]="'arrow_drop_down'" [disabled]="isDisabled">
+              [itemsSource]="targetUnits" [selectedValue]="targetUnits?.length > 0 ? unit?.targetUnitID : undefined"
+              [textPath]="'unit'" [keyPath]="'id'" (onItem)="onSetTargetUnit($event)" [icon]="'arrow_drop_down'"
+              [disabled]="isDisabled">
             </bs-combo-box>
           </div>
         </div>

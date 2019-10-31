@@ -73,12 +73,12 @@ export class UnitsRowExpandedComponent implements OnInit {
   }
 
   onSetConversionUnit(conversionUnitId: string) {
-    this.unit.defaultConversionUnitId = conversionUnitId;
+    this.unit.defaultConversionUnitID = conversionUnitId;
     this.onFieldChanges.emit();
   }
 
   onSetTargetUnit(targetUnitId: string) {
-    this.unit.targetUnitId = targetUnitId;
+    this.unit.targetUnitID = targetUnitId;
     this.onFieldChanges.emit();
   }
 }
