@@ -84,6 +84,7 @@ export class PricedItemCopy {
   netPriceManuallyChanged: boolean;
   laborHours: number;
   laborHoursManuallyChanged: boolean;
+  vendor: string;
   laborFactor: number;
   subProductName = 'default';
   drawingName: string

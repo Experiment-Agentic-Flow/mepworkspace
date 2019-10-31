@@ -36,6 +36,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common'
 // TEMP fix for blocking issue of NullInjectorError for McaaAuthService
 // HCUI TODO: Put in the right fix
 import { AuthConfig } from "libs/authenticate/src/lib/config/auth.config";
+import { MepauthenticateModule, MepAuthConfig } from '@hcworkspace/mepauthenticate';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -68,7 +69,8 @@ const env = browserWindow['__environment'] || {}
     // we'll have to revisit prior to release
     AppRoutingModule,
     TwineCommonModule,
-    UiCommonModule
+    UiCommonModule,
+    MepauthenticateModule.forRoot(<MepAuthConfig>{})
   ],
   bootstrap: [AppComponent]
 })
