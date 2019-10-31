@@ -560,10 +560,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         const usedCostTypeIds: string[] = [];
         const selectedIds: string[] = [];
 
-        if ( ! costTypes) {
-            this.itemRow.selectedCostTypeIds = selectedIds;
+        if ( ! costTypes)
             return selectedIds;
-        }
 
         const costs = this.itemRow.item.costs;
         
@@ -588,7 +586,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             });
         }
     
-        this.itemRow.selectedCostTypeIds = selectedIds;
         return selectedIds;
     }
 

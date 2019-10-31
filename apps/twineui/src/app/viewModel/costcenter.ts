@@ -5,7 +5,6 @@ export class CostCenterVM {
     libraryId: string;
     name: string;    
     order: number;
-    isSelected: boolean = true;
 
     static fromDto(dto: CostCenterDto): CostCenterVM {
         const vm = new CostCenterVM();
