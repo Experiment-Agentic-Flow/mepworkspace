@@ -37,6 +37,8 @@ export class DataAccessMsdsService {
   private readonly nameAttr = 'name';
   private readonly manufacturerAttr = 'manufacturer';
 
+  private currentPage = 1;
+
   /**
    * Base url of  msds service
    */
@@ -149,12 +151,19 @@ export class DataAccessMsdsService {
 
     for (const entry of queryResult) {
       const itemData = this.getJsonProperty(entry, this.attributeSetsItemData);
-      const element: ProductLine = {
-        id: this.getJsonProperty(entry, this.idAttr),
-        name: this.getJsonProperty(itemData, this.nameAttr),
-        manufacturerId: this.getJsonProperty(itemData, this.manufacturerAttr)
-      };
-      list.push(element);
+      if (itemData !== this.noPropValue) {
+        const element: ProductLine = {
+          id: this.getJsonProperty(entry, this.idAttr),
+          name: this.getJsonProperty(itemData, this.nameAttr),
+          manufacturerId: this.getJsonProperty(itemData, this.manufacturerAttr)
+        };
+        if (
+          element.id !== this.noPropValue &&
+          element.name !== this.noPropValue
+        ) {
+          list.push(element);
+        }
+      }
     }
     return list;
   }
@@ -172,12 +181,19 @@ export class DataAccessMsdsService {
 
     for (const entry of queryResult) {
       const itemData = this.getJsonProperty(entry, this.attributeSetsItemData);
-      const element: Manufacturer = {
-        id: this.getJsonProperty(entry, this.idAttr),
-        name: this.getJsonProperty(itemData, this.nameAttr),
-        productLineList: []
-      };
-      list.push(element);
+      if (itemData !== this.noPropValue) {
+        const element: Manufacturer = {
+          id: this.getJsonProperty(entry, this.idAttr),
+          name: this.getJsonProperty(itemData, this.nameAttr),
+          productLineList: []
+        };
+        if (
+          element.id !== this.noPropValue &&
+          element.name !== this.noPropValue
+        ) {
+          list.push(element);
+        }
+      }
     }
     return list;
   }
@@ -225,10 +241,9 @@ export class DataAccessMsdsService {
     diameter: number,
     searchedWord: string,
     currentPage = this.firstPage,
-    itemsOnPage = this.maxStep
+    itemsOnPage = 15
   ) => {
     let filters = this.stringEmpty;
-
     // set diameter filter
     if (diameter) {
       filters += `attributeSets.catalogArticle.data.Diameter1=${diameter}&&`;
@@ -267,6 +282,7 @@ export class DataAccessMsdsService {
       // trim the last ',' from searchTerm
       searchTerm = searchTerm.substring(0, searchTerm.length - 1);
     }
+    currentPage = this.currentPage;
     if (filters) {
       return (
         `${this.baseUrl}ComponentCollections/list?CurrentPage=${currentPage}&&ItemsOnPage=${itemsOnPage}&&Filters=` +
@@ -282,15 +298,29 @@ export class DataAccessMsdsService {
    * Gets data from MS DS
    * @returns collection list
    */
-  getProductList(
+  getProductListWithPagination(
     categories: string[],
     manufacturers: string[],
     diameter: number,
-    searchedWord: string
+    searchedWord: string,
+    resetPage: boolean = false
   ): Observable<any> {
-    return this.getBatchData(
-      this.productsUrl(manufacturers, categories, diameter, searchedWord)
+    const products$ = this.batchGetOnePage(this.getOnePage, {
+      url: this.productsUrl(manufacturers, categories, diameter, searchedWord),
+      http: this.httpClient,
+      pageToken: false,
+      pageNumber: this.currentPage
+    }).pipe(
+      map(batch => ({
+        data: batch.data
+      }))
     );
+    if (resetPage) {
+      this.currentPage = 1;
+    } else {
+      this.currentPage++;
+    }
+    return products$;
   }
 
   getDiameters(
@@ -344,16 +374,23 @@ export class DataAccessMsdsService {
     element = element.replace(/\[(\w+)\]/g, '.$1'); // convert indexes to properties
     element = element.replace(/^\./, this.stringEmpty); // strip a leading dot
     const chunks = element.split('.');
-    for (let i = 0, n = chunks.length; i < n; ++i) {
-      const k = chunks[i];
-
-      if (source && k in source) {
-        source = source[k];
+    for (const chunk of chunks) {
+      if (source && chunk in source) {
+        source = source[chunk];
       } else {
         return this.noPropValue;
       }
     }
-    return source;
+
+    if (
+      source !== undefined &&
+      source !== null &&
+      source !== this.stringEmpty
+    ) {
+      return source;
+    } else {
+      return this.noPropValue;
+    }
   }
 
   /**
@@ -402,11 +439,25 @@ export class DataAccessMsdsService {
   }
 
   /**
+   * Batchs get
+   * @param getter :any
+   * @param params :any
+   * @returns Observable<any>
+   */
+  private batchGetOnePage(getter: any, params: any): Observable<any> {
+    return getter(params).pipe(
+      concatMap((result: any) => {
+        return of(result);
+      })
+    );
+  }
+
+  /**
    * Gets one page
    * @param url, http, pageToken, pageNumber
    * @returns one page
    */
-  private getOnePage({ url, http, pageToken, pageNumber }): Observable<any> {
+  getOnePage({ url, http, pageToken, pageNumber }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
 
     url = url.replace(regex, `CurrentPage=${pageNumber}`);
@@ -422,7 +473,6 @@ export class DataAccessMsdsService {
             pageNumber: ++pageNumber
           }
         };
-
         return result;
       })
     );
