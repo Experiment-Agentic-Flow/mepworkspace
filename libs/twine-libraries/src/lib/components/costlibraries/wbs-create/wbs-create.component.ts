@@ -7,7 +7,7 @@ import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
-import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
+import { LocalizationManager } from "../../../common/localization/LocalizationManager";
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
@@ -55,7 +55,10 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public createHierarchyOfWbsTypes = true;
   
 
-  private defaultName: string = 'Work Breakdown Structure [{0}]';
+  private defaultName = "";
+  private defaultWbsTypeName = "";
+  private defaultWbsTypeLabel = "";
+  
   wbsTypes: WbsTypeDto[];
   consts = WbsCreationComponentConsts;
 
@@ -70,6 +73,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public lastStep;
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
+    
 
     // current design will be single-panel, just the second one
     this.firstStep = 2;
@@ -83,11 +87,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.wbsCreateURL = '/libraries/wbs/create';
     this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.numberOfLevelsLogic.setInitialValue(1);
-    if (this.hierarchyLevels.length == 0) {
-      this.hierarchyAdd();
-      this.name.validateKey = () => this.validateNameKey();
-      this.name.validateBlur = () => this.validateNameBlur();
-    }
+    this.name.validateKey = () => this.validateNameKey();
+    this.name.validateBlur = () => this.validateNameBlur();
   }
 
   ngAfterViewInit() {
@@ -99,6 +100,14 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   ngOnInit() {
+    this.defaultName = LocalizationManager.getElementText('default_wbs_hierarchy_name').replace("[[0]]", "{0}").trim();
+    this.defaultWbsTypeName = LocalizationManager.getElementText('default_wbs_type_name').replace("[[0]]", "{0}").trim();
+    this.defaultWbsTypeLabel = LocalizationManager.getElementText('default_wbs_type_label').replace("[[0]]", "{0}").trim();
+
+    if (this.hierarchyLevels.length == 0) {
+      this.hierarchyAdd();
+    }
+
     this.systemWbsesFacade.loadAllSystemWbses();
     this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
       let desArray = JSON.parse(JSON.stringify(result));
@@ -320,10 +329,12 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   createNewHierarchyLevel(): HierarchyLevel {
       let hierarchyLevel = new HierarchyLevel();
+      let levelIndex = this.hierarchyLevels.length;
+      let levelNumberText = (levelIndex + 1).toString();
       hierarchyLevel.name = new TextInputLogic();
-      hierarchyLevel.index = this.hierarchyLevels.length;
-      hierarchyLevel.name.value = 'Level ' + (hierarchyLevel.index + 1);
-      hierarchyLevel.label = 'Hierarchy Level ' + (hierarchyLevel.index + 1);
+      hierarchyLevel.index = levelIndex;
+      hierarchyLevel.name.value = this.defaultWbsTypeName.format(levelNumberText);
+      hierarchyLevel.label = this.defaultWbsTypeLabel.format(levelNumberText);
       hierarchyLevel.name.validateKey = () => this.validateHierarchyLevel(hierarchyLevel.index, true);
       hierarchyLevel.name.validateBlur = () => this.validateHierarchyLevel(hierarchyLevel.index, false);
       
