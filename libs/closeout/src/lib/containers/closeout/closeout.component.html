@@ -29,7 +29,7 @@
       </div>
 
       <div *ngIf="showLabor" style="height: calc(100% - 59px);">
-        <mep-labor [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
+        <mep-labor [currencySymbol$]="currencySymbol$" (updateFooterNav)="onUpdateFooterNav($event)"
           (saveLabor)="onSaveLabor($event)"></mep-labor>
       </div>
 
@@ -118,7 +118,7 @@
           Project Total
         </div>
         <div class="total-value">
-          <p> {{ finalPricingPayloadModel?.footerProjectTotal | currency }} </p>
+          <p> {{ finalPricingPayloadModel?.footerProjectTotal | currency: (currency$ | async) }} </p>
         </div>
       </div>
 
