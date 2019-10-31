@@ -364,20 +364,6 @@ describe('Summary Reducer', () => {
     expect(currentState.selectedPricedItemIds).toEqual(['item-2', 'item-4']);
   });
 
-  it('should set vendorManuallyChanged to true when processing UpdatePricedItemLaborHours action', () => {  
-    const state: SummaryState = <any>{
-      summary: { pricedItems: [<any>{ id: 'id', vendor: 'vendor0'}] },
-      summaryLoaded: true
-    };
-
-    const action = new UpdatePricedItemVendor({ ids: ['id'], vendor: 'vendor1' });
-    const currentState=summaryReducer(state, action);
-
-    expect(currentState.summary.pricedItems).toEqual(<any>[
-      jasmine.objectContaining({ id: 'id', vendorManuallyChanged: true })
-    ]);
-  });
-
  it('should update vendor field when processing UpdatePricedItemLaborHours action', () => {
 
       const state: SummaryState = <any>{
