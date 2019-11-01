@@ -311,7 +311,7 @@ describe('NewestimateComponent', () => {
     expect(editstimateSpy).toHaveBeenCalled();
   });
 
-  it('should set GBP Currency when UK Feature Flag is set on Form Submit', () => {
+  it('should set GBP Currency and UK Labour Units when UK Feature Flag is set on Form Submit', () => {
     const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
     licenseFacade.isUkLicenseFlag$ = of(true);
 
@@ -329,6 +329,7 @@ describe('NewestimateComponent', () => {
     component.onFormSubmit({ preventDefault: function () { } });
 
     expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
+    expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.UKLabour);
   });
 
  it('should set USD Currency when UK Feature Flag is not set on Form Submit', () => {
@@ -345,6 +346,7 @@ describe('NewestimateComponent', () => {
     component.onFormSubmit({ preventDefault: function () { } });
 
     expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
+    expect(component.estimateViewModel.laborUnits).not.toEqual(LaborUnits.UKLabour);
   });
 
   it('should display the correct Save/Create button label when editing/creating an estimate', () => {
