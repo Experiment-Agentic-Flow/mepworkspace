@@ -11,7 +11,8 @@ import { watch } from 'rxjs-watcher';
 
 export class MepEmsLicenseGuard implements CanActivate {
 
-  constructor(private customerService: CustomerFacade, private licenseService: LicenseFacade, private authService: AuthFacade, private router: Router) {  }
+  constructor(private customerService: CustomerFacade, private licenseService: LicenseFacade, private authService: AuthFacade, private router: Router) {  
+  }
 
   waitForFlags() : Observable<boolean> {
     return this.licenseService.featureFlagsAcquired$.pipe(
