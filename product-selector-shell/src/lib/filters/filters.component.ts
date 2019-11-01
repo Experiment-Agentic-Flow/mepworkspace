@@ -53,7 +53,7 @@ export class FiltersComponent implements OnInit {
   minSearchLengthOption = 0;
 
   ngOnInit() {
-    this.filtersStore.dispatch(fromPSShellAction.initiliazeFilters());
+    this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
 
     this.filtersStore
       .pipe(select(fromPSState.getCategories))

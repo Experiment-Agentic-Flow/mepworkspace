@@ -25,7 +25,7 @@ export class PSEffects {
    */
   loadCategories$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.initiliazeFilters),
+      ofType(actions.initializeFilters),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.filtersService.loadCategories().pipe(
@@ -91,38 +91,6 @@ export class PSEffects {
               actions.loadDiametersSuccess({
                 diameters: diametersQueryResult
               })
-            )
-          )
-      )
-    )
-  );
-
-  /**
-   * Load products$ of pseffects
-   */
-  loadProducts$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        actions.loadCategoriesSuccess,
-        actions.changeCategory,
-        actions.changeManufacturers,
-        actions.changeDiameter,
-        actions.changeTextSearch
-      ),
-      withLatestFrom(this.store$.select(store => store.Filters)),
-      switchMap(([action, store]) =>
-        this.dataService
-          .getProductList(
-            store.selectedCategory
-              ? [store.selectedCategory]
-              : store.categories,
-            store.selectedManufacturers,
-            store.selectedDiameter,
-            store.searchedWord
-          )
-          .pipe(
-            map(productsQueryResults =>
-              actions.loadProductsSuccess({ products: productsQueryResults })
             )
           )
       )
