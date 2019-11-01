@@ -24,7 +24,8 @@ export class DxDataGridTestDoubleComponent {
     filter() { },
     clearFilter() { },
     clearGrouping() { },
-    getDataSource() { return  { load() {} } }
+    getDataSource() { return  { load() {} } },
+    saveEditData() { }
   }
 }
 
@@ -56,7 +57,6 @@ export class DxoSearchPanelTestDoubleComponent {
 export class DxoFilterPanelTestDoubleComponent {
   @Input() visible;
   @Input() applyFilter
-
 }
 
 @Component({ selector: 'dxo-filter-row', template: '' })
