@@ -34,18 +34,18 @@
       </div>
 
       <div *ngIf="showEquipment" class="row" class="equipment-container text-center">
-        <mep-equipmenttab [currencyCode]="currencyCode" (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
+        <mep-equipmenttab [currencySymbol$]="currencySymbol$" (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
       </div>
 
       <div *ngIf="showGE" class="row" class="equipment-container text-center">
-        <mep-getab [currencyCode]="currencyCode" (saveGeneralExpense)="onSaveGeneralExpense($event)">
+        <mep-getab [currencySymbol$]="currencySymbol$" (saveGeneralExpense)="onSaveGeneralExpense($event)">
         </mep-getab>
       </div>
 
       <div *ngIf="showSubContractors" class="row">
         <div class="col-md-2 col-sm-1 py-2"></div>
         <div class="col-md-8 col-sm-10 py-2">
-          <mep-subgrouplist [subContractorGroups]="subAsync | async" [currencyCode]="currencyCode"></mep-subgrouplist>
+          <mep-subgrouplist [subContractorGroups]="subAsync | async" [currencySymbol$]="currencySymbol$"></mep-subgrouplist>
         </div>
         <div class="col-md-2 col-sm-1 py-2"></div>
       </div>
