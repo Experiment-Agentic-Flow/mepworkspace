@@ -19,13 +19,13 @@ import {
   License,
   initialStateLicense,
   licenseReducer,
-  FeatureToggleData
 } from './license.reducer';
 import { RestLicenseService } from '../../license/services/rest-license.service';
 import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { licenseQuery } from './license.selectors';
+import { FeatureToggleData } from '../../license/models/featureToggle-model';
 
 interface TestSchema {
   license: LicenseState;
