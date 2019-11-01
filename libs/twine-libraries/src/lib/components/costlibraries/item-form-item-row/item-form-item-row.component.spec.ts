@@ -137,7 +137,8 @@ describe(ItemFormItemRowComponent.name, () => {
     component.dataEntryLogics.forEach(logic => {
         if (logic.dataEntryInfo.fieldName ==   nameof<Item>("description")) {
             const id = ItemFormItemRowComponent.generateElementId(component.itemRow, nameof<Item>("description"));
-            logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, logic.textInputLogic.value);
+            let newValue = logic.textInputLogic.value + " new";
+            logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, newValue);
         }
     });
   });
