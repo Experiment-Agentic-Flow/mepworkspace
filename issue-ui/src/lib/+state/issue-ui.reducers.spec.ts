@@ -1,6 +1,6 @@
-// /*!
-//  * Copyright (c) Trimble Inc. All rights reserved
-//  */
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
 // import { initialIssueUIState } from './issue-ui.states';
 // import { LoadIssuesSuccess, LoadIssueDefinitionsSuccess } from './issue-ui.actions';
