@@ -3,7 +3,7 @@ import { MepAuthConfigService } from '../config/MepAuthConfigService';
 import { MepAuthConfig } from '../config/MepAuthConfig';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, map } from 'rxjs/operators';
-import { throwError, Observable } from 'rxjs';
+import { throwError, Observable, of } from 'rxjs';
 import { SessionToken } from '../models/sessionToken.model';
 
 @Injectable({
@@ -42,11 +42,26 @@ export class MepCredentialService {
   }
 
   public isSessionValid(authToken: string): Observable<SessionToken> {
-    return this.http.get<SessionToken>(this.env.authenticationURI + '/authentication/valid/token/' + authToken);
+    return this.http.get<SessionToken>(this.env.authenticationURI + '/authentication/valid/token/' + authToken).pipe(
+      catchError(err => {
+        return of(null);
+      })
+    )
+    
+    ;
   }
 
+
   public logout(uuid: string): Observable<boolean> {
-    return this.http.delete<boolean>(this.env.authenticationURI + '/authentication/' + uuid);
+    return this.http.delete<boolean>(this.env.authenticationURI + '/authentication/' + uuid).pipe(
+      catchError(this.handleError('logout'))
+    );
+  }
+
+  private handleError(operation = 'operation') {
+    return (error: any) =>  {
+      return of(true);
+    };
   }
 
 

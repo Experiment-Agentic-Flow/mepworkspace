@@ -9,7 +9,7 @@ export const SUMMARY_FEATURE_KEY = 'summary';
 
 export type UpdatablePropertyNames = 'netPrice' | 'netPriceManuallyChanged'
   | 'discountMultiplier' | 'discountMultiplierManuallyChanged'
-  | 'laborHours' | 'laborHoursManuallyChanged' | 'vendor' | 'vendorManuallyChanged'
+  | 'laborHours' | 'laborHoursManuallyChanged' | 'vendor'
 export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames>;
 
 interface UpdateItem {
@@ -170,10 +170,6 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
               {
                 property: 'vendor',
                 value: action.payload.vendor
-              },
-              {
-                property: 'vendorManuallyChanged',
-                value: true
               }
             ]
           })

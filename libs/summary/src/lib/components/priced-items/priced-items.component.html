@@ -95,8 +95,8 @@
         </dxi-column>
 
         <dxi-column dataField="vendor" headerCellTemplate="defaultHeaderCell" groupCellTemplate="groupedHeaderCell"
-          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async"
-          [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCell">
+          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async"
+          [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCellNoBold">
           <dxo-lookup [dataSource]="vendorList" displayExpr="vendor" valueExpr="vendor">
           </dxo-lookup>
         </dxi-column>
@@ -178,6 +178,11 @@
 
         <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>Labor
           (hrs)
+        </div>
+
+        <div *dxTemplate="let cell of 'defaultCellNoBold'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField">
+          {{cell.text}}
         </div>
 
         <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
