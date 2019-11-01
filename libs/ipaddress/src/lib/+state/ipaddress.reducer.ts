@@ -5,10 +5,10 @@ export interface IpAddressPartialState {
 }
 
 export interface IpAddressState {
-  ipAddress: string;
+  ip: string;
 }
 export const initialState: IpAddressState = {
-  ipAddress: null
+  ip: null
 };
 
 export function ipAddressReducer(state: IpAddressState = initialState, action: IpaddressAction): IpAddressState {
@@ -16,7 +16,7 @@ export function ipAddressReducer(state: IpAddressState = initialState, action: I
     case IpaddressActionTypes.IpaddressLoaded: {
       state = {
         ...state,
-        ipAddress: action.payload
+        ip: action.payload
       };
       break;
     }
