@@ -5,7 +5,7 @@ const getIpAddressState = createFeatureSelector<IpAddressState>(IPADDRESS_FEATUR
 
 const getIpAddress = createSelector(
   getIpAddressState,
-  (state: IpAddressState) => (state ? state.ipAddress : null)
+  (state: IpAddressState) => state.ip
 );
 
 export const ipAddressQuery = {

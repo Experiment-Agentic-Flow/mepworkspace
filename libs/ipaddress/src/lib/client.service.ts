@@ -8,7 +8,7 @@ import { Observable, of, from } from 'rxjs';
   providedIn: 'root'
 })
 export class ClientService {
-  constructor(@Inject(IpaddressConfigService) private env: IpaddressConfig, private http: HttpClient) {}
+  constructor(@Inject(IpaddressConfigService) private env: IpaddressConfig) {}
 
   public async getUserIp(): Promise<string> {
     const defaultIp = Promise.resolve('0.0.0.0');
@@ -18,8 +18,9 @@ export class ClientService {
       .then(function(response) {
         if (!response.ok) {
           ipAddress = defaultIp;
+        } else {
+          ipAddress = response.json();
         }
-        ipAddress = response.json();
       })
       .catch(function(error) {
         console.log('An error appeared while requesting the ipAddress..' + error);

@@ -7,6 +7,6 @@ describe('IpAddress Reducer', () => {
     const action = new IpaddressLoaded(address);
     const result: IpAddressState = ipAddressReducer(initialState, action);
 
-    expect(address).toEqual(result.ipAddress);
+    expect(address).toEqual(result.ip);
   });
 });

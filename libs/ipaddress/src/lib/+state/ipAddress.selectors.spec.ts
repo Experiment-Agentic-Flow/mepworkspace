@@ -3,13 +3,14 @@ import { ipAddressQuery } from './ipAddress.selectors';
 describe('IpAddress Selectors', () => {
   let storeState;
 
-  it('getIpAddress() should return the IpAddress', () => {
+  it('getIpAddress() should return the IP', () => {
+    const ip = '1.10.123.1356';
     storeState = {
-      contentData: {
-        ipAddress: '1.10.123.1356'
+      ipAddress: {
+        ip: ip
       }
     };
     const result = ipAddressQuery.getIpAddress(storeState);
-    expect('1.10.123.1356').toEqual(result);
+    expect(ip).toEqual(result);
   });
 });
