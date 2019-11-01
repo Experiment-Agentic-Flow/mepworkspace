@@ -1,5 +1,6 @@
-import { License, FeatureToggleData } from './license.reducer';
+import { License } from './license.reducer';
 import { licenseQuery } from './license.selectors';
+import { FeatureToggleData } from '../../license/models/featureToggle-model';
 
 describe('License Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -58,10 +59,13 @@ describe('License Selectors', () => {
 
     it('featureFlagData should return the feature flags for the current user', () => {
 
-      storeState.license.featureFlags = ['feature_flag'];
+      const features = new FeatureToggleData();
+      features.TruEst_MCAA_Labor = true;
+      storeState.license.featureData = features;
+
       storeState.license.flagsLoaded = true;
       const result = licenseQuery.featureFlagData(storeState);
-      expect(result['feature_flag']).toBe(true);
+      expect(result.TruEst_MCAA_Labor).toBe(true);
 
     });
   });

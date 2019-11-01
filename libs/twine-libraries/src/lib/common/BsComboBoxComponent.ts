@@ -33,6 +33,8 @@ export class BsComboBoxComponent extends BaseDropdown {
     @Input() inheritBackground: boolean = false;
     @Input() disabled: boolean = false;
     @Input() isCssNoBorder: boolean = false;
+    @Input() itemIcon: string[];
+    @Input() itemFontIcon = false;
 
     @Output() focusout = new EventEmitter();
     @Output() focus = new EventEmitter();
@@ -43,7 +45,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         return this._selectedItem;
     }
     @Input() set selectedItem(value: any) {
-        if (this.items)
+        if (value && this.items && this.items.length > 0)
             this.findSelected(value);
     }
 
@@ -51,7 +53,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         return this._selectedValue;
     }
     @Input() set selectedValue(value: string) {
-        if (this.items) {
+        if (value && this.items && this.items.length > 0) {
             this.findSelectedValue(value);
         }
     }
@@ -110,10 +112,12 @@ export class BsComboBoxComponent extends BaseDropdown {
         if (changes.itemsSource && changes.itemsSource.currentValue)
             this.items = BsBaseItem.sourceToItems(this.itemsSource, (text: string) => new BsBaseItem(text), this.textPath, this.keyPath);
 
-        if (changes.selectedItem && changes.selectedItem.currentValue) {
-            this.findSelected(changes.selectedItem.currentValue);
-        } else if (changes.selectedValue && changes.selectedValue.currentValue) {
-            this.findSelectedValue(changes.selectedValue.currentValue);
+        if (this.items && this.items.length > 0) {
+            if (changes.selectedItem && changes.selectedItem.currentValue) {
+                this.findSelected(changes.selectedItem.currentValue);
+            } else if (changes.selectedValue && changes.selectedValue.currentValue) {
+                this.findSelectedValue(changes.selectedValue.currentValue);
+            }
         }
     }
 
@@ -188,7 +192,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         }
     }
 
-    onFocus(){
+    onFocus() {
         this.focused = true;
         this.focus.emit();
     }

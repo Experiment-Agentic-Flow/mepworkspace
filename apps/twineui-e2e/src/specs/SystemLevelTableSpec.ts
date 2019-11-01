@@ -8,6 +8,8 @@ import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';
 import { Libraries } from '../pageObjects/librariesPage';
 import { CostTypeTable } from '../pageObjects/costTypesTablePage';
 import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
+import { CostLibraryCreationWizard } from "../pageObjects/costLibraryCreationWizard";
+import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 
 const params = browser.params;
 const loginPage = new LoginPage();
@@ -18,6 +20,8 @@ const libraries = new Libraries();
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const navigationHelper = new NavigationHelper();
+const costLibraryCreationWizard = new CostLibraryCreationWizard();
+const itemsAssemblies = new ItemsAssemblies();
 const myGlobals = new MyGlobals();
 
 const jsonWBSCreationWizard = require('../testData/wbsCreationWizardData.json');
@@ -85,25 +89,25 @@ describe('System Level Table', () => {
 
   it("Verify that the user is able to select the new table drop down option through space key", () => {
     systemLevelTables.newTableButton.sendKeys(protractor.Key.SPACE, protractor.Key.TAB, protractor.Key.SPACE)
-    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
+    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
     wbsCreationWizard.escIcon.click();
   })
 
   it("Verify that the user is able to select the new table drop down option through enter key", () => {
     systemLevelTables.newTableButton.sendKeys(protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER)
-    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
+    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
     wbsCreationWizard.escIcon.click();
   })
 
   it("Verify that the user is able to navigate through the drop-down list items using arrow down key and select an option from the drop down by space key", () => {
     systemLevelTables.newTableButton.sendKeys(protractor.Key.SPACE, protractor.Key.DOWN, protractor.Key.SPACE)
-    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
+    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
     wbsCreationWizard.escIcon.click();
   })
 
   it("Verify that the user is able to navigate through the drop-down list items using arrow down key and select an option from the drop down by enter key", () => {
     systemLevelTables.newTableButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.ENTER)
-    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
+    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
     wbsCreationWizard.escIcon.click();
   })
 
@@ -139,7 +143,7 @@ describe('System Level Table', () => {
 
   it('Click on cost type table to navigate to its respective page', () => {
     systemLevelTables.costTypeTableSubmenu.click();
-    browserWaitHelper.waitForElement(costTypeTable.costTypeTextTitle);
+    browserWaitHelper.waitForElement(costTypeTable.costTypesBreadCrumb);
   });
 
   it('On clicking "COST TYPES" breadcrumb, it should take the user to libraries landing page with cost type row under system level table section in expanded state', () => {
@@ -155,7 +159,7 @@ describe('System Level Table', () => {
   });
 
   it('Crate a new WBS from system lavel tables', () => {
-    wbsCreationWizard.createNewWBS();
+    wbsCreationWizard.createNewWBS(1);
     wbsCreationWizard.createButton.click();
   })
 
@@ -245,7 +249,8 @@ describe('System Level Table', () => {
   xit('Pressing the enter key when a WBS table listed under WBS menu has tab focus should take the user to appropriate landing page', () => {
     systemLevelTables.wbsTableNames.last().sendKeys(protractor.Key.ENTER);
     expect(wbsCreationWizard.wbsNameBreadcrumb.getText()).toBe(MyGlobals.newlyCreatedWBSName);
-  })
+    // });
+  });
 
   xit('Pressing the spacebar key on the breadcrumb should take the user to the appropriate WBS table listed under WBS menu of system level table', () => {
     wbsCreationWizard.breadcrumb.sendKeys(protractor.Key.SPACE);
@@ -320,22 +325,19 @@ describe('System Level Table', () => {
   });
 
   it("Changes made in the settings panel should get reflected in the appropriate WBS sub menu of system level tables", () => {
-    common.retrieveColor(systemLevelTables.wbsStatus.last(), "background-color", jsonSystemLevelTable.colourCodeRgb.onlineState, jsonSystemLevelTable.colourCodeRgba.onlineState)
     systemLevelTables.retrieveString(systemLevelTables.wbsStatus.last(), jsonSystemLevelTable.statusText.online)
   })
 
   it('More button of shared WBS table should have disable table sharing option', () => {
     common.compareDropDownMenuItemsWithExpectedListItems(systemLevelTables.wbsMoreButton.last(), systemLevelTables.wbsMoreMenu.last(), systemLevelTables.wbsMoreMenuListItems, jsonSystemLevelTable.dropDownListItems.sharedTableMoreMenu);
-    // common.mouseMove(systemLevelTables.wbsMoreButton.last());
-    // systemLevelTables.wbsMoreButton.last().click();
-    // expect(systemLevelTables.wbsMoreMenu.last().getText()).toBe(jsonSystemLevelTable.dropDownListItems.sharedTableMoreMenu);
   })
 
   it('User should be able to disable table sharing by clicking on disable table sharing option', () => {
-    systemLevelTables.wbsMoreButton.last().click();
-    systemLevelTables.wbsMoreMenuTableSharingOption.last().click();
-    common.retrieveColor(systemLevelTables.wbsStatus.last(), "background-color", jsonSystemLevelTable.colourCodeRgb.offlineState, jsonSystemLevelTable.colourCodeRgba.offlineState)
-    systemLevelTables.retrieveString(systemLevelTables.wbsStatus.last(), jsonSystemLevelTable.statusText.offline)
+    systemLevelTables.wbsMoreButton.last().click().then(() => {
+      systemLevelTables.wbsMoreMenuTableSharingOption.last().click().then(() => {
+        common.retrieveColor(systemLevelTables.wbsStatus.last(), "background-color", jsonSystemLevelTable.colourCodeRgb.offlineState, jsonSystemLevelTable.colourCodeRgba.offlineState)
+      })
+    })
   })
 
   it('Clicking on a WBS sub menu should take the user to appropriate landing page', () => {
@@ -357,9 +359,6 @@ describe('System Level Table', () => {
   });
 
   it('More button of WBS table which is in offline mode should have enable table sharing option', () => {
-    // common.mouseMove(systemLevelTables.wbsMoreButton.last());
-    // systemLevelTables.wbsMoreButton.last().click();
-    // expect(systemLevelTables.wbsMoreMenuTableSharingOption.last().getText()).toBe(jsonSystemLevelTable.dropDownListItems.unsharedTableMoreMenu);
     common.compareDropDownMenuItemsWithExpectedListItems(systemLevelTables.wbsMoreButton.last(), systemLevelTables.wbsMoreMenu.last(), systemLevelTables.wbsMoreMenuListItems, jsonSystemLevelTable.dropDownListItems.unsharedTableMoreMenu);
   })
 
@@ -367,13 +366,9 @@ describe('System Level Table', () => {
     systemLevelTables.wbsMoreButton.last().click();
     systemLevelTables.wbsMoreMenuTableSharingOption.last().click();
     common.retrieveColor(systemLevelTables.wbsStatus.last(), "background-color", jsonSystemLevelTable.colourCodeRgb.onlineState, jsonSystemLevelTable.colourCodeRgba.onlineState)
-    systemLevelTables.retrieveString(systemLevelTables.wbsStatus.last(), jsonSystemLevelTable.statusText.online)
   })
 
   it('More button of shared WBS table should have disable table sharing option', () => {
-    //   common.mouseMove(systemLevelTables.wbsMoreButton.last());
-    //   systemLevelTables.wbsMoreButton.last().click();
-    //   expect(systemLevelTables.wbsMoreMenuTableSharingOption.last().getText()).toBe(jsonSystemLevelTable.dropDownListItems.disableState);
     common.compareDropDownMenuItemsWithExpectedListItems(systemLevelTables.wbsMoreButton.last(), systemLevelTables.wbsMoreMenu.last(), systemLevelTables.wbsMoreMenuListItems, jsonSystemLevelTable.dropDownListItems.sharedTableMoreMenu);
   })
 
@@ -406,7 +401,6 @@ describe('System Level Table', () => {
     systemLevelTables.wbsMoreButton.last().click();
     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN, protractor.Key.ENTER)
     common.retrieveColor(systemLevelTables.wbsStatus.last(), "background-color", jsonSystemLevelTable.colourCodeRgb.onlineState, jsonSystemLevelTable.colourCodeRgba.onlineState)
-    systemLevelTables.retrieveString(systemLevelTables.wbsStatus.last(), jsonSystemLevelTable.statusText.online)
   })
 
   it('Clicking on a WBS sub menu should take the user to appropriate landing page', () => {
@@ -421,7 +415,7 @@ describe('System Level Table', () => {
 
   it('User should be able to disable WBS table sharing from the gear panel', () => {
     wbsCreationWizard.wbsStatusButton.click();
-    expect(wbsCreationWizard.wbsStatusText.getText()).toBe(jsonWBSCreationWizard.hintText.onlineStatus);
+    expect(wbsCreationWizard.wbsStatusText.getText()).toBe(jsonWBSCreationWizard.hintText.offlineStatus);
   })
 
   it('Clicking on the breadcrumb should take the user to the appropriate WBS sub menu listed under WBS menu of system level table', () => {
@@ -434,9 +428,6 @@ describe('System Level Table', () => {
   })
 
   it('More button of WBS table which is in offline mode should have enable table sharing option', () => {
-    // common.mouseMove(systemLevelTables.wbsMoreButton.last());
-    // systemLevelTables.wbsMoreButton.last().click();
-    // expect(systemLevelTables.wbsMoreMenuTableSharingOption.last().getText()).toBe(jsonSystemLevelTable.dropDownListItems.enableState);
     common.compareDropDownMenuItemsWithExpectedListItems(systemLevelTables.wbsMoreButton.last(), systemLevelTables.wbsMoreMenu.last(), systemLevelTables.wbsMoreMenuListItems, jsonSystemLevelTable.dropDownListItems.unsharedTableMoreMenu);
   })
 
@@ -444,13 +435,10 @@ describe('System Level Table', () => {
     systemLevelTables.wbsMoreButton.last().click();
     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN, protractor.Key.SPACE);
     common.retrieveColor(systemLevelTables.wbsStatus.last(), "background-color", jsonSystemLevelTable.colourCodeRgb.onlineState, jsonSystemLevelTable.colourCodeRgba.onlineState)
-    systemLevelTables.retrieveString(systemLevelTables.wbsStatus.last(), jsonSystemLevelTable.statusText.online)
   })
 
   it('More button of shared WBS table should have disable table sharing option', () => {
     common.mouseMove(systemLevelTables.wbsMoreButton.last());
-    // systemLevelTables.wbsMoreButton.last().click();
-    // expect(systemLevelTables.wbsMoreMenuTableSharingOption.last().getText()).toBe(jsonSystemLevelTable.dropDownListItems.disableState);
     common.compareDropDownMenuItemsWithExpectedListItems(systemLevelTables.wbsMoreButton.last(), systemLevelTables.wbsMoreMenu.last(), systemLevelTables.wbsMoreMenuListItems, jsonSystemLevelTable.dropDownListItems.sharedTableMoreMenu);
   })
 
@@ -462,9 +450,6 @@ describe('System Level Table', () => {
   })
 
   it('More button of WBS table which is in offline mode should have enable table sharing option', () => {
-    // common.mouseMove(systemLevelTables.wbsMoreButton.last());
-    // systemLevelTables.wbsMoreButton.last().click();
-    // expect(systemLevelTables.wbsMoreMenuTableSharingOption.last().getText()).toBe(jsonSystemLevelTable.dropDownListItems.enableState);
     common.compareDropDownMenuItemsWithExpectedListItems(systemLevelTables.wbsMoreButton.last(), systemLevelTables.wbsMoreMenu.last(), systemLevelTables.wbsMoreMenuListItems, jsonSystemLevelTable.dropDownListItems.unsharedTableMoreMenu);
   })
 
@@ -476,9 +461,6 @@ describe('System Level Table', () => {
   })
 
   it('More button of shared WBS table should have disable table sharing option', () => {
-    // common.mouseMove(systemLevelTables.wbsMoreButton.last());
-    // systemLevelTables.wbsMoreButton.last().click();
-    // expect(systemLevelTables.wbsMoreMenuTableSharingOption.last().getText()).toBe(jsonSystemLevelTable.dropDownListItems.disableState);
     common.compareDropDownMenuItemsWithExpectedListItems(systemLevelTables.wbsMoreButton.last(), systemLevelTables.wbsMoreMenu.last(), systemLevelTables.wbsMoreMenuListItems, jsonSystemLevelTable.dropDownListItems.sharedTableMoreMenu);
   })
 

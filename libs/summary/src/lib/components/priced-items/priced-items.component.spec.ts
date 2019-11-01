@@ -54,6 +54,7 @@ describe('Priced items component', () => {
 
     const summaryFacade = <any>{
       summary$: of(),
+      vendors$: of(),
       selectedPricedItemIds$: of(),
       pricedItems$: of(),
       summaryLoaded$: of(),
@@ -61,6 +62,7 @@ describe('Priced items component', () => {
       updatePricedItemDiscountMultiplier(id, value) { },
       updatePricedItemNetPrice(id, value) { },
       updatePricedItemLaborHours(id, value) { },
+      updatePricedItemVendor(id, value) { },
       updateSelectedPricedItems(ids) { },
       saveSummary(){}
     };
@@ -126,6 +128,20 @@ describe('Priced items component', () => {
     expect(emits[2]).toBeFalsy();
 
   });
+
+  it('should apply the vendor update when vendor changed', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemVendor').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new PricedItemViewModel();
+    model.addItem(<any>{ id: 1 });
+    model.addItem(<any>{ id: 2 });
+
+    subject.dataSourceUpdating({ vendor: "Sears" }, model);
+
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], "Sears");
+  })
 
   it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
 
@@ -1135,35 +1151,15 @@ describe('Priced items component', () => {
 
     it('should unsubscribe when the component is destroyed',async () => {
 
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-      
-      summaryFacade.summary$ = hot('ab', { a: { id: 'summary-1' }, b: { id: 'summary-1' } });
-
-      let unsubscribeStub;
-      const subscribe = summaryFacade.summary$.subscribe;
-
-      // intercept call to summaryFacade.summary$ subscribe and return our own subscription rather than the private subscription in the component
-      const summarySpy = spyOn(summaryFacade.summary$, 'subscribe').and.callFake(next => {
-        console.log('summary facade subscribe');
-        const sub = subscribe.call(summaryFacade.summary$, next);
-        unsubscribeStub = spyOn(sub, 'unsubscribe');
-        return sub;
-      });
-
       // instantiate the component but don't render the component UI yet as we have a second subscription to summary$ which means that the subscription returned above gets replaced
       const fixture = TestBed.createComponent(PricedItemsComponent);
-
-      // reset the spy so when we render the component UI the un-intercepted version of the subscribe method is called and we can preserve our subscription to make sure it gets unsubscribed
-      summarySpy.and.callThrough();
-      
       const subject = fixture.componentInstance;
-
-      // 
+      subject.alive;
+    
       fixture.detectChanges();
-      
       subject.ngOnDestroy();
 
-      expect(unsubscribeStub).toHaveBeenCalled();
+      expect(subject.alive).toEqual(false)
     });
   });
 
