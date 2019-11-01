@@ -57,6 +57,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
     
+    // show Mcaa Labor in list but disabled if the Mcaa feature flag is set, the user has expired authentication token and it is a new estimate (HON-1926)
     this.showDisabledMcaaLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe
       (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
 
@@ -77,18 +78,19 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           }
         };
 
-        const showMcaaLaborUnits = (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !this.isExistingEstimate) ||
-          (this.isExistingEstimate && this.estimateViewModel && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) ||
-          (this.isExistingEstimate && this.estimateViewModel && this.estimateViewModel.mcaaLaborChosen) || 
-          (mcaaLaborFeatureFlag && this.isExistingEstimate && mcaaAuthDetails.mcaaToken && mcaaAuthDetails.mcaaTokenExpired === false);
+        const showMcaaLaborUnits =
+          (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !this.isExistingEstimate) || // new estimate and user has the feature flag and a token (expired or otherwise - expired token shows as disabled HON-1926)
+          (this.isExistingEstimate && this.estimateViewModel && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) || // existing estimate and estimate has McaaLabor already set
+          (this.isExistingEstimate && this.estimateViewModel && this.estimateViewModel.mcaaLaborChosen) ||  // existing estimate and Mcaa Labor had been chosen at some point for the estimate (HON-2111)
+          (mcaaLaborFeatureFlag && this.isExistingEstimate && mcaaAuthDetails.mcaaToken && mcaaAuthDetails.mcaaTokenExpired === false); // user has feature flag, it is an existing estimate and user has a valid mcaaToken
 
         return laborUnits.filter(laborUnit => {
-          if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) {
+          if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) { 
             return false;
           }
           return true;
         }).map((unit) => {
-          return unit === LaborUnits.MCAALabor && disableMcaaLabor ? { text: unit, disabled: true } : unit;
+          return unit === LaborUnits.MCAALabor && disableMcaaLabor ? { text: unit, disabled: true } : unit; // makes McaaLabor disabled in list
         })
     }));
   }
