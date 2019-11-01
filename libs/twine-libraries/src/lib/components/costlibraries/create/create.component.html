@@ -1,11 +1,11 @@
 <div class="container-fluid m-0 p-0 h-100" style="overflow: auto;">
   <div class="d-flex flex-row-reverse">
-    <div style="margin: 4px 28px 0px 14px;">
-      <i class="ticons ticons-content_close close-button" (click)="cancel()"></i>
+    <div style="margin: 4px 28px 11px 14px;">
+      <i class="ticons ticons-content_close close-button" (click)="cancel()" (keyup)="onTabKeyEscape($event)" tabindex="0"></i>
     </div>
   </div>
   <div class="d-flex flex-row-reverse bd-highlight">
-    <div id="esc-text" class="esc-text" (click)="cancel()" (keyup)="onTabKeyEscape($event)" tabindex="0">Esc</div>
+    <div id="esc-text" class="esc-text" (click)="cancel()">Esc</div>
   </div>
 
   <!-- For 2-Screen Wizard, put this back to div: [ngSwitch]="step"-->

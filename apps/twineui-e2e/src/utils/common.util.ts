@@ -460,4 +460,25 @@ export class Common {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
         this.borderBottomBlue(textInputBorderBottom);
     }
+
+    //Method to verify the UX of Confirm Delete/Remove modal
+    verifyUXOfConfirmDeleteModal(moreMenuItem, modal, modalHeader, expectedModalHeaderText, deleteTextInputBorderBottom, modalDescription, expectedModalDescription, typeDeleteLabel, expectedTypeDeleteLabel, deleteButton, cancelButton): void {
+        moreMenuItem.click();
+        expect(modal.isDisplayed()).toBeTruthy();
+        this.borderBottomBlue(deleteTextInputBorderBottom);
+        expect(modalHeader.getText()).toBe(expectedModalHeaderText);
+        expect(modalDescription.getText()).toBe(expectedModalDescription);
+        expect(typeDeleteLabel.getText()).toBe(expectedTypeDeleteLabel);
+        expect(deleteButton.isEnabled()).toBeFalsy();
+        expect(cancelButton.isEnabled()).toBeTruthy();
+    }
+
+    //Method to verify that the delete button(confirmation dialog box) is enabled upon entering the valid text
+    verifyDeleteIsEnabledOnlyUponEnteringValidText(moreButton, moreMenuItem, deleteButton, cancelButton,inputText, booleanValue): void {
+        moreButton.click();
+        moreMenuItem.click();
+        browser.driver.switchTo().activeElement().sendKeys(inputText);
+        expect(deleteButton.isEnabled()).toBe(booleanValue);
+        cancelButton.click();
+    }
 }
