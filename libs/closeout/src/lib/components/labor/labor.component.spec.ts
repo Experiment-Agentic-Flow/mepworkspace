@@ -39,7 +39,7 @@ describe('LaborComponent', () => {
 
   @Component({ template: '', selector: 'mep-directlabor' })
   class DirectLaborMockComponent {
-    @Input() currencyCode;
+    @Input() currencySymbol$;
   }
 
   const dummyBoolean = true;
@@ -63,7 +63,7 @@ describe('LaborComponent', () => {
         MockComponent(IndirectlaborComponent),
         MockComponent(BreakmasterComponent)
        ],
-       providers: [ 
+       providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],
     })

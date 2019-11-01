@@ -8,7 +8,7 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import {CommonModule} from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import * as _ from 'lodash'; 
+import * as _ from 'lodash';
 
 describe('DirectlaborComponent', () => {
   let component: DirectlaborComponent;
@@ -38,12 +38,12 @@ describe('DirectlaborComponent', () => {
 
   @Component({ template: '', selector: 'mep-blendedrate' })
   class BlendedRateMockComponent {
-    @Input() currencyCode;
+    @Input() currencySymbol$;;
   }
 
   @Component({ template: '', selector: 'mep-crewrate' })
   class CrewRateMockComponent {
-    @Input() currencyCode;
+    @Input() currencySymbol$;
   }
 
   closeoutFacadeStub = <any> {
@@ -60,7 +60,7 @@ describe('DirectlaborComponent', () => {
         CrewRateMockComponent
       ],
 
-      providers: [ 
+      providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],
     })
