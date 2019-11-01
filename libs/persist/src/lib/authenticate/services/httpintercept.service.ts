@@ -41,21 +41,23 @@ export class HttpinterceptService implements HttpInterceptor {
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 
         let finalRequest = request;
-        //TODO: exclude ipify address because of CORS errors - until we will have or own IP Service
-        if (this.license && this.token && finalRequest.url !== "https://api.ipify.org?format=json") {
+
+        if (this.license && this.token) {
             finalRequest = request.clone({
                 setHeaders: {
                     'Authorization': this.token,
                     'x-licenseid': this.license.id
                 },
             });
+
         }
-        else if (this.token && finalRequest.url !== "https://api.ipify.org?format=json") {
+        else if (this.token) {
             finalRequest = request.clone({
                 setHeaders: {
                     'Authorization': this.token
                 },
             });
+            
         }
 
         return next.handle(finalRequest).pipe(
