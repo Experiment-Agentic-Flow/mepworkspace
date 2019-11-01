@@ -52,9 +52,6 @@ export * from './lib/+state/authenticate/effects/auth.effects';
 export * from './lib/+state/authenticate/reducers/auth.reducer';
 export * from './lib/+state/authenticate/actions/actions';
 export * from './lib/+state/authenticate/auth.facade';
-export * from './lib/authenticate/model/sessionToken.model';
-export * from './lib/authenticate/model/mcaa-auth-details.model';
-export * from './lib/authenticate/services/credential.service';
 export * from './lib/authenticate/services/httpintercept.service';
 export * from './lib/ticksheet/models/takeoffPart.model';
 export * from './lib/ticksheet/models/newitem-model';
@@ -96,4 +93,8 @@ export * from './lib/+state/picklist/picklists.effects';
 
 export * from './lib/+state/takeoff/services/takeoff-resolver.service';
 export * from './lib/ticksheet/models/flatSystem.model';
+
+export * from './lib/authenticate/services/credential.service';
+export * from './lib/authenticate/model/sessionToken.model';
+export * from './lib/license/models/featureToggle-model';
 

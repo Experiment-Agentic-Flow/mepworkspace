@@ -3,6 +3,7 @@ import { Injectable } from "@angular/core";
 import { TakeoffSummary } from "../models/takeoff-summary.model";
 import { HttpClient } from "@angular/common/http";
 import { SummaryConfig } from "../config/summary.config";
+import { VendorView } from "../models/vendor.model";
 
 
 @Injectable()
@@ -20,4 +21,5 @@ export class SummaryService {
   putSummary(summary: TakeoffSummary): Observable<void> {
     return this.httpClient.put<void>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
   }
+
 }

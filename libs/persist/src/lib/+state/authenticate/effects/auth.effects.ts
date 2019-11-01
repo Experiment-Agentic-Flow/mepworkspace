@@ -1,17 +1,17 @@
 import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails, FailedMcaaAuthentication, ExpireMcaaToken } from '../actions/actions';
 import { Injectable } from "@angular/core";
 import { Effect, Actions, ofType } from "@ngrx/effects";
-import { switchMap, mergeMap, filter, map, catchError, take } from "rxjs/operators";
-import { CredentialService } from '../../../authenticate/services/credential.service';
+import { switchMap, mergeMap, filter, map, catchError } from "rxjs/operators";
 import { DataPersistence } from '@nrwl/nx';
 import { AuthState, AUTH_FEATURE_KEY } from '../reducers/auth.reducer';
 import { GainsightUser, GainsightAccount } from '../models/gainsight-models';
 import { LICENSE_FEATURE_KEY } from '../../license/license.reducer';
 import { CUSTOMER_FEATURE_KEY } from '../../license/customer.reducer';
-import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
-import { ToastService } from '@hcworkspace/utils-common';
+import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { of } from 'rxjs';
+// import { McaaAuthService } from '@hcworkspace/authenticate';
 import { CookieService } from 'ngx-cookie-service';
+import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -126,9 +126,8 @@ export class AuthEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<AuthState>,
-    private credentialSerivce: CredentialService,
+    private credentialSerivce: MepCredentialService,
     private mcaaAuthService: McaaAuthService,
-    private toastService: ToastService,
     private cookieService: CookieService
   ) { }
 }

@@ -51,6 +51,8 @@ export class MyGlobals {
     static costCenterChipCountAfterAdditionDeletion: number;
     static clTileCountBeforeCreationDeletion: number;
     static clTileCountAfterCreationDeletion: number;
+    static wbsTileCountBeforeCreationDeletion: number;
+    static wbsTileCountAfterCreationDeletion: number;
     static costCategoryName = "";
     static cCenterName = "";
     static mostRecentItemsList = new Array();
