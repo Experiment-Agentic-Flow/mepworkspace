@@ -1,6 +1,7 @@
-// /*!
-//  * Copyright (c) Trimble Inc. All rights reserved
-//  */
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 // import { hot } from '@nrwl/nx/testing';
 // import { Observable } from 'rxjs';
 // import { TestBed } from '@angular/core/testing';

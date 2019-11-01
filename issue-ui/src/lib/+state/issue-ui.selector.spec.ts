@@ -1,6 +1,6 @@
-// /*!
-//  * Copyright (c) Trimble Inc. All rights reserved
-//  */
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
 // import { getIssueUi, getIssueUiState } from './issue-ui.selector';
 
