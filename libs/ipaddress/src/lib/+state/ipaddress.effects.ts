@@ -1,4 +1,4 @@
-import { switchMap, map, take, catchError } from 'rxjs/operators';
+import { tap } from 'rxjs/operators';
 import { ClientService } from './../client.service';
 import { IpaddressLoaded } from './ipaddress.actions';
 import { Injectable } from '@angular/core';
@@ -12,14 +12,9 @@ export class IpaddressEffects {
   @Effect()
   loadIpAddress$ = this.actions$.pipe(
     ofType(AuthActionTypes.SessionAcquired),
-    switchMap(() =>
-      this.clientService.getUserIp().pipe(
-        take(1),
-        map((data: any) => {
-          return new IpaddressLoaded(data.ip);
-        })
-        // catchError() TODO
-      )
-    )
+    tap(() => {
+      const ip = this.clientService.getUserIp();
+      return new IpaddressLoaded(ip);
+    })
   );
 }
