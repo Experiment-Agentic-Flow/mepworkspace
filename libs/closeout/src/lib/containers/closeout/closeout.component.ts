@@ -1,7 +1,7 @@
 import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade, EstimatesFacade } from '@hcworkspace/persist';
-import { Component, OnInit, Inject, LOCALE_ID, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
-import { getLocaleCurrencySymbol, getCurrencySymbol } from '@angular/common';
+import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { takeWhile, map } from 'rxjs/operators';
 import * as _ from 'lodash';
@@ -13,7 +13,6 @@ import { Observable } from 'rxjs';
   styleUrls: ['./closeout.component.scss']
 })
 export class CloseoutComponent implements OnInit {
-  currencyCode: string;
   subContractors = null;
   finalPricing = null;
 
@@ -38,7 +37,7 @@ export class CloseoutComponent implements OnInit {
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
 
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private route: ActivatedRoute,private estimatesFacade: EstimatesFacade ) { }
+  constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute,private estimatesFacade: EstimatesFacade ) { }
 
   ngOnInit() {
 
@@ -47,7 +46,6 @@ export class CloseoutComponent implements OnInit {
     //to navigate to rental equipment on RentalEquipment click
     //vs..when we're in a button click of the page, we want to
     //stay on the labor page via LaborLandingShow(true)
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.closeoutFacade.loadFinalPricing();
 
     this.currencySymbol$ = this.currency$.pipe(
