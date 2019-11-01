@@ -21,7 +21,8 @@ describe('DataGridComponent', () => {
     get error$() {
       return of();
     },
-    getDataSource: () => {}
+    getDataSource: () => {},
+    setIsSearchingStatus() {}
   };
   let contentDataFacade: ContentDataFacade;
   contentDataFacade = <any>{
@@ -48,8 +49,7 @@ describe('DataGridComponent', () => {
     onAddNewBDItem() {},
     loadGridColumns() {},
     clearContentData() {},
-    loadItemDetails() {},
-    setIsSearchingStatus() {}
+    loadItemDetails() {}
   };
 
   beforeEach(async(() => {
@@ -95,6 +95,10 @@ describe('DataGridComponent', () => {
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
 
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     component.rowClicked({ data: { tsiItemCode: ID } });
 
     expect(detailsSpinnerSpy).toHaveBeenCalledWith(true);
@@ -108,20 +112,17 @@ describe('DataGridComponent', () => {
     const service = TestBed.get(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
-    spyOn(component.itemDetailsEvent, 'emit');
+    const itemDetailsEventSpy = spyOn(component.itemDetailsEvent, 'emit');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    getTestScheduler().flush();
     fixture.detectChanges();
 
     expect(showItemDetailsSpy).toHaveBeenCalledWith(true);
     expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
 
     fixture.whenStable().then(() => {
-      expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);
+      expect(itemDetailsEventSpy).toHaveBeenCalledWith(itemDetails);
     });
   });
 
@@ -169,9 +170,9 @@ describe('DataGridComponent', () => {
 
   it('should display text "No results found" when results.length = 0', () => {
     const service = TestBed.get(ContentDataService);
-    const facade = TestBed.get(ContentDataFacade);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
-    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
+    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
@@ -188,15 +189,17 @@ describe('DataGridComponent', () => {
 
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
     expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
   });
 
   it('should display text "No results found" when results == null', () => {
     const service = TestBed.get(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
+    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(facade, 'allContentData$').and.returnValue(of(null));
-    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
@@ -213,6 +216,7 @@ describe('DataGridComponent', () => {
 
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
     expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
   });
 
   it('showGridSpinner$ should be initially false', () => {
@@ -242,13 +246,13 @@ describe('DataGridComponent', () => {
   it('gridSpinner$ should be hidden when an error happened when trying to get the search results', () => {
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(facade, 'allContentData$').and.returnValue(of([]));
-    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
 
     const service = TestBed.get(ContentDataService);
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
     const setErrorSpy = spyOn(service, 'setError');
     spyOnProperty(service, 'error$').and.returnValue(of(<any>{ message: 'error Message' }));
+    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;

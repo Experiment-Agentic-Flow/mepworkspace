@@ -115,8 +115,7 @@ contentDataFacade = <any>{
   selectRowItem: function() {},
   onAddNewBDItem() {},
   loadGridColumns() {},
-  clearContentData() {},
-  setIsSearchingStatus() {}
+  clearContentData() {}
 };
 
 describe('TakeoffTicksheetComponent', () => {
@@ -169,6 +168,7 @@ describe('TakeoffTicksheetComponent', () => {
     fittingId$: of("123"),
     tsiItemCode$: of(),
     get searchItemStatus$() {return of (false);},
+    setIsSearchingStatus() {}
   };
 
   const mockAuditTrail = [

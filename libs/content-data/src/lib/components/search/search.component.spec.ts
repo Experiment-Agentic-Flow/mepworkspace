@@ -35,7 +35,8 @@ describe('SearchComponent', () => {
     },
     showDetailsSpinner() {
       return;
-    }
+    },
+    setIsSearchingStatus() {},
   };
 
   const contentDataFacade: ContentDataFacade = <any>{
@@ -58,7 +59,6 @@ describe('SearchComponent', () => {
     selectRowItem(item) {},
     onAddNewBDItem(item) {},
     clearContentData() {},
-    setIsSearchingStatus() {},
     clearSelectedId() {}
   };
 
@@ -116,6 +116,8 @@ describe('SearchComponent', () => {
     const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
     component.resetForm();
 
@@ -123,6 +125,8 @@ describe('SearchComponent', () => {
     expect(clearContentDataSpy).toHaveBeenCalled();
     expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
     expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -159,22 +163,26 @@ describe('SearchComponent', () => {
     expect(noDataGridTextSpy).toHaveBeenCalledWith('');
   });
 
-  it('should call showGridSpinner with true', () => {
+  it('should call showGridSpinner and setIsSearchingStatus with true when onSearch is called', () => {
     const service = TestBed.get(ContentDataService);
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+    const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
 
     component.onSearch();
 
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
+    expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should call showItemDetails with false', () => {
+  it('should call showItemDetails and showDetailsSpinner with false when onSearch is called', () => {
     const service = TestBed.get(ContentDataService);
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+    const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
 
     component.onSearch();
 
     expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
   });
 
   it('should set the selectedId to null when onSearch() is called', () => {
