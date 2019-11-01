@@ -107,8 +107,8 @@
                 Hierarchy Levels</label>
               <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="numberOfLevelsLogic" [minimumValue]="1"
                 [maximumValue]="consts.maxLengths.numberOfHierarchyLevels" (onClickPlusEvent)="hierarchyAdd($event)"
-                (focusout)="hierarchysAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)"
-                (index)="hierarchysAdd($event)" (keyup)="hierarchysValidation($event)"
+                (focusout)="hierarchiesAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)"
+                (index)="hierarchiesAdd($event)" (keyup)="hierarchysValidation($event)"
                 style="cursor:pointer;width:35%;">
               </plusminus-text-input>
             </div>

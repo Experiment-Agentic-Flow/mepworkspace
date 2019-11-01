@@ -59,7 +59,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   private defaultWbsTypeName = "";
   private defaultWbsTypeLabel = "";
   
-  wbsTypes: WbsTypeDto[];
+  allWbsHierarchyNames: string[];
   consts = WbsCreationComponentConsts;
 
   enableOrDisableButtons: boolean = false;
@@ -74,7 +74,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
     
-
     // current design will be single-panel, just the second one
     this.firstStep = 2;
     this.lastStep = 2;
@@ -110,9 +109,13 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     this.systemWbsesFacade.loadAllSystemWbses();
     this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
-      let desArray = JSON.parse(JSON.stringify(result));
-      this.wbsTypes = desArray;
-      this.createWbsName();
+      // allSystemWbses$ result is an array of all the system top level 
+      // "hierarchy" wbsTypes, not all the system wbsTypes nor all the system wbses, 
+      // Probably need to rename some of these things
+      // 
+      this.allWbsHierarchyNames = result.map(wbsType => wbsType.name);
+
+      this.createDefaultWbsHierarchyName();
     });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
@@ -222,12 +225,12 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.systemWbsesFacade.createWbs(wbsCreateCollection);
   }
 
-  createWbsName() {
+  createDefaultWbsHierarchyName() {
     let index = 1;
 
-    if (this.wbsTypes) {
+    if (this.allWbsHierarchyNames.length) {
       while (true) {
-        let existData = this.wbsTypes.find(x => x.name === this.defaultName.format(index.toString()));
+        let existData = this.allWbsHierarchyNames.find(wbsHierarchyName => wbsHierarchyName === this.defaultName.format(index.toString()));
         if (!existData) {
           this.name.value = this.defaultName.format(index.toString());
           return;
@@ -367,7 +370,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
   }
 
-  hierarchysAdd(index: string) {
+  hierarchiesAdd(index: string) {
     if (this.numberOfLevelsLogic.integerValue == 0) {
       this.hierarchyLevels = [];
       this.numberOfLevelsLogic.setInitialValue(1);
@@ -476,11 +479,12 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
         return false;
       }
 
-      if (this.name.hasError) return false;
+      if (this.name.hasError) 
+        return false;
     }
 
-    if (this.wbsTypes && this.name.dirty) {
-      let nameInUse = this.wbsTypes.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+    if (this.allWbsHierarchyNames && this.name.dirty) {
+      let nameInUse = this.allWbsHierarchyNames.any(name => name.toLowerCase() === this.name.value.toLowerCase());
       this.name.errorCode = nameInUse ? 'FieldDataError_WbsAlreadyExists' : '';
     }
     return true;
