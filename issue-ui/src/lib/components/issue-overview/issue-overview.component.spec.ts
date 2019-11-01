@@ -1,137 +1,137 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved
- */
+// /*!
+//  * Copyright (c) Trimble Inc. All rights reserved
+//  */
 
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+// import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { IssueOverviewComponent } from './issue-overview.component';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { PipeTransform, Pipe } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { provideMockStore } from '@ngrx/store/testing';
-import { IssueUIState } from '../../+state/issue-ui.states';
-import { DisplayIssue, IssueType } from '../../models/display-issue';
-import { OnDisplayIssueDoubleClick, OnDisplayIssueClick } from '../../+state/issue-ui.actions';
+// import { IssueOverviewComponent } from './issue-overview.component';
+// import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+// import { PipeTransform, Pipe } from '@angular/core';
+// import { Store } from '@ngrx/store';
+// import { provideMockStore } from '@ngrx/store/testing';
+// import { IssueUIState } from '../../+state/issue-ui.states';
+// import { DisplayIssue, IssueType } from '../../models/display-issue';
+// import { OnDisplayIssueDoubleClick, OnDisplayIssueClick } from '../../+state/issue-ui.actions';
 
-describe('IssueOverviewComponent', () => {
-    let component: IssueOverviewComponent;
-    let fixture: ComponentFixture<IssueOverviewComponent>;
+// describe('IssueOverviewComponent', () => {
+//     let component: IssueOverviewComponent;
+//     let fixture: ComponentFixture<IssueOverviewComponent>;
 
-    const initialState: any = {
-        IssueUi: {
-            issues: [], issueDefinitions: [], entityDisplayNames: []
-        }
-    };
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-            declarations: [IssueOverviewComponent, TranslatePipeMock],
-            imports: [DxDataGridModule],
-            providers: [provideMockStore({ initialState })],
-        })
-            .compileComponents();
-    }));
+//     const initialState: any = {
+//         IssueUi: {
+//             issues: [], issueDefinitions: [], entityDisplayNames: []
+//         }
+//     };
+//     beforeEach(async(() => {
+//         TestBed.configureTestingModule({
+//             declarations: [IssueOverviewComponent, TranslatePipeMock],
+//             imports: [DxDataGridModule],
+//             providers: [provideMockStore({ initialState })],
+//         })
+//             .compileComponents();
+//     }));
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(IssueOverviewComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-    });
+//     beforeEach(() => {
+//         fixture = TestBed.createComponent(IssueOverviewComponent);
+//         component = fixture.componentInstance;
+//         fixture.detectChanges();
+//     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
+//     it('should create', () => {
+//         expect(component).toBeTruthy();
+//     });
 
-    it('Should dispatch store when loading more issues', () => {
-        const store: Store<IssueUIState> = TestBed.get(Store);
-        const spy = spyOn(store, 'dispatch').and.callThrough();
+//     it('Should dispatch store when loading more issues', () => {
+//         const store: Store<IssueUIState> = TestBed.get(Store);
+//         const spy = spyOn(store, 'dispatch').and.callThrough();
 
-        component.loadMoreIssues();
+//         component.loadMoreIssues();
 
-        expect(spy).toHaveBeenCalledTimes(1);
-    });
+//         expect(spy).toHaveBeenCalledTimes(1);
+//     });
 
-    it('should add title to data row', () => {
-        // Arrange
-        const longName = 'TestName';
-        const eventData = { data: { longName }, rowType: 'data', rowElement: { title: '' } };
+//     it('should add title to data row', () => {
+//         // Arrange
+//         const longName = 'TestName';
+//         const eventData = { data: { longName }, rowType: 'data', rowElement: { title: '' } };
 
-        // Act
-        component.onRowPrepared(eventData);
+//         // Act
+//         component.onRowPrepared(eventData);
 
-        // Assert
-        expect(eventData.rowElement.title).toBe(longName);
-    });
+//         // Assert
+//         expect(eventData.rowElement.title).toBe(longName);
+//     });
 
-    it('should not add title to non data rows', () => {
-        // Arrange
-        const eventData = { data: { longName: 'TestName', rowType: 'header' }, rowElement: { title: 'default' } };
+//     it('should not add title to non data rows', () => {
+//         // Arrange
+//         const eventData = { data: { longName: 'TestName', rowType: 'header' }, rowElement: { title: 'default' } };
 
-        // Act
-        component.onRowPrepared(eventData);
+//         // Act
+//         component.onRowPrepared(eventData);
 
-        // Assert
-        expect(eventData.rowElement.title).toBe('default');
-    });
+//         // Assert
+//         expect(eventData.rowElement.title).toBe('default');
+//     });
 
-    it('should toggle extended data panel', () => {
-        // Arrange
-        const detectChangesSpy = spyOn((component as any).cd, 'detectChanges');
-        const repaintSpy = spyOn(component.dataGrid.instance, 'repaint');
+//     it('should toggle extended data panel', () => {
+//         // Arrange
+//         const detectChangesSpy = spyOn((component as any).cd, 'detectChanges');
+//         const repaintSpy = spyOn(component.dataGrid.instance, 'repaint');
 
-        // Act
-        const isExpanded = component.showExtendedInformation;
-        component.onExtendedInfoClick();
+//         // Act
+//         const isExpanded = component.showExtendedInformation;
+//         component.onExtendedInfoClick();
 
-        // Assert
-        expect(component.showExtendedInformation).toBe(!isExpanded);
-        expect(detectChangesSpy).toHaveBeenCalled();
-        expect(repaintSpy).toHaveBeenCalled();
-    });
-
-
-    const expectedDisplayissue: DisplayIssue = {
-        uniqueId: 1,
-        description: 'test',
-        longName: 'test',
-        name: 't',
-        type: IssueType.Error,
-         affectedEntities: ''
-    };
-
-    it('On IssueDoubleclick should dispatch OnDisplayIssueDoubleClick', () => {
-        // Arrange
-        const store: Store<IssueUIState> = TestBed.get(Store);
-        const spy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueDoubleClick({displayIssue: expectedDisplayissue})).and.callThrough();
-
-        // Act
-        component.onIssueDoubleClick({rowType: 'data', data: expectedDisplayissue});
-
-        // Assert
-        expect(spy).toHaveBeenCalledTimes(1);
-    });
-
-    it('On issueClick should dispatch OnDisplayIssueClick', () => {
-        // Arrange
-        const store: Store<IssueUIState> = TestBed.get(Store);
-        const dispatchSpy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: expectedDisplayissue})).and.callThrough();
-        const p: any & Promise<any> = [expectedDisplayissue];
-        spyOn(component.dataGrid.instance, 'getSelectedRowsData').and.returnValue(p);
+//         // Assert
+//         expect(component.showExtendedInformation).toBe(!isExpanded);
+//         expect(detectChangesSpy).toHaveBeenCalled();
+//         expect(repaintSpy).toHaveBeenCalled();
+//     });
 
 
-        // Act
-        component.onIssueClick();
+//     const expectedDisplayissue: DisplayIssue = {
+//         uniqueId: 1,
+//         description: 'test',
+//         longName: 'test',
+//         name: 't',
+//         type: IssueType.Error,
+//          affectedEntities: ''
+//     };
 
-        // Assert
-        expect(dispatchSpy).toHaveBeenCalled();
-    });
+//     it('On IssueDoubleclick should dispatch OnDisplayIssueDoubleClick', () => {
+//         // Arrange
+//         const store: Store<IssueUIState> = TestBed.get(Store);
+//         const spy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueDoubleClick({displayIssue: expectedDisplayissue})).and.callThrough();
 
-});
+//         // Act
+//         component.onIssueDoubleClick({rowType: 'data', data: expectedDisplayissue});
 
-@Pipe({ name: 'translate' })
-    export class TranslatePipeMock implements PipeTransform {
-        public name = 'translate';
+//         // Assert
+//         expect(spy).toHaveBeenCalledTimes(1);
+//     });
 
-        public transform(query: string, ...args: any[]): any {
-            return query;
-        }
-    }
+//     it('On issueClick should dispatch OnDisplayIssueClick', () => {
+//         // Arrange
+//         const store: Store<IssueUIState> = TestBed.get(Store);
+//         const dispatchSpy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: expectedDisplayissue})).and.callThrough();
+//         const p: any & Promise<any> = [expectedDisplayissue];
+//         spyOn(component.dataGrid.instance, 'getSelectedRowsData').and.returnValue(p);
+
+
+//         // Act
+//         component.onIssueClick();
+
+//         // Assert
+//         expect(dispatchSpy).toHaveBeenCalled();
+//     });
+
+// });
+
+// @Pipe({ name: 'translate' })
+//     export class TranslatePipeMock implements PipeTransform {
+//         public name = 'translate';
+
+//         public transform(query: string, ...args: any[]): any {
+//             return query;
+//         }
+//     }
