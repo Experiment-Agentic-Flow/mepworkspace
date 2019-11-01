@@ -81,4 +81,10 @@ export class UnitsRowExpandedComponent implements OnInit {
     this.unit.targetUnitID = targetUnitId;
     this.onFieldChanges.emit();
   }
+
+  numericOnly(event): boolean {
+    let patt = /^([0-9])$/;
+    let result = patt.test(event.key);
+    return result;
+}
 }
