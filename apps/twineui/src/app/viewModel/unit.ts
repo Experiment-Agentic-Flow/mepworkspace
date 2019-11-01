@@ -71,8 +71,6 @@ export class EditingUnitRow {
   isExpanded: boolean = false;
   isRowSelected: boolean;
   isDuplicated: boolean;
-  dirty: boolean = false;
-  isCreateSave: boolean = false;
   sourceUnitLogic: TextInputLogic = new TextInputLogic();
 
   get unitText(): string {
