@@ -112,8 +112,8 @@ export class UnitsRowContainerComponent implements OnInit {
     return this.units.nameLogic.hasValue ? this.units.nameLogic.value : '';
   }
 
-  onKeyupExpandOrCollapse(event:KeyboardEvent){
-    if(event.keyCode === Key.Enter || event.keyCode === Key.Space){
+  onKeyupExpandOrCollapse(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.toggleExpandUnit();
     }
   }
@@ -128,7 +128,6 @@ export class UnitsRowContainerComponent implements OnInit {
   saveChanges() {
     if (!this.isDisabled && !this.units.unitHasError) {
       if (this.units.isNewUnit) {
-        this.units.isCreateSave = true;
         this.unitsFacade.createUnit(this.units.toUnitVM().toDto());
       } else {
         this.applyChanges(this.units);
@@ -203,7 +202,6 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateUnitKey(): boolean {
-    this.units.dirty = true;
     if (this.units.unitLogic.value.length > this.consts.maxLengths.unit) {
       this.units.unitLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.units.unitLogic.errorArgs = { maxLength: this.consts.maxLengths.unit };
@@ -226,10 +224,6 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateUnitBlur(): boolean {
-    setTimeout(() => {
-      this.units.unitLogic.focused = false;
-    })
-
     if (this.isDisabled) {
       return false;
     }
@@ -281,10 +275,6 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateAliasesBlur(): boolean {
-    setTimeout(() => {
-      this.units.aliasesLogic.focused = false;
-    });
-
     if (this.isDisabled) {
       return false;
     }
@@ -325,21 +315,17 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
-    this.units.dirty = true;
     if (this.units.nameLogic.value.length > this.consts.maxLengths.name) {
       this.units.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.units.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.name };
       return false;
     }
+
     this.units.nameLogic.errorCode = '';
     return true;
   }
 
   validateNameBlur(): boolean {
-    setTimeout(() => {
-      this.units.nameLogic.focused = false;
-    });
-
     if (this.isDisabled) {
       return false;
     }
@@ -352,19 +338,17 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
-    if (this.units.unit.isDefault) {
-      return true;
-    }
+    // if (this.units.isNewUnit) {
+    //   return false;
+    // }
 
-    if (this.units.isNewUnit) {
-      return this.units.isCreateSave;
-    }
+    // if (this.units.unitHasError) {
+    //   return false;
+    // }
 
-    if (this.units.unitHasError) {
-      return false;
-    }
+    // return EditingUnitRow.errorId !== '' && EditingUnitRow.errorId !== this.units.unit.id;
 
-    return this.allUnits.any(units => units.unit.id !== this.units.unit.id && this.units.unitHasError);
+    return false;
   }
 
   onChangeType(unitTypeId: string) {
@@ -439,14 +423,14 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   onMoreMenuItem(key: string) {
-    if (key === MoreKeys.Delete) {
-      if (this.units.isNewUnit) {
-        this.allUnits.remove(this.units);
-      }
-      else {
-        this.showDeleteConfirmModal();
-      }
-    }
+    // if (key === MoreKeys.Delete) {
+    //   if (this.units.isNewUnit) {
+    //     this.allUnits.remove(this.units);
+    //   }
+    //   else {
+    //     this.showDeleteConfirmModal();
+    //   }
+    // }
   }
 
   confirmOk() {
@@ -455,10 +439,6 @@ export class UnitsRowContainerComponent implements OnInit {
 
   confirmCancel() {
 
-  }
-
-  get isNoneUnitSystem(): boolean {
-    return this.noneUnitSystemId == null || this.noneUnitSystemId === this.units.unitSystemId;
   }
 
   loadLocalUnitSystems() {
