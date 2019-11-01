@@ -10,8 +10,7 @@
 .box-system {
   border-radius: 2px;
   box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
-  margin-left: 19px;
-  margin-right: 17px;
+  margin: 20px 17px 0px 19px;
 }
 
 .text-title {
@@ -50,6 +49,7 @@
   display: inline-block;
   padding: 0px 0px 0px 0px;
 }
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -63,9 +63,9 @@
   border-width: 0px;
 }
 
-  ::-webkit-scrollbar-track:hover {
-      background-color: #eee;
-  }
+::-webkit-scrollbar-track:hover {
+  background-color: #eee;
+}
 
 ::-webkit-scrollbar-thumb {
   background-color: #7b7a86;
