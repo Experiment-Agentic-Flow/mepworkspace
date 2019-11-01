@@ -77,9 +77,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           }
         };
 
-        const showMcaaLaborUnits = (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken) ||
-          (this.isExistingEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) ||
-          (this.estimateViewModel && this.estimateViewModel.mcaaLaborChosen);
+        const showMcaaLaborUnits = (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !this.isExistingEstimate) ||
+          (this.isExistingEstimate && this.estimateViewModel && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) ||
+          (this.isExistingEstimate && this.estimateViewModel && this.estimateViewModel.mcaaLaborChosen) || 
+          (mcaaLaborFeatureFlag && this.isExistingEstimate && mcaaAuthDetails.mcaaToken && mcaaAuthDetails.mcaaTokenExpired === false);
 
         return laborUnits.filter(laborUnit => {
           if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) {
