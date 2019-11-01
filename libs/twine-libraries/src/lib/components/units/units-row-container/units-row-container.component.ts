@@ -12,6 +12,7 @@ import { BaseModalData } from '../../../common/modals/bs-base-modal';
 import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
 import { ConfirmModalData, BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
+import { Key } from 'wijmo/wijmo';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -109,6 +110,12 @@ export class UnitsRowContainerComponent implements OnInit {
 
   get toolTipName() {
     return this.units.nameLogic.hasValue ? this.units.nameLogic.value : '';
+  }
+
+  onKeyupExpandOrCollapse(event:KeyboardEvent){
+    if(event.keyCode === Key.Enter || event.keyCode === Key.Space){
+      this.toggleExpandUnit();
+    }
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
