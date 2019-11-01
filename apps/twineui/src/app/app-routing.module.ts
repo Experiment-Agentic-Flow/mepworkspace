@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
-import { LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
+import { AuthguardService, LoginComponent } from '@hcworkspace/authenticate';
 
 import { RedirectGuard } from './services/redirect.guard';
 import { librariesRoutes, estimatingRoutes } from '@hcworkspace/twine-libraries';
