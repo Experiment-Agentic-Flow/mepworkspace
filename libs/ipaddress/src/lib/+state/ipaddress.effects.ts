@@ -1,3 +1,4 @@
+import { switchMap, take, map } from 'rxjs/operators';
 import { tap } from 'rxjs/operators';
 import { ClientService } from './../client.service';
 import { IpaddressLoaded } from './ipaddress.actions';
@@ -12,9 +13,10 @@ export class IpaddressEffects {
   @Effect()
   loadIpAddress$ = this.actions$.pipe(
     ofType(AuthActionTypes.SessionAcquired),
-    tap(() => {
-      const ip = this.clientService.getUserIp();
-      return new IpaddressLoaded(ip);
-    })
+    switchMap(() =>
+      this.clientService.getUserIp().then((data: any) => {
+        return new IpaddressLoaded(data.ip);
+      })
+    )
   );
 }

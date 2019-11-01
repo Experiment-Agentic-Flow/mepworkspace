@@ -10,19 +10,16 @@ import { Observable, of, from } from 'rxjs';
 export class ClientService {
   constructor(@Inject(IpaddressConfigService) private env: IpaddressConfig, private http: HttpClient) {}
 
-  public getUserIp(): string {
-    const defaultIp = '0.0.0.0';
-    let ipAddress: string;
+  public async getUserIp(): Promise<string> {
+    const defaultIp = Promise.resolve('0.0.0.0');
+    let ipAddress: Promise<string> | Promise<any>;
 
-    fetch(this.env.ipServiceURI)
+    await fetch(this.env.ipServiceURI)
       .then(function(response) {
         if (!response.ok) {
           ipAddress = defaultIp;
         }
-        return response.json();
-      })
-      .then(function(responseAsJson) {
-        ipAddress = responseAsJson.ip;   
+        ipAddress = response.json();
       })
       .catch(function(error) {
         console.log('An error appeared while requesting the ipAddress..' + error);
