@@ -11,16 +11,28 @@ xdescribe('Units Reducer', () => {
       id: string,
       unit = '',
       name: string,
-      aliases: string,
       unitSystemId: string,
-      unitTypeId: string
+      unitTypeId: string,
+      abbreviations: string[],
+      isDefault: boolean,
+      sourceValue: number,
+      targetValue: number,
+      defaultConversionUnitID: string,
+      targetUnitID: string,
+      isDeleted: boolean
     ): UnitDto => ({
       id,
       unit,
       name,
-      aliases,
+      abbreviations,
       unitSystemId,
-      unitTypeId
+      unitTypeId,
+      isDefault,
+      sourceValue,
+      targetValue,
+      defaultConversionUnitID,
+      targetUnitID,
+      isDeleted
     });
   });
 
