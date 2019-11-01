@@ -123,21 +123,38 @@ export class WBSLandingPage {
     });
   };
 
-  //Method to add multiple child under a parent level
-  addMultipleChildUnderAParentLevel(noOfChildsToBeAdded: number): void {
-    for (let i = 1; i <= noOfChildsToBeAdded; i++) {
-
-    }
-  }
+  // //Method to add multiple child under a parent level
+  // addMultipleChildUnderAParentLevel(addLevelButtonIndexNumber:number, noOfChildsToBeAdded: number): void {
+  //   for (let i = 1; i <= noOfChildsToBeAdded; i++) {
+  //     this.addLevelbutton.get(addLevelButtonIndexNumber).click();
+  //     this.verifyUXOfNewlyAddedLevelRow(newlyAddedlevelRowIndexNumber, expectedLevelName);
+  //     textInputField.sendKeys(inputText, protractor.Key.TAB, protractor.Key.TAB).then(() => {
+  //       browser.sleep(2000);
+  //       textInputField.getAttribute('id').then((value) => {
+  //         if (value === 'wbs-code') {
+  //           textInputField.getAttribute('title').then((retrievedText) => {
+  //             MyGlobals.wbsItemCode = retrievedText;
+  //             return MyGlobals.wbsItemCode;
+  //           });
+  //         } else {
+  //           textInputField.getAttribute('title').then((retrievedText) => {
+  //             MyGlobals.wbsItemDescription = retrievedText;
+  //             return MyGlobals.wbsItemDescription;
+  //           });
+  //         }
+  //       });
+  //     });
+  //   }
+  // }
 
   //Method to edit an item code or description
   editAnItemCodeOrDescription(textInputField, rowInEditStateIndexNumber: number, textInputFieldInEditStateBorderBottom, inputText): void {
     textInputField.click();
     common.retrieveColor(this.levelRows.get(rowInEditStateIndexNumber), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowEditState, jsonWBSLandingPageData.colourCodeRgba.levelRowEditState);
     common.borderBottomBlue(textInputFieldInEditStateBorderBottom);
-    browser.driver.switchTo().activeElement().clear();
+    textInputField.clear();
     common.borderBottomBlue(textInputFieldInEditStateBorderBottom);
-    textInputField.sendKeys(inputText).then(() => {
+    textInputField.sendKeys(inputText, protractor.Key.TAB, protractor.Key.TAB).then(() => {
       browser.sleep(2000);
       textInputField.getAttribute('id').then((value) => {
         if (value === 'wbs-code') {
@@ -226,9 +243,9 @@ export class WBSLandingPage {
               expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion + 1);
             });
           }
-        })
+        });
       }
-    })
+    });
   }
 
 };

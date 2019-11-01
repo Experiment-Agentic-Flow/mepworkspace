@@ -305,8 +305,8 @@ export class Common {
 
     //Method to clear text using keyboard action
     clearTextUsingBackspace(ele, charCount): void {
+        // ele.click();
         for (let i = charCount; i > 0; i--) {
-            // browser.sleep(2000);
             ele.sendKeys(protractor.Key.BACK_SPACE);
         }
     }

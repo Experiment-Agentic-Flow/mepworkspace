@@ -247,7 +247,9 @@ describe('WBS Landing Page', () => {
   });
 
   it("Clicking away from code and description field after defining any one of those with valid entry should save the line item", () => {
-    wbsLandingPage.levelNames.last().click();
+    wbsLandingPage.levelNames.last().click().then(() => {
+      browser.sleep(2000);
+    })
     common.retrieveColor(wbsLandingPage.levelRows.get(2), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
   });
 
@@ -298,7 +300,7 @@ describe('WBS Landing Page', () => {
     wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.first(), 0, wbsLandingPage.descField.first(), common.fnRandomChar());
   });
 
-  it("For Level 1, The item code, if it exists, has to be unique among its siblings in the current branch", () => {
+  it("For Level 1, The item code, if it exists, has to be unique among its siblings", () => {
     wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputCode.get(4), 4, wbsLandingPage.codeField.get(4), MyGlobals.wbsItemCode);
     common.borderBottomRed(wbsLandingPage.codeField.get(4));
     common.retrieveErrorString(wbsLandingPage.codeError, jsonWBSLandingPageData.errorString.duplicateCode);
@@ -311,14 +313,14 @@ describe('WBS Landing Page', () => {
     common.borderBottomBlue(wbsLandingPage.descField.get(4));
   });
 
-  it("For Level 1, If the code is not blank, the description need not be unique among its siblings in the current branch", () => {
+  it("For Level 1, If the code is not blank, the description need not be unique among its siblings", () => {
     wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.get(4), 4, wbsLandingPage.descField.get(4), MyGlobals.wbsItemDescription);
     common.borderBottomBlue(wbsLandingPage.descField.get(4));
     common.borderBottomRed(wbsLandingPage.codeField.get(4));
     common.retrieveErrorString(wbsLandingPage.codeError, jsonWBSLandingPageData.errorString.duplicateCode);
   });
 
-  it("For Level 1, Item code should be case sensitive among its siblings in the current branch", () => {
+  it("For Level 1, Item code should be case sensitive among its siblings", () => {
     const caseSensitiveInput = MyGlobals.wbsItemCode.toLowerCase()
     wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputCode.get(4), 4, wbsLandingPage.codeField.get(4), caseSensitiveInput);
     common.borderBottomBlue(wbsLandingPage.codeField.get(4));
@@ -342,14 +344,14 @@ describe('WBS Landing Page', () => {
   //   wbsLandingPage.inputCode.first().click();
   // });
 
-  it("For Level 1, If the code is blank, the description must be unique among its siblings in the current branch", () => {
+  it("For Level 1, If the code is blank, the description must be unique among its siblings", () => {
     common.clearTextUsingBackspace(wbsLandingPage.inputCode.first(), 4);
     common.borderBottomBlue(wbsLandingPage.codeField.get(0));
     common.borderBottomRed(wbsLandingPage.descField.get(0));
     common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.duplicateDescription);
   });
 
-  it("For Level 1, Description should be case sensitive among its siblings in the current branch", () => {
+  it("For Level 1, Description should be case sensitive among its siblings", () => {
     const caseSensitiveInput = MyGlobals.wbsItemDescription.toLowerCase()
     wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.first(), 0, wbsLandingPage.descField.first(), caseSensitiveInput);
     common.borderBottomBlue(wbsLandingPage.descField.first());
@@ -502,6 +504,53 @@ describe('WBS Landing Page', () => {
     wbsLandingPage.expandCollapseIcon.first().click();
     common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.first(), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
     expect(wbsLandingPage.levelRows.get(1).isDisplayed()).toBeFalsy();
+  });
+
+  it("Any parent node which is in the collapsed state should expand get expanded upon adding a child to it", () => {
+    wbsLandingPage.addAChildUnderAParent(wbsLandingPage.addLevelbutton.first(), 1, MyGlobals.existingLevelNamesList[1], wbsLandingPage.inputDescription.get(2), MyGlobals.wbsItemDescription);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(wbsLandingPage.fontIconChevron.first(), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
+    expect(wbsLandingPage.levelRows.get(1).isDisplayed()).toBeTruthy();
+    common.borderBottomRed(wbsLandingPage.descField.get(2));
+    common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.duplicateDescription);
+  });
+
+  it("For Level 2 and beyond, Description should be case sensitive among its siblings in the current branch", () => {
+    const caseSensitiveInput = MyGlobals.wbsItemDescription.toLowerCase();
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.get(2), 2, wbsLandingPage.descField.get(2), caseSensitiveInput);
+    common.borderBottomBlue(wbsLandingPage.descField.get(2));
+  });
+
+  it("For Level 2 and beyond, If the code is blank, the description must be unique among its siblings in the current branch", () => {
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.get(1), 1, wbsLandingPage.descField.get(1), MyGlobals.wbsItemDescription);
+    common.borderBottomRed(wbsLandingPage.descField.get(1));
+    common.retrieveErrorString(wbsLandingPage.descError, jsonWBSLandingPageData.errorString.duplicateDescription);
+  });
+
+  it("For Level 2 and Beyond, Duplicate description error message displayed among its siblings should disappear when the user types in a valid code into the code field", () => {
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputCode.get(1), 1, wbsLandingPage.codeField.get(1), MyGlobals.wbsItemCode);
+    common.borderBottomBlue(wbsLandingPage.codeField.get(1));
+    common.borderBottomGrey(wbsLandingPage.descField.get(1));
+    wbsLandingPage.retrieveLevelRowCountBeforeAdditionDeletion();
+  });
+
+  it("For Level 2 and Beyond, The item code, if it exists, has to be unique among its siblings in the current branch", () => {
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputCode.get(2), 2, wbsLandingPage.codeField.get(2), MyGlobals.wbsItemCode);
+    common.borderBottomRed(wbsLandingPage.codeField.get(2));
+    common.retrieveErrorString(wbsLandingPage.codeError, jsonWBSLandingPageData.errorString.duplicateCode);
+  });
+
+  it("Error message displayed for duplicate code among its siblings should be retained until the user fixes it", () => {
+    wbsLandingPage.editAnItemCodeOrDescription(wbsLandingPage.inputDescription.get(2), 2, wbsLandingPage.descField.get(2), jsonCommon.textBoxInput.input201Characters);
+    common.borderBottomRed(wbsLandingPage.descField.get(2));
+    common.retrieveErrorString(wbsLandingPage.descError, jsonCommon.errorString.maxLength200char);
+    common.borderBottomRed(wbsLandingPage.codeField.get(2));
+  });
+
+  it("User should be allowed to delete a WBS item when it has an error message associated with it", () => {
+    common.deleteAWBSItemOrACostLibrary(wbsLandingPage.moreButton.get(2), wbsLandingPage.moreMenu.get(2), wbsLandingPage.moreMenuItems.get(2), wbsLandingPage.deleteButton.get(2), wbsLandingPage.deleteSnackbar, jsonWBSLandingPageData.expectedText.deleteSnackbar);
+    wbsLandingPage.retrieveLevelRowCountAfterAdditionDeletion().then(() => {
+      expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion - 1);
+    });
   });
 
 });
