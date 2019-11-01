@@ -125,17 +125,18 @@ export class FiltersComponent implements OnInit {
   selectDiameter(event: any) {
     if (
       !!event.previousValue &&
-      event.value.value !== event.previousValue.value
+      event.value.value === event.previousValue.value
     ) {
-      const newDiameter = event.value.sortingValue
-        ? event.value.sortingValue
-        : event.value.value;
-      this.filtersStore.dispatch(
-        fromPSShellAction.changeDiameter({
-          newDiameter
-        })
-      );
+      return;
     }
+    const newDiameter = event.value.sortingValue
+      ? event.value.sortingValue
+      : event.value.value;
+    this.filtersStore.dispatch(
+      fromPSShellAction.changeDiameter({
+        newDiameter
+      })
+    );
   }
 
   /**
