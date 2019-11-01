@@ -27,6 +27,7 @@ import { RestLicenseService } from '../../license/services/rest-license.service'
 import { RestConfigureService } from '../../config/services/rest-configure.service';
 import { of } from 'rxjs';
 import { RemoveCustomerClaim } from './customer.actions';
+import { FeatureToggleData } from '../../license/models/featureToggle-model';
 
 @Injectable()
 export class LicenseEffects {
@@ -107,7 +108,11 @@ export class LicenseEffects {
     map( (action: RequestFeatureFlags) => action  ),
     switchMap( (action) => this.restlicenseService.requestFeatureFlags().pipe(
       map( data => {
-        return new FeatureFlagSuccess(data);
+        const featureData = new FeatureToggleData();
+        data.forEach( function(item) {
+          featureData[item] = true;
+        } );
+        return new FeatureFlagSuccess(featureData);
       }),
       catchError(  () => of (new FeatureFlagError()))
     ) )
