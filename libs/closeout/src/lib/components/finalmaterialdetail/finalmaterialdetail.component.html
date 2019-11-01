@@ -12,7 +12,7 @@
     <div class="col-2">
       <div class="line-item-total">
         <div>Total Cost</div>
-        <p> {{(materialPricing | async)?.pricedItemsTotalCost | currency}}</p>
+        <p> {{(materialPricing | async)?.pricedItemsTotalCost | currency: (currencySymbol$ | async)}}</p>
       </div>
     </div>
   </div>
@@ -27,9 +27,9 @@
     <div class="col-2">
       <div class="line-item-total">
         <div>Total Cost</div>
-        <p> {{(materialPricing | async)?.quotedItemsTotalCost | currency}}</p>
+        <p> {{(materialPricing | async)?.quotedItemsTotalCost | currency: (currencySymbol$ | async)}}</p>
       </div>
     </div>
   </div>
-  
+
 </div>
