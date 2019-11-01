@@ -13,6 +13,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { FeatureFlagSuccess } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
+import { FeatureToggleData } from '@hcworkspace/persist';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
@@ -117,7 +118,7 @@ describe('Auth Effects', () => {
     });
 
     describe('featureFlagsSet$ (FeatureFlagSuccess action)', () => {
-        it('should call IsTokenValid$ if a valid MCAA cookie exists and the featureMCAALabor flag is true', () => {
+        it('should call IsTokenValid$ if a valid MCAA cookie exists and the MCAALabor feature flag is true', () => {
 
             const cookieService = TestBed.get(CookieService);
 
@@ -136,7 +137,9 @@ describe('Auth Effects', () => {
             const licenseFacade = TestBed.get(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(true);
 
-            actions$ = of(new FeatureFlagSuccess(['']));
+            const featureFlags=new FeatureToggleData();
+            featureFlags.TruEst_MCAA_Labor=true;
+            actions$ = of(new FeatureFlagSuccess(featureFlags));
             const emissions = [];
             const authEffects = TestBed.get(AuthEffects);
             const authEffectsSpy = spyOn(authEffects, 'isTokenValid$')
@@ -149,7 +152,7 @@ describe('Auth Effects', () => {
         });
 
 
-        it('should not call IsTokenValid$ if a valid MCAA cookie exists and the featureMCAALabor flag is false', () => {
+        it('should not call IsTokenValid$ if a valid MCAA cookie exists and the MCAALabor feature flag is false', () => {
 
             const cookieService = TestBed.get(CookieService);
 
@@ -167,8 +170,10 @@ describe('Auth Effects', () => {
 
             const licenseFacade = TestBed.get(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(false);
+            const featureFlags=new FeatureToggleData();
+            featureFlags.TruEst_MCAA_Labor=false;
 
-            actions$ = of(new FeatureFlagSuccess(['']));
+            actions$ = of(new FeatureFlagSuccess(featureFlags));
             const emissions = [];
             const authEffects = TestBed.get(AuthEffects);
             const authEffectsSpy = spyOn(authEffects, 'isTokenValid$')
@@ -180,7 +185,7 @@ describe('Auth Effects', () => {
 
         });
 
-        it('should not call IsTokenValid$ if an invalid MCAA cookie exists and the featureMCAALabor flag is true', () => {
+        it('should not call IsTokenValid$ if an invalid MCAA cookie exists and the MCAALabor feature flag is true', () => {
 
             const cookieService = TestBed.get(CookieService);
 
@@ -197,8 +202,9 @@ describe('Auth Effects', () => {
 
             const licenseFacade = TestBed.get(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(true);
-
-            actions$ = of(new FeatureFlagSuccess(['']));
+            const featureFlags = new FeatureToggleData();
+            featureFlags.TruEst_MCAA_Labor = true;
+            actions$ = of(new FeatureFlagSuccess(featureFlags));
             const emissions = [];
             const authEffects = TestBed.get(AuthEffects);
             const authEffectsSpy = spyOn(authEffects, 'isTokenValid$');
@@ -210,7 +216,7 @@ describe('Auth Effects', () => {
 
         });
 
-        it('should return a SaveMcaaDetails action if a valid MCAA cookie exists and the featureMCAALabor flag is true', () => {
+        it('should return a SaveMcaaDetails action if a valid MCAA cookie exists and the MCAALabor feature flag is true', () => {
 
             const cookieService = TestBed.get(CookieService);
             mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
@@ -230,7 +236,9 @@ describe('Auth Effects', () => {
             const licenseFacade = TestBed.get(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(true);
 
-            actions$ = of(new FeatureFlagSuccess(['']));
+            const featureFlags = new FeatureToggleData();
+            featureFlags.TruEst_MCAA_Labor = true;
+            actions$ = of(new FeatureFlagSuccess(featureFlags));
             const emissions = [];
             const authEffects = TestBed.get(AuthEffects);            
             authEffects.featureFlagsSet$.subscribe(x => {
@@ -246,7 +254,7 @@ describe('Auth Effects', () => {
 
          
 
-          it('should return an ExpireMcaaToken action if a valid MCAA cookie exists and the featureMCAALabor flag is true, but the authservice.isTokenValid returns false', () => {
+          it('should return an ExpireMcaaToken action if a valid MCAA cookie exists and the MCAALabor feature flag is true, but the authservice.isTokenValid returns false', () => {
 
             const cookieService = TestBed.get(CookieService);
             mockMcaaAuthService.isTokenValid.and.returnValue(of(false));
@@ -266,7 +274,9 @@ describe('Auth Effects', () => {
             const licenseFacade = TestBed.get(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(true);
 
-            actions$ = of(new FeatureFlagSuccess(['']));
+            const featureFlags = new FeatureToggleData();
+              featureFlags.TruEst_MCAA_Labor = true;
+              actions$ = of(new FeatureFlagSuccess(featureFlags));
             const emissions = [];
             const authEffects = TestBed.get(AuthEffects);            
             authEffects.featureFlagsSet$.subscribe(x => {
@@ -320,7 +330,7 @@ describe('Auth Effects', () => {
             expect(setMcaaAuthCookieSpy).toHaveBeenCalled();
         });
 
-        it('should return a FailedMcaaAuthentication action if a valid MCAA cookie exists and the featureMCAALabor flag is true, but the authservice.isTokenValid returns false and not isAtLogonCheck', () => {
+        it('should return a FailedMcaaAuthentication action if a valid MCAA cookie exists and the MCAALabor feature flag is true, but the authservice.isTokenValid returns false and not isAtLogonCheck', () => {
 
             const cookieService = TestBed.get(CookieService);
             mockMcaaAuthService.isTokenValid.and.returnValue(of(false));
@@ -346,7 +356,7 @@ describe('Auth Effects', () => {
             expect(emissions).toEqual([new FailedMcaaAuthentication(<any>{test: 'test'})]);
           });
 
-          it('should return a SaveMcaaDetails action if a valid MCAA cookie exists and the featureMCAALabor flag is true', () => {
+          it('should return a SaveMcaaDetails action if a valid MCAA cookie exists and the MCAALabor feature flag is true', () => {
 
             const cookieService = TestBed.get(CookieService);
             mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
