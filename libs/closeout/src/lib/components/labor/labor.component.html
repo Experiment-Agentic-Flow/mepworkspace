@@ -1,5 +1,5 @@
 <div class="breakmaster-container" *ngIf="breakMasterVisible">
-  <mep-breakmaster [currencyCode]="currencyCode"></mep-breakmaster>
+  <mep-breakmaster></mep-breakmaster>
 </div>
 
 <div class="row">
@@ -102,7 +102,7 @@
       </div>
     </div>
     <div *ngIf="crewRateVisible" class="row">
-      <mep-directlabor [currencyCode]="currencyCode" (saveLabor)="onSaveLabor($event)">
+      <mep-directlabor [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)">
 
       </mep-directlabor>
       <!-- <div class="col-12">
@@ -115,7 +115,7 @@
 
     <div *ngIf="indirectLaborVisible" class="row">
       <div class="col-12 center-content">
-        <mep-indirectlabor [currencyCode]="currencyCode" (saveLabor)="onSaveLabor($event)"></mep-indirectlabor>
+        <mep-indirectlabor [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)"></mep-indirectlabor>
       </div>
     </div>
 

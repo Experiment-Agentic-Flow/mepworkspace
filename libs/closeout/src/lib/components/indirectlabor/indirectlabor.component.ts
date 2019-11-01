@@ -13,7 +13,7 @@ import * as _ from 'lodash';
   styleUrls: ['./indirectlabor.component.scss']
 })
 export class IndirectlaborComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
 
   currentDate = Date.now();
