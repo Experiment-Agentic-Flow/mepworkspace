@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { UnitsPartialState } from './units.reducer';
 import { unitsQuery } from './units.selectors';
-import { LoadUnits,CreateUnit,UnitEdit } from './units.actions';
+import { LoadUnits,CreateUnit,UnitEdit, DeleteUnit } from './units.actions';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { JsonPatch } from '../../CrudService';
 
@@ -12,9 +12,6 @@ import { JsonPatch } from '../../CrudService';
 export class UnitsFacade {
   loaded$ = this.store.pipe(select(unitsQuery.getLoaded));
   allUnits$ = this.store.pipe(select(unitsQuery.getAllUnits));
-  selectedUnits$ = this.store.pipe(select(unitsQuery.getSelectedUnits));
-  getCreated$ = this.store.pipe(select(unitsQuery.getCreated));
-  createdId$ = this.store.pipe(select(unitsQuery.getCreatedId))
 
   constructor(private store: Store<UnitsPartialState>) {}
 
@@ -23,10 +20,14 @@ export class UnitsFacade {
   }
 
   createUnit(units: UnitDto) {
-    this.store.dispatch(new CreateUnit(units))
+    this.store.dispatch(new CreateUnit(units));
   }
 
   editUnit(dto: UnitDto, patch: JsonPatch) {
     this.store.dispatch(new UnitEdit(dto, patch));
+  }
+
+  deleteUnit(id:string){
+    this.store.dispatch(new DeleteUnit(id));
   }
 }
