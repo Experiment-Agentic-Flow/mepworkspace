@@ -2,7 +2,7 @@
   [style.border-left]="units?.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
   <div (click)="toggleExpandUnit()" class="col-auto" style="width:80px; font-size: 24px; padding-top: 12px;">
     <i [ngClass]="units?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
-      (keyup)="onKeyupExpandOrCollapse($event)" tabindex="0"></i>
+      (keyup)="onKeyupExpandOrCollapse($event)" tabindex="0" style="cursor: pointer;"></i>
   </div>
   <div class="col">
     <div class="row">
