@@ -42,7 +42,13 @@ export class MepCredentialService {
   }
 
   public isSessionValid(authToken: string): Observable<SessionToken> {
-    return this.http.get<SessionToken>(this.env.authenticationURI + '/authentication/valid/token/' + authToken);
+    return this.http.get<SessionToken>(this.env.authenticationURI + '/authentication/valid/token/' + authToken).pipe(
+      catchError(err => {
+        return of(null);
+      })
+    )
+    
+    ;
   }
 
 
