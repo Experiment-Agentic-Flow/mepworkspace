@@ -20,7 +20,7 @@ export class DataGridComponent implements OnInit {
   selectedItemId: string;
   searchResults$ = this.contentDataFacade.allContentData$;
   gridColumns$ = this.contentDataFacade.gridColumns$;
-  searchingGrid$ = this.contentDataFacade.isSearchingStatus$;
+  searchingGrid$: Observable<boolean>;
   itemDetails: LuckinsFittingViewModel;
   firstInit: boolean = true;
 
@@ -35,24 +35,26 @@ export class DataGridComponent implements OnInit {
   ngOnInit() {
     this.noDataGridText$ = this.contentDataService.noDataGridText$;
     this.showGridSpinner$ = this.contentDataService.showGridSpinner$;
+    this.searchingGrid$ = this.contentDataService.isSearchingStatus$;
+
     this.searchResults$
       .pipe(
         map(results => {
           if(!this.firstInit) {
             this.dataGrid.instance.pageIndex(0);
             this.dataSource = this.contentDataService.getDataSource(results);
-            this.contentDataService.showGridSpinner(false);
           }
 
           if (results == null || results.length == 0) {
             if (this.firstInit) {
               this.firstInit = false;
             } else {
-              this.contentDataFacade.setIsSearchingStatus(false);
+              this.contentDataService.showGridSpinner(false);
+              this.contentDataService.setIsSearchingStatus(false);
               this.contentDataService.setNoDataGridText('No results found');
             }
-            this.contentDataService.setError(null); //if any error occured previously, reset it            
-          }         
+            this.contentDataService.setError(null); //if any error occured previously, reset it
+          }
         }),
         switchMap(() =>
           this.contentDataService.error$.pipe(
@@ -60,7 +62,7 @@ export class DataGridComponent implements OnInit {
               if (!(error == null)) {
                 this.contentDataService.showGridSpinner(false);
                 if (error.message) {
-                  this.contentDataFacade.setIsSearchingStatus(false);
+                  this.contentDataService.setIsSearchingStatus(false);
                   this.contentDataService.setNoDataGridText('An error occurred with your search, please try again.');
                 }
               }

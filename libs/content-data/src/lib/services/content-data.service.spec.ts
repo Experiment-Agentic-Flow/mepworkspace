@@ -385,24 +385,50 @@ describe('ContentDataService', () => {
     const luckinsSearchSpy = spyOn(luckinsSearch, 'getMore').and.returnValue(
       of(<any>{ items: [<any>{ tsiItemCode: '1234' }], totalCount: 1 })
     );
+    const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
     const dataSource = service.getDataSource([<any>{ tsiItemCode: '1234' }]);
     expect(dataSource).toBeTruthy();
 
     dataSource.load();
 
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
+
     flush();
 
     expect(luckinsSearchSpy).toHaveBeenCalled();
     expect(dataSource.items().length).toBe(1);
     expect(dataSource.items()[0]).toEqual(<any>{ tsiItemCode: '1234' });
+    expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(false);
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
   }));
+
+  it('should getDataSource() for UK as default when there are no results', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    stateService.isUkLicense$ = of(true);
+
+    const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+
+    const dataSource = service.getDataSource([]);
+
+    expect(dataSource).toEqual(<any>{});
+
+    expect(setIsSearchingStatusSpy).not.toHaveBeenCalled();
+    expect(showGridSpinnerSpy).not.toHaveBeenCalled();
+  });
 
   it('should getDataSource() with no paging when using a US license', () => {
     const stateService: StateService = TestBed.get(StateService);
     const service: ContentDataService = TestBed.get(ContentDataService);
 
     stateService.isUkLicense$ = of(false);
+
+    const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
     let items = [<any>{ fittingEntryID: '1234US' }];
     const dataSource = service.getDataSource(items);
@@ -412,5 +438,20 @@ describe('ContentDataService', () => {
 
     expect(dataSource.items().length).toBe(1);
     expect(dataSource.items()[0]).toEqual(items[0]);
+    expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(false);
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should set value to isSearchingStatus$ when setIsSearchingStatus is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
+
+    service.setIsSearchingStatus(ITEM);
+
+    const emits = [];
+    service.isSearchingStatus$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
   });
 });

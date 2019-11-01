@@ -54,6 +54,13 @@ export class ContentDataService {
   private errorSource: BehaviorSubject<any> = new BehaviorSubject(null);
   error$ = this.errorSource.asObservable();
 
+  private isSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isSearchingStatus$ = this.isSearching.asObservable();
+
+  setIsSearchingStatus(status: boolean) {
+    this.isSearching.next(status);
+  }
+
   setError(error: any) {
     this.errorSource.next(error);
   }
@@ -151,6 +158,10 @@ export class ContentDataService {
 
   getDataSource(items: LuckinsSearchResultsViewModel[] | SearchResultsViewModel[]): DataSource {
     let dataSource = <any>{};
+    if(items.length == 0){
+      return dataSource;
+    }
+
     this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUkLicense => {
       if (isUkLicense) {
         dataSource = new DataSource({
@@ -166,6 +177,7 @@ export class ContentDataService {
               .toPromise()
               .then((data: any) => {
                 this.showGridSpinner(false);
+                this.setIsSearchingStatus(false);
                 return {
                   data: data.items,
                   totalCount: data.totalCount
@@ -175,6 +187,8 @@ export class ContentDataService {
         });
       } else {
         dataSource = new DataSource(items);
+        this.showGridSpinner(false);
+        this.setIsSearchingStatus(false);
       }
     });
 

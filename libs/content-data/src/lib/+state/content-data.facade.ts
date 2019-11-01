@@ -24,13 +24,6 @@ export class ContentDataFacade {
   gridColumns$: Observable<GridColumn[]>;
   itemDetails$ = this.store.select(contentDataQuery.getItemDetails);
 
-  private IsSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isSearchingStatus$ = this.IsSearching.asObservable();
-
-  setIsSearchingStatus(status: boolean) {
-    this.IsSearching.next(status);
-  }
-
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
     this.loadGridColumns();
   }
