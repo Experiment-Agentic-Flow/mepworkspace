@@ -88,7 +88,6 @@
 //         expect(repaintSpy).toHaveBeenCalled();
 //     });
 
-
 //     const expectedDisplayissue: DisplayIssue = {
 //         uniqueId: 1,
 //         description: 'test',
@@ -113,10 +112,10 @@
 //     it('On issueClick should dispatch OnDisplayIssueClick', () => {
 //         // Arrange
 //         const store: Store<IssueUIState> = TestBed.get(Store);
-//         const dispatchSpy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: expectedDisplayissue})).and.callThrough();
+//         const dispatchSpy =
+//         spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: expectedDisplayissue})).and.callThrough();
 //         const p: any & Promise<any> = [expectedDisplayissue];
 //         spyOn(component.dataGrid.instance, 'getSelectedRowsData').and.returnValue(p);
-
 
 //         // Act
 //         component.onIssueClick();
