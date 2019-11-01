@@ -5,9 +5,14 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ContentDataPartialState } from './content-data.reducer';
 import { contentDataQuery } from './content-data.selectors';
-import { LoadContentData, RowItemSelected, ClearContentData, ContentDataLoadError } from './content-data.actions';
+import {
+  LoadContentData,
+  RowItemSelected,
+  ClearContentData,
+  ClearSelectedId,
+  LoadItemDetails
+} from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
-import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { DataFilter } from '../models/data-filter.model';
 
 @Injectable()
@@ -17,7 +22,7 @@ export class ContentDataFacade {
   selectedContentData$ = this.store.select(contentDataQuery.getSelectedContentData);
   selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
-  itemDetails$: Observable<LuckinsFittingViewModel> = new Observable<LuckinsFittingViewModel>();
+  itemDetails$ = this.store.select(contentDataQuery.getItemDetails);
 
   private IsSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isSearchingStatus$ = this.IsSearching.asObservable();
@@ -40,16 +45,18 @@ export class ContentDataFacade {
 
   selectRowItem(itemId: string) {
     this.store.dispatch(new RowItemSelected(itemId));
-    this.itemDetails$ = this.contentDataService.getItemDetails(itemId).pipe(
-      take(1),
-      catchError(error => {
-        of(this.store.dispatch(new ContentDataLoadError(error)));
-        return EMPTY;
-      })
-    );
+    this.loadItemDetails(itemId);
   }
 
   clearContentData() {
     this.store.dispatch(new ClearContentData());
+  }
+
+  clearSelectedId() {
+    this.store.dispatch(new ClearSelectedId());
+  }
+
+  loadItemDetails(itemId: string) {
+    this.store.dispatch(new LoadItemDetails(itemId));
   }
 }
