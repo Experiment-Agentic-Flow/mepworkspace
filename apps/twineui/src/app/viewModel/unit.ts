@@ -100,14 +100,14 @@ export class EditingUnitRow {
     if (this.sourceValueLogic.hasValue) {
       return this.sourceValueLogic.value.trim();
     }
-    return '';
+    return '1';
   }
 
   get targetValue(): string {
     if (this.targetValueLogic.hasValue) {
       return this.targetValueLogic.value.trim();
     }
-    return '';
+    return '1';
   }
 
   get isNewUnit(): boolean {
