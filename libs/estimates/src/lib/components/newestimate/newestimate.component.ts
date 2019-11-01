@@ -188,6 +188,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     if(this.isUkLicense){
       this.estimateViewModel.currency = Currency.GBP;
+      this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
