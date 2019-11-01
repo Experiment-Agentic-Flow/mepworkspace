@@ -4,13 +4,14 @@
   </div>
   <dx-data-grid
     id="gridContainer"
-    [dataSource]="cachedEntities"
+    [dataSource]="customStore"
     [columnAutoWidth]="true"
     [showBorders]="false"
     rowTemplate="rowTemplateName"
     [showRowLines]="true"
     [showColumnHeaders]="false"
     (onRowClick)="selectItem($event)"
+    [remoteOperations]="true"
   >
     <dxi-column
       dataField="data.image"
@@ -46,7 +47,12 @@
     </tbody>
 
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
-    <dxo-scrolling showScrollbar="always" mode="infinite"></dxo-scrolling>
+    <dxo-scrolling
+      showScrollbar="always"
+      mode="infinite"
+      preloadEnabled="false"
+    ></dxo-scrolling>
     <dxo-sorting mode="none"></dxo-sorting>
+    <dxo-paging [pageSize]="15"></dxo-paging>
   </dx-data-grid>
 </div>
