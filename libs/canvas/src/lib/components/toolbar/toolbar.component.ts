@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges, OnDestroy } from '@angular/core';
-import { CanvasCommand, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/persist';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
+import { CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '../../models/canvasCommand';
 
 @Component({
   selector: 'mep-toolbar',

@@ -12,15 +12,8 @@ import {
   AfterViewInit
 } from '@angular/core';
 
-import {
-  CanvasCommand,
-  TOOL_TYPE,
-  COMMAND,
-  CanvasCallback,
-  CANVAS_CALLBACK_TYPE,
-  CANVAS_CALLBACK
-} from '@hcworkspace/persist';
 import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
+import { CanvasCommand, CanvasCallback, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK } from '../../models/canvasCommand';
 
 @Component({
   selector: 'mep-canvas',
@@ -78,7 +71,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     this.MEPCanvas.init(this.options);
 
     if (this.activeAnnotations) {
-      this.processAnnotationsChange(this.activeAnnotations);
+      this.processAnnotationsChange();
     }
 
     this.MEPCanvas.setPosition(this.appSettings.drawingPosition);
@@ -136,7 +129,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
         if (propName === 'activeAnnotations' && !changedProp.isFirstChange() && changedProp.currentValue !== null) {
           this.currentRotation = 0;
-          this.processAnnotationsChange(changedProp.currentValue);
+          this.processAnnotationsChange();
           this.MEPCanvas.changeMode({ name: 'Select' });
         }
 
@@ -210,7 +203,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   this.MEPCanvas.loadAnnotations(annotations, null, null);
  }
 
- processAnnotationsChange(annotations) {
+ processAnnotationsChange() {
    this.clearAnnotations();
  }
 

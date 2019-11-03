@@ -1,14 +1,8 @@
 import {Component, OnInit, Input, OnChanges, Output, EventEmitter} from '@angular/core';
-import { ToolsService,
-  COMMAND,
-  TakeoffService,
-  CanvasCommand,
-  TOOL_TYPE,
-  TOOL_CATEGORY,
-  KEY_BINDING_ACTION,
-  CanvasObject
- } from '@hcworkspace/persist';
-import { StyleProperties, TakeoffProperties, TextProperties } from '../../interfaces/canvasObjects';
+import { StyleProperties, TakeoffProperties, TextProperties, CanvasObject } from '../../interfaces/canvasObjects';
+import { ToolsService } from '../../services/tools.service';
+
+import { COMMAND } from '../../models/canvasCommand';
 
 @Component({
   selector: 'mep-edit-object',
@@ -34,7 +28,7 @@ export class EditObjectComponent implements OnInit, OnChanges {
   editTakeoff = false;
   editText = false;
 
-  constructor(private takeoffService: TakeoffService, private toolsService: ToolsService) {}
+  constructor(private toolsService: ToolsService) {}
 
   ngOnInit() {
     if (this.selection && this.selection.targetObject) {
@@ -58,19 +52,19 @@ export class EditObjectComponent implements OnInit, OnChanges {
     this.showTakeoffEditor = false;
     this.showVertexEditor = false;
 
-    if (this.takeoffService.getStyleEditableObjectTypes().includes(object.groupType)) {
+    if (this.toolsService.getStyleEditableObjectTypes().includes(object.groupType)) {
       this.styleProperties = this.readStyleProperties(object);
       this.showStyleEditor = true;
       this.editStyle = true;
     }
 
-    if (this.takeoffService.getTakeoffObjectTypes().includes(object.groupType)) {
+    if (this.toolsService.getTakeoffObjectTypes().includes(object.groupType)) {
       this.takeoffProperties = this.readTakeoffProperties(object);
       this.showTakeoffEditor = true;
       this.editStyle ? this.editTakeoff = false : this.editTakeoff = true;
     }
 
-    if (this.takeoffService.getTextEditableObjectTypes().includes(object.groupType)) {
+    if (this.toolsService.getTextEditableObjectTypes().includes(object.groupType)) {
       this.textProperties = this.readTextProperties(object);
       this.showTextEditor = true;
       this.editStyle ? this.editText = false : this.editText = true;

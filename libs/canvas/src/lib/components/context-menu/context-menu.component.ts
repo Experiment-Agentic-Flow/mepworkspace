@@ -8,15 +8,8 @@ import {
   Output,
   EventEmitter
 } from '@angular/core';
-import {
-  CanvasCommand,
-  TOOL_TYPE,
-  COMMAND,
-  KEY_BINDING_ACTION,
-  TOOL_CATEGORY,
-  ToolsService,
-  CanvasCommandRequest
-} from '@hcworkspace/persist';
+import { CanvasCommandRequest, COMMAND } from '../../models/canvasCommand';
+import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-context-menu',

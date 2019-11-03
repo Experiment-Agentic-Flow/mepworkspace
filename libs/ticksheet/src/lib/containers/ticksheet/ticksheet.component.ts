@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy} from '@angular/core';
-import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel, COMMAND, CanvasCommandRequest, ToolsService, PicklistsFacade } from '@hcworkspace/persist';
+import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel,  PicklistsFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { takeWhile, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '../../services/ticksheet.service';
+import { ToolsService, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
 
 @Component({
   selector: 'mep-ticksheet',

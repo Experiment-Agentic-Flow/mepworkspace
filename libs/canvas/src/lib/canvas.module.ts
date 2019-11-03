@@ -13,8 +13,22 @@ import { HoverPanelComponent } from './components/hover-panel/hover-panel.compon
 import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
 import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
-import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxPopupModule, DxButtonModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxDataGridModule,
+  DxColorBoxModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxPopupModule,
+  DxButtonModule,
+  DxDropDownBoxModule,
+  DxTreeViewModule,
+  DxTooltipModule
+} from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import * as fromCanvas from './+state/canvas.reducer';
+import { CanvasEffects } from './+state/canvas.effects';
 
 @NgModule({
   imports: [
@@ -28,9 +42,11 @@ import { FormsModule } from '@angular/forms';
     FormsModule,
     DxDropDownBoxModule,
     DxTreeViewModule,
-    DxTooltipModule
+    DxTooltipModule,
+    StoreModule.forFeature(fromCanvas.CANVAS_FEATURE_KEY, fromCanvas.reducer),
+    EffectsModule.forFeature([CanvasEffects])
   ],
-  declarations:[
+  declarations: [
     CanvasComponent,
     ToolbarComponent,
     ContextMenuComponent,

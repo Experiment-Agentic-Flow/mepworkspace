@@ -6,7 +6,8 @@ import {
   IMEPCanvas,
   MEPCanvas
 } from '../../interfaces/IMEPCanvas';
-import { CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCallback, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/persist';
+import { CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '../../models/canvasCommand';
+
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
