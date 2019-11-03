@@ -1,14 +1,10 @@
 import { Injectable, Inject } from '@angular/core';
 import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY} from '../models/canvasCommand';
-import { HttpClient } from '@angular/common/http';
 import { Observable ,  of } from 'rxjs';
-import { catchError, retryWhen } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
-
 import { HELP_MESSAGE } from '../models/canvasHelpMessage';
-import { LogsFacade } from '@hcworkspace/logger';
-import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { PersistConfig } from '../../../config/models/PersistConfig';
+import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
+
 
 
 
@@ -17,17 +13,17 @@ import { PersistConfig } from '../../../config/models/PersistConfig';
 })
 export class ToolsService {
 
-  constructor(@Inject(PersistConfigService)public env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) { }
+  constructor() { }
 
-  // not ideal, move to somewhere else (utils) or use a third party
-  newGuid() {
-    return Guid.create().toString();
-  }
+  // // not ideal, move to somewhere else (utils) or use a third party
+  // newGuid() {
+  //   return Guid.create().toString();
+  // }
 
   // use this to create one off tool commands. move hard coded ones to here.
   buildSingleUseCommand(commandName: COMMAND, commandArgs, options = {displayName: commandName.toString(), cssIcon: 'far fa-meh'}) {
     const command: CanvasCommand = {
-      id: this.newGuid(), // single use commands need a guid so we can remove them easily after execution
+      id: Guid.create().toString(), // single use commands need a guid so we can remove them easily after execution
       type: TOOL_TYPE.simple,
       command: commandName,
       commandArgs: commandArgs,
@@ -41,7 +37,7 @@ export class ToolsService {
 
   buildSimpleCommand(commandName: COMMAND, commandArgs, options = {displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false, blocking: false}) {
     const command: CanvasCommand = {
-      id: this.newGuid(), // simple commands need an id too
+      id: Guid.create().toString(), // simple commands need an id too
       type: TOOL_TYPE.simple,
       command: commandName,
       commandArgs: commandArgs,
@@ -56,11 +52,11 @@ export class ToolsService {
   }
 
 
-  getAllTools(): Observable<CanvasCommand[]> {
-    return this.httpClient.get<CanvasCommand[]>(this.env.toolsURI).pipe(
-      catchError(this.handleError('getAllTools', []))
-    );
-  }
+  // getAllTools(): Observable<CanvasCommand[]> {
+  //   return this.httpClient.get<CanvasCommand[]>(this.env.toolsURI).pipe(
+  //     catchError(this.handleError('getAllTools', []))
+  //   );
+  // }
 
 
   buildAddTakeoffCommand(data){
@@ -107,8 +103,8 @@ export class ToolsService {
 
  createTakeoffArgs(data, style) {
     const args = {
-      takeoffId: data.takeoffId ? data.takeoffId : this.newGuid(),
-      groupId: data.id ? data.id : this.newGuid(),
+      takeoffId: data.takeoffId ? data.takeoffId : Guid.create().toString(),
+      groupId: data.id ? data.id : Guid.create().toString(),
       name: data.type === 'count' ? 'pointGroup' : 'connectedLine',
       isAddition: data.isAddition ? true : false,
       takeoffItem: { itemId: data.itemId, itemName: data.itemName, materialJointId: data.materialJointId, configuredSystemId: data.systemId },
@@ -126,26 +122,33 @@ export class ToolsService {
     return args;
   }
 
+  public getTakeoffObjectTypes() {
+    return [CANVAS_OBJECT_GROUP_TYPE.connectedLine, CANVAS_OBJECT_GROUP_TYPE.pointGroup];
+  }
 
+  public getStyleEditableObjectTypes() {
+    return [
+      CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+      CANVAS_OBJECT_GROUP_TYPE.circle,
+      CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+      CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
+      CANVAS_OBJECT_GROUP_TYPE.dimensionLine,
+      CANVAS_OBJECT_GROUP_TYPE.highlighter,
+      CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+      CANVAS_OBJECT_GROUP_TYPE.polygon,
+      CANVAS_OBJECT_GROUP_TYPE.rectangle,
+      CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+      CANVAS_OBJECT_GROUP_TYPE.stickyNote
+    ];
+  }
 
- /**
- * Handle Http operation that failed.
- * Let the app continue.
- * @param operation - name of the operation that failed
- * @param result - optional value to return as the observable result
- */
-private handleError<T> (operation = 'operation', result?: T) {
-  return (error: any): Observable<T> => {
+  public getTextEditableObjectTypes() {
+    return [CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace, CANVAS_OBJECT_GROUP_TYPE.stickyNote];
+  }
 
-    // TODO: send the error to remote logging infrastructure
-    console.error(error); // log to console instead
-
-    // TODO: better job of transforming error for user consumption
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-    // Let the app keep running by returning an empty result.
-    return of(result as T);
-  };
-}
+  public getVertexEditableObjectTypes() {
+    return [CANVAS_OBJECT_GROUP_TYPE.pointGroup, CANVAS_OBJECT_GROUP_TYPE.dimensionLine];
+  }
 
   // TODO Move this to the API
   // tool format is below

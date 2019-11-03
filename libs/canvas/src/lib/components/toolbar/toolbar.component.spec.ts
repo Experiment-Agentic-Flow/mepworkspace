@@ -3,7 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToolbarComponent } from './toolbar.component';
 import { DxTooltipModule } from 'devextreme-angular';
 import { HotkeyModule, HotkeysService } from 'angular2-hotkeys';
-import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/persist';
+import { TOOL_CATEGORY, KEY_BINDING_ACTION, TOOL_TYPE, COMMAND, CanvasCommand } from '../../models/canvasCommand';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;

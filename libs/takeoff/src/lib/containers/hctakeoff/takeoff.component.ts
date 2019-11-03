@@ -4,22 +4,19 @@ import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import {
-  ToolsService,
-  TOOL_CATEGORY,
-  CanvasCommand,
-  COMMAND,
-  CANVAS_CALLBACK,
+
   TakeoffFacade,
   TakeoffViewModel,
-  CanvasObject,
+
   AuditTrailRecord,
-  CanvasCommandRequest,
+
   PicklistsFacade
 } from '@hcworkspace/persist';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
+import { CanvasCommand, TOOL_CATEGORY, ToolsService, CanvasObject, CANVAS_CALLBACK, COMMAND, CanvasCommandRequest } from '@hcworkspace/canvas';
 
 @Component({
   selector: 'mep-takeoff',
