@@ -111,7 +111,7 @@ describe('Element Selector Advanced', async () => {
     await page.selectManufacturer(2);
     await browser.driver.sleep(defaultTime);
 
-    expect(await browser.isElementPresent(page.getAllert()));
+    expect(await browser.isElementPresent(await page.getAllert()));
     expect(
       await element
         .all(by.tagName('i'))
@@ -193,7 +193,7 @@ describe('Element Selector Advanced', async () => {
 
     await browser
       .actions()
-      .mouseMove(page.getFittingsFilter(), { x: 500, y: 500 })
+      .mouseMove(await page.getFittingsFilter(), { x: 500, y: 500 })
       .click()
       .perform();
     await browser.driver.sleep(defaultTime);
