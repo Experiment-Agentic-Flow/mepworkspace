@@ -592,7 +592,7 @@ describe('Element Selector Advanced', async () => {
     ).toBe(true);
   });
 
-  fit('Check if filtering is working properly on tree', async () => {
+  it('Check if filtering is working properly on tree', async () => {
     await page.getFittingsFilter().click();
     await browser.driver.sleep(defaultTime);
 
