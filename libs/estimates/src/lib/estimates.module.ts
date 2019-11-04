@@ -24,6 +24,7 @@ import { UserResolverService } from './services/user-resolver.service';
 import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { TranslocoModule } from '@ngneat/transloco';
 
 export const estimatesRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard],
@@ -47,7 +48,8 @@ export const estimatesRoutes: Route[] = [
     }),
     EffectsModule.forFeature([EstimatesEffects]),
     DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    TranslocoModule
   ],
   declarations: [
     EstimatesComponent, CreateComponent, EstimatesnavComponent,
