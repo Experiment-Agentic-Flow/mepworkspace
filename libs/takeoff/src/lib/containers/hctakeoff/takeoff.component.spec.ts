@@ -1,8 +1,8 @@
-import { PersistConfigService, EstimatesFacade, CanvasCommandRequest, PicklistsFacade } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
-import { CanvasModule } from '@hcworkspace/canvas';
+import { CanvasModule, ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CanvasCommandRequest, CANVAS_CALLBACK, canvasReducer, CanvasState, CanvasEffects, ToolbarComponent, CanvasComponent, ContextMenuComponent, EditObjectComponent, SelectedObjectBarComponent, AutoCountComponent, EditStyleComponent, EditTakeoffComponent, HoverPanelComponent, FilterTakeoffComponent, NotificationPanelComponent, KEY_BINDING_ACTION, initialCanvasState } from '@hcworkspace/canvas';
 
 import {
   DxDataGridModule,
@@ -19,18 +19,12 @@ import {
 import { IMEPCanvas, MEPCanvas } from '../../../../../canvas/src/lib/interfaces/IMEPCanvas';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import {
-  ToolsService,
-  CanvasCommand,
-  TOOL_TYPE,
-  COMMAND,
-  TOOL_CATEGORY,
-  CANVAS_CALLBACK,
   TakeoffFacade
 } from '@hcworkspace/persist';
 import { StoreModule, Store } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetService } from '@hcworkspace/ticksheet';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 import { DrawingScaleComponent, DrawingsFacade, DrawingListComponent, FileUploadComponent } from '@hcworkspace/drawings';
 import { DrawingSelectComponent } from '@hcworkspace/drawings';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -43,6 +37,11 @@ import { DrawingRotationComponent } from '@hcworkspace/drawings'
 import { DrawingListItemComponent } from '@hcworkspace/drawings'
 import { LogsFacade } from '@hcworkspace/logger';
 import { ContentDataService } from '@hcworkspace/content-data';
+import { EffectsModule } from '@ngrx/effects';
+import { EditTextComponent } from 'libs/canvas/src/lib/components/edit-object/edit-text/edit-text.component';
+import { DataPersistence, NxModule } from '@nrwl/angular';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -77,13 +76,14 @@ describe('TakeoffComponent', () => {
 
   let MEPCanvasStub: IMEPCanvas;
   let mockDrawings;
-  let toolsService: ToolsService;
+  let toolsServiceStub: ToolsService;
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
   let estimatesFacadeStub: EstimatesFacade;
   let contentDataServiceStub: ContentDataService;
   let ticksheetStub: TicksheetService;
   let picklistsStub: PicklistsFacade;
+
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -104,6 +104,50 @@ describe('TakeoffComponent', () => {
     isGettingPricing$: of(),
   }
 
+  toolsServiceStub = <any>{
+    buildSimpleCommand: ()=> { },
+    buildAddTakeoffCommand: ()=> { },
+    getTools: (licenseType, detached) => {
+      let tools: Array<CanvasCommand> = [
+        // View Tools
+        {
+          // Select Mode (default)
+          id: '0',
+          type: TOOL_TYPE.mode,
+          command: COMMAND.changeMode,
+          category: TOOL_CATEGORY.views,
+          name: 'Select',
+          tool: { name: 'select' },
+          cssIcon: 'fa fa-mouse-pointer',
+          svgIcon: null,
+          enabled: true,
+          default: true,
+          active: true,
+          allowAnnotations: true,
+          hotkey: KEY_BINDING_ACTION.select,
+          order: 0
+        },
+        {
+          // Pan Mode
+          id: '2',
+          type: TOOL_TYPE.mode,
+          command: COMMAND.changeMode,
+          category: TOOL_CATEGORY.modes,
+          name: 'Pan',
+          tool: { name: 'pan' },
+          cssIcon: 'fas fa-arrows-alt',
+          svgIcon: null,
+          enabled: true,
+          default: false,
+          active: false,
+          allowAnnotations: false,
+          hotkey: KEY_BINDING_ACTION.pan,
+          order: 2
+        }]
+        return tools;
+      }
+
+  };
 
   takeoffFacadeStub = <any>{
     loaded$: of([]),
@@ -251,6 +295,11 @@ describe('TakeoffComponent', () => {
       }
     }
   ];
+  let actions: Observable<any>;
+
+  let store: MockStore<{}>;
+  const initialState= {
+  };
 
   beforeEach(async(() => {
 
@@ -265,25 +314,12 @@ describe('TakeoffComponent', () => {
     TestBed.configureTestingModule({
       declarations: [
         TakeoffComponent,
-      //  ToolbarComponent,
         MockComponent(DrawingSelectComponent),
         DrawingListComponent,
         DrawingListItemComponent,
-       // CanvasComponent,
-      //  ContextMenuComponent,
-      //  EditObjectComponent,
-      //  SelectedObjectBarComponent,
-       // EditObjectComponent,
-      //  AutoCountComponent,
-      //  EditStyleComponent,
-      //  EditTakeoffComponent,
-      //  EditTextComponent,
         FileUploadComponent,
-      //  HoverPanelComponent,
         DrawingScaleComponent,
         DrawingRotationComponent,
-     //   FilterTakeoffComponent,
-      //  NotificationPanelComponent,
         BusyStubDirective,
         FakeComponent,
         UniqueDrawingNameValidatorStubDirective,
@@ -291,8 +327,10 @@ describe('TakeoffComponent', () => {
         MockComponent(TicksheetTotalsComponent)
       ],
       imports: [
-        StoreModule.forRoot({}),
-        StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
+          StoreModule.forRoot({}),
+        //  EffectsModule.forRoot([]),
+          StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
+        //  StoreModule.forFeature('canvas', canvasReducer, { initialState: initialCanvasState }),
         FormsModule,
         DxDataGridModule,
         DxColorBoxModule,
@@ -310,7 +348,12 @@ describe('TakeoffComponent', () => {
         RouterTestingModule.withRoutes(routes)
       ],
       providers: [
+       // CanvasEffects, provideMockActions(() => actions),
+      //  DataPersistence,
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        // provideMockStore({
+        //   initialState
+        // }),
         { provide: MEPCanvas, useValue: MEPCanvasStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
@@ -320,9 +363,11 @@ describe('TakeoffComponent', () => {
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
         { provide: TicksheetService, useFactory: () => ticksheetStub},
-        { provide: PicklistsFacade, useFactory: () => picklistsStub }
+        { provide: PicklistsFacade, useFactory: () => picklistsStub },
+        { provide: ToolsService, useFactory: () => toolsServiceStub }
       ]
     }).compileComponents();
+  // store = TestBed.get(Store);
   }));
 
   beforeEach(() => {
@@ -582,12 +627,12 @@ describe('TakeoffComponent', () => {
         name: 'setDrawingScale',
         cssIcon: 'far fa-meh'
       };
-      toolsService = TestBed.get(ToolsService);
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
+      toolsServiceStub = TestBed.get(ToolsService);
+      spyOn(toolsServiceStub, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
       spyOn(component, 'setActiveCommand');
 
       component.onCalibrateScaleEvent(null);
-     expect(toolsService.buildSimpleCommand).toHaveBeenCalled();
+     expect(toolsServiceStub.buildSimpleCommand).toHaveBeenCalled();
      expect(component.setActiveCommand).toHaveBeenCalled();
     });
 
@@ -602,12 +647,12 @@ describe('TakeoffComponent', () => {
         name: 'setDrawingScale',
         cssIcon: 'far fa-meh'
       };
-      toolsService = TestBed.get(ToolsService);
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
+      toolsServiceStub = TestBed.get(ToolsService);
+      spyOn(toolsServiceStub, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
       spyOn(component, 'setActiveCommand');
 
       component.onCalibrateKnownLengthChangedEvent(null);
-     expect(toolsService.buildSimpleCommand).toHaveBeenCalled();
+     expect(toolsServiceStub.buildSimpleCommand).toHaveBeenCalled();
      expect(component.setActiveCommand).toHaveBeenCalled();
     });
 

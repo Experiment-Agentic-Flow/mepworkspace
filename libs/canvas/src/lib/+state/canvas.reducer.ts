@@ -23,12 +23,12 @@ export interface CanvasPartialState {
   readonly [CANVAS_FEATURE_KEY]: CanvasState;
 }
 
-export const initialState: CanvasState = {
+export const initialCanvasState: CanvasState = {
   list: [],
   loaded: false
 };
 
-export function reducer(state: CanvasState = initialState, action: CanvasAction): CanvasState {
+export function canvasReducer(state: CanvasState = initialCanvasState, action: CanvasAction): CanvasState {
   switch (action.type) {
     case CanvasActionTypes.CanvasLoaded: {
       state = {

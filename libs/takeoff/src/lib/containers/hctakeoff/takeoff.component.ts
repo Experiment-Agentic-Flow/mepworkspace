@@ -549,6 +549,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   setActiveCommand(command: CanvasCommand, message) {
+
+    if(!command){
+      return;
+    }
     if (message) command.instructions = message;
     if (command.executeImmediately) {
       this.activeCommand = command;

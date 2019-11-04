@@ -6,17 +6,17 @@ import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-import { TicksheetService } from '../../services/ticksheet.service';
+import { TicksheetService } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
 
 @Component({
-  selector: 'mep-ticksheet',
-  templateUrl: './ticksheet.component.html',
-  styleUrls: ['./ticksheet.component.css']
+  selector: 'mep-detached-ticksheet',
+  templateUrl: './detached-ticksheet.component.html',
+  styleUrls: ['./detached-ticksheet.component.css']
 })
 
 //devnote: this component is in play only when the canvas is not present
-export class TicksheetComponent implements OnInit, OnDestroy {
+export class DetachedTicksheetComponent implements OnInit, OnDestroy {
 
   activeAuditTrail: AuditTrailRecord[] = null;
 
@@ -50,7 +50,8 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.currency$.pipe(take(1)).subscribe(currency => {
-      this.currencyCode = getCurrencySymbol(currency.toString(),"narrow");
+      if(currency){
+        this.currencyCode = getCurrencySymbol(currency.toString(),"narrow");}
     });
 
     this.activeEstimate = this.estimatesFacade.selectedEstimates$;

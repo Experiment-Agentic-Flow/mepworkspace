@@ -1,9 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TicksheetComponent } from './ticksheet.component';
+import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistConfigService, EstimatesFacade, ToolsService, TakeoffFacade, TakeoffDataModel, PicklistsFacade, Currency } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, TakeoffFacade, TakeoffDataModel, PicklistsFacade, Currency, TicksheetService } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
@@ -12,9 +12,10 @@ import { Component, Input, Directive } from '@angular/core';
 import { Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
-import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { TicksheetService } from '../../services/ticksheet.service';
+
 import * as helper from '@angular/common';
+import { TakeoffTicksheetComponent } from '@hcworkspace/ticksheet';
+import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent { }
@@ -41,11 +42,50 @@ class SanitizerStub {
 class ToolsStub {
   buildSimpleCommand() { };
   buildAddTakeoffCommand() { };
+  getTools (licenseType, detached) {
+    let tools: Array<CanvasCommand> = [
+      // View Tools
+      {
+        // Select Mode (default)
+        id: '0',
+        type: TOOL_TYPE.mode,
+        command: COMMAND.changeMode,
+        category: TOOL_CATEGORY.views,
+        name: 'Select',
+        tool: { name: 'select' },
+        cssIcon: 'fa fa-mouse-pointer',
+        svgIcon: null,
+        enabled: true,
+        default: true,
+        active: true,
+        allowAnnotations: true,
+        hotkey: KEY_BINDING_ACTION.select,
+        order: 0
+      },
+      {
+        // Pan Mode
+        id: '2',
+        type: TOOL_TYPE.mode,
+        command: COMMAND.changeMode,
+        category: TOOL_CATEGORY.modes,
+        name: 'Pan',
+        tool: { name: 'pan' },
+        cssIcon: 'fas fa-arrows-alt',
+        svgIcon: null,
+        enabled: true,
+        default: false,
+        active: false,
+        allowAnnotations: false,
+        hotkey: KEY_BINDING_ACTION.pan,
+        order: 2
+      }]
+      return tools;
+    }
 }
 
-describe('TicksheetComponent', () => {
-  let component: TicksheetComponent;
-  let fixture: ComponentFixture<TicksheetComponent>;
+describe('DetachedTicksheetComponent', () => {
+  let component: DetachedTicksheetComponent;
+  let fixture: ComponentFixture<DetachedTicksheetComponent>;
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
   let estimatesStub: EstimatesFacade;
@@ -55,7 +95,7 @@ describe('TicksheetComponent', () => {
   estimatesStub = <any>{
     selectedEstimates$: of(['123']),
     get currency$() {
-      return of();
+      return of(null);
     }
   }
   takeoffFacadeStub = <any>{
@@ -77,13 +117,14 @@ describe('TicksheetComponent', () => {
     selectedDrawing$: of([]),
     selectedScale$: of({}),
     suggestedScale$: of({}),
+    isDigitalDrawing$: of({}),
     loadAllScales() { },
     editDrawingScale(drawingId: string, newScale: any, oldScale: any) { }
   }
 
   ticksheetStub = <any>{
     showTakeoffInstructions$() { },
-    showScaleInstructions$(show: boolean) { }
+    showScaleInstructions$(show: boolean) { return of({}) }
   }
 
   picklistsStub = <any> {
@@ -102,7 +143,7 @@ describe('TicksheetComponent', () => {
         DevextremeTestDoublesModule,
         RouterTestingModule.withRoutes(routes)
       ],
-      declarations: [TicksheetComponent, MepDrawingSelectTestDoubleComponent,
+      declarations: [DetachedTicksheetComponent, MepDrawingSelectTestDoubleComponent,
         MepTicksheetTotalsTestDoubleComponent,
         MockComponent(TakeoffTicksheetComponent),
         FakeComponent, BusyStubDirective],
@@ -123,7 +164,7 @@ describe('TicksheetComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TicksheetComponent);
+    fixture = TestBed.createComponent(DetachedTicksheetComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -151,7 +192,7 @@ describe('TicksheetComponent', () => {
     spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
     spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
 
-    fixture = TestBed.createComponent(TicksheetComponent);
+    fixture = TestBed.createComponent(DetachedTicksheetComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -177,7 +218,7 @@ describe('TicksheetComponent', () => {
     spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
     spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
 
-    fixture = TestBed.createComponent(TicksheetComponent);
+    fixture = TestBed.createComponent(DetachedTicksheetComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 

@@ -15,9 +15,11 @@ import { Route, RouterModule } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { CanvasModule } from '@hcworkspace/canvas';
+import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
 
 export const takeoffRoutes: Route[] = [
-  {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}
+  {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]},
+  {path: 'detached-ticksheet', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard]}
 ];
 
 
@@ -45,6 +47,7 @@ export const takeoffRoutes: Route[] = [
   ],
   declarations: [
     TakeoffComponent,
+    DetachedTicksheetComponent
     // CanvasComponent,
     // ToolbarComponent,
     // ContextMenuComponent,
