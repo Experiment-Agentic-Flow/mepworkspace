@@ -106,16 +106,17 @@ describe('DataGridComponent', () => {
   });
 
   it('should set itemDetails, showItemDetails and spinner when results are defined', () => {
-    const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
-    spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
 
     const service = TestBed.get(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     const itemDetailsEventSpy = spyOn(component.itemDetailsEvent, 'emit');
 
-    fixture = TestBed.createComponent(DataGridComponent);
-    component = fixture.componentInstance;
+    const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
+    spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
+
     fixture.detectChanges();
 
     expect(showItemDetailsSpy).toHaveBeenCalledWith(true);
