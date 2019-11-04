@@ -32,6 +32,8 @@ export class MyGlobals {
     static retrievedSystemTime = "";
     static subtractedSysTime = "";
     static addedSysTime = "";
+    static wbsItemCode = "";
+    static wbsItemDescription = "";
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
     static costCategoryListItems = new Array();
@@ -49,6 +51,8 @@ export class MyGlobals {
     static costCenterChipCountAfterAdditionDeletion: number;
     static clTileCountBeforeCreationDeletion: number;
     static clTileCountAfterCreationDeletion: number;
+    static wbsTileCountBeforeCreationDeletion: number;
+    static wbsTileCountAfterCreationDeletion: number;
     static costCategoryName = "";
     static cCenterName = "";
     static mostRecentItemsList = new Array();

@@ -96,7 +96,8 @@ describe('DupestimateComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborChosen: true
     };
 
     const allEstimates = [est];
@@ -131,7 +132,8 @@ describe('DupestimateComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborChosen: true
     };
 
     const allEstimates = [est];

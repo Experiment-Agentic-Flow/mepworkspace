@@ -26,7 +26,8 @@ describe('Estimates Selectors', () => {
           priceUpdateAvailable: null,
           datePriceUpdateAvailable: null,
           physicalDrawings: physicalDrawings,
-          currency: Currency.USD
+          currency: Currency.USD,
+          mcaaLaborChosen: false
         });
 
     storeState = {

@@ -6,54 +6,19 @@
                 <div class="flat-wbs-type-name">{{wbsType.name}}</div>
                 <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
             </div>
-            <div style="display: inline-block">
-                <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'" 
-                    (input)="filterWbs(wbs.wbsType.id)"
-                    (focus)="initDropDown(wbs.wbsType.id)"
-                    (click)="clickWbsCell()"
-                    (blur)="loseFocus(wbs.wbsType.id)"
-                    (keydown)="onkeydown($event)"
-                    >{{wbs?.code + " " + wbs?.name}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse($event, wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
-                <!--
-                <input type="text" [id]="'wbs' + wbs.wbsType.id" class="wbs-cell-input" [style.width]="'300px'" 
-                    (input)="filterWbs(wbs.wbsType.id)"
-                    (focus)="initDropDown(wbs.wbsType.id)"
-                    [value]="wbs.code + ' ' + wbs.name"
-                    (blur)="loseFocus(wbs.wbsType.id)"
-                    (keydown)="onkeydown($event)" />
-                <div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
-                -->
-            </div>
-            <ng-container *ngIf="droplists && droplists[i]">
-                <ul [id]="'droplist' + wbs.wbsType.id" class="wbs-droplist-container">
-                    <li *ngFor="let codeandname of droplists[i]; let isx = index" class="wbs-droplist-item" style="cursor: pointer" [style.background-color]="droplistselectedindex == isx ? '#E2E2E7' : '#FFFFFF'" (click)="selectWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
-                </ul>
-                <!--
-                <datalist [id]="'droplist' + wbs.wbsType.id" class="droplist" autocomplete="off">
-                    <option *ngFor="let codeandname of droplists[i]" style="cursor: pointer;" (click)="selectWbs(wbs.wbsType.id, codeandname)" [value]="codeandname">{{codeandname}}</option>
-                </datalist>
-                -->
-            </ng-container>
-        </div>
-    </ng-container>
-</div>
-<div style="display: inline-block;" [id]="'hier' + id" class="wbs-row" *ngIf="wbses.length > 1">
-    <div>
-        <div class="wbsicon"><i class="ticons ticons-model_tree"></i></div>
-        <div class="hierarchy-name">{{wbses.length > 1 ? wbsType.name : ""}}</div>
-    </div>
-    <div>
-        <ng-container *ngFor="let wbs of wbses; let i = index">
-            <div class="hier-wbs-block">
-                <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
-                <div style="display: inline-block">
-                    <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'" 
+            <div class="wbs-combo">
+                <div [ngClass]="isTypeSelected(wbs.wbsType.id) ? 'wbs-combo-selected' : 'wbs-combo-inner'">
+                    <div [id]="'wbs' + wbs.wbsType.id" 
+                        contenteditable="true" 
+                        class="wbs-cell" 
+                        [style.width]="'300px'" 
                         (input)="filterWbs(wbs.wbsType.id)"
                         (focus)="initDropDown(wbs.wbsType.id)"
-                        (click)="clickWbsCell()"
-                        (blur)="loseFocus(wbs.wbsType.id)"
+                        (blur)="loseFocus($event, wbs.wbsType.id)"
+                        (click)="clickWbsCell($event)"
                         (keydown)="onkeydown($event)"
-                        >{{wbs.code + " " + wbs.name}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse($event, wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
+                        >{{wbs?.code + " " + wbs?.name}}</div>
+                    <div class="expandcollapse" (click)="expandOrCollapse($event, wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down expandcollapse-icon"></i></div>
                     <!--
                     <input type="text" [id]="'wbs' + wbs.wbsType.id" class="wbs-cell-input" [style.width]="'300px'" 
                         (input)="filterWbs(wbs.wbsType.id)"
@@ -64,9 +29,65 @@
                     <div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
                     -->
                 </div>
+            </div>
+            <ng-container *ngIf="droplists && droplists[i]">
+                <ul [id]="'droplist' + wbs.wbsType.id" class="wbs-droplist-container">
+                    <li *ngFor="let codeandname of droplists[i]; let isx = index" 
+                    [id]="'droplist' + wbs.wbsType.id + '_' + isx" 
+                    class="wbs-droplist-item" 
+                    style="cursor: pointer" 
+                    [style.background-color]="droplistselectedindex == isx ? '#E2E2E7' : '#FFFFFF'" 
+                    (mousedown)="selectWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
+                </ul>
+                <!--
+                <datalist [id]="'droplist' + wbs.wbsType.id" class="droplist" autocomplete="off">
+                    <option *ngFor="let codeandname of droplists[i]" style="cursor: pointer;" (click)="selectWbs(wbs.wbsType.id, codeandname)" [value]="codeandname">{{codeandname}}</option>
+                </datalist>
+                -->
+            </ng-container>
+        </div>
+    </ng-container>
+</div>
+<div style="display: inline-block; flex: none;" [id]="'hier' + id" class="wbs-row" *ngIf="wbses.length > 1">
+    <div>
+        <div class="wbsicon"><i class="ticons ticons-model_tree"></i></div>
+        <div class="hierarchy-name">{{wbses.length > 1 ? wbsType.name : ""}}</div>
+    </div>
+    <div> 
+        <ng-container *ngFor="let wbs of wbses; let i = index">
+            <div class="hier-wbs-block">
+                <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
+                <div class="wbs-combo">
+                    <div [ngClass]="isTypeSelected(wbs.wbsType.id) ? 'wbs-combo-selected' : 'wbs-combo-inner'">
+                        <div [id]="'wbs' + wbs.wbsType.id" 
+                            contenteditable="true" 
+                            class="wbs-cell" 
+                            [style.width]="'300px'" 
+                            (input)="filterWbs(wbs.wbsType.id)"
+                            (focus)="initDropDown(wbs.wbsType.id)"
+                            (blur)="loseFocus($event, wbs.wbsType.id)"
+                            (click)="clickWbsCell($event)"
+                            (keydown)="onkeydown($event)"
+                            >{{wbs.code + " " + wbs.name}}</div>
+                        <div class="expandcollapse" (click)="expandOrCollapse($event, wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down expandcollapse-icon"></i></div>
+                        <!--
+                        <input type="text" [id]="'wbs' + wbs.wbsType.id" class="wbs-cell-input" [style.width]="'300px'" 
+                            (input)="filterWbs(wbs.wbsType.id)"
+                            (focus)="initDropDown(wbs.wbsType.id)"
+                            [value]="wbs.code + ' ' + wbs.name"
+                            (blur)="loseFocus(wbs.wbsType.id)"
+                            (keydown)="onkeydown($event)" />
+                        <div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
+                        -->
+                    </div>
+                </div>
                 <ng-container *ngIf="droplists && droplists[i]">
                     <ul [id]="'droplist' + wbs.wbsType.id" class="wbs-droplist-container">
-                        <li *ngFor="let codeandname of droplists[i]; let isx = index" class="wbs-droplist-item" style="cursor: pointer" [style.background-color]="droplistselectedindex == isx ? '#E2E2E7' : '#FFFFFF'" (click)="selectWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
+                        <li *ngFor="let codeandname of droplists[i]; let isx = index" 
+                            class="wbs-droplist-item" 
+                            style="cursor: pointer" 
+                            [style.background-color]="droplistselectedindex == isx ? '#E2E2E7' : '#FFFFFF'" 
+                            (mousedown)="selectWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
                     </ul>
                     <!--
                     <datalist [id]="'droplist' + wbs.wbsType.id" class="droplist" autocomplete="off">
