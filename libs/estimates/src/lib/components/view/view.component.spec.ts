@@ -14,7 +14,6 @@ import { MockComponent } from 'ng-mocks';
 import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { LogsFacade } from '@hcworkspace/logger';
-import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -71,8 +70,7 @@ describe('ViewComponent', () => {
         HttpClientTestingModule,
         RouterTestingModule,
         DevextremeTestDoublesModule,
-        UiCommonModule,
-        TranslocoModule
+        UiCommonModule
       ],
       declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective],
       providers: [
