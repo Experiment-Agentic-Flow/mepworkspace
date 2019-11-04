@@ -21,7 +21,7 @@
               [itemsSource]="defaultConversionUnits"
               [selectedValue]="defaultConversionUnits?.length > 0 ? unit?.defaultConversionUnitID : undefined"
               [textPath]="'unit'" [keyPath]="'id'" (onItem)="onSetConversionUnit($event)" [icon]="'arrow_drop_down'"
-              [disabled]="false" [disabled]="isDisabled">
+              [disabled]="isDisabled || unit?.unit.isDefault">
             </bs-combo-box>
           </div>
         </div>
@@ -42,7 +42,8 @@
       <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
         <text-input #textConvertFrom [id]="'textConvertFrom' + unit?.unit?.id" [textInput]="unit?.sourceValueLogic"
           [isCssMedium]="true" bind-placeHolder="'Specify conversion value...'"
-          (editingComplete)="updateConversionValues()" [disabled]="isDisabled" [restoreFocusOnError]="false">
+          (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit.isDefault"
+          [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)">
         </text-input>
       </div>
       <div class="col">
@@ -50,7 +51,8 @@
         <div class="row">
           <div class="col" style="height: 37px;padding-right: 24px;">
             <text-input #textConvertDisable [id]="'textConvertDisable' + unit?.unit?.id"
-              [textInput]="unit?.sourceUnitLogic" [isCssMedium]="true" [disabled]="true" [restoreFocusOnError]="false">
+              [textInput]="unit?.sourceUnitLogic" [isCssMedium]="true" [disabled]="true"
+              bind-placeHolder="'Specify Unit...'" [restoreFocusOnError]="false">
             </text-input>
           </div>
         </div>
@@ -58,7 +60,8 @@
       <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
         <text-input #textConvertTo [id]="'textConvertTo' + unit?.unit?.id" [textInput]="unit?.targetValueLogic"
           [isCssMedium]="true" bind-placeHolder="'Specify conversion value...'"
-          (editingComplete)="updateConversionValues()" [disabled]="isDisabled" [restoreFocusOnError]="false">
+          (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit.isDefault"
+          [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)">
         </text-input>
       </div>
       <div class="col">
@@ -69,7 +72,7 @@
               [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
               [itemsSource]="targetUnits" [selectedValue]="targetUnits?.length > 0 ? unit?.targetUnitID : undefined"
               [textPath]="'unit'" [keyPath]="'id'" (onItem)="onSetTargetUnit($event)" [icon]="'arrow_drop_down'"
-              [disabled]="isDisabled">
+              [disabled]="isDisabled || unit?.unit.isDefault">
             </bs-combo-box>
           </div>
         </div>
