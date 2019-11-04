@@ -1,5 +1,4 @@
-import { switchMap, take, map } from 'rxjs/operators';
-import { tap } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 import { ClientService } from './../client.service';
 import { IpaddressLoaded } from './ipaddress.actions';
 import { Injectable } from '@angular/core';
