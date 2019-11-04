@@ -19,12 +19,12 @@ describe('ClientService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('getUserIp should return "0.0.0.0" (default address) when an error happened ', () => {
+  it('getUserIp should return "0.0.0.0" (default address) when an error happened ', async () => {
     const service: ClientService = TestBed.get(ClientService);
 
     jasmine.createSpy('fetch');
 
-    service.getUserIp().then(function(result: any) {
+    await service.getUserIp().then(function(result: any) {
       expect(result).toEqual('0.0.0.0');
     });
   });
