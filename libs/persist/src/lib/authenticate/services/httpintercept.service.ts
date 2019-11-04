@@ -43,6 +43,7 @@ export class HttpinterceptService implements HttpInterceptor {
         let finalRequest = request;
 
         if (this.license && this.token) {
+
             finalRequest = request.clone({
                 setHeaders: {
                     'Authorization': this.token,
@@ -57,7 +58,7 @@ export class HttpinterceptService implements HttpInterceptor {
                     'Authorization': this.token
                 },
             });
-            
+
         }
 
         return next.handle(finalRequest).pipe(
