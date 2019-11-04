@@ -14,7 +14,7 @@ describe('Element Selector Basic', async () => {
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
   const dxStateFocused = 'dx-state-focused';
-  const sleepTime = 1000;
+  const sleepTime = 500;
 
   beforeAll(async () => {
     page = new AppPage();
@@ -22,6 +22,7 @@ describe('Element Selector Basic', async () => {
   beforeEach(async () => {
     await page.navigateTo();
     await browser.waitForAngular();
+    await browser.driver.sleep(sleepTime);
   });
 
   // GENERAL
@@ -52,82 +53,85 @@ describe('Element Selector Basic', async () => {
 
   it('Should check the order of the TAB elements', async () => {
     await page.selectFirstItemOfEveryPickbox();
-    await page.getTabResetClick().click();
-
     await browser.driver.sleep(sleepTime);
+
+    await page.getTabResetClick().click();
+    await browser.driver.sleep(sleepTime);
+
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(
       await page.getFittingsFilter().getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
-    await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(await page.selectSearchBox(0)).toContain(dxStateFocused);
 
-    await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(await page.getTreeView().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
 
-    await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(await page.selectSearchBox(1)).toContain(dxStateFocused);
 
-    await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(
       await page.getSelectablePropertiesById(0).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
-    await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(await page.selectSearchBox(2)).toContain(dxStateFocused);
 
-    await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(
       await page.getSelectablePropertiesById(1).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
-    await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(page.selectSearchBox(3)).toContain(dxStateFocused);
 
-    await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(
       await page.getSelectablePropertiesById(2).getAttribute(classAttribute)
     ).toContain(dxStateFocused);
 
-    await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(await page.getPlaceButton().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
 
-    await browser.driver.sleep(sleepTime);
     await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(sleepTime);
 
     expect(await page.getCancelButton().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
-    await browser.driver.sleep(sleepTime);
   });
 
   // TREE VIEW
   it('Should select an item when you have a perfect match', async () => {
     await page.selectCopperProductLine();
+    await browser.driver.sleep(sleepTime);
 
     expect(
       await page
@@ -139,7 +143,11 @@ describe('Element Selector Basic', async () => {
 
   it('Should check if the value selected appears in the text box', async () => {
     await page.selectManufacturer(1);
+    await browser.driver.sleep(sleepTime);
+
     await page.selectManufacturer(2);
+    await browser.driver.sleep(sleepTime);
+
     const selectionText = await page
       .getTreeViewItem()
       .get(2)
@@ -165,6 +173,8 @@ describe('Element Selector Basic', async () => {
 
   it('Should check if place button is not disabled after selection', async () => {
     await page.selectFirstItemOfEveryPickbox();
+    await browser.driver.sleep(sleepTime);
+
     expect(await page.getPlaceButton().getAttribute(disabledAttribute)).toBe(
       'false'
     );
@@ -172,14 +182,15 @@ describe('Element Selector Basic', async () => {
 
   // FILTERS
   it('Should check if the fitting is changed', async () => {
-    await browser.driver.sleep(sleepTime);
     await page.getFittingsFilter().click();
+    await browser.driver.sleep(sleepTime);
 
     const previousSelectedElement = await page
       .getFittingsFilter()
       .getAttribute(valueAttribute);
 
     await page.selectItem(1);
+    await browser.driver.sleep(sleepTime);
 
     const currentSelectedElement = await page
       .getFittingsFilter()
@@ -194,6 +205,7 @@ describe('Element Selector Basic', async () => {
       .actions()
       .mouseMove(page.getDiameterSign().first())
       .perform();
+    await browser.driver.sleep(sleepTime);
 
     expect(
       await page
@@ -206,10 +218,18 @@ describe('Element Selector Basic', async () => {
   // LOADING SCREEN
   it('Should check if the loading screen appears on the tree view and SP', async () => {
     await page.getFittingsFilter().click();
+    await browser.driver.sleep(sleepTime);
+
     await page.selectItem(1);
+    await browser.driver.sleep(sleepTime);
+
     expect(await browser.isElementPresent(page.getLoadingScreenOnTreeView()));
     await browser.refresh();
+    await browser.driver.sleep(sleepTime);
+
     await page.selectFirstItemOfEveryPickbox();
+    await browser.driver.sleep(sleepTime);
+
     expect(
       await browser.isElementPresent(
         page.getLoadingScreenOnSelectableProperties()
