@@ -1,9 +1,12 @@
-import { element, by } from 'protractor';
+import { element, by, browser } from 'protractor';
 import { Common } from '../utils/common.util';
 import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
+import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
+import { protractor } from 'protractor/built/ptor';
 
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 const common = new Common();
+const browserWaitHelper = new BrowserWaitHelper();
 
 export class SystemLevelTables {
     systemLevelTableHeader = element(by.id("system-level-tables-title-bar"));
@@ -18,7 +21,7 @@ export class SystemLevelTables {
     systemLevelTableRows = element.all(by.css("div[class='scroll-box'] div[class='align-items-center']"));
     costTypesRowHeader = element(by.id("Cost Types"));
     costTypeTableSubmenu = element(by.id("table-name-cost"));
-    wBSRowHeader = element(by.id("Work Breakdown Structures (WBS)"));
+    wbsRowHeader = element(by.id("Work Breakdown Structures (WBS)"));
     unitsRowHeader = element(by.id("Units"));
     formulasRowHeader = element(by.id("not-in-scope-Formulas"));
     laborDefinitionAndRatesRowHeader = element(by.id("not-in-scope-Labor Definition and Rates"));
@@ -33,9 +36,23 @@ export class SystemLevelTables {
     wbsMoreButton = element.all(by.id("wbs-more-menu"));
     wbsMoreMenu = element.all(by.id("wbs-more-menuList"));
     wbsMoreMenuListItems = element.all(by.id("wbs-more-menuList")).last().all(by.css("li a"));
-    // wbsMoreMenuListItems = element.all(by.css("ul[id='wbs-more-menuList'] li a[id*='bsdropdown-noroute-item']"))
+    // wbsMoreMenuTableSharingOption = element.all(by.css("ul[id='wbs-more-menuList'] li a[id*='bsdropdown-noroute-item']"))
     wbsMoreMenuTableSharingOption = element.all(by.css("a[id*='WBS Table Sharing']"));
-    
+    wbsMoreMenuTableDeleteOption = element.all(by.id("bsdropdown-noroute-item-Delete"));
+    confirmationDialogBox = element(by.id("dialog-wbsTypeDeleteConfirmModal"));
+    dialogBoxTitle = element(by.id("title-wbsTypeDeleteConfirmModal"));
+    dialogBoxCantDelete = element(by.id("dialog-wbsTypeCantDeleteModal"));
+    dialogBoxDescription = element(by.id("paragraphs-wbsTypeDeleteConfirmModal"));
+    typeDeleteLabel = element(by.id("label-wbsTypeDeleteConfirmModal"));
+    deleteButton = element(by.id("ok-wbsTypeDeleteConfirmModalButton"));
+    cancelButton = element(by.id("cancel-wbsTypeDeleteConfirmModalButton"));
+    deleteInputText = element(by.id("logic-wbsTypeDeleteConfirmModal"));
+    cannotDeletemodal = element(by.id("dialog-wbsTypeCantDeleteModal"));
+    cannotDeletemodalHeader = element(by.id("title-wbsTypeCantDeleteModal"));
+    cannotDeletemodalDescription = element(by.id("paragraphs-wbsTypeCantDeleteModal"));
+    cannotDeletemodalOkButton = element(by.id("ok-wbsTypeCantDeleteModalButton"));
+
+
     //Method to verify the UX of system level table rows
     verifyUXOfSystemLevelTableRow(rowItem, rowItemIcon, expectedRowText): void {
         rowItem.getText().then((text) => {
@@ -69,7 +86,7 @@ export class SystemLevelTables {
         this.verifyUXOfSystemLevelTableColumn(this.lastModifiedColumn, jsonSystemLevelTable.systemLevelTableComponents.columnModified);
         this.verifyUXOfSystemLevelTableColumn(this.statusColumn, jsonSystemLevelTable.systemLevelTableComponents.columnStatus);
         this.verifyUXOfSystemLevelTableRow(this.costTypesRowHeader, this.expandCollapseIcon.first(), jsonSystemLevelTable.systemLevelTableComponents.costTypesText);
-        this.verifyUXOfSystemLevelTableRow(this.wBSRowHeader, this.expandCollapseIcon.get(1), jsonSystemLevelTable.systemLevelTableComponents.wBSText);
+        this.verifyUXOfSystemLevelTableRow(this.wbsRowHeader, this.expandCollapseIcon.get(1), jsonSystemLevelTable.systemLevelTableComponents.wBSText);
         this.verifyUXOfSystemLevelTableRow(this.unitsRowHeader, this.expandCollapseIcon.get(2), jsonSystemLevelTable.systemLevelTableComponents.unitsText);
     }
 
@@ -91,8 +108,8 @@ export class SystemLevelTables {
         })
     }
 
-     //Method to retrive list of WBS tables displayed under WBS section of system level tables
-     async retrieveListOfAvailableWBSTables(): Promise<any> {
+    //Method to retrive list of WBS tables displayed under WBS section of system level tables
+    async retrieveListOfAvailableWBSTables(): Promise<any> {
         const arr = [];
         await this.wbsTableNames.each((wbsTableName) => {
             common.mouseMove(wbsTableName);
@@ -103,5 +120,52 @@ export class SystemLevelTables {
             })
         })
         return MyGlobals.availableWBSTablesList;
+    }
+
+    //Method to retrieve WBS count before creation of new WBS
+    async retrieveWBSTileCountBeforeCreationDeletion(): Promise<number> {
+        await common.retrieveCount(this.wbsTableNames);
+        MyGlobals.wbsTileCountBeforeCreationDeletion = MyGlobals.retrievedCount;
+        return MyGlobals.wbsTileCountBeforeCreationDeletion;
+    }
+
+    //Method to retrieve WBS count after creation of new WBS
+    async retrieveWBSTileCountAfterCreationDeletion(): Promise<number> {
+        await common.retrieveCount(this.wbsTableNames);
+        MyGlobals.wbsTileCountAfterCreationDeletion = MyGlobals.retrievedCount;
+        return MyGlobals.wbsTileCountAfterCreationDeletion;
+    }
+ 
+
+       //Method to delete all the existing cost llibraries
+       deleteExistingWbs(): any {
+        this.wbsTableNames.count().then((tileCount) => {
+            if (tileCount > 0) {
+                for (let i = tileCount; i > 0; i--) {
+                    common.mouseMove(this.wbsMoreButton.get(0));
+                    this.wbsMoreButton.get(0).click().then(()=>{
+                        this.wbsMoreMenuTableDeleteOption.first().click();
+                        browser.driver.switchTo().activeElement().sendKeys(jsonSystemLevelTable.inputText.Delete);
+                        this.deleteButton.click();
+                        browser.sleep(5000);
+                    })
+                }
+            }
+        });
+    }
+
+    //Method to delete an associated WBS
+    deleteAssociatedWBS(): any {
+        this.wbsMoreButton.first().click();
+        this.wbsMoreMenuTableDeleteOption.first().click().then(()=>{
+            browser.driver.switchTo().activeElement().sendKeys(jsonSystemLevelTable.inputText.Delete);
+            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+            browserWaitHelper.waitForElement(this.cannotDeletemodal);
+        })        
+        expect(this.cannotDeletemodal.isDisplayed()).toBeTruthy();
+        expect(this.cannotDeletemodalHeader.getText()).toBe(jsonSystemLevelTable.confirmationDialogBox.expectedcannotDeleteModalHeaderText);
+        expect(this.cannotDeletemodalDescription.getText()).toBe(jsonSystemLevelTable.confirmationDialogBox.expectedcannotDeleteModalDescription);
+        expect(this.cannotDeletemodalOkButton.isEnabled()).toBeTruthy();
+        browser.driver.switchTo().activeElement().click();
     }
 }
