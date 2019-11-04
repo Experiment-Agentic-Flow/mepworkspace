@@ -34,21 +34,25 @@ describe('Element Selector Basic', async () => {
     const numberOfSelectableProperties = await page
       .getSelectableProperties()
       .count();
-    expect(await browser.isElementPresent(page.getDisciplineFilter())).toEqual(
+    expect(
+      await browser.isElementPresent(await page.getDisciplineFilter())
+    ).toEqual(true);
+    expect(
+      await browser.isElementPresent(await page.getFittingsFilter())
+    ).toEqual(true);
+    expect(await browser.isElementPresent(await page.getTreeView())).toEqual(
       true
     );
-    expect(await browser.isElementPresent(page.getFittingsFilter())).toEqual(
-      true
-    );
-    expect(await browser.isElementPresent(page.getTreeView())).toEqual(true);
     for (index = 0; index < numberOfSelectableProperties; index++) {
       expect(
-        await browser.isElementPresent(page.getSelectablePropertiesById(index))
+        await browser.isElementPresent(
+          await page.getSelectablePropertiesById(index)
+        )
       ).toEqual(true);
     }
-    expect(await browser.isElementPresent(page.getOkCancelButtons())).toEqual(
-      true
-    );
+    expect(
+      await browser.isElementPresent(await page.getOkCancelButtons())
+    ).toEqual(true);
   });
 
   it('Should check the order of the TAB elements', async () => {
@@ -203,7 +207,7 @@ describe('Element Selector Basic', async () => {
   it('Should check if the tooltip is visible on hover', async () => {
     await browser
       .actions()
-      .mouseMove(page.getDiameterSign().first())
+      .mouseMove(await page.getDiameterSign().first())
       .perform();
     await browser.driver.sleep(sleepTime);
 
@@ -223,7 +227,9 @@ describe('Element Selector Basic', async () => {
     await page.selectItem(1);
     await browser.driver.sleep(sleepTime);
 
-    expect(await browser.isElementPresent(page.getLoadingScreenOnTreeView()));
+    expect(
+      await browser.isElementPresent(await page.getLoadingScreenOnTreeView())
+    );
     await browser.refresh();
     await browser.driver.sleep(sleepTime);
 
@@ -232,7 +238,7 @@ describe('Element Selector Basic', async () => {
 
     expect(
       await browser.isElementPresent(
-        page.getLoadingScreenOnSelectableProperties()
+        await page.getLoadingScreenOnSelectableProperties()
       )
     );
   });
