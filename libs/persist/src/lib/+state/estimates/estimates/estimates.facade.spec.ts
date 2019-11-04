@@ -54,7 +54,8 @@ describe('EstimatesFacade', () => {
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: null
+          currency: null,
+      mcaaLaborChosen: false
     });
   });
 
