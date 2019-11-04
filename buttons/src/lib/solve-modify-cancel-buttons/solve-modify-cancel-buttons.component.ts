@@ -32,4 +32,26 @@ export class SolveModifyCancelButtonsComponent implements OnInit {
     this.ternaryButtonTextName = 'Cancel';
   }
 
+  /**
+   * Primary bound method
+   */
+  primaryBoundMethod() {
+    window[this.boundObjectName][this.boundMethodNamePrimaryButton](
+      this.parsedValue
+    );
+  }
+
+  /**
+   * Secondary bound method
+   */
+  secondaryBoundMethod() {
+    window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
+  }
+
+  /**
+   * Ternary bound method
+   */
+  ternaryBoundMethod() {
+    window[this.boundObjectName][this.boundMethodNameTernaryButton]();
+  }
 }
