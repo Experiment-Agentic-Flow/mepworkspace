@@ -108,7 +108,7 @@ describe('Element Selector Basic', async () => {
     await page.sendKeyEvent(protractor.Key.TAB);
     await browser.driver.sleep(sleepTime);
 
-    expect(page.selectSearchBox(3)).toContain(dxStateFocused);
+    expect(await page.selectSearchBox(3)).toContain(dxStateFocused);
 
     await page.sendKeyEvent(protractor.Key.TAB);
     await browser.driver.sleep(sleepTime);

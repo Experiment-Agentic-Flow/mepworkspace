@@ -8,7 +8,7 @@ import { browser, protractor, by, element } from 'protractor';
 describe('Element Selector Advanced', async () => {
   let page: AppPage;
   let index = 0;
-  const defaultTime = 500;
+  const defaultTime = 1000;
   const disabledAttribute = 'ng-reflect-disabled';
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
