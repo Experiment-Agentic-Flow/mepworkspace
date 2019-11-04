@@ -24,7 +24,8 @@ describe('Estimates Reducer', () => {
         priceUpdateAvailable: null,
         datePriceUpdateAvailable: new Date(),
         physicalDrawings: [],
-        currency: Currency.USD
+        currency: Currency.USD,
+        mcaaLaborChosen: false
       });
   });
 
