@@ -504,6 +504,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.stopPropagation();
     this.isEditing = true;
     this.editIndex = 0;
+    if(this.activeAuditTrail.length > 1) { // Focus on the second cell if this isn't the first takeoff
+      this.tickSheetDataGrid.instance.focus(this.tickSheetDataGrid.instance.getCellElement(this.editIndex, 1));
+    }
   }
 
   onFocusInAction(e: any) {

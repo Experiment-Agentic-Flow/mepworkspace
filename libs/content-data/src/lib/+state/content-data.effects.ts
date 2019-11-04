@@ -6,7 +6,10 @@ import {
   LoadContentData,
   ContentDataLoaded,
   ContentDataLoadError,
-  ContentDataActionTypes
+  ContentDataActionTypes,
+  ClearContentData,
+  LoadItemDetails,
+  ItemDetailsLoaded
 } from './content-data.actions';
 import { map, switchMap, catchError, take } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
@@ -15,16 +18,39 @@ import { of } from 'rxjs';
 export class ContentDataEffects {
   @Effect()
   loadContentData$ = this.actions$.pipe(
-    ofType(ContentDataActionTypes.LoadContentData),
-    map((action: LoadContentData) => action),
+    ofType<LoadContentData | ClearContentData>(
+      ContentDataActionTypes.LoadContentData,
+      ContentDataActionTypes.ClearContentData
+    ),
     switchMap(action =>
-      this.contentDataService.getContentData(action.payload).pipe(
-        take(1),
-        map(data => {
-          return new ContentDataLoaded(data);
-        }),
-        catchError(error => of(new ContentDataLoadError(error)))
-      )
+      action.type === ContentDataActionTypes.ClearContentData
+        ? of()
+        : this.contentDataService.getContentData(action.payload).pipe(
+            take(1),
+            map(data => {
+              return new ContentDataLoaded(data);
+            }),
+            catchError(error => of(new ContentDataLoadError(error)))
+          )
+    )
+  );
+
+  @Effect()
+  loadItemDetails$ = this.actions$.pipe(
+    ofType<LoadItemDetails | ClearContentData>(
+      ContentDataActionTypes.LoadItemDetails,
+      ContentDataActionTypes.ClearContentData
+    ),
+    switchMap(action =>
+      action.type === ContentDataActionTypes.ClearContentData
+        ? of()
+        : this.contentDataService.getItemDetails(action.payload).pipe(
+            take(1),
+            map(data => {
+              return new ItemDetailsLoaded(data);
+            }),
+            catchError(error => of(new ContentDataLoadError(error)))
+          )
     )
   );
 

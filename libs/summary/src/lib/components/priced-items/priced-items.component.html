@@ -47,7 +47,7 @@
           </dxi-group-item>
 
           <dxi-group-item column="totalLabor" summaryType="sum" displayFormat="{0}"
-            [customizeText]="formatLaborSummaryTotal" [showInGroupFooter]="false" [alignByColumn]="true">
+          [customizeText]="formatLaborSummaryTotal" [showInGroupFooter]="false" [alignByColumn]="true">
           </dxi-group-item>
 
           <dxi-group-item summaryType="custom" name="itemTypeSummary"></dxi-group-item>
@@ -95,8 +95,8 @@
         </dxi-column>
 
         <dxi-column dataField="vendor" headerCellTemplate="defaultHeaderCell" groupCellTemplate="groupedHeaderCell"
-          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async"
-          [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCell">
+          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async"
+          [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCellNoBold">
           <dxo-lookup [dataSource]="vendorList" displayExpr="vendor" valueExpr="vendor">
           </dxo-lookup>
         </dxi-column>
@@ -162,22 +162,27 @@
         </div>
 
         <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">
-          {{'Price ({:$})' | localeAwareFormatter}}</div>
+          Price ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'discountMultiplierHeader'" [attr.data-test-header]="cell.column.dataField">
           Discount<br>Multiplier</div>
 
         <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-          Net<br>{{'Price ({:$})' | localeAwareFormatter}}</div>
+          Net<br>Price ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">Labor<br>(hrs)
         </div>
 
         <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-          Total<br>{{'Price ({:$})' | localeAwareFormatter}}</div>
+          Total<br>Price ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>Labor
           (hrs)
+        </div>
+
+        <div *dxTemplate="let cell of 'defaultCellNoBold'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField">
+          {{cell.text}}
         </div>
 
         <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
@@ -248,7 +253,7 @@
               Summary Material
             </div>
             <div class="total-value" data-test="total-material">
-              {{ '{0:$}' | localeAwareFormatter:(totalMaterialCost$ | async) }}
+              {{ (totalMaterialCost$ | async) | currency: (currency$ | async) }}
             </div>
           </div>
         </div>

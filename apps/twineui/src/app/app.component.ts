@@ -87,9 +87,16 @@ export class AppComponent implements OnInit {
     }
   }
 
-  OnKeyExpandCollapse(event: KeyboardEvent) {
+  onKeyExpandCollapse(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.clickMenuExpandCollapse();
+    }
+  }
+
+  onKeyMenu(event: KeyboardEvent, menuText: string, menuLink: string) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.clickMenu(menuText);
+      this.router.navigate([menuLink]);
     }
   }
 
