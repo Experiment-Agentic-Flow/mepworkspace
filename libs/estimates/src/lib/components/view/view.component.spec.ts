@@ -260,7 +260,8 @@ describe('ViewComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborChosen: true
     };
     const index = 1;
 

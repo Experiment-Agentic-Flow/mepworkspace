@@ -6,6 +6,7 @@ import { AuthState, AuthFacade } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
+import { Router } from '@angular/router';
 
 describe('EulaComponent', () => {
   let component: EulaComponent;
@@ -27,6 +28,10 @@ describe('EulaComponent', () => {
     logout() {}
   }
 
+  const routerStub: Router = <any>{
+    navigate: () => { }
+  }
+
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(authState); }, dispatch() { } };
     TestBed.configureTestingModule({
@@ -35,7 +40,8 @@ describe('EulaComponent', () => {
       providers: [
         { provide: CookieService, useFactory: () => cookieStub },
         { provide: Store, useFactory: () => storeStub },
-        { provide: AuthFacade, useFactory: () => authStub}
+        { provide: AuthFacade, useFactory: () => authStub },
+        { provide: Router, useValue: routerStub }
       ]
     })
     .compileComponents();
