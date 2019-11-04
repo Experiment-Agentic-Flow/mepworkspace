@@ -1,18 +1,12 @@
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
-import { CloseoutFacade, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, EstimatesFacade, Currency } from '@hcworkspace/persist';
+import { CloseoutFacade, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, EstimatesFacade, Currency, SubContractorGroup } from '@hcworkspace/persist';
 import { ActivatedRoute } from '@angular/router';
-import { LaborComponent } from '../../components/labor/labor.component';
-import { MockComponent } from 'ng-mocks';
-import { EquipmenttabComponent } from '../../components/equipmenttab/equipmenttab.component';
-import { GetabComponent } from '../../components/getab/getab.component';
-import { SubgrouplistComponent } from '../../components/subgrouplist/subgrouplist.component';
-import { FinalmasterComponent } from '../../components/finalmaster/finalmaster.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Router } from '@angular/router';
-import { Directive, Input } from '@angular/core';
-import { of } from 'rxjs';
+import { Directive, Input, Component } from '@angular/core';
+import { of, Observable } from 'rxjs';
 import * as helper from '@angular/common';
 
 @Directive({
@@ -22,6 +16,33 @@ import * as helper from '@angular/common';
 class RouterLinkTestDoubleDirective {
   @Input() routerLink;
 }
+
+ @Component({ template: '', selector: 'mep-labor' })
+  class LaborMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+  }
+
+  @Component({ template: '', selector: 'mep-equipmenttab' })
+  class EquipmentMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+  }
+
+  @Component({ template: '', selector: 'mep-getab' })
+  class GetabMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+  }
+
+  @Component({ template: '', selector: 'mep-subgrouplist' })
+  class SubgrouplistMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+    @Input() subContractorGroups: SubContractorGroup[];
+  }
+
+  @Component({ template: '', selector: 'mep-finalmaster' })
+  class FinalmasterMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+  }
+
 describe('CloseoutComponent', () => {
 
   let component: CloseoutComponent;
@@ -67,11 +88,11 @@ describe('CloseoutComponent', () => {
       imports: [DevextremeTestDoublesModule],
       declarations: [
         CloseoutComponent,
-        MockComponent(LaborComponent),
-        MockComponent(EquipmenttabComponent),
-        MockComponent(GetabComponent),
-        MockComponent(SubgrouplistComponent),
-        MockComponent(FinalmasterComponent),
+        LaborMockComponent,
+        EquipmentMockComponent,
+        GetabMockComponent,
+        SubgrouplistMockComponent,
+        FinalmasterMockComponent,
         RouterLinkTestDoubleDirective
       ],
       providers: [
