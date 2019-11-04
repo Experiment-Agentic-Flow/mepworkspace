@@ -7,11 +7,11 @@ import { Component, OnInit, Input } from '@angular/core';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
-  selector: 'app-solve-modify-cancel-buttons',
-  templateUrl: './solve-modify-cancel-buttons.component.html',
-  styleUrls: ['./solve-modify-cancel-buttons.component.scss']
+  selector: 'app-connect-modify-cancel-buttons',
+  templateUrl: './connect-modify-cancel-buttons.component.html',
+  styleUrls: ['./connect-modify-cancel-buttons.component.scss']
 })
-export class SolveModifyCancelButtonsComponent implements OnInit {
+export class ConnectModifyCancelButtonsComponent implements OnInit {
   @Input() primaryButtonTextName: string;
   @Input() secondaryButtonTextName: string;
   @Input() ternaryButtonTextName: string;
@@ -27,7 +27,7 @@ export class SolveModifyCancelButtonsComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    this.primaryButtonTextName = 'Solve';
+    this.primaryButtonTextName = 'Connect';
     this.secondaryButtonTextName = 'Modify';
     this.ternaryButtonTextName = 'Cancel';
   }
