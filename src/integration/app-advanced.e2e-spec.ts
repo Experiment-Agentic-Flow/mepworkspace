@@ -594,10 +594,10 @@ describe('Element Selector Advanced', async () => {
 
   it('Check if filtering is working properly on tree', async () => {
     await page.getFittingsFilter().click();
-    await browser.driver.sleep(defaultTime);
+    await browser.driver.sleep(2 * defaultTime);
 
     await page.selectItem(2);
-    await browser.driver.sleep(defaultTime);
+    await browser.driver.sleep(2 * defaultTime);
 
     await page
       .getSearchBox()
