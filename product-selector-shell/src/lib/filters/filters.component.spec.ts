@@ -393,10 +393,16 @@ describe('FiltersComponent', () => {
         { value: '120', sortingValue: 132 },
         { value: '70', sortingValue: 82 },
         1
-      ]
+      ],
+      [
+        { value: '120', sortingValue: null },
+        { value: '70', sortingValue: 82 },
+        1
+      ],
+      [null, { value: '70', sortingValue: 82 }, 1]
     )
     .it(
-      'test selected category value changed event',
+      'test select diameter value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
           () => {}
