@@ -1,7 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
-import { UnitsFacade } from '@hcworkspace/twine-persist';
 import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 
 @Component({
@@ -10,18 +8,18 @@ import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.serv
   styleUrls: ['./units-row-expanded.component.scss']
 })
 export class UnitsRowExpandedComponent implements OnInit {
-  @Input('unit') unit:EditingUnitRow;
+  @Input('unit') unit: EditingUnitRow;
   @Input('isDisabled') isDisabled: boolean;
 
-  @Input('unitSystemId') set setUnitSystemId(value:string){
-    if(value){
+  @Input('unitSystemId') set setUnitSystemId(value: string) {
+    if (value) {
       this.unitSystemId = value;
       this.loadUnitsByUnitSystemAndUnitType();
     }
   }
 
-  @Input('unitTypeId') set setUnitTypeId(value:string){
-    if(value){
+  @Input('unitTypeId') set setUnitTypeId(value: string) {
+    if (value) {
       this.unitTypeId = value;
       this.loadUnitsByUnitType();
       this.loadUnitsByUnitSystemAndUnitType();
@@ -32,39 +30,45 @@ export class UnitsRowExpandedComponent implements OnInit {
 
   defaultConversionUnits: UnitVM[] = [];
   targetUnits: UnitVM[] = [];
-  unitSystemId:string;
-  unitTypeId:string;
+  unitSystemId: string;
+  unitTypeId: string;
 
-  constructor(private unitsFacade: UnitsFacade, private unitService: UnitService) { }
+  constructor(private unitService: UnitService) {}
 
   ngOnInit() {
+    if (!this.unit.sourceValueLogic.value) {
+      this.unit.sourceValueLogic.value = '1';
+    }
+    if (!this.unit.targetValueLogic.value) {
+      this.unit.targetValueLogic.value = '1';
+    }
   }
 
   loadUnitsByUnitSystemAndUnitType() {
     if (this.unitSystemId && this.unitTypeId) {
-      this.unitService
-        .getOppositeUnitSystemUnits(this.unitSystemId, this.unitTypeId)
-        .subscribe(result => {
-          this.defaultConversionUnits = result.map(dto => {
+      this.unitService.getOppositeUnitSystemUnits(this.unitSystemId, this.unitTypeId).subscribe(result => {
+        this.defaultConversionUnits = result
+          .filter(u => u.id !== this.unit.unit.id)
+          .map(dto => {
             const units = new UnitVM();
             units.loadFromDto(dto);
             return units;
           });
-        });
+      });
     }
   }
 
   loadUnitsByUnitType() {
     if (this.unitTypeId) {
-      this.unitService
-        .getUnitsByUnitType(this.unitTypeId)
-        .subscribe(result => {
-          this.targetUnits = result.map(dto => {
+      this.unitService.getUnitsByUnitType(this.unitTypeId).subscribe(result => {
+        this.targetUnits = result
+          .filter(u => u.id !== this.unit.unit.id)
+          .map(dto => {
             const units = new UnitVM();
             units.loadFromDto(dto);
             return units;
           });
-        });
+      });
     }
   }
 
@@ -80,5 +84,11 @@ export class UnitsRowExpandedComponent implements OnInit {
   onSetTargetUnit(targetUnitId: string) {
     this.unit.targetUnitID = targetUnitId;
     this.onFieldChanges.emit();
+  }
+
+  numericWithDecimalOnly(event): boolean {
+    let patt = /^([0-9.])$/;
+    let result = patt.test(event.key);
+    return result;
   }
 }
