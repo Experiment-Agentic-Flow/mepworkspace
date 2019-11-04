@@ -13,7 +13,6 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 
 import { AppComponent } from './app.component';
-import { SolutionService } from 'libs/ns/node-solver-shell/src/lib/solution-service/solution-service.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -25,9 +24,7 @@ import { SolutionService } from 'libs/ns/node-solver-shell/src/lib/solution-serv
     StoreModule.forRoot({}),
     StoreDevtoolsModule.instrument({ name: 'Node Solver', maxAge: 50 }),
   ],
-  providers: [
-    SolutionService
-  ],
+  providers: [],
   bootstrap: [AppComponent]
 })
 export class AppModule {}
