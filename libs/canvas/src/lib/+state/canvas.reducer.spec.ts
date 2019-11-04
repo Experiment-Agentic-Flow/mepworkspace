@@ -1,5 +1,5 @@
 import { CanvasLoaded } from './canvas.actions';
-import { CanvasState, Entity, initialState, reducer } from './canvas.reducer';
+import { CanvasState, Entity, initialCanvasState, canvasReducer } from './canvas.reducer';
 
 describe('Canvas Reducer', () => {
   const getCanvasId = it => it['id'];
@@ -16,7 +16,7 @@ describe('Canvas Reducer', () => {
     it('should return set the list of known Canvas', () => {
       const canvass = [createCanvas('PRODUCT-AAA'), createCanvas('PRODUCT-zzz')];
       const action = new CanvasLoaded(canvass);
-      const result: CanvasState = reducer(initialState, action);
+      const result: CanvasState = canvasReducer(initialCanvasState, action);
       const selId: string = getCanvasId(result.list[1]);
 
       expect(result.loaded).toBe(true);
@@ -28,9 +28,9 @@ describe('Canvas Reducer', () => {
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as any;
-      const result = reducer(initialState, action);
+      const result = canvasReducer(initialCanvasState, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toBe(initialCanvasState);
     });
   });
 });

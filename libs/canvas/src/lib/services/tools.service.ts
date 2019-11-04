@@ -1,6 +1,5 @@
-import { Injectable, Inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY} from '../models/canvasCommand';
-import { Observable ,  of } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { HELP_MESSAGE } from '../models/canvasHelpMessage';
 import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';

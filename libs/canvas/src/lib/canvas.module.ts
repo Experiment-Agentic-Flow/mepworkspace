@@ -29,6 +29,7 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import * as fromCanvas from './+state/canvas.reducer';
 import { CanvasEffects } from './+state/canvas.effects';
+import { ToolsService } from './services/tools.service';
 
 @NgModule({
   imports: [
@@ -43,8 +44,8 @@ import { CanvasEffects } from './+state/canvas.effects';
     DxDropDownBoxModule,
     DxTreeViewModule,
     DxTooltipModule,
-    StoreModule.forFeature(fromCanvas.CANVAS_FEATURE_KEY, fromCanvas.reducer),
-    EffectsModule.forFeature([CanvasEffects])
+  //  StoreModule.forFeature(fromCanvas.CANVAS_FEATURE_KEY, fromCanvas.canvasReducer)
+  //  EffectsModule.forFeature([CanvasEffects])
   ],
   declarations: [
     CanvasComponent,
@@ -75,6 +76,9 @@ import { CanvasEffects } from './+state/canvas.effects';
     FilterTakeoffComponent,
     NotificationPanelComponent,
     SvgObjectsComponent
+  ],
+  providers:[
+    ToolsService
   ]
 })
 export class CanvasModule {}
