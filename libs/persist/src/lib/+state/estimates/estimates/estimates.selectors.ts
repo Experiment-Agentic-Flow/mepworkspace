@@ -76,11 +76,11 @@ const getEstimateLaborChangeSaving = createSelector(
 );
 
 const getCurrency = createSelector(
-  getAllEstimates,
-  getSelectedId,
-  (estimates: Estimate[], id: string) => {
-    const selectedEstimate = estimates.find(est => est['id'] === id);
-    return selectedEstimate.currency;
+  getSelectedEstimate,
+  getLoaded,
+  (estimate: Estimate, isLoaded) => {
+    const selectedEstimateCurrency = isLoaded ? estimate.currency : undefined;
+    return selectedEstimateCurrency;
   }
 );
 
