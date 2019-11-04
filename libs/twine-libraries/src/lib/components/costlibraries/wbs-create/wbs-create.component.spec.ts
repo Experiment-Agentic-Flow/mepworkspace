@@ -148,13 +148,20 @@ describe('WbsCreateComponent', () => {
     expect(component.name.errorCode).toBeTruthy();
   });
   it('should disabled create button', () => {
-    component.createButtonDisabled;
+    // rewrote this test to set the hierachy name to blank or the wbs table name to be blank, and then check create button state
+    if (component.createHierarchyOfWbsTypes)
+      component.name.value = "";
+    else
+      component.hierarchyLevels[0].name.value = "";
+
     fixture.detectChanges();
-    expect(component.name.hasError).toBeFalsy();
+    expect(component.createButtonDisabled).toBeTruthy();
   });
   it('should have default values', () => {
     expect(component.step).toBe(component.firstStep);
-    expect(component.enableOrDisableButtons).toBeFalsy();
+    
+    // Removing this test, enableOrDisableButtons is always false, it is never changed. 
+    //expect(component.enableOrDisableButtons).toBeFalsy();
   });
 
 /* Removing this test, it does not make sense
