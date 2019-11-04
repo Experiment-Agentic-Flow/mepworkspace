@@ -66,13 +66,11 @@ export class EditingUnitRow {
   unitTypeId: string;
   unitSystemId: string;
   defaultConversionUnitID: string;
-  targetUnitID: string
+  targetUnitID: string;
   unitInput: TextInputComponent;
   isExpanded: boolean = false;
   isRowSelected: boolean;
   isDuplicated: boolean;
-  dirty: boolean = false;
-  isCreateSave: boolean = false;
   sourceUnitLogic: TextInputLogic = new TextInputLogic();
 
   get unitText(): string {
@@ -93,7 +91,7 @@ export class EditingUnitRow {
     if (this.aliasesLogic.hasValue) {
       return this.aliasesLogic.value.trim();
     }
-    return ''
+    return '';
   }
 
   get sourceValue(): string {
@@ -115,7 +113,13 @@ export class EditingUnitRow {
   }
 
   get unitHasError(): boolean {
-    return this.unitLogic.hasError || this.nameLogic.hasError || this.aliasesLogic.hasError || this.sourceValueLogic.hasError || this.targetValueLogic.hasError;
+    return (
+      this.unitLogic.hasError ||
+      this.nameLogic.hasError ||
+      this.aliasesLogic.hasError ||
+      this.sourceValueLogic.hasError ||
+      this.targetValueLogic.hasError
+    );
   }
 
   static fromUnitVM(unit: UnitVM): EditingUnitRow {
@@ -162,7 +166,7 @@ export class EditingUnitRow {
     }
   }
 
-  static splitString: string = ",";
+  static splitString: string = ',';
 
   static splitAlias(aliases: string): string[] {
     if (aliases) {
