@@ -4,21 +4,21 @@
 
 // import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-// import { SolveModifyCancelButtonsComponent } from './solve-modify-cancel-buttons.component';
+// import { ConnectModifyCancelButtonsComponent } from './solve-modify-cancel-buttons.component';
 
-// describe('SolveModifyCancelButtonsComponent', () => {
-//   let component: SolveModifyCancelButtonsComponent;
-//   let fixture: ComponentFixture<SolveModifyCancelButtonsComponent>;
+// describe('ConnectModifyCancelButtonsComponent', () => {
+//   let component: ConnectModifyCancelButtonsComponent;
+//   let fixture: ComponentFixture<ConnectModifyCancelButtonsComponent>;
 
 //   beforeEach(async(() => {
 //     TestBed.configureTestingModule({
-//       declarations: [ SolveModifyCancelButtonsComponent ]
+//       declarations: [ ConnectModifyCancelButtonsComponent ]
 //     })
 //     .compileComponents();
 //   }));
 
 //   beforeEach(() => {
-//     fixture = TestBed.createComponent(SolveModifyCancelButtonsComponent);
+//     fixture = TestBed.createComponent(ConnectModifyCancelButtonsComponent);
 //     component = fixture.componentInstance;
 //     fixture.detectChanges();
 //   });
