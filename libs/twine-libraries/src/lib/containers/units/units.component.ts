@@ -7,9 +7,8 @@ import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.comp
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
-import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
-import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto'; import { TwineCommon } from '../../utils/common/common';
+;
 
 @Component({
   selector: 'hcworkspace-units',
@@ -35,13 +34,6 @@ export class UnitsComponent implements OnInit {
       this.setUpUnits([...results]);
     });
 
-    this.unitsFacade.loadAllUnits();
-
-    // this.unitsFacade.createdId$.subscribe(createdId => {
-    //   if (createdId) {
-    //     this.allUnits.map(au => (au.unit.id = createdId.toString()));
-    //   }
-    // });
     this.setBreadcrumbs('UNITS TABLE');
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
@@ -68,6 +60,7 @@ export class UnitsComponent implements OnInit {
       }
     });
 
+    this.unitsFacade.loadAllUnits();
     this.unitTypesFacade.loadAllUnitTypes();
     this.unitSystemsFacade.loadAllUnitSystems();
   }
@@ -90,7 +83,7 @@ export class UnitsComponent implements OnInit {
         if (unitRow.unitInput) {
           unitRow.unitInput.input.nativeElement.focus();
         }
-      });
+      }, 0);
     }
   }
 
@@ -115,7 +108,6 @@ export class UnitsComponent implements OnInit {
 
           if (unit) {
             eu.unit.loadFromDto(unit);
-            eu.applyVMChanges();
             units.remove(unit);
           }
           else {
@@ -128,8 +120,6 @@ export class UnitsComponent implements OnInit {
             let unit = this.allUnits.find(eu => eu.unitText === u.unit);
             if (unit) {
               unit.unit.loadFromDto(u);
-              unit.applyVMChanges();
-              unit.isCreateSave = false;
             }
             else {
               let unitVM = new UnitVM();
@@ -156,5 +146,9 @@ export class UnitsComponent implements OnInit {
     else {
       this.allUnits = []
     }
+  }
+
+  onUnitsScroll(event: Event) {
+    TwineCommon.hideDropdownOnScroll();
   }
 }
