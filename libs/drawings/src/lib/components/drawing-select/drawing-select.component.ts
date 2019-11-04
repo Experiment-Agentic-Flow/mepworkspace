@@ -96,12 +96,11 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   savePhysicalDrawings(physicalDrawings) {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
       const updatedEstimate = { ...estimate, physicalDrawings: physicalDrawings };
-      console.log(updatedEstimate);
       this.stateService.saveEstimate(updatedEstimate);
     });
   }
 
-  cancelPhysicalDrawings() {
+  closePhysicalDrawings() {
     this.showManageDrawings$.next(false);
   }
 

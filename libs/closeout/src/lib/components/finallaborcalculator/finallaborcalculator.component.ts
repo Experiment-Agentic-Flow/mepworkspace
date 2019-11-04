@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { LaborPricingModel } from '@hcworkspace/persist';
+import { LaborPricingModel, LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-finallaborcalculator',
@@ -9,18 +9,18 @@ import { LaborPricingModel } from '@hcworkspace/persist';
 export class FinallaborcalculatorComponent implements OnInit {
   @Input() laborPricingModel: LaborPricingModel;
   @Output() laborChanged: EventEmitter<LaborPricingModel> = new EventEmitter();
-  
-  constructor() { }
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
 
-  ngOnInit() {
-  }
-  
-  onDataChange(e){
+  constructor(private licenseFacade: LicenseFacade) {}
+
+  ngOnInit() {}
+
+  onDataChange(e) {
     this.laborChanged.emit(this.laborPricingModel);
   }
 
   onFocusInAction(e: any) {
-    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    const inputEl = e.element.querySelector('.dx-texteditor-input');
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
   }
