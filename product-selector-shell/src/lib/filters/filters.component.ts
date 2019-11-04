@@ -42,9 +42,8 @@ export class FiltersComponent implements OnInit {
 
   currentEvent: DOMTokenList;
   dropdownContent: DOMTokenList;
-  currentCategory: FilterItem;
-  currentManufacturer: FilterItem;
-  currentDiameter: FilterItem;
+  currentCategory: string;
+  currentDiameter: Value;
   currentManufacturers = new Array<string>();
 
   searchModeOption = 'contains';
@@ -98,6 +97,9 @@ export class FiltersComponent implements OnInit {
    */
   selectCategory(event: any) {
     if (event.value !== event.previousValue) {
+      this.currentCategory = event.value;
+      this.currentManufacturers = null;
+      this.currentDiameter = null;
       this.filtersStore.dispatch(
         fromPSShellAction.changeCategory({
           newCategory: event.value
@@ -111,6 +113,8 @@ export class FiltersComponent implements OnInit {
    */
   selectManufacturers(event: any) {
     if (event.value !== event.previousValue) {
+      this.currentManufacturers = event.value;
+      this.currentDiameter = null;
       this.filtersStore.dispatch(
         fromPSShellAction.changeManufacturers({
           newManufacturers: event.value
@@ -125,13 +129,17 @@ export class FiltersComponent implements OnInit {
   selectDiameter(event: any) {
     if (
       !!event.previousValue &&
+      !!event.value &&
       event.value.value === event.previousValue.value
     ) {
       return;
     }
-    const newDiameter = event.value.sortingValue
+    this.currentDiameter = event.value;
+    const newDiameter = event.value
       ? event.value.sortingValue
-      : event.value.value;
+        ? event.value.sortingValue
+        : event.value.value
+      : null;
     this.filtersStore.dispatch(
       fromPSShellAction.changeDiameter({
         newDiameter
