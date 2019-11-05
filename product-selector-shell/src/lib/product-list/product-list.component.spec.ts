@@ -91,11 +91,11 @@ describe('ProductListComponent', () => {
     spyOn((component as any).filtersStore, 'pipe').and.returnValues(
       of(manufacturers)
     );
-    spyOn(component, 'getEntities');
+    spyOn(component as any, 'getEntities');
     component.ngOnInit();
 
     expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(1);
-    expect(component.getEntities).toHaveBeenCalledTimes(1);
+    expect((component as any).getEntities).toHaveBeenCalledTimes(1);
   });
 
   it('ngOnInit method with pump category', () => {
@@ -103,20 +103,20 @@ describe('ProductListComponent', () => {
     spyOn((component as any).filtersStore, 'pipe').and.returnValues(
       of(manufacturers)
     );
-    spyOn(component, 'getEntities');
+    spyOn(component as any, 'getEntities');
     component.ngOnInit();
 
     expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(1);
-    expect(component.getEntities).toHaveBeenCalledTimes(1);
+    expect((component as any).getEntities).toHaveBeenCalledTimes(1);
   });
 
   it('ngOnInit method with empty manufacturer list', () => {
     UserConfig.category = valvesCategories[0];
     spyOn((component as any).filtersStore, 'pipe').and.returnValue(EMPTY);
-    spyOn(component, 'getEntities');
+    spyOn(component as any, 'getEntities');
     component.ngOnInit();
 
     expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(1);
-    expect(component.getEntities).toHaveBeenCalledTimes(0);
+    expect((component as any).getEntities).toHaveBeenCalledTimes(0);
   });
 });
