@@ -9,7 +9,6 @@ import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcwork
 import { hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { DateutilsService } from '@hcworkspace/utils-common';
-import { By } from '@angular/platform-browser';
 
 describe('NewestimateComponent', () => {
   beforeEach(async(() => {
@@ -290,6 +289,70 @@ describe('NewestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
+  it('should create estimate on Form Submit', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('smokey');
+
+    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+
+    const estimateFacadeStub = TestBed.get(EstimatesFacade);
+    const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+
+    const logsFacadeStub = TestBed.get(LogsFacade);
+    logsFacadeStub.saveLog = () => { }
+
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(newEstimateSpy).toHaveBeenCalled();
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateViewModel.id = '124';
+
+    const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(editstimateSpy).toHaveBeenCalled();
+  });
+
+  it('should set GBP Currency and UK Labour Units when UK Feature Flag is set on Form Submit', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    component.estimateForm = <any> {
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    }
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('smokey');
+
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
+    expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.UKLabour);
+  });
+
+ it('should set USD Currency when UK Feature Flag is not set on Form Submit', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(false);
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
+    expect(component.estimateViewModel.laborUnits).not.toEqual(LaborUnits.UKLabour);
+  });
 
 
   it('should display the correct Save/Create button label when editing/creating an estimate', () => {
@@ -529,8 +592,8 @@ describe('NewestimateComponent', () => {
         const component=fixture.componentInstance;
         fixture.detectChanges();
         const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
-        expect(mcaaExpiredWarning.visible).toBe(true);       
-        
+        expect(mcaaExpiredWarning.visible).toBe(true);
+
       });
 
       it('should NOT show a warning on an existing estimate if MCAA Labor token has expired', () => {
@@ -566,11 +629,11 @@ describe('NewestimateComponent', () => {
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         component.estimateViewModel = new EstimateViewModel("test");
-  
+
         component.ngOnInit();
         expect(component.estimateViewModel.laborUnits).toEqual("MCAA Labor");
       });
-  
+
       it('ngOnInit - should not update the Labor units to MCAA Labor on an existing estimate (with estimate ID)', () => {
         const authFacade: AuthFacade = TestBed.get(AuthFacade);
         authFacade.mcaaAuthDetails$ = of({
@@ -585,11 +648,11 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel = new EstimateViewModel("test");
         component.estimateViewModel.id = "TEST-ID";
         component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
-  
+
         component.ngOnInit();
         expect(component.estimateViewModel.laborUnits).toEqual("Trimble Labor");
       });
-  
+
     });
     describe('MCAA feature flag disabled', () => {
       describe('Existing estimate', () => {        
@@ -825,11 +888,11 @@ describe('NewestimateComponent', () => {
     
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
+           component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } }, itemOption() {} } };
         fixture.detectChanges();
     
-        component.estimateViewModel = new EstimateViewModel('smokey');
-        component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
-    
+        component.estimateViewModel = new EstimateViewModel('smokey');        
+     
         component.onFormSubmit({ preventDefault: function () { } });
     
         expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
@@ -870,4 +933,113 @@ describe('NewestimateComponent', () => {
       });
     });
   });
+
+  describe('UK Labour units' , () => {
+    it('should set the default labour units to "UK Labour" when UK Feature Flag is set on create estimate', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel("test");
+
+      component.ngOnInit();
+      expect(LaborUnits.UKLabour).toEqual(component.estimateViewModel.laborUnits);
+    });
+
+    it('should not show the "UK Labour" as an option when UK feature flag is disabled', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits).not.toContain(LaborUnits.UKLabour);
+    });
+
+    it('should not show Labour Units option for UK license', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any> {
+        instance: {
+          itemOption: jasmine.createSpy('itemOption')
+        }
+      }
+      fixture.detectChanges();
+
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(1);
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("laborUnits", "visible", false);
+    });
+
+    it('should show Labour Units option for US license', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any> {
+        instance: {
+          itemOption: jasmine.createSpy('itemOption')
+        }
+      }
+      fixture.detectChanges();
+
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(0);
+    });
+
+    it('should NOT show a MCAA warning if the user has UK license and MCAA Labor token is expired', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of(<any>{
+        mcaaTokenExpired: true
+      });
+
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any> {
+        instance: {
+          itemOption: jasmine.createSpy('itemOption')
+        }
+      }
+      fixture.detectChanges();
+
+      const emits = [];
+      component.showDisabledMcaaLabor$.subscribe(showMcaaLabor => emits.push(showMcaaLabor));
+      expect(emits[0]).toBeFalsy();
+    });
+
+    it('should show a MCAA warning if MCAA Labor token is expired and the user does not have a UK license', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of(<any>{
+        mcaaTokenExpired: true
+      });
+
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any> {
+        instance: {
+          itemOption: jasmine.createSpy('itemOption')
+        }
+      }
+      fixture.detectChanges();
+
+      const emits = [];
+      component.showDisabledMcaaLabor$.subscribe(showMcaaLabor => emits.push(showMcaaLabor));
+      expect(emits[0]).toBeTruthy();
+    });
+  });
+
 });
