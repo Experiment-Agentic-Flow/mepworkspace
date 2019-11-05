@@ -31,7 +31,13 @@ describe('Auth Effects', () => {
                 uuid: 'abc',
                 email: 'email',
                 name: 'name'
-            }
+            },
+            mcaaAuthDetails: {
+                mcaaToken: undefined,
+                mcaaLinkDate: undefined,
+                mcaaTokenExpired: undefined
+              }
+
         },
         license: {
             productSku: 'sku'
@@ -330,7 +336,45 @@ describe('Auth Effects', () => {
             expect(setMcaaAuthCookieSpy).toHaveBeenCalled();
         });
 
-        it('should return a FailedMcaaAuthentication action if a valid MCAA cookie exists and the MCAALabor feature flag is true, but the authservice.isTokenValid returns false and not isAtLogonCheck', () => {
+        it('should return an ExpireMcaaToken action if no MCAA cookie exists and the MCAALabor feature flag is true, ' +
+                'but the authservice.isTokenValid returns false and there is an existing token in the state', () => {
+
+                    const cookieService = TestBed.get(CookieService);
+                    mockMcaaAuthService.isTokenValid.and.returnValue(of(false));
+
+                    const existingMcaaAuthDetails = {
+                        mcaaToken: "PASSED",
+                        mcaaLinkDate: new Date('01/01/2019'),
+                        mcaaTokenExpired: false
+                    }
+        
+                    const mcaaAuthDetails = {
+                        mcaaToken: "FAILED",
+                        mcaaLinkDate: new Date('02/01/2019'),
+                        mcaaTokenExpired: false
+                    }
+        
+                    cookieService.set = () => { }
+        
+                    const licenseFacade = TestBed.get(LicenseFacade);
+                    licenseFacade.featureMCAALabor$ = of(true);
+                    const isAtLogonCheck = false;        
+        
+                    actions$ = of(new AuthenticateMcaaToken(mcaaAuthDetails, isAtLogonCheck, existingMcaaAuthDetails ));
+                    const emissions = [];
+                    const authEffects = TestBed.get(AuthEffects);            
+                    authEffects.authenticateMcaaToken$.subscribe(x => {
+                        emissions.push(x);
+                    });     
+                    expect(emissions).toEqual([new ExpireMcaaToken(<any>{
+                        mcaaToken: "FAILED",
+                        mcaaLinkDate: new Date('02/01/2019'),
+                        mcaaTokenExpired: true
+                    })]);
+          });
+
+        it('should return a FailedMcaaAuthentication action if no mcaa token exists in state and ' + 
+            'the MCAALabor feature flag is true, but the authservice.isTokenValid returns false and not isAtLogonCheck', () => {
 
             const cookieService = TestBed.get(CookieService);
             mockMcaaAuthService.isTokenValid.and.returnValue(of(false));
@@ -347,13 +391,13 @@ describe('Auth Effects', () => {
             licenseFacade.featureMCAALabor$ = of(true);
             const isAtLogonCheck = false;        
 
-            actions$ = of(new AuthenticateMcaaToken(mcaaAuthDetails, isAtLogonCheck, <any>{test: 'test'}));
+            actions$ = of(new AuthenticateMcaaToken(mcaaAuthDetails, isAtLogonCheck, undefined));
             const emissions = [];
             const authEffects = TestBed.get(AuthEffects);            
             authEffects.authenticateMcaaToken$.subscribe(x => {
                 emissions.push(x);
             });     
-            expect(emissions).toEqual([new FailedMcaaAuthentication(<any>{test: 'test'})]);
+            expect(emissions).toEqual([new FailedMcaaAuthentication()]);
           });
 
           it('should return a SaveMcaaDetails action if a valid MCAA cookie exists and the MCAALabor feature flag is true', () => {

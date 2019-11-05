@@ -115,10 +115,23 @@ export class AuthEffects {
           return new SaveMcaaDetails(mcaaAuthDetailsToSave);
         }
 
-        // Expire the given token regardless of whether logon check is being performed (see HON-2084)
-        mcaaAuthDetailsToSave.mcaaTokenExpired = true;
-        this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
-        return new ExpireMcaaToken(mcaaAuthDetailsToSave);
+        if (isAtLogonCheck) {
+          //Can assume the token has expired
+          mcaaAuthDetailsToSave.mcaaTokenExpired = true;
+          this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
+          return new ExpireMcaaToken(mcaaAuthDetailsToSave);
+        }
+
+        if (existingMcaaAuthDetails && existingMcaaAuthDetails.mcaaToken){
+          // Expire the given token regardless of whether logon check is being performed (see HON-2084)
+          mcaaAuthDetailsToSave.mcaaTokenExpired = true;
+          this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
+          return new ExpireMcaaToken(mcaaAuthDetailsToSave);
+        }
+        else{
+          return new FailedMcaaAuthentication();
+        }
+
       }),
       catchError(_ => {
         // this.toastService.error('An error has occurred during MCAA authentication.');
