@@ -1,13 +1,14 @@
 import { Component, OnInit, OnDestroy} from '@angular/core';
 import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel,  PicklistsFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { takeWhile, map, take, combineLatest } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-detached-ticksheet',
