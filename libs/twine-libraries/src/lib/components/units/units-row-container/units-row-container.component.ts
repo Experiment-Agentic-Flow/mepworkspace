@@ -91,7 +91,7 @@ export class UnitsRowContainerComponent implements OnInit {
 
     this.units.nameLogic.validateKey = () => this.validateNameKey();
     this.units.nameLogic.validateBlur = () => this.validateNameBlur();
-    //this.units.aliasesLogic.validatorKey = () => true;
+
     this.units.aliasesLogic.validateKey = () => this.validateAliasesKey();
     this.units.aliasesLogic.validateBlur = () => this.validateAliasesBlur();
   }
@@ -182,15 +182,6 @@ export class UnitsRowContainerComponent implements OnInit {
         patch.replace('abbreviations', EditingUnitRow.splitAlias(unit.aliases));
       }
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
-
-      var unitsHasErrorArray = this.allUnits.filter(x => x.unitHasError);
-      if (unitsHasErrorArray && unitsHasErrorArray.length > 0) {
-        unitsHasErrorArray.forEach(element => {
-          if (element.unitLogic.errorCode == 'FieldDataError_UnitAlreadyExists') {
-            element.unitLogic.errorCode = '';
-          }
-        });
-      }
     }
   }
 
@@ -272,7 +263,7 @@ export class UnitsRowContainerComponent implements OnInit {
         return false;
       }
 
-      const res = alias.isAlphaNumericWithSpace1();
+      const res = alias.isAlphaNumericWithNoSpaceUnit();
       if (res) {
         this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecial';
         return false;
@@ -289,7 +280,17 @@ export class UnitsRowContainerComponent implements OnInit {
     }
 
     if (this.units.aliasesLogic.hasValue && this.units.aliasesLogic.hasChanges) {
-      let aliasesList = [...new Set(this.units.aliases.split(',').filter(e => e.trim()))];
+      let aliasesList = [
+        ...new Set(
+          this.units.aliases
+            .split(',')
+            .map(e => {
+              e = e.trim();
+              return e;
+            })
+            .filter(e => e)
+        )
+      ];
       let duplicateAliases: string[] = [];
 
       if (!this.units.aliasesLogic.hasError) {
@@ -313,7 +314,9 @@ export class UnitsRowContainerComponent implements OnInit {
         });
       }
 
-      let aliases = aliasesList.join(',');
+      aliasesList = aliasesList.map(x => x.replace(' ', ''));
+      let aliases = aliasesList.join(', ');
+
       if (this.units.aliasesLogic.value !== aliases) {
         this.units.aliasesLogic.setValueDirect(aliases);
       }
