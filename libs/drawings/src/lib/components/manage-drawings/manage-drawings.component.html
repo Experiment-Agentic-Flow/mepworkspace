@@ -16,7 +16,9 @@
       (onRowValidating)="onRowValidating($event)">
 
       <dxo-scrolling mode="virtual"></dxo-scrolling>
-      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+        <dxo-texts confirmDeleteMessage=""></dxo-texts>
+      </dxo-editing>
 
       <!-- Column Definitions -->
       <dxi-column dataField="name" headerCellTemplate="drawingNameHeader" cellTemplate="defaultCell"
