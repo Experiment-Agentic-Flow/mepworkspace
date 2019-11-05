@@ -12,4 +12,5 @@
   -webkit-line-clamp: $lines;
   /* autoprefixer: off */
   -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
 }
