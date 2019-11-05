@@ -42,7 +42,7 @@
         <bs-combo-box #comboBoxUnitSystem [id]="'unit-system' + units?.unit?.id" [fontSize]="'14px'" fontIcon="true"
           [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
           [itemsSource]="unitSystems" [selectedValue]="unitSystems?.length > 0 ? units?.unitSystemId : undefined"
-          [textPath]="'systemName'" [keyPath]="'id'" [disabled]="isDisabled || units?.unit.isDefault"
+          [textPath]="'systemName'" [keyPath]="'id'" [disabled]="isSystemDisabled || units?.unit.isDefault"
           [cssBorderBottom]="borderBottom" (onItem)="onChangeSystem($event)">
         </bs-combo-box>
       </div>
