@@ -1,0 +1,99 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import * as util from '@contentselectorworkspacenew/ps/util';
+import { Product, EType } from '@contentselectorworkspacenew/ps/util';
+import Query from 'devextreme/data/query';
+import { nameof } from 'ts-simple-nameof';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+
+export class ProductListHelper {
+  private static readonly stringEmpty = '';
+  private static readonly noPropValue = '-';
+
+  static parseEntities(
+    data,
+    manufacturersList,
+    dataService: DataAccessMsdsService
+  ): Array<Product> {
+    const entities: Array<Product> = new Array<Product>();
+    data.forEach((element: any) => {
+      const imageUrl = dataService.getJsonProperty(element, util.image);
+      const url = dataService.getJsonProperty(element, util.trimbimUrl);
+      let manufacturer = null;
+      if (manufacturersList && manufacturersList.length > 0) {
+        manufacturer = manufacturersList.find(
+          e =>
+            e.id ===
+            dataService.getJsonProperty(element, util.readManufacturerId)
+        );
+      }
+      const entity: Product = {
+        category: dataService.getJsonProperty(element, util.readCatalogType),
+        manufacturerId: dataService.getJsonProperty(
+          element,
+          util.readManufacturerId
+        ),
+        manufacturerName: manufacturer ? manufacturer.name : this.noPropValue,
+        productLineId: this.stringEmpty,
+        id: dataService.getJsonProperty(element, util.readId),
+        name: this.stringEmpty,
+        diameter1Description: dataService.getJsonProperty(
+          element,
+          util.readD1Description
+        ),
+        diameter1: dataService.getJsonProperty(
+          element,
+          util.readD1,
+          EType.Number
+        ),
+        valveAngle: dataService.getJsonProperty(
+          element,
+          util.readValveAngle,
+          EType.Number
+        ),
+        pressureStage: dataService.getJsonProperty(
+          element,
+          util.readPressureStage,
+          EType.Number
+        ),
+        image: imageUrl !== this.noPropValue ? imageUrl : util.noImage,
+        maximumPressureDifference: dataService.getJsonProperty(
+          element,
+          util.readMaxPressureDiff,
+          EType.Number
+        ),
+        minimumMediumTemperature: dataService.getJsonProperty(
+          element,
+          util.readMinTem,
+          EType.Number
+        ),
+        maximumMediumTemperature: dataService.getJsonProperty(
+          element,
+          util.readMaxTem,
+          EType.Number
+        ),
+        articleNumber: dataService.getJsonProperty(
+          element,
+          util.readArticleNumber
+        ),
+        gtin: dataService.getJsonProperty(element, util.readGTIN),
+        trimbimUrl: url !== this.noPropValue ? url : undefined
+      };
+      entities.push(entity);
+    });
+    return this.sortEntities(entities);
+  }
+
+  /**
+   * Sort entities by manufacturer and category
+   */
+
+  private static sortEntities(entities) {
+    return Query(entities)
+      .sortBy(nameof<Product>(p => p.manufacturerName))
+      .thenBy(nameof<Product>(p => p.category))
+      .toArray();
+  }
+}

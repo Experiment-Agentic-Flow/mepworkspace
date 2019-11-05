@@ -7,12 +7,12 @@ export interface Product extends Entity {
   manufacturerName: string;
   diameter1Description: string;
   diameter1: number;
-  valveAngle: string;
-  pressureStage: string;
+  valveAngle: number;
+  pressureStage: number;
   image: string;
-  maximumPressureDifference: string;
-  minimumMediumTemperature: string;
-  maximumMediumTemperature: string;
+  maximumPressureDifference: number;
+  minimumMediumTemperature: number;
+  maximumMediumTemperature: number;
   articleNumber: string;
   gtin: string;
   trimbimUrl: string;

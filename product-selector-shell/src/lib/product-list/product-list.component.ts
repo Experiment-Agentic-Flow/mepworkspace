@@ -11,12 +11,12 @@ import * as util from '@contentselectorworkspacenew/ps/util';
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
-import { Subscription, Subject, Observable } from 'rxjs';
+import { Subscription } from 'rxjs';
 import CustomStore from 'devextreme/data/custom_store';
 
 import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { HttpClient } from '@angular/common/http';
+import { ProductListHelper } from './product-list-helper';
 
 @Component({
   selector: 'app-product-list',
@@ -30,14 +30,10 @@ export class ProductListComponent implements OnInit, OnDestroy {
     private readonly dataService: DataAccessMsdsService
   ) {}
 
-  private readonly stringEmpty = '';
-  private readonly noPropValue = '-';
-
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
 
   customStore;
-  dataSource: any = {};
 
   manufacturersSubscription: Subscription;
 
@@ -61,134 +57,6 @@ export class ProductListComponent implements OnInit, OnDestroy {
           this.getEntities();
         }
       });
-  }
-
-  /**
-   * Gets entities
-   */
-  getEntities() {
-    this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
-      this.setCustomStore(
-        this.dataService,
-        store.selectedCategory ? [store.selectedCategory] : store.categories,
-        store.selectedManufacturers,
-        store.selectedDiameter,
-        store.searchedWord,
-        this.manufacturersList,
-        true
-      );
-    });
-  }
-
-  setCustomStore(
-    dataService: DataAccessMsdsService,
-    selectedCategory: string[],
-    selectedManufacturers: string[],
-    selectedDiameter: number,
-    searchedWord: string,
-    manufacturersList: Manufacturer[],
-    resetPage: boolean = false
-  ) {
-    this.customStore = new CustomStore({
-      load() {
-        return dataService
-          .getProductListWithPagination(
-            selectedCategory,
-            selectedManufacturers,
-            selectedDiameter,
-            searchedWord,
-            resetPage
-          )
-          .toPromise()
-          .then(productsQueryResults => {
-            resetPage = false;
-            const entities = new Array<Product>();
-            let data;
-            data = productsQueryResults.data;
-            if (!data && data.length < 0) {
-              return;
-            }
-            data.forEach((element: any) => {
-              const imageUrl = dataService.getJsonProperty(element, util.image);
-              const url = dataService.getJsonProperty(element, util.trimbimUrl);
-              let manufacturer = null;
-              if (manufacturersList && manufacturersList.length > 0) {
-                manufacturer = manufacturersList.find(
-                  e =>
-                    e.id ===
-                    dataService.getJsonProperty(
-                      element,
-                      util.readManufacturerId
-                    )
-                );
-              }
-              const entity: Product = {
-                category: dataService.getJsonProperty(
-                  element,
-                  util.readCatalogType
-                ),
-                manufacturerId: dataService.getJsonProperty(
-                  element,
-                  util.readManufacturerId
-                ),
-                manufacturerName: manufacturer ? manufacturer.name : '-',
-                productLineId: '',
-                id: dataService.getJsonProperty(element, util.readId),
-                name: '',
-                diameter1Description: dataService.getJsonProperty(
-                  element,
-                  util.readD1Description
-                ),
-                diameter1: +dataService.getJsonProperty(element, util.readD1),
-                valveAngle: dataService.getJsonProperty(
-                  element,
-                  util.readValveAngle
-                ),
-                pressureStage: dataService.getJsonProperty(
-                  element,
-                  util.readPressureStage
-                ),
-                image: imageUrl !== '-' ? imageUrl : util.noImage,
-                maximumPressureDifference: dataService.getJsonProperty(
-                  element,
-                  util.readMaxPressureDiff
-                ),
-                minimumMediumTemperature: dataService.getJsonProperty(
-                  element,
-                  util.readMinTem
-                ),
-                maximumMediumTemperature: dataService.getJsonProperty(
-                  element,
-                  util.readMaxTem
-                ),
-                articleNumber: dataService.getJsonProperty(
-                  element,
-                  util.readArticleNumber
-                ),
-                gtin: dataService.getJsonProperty(element, util.readGTIN),
-                trimbimUrl: url !== '-' ? url : undefined
-              };
-              entities.push(entity);
-            });
-            entities.sort((e1, e2) => {
-              return e1.manufacturerName.toLocaleLowerCase() >
-                e2.manufacturerName.toLocaleLowerCase()
-                ? 1
-                : e1.manufacturerName.toLocaleLowerCase() ===
-                  e2.manufacturerName.toLocaleLowerCase()
-                ? e1.category.toLocaleLowerCase() >
-                  e2.category.toLocaleLowerCase()
-                  ? 1
-                  : e1.category.toLocaleLowerCase() ===
-                    e2.category.toLocaleLowerCase()
-                  ? 0
-                  : -1
-                : -1;
-            });
-            return entities;
-          });
-      }
-    });
   }
 
   ngOnDestroy(): void {
@@ -216,5 +84,63 @@ export class ProductListComponent implements OnInit, OnDestroy {
         selectedProduct: this.selectedRowItem ? event.data : null
       })
     );
+  }
+
+  /**
+   * Gets entities
+   */
+  private getEntities() {
+    this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
+      this.setCustomStore(
+        this.dataService,
+        store.selectedCategory ? [store.selectedCategory] : store.categories,
+        store.selectedManufacturers,
+        store.selectedDiameter,
+        store.searchedWord,
+        this.manufacturersList,
+        true
+      );
+    });
+  }
+  /**
+   * Set custom store
+   */
+  private setCustomStore(
+    dataService: DataAccessMsdsService,
+    selectedCategory: string[],
+    selectedManufacturers: string[],
+    selectedDiameter: number,
+    searchedWord: string,
+    manufacturersList: Manufacturer[],
+    resetPage: boolean = false
+  ) {
+    this.customStore = new CustomStore({
+      load() {
+        return dataService
+          .getProductListWithPagination(
+            selectedCategory,
+            selectedManufacturers,
+            selectedDiameter,
+            searchedWord,
+            resetPage
+          )
+          .toPromise()
+          .then(productsQueryResults => {
+            resetPage = false;
+            let entities = new Array<Product>();
+            const data = productsQueryResults.data;
+            if (!data && data.length < 0) {
+              return entities;
+            }
+            entities = ProductListHelper.parseEntities(
+              data,
+              manufacturersList,
+              dataService
+            );
+
+            return entities;
+          });
+      }
+    });
   }
 }
