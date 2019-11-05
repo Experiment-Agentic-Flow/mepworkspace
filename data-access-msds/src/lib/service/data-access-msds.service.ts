@@ -9,7 +9,7 @@ import { map, reduce, concatMap, startWith } from 'rxjs/operators';
 
 import { Manufacturer } from '../models/manufacturer';
 import { ProductLine } from '../models/productline';
-import { EType } from '@contentselectorworkspacenew/ps/util';
+import { EType } from '../enums/eType';
 
 @Injectable({
   providedIn: 'root'
