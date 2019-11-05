@@ -9,7 +9,7 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { DataAccessMSDSServiceMocks } from './data-access-msds.service.mocks';
-import { EType } from 'libs/ps/util/src/lib/EType';
+import { EType } from '@contentselectorworkspacenew/ps/util';
 
 describe('DataAccessMsdsService', () => {
   let service: DataAccessMsdsService;
