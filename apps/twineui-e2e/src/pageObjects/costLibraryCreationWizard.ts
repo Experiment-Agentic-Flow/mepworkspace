@@ -274,20 +274,21 @@ export class CostLibraryCreationWizard {
 
     // Method to name multiple cost libraries with dynamic names during creation
     async enterDynamicValueIntoCostLibraryNameTextBox(): Promise<any> {
-        common.clearTextFieldAndInputText(this.clNameInputText, newCLName1);
+        common.clearTextUsingBackspace(this.clNameInputText, 20);
+        browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar());
         await this.clNameInputText.getAttribute("ng-reflect-model").then((retrievedCLName) => {
             if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[1] === undefined) {
-                common.clearTextFieldAndInputText(this.clNameInputText, newCLName2);
+                common.clearTextFieldAndInputText(this.clNameInputText, common.fnRandomChar());
                 MyGlobals.costLibrariesList.push(retrievedCLName)
             }
             else if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[2] === undefined) {
-                common.clearTextFieldAndInputText(this.clNameInputText, newCLName3);
+                common.clearTextFieldAndInputText(this.clNameInputText, common.fnRandomChar());
                 this.clNameInputText.getAttribute("ng-reflect-model").then((changedName) => {
                     MyGlobals.costLibrariesList.push(changedName);
                 })
             }
             else if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[3] === undefined) {
-                common.clearTextFieldAndInputText(this.clNameInputText, newCLName4);
+                common.clearTextFieldAndInputText(this.clNameInputText, common.fnRandomChar());
                 this.clNameInputText.getAttribute("ng-reflect-model").then((changedName) => {
                     MyGlobals.costLibrariesList.push(changedName);
                 })
