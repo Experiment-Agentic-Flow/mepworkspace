@@ -19,29 +19,11 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
 import DevExpress from 'devextreme/bundles/dx.all';
 import { using } from 'jasmine-test-cases';
-import { eventType, selectedClassName } from './util-data';
+import { selectedClassName } from './util-data';
+import { AppTreeViewDirectiveMocks } from './app-tree-view.directive.mocks';
 
 describe('TreeViewDirective', () => {
-  const divElement = 'div';
-  const manufacturersMock = [
-    {
-      id: 'manufacturer_1',
-      name: 'ManufacturerMock_1',
-      productLineList: [
-        { id: 'pls_1', manufacturerId: 'manufacturer_1', name: 'plsMock_1' },
-        { id: 'pls_2', manufacturerId: 'manufacturer_1', name: 'plsMock_2' }
-      ]
-    },
-    {
-      id: 'manufacturer_2',
-      name: 'ManufacturerMock_2',
-      productLineList: [
-        { id: 'pls_3', manufacturerId: 'manufacturer_2', name: 'plsMock_3' }
-      ]
-    }
-  ];
-
-  const elementMock = document.createElement(divElement) as Element;
+  const elementMock = document.createElement(AppTreeViewDirectiveMocks.divElement) as Element;
   const collectionMock: HTMLCollectionOf<Element> = {
     ...[
       {
@@ -83,7 +65,7 @@ describe('TreeViewDirective', () => {
                 manufacturers: []
               });
             },
-            dispatch() {}
+            dispatch() { }
           }
         },
         UtilsService,
@@ -96,7 +78,7 @@ describe('TreeViewDirective', () => {
     fixture.detectChanges();
     treeDirective = component.treeViewDirective;
 
-    treeDirective.treeView.items = manufacturersMock as Array<
+    treeDirective.treeView.items = AppTreeViewDirectiveMocks.manufacturers as Array<
       DevExpress.ui.dxTreeViewItem
     >;
 
@@ -113,7 +95,10 @@ describe('TreeViewDirective', () => {
 
   // Test if deselection is made when component items list changes
   using
-    .cases([manufacturersMock[0].productLineList[0], 1], [undefined, 0])
+    .cases(
+      [AppTreeViewDirectiveMocks.manufacturers[0].productLineList[0], 1],
+      [undefined, 0]
+    )
     .it('test items change event', (selectedItem, deselectCalls) => {
       treeDirective.selectedItem = selectedItem;
       spyOn(treeDirective, 'deselectElement');
@@ -127,21 +112,9 @@ describe('TreeViewDirective', () => {
 
   using
     .cases(
-      [
-        {
-          selectedItem: manufacturersMock[0].productLineList[0],
-          isSelection: false
-        },
-        1
-      ],
-      [
-        {
-          selectedItem: manufacturersMock[0].productLineList[0],
-          isSelection: true
-        },
-        0
-      ],
-      [{ selectedItem: undefined, isSelection: false }, 0]
+      [AppTreeViewDirectiveMocks.itemWithoutSelection, 1],
+      [AppTreeViewDirectiveMocks.itemWithSelection, 0],
+      [AppTreeViewDirectiveMocks.itemWithUndefinedSelectedItem, 0]
     )
     .it('test search value changed event', (input, deselectCalls) => {
       treeDirective.selectedItem = input.selectedItem;
@@ -173,63 +146,18 @@ describe('TreeViewDirective', () => {
     .cases(
       // no item is selected
       [
-        {
-          event: {
-            itemData: manufacturersMock[0].productLineList[0],
-            itemElement: elementMock
-          },
-          selectedItem: undefined,
-          selectedItemId: undefined
-        },
-        {
-          classListAddCalls: 0,
-          selectedItem: undefined,
-          selectedItemId: undefined,
-          isSelection: true
-        }
+        AppTreeViewDirectiveMocks.noItemSelected,
+        AppTreeViewDirectiveMocks.noItemSelectedExpected
       ],
       // item is selected
       [
-        {
-          event: {
-            itemData: manufacturersMock[0].productLineList[0],
-            itemElement: elementMock
-          },
-          selectedItem: {
-            itemData: manufacturersMock[0].productLineList[0],
-            itemElement: elementMock
-          },
-          selectedItemId: undefined
-        },
-        {
-          classListAddCalls: 1,
-          selectedItem: {
-            itemData: manufacturersMock[0].productLineList[0],
-            itemElement: elementMock
-          },
-          selectedItemId: undefined,
-          isSelection: false
-        }
+        AppTreeViewDirectiveMocks.itemSelected,
+        AppTreeViewDirectiveMocks.itemSelectedExpected
       ],
       // item is selected by id
       [
-        {
-          event: {
-            itemData: manufacturersMock[0].productLineList[0],
-            itemElement: elementMock
-          },
-          selectedItem: undefined,
-          selectedItemId: manufacturersMock[0].productLineList[0].id
-        },
-        {
-          classListAddCalls: 1,
-          selectedItem: {
-            itemData: manufacturersMock[0].productLineList[0],
-            itemElement: elementMock
-          },
-          selectedItemId: undefined,
-          isSelection: false
-        }
+        AppTreeViewDirectiveMocks.itemSelectedById,
+        AppTreeViewDirectiveMocks.itemSelectedByIdExpected
       ]
     )
     .it('test on item rendered event', (input, expectedResult) => {
@@ -256,171 +184,33 @@ describe('TreeViewDirective', () => {
     .cases(
       // click on manufacturer
       [
-        {
-          event: {
-            node: { expanded: false, key: elementMock.id },
-            component: { expandItem: () => {}, collapseItem: () => {} },
-            itemData: manufacturersMock[0],
-            event: { type: eventType.DxClick },
-            itemElement: elementMock
-          },
-          selectedItem: {
-            itemData: manufacturersMock[0].productLineList[1],
-            itemElement: elementMock
-          }
-        },
-        {
-          addCssCalls: 0,
-          removeCssCalls: 1,
-          deselectCalls: 0,
-          isSelection: false,
-          selection: {
-            itemData: manufacturersMock[0].productLineList[1],
-            itemElement: elementMock
-          }
-        }
+        AppTreeViewDirectiveMocks.clickOnManufacturer,
+        AppTreeViewDirectiveMocks.clickOnManufacturerExpected
       ],
       // select with enter on manufacturer
       [
-        {
-          event: {
-            node: { expanded: true, key: elementMock.id },
-            component: { expandItem: () => {}, collapseItem: () => {} },
-            itemData: manufacturersMock[0],
-            event: { type: 'enter' },
-            itemElement: elementMock
-          },
-          selectedItem: {
-            itemData: manufacturersMock[0].productLineList[1],
-            itemElement: elementMock
-          }
-        },
-        {
-          addCssCalls: 0,
-          removeCssCalls: 0,
-          isSelection: false,
-          deselectCalls: 0,
-          selection: {
-            itemData: manufacturersMock[0].productLineList[1],
-            itemElement: elementMock
-          }
-        }
+        AppTreeViewDirectiveMocks.enterSelectManufacturer,
+        AppTreeViewDirectiveMocks.enterSelectManufacturerExpected
       ],
       // click on product line with no previous selected item
       [
-        {
-          event: {
-            node: { expanded: true, key: elementMock.id },
-            component: { expandItem: () => {}, collapseItem: () => {} },
-            itemData: manufacturersMock[0].productLineList[0],
-            event: { type: eventType.DxClick },
-            itemElement: elementMock
-          },
-          selectedItem: undefined
-        },
-        {
-          addCssCalls: 0,
-          removeCssCalls: 0,
-          isSelection: true,
-          deselectCalls: 0,
-          selection: {
-            node: { expanded: true, key: elementMock.id },
-            component: { expandItem: () => {}, collapseItem: () => {} },
-            itemData: manufacturersMock[0].productLineList[0],
-            event: { type: eventType.DxClick },
-            itemElement: elementMock
-          }
-        }
+        AppTreeViewDirectiveMocks.selectProductLineWithNoPreviousSelectedItem,
+        AppTreeViewDirectiveMocks.selectProductLineWithNoPreviousSelectedItemExpected
       ],
       // select on product line with a previous selected item
       [
-        {
-          event: {
-            node: {
-              expanded: true,
-              key: manufacturersMock[0].productLineList[0]
-            },
-            component: { expandItem: () => {}, collapseItem: () => {} },
-            itemData: manufacturersMock[0].productLineList[0],
-            event: { type: eventType.DxClick },
-            itemElement: elementMock
-          },
-          selectedItem: {
-            node: {
-              expanded: true,
-              key: manufacturersMock[0].productLineList[1]
-            },
-            component: { expandItem: () => {}, collapseItem: () => {} },
-            itemData: manufacturersMock[0].productLineList[1],
-            event: { type: eventType.DxClick },
-            itemElement: elementMock
-          }
-        },
-        {
-          addCssCalls: 0,
-          removeCssCalls: 0,
-          isSelection: true,
-          deselectCalls: 1,
-          selection: {
-            node: {
-              expanded: true,
-              key: manufacturersMock[0].productLineList[0]
-            },
-            component: { expandItem: () => {}, collapseItem: () => {} },
-            itemData: manufacturersMock[0].productLineList[0],
-            event: { type: eventType.DxClick },
-            itemElement: elementMock
-          }
-        }
+        AppTreeViewDirectiveMocks.selectProductLineWithPreviousSelectedItem,
+        AppTreeViewDirectiveMocks.selectProductLineWithPreviousSelectedItemExpected
       ],
       // select on same product line (deselection)
       [
-        {
-          event: {
-            node: {
-              expanded: true,
-              key: manufacturersMock[0].productLineList[0]
-            },
-            component: { expandItem: () => {}, collapseItem: () => {} },
-            itemData: manufacturersMock[0].productLineList[0],
-            event: { type: eventType.DxClick },
-            itemElement: elementMock
-          },
-          selectedItem: {
-            node: {
-              expanded: true,
-              key: manufacturersMock[0].productLineList[0]
-            },
-            component: { expandItem: () => {}, collapseItem: () => {} },
-            itemData: manufacturersMock[0].productLineList[0],
-            event: { type: eventType.DxClick },
-            itemElement: elementMock
-          }
-        },
-        {
-          addCssCalls: 0,
-          removeCssCalls: 0,
-          isSelection: false,
-          deselectCalls: 1,
-          selection: undefined
-        }
+        AppTreeViewDirectiveMocks.deselectEvent,
+        AppTreeViewDirectiveMocks.deselectEventExpected
       ],
       // no treview case
       [
-        {
-          event: {
-            event: { type: eventType.DxClick }
-          },
-          selectedItem: undefined,
-          noTreeView: true
-        },
-        {
-          addCssCalls: 0,
-          removeCssCalls: 0,
-          isSelection: false,
-          deselectCalls: 0,
-          selection: undefined
-        }
+        AppTreeViewDirectiveMocks.noTreeView,
+        AppTreeViewDirectiveMocks.noTreeViewExpected
       ]
     )
     .it('test on item click event', (input, expectedResult) => {
@@ -463,54 +253,15 @@ describe('TreeViewDirective', () => {
   using
     .cases(
       // deselection with event and no parent
-      [
-        {
-          event: { itemElement: document.createElement(divElement) as Element },
-          selectedItem: undefined,
-          eventParent: undefined,
-          selectedItemParent: undefined
-        }
-      ],
+      AppTreeViewDirectiveMocks.deselectionWithEventAndWithoutParent,
       // deselection with event and parent
-      [
-        {
-          event: { itemElement: document.createElement(divElement) as Element },
-          selectedItem: undefined,
-          eventParent: document.createElement(divElement) as Element,
-          selectedItemParent: undefined
-        }
-      ],
+      AppTreeViewDirectiveMocks.deselectionWithEventAndParent,
       // deselection without event and with parent
-      [
-        {
-          event: undefined,
-          selectedItem: {
-            itemElement: document.createElement(divElement) as Element
-          },
-          eventParent: undefined,
-          selectedItemParent: document.createElement(divElement) as Element
-        }
-      ],
+      AppTreeViewDirectiveMocks.deselectionWithoutEventAndWithParent,
       // deselection without event and without parent
-      [
-        {
-          event: undefined,
-          selectedItem: {
-            itemElement: document.createElement(divElement) as Element
-          },
-          eventParent: undefined,
-          selectedItemParent: undefined
-        }
-      ],
+      AppTreeViewDirectiveMocks.deselectionWithoutEventAndWithoutParent,
       // deselection with no event and no selected item
-      [
-        {
-          event: undefined,
-          selectedItem: undefined,
-          eventParent: undefined,
-          selectedItemParent: undefined
-        }
-      ]
+      AppTreeViewDirectiveMocks.deselectionWithNoEventAndNoSelectedItem
     )
     .it('test deselect element', input => {
       let eventSpy;
@@ -520,7 +271,7 @@ describe('TreeViewDirective', () => {
       if (input.event) {
         eventSpy = spyOn(input.event.itemElement.classList, 'remove');
         if (input.eventParent) {
-          (document.createElement(divElement) as Element).appendChild(
+          (document.createElement(AppTreeViewDirectiveMocks.divElement) as Element).appendChild(
             input.event.itemElement
           );
           eventParentSpy = spyOn(
@@ -535,7 +286,7 @@ describe('TreeViewDirective', () => {
           'remove'
         );
         if (input.selectedItemParent) {
-          (document.createElement(divElement) as Element).appendChild(
+          (document.createElement(AppTreeViewDirectiveMocks.divElement) as Element).appendChild(
             input.selectedItem.itemElement
           );
           selectedItemParentSpy = spyOn(
