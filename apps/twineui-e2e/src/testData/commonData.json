@@ -16,7 +16,7 @@
         "input201Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrs",
         "input256Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuva",
         "inputNumbers": "12345678901234567890",
-        "alphaNumericSpecialChar": "01`~!@#$%^&*()_+-={}|[]\\:;'<>?,./m",
+        "alphaNumericSpecialChar": "0123456789qwertyuiopasdfghjklzxcvbnm`~!@#$%^&*()_+-={}|[]\\:;'<>?,./",
         "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
         "singleChar": "C",
         "singleCharWithLeadingAndTrailingSpace": " C ",
