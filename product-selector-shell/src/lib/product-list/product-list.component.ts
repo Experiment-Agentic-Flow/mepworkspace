@@ -67,7 +67,9 @@ export class ProductListComponent implements OnInit, OnDestroy {
       this.productsSubscription.unsubscribe();
     }
   }
-
+  /**
+   *  Select item on row click
+   */
   selectItem(event: any) {
     if (this.selectedRowItem && event.rowElement === this.selectedRowItem) {
       this.selectedRowItem.classList.remove(util.selectedItemCss);
