@@ -18,3 +18,15 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Drawings_PhysicalDrawingList: boolean;
   TruEst_MCAA_Labor: boolean;
 }
+
+export const initialFeatureData: FeatureToggleData = {
+
+  PriceSummary: false,
+  IndirectLabor: false,
+  BreakdownFactor: false,
+  TruestEventLog: false,
+  TruEst_UKLicense: false,
+  TruEst_Drawings_PhysicalDrawingList: false,
+  TruEst_MCAA_Labor: false
+
+}
