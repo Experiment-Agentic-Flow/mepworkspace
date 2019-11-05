@@ -22,7 +22,7 @@ export class AuthFacade {
   sessionToken$ = this.store.select(authQuery.getSessionToken);
   sessionAcquired$ = this.store.select(authQuery.sessionAcquired);
   // this role -- theron-admin -- is used to control access to the Items menu so that only users with this role can
-  // manage the New User's Database of systems, materials, and items.
+  // manage the New User's Database of systems, picklists, and items.
   isTrimbleAdmin$ = this.store.select(authQuery.isTrimbleAdmin);
   isLogRocketEnabled$ = this.store.select(authQuery.isLogRocketEnabled);
 

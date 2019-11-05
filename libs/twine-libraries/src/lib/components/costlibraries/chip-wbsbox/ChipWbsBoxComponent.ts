@@ -263,6 +263,10 @@ export class ChipWbsBoxComponent {
         this.onCostCenter.emit(value);
         this.textInput.value = '';
       }
+      
+      let textInput = document.getElementById(this.id + '-input');
+      if (textInput)
+        textInput.focus();
     }
   }
 
@@ -488,7 +492,7 @@ export class ChipWbsBoxComponent {
     if (!(this.cssBorderBottom && !this.textInput.focused)) {
       this.cssBorderBottom = this.textInput.borderBottom;
     } else {
-      this.cssBorderBottom = 'white';
+      this.cssBorderBottom = '3px solid transparent';
     }
   }
 
