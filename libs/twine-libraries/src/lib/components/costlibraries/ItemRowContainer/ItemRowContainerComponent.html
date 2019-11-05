@@ -89,7 +89,7 @@
                     [disabled]="itemRow.item.isNewRow">
                     <!-- Ditto -->
                     <!-- [style.height]="tabContentHeight(id + '-tab2content')"-->
-                    <div *ngIf="selectedHierWbsTypes.length || selectedFlatWbsTypes.length; else noWbs" id="{{id}}-tab2content" class="tab-div" (click)="collapseWbsLists()">
+                    <div *ngIf="(selectedHierWbsTypes && selectedHierWbsTypes.length) || (selectedFlatWbsTypes && selectedFlatWbsTypes.length); else noWbs" id="{{id}}-tab2content" class="tab-div" (click)="collapseWbsLists()">
                         <div style="padding-bottom: 8px; margin-left: 16px">
                             <ng-container *ngFor="let wbsType of selectedHierWbsTypes">
                                 <wbs-row *ngIf="!wbsType.isJobCostCategory" [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
@@ -102,7 +102,7 @@
                         </div>
                     </div>
                     <ng-template #noWbs>
-                        <table *ngIf="wbsTypes.length; else noWbsTypes" id="{{id}}-nowbs" class="nocost-table">
+                        <table *ngIf="wbsTypes && wbsTypes.length; else noWbsTypes" id="{{id}}-nowbs" class="nocost-table">
                             <tr>
                                 <td>
                                     <div style="margin-right: 5px; width: 120px; height: 100px">
