@@ -39,7 +39,7 @@ describe('ProductListHelper', () => {
     );
   });
 
-  fit('parseEntities with manufacturer list', () => {
+  it('parseEntities with manufacturer list', () => {
     const result = ProductListHelper.parseEntities(
       ProductListHelperMocks.manufacturerQueryResult,
       [
