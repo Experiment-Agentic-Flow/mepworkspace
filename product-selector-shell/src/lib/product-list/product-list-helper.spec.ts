@@ -43,10 +43,15 @@ describe('ProductListHelper', () => {
     const result = ProductListHelper.parseEntities(
       ProductListHelperMocks.manufacturerQueryResult,
       [
-        { name: 'Danfoss', id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99' },
+        {
+          name: 'Danfoss',
+          id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+          productLineList: []
+        },
         {
           name: 'IMI Hydronic Engineering',
-          id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
+          id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+          productLineList: []
         }
       ],
       dataService
