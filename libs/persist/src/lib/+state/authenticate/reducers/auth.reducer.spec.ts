@@ -1,5 +1,5 @@
 import { initialState, authreducer, AuthState } from "./auth.reducer";
-import { SetToken, ClearToken, SessionAcquired, ClearSession } from "../actions/actions";
+import { SetToken, ClearToken, SessionAcquired, ClearSession, FailedMcaaAuthentication } from "../actions/actions";
 import { SessionToken } from "@hcworkspace/mepauthenticate";
 
 describe('auth reducer', () => {
@@ -47,8 +47,21 @@ describe('auth reducer', () => {
             expect(result.authenticated).toBe(true);
         });
 
-        it('should reset state', () => {
+        it('should set the mcaaAuthDetails in state to undefined and invalid to true when the FailedMcaaAuthentication action is called', () => {
 
+            const initial = initialState;
+            const failedMccaAuthenticationAction = new FailedMcaaAuthentication();
+
+            const result = authreducer(initial, failedMccaAuthenticationAction);
+            expect(result.mcaaAuthDetails).toEqual({
+                mcaaToken: undefined,
+                mcaaLinkDate: undefined,
+                mcaaTokenExpired: undefined,
+                invalidMcaaToken: true
+              });
+        });
+
+        it('should reset state', () => {
             const fake = new fakeState();
             fake.accessToken = 'boo';
             fake.authenticated = true;
