@@ -7,11 +7,13 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IssueOverviewComponent } from './issue-overview.component';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { PipeTransform, Pipe } from '@angular/core';
+import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { IssueUIState } from '../../+state/issue-ui.states';
 import { DisplayIssue, IssueType } from '../../models/display-issue';
 import { OnDisplayIssueDoubleClick, OnDisplayIssueClick } from '../../+state/issue-ui.actions';
+import { LocalTranslateLoaderFactory } from '../../shared-issue-ui.module';
 
 describe('IssueOverviewComponent', () => {
     let component: IssueOverviewComponent;
@@ -25,7 +27,13 @@ describe('IssueOverviewComponent', () => {
     beforeEach(async(() => {
         TestBed.configureTestingModule({
             declarations: [IssueOverviewComponent, TranslatePipeMock],
-            imports: [DxDataGridModule],
+            imports: [DxDataGridModule, TranslateModule.forRoot({
+              loader: {
+                provide: TranslateLoader,
+                useFactory: LocalTranslateLoaderFactory,
+                deps: []
+              }
+            })],
             providers: [provideMockStore({ initialState })],
         })
             .compileComponents();
@@ -39,15 +47,6 @@ describe('IssueOverviewComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
-    });
-
-    it('Should dispatch store when loading more issues', () => {
-        const store: Store<IssueUIState> = TestBed.get(Store);
-        const spy = spyOn(store, 'dispatch').and.callThrough();
-
-        component.loadMoreIssues();
-
-        expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('should add title to data row', () => {
@@ -128,10 +127,10 @@ describe('IssueOverviewComponent', () => {
 });
 
 @Pipe({ name: 'translate' })
-    export class TranslatePipeMock implements PipeTransform {
-        public name = 'translate';
+export class TranslatePipeMock implements PipeTransform {
+    public name = 'translate';
 
-        public transform(query: string, ...args: any[]): any {
-            return query;
-        }
+    public transform(query: string, ...args: any[]): any {
+        return query;
     }
+}

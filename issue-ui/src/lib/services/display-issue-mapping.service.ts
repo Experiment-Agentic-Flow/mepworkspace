@@ -4,7 +4,6 @@
 
 import { Injectable } from '@angular/core';
 import { DisplayIssue, IssueType } from '../models/display-issue';
-import { Issue } from '../models/issue';
 import { IssueDefinition } from '../models/issue-definition';
 import { UniqueIssue } from '../models/unique-issue';
 import { EntityDisplayName } from '../models/entity-display-name';
@@ -16,12 +15,29 @@ export class DisplayIssueMapping {
 
     public ConvertAll(issues: UniqueIssue[], issueDefinitions: IssueDefinition[], displayNames: EntityDisplayName[]): DisplayIssue[] {
         const displayIssues: DisplayIssue[] = [];
-        issueDefinitions.forEach(issueDefinition => {
-            issues.filter(e => e.id === issueDefinition.id).forEach(issue => {
-                const entityDisplayName = displayNames.find(e => e.issueId === issue.uniqueId);
-                displayIssues.push(this.Convert(issue, issueDefinition, entityDisplayName.name));
-            });
+
+        // Make map of displaynames, to have algorithm O(n)
+        const displayNamesMap = new Map();
+        displayNames.forEach(displayName => {
+          displayNamesMap.set(displayName.issueId, displayName.name);
         });
+
+        // Make map of issue definitions, to have algorithm O(n)
+        const issueDefinitionsMap = new Map();
+        issueDefinitions.forEach(issueDefinition => {
+          issueDefinitionsMap.set(issueDefinition.id, issueDefinition);
+        });
+
+        // Combine issuedefinitions, issues and displaynames into displayIssues
+        issues.forEach(issue => {
+            const entityDisplayName = displayNamesMap.get(issue.uniqueId);
+            const issueDefinition = issueDefinitionsMap.get(issue.id);
+
+            if (issueDefinition != null) {
+              displayIssues.push(this.Convert(issue, issueDefinition, entityDisplayName));
+            }
+        });
+
         return displayIssues;
     }
 

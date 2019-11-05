@@ -60,7 +60,7 @@ describe('EffectsTests', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
         expectedIssues = [{ id: 'test', issueType: 'Error', affectedEntities: [] }];
 
-        const loadIssueAction = LoadIssues({ page: 0 });
+        const loadIssueAction = LoadIssues();
         actions = hot('-a', { a: loadIssueAction });
 
         expect(effects.loadIssues).toBeObservable(hot('-a',
@@ -75,7 +75,7 @@ describe('EffectsTests', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
         expectedIssues = null;
 
-        const loadIssueAction = LoadIssues({ page: 0 });
+        const loadIssueAction = LoadIssues();
         actions = hot('-a', { a: loadIssueAction });
 
         expect(effects.loadIssues).toBeObservable(hot('-a',
