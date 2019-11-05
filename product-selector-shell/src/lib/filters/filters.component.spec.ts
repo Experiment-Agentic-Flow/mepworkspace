@@ -163,7 +163,7 @@ describe('FiltersComponent', () => {
       'test TextBox value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
@@ -184,24 +184,24 @@ describe('FiltersComponent', () => {
       [
         testCategories[0].name,
         0,
-        { opened: true, instance: { open: () => { } } }
+        { opened: true, instance: { open: () => {} } }
       ],
-      ['testCategories', 2, { opened: true, instance: { open: () => { } } }],
+      ['testCategories', 2, { opened: true, instance: { open: () => {} } }],
       [
         testCategories[0].name,
         0,
-        { opened: false, instance: { open: () => { } } }
+        { opened: false, instance: { open: () => {} } }
       ],
       [
         testManufacturers[0].name,
         2,
-        { opened: true, instance: { open: () => { } } }
+        { opened: true, instance: { open: () => {} } }
       ],
-      ['testManufacturer', 2, { opened: true, instance: { open: () => { } } }],
+      ['testManufacturer', 2, { opened: true, instance: { open: () => {} } }],
       [
         testManufacturers[0].name,
         2,
-        { opened: false, instance: { open: () => { } } }
+        { opened: false, instance: { open: () => {} } }
       ]
     )
     .it(
@@ -222,7 +222,7 @@ describe('FiltersComponent', () => {
           }
         };
 
-        spyOn(filterComponent.instance, 'open').and.callFake(() => { });
+        spyOn(filterComponent.instance, 'open').and.callFake(() => {});
 
         spyOn(document, 'querySelector').and.callFake(() => {
           return inputElement;
@@ -242,8 +242,8 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      ['test', 2, { opened: true, instance: { open: () => { } } }],
-      ['DN', 0, { opened: false, instance: { open: () => { } } }]
+      ['test', 2, { opened: true, instance: { open: () => {} } }],
+      ['DN', 0, { opened: false, instance: { open: () => {} } }]
     )
     .it(
       'inputValueChangeforDiameters',
@@ -265,7 +265,7 @@ describe('FiltersComponent', () => {
 
         component.diametersSet = testDiameters;
 
-        spyOn(filterComponent.instance, 'open').and.callFake(() => { });
+        spyOn(filterComponent.instance, 'open').and.callFake(() => {});
 
         spyOn(document, 'querySelector').and.callFake(() => {
           return inputElement;
@@ -280,13 +280,13 @@ describe('FiltersComponent', () => {
     );
 
   it('remove margin dropdown with null event', () => {
-    spyOn(inputElement.classList, 'remove').and.callFake(() => { });
+    spyOn(inputElement.classList, 'remove').and.callFake(() => {});
     (component as any).removeMarginDropdown(null, inputElement.classList);
     expect(inputElement.classList.remove).toHaveBeenCalledTimes(0);
   });
 
   it('add margin dropdown with null event', () => {
-    spyOn(inputElement.classList, 'add').and.callFake(() => { });
+    spyOn(inputElement.classList, 'add').and.callFake(() => {});
 
     (component as any).addMarginDropdown(null, inputElement.classList);
     expect(inputElement.classList.add).toHaveBeenCalledTimes(0);
@@ -294,8 +294,8 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [{ opened: false, instance: { open: () => { } } }],
-      [{ opened: true, instance: { open: () => { } } }]
+      [{ opened: false, instance: { open: () => {} } }],
+      [{ opened: true, instance: { open: () => {} } }]
     )
     .it(
       'test if dropdown opens on focus',
@@ -316,7 +316,7 @@ describe('FiltersComponent', () => {
     );
 
   it('test reset search text on close dropdown', () => {
-    spyOn(component as any, 'removeMarginDropdown').and.callFake(() => { });
+    spyOn(component as any, 'removeMarginDropdown').and.callFake(() => {});
 
     component.resetSearchTextOnCloseDropdown();
 
@@ -329,7 +329,7 @@ describe('FiltersComponent', () => {
       'test selected category value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
@@ -365,7 +365,7 @@ describe('FiltersComponent', () => {
       'test selected manufacturers value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
@@ -383,7 +383,7 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [{ value: '120', sortingValue: 132 }, null, 0],
+      [{ value: '120', sortingValue: 132 }, null, 1],
       [
         { value: '120', sortingValue: 132 },
         { value: '120', sortingValue: 132 },
@@ -393,13 +393,19 @@ describe('FiltersComponent', () => {
         { value: '120', sortingValue: 132 },
         { value: '70', sortingValue: 82 },
         1
-      ]
+      ],
+      [
+        { value: '120', sortingValue: null },
+        { value: '70', sortingValue: 82 },
+        1
+      ],
+      [null, { value: '70', sortingValue: 82 }, 1]
     )
     .it(
-      'test selected category value changed event',
+      'test select diameter value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
