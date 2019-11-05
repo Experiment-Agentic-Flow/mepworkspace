@@ -42,6 +42,37 @@ export class UnitsRowExpandedComponent implements OnInit {
     if (!this.unit.targetValueLogic.value) {
       this.unit.targetValueLogic.value = '1';
     }
+
+    this.unit.sourceValueLogic.validateBlur = () => this.validateSourceValueBlur();
+    this.unit.targetValueLogic.validateBlur = () => this.validateTargetValueBlur();
+  }
+
+  validateSourceValueBlur(): boolean {
+    if (!this.unit.sourceValueLogic.hasValue) {
+      this.unit.sourceValueLogic.setValueDirect('1');
+    }
+
+    let sourceValueWithParseFloat = parseFloat(this.unit.sourceValueLogic.value);
+
+    if (this.unit.sourceValueLogic.hasValue && sourceValueWithParseFloat === 0) {
+      this.unit.sourceValueLogic.setValueDirect('1');
+    }
+
+    return true;
+  }
+
+  validateTargetValueBlur(): boolean {
+    if (!this.unit.targetValueLogic.hasValue) {
+      this.unit.targetValueLogic.setValueDirect('1');
+    }
+
+    let targetValueWithParseFloat = parseFloat(this.unit.targetValueLogic.value);
+
+    if (this.unit.targetValueLogic.hasValue && targetValueWithParseFloat === 0) {
+      this.unit.targetValueLogic.setValueDirect('1');
+    }
+
+    return true;
   }
 
   loadUnitsByUnitSystemAndUnitType() {
