@@ -10,8 +10,12 @@ import { of, EMPTY } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { TranslateModule } from '@ngx-translate/core';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
-import { valvesCategories, pumpCategory } from 'libs/ps/util/src/lib/util-data';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import {
+  valvesCategories,
+  pumpCategory
+} from '@contentselectorworkspacenew/ps/util';
+
 const storeMock = {
   pipe() {
     return of({

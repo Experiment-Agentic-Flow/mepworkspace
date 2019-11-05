@@ -6,22 +6,27 @@ import * as util from '@contentselectorworkspacenew/ps/util';
 import { Product, EType } from '@contentselectorworkspacenew/ps/util';
 import Query from 'devextreme/data/query';
 import { nameof } from 'ts-simple-nameof';
-import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  DataAccessMsdsService,
+  Manufacturer
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class ProductListHelper {
   private static readonly stringEmpty = '';
   private static readonly noPropValue = '-';
 
   static parseEntities(
-    data,
-    manufacturersList,
+    data: any,
+    manufacturersList: Array<Manufacturer>,
     dataService: DataAccessMsdsService
   ): Array<Product> {
     const entities: Array<Product> = new Array<Product>();
+
     data.forEach((element: any) => {
       const imageUrl = dataService.getJsonProperty(element, util.image);
       const url = dataService.getJsonProperty(element, util.trimbimUrl);
       let manufacturer = null;
+
       if (manufacturersList && manufacturersList.length > 0) {
         manufacturer = manufacturersList.find(
           e =>
@@ -29,6 +34,7 @@ export class ProductListHelper {
             dataService.getJsonProperty(element, util.readManufacturerId)
         );
       }
+
       const entity: Product = {
         category: dataService.getJsonProperty(element, util.readCatalogType),
         manufacturerId: dataService.getJsonProperty(
@@ -81,16 +87,17 @@ export class ProductListHelper {
         gtin: dataService.getJsonProperty(element, util.readGTIN),
         trimbimUrl: url !== this.noPropValue ? url : undefined
       };
+
       entities.push(entity);
     });
+
     return this.sortEntities(entities);
   }
 
   /**
    * Sort entities by manufacturer and category
    */
-
-  private static sortEntities(entities) {
+  private static sortEntities(entities: Array<Product>) {
     return Query(entities)
       .sortBy(nameof<Product>(p => p.manufacturerName))
       .thenBy(nameof<Product>(p => p.category))
