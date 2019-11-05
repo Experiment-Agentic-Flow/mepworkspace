@@ -194,7 +194,7 @@
       }
 
       &.dx-selection, &.dx-selection.dx-state-hover {
-        >td, td.dx-pointer-events-none {
+        >td, td.dx-pointer-events-none, td.dx-cell-focus-disabled, td.dx-command-expand.dx-datagrid-group-space, td:not(.dx-cell-focus-disabled) {
           background-color: $col_trimble_blue_mid;
           color: white;
           border-left: 0px;
