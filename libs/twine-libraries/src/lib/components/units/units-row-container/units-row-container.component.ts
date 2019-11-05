@@ -351,6 +351,13 @@ export class UnitsRowContainerComponent implements OnInit {
     return false;
   }
 
+  get isSystemDisabled(): boolean{
+    if(this.units.unitSystemId === this.noneUnitSystemId){
+      return true;
+    }
+    return false;
+  }
+
   onChangeType(unitTypeId: string) {
     this.units.unitTypeId = unitTypeId;
     this.loadLocalUnitSystems();
