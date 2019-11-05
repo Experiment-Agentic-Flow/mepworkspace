@@ -1,6 +1,6 @@
 import { License } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { FeatureToggleData } from '../../license/models/featureToggle-model';
+import { FeatureToggleData, initialFeatureData } from '../../license/models/featureToggle-model';
 
 describe('License Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -24,6 +24,7 @@ describe('License Selectors', () => {
         selectedId: 'PRODUCT-AAA',
         error: ERROR_MSG,
         loaded: true,
+        flagsLoaded: false,
         featureFlags: undefined
       }
     };
@@ -57,15 +58,23 @@ describe('License Selectors', () => {
       expect(result).toBe(ERROR_MSG);
     });
 
-    it('featureFlagData should return the feature flags for the current user', () => {
+    it('featureFlagData should return the feature flags for the current user if they have been acquired', () => {
 
       const features = new FeatureToggleData();
       features.TruEst_MCAA_Labor = true;
-      storeState.license.featureData = features;
-
       storeState.license.flagsLoaded = true;
+      storeState.license.featureData = features;
       const result = licenseQuery.featureFlagData(storeState);
       expect(result.TruEst_MCAA_Labor).toBe(true);
+
+    });
+    
+    it('featureFlagData should return false for all feature flags if they have not yet been acquired', () => {
+
+      const features = new FeatureToggleData();
+      storeState.license.flagsLoaded =false;
+      const result = licenseQuery.featureFlagData(storeState);
+      expect(result).toEqual(initialFeatureData);
 
     });
   });
