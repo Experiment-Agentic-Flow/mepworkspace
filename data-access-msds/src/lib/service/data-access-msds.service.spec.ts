@@ -9,6 +9,7 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { DataAccessMSDSServiceMocks } from './data-access-msds.service.mocks';
+import { EType } from '../enums/eType';
 
 describe('DataAccessMsdsService', () => {
   let service: DataAccessMsdsService;
@@ -110,6 +111,37 @@ describe('DataAccessMsdsService', () => {
         hot('(a|)', { a: DataAccessMSDSServiceMocks.diametersQueryResult })
       );
     });
+
+  it('getProductsWithPagination', () => {
+    service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'productsUrl').and.returnValue('testUrl');
+    spyOn(service as any, 'batchGetOnePage').and.returnValue(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+
+    expect(
+      service.getProductListWithPagination(undefined, undefined, undefined, '')
+    ).toBeObservable(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+
+    expect((service as any).currentPage).toBe(2);
+  });
+
+  it('getProductsWithPagination', () => {
+    service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'productsUrl').and.returnValue('testUrl');
+    spyOn(service as any, 'batchGetOnePage').and.returnValue(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+
+    expect(
+      service.getProductListWithPagination(['bend'], ['generic'], 12, '', true)
+    ).toBeObservable(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+    expect((service as any).currentPage).toBe(1);
+  });
 
   using
     .cases(
@@ -296,6 +328,17 @@ describe('DataAccessMsdsService', () => {
     );
   });
 
+  it('batchGetOnePage', () => {
+    const param = { nextParams: { pageToken: 2 } };
+    expect(
+      (service as any).batchGetOnePage(getterFunction, param)
+    ).toBeObservable(
+      hot('(a|)', {
+        a: { nextParams: { pageToken: 2 } }
+      })
+    );
+  });
+
   it('getOnePage', () => {
     spyOn(httpClient, 'get').and.returnValue(
       hot('a', { a: { data: ['1', '2'], moreItems: 1 } })
@@ -322,4 +365,10 @@ describe('DataAccessMsdsService', () => {
       })
     );
   });
+
+  using
+    .cases([EType.String, '-'], [EType.Number, NaN])
+    .it('getNoPropertyValue', (type, expectedResult) => {
+      expect((service as any).getNoPropertyValue(type)).toEqual(expectedResult);
+    });
 });

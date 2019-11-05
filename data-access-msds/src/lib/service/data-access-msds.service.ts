@@ -9,6 +9,7 @@ import { map, reduce, concatMap, startWith } from 'rxjs/operators';
 
 import { Manufacturer } from '../models/manufacturer';
 import { ProductLine } from '../models/productline';
+import { EType } from '../enums/eType';
 
 @Injectable({
   providedIn: 'root'
@@ -241,7 +242,7 @@ export class DataAccessMsdsService {
     diameter: number,
     searchedWord: string,
     currentPage = this.firstPage,
-    itemsOnPage = 15
+    itemsOnPage = 11
   ) => {
     let filters = this.stringEmpty;
     // set diameter filter
@@ -305,6 +306,11 @@ export class DataAccessMsdsService {
     searchedWord: string,
     resetPage: boolean = false
   ): Observable<any> {
+    if (resetPage) {
+      this.currentPage = 1;
+    } else {
+      this.currentPage++;
+    }
     const products$ = this.batchGetOnePage(this.getOnePage, {
       url: this.productsUrl(manufacturers, categories, diameter, searchedWord),
       http: this.httpClient,
@@ -315,11 +321,6 @@ export class DataAccessMsdsService {
         data: batch.data
       }))
     );
-    if (resetPage) {
-      this.currentPage = 1;
-    } else {
-      this.currentPage++;
-    }
     return products$;
   }
 
@@ -366,9 +367,9 @@ export class DataAccessMsdsService {
    * @param element:any
    * @returns any
    */
-  getJsonProperty(source: any, element: any) {
+  getJsonProperty(source: any, element: any, type: EType = EType.String) {
     if (!source || !element) {
-      return this.noPropValue;
+      return this.getNoPropertyValue(type);
     }
 
     element = element.replace(/\[(\w+)\]/g, '.$1'); // convert indexes to properties
@@ -378,7 +379,7 @@ export class DataAccessMsdsService {
       if (source && chunk in source) {
         source = source[chunk];
       } else {
-        return this.noPropValue;
+        return this.getNoPropertyValue(type);
       }
     }
 
@@ -389,7 +390,18 @@ export class DataAccessMsdsService {
     ) {
       return source;
     } else {
-      return this.noPropValue;
+      return this.getNoPropertyValue(type);
+    }
+  }
+
+  /* Returns default property value based on eType
+   */
+  private getNoPropertyValue(type: EType): any {
+    switch (type) {
+      case EType.Number:
+        return NaN;
+      case EType.String:
+        return this.noPropValue;
     }
   }
 

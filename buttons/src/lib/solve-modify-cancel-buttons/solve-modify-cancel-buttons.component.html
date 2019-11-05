@@ -1,0 +1,29 @@
+<div class="container-selector-buttons">
+  <dx-button
+    class="ok_button"
+    [disabled]="!primaryButtonEnableState"
+    type="default"
+    [text]="primaryButtonTextName | translate"
+    [focusStateEnabled]="primaryButtonEnableState"
+    (onClick)="primaryBoundMethod()"
+  >
+  </dx-button>
+
+  <dx-button
+    class="cancel_button "
+    [disabled]="!secondaryButtonEnableState"
+    [text]="secondaryButtonTextName | translate"
+    [focusStateEnabled]="secondaryButtonEnableState"
+    (onClick)="secondaryBoundMethod()"
+  >
+  </dx-button>
+
+  <dx-button
+  class="cancel_button "
+  [disabled]="!ternaryButtonEnableState"
+  [text]="ternaryButtonTextName | translate"
+  [focusStateEnabled]="ternaryButtonEnableState"
+  (onClick)="ternaryBoundMethod()"
+>
+</dx-button>
+</div>

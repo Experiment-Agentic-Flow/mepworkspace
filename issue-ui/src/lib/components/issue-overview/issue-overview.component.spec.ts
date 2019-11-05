@@ -1,4 +1,4 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
@@ -87,7 +87,6 @@ describe('IssueOverviewComponent', () => {
         expect(repaintSpy).toHaveBeenCalled();
     });
 
-
     const expectedDisplayissue: DisplayIssue = {
         uniqueId: 1,
         description: 'test',
@@ -109,13 +108,25 @@ describe('IssueOverviewComponent', () => {
         expect(spy).toHaveBeenCalledTimes(1);
     });
 
+    it('On IssueDoubleclick should not dispatch OnDisplayIssueDoubleClick with no rowdata', () => {
+        // Arrange
+        const store: Store<IssueUIState> = TestBed.get(Store);
+        const spy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueDoubleClick({displayIssue: expectedDisplayissue})).and.callThrough();
+
+        // Act
+        component.onIssueDoubleClick({rowType: '-', data: expectedDisplayissue});
+
+        // Assert
+        expect(spy).not.toHaveBeenCalled();
+    });
+
     it('On issueClick should dispatch OnDisplayIssueClick', () => {
         // Arrange
         const store: Store<IssueUIState> = TestBed.get(Store);
-        const dispatchSpy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: expectedDisplayissue})).and.callThrough();
+        const dispatchSpy =
+        spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: expectedDisplayissue})).and.callThrough();
         const p: any & Promise<any> = [expectedDisplayissue];
         spyOn(component.dataGrid.instance, 'getSelectedRowsData').and.returnValue(p);
-
 
         // Act
         component.onIssueClick();
@@ -123,6 +134,22 @@ describe('IssueOverviewComponent', () => {
         // Assert
         expect(dispatchSpy).toHaveBeenCalled();
     });
+
+    it('On issueClick should dispatch do nothing with undefined displayIssue ', () => {
+        // Arrange
+        const store: Store<IssueUIState> = TestBed.get(Store);
+        const dispatchSpy =
+        spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: undefined})).and.callThrough();
+        const p: any & Promise<any> = [undefined];
+        spyOn(component.dataGrid.instance, 'getSelectedRowsData').and.returnValue(p);
+
+        // Act
+        component.onIssueClick();
+
+        // Assert
+        expect(dispatchSpy).not.toHaveBeenCalled();
+    });
+
 
 });
 
