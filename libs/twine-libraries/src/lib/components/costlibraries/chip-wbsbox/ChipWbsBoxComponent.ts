@@ -263,6 +263,10 @@ export class ChipWbsBoxComponent {
         this.onCostCenter.emit(value);
         this.textInput.value = '';
       }
+      
+      let textInput = document.getElementById(this.id + '-input');
+      if (textInput)
+        textInput.focus();
     }
   }
 
