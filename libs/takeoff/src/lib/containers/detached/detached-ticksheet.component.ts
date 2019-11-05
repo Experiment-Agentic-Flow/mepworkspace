@@ -1,18 +1,13 @@
 import { Component, OnInit, OnDestroy} from '@angular/core';
 import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel,  PicklistsFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { takeWhile, map, take } from 'rxjs/operators';
+import { takeWhile, map, take, combineLatest } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-<<<<<<< HEAD:libs/takeoff/src/lib/containers/detached/detached-ticksheet.component.ts
 import { TicksheetService } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
-=======
-import { TicksheetService } from '../../services/ticksheet.service';
-import { combineLatest } from 'rxjs';
->>>>>>> develop:libs/ticksheet/src/lib/containers/ticksheet/ticksheet.component.ts
 
 @Component({
   selector: 'mep-detached-ticksheet',
@@ -54,13 +49,13 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     private picklistFacade: PicklistsFacade) {
 
       this.activeDrawing$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.estimatesFacade.selectedPhysicalDrawing$]).pipe(
-        takeWhile(() => this.alive),     
+        takeWhile(() => this.alive),
         map(([selectedDrawing, selectedPhysicalDrawing]) => {
           if (selectedPhysicalDrawing) {
             drawingsFacade.clearSelectedDrawing();
            return selectedPhysicalDrawing;
           }
-         
+
           return selectedDrawing;
         }));
      }
