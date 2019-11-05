@@ -888,11 +888,11 @@ describe('NewestimateComponent', () => {
     
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
+           component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } }, itemOption() {} } };
         fixture.detectChanges();
     
-        component.estimateViewModel = new EstimateViewModel('smokey');
-        component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
-    
+        component.estimateViewModel = new EstimateViewModel('smokey');        
+     
         component.onFormSubmit({ preventDefault: function () { } });
     
         expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
