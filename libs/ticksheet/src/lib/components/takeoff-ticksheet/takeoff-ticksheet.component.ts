@@ -604,7 +604,7 @@ endRun() {
     }
     let rows = this.tickSheetDataGrid.instance.getVisibleRows();
     let row = rows[idx];
-    if (!row.data.quantity) {//devnote: quantity less than 0/negative is allowed
+    if (row && !row.data.quantity) {//devnote: quantity less than 0/negative is allowed
       return false;
     }
     return true;

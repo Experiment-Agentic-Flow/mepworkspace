@@ -88,12 +88,14 @@ describe('DetachedTicksheetComponent', () => {
   let fixture: ComponentFixture<DetachedTicksheetComponent>;
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
-  let estimatesStub: EstimatesFacade;
+  let estimatesFacadeStub: EstimatesFacade;
   let ticksheetStub: TicksheetService;
   let picklistsStub: PicklistsFacade;
 
-  estimatesStub = <any>{
+  estimatesFacadeStub = <any>{
     selectedEstimates$: of(['123']),
+    selectedPhysicalDrawing$: of(),
+
     get currency$() {
       return of(null);
     }
@@ -114,7 +116,7 @@ describe('DetachedTicksheetComponent', () => {
     loaded$: of([]),
     loadAll() { },
     allDrawingScales$: of([]),
-    selectedDrawing$: of([]),
+    selectedDrawing$: of(),
     selectedScale$: of({}),
     suggestedScale$: of({}),
     isDigitalDrawing$: of({}),
@@ -152,7 +154,7 @@ describe('DetachedTicksheetComponent', () => {
         { provide: PersistConfigService, useValue: {} },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
         { provide: DrawingsConfig, useValue: {} },
@@ -182,6 +184,59 @@ describe('DetachedTicksheetComponent', () => {
     component.onTicksheetDataEvent({});
     expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
   });
+
+  xdescribe('Ngoninit streamDrawingSelected', () => {
+
+    it('should call takeoffFacade.loadAll with the selected Digital drawing id if one exists ', () => {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
+
+      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingFacade.selectedDrawing$ = of(<any>{id: 'digital-drawing'});
+
+      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      estimatesFacade.selectedPhysicalDrawing$ = of(<any>{id: 'physical-drawing'});
+
+      component.ngOnInit();
+
+      expect(loadAllSpy).toHaveBeenCalledWith('digital-drawing');
+    });
+
+    it('should call takeoffFacade.loadAll with the selected Physical drawing id if one exists and there are no digital drawings ', () => {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
+
+      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingFacade.selectedDrawing$ = of(null);
+
+      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      estimatesFacade.selectedPhysicalDrawing$ = of(<any>{id: 'physical-drawing'});
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(loadAllSpy).toHaveBeenCalledWith('physical-drawing');
+    });
+
+    it('should call takeoffFacade.unloadTakoff if there are no drawings associated with the estimate ', () => {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const unloadTakeoffSpy = spyOn(takeoffFacade, 'unloadTakeoff');
+
+      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingFacade.selectedDrawing$ = of(null);
+
+      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      estimatesFacade.selectedPhysicalDrawing$ = of(null);
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(unloadTakeoffSpy).toHaveBeenCalled();
+    });
+
+  });
+
+
 
   it('should get USD currency from EstimatesFacade and call getCurrencySymbol', () => {
     const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
