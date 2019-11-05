@@ -142,19 +142,26 @@ describe('WbsCreateComponent', () => {
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
   });
   it('should not create wbs library w/o name', () => {
-    component.setStep(2); // move to the step that has the wbs hierachy name textinput
-    component.name.value = '';
-    component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
+    if (component.createHierarchyOfWbsTypes) {
+      component.setStep(2); // move to the step that has the wbs hierachy name textinput
+      component.name.value = '';
+      component.validateNameBlur();
+      expect(component.name.errorCode).toBeTruthy();
+    } else {
+      // dummy test, otherwise get complaint
+      expect(component.step).toBe(component.firstStep);
+    }
+
   });
   it('should disabled create button', () => {
     // rewrote this test to set the hierachy name to blank or the wbs table name to be blank, and then check create button state
-    if (component.createHierarchyOfWbsTypes)
+    if (component.createHierarchyOfWbsTypes) {
       component.name.value = "";
-    else
+      component.validateNameBlur();    
+    } else if (component.hierarchyLevels.length > 0) {
       component.hierarchyLevels[0].name.value = "";
-
-    fixture.detectChanges();
+      component.validateHierarchyLevel(0, false);    
+    }
     expect(component.createButtonDisabled).toBeTruthy();
   });
   it('should have default values', () => {
