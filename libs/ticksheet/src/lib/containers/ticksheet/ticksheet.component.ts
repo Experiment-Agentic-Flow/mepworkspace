@@ -1,12 +1,13 @@
 import { Component, OnInit, OnDestroy} from '@angular/core';
 import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel, COMMAND, CanvasCommandRequest, ToolsService, PicklistsFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { takeWhile, take } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '../../services/ticksheet.service';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-ticksheet',
@@ -20,7 +21,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
 
   activeDrawing = null;
-  activeDrawing$ = this.drawingsFacade.selectedDrawing$;
+  activeDrawing$;
 
   activeEstimate = null;
   activeCommand = null;
@@ -45,7 +46,19 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private router: Router,
     private ticksheetService: TicksheetService,
-    private picklistFacade: PicklistsFacade) { }
+    private picklistFacade: PicklistsFacade) {
+
+      this.activeDrawing$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.estimatesFacade.selectedPhysicalDrawing$]).pipe(
+        takeWhile(() => this.alive),     
+        map(([selectedDrawing, selectedPhysicalDrawing]) => {
+          if (selectedPhysicalDrawing) {
+            drawingsFacade.clearSelectedDrawing();
+           return selectedPhysicalDrawing;
+          }
+         
+          return selectedDrawing;
+        }));
+     }
 
   ngOnInit() {
     this.currency$.pipe(take(1)).subscribe(currency => {
@@ -61,16 +74,29 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 
 
   private streamDrawingSelected() {
-    this.drawingsFacade.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(selectedDrawing => {
-      if (selectedDrawing) {
-        this.activeDrawing = selectedDrawing;
-        this.takeoffFacade.unloadTakeoff();
-        this.takeoffFacade.loadAll(selectedDrawing.id);
-      }
-      else {
-        this.takeoffFacade.unloadTakeoff();
-      }
-    });
+    combineLatest([this.drawingsFacade.selectedDrawing$, this.estimatesFacade.selectedPhysicalDrawing$,this.estimatesFacade.selectedEstimateId$]).pipe(
+      takeWhile(() => this.alive))
+      .subscribe(([selectedDrawing, selectedPhysicalDrawing, selectedEstimateId]) => {
+        if (selectedPhysicalDrawing) {
+          this.activeDrawing = selectedPhysicalDrawing;
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedPhysicalDrawing.id);
+        }
+        else if (selectedDrawing) {
+          this.activeDrawing = selectedDrawing;
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedDrawing.id);
+        }
+        else {
+          //Choose No drawing
+          this.activeDrawing = {
+            id: selectedEstimateId,
+            name: "No Drawing"
+          };
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedEstimateId);
+        }
+      });
   }
 
   //devnote: this is the ticksheet grid datasource

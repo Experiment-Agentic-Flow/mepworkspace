@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsMenuComponent } from './settings-menu.component';
 import { of, BehaviorSubject } from 'rxjs';
-import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade, LicenseFacade, AuthState, SessionToken } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Routes, Router } from '@angular/router';
@@ -11,6 +11,7 @@ import { LogsComponent } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selectors';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -26,6 +27,9 @@ class MCAAAuthenticationStubComponent {
 describe('SettingsMenuComponent', () => {
   let component: SettingsMenuComponent;
   let fixture: ComponentFixture<SettingsMenuComponent>;
+  let storeState: {
+    auth: AuthState
+  };
 
   beforeEach(() => {
     const routes: Routes = [
@@ -45,6 +49,15 @@ describe('SettingsMenuComponent', () => {
     const customerFacadeStub = {
       get selectedCustomer$() { return of(null); }
     };
+   
+    storeState = {
+      auth: <any>{
+        accessToken: '',
+        authenticated: false,
+        token: undefined,
+        mcaaAuthDetails: undefined
+        }
+      }
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule,
@@ -175,6 +188,13 @@ describe('SettingsMenuComponent', () => {
         
       const mcaaLinkDateLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-link-date']");
       expect(mcaaLinkDateLabel.innerHTML).toContain('Key expired');
+    });
+
+    it('should return the Trimble Admin ', () => {
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: ['theron-admin'], jwt:  null }
+
+      const result = authQuery.isTrimbleAdmin(storeState);
+      expect(result).toBeTruthy();
     });
   });
 });
