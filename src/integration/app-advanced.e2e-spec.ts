@@ -592,29 +592,29 @@ describe('Element Selector Advanced', async () => {
     ).toBe(true);
   });
 
-  it('Check if filtering is working properly on tree', async () => {
-    await page.getFittingsFilter().click();
-    await browser.driver.sleep(defaultTime);
+  // it('Check if filtering is working properly on tree', async () => {
+  //   await page.getFittingsFilter().click();
+  //   await browser.driver.sleep(defaultTime);
 
-    await page.selectItem(0);
-    await browser.driver.sleep(4 * defaultTime);
+  //   await page.selectItem(0);
+  //   await browser.driver.sleep(4 * defaultTime);
 
-    await page
-      .getSearchBox()
-      .get(0)
-      .click();
-    await browser.driver.sleep(defaultTime);
+  //   await page
+  //     .getSearchBox()
+  //     .get(0)
+  //     .click();
+  //   await browser.driver.sleep(defaultTime);
 
-    await page.sendKeyEvent('co');
-    await browser.driver.sleep(defaultTime);
+  //   await page.sendKeyEvent('co');
+  //   await browser.driver.sleep(defaultTime);
 
-    const numberOfProductLine = await element
-      .all(by.className(treeviewNodeContainer))
-      .first()
-      .all(by.className(treeviewLeaf))
-      .count();
-    expect(numberOfProductLine).toBe(1);
-  });
+  //   const numberOfProductLine = await element
+  //     .all(by.className(treeviewNodeContainer))
+  //     .first()
+  //     .all(by.className(treeviewLeaf))
+  //     .count();
+  //   expect(numberOfProductLine).toBe(1);
+  // });
 
   it('Check if there is a single possible match after search and press enter the available item will be selected', async () => {
     await page.getFittingsFilter().click();
