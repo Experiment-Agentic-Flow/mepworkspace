@@ -3,12 +3,13 @@
  */
 
 import * as util from '@contentselectorworkspacenew/ps/util';
-import { Product, EType } from '@contentselectorworkspacenew/ps/util';
+import { Product } from '@contentselectorworkspacenew/ps/util';
 import Query from 'devextreme/data/query';
 import { nameof } from 'ts-simple-nameof';
 import {
   DataAccessMsdsService,
-  Manufacturer
+  Manufacturer,
+  EType
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class ProductListHelper {
