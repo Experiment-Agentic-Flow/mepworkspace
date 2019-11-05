@@ -13,7 +13,8 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
     // Rich new
-    './specs/logon.e2e-spec.ts'
+    './src/**/spec-1-redirect-to-ticksheet-with-drawing-url-tests.e2e-spec.ts'
+    //'./specs/logon.e2e-spec.ts'
     //'./specs/create-estimate.e2e-spec.ts'
     //'./specs/edit-estimate.e2e-spec.ts'
     //'./specs/delete-estimate.e2e-spec.ts'
