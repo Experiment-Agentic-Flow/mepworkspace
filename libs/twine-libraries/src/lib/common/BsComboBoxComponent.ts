@@ -54,14 +54,12 @@ export class BsComboBoxComponent extends BaseDropdown {
     if (value && this.items && this.items.length > 0) this.findSelected(value);
   }
 
-  get selectedValue() {
-    return this._selectedValue;
-  }
-  @Input() set selectedValue(value: string) {
-    if (value && this.items && this.items.length > 0) {
-      this.findSelectedValue(value);
+    get selectedValue() {
+        return this._selectedValue;
     }
-  }
+    @Input() set selectedValue(value: string) {
+        this.findSelectedValue(value);
+    }
 
   // Copied from combo-box
   focused = false;
@@ -216,11 +214,13 @@ export class BsComboBoxComponent extends BaseDropdown {
     //console.log(`found selected: ${this._selectedItem.text}`);
   }
 
-  private findSelectedValue(value: any) {
-    this._selectedValue = value;
-    if (value) this._selectedItem = this.items.mustFind(i => i.key == value);
-    else this._selectedItem = undefined;
-  }
+    private findSelectedValue(value: any) {
+        this._selectedValue = value;
+        if (value && this.items && this.items.length > 0)
+            this._selectedItem = this.items.mustFind(i => i.key == value);
+        else
+            this._selectedItem = undefined;
+    }
 
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;
