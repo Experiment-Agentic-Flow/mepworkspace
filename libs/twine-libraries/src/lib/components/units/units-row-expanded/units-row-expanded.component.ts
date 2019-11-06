@@ -78,46 +78,46 @@ export class UnitsRowExpandedComponent implements OnInit {
 
   loadUnitsByUnitSystemAndUnitType() {
     if (this.targetUnits && this.targetUnits.length > 0 && this.unitSystemId !== this.noneUnitSystemId) {
-      this.defaultConversionUnits = this.targetUnits.filter(u => u.id !== this.unit.unit.id && u.unitSystemId !== this.unitSystemId);
-    }
-    else {
+      this.defaultConversionUnits = this.targetUnits.filter(
+        u => u.id !== this.unit.unit.id && u.unitSystemId !== this.unitSystemId
+      );
+    } else {
       this.defaultConversionUnits = [];
     }
   }
 
   loadUnitsByUnitType() {
     if (this.unitTypeId) {
-      this.unitService
-        .getUnitsByUnitType(this.unitTypeId)
-        .subscribe(result => {
-          this.targetUnits = result.filter(u => u.id !== this.unit.unit.id)
-            .sort((u1, u2) => {
-              if (u1.isBaseUnit && !u2.isBaseUnit) {
-                return -1;
-              }
+      this.unitService.getUnitsByUnitType(this.unitTypeId).subscribe(result => {
+        this.targetUnits = result
+          .filter(u => u.id !== this.unit.unit.id)
+          .sort((u1, u2) => {
+            if (u1.isBaseUnit && !u2.isBaseUnit) {
+              return -1;
+            }
 
-              if (!u1.isBaseUnit && u2.isBaseUnit) {
-                return 1;
-              }
+            if (!u1.isBaseUnit && u2.isBaseUnit) {
+              return 1;
+            }
 
-              if (u1.isDefault && !u2.isDefault) {
-                return -1;
-              }
+            if (u1.isDefault && !u2.isDefault) {
+              return -1;
+            }
 
-              if (!u1.isDefault && u2.isDefault) {
-                return 1;
-              }
+            if (!u1.isDefault && u2.isDefault) {
+              return 1;
+            }
 
-              return u1.unit.toLocaleLowerCase().localeCompare(u2.unit.toLocaleLowerCase());
-            })
-            .map(dto => {
-              const units = new UnitVM();
-              units.loadFromDto(dto);
-              return units;
-            });
+            return u1.unit.toLocaleLowerCase().localeCompare(u2.unit.toLocaleLowerCase());
+          })
+          .map(dto => {
+            const units = new UnitVM();
+            units.loadFromDto(dto);
+            return units;
+          });
 
-          this.loadUnitsByUnitSystemAndUnitType();
-        });
+        this.loadUnitsByUnitSystemAndUnitType();
+      });
     }
   }
 
