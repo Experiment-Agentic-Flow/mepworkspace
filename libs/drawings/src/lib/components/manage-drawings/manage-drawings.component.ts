@@ -108,15 +108,16 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   async save() {
-    this.dataGrid.instance.saveEditData();  // Commits the current cell edit
-
-    // Before saving, perform extra check that the deleted drawings aren't used
-    if (!await this.anyDeletedDrawingsInUse()) {
-      this.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => {
-        this.onSave.emit(this.localPhysicalDrawings$.value);
-        this.onClose.emit();
-      });
-    }
+    // Commit the current cell edit
+    this.dataGrid.instance.saveEditData().then(async () => {
+      // Before saving, perform extra check that the deleted drawings aren't used
+      if (!await this.anyDeletedDrawingsInUse()) {
+        this.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => {
+          this.onSave.emit(this.localPhysicalDrawings$.value);
+          this.onClose.emit();
+        });
+      }
+    });
   }
 
   cancel() {
