@@ -56,8 +56,6 @@
 <hcworkspace-units-row-expanded *ngIf="units?.isExpanded" (onFieldChanges)="saveChanges()" [unit]="units"
   [isDisabled]="isDisabled" [unitSystemId]="units?.unitSystemId" [unitTypeId]="units?.unitTypeId" [noneUnitSystemId]="noneUnitSystemId">
 </hcworkspace-units-row-expanded>
-<bs-simple-modal #aliasInformationModal [id]="'aliasInformationModal'+units?.unit?.id ">
-</bs-simple-modal>
 <bs-confirm-modal #unitDeleteConfirmModal [id]="'unitDeleteConfirmModal'+units?.unit?.id" (okClicked)="confirmOk()"
   (cancelClicked)="confirmCancel()">
 </bs-confirm-modal>
