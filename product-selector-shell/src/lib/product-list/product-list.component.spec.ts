@@ -5,8 +5,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductListComponent } from './product-list.component';
 import { DxDataGridModule } from 'devextreme-angular';
-import { Store, StoreModule } from '@ngrx/store';
-import { of, EMPTY } from 'rxjs';
+import { StoreModule } from '@ngrx/store';
+import { of } from 'rxjs';
+import { using } from 'jasmine-test-cases';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { TranslateModule } from '@ngx-translate/core';
@@ -15,42 +16,8 @@ import {
   valvesCategories,
   pumpCategory
 } from '@contentselectorworkspacenew/ps/util';
-
-const storeMock = {
-  pipe() {
-    return of({
-      selectablePropertiesHeader: [],
-      selectablePropertiesContent: [],
-      components: []
-    });
-  },
-  dispatch() {}
-};
-
-const manufacturers = [
-  {
-    id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
-    name: 'Danfoss',
-    productLineList: [
-      {
-        id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
-        name: 'Danfoss',
-        manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
-      }
-    ]
-  },
-  {
-    id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-    name: 'IMI Hydronic Engineering',
-    productLineList: [
-      {
-        id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
-        name: 'IMI Hydronic Engineering',
-        manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
-      }
-    ]
-  }
-];
+import CustomStore from 'devextreme/data/custom_store';
+import { ProductListMocks } from './product-list.mocks';
 
 describe('ProductListComponent', () => {
   let component: ProductListComponent;
@@ -67,10 +34,6 @@ describe('ProductListComponent', () => {
         TranslateModule.forRoot({})
       ],
       providers: [
-        {
-          provide: Store,
-          useValue: storeMock
-        },
         {
           provide: 'msdsApiUrl',
           useValue: ''
@@ -90,37 +53,73 @@ describe('ProductListComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('ngOnInit method with valve category', () => {
-    UserConfig.category = valvesCategories[0];
-    spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-      of(manufacturers)
+  using
+    .cases(
+      [valvesCategories[0], of(ProductListMocks.manufacturersList), 1, 1],
+      [pumpCategory, of(ProductListMocks.manufacturersList), 1, 1],
+      [valvesCategories[0], of([]), 1, 0]
+    )
+    .it(
+      'ngOnInit method',
+      (
+        category,
+        manufacturersList,
+        numberOfCallsForPipe,
+        numberOfCallsForGetEntities
+      ) => {
+        UserConfig.category = category;
+        spyOn((component as any).filtersStore, 'pipe').and.returnValues(
+          manufacturersList
+        );
+        spyOn(component as any, 'getEntities');
+        component.ngOnInit();
+
+        expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(
+          numberOfCallsForPipe
+        );
+        expect((component as any).getEntities).toHaveBeenCalledTimes(
+          numberOfCallsForGetEntities
+        );
+      }
     );
-    spyOn(component as any, 'getEntities');
-    component.ngOnInit();
 
-    expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(1);
-    expect((component as any).getEntities).toHaveBeenCalledTimes(1);
-  });
+  using
+    .cases(
+      ProductListMocks.filterStoreMockWithSelectedCategory,
+      ProductListMocks.filterStoreMockWithNullSelectedCategory
+    )
+    .it('getEntities with selectedCategory', store => {
+      spyOn(component as any, 'setCustomStore').and.returnValues(
+        new CustomStore()
+      );
+      spyOn((component as any).filtersStore, 'pipe').and.returnValues(
+        of(store)
+      );
 
-  it('ngOnInit method with pump category', () => {
-    UserConfig.category = pumpCategory;
-    spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-      of(manufacturers)
-    );
-    spyOn(component as any, 'getEntities');
-    component.ngOnInit();
+      (component as any).getEntities();
 
-    expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(1);
-    expect((component as any).getEntities).toHaveBeenCalledTimes(1);
-  });
+      expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(1);
+      expect((component as any).setCustomStore).toHaveBeenCalledTimes(1);
+    });
 
-  it('ngOnInit method with empty manufacturer list', () => {
-    UserConfig.category = valvesCategories[0];
-    spyOn((component as any).filtersStore, 'pipe').and.returnValue(EMPTY);
-    spyOn(component as any, 'getEntities');
-    component.ngOnInit();
+  using
+    .cases(ProductListMocks.componentWithDataNode, { data: [] })
+    .it('setCustomStore', productLists => {
+      const dataService = (component as any).dataService;
+      spyOn(dataService, 'getProductListWithPagination').and.returnValue(
+        of(productLists)
+      );
 
-    expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(1);
-    expect((component as any).getEntities).toHaveBeenCalledTimes(0);
-  });
+      (component as any).setCustomStore(
+        dataService,
+        ['VALVE'],
+        ['Belimo, Danfoss'],
+        20,
+        '',
+        false
+      );
+      component.customStore.load();
+
+      expect(dataService.getProductListWithPagination).toHaveBeenCalledTimes(1);
+    });
 });
