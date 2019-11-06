@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { MaterialPricingModel, LicenseFacade } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-finalmaterialcalculator',
@@ -8,6 +9,7 @@ import { MaterialPricingModel, LicenseFacade } from '@hcworkspace/persist';
 })
 export class FinalmaterialcalculatorComponent implements OnInit {
   @Input() materialPricingModel: MaterialPricingModel;
+  @Input() currencySymbol$: Observable<string>;
   @Output() materialChanged: EventEmitter<MaterialPricingModel> = new EventEmitter();
   featureFlagData$ = this.licenseFacade.featureFlagData$;
 
