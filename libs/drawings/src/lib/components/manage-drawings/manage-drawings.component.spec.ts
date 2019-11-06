@@ -1,6 +1,6 @@
 import { Directive, Input } from "@angular/core";
 import { ManageDrawingsComponent } from "./manage-drawings.component";
-import { TestBed, async } from "@angular/core/testing";
+import { TestBed, async, fakeAsync, flush } from "@angular/core/testing";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { StateService } from "../../application-services/state.service";
 import { of, ReplaySubject } from "rxjs";
@@ -111,7 +111,7 @@ describe('ManageDrawingComponent', () => {
     expect(emits[1]).toEqual(['drawing1', 'drawing2']);
   });
 
-  it('should emit the physical drawings list when the save button is clicked', async () => {
+  it('should emit the physical drawings list when the save button is clicked', fakeAsync( async () => {
     const stateService: StateService = TestBed.get(StateService);
 
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
@@ -121,11 +121,10 @@ describe('ManageDrawingComponent', () => {
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
     fixture.detectChanges();
-    await fixture.whenStable();
 
     const saveButton = fixture.debugElement.query(By.css('[data-test="save-changes"]')).nativeElement;
     const component = fixture.componentInstance;
-    const instance = { saveEditData() { } };
+    const instance = { saveEditData: () => Promise.resolve({}) };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(['drawing1', 'drawing2']);
 
@@ -133,9 +132,10 @@ describe('ManageDrawingComponent', () => {
 
     const saveSpy = spyOn(component.onSave, 'emit').and.callThrough();
     await saveButton.click();
+    flush();
 
     expect(saveSpy).toHaveBeenCalledWith(['drawing1', 'drawing2']);
-  });
+  }));
 
   it('should emit OnClose when the cancel button is clicked', async () => {
     const stateService: StateService = TestBed.get(StateService);
@@ -312,4 +312,40 @@ describe('ManageDrawingComponent', () => {
     const drawing = component.localPhysicalDrawings$.value[1];
     expect(drawing.name).toEqual('Drawing-2');
   });
+
+  it('should check for any deleted drawings with takeoff when the save button is clicked', fakeAsync( async () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([
+      { id: 'id-1', name: 'Drawing-1', code: 'code-1' },
+      { id: 'id-2', name: 'Drawing-2', code: 'code-2' },
+      { id: 'id-3', name: 'Drawing-3', code: 'code-3' }
+    ]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+    stateService.canDeleteDrawing = () => of(true);
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    const instance = {
+      getDataSource: () => { },
+      deleteRow() { },
+      saveEditData: () => Promise.resolve({})
+    };
+    const dataSource = { items: () => { } };
+    dataSource.items = jasmine.createSpy().and.returnValue(component.localPhysicalDrawings$.value);
+    instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+    component.dataGrid.instance = <any>instance;
+
+    const data = { row: { rowIndex: 1 } };
+    await component.deleteRow(data);
+    await component.deleteRow(data);
+
+    const spy = spyOn(component, 'checkIfDrawingInUse').and.callThrough();
+    await component.save();
+    flush();
+    expect(spy).toHaveBeenCalledTimes(2);
+  }));
 });
