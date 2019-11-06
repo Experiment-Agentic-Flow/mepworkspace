@@ -1,23 +1,9 @@
 export interface MepLicenseConfig {
-  tpassUrl: string;
-  redirectUrl: string;
-  clientIdQ: string;
-  consumerKey: string;
-  productId: string;
-  logoutUrl: string;
-  authenticationURI: string;
-
-  production: boolean;
-  estimateURI: string;
-  toolsURI: string;
-  takeoffURI: string;
-  licenseURI: string;
   productSKU: string;
-  drawingsURI: string;
-  closeoutURI: string;
-  productSKUv2: string;
   trialproductSKU: string;
+  licenseURI: string;
   licenseURIv2: string;
   authenticationURIv2: string;
+  estimateURI: string;
   featureFlagURI: string;
 }
