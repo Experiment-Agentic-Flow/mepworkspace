@@ -148,7 +148,7 @@
           [rightIcon]="false" (onButton)="previous()">
         </primary-button>
       </div>
-      <div class="flex-fill"></div>
+      <div *ngIf="showingCreateButton" class="flex-fill"></div>
       <div *ngIf="showingCreateButton" id="create-button" style="margin-left: 330px;margin-top: 30px;">
         <primary-button  width="180px" height="44px" id="create" text="CREATE"
           i18n-text="Create page button label@@WbsCreateComponent_CreateButton" title="Create"
@@ -156,7 +156,7 @@
           [svgIcon]="'wizard:rightarrow'" [disabled]="createButtonDisabled" (onButton)="createWbs()">
         </primary-button>
       </div>
-      <div class="flex-fill"></div>
+      <div *ngIf="showingNextButton" class="flex-fill"></div>
       <div *ngIf="showingNextButton" id="next-button" style="margin-left: 330px;margin-top: 30px;">
         <primary-button width="180px" height="44px" id="next" text="NEXT"
           i18n-text="Next page button label@@WbsCreateComponent_NextButton" title="Next"
