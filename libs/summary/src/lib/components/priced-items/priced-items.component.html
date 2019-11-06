@@ -121,8 +121,8 @@
           [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false"
           alignment="right" [editorOptions]="{format: '#0.000', step: 0 }">
           <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false"
-            message="Discount multiplier must be a number greater than or equal to 0"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
+            message="{{ ts('discountMultiplierGreater') }}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ ts('discountMultiplierARequiredValue') }}"></dxi-validation-rule>
         </dxi-column>
 
         <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="precisionTwoCell"
@@ -130,9 +130,9 @@
           [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right"
           [editorOptions]="{format: '#0.00' , step: 0 }">
           <dxi-validation-rule type="range" min="0.00" max="99999.00"
-            message="Net price must be between 0.00 and 99999.00">
+            message="{{ ts('netPrice') }}">
           </dxi-validation-rule>
-          <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ ts('netPriceARequiredValue') }}"></dxi-validation-rule>
         </dxi-column>
 
         <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell"
@@ -140,10 +140,10 @@
           [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right"
           [editorOptions]="{format: '#0.000', step: 0 }">
           <dxi-validation-rule type="range" reevaluate="true" min="0.0"
-            message="Labor must be a value of 0.0 or greater">
+            message="{{ ts('laborGreater') }}">
           </dxi-validation-rule>
-          <dxi-validation-rule type="numeric" reevaluate="true" message="Labor must be a number"></dxi-validation-rule>
-          <dxi-validation-rule type="required" reevaluate="true" message="Labor is a required value">
+          <dxi-validation-rule type="numeric" reevaluate="true" message="{{ ts('laborNumber') }}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" reevaluate="true" message="{{ ts('laborARequiredValue') }}">
           </dxi-validation-rule>
         </dxi-column>
 

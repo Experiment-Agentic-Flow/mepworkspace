@@ -17,6 +17,13 @@
     "cancel": "Cancel",
     "changeMultiplier": "Change multiplier",
     "changeDiscountMultiplier": "Change discount multiplier",
+    "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
+    "discountMultiplierARequiredValue": "Discount multiplier is a required value",
+    "netPrice": "Net price must be between 0.00 and 99999.00UK",
+    "netPriceARequiredValue": "Net price is a required value",
+    "laborGreater": "Labor must be a value of 0.0 or greater",
+    "laborNumber": "Labor must be a number",
+    "laborARequiredValue": "Labor is a required value",
     "warningBox": {
       "viewDetails": "View Details",
       "hideDetails": "Hide Details",
