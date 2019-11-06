@@ -7,11 +7,11 @@
   height: auto !important;
 }
 .details-container {
-  margin-top: 23px;
   font-size: 12px;
-  width: calc(100% - 40px);
+  width: 100%;
   display: flex;
   flex-direction: column;
+  margin: 23px 2px 0px 24px;
 
   .selected-label {
     position: absolute;

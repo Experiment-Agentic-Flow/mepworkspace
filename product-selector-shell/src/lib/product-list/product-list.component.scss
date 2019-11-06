@@ -3,12 +3,12 @@
   height: auto !important;
 }
 .dx-fieldset {
-  margin-top: 23px;
   height: 100%;
   align-items: stretch;
   display: flex;
   flex-direction: column;
   position: relative;
+  margin: 23px 0px 0px 24px;
 
   .filter-label {
     height: 16px;
@@ -20,8 +20,9 @@
 }
 
 ::ng-deep #gridContainer {
-  height: 100%;
+  height: calc(100% - 20px);
   border: 1px solid $col_gray_1;
+
   .dx-row:not(.dx-freespace-row) {
     border-bottom: 1px solid $col_gray_1;
     &:hover {
@@ -56,13 +57,6 @@
         }
       }
 
-      &:first-child {
-        & > td {
-          padding-top: 10px;
-          padding-bottom: 10px;
-        }
-      }
-
       &:nth-child(2) {
         & > td {
           padding-top: 9px;
@@ -89,7 +83,16 @@
     }
   }
 
-  .dx-datagrid .dx-column-lines > td {
-    border: none;
+  .dx-datagrid {
+    .dx-datagrid-nodata {
+      color: $col_gray_3;
+      font-family: Arial, 'Segoe UI', sans-serif;
+      font-size: 12px;
+      font-style: italic;
+    }
+
+    .dx-column-lines > td {
+      border: none;
+    }
   }
 }

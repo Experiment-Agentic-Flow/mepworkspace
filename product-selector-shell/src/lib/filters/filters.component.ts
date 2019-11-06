@@ -33,7 +33,7 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly filterService: FiltersService
-  ) {}
+  ) { }
 
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();

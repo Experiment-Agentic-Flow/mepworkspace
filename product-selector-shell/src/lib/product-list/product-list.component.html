@@ -12,6 +12,9 @@
     [showColumnHeaders]="false"
     (onRowClick)="selectItem($event)"
     [remoteOperations]="true"
+    [noDataText]="
+      (isPumpSelector ? 'noPumpsFound' : 'noValvesFound') | translate
+    "
   >
     <dxi-column
       dataField="data.image"

@@ -5,7 +5,7 @@
     font-family: 'Segoe UI', 'Open Sans', sans-serif;
   }
 
-  margin-top: 23px;
+  margin: 23px 0 0 7px;
   .dx-field {
     .filter-label {
       height: 16px;
@@ -50,6 +50,7 @@
 
       .dx-texteditor-container .dx-texteditor-input-container {
         padding-right: 0;
+        min-width: 30px;
 
         .dx-texteditor-input {
           min-height: 22px;
@@ -71,17 +72,17 @@
       }
 
       .dx-texteditor-buttons-container {
-        .dx-dropdowneditor-icon::before {
-          margin-top: -8px;
-        }
-
         .dx-clear-button-area {
           width: 22px;
           min-width: 22px;
           height: 22px;
 
           .dx-icon-clear {
+            top: 58%;
+            margin-top: -11px;
+            padding: 0;
             width: inherit;
+            height: inherit;
             min-width: inherit;
             color: $col_trimble_gray;
             font-size: 9.5px;
@@ -104,9 +105,15 @@
           padding: 0;
 
           .dx-button-content .dx-dropdowneditor-icon {
+            &::before {
+              margin-top: -8px;
+              margin-left: -10px;
+            }
+            font-size: 21px;
             width: inherit;
             background-color: transparent;
             border: none;
+            border-radius: 0;
             color: $col_trimble_gray;
           }
         }
@@ -120,11 +127,18 @@
         .dx-tag-content {
           margin: 1px 0px 1px 3px;
           padding: 0px 18px 0px 5px;
-          min-width: 18px;
+          min-width: 10px;
           background-color: $col_trimble_blue_mid;
           border-radius: 0px;
           color: $col_white;
           height: 18px;
+          display: flex;
+
+          span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
 
           .dx-tag-remove-button {
             font: 14px/1 DXIcons;
@@ -234,7 +248,7 @@
     border-right-color: $col_trimble_blue_mid;
     border-top: none;
     transition: none !important;
-    max-height: 400px !important;
+    max-height: 400px;
 
     &.red-margins {
       border-bottom-color: $col_trimble_red;

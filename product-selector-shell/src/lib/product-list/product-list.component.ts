@@ -28,7 +28,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService
-  ) {}
+  ) { }
 
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
