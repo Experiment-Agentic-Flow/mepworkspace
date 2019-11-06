@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LicenseState } from './license.reducer';
+import { initialFeatureData } from '../../license/models/featureToggle-model';
 
 // Lookup the 'License' feature state managed by NgRx
 const getLicenseState = createFeatureSelector<LicenseState>('license');
@@ -86,7 +87,7 @@ const featureFlagData = createSelector(
   getLicenseState,
   featureFlagsAcquired,
   (state: LicenseState, acquired) => {
-    return state.featureData;
+    return acquired ? state.featureData: initialFeatureData;
   }
 );
 

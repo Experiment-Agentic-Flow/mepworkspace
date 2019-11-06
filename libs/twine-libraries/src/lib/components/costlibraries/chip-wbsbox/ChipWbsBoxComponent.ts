@@ -156,6 +156,8 @@ export class ChipWbsBoxComponent {
         dupItem.textInput.errorCode = '';
         dupItem.chipItemError = undefined;
         this._costCenterErrorCode = undefined;
+        const input = document.getElementById(dupItem.id + '-editor') as HTMLInputElement;
+        if (input) input.focus();
       }
     }
 
@@ -189,6 +191,17 @@ export class ChipWbsBoxComponent {
     this.checkClearDuplicateError();
 
     this.onEditCostCenterRemove.emit(item.id);
+  }
+
+  //disabled to edit chips while adding new chip
+  disableEditWhileAdding(onResult) {
+    if (onResult) {
+      if (this.textInput.hasValue) {
+        onResult(false);
+      } else {
+        onResult(true);
+      }
+    }
   }
 
   chipClicked(arg: [string, MouseEvent], chipItem: ChipItem) {
@@ -263,6 +276,10 @@ export class ChipWbsBoxComponent {
         this.onCostCenter.emit(value);
         this.textInput.value = '';
       }
+      
+      let textInput = document.getElementById(this.id + '-input');
+      if (textInput)
+        textInput.focus();
     }
   }
 
@@ -353,6 +370,7 @@ export class ChipWbsBoxComponent {
 
   onFocusOut() {
     this.inputBlur();
+    if (this.textInput.value.length > 0) return;
     if (!this.textInput.hasError) {
       this.editCompleted();
       if (this.escapeKeyReverts) this.textInput.commitChanges();
@@ -424,7 +442,7 @@ export class ChipWbsBoxComponent {
         // // if we did not actually move, then do the editCompleted
         // if (!moved) {
         //   this.editCompleted();
-          if (this.escapeKeyReverts) this.textInput.commitChanges();
+        if (this.escapeKeyReverts) this.textInput.commitChanges();
         // }
         this.textInput.focused = true;
       }
@@ -488,7 +506,7 @@ export class ChipWbsBoxComponent {
     if (!(this.cssBorderBottom && !this.textInput.focused)) {
       this.cssBorderBottom = this.textInput.borderBottom;
     } else {
-      this.cssBorderBottom = 'white';
+      this.cssBorderBottom = '3px solid transparent';
     }
   }
 

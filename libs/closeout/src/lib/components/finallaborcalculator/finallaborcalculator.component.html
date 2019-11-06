@@ -9,7 +9,7 @@
     <div class="col-xl-2 col-2">
         <div class="final-pricing-subtotal">
           <div>Sub-Total</div>
-        <p> {{ laborPricingModel.subtotal | currency }} </p>
+        <p> {{ laborPricingModel.subtotal | currency: (currencySymbol$ | async) }} </p>
       </div>
     </div>
     <div class="col-xl-8 col-10">
@@ -41,11 +41,11 @@
         <div class="col-3 col-xl-3">
           <div class="final-pricing-total">
             <div>Total</div>
-            <p> {{ laborPricingModel.total | currency }} </p>
+            <p> {{ laborPricingModel.total | currency: (currencySymbol$ | async) }} </p>
           </div>
         </div>
       </div>
     </div>
   </div>
 </feature-toggle-provider>
-<mep-finallabordetail></mep-finallabordetail>
+<mep-finallabordetail [currencySymbol$]="currencySymbol$"></mep-finallabordetail>
