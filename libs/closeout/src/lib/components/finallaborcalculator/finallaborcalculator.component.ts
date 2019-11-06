@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { LaborPricingModel, LicenseFacade } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-finallaborcalculator',
@@ -8,6 +9,7 @@ import { LaborPricingModel, LicenseFacade } from '@hcworkspace/persist';
 })
 export class FinallaborcalculatorComponent implements OnInit {
   @Input() laborPricingModel: LaborPricingModel;
+  @Input() currencySymbol$: Observable<string>;
   @Output() laborChanged: EventEmitter<LaborPricingModel> = new EventEmitter();
   featureFlagData$ = this.licenseFacade.featureFlagData$;
 

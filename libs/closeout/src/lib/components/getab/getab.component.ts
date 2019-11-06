@@ -11,7 +11,7 @@ import { map, takeWhile, take } from 'rxjs/operators';
   styleUrls: ['./getab.component.scss']
 })
 export class GetabComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
 
   currentDate = Date.now();
