@@ -3,7 +3,7 @@
    <div class="subtotal-section">
      <div style="text-align: right">
        <div style="padding-top: 10px">Sub-Total</div>
-       <p *ngIf="subContractorGroup.calculated" style="font-weight: bold" >  {{ subContractorGroup.subtotal | currency }} </p>
+       <p *ngIf="subContractorGroup.calculated" style="font-weight: bold" >  {{ subContractorGroup.subtotal | currency: (currencySymbol$ | async) }} </p>
        <p *ngIf="!subContractorGroup.calculated" style="font-weight: bold">Not Calculated</p>
      </div>
    </div>
@@ -31,7 +31,7 @@
    </div>
    <div class="total-cost-subgroup">
      <div style="padding-top: 10px">Total Cost</div>
-     <p *ngIf="subContractorGroup.calculated" style="font-weight: bold"> {{ subContractorGroup.total | currency }} </p>
+     <p *ngIf="subContractorGroup.calculated" style="font-weight: bold"> {{ subContractorGroup.total | currency: (currencySymbol$ | async) }} </p>
      <p *ngIf="!subContractorGroup.calculated" style="font-weight: bold">Not Calculated</p>
    </div>
  </div>

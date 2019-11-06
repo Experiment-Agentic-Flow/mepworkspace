@@ -14,7 +14,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
   styleUrls: ['./equipmenttab.component.scss']
 })
 export class EquipmenttabComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveEquipment: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
@@ -163,8 +163,8 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
       e.event.preventDefault();
     }
   }
-  
-  onContentReady(e) {     
+
+  onContentReady(e) {
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
@@ -178,7 +178,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
           this.dataGrid.instance.editCell(this.gridRowLength, 'equipment');
         }, 700);
       }
-    }   
+    }
   }
 
   ngOnDestroy() {
@@ -186,7 +186,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.licenseFacade.isUkLicenseFlag$.pipe(     
+    this.licenseFacade.isUkLicenseFlag$.pipe(
       take(1))
       .subscribe(isUkFlag => {
         if (isUkFlag) {
