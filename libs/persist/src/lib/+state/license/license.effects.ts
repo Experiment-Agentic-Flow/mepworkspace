@@ -1,3 +1,4 @@
+import { RestEstimateService } from './../estimates/estimatesservices/rest-estimate.service';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -45,7 +46,7 @@ export class LicenseEffects {
   @Effect()
   loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseCheckedOut, {
     run: (action: LicenseCheckedOut, state: LicenseState) => {
-      return this.restlicenseService.saveConfigureMaterialsandItemsSeed().pipe(map(data => {
+      return this.restestimateService.saveConfigureMaterialsandItemsSeed().pipe(map(data => {
         return new MaterialsAndItemsSeededTenant;
       }));
     },
@@ -122,6 +123,6 @@ export class LicenseEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<LicenseState>,
     private restlicenseService: RestLicenseService,
-    //private restConfigureService: RestConfigureService
+    private restestimateService: RestEstimateService 
   ) { }
 }
