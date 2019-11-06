@@ -4,6 +4,7 @@
 
 export const TRANSLATIONS = {
   de: {
+    Grid_NoDataText: '',
     Button_CheckForIssue: '',
     Button_Close: '',
     Column_AffectedEntities: '',
@@ -15,6 +16,8 @@ export const TRANSLATIONS = {
     Filter_Ok: '',
     Filter_Cancel: '',
     Filter_EmptyValue: '',
+    Filter_SelectAll: '',
+    Filter_Loading: '',
     GroupPanel_GroupOnLabel: '',
     GroupPanel_EmptyPanelText: '',
     Group_GroupByThisColumn: '',
@@ -27,6 +30,7 @@ export const TRANSLATIONS = {
     Sorting_ClearText: ''
   },
   en: {
+    Grid_NoDataText: 'No data',
     Button_CheckForIssue: 'Check for Issues',
     Button_Close: 'Close',
     Column_AffectedEntities: 'Affected entities',
@@ -38,6 +42,8 @@ export const TRANSLATIONS = {
     Filter_Ok: 'OK',
     Filter_Cancel: 'Cancel',
     Filter_EmptyValue: '(Blanks)',
+    Filter_SelectAll: 'Select all',
+    Filter_Loading: 'Loading...',
     GroupPanel_GroupOnLabel: 'Group on:',
     GroupPanel_EmptyPanelText: 'Drag a column header here to group by that column',
     Group_GroupByThisColumn: 'Group by This Column',
@@ -50,6 +56,7 @@ export const TRANSLATIONS = {
     Sorting_ClearText: 'Clear Sorting'
   },
   fr: {
+    Grid_NoDataText: '',
     Button_CheckForIssue: '',
     Button_Close: '',
     Column_AffectedEntities: '',
@@ -61,6 +68,8 @@ export const TRANSLATIONS = {
     Filter_Ok: '',
     Filter_Cancel: '',
     Filter_EmptyValue: '',
+    Filter_SelectAll: '',
+    Filter_Loading: '',
     GroupPanel_GroupOnLabel: '',
     GroupPanel_EmptyPanelText: '',
     Group_GroupByThisColumn: '',
@@ -73,6 +82,7 @@ export const TRANSLATIONS = {
     Sorting_ClearText: ''
   },
   nl: {
+    Grid_NoDataText: 'Geen data',
     Button_CheckForIssue: 'Controleren op problemen',
     Button_Close: 'Sluiten',
     Column_AffectedEntities: 'Betreffende onderdelen',
@@ -84,6 +94,8 @@ export const TRANSLATIONS = {
     Filter_Ok: 'OK',
     Filter_Cancel: 'Annuleren',
     Filter_EmptyValue: '(Leeg)',
+    Filter_SelectAll: 'Selecteer alles',
+    Filter_Loading: 'Laden...',
     GroupPanel_GroupOnLabel: 'Groepeer op:',
     GroupPanel_EmptyPanelText: 'Sleep een kolomkop hier naar toe om op deze kolom te groeperen',
     Group_GroupByThisColumn: 'Groepeer op dit kolom',
@@ -96,6 +108,7 @@ export const TRANSLATIONS = {
     Sorting_ClearText: 'Verwijder sortering'
   },
   ro: {
+    Grid_NoDataText: '',
     Button_CheckForIssue: '',
     Button_Close: '',
     Column_AffectedEntities: '',
@@ -107,6 +120,8 @@ export const TRANSLATIONS = {
     Filter_Ok: '',
     Filter_Cancel: '',
     Filter_EmptyValue: '',
+    Filter_SelectAll: '',
+    Filter_Loading: '',
     GroupPanel_GroupOnLabel: '',
     GroupPanel_EmptyPanelText: '',
     Group_GroupByThisColumn: '',
