@@ -240,6 +240,10 @@ export class UnitsRowContainerComponent implements OnInit {
     this.units.unitLogic.setValueDirect(this.units.unitText);
     this.units.sourceUnitLogic.setValueDirect(this.units.unitText);
 
+    if (this.units.unitLogic.dirty) {
+      this.units.sourceUnitLogic.setValueDirect(this.units.unitLogic.value);
+    }
+
     if (!this.units.unitLogic.hasValue) {
       this.units.unitLogic.setValueDirect(this.units.unitLogic.value != null ? this.units.unitLogic.value.trim() : '');
       this.units.unitLogic.errorCode = 'FieldDataError_FieldIsRequired';
