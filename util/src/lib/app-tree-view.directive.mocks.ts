@@ -7,7 +7,7 @@ import { eventType } from './util-data';
 export class AppTreeViewDirectiveMocks {
 
     static get divElement() {
-        return 'div'
+        return 'div';
     }
 
     static get manufacturers() {
@@ -57,18 +57,18 @@ export class AppTreeViewDirectiveMocks {
         return {
             selectedItem: AppTreeViewDirectiveMocks.manufacturers[0].productLineList[0],
             isSelection: false
-        }
+        };
     }
 
     static get itemWithSelection() {
         return {
             selectedItem: AppTreeViewDirectiveMocks.manufacturers[0].productLineList[0],
             isSelection: true
-        }
+        };
     }
 
     static get itemWithUndefinedSelectedItem() {
-        return { selectedItem: undefined, isSelection: false }
+        return { selectedItem: undefined, isSelection: false };
     }
 
     static get noItemSelected() {
@@ -79,7 +79,7 @@ export class AppTreeViewDirectiveMocks {
             },
             selectedItem: undefined,
             selectedItemId: undefined
-        }
+        };
     }
 
     static get noItemSelectedExpected() {
@@ -88,7 +88,7 @@ export class AppTreeViewDirectiveMocks {
             selectedItem: undefined,
             selectedItemId: undefined,
             isSelection: true
-        }
+        };
     }
 
     static get itemSelected() {
@@ -102,7 +102,7 @@ export class AppTreeViewDirectiveMocks {
                 itemElement: AppTreeViewDirectiveMocks.element
             },
             selectedItemId: undefined
-        }
+        };
     }
 
     static get itemSelectedExpected() {
@@ -114,7 +114,7 @@ export class AppTreeViewDirectiveMocks {
             },
             selectedItemId: undefined,
             isSelection: false
-        }
+        };
     }
 
     static get itemSelectedById() {
@@ -125,7 +125,7 @@ export class AppTreeViewDirectiveMocks {
             },
             selectedItem: undefined,
             selectedItemId: AppTreeViewDirectiveMocks.manufacturers[0].productLineList[0].id
-        }
+        };
     }
 
     static get itemSelectedByIdExpected() {
@@ -137,7 +137,7 @@ export class AppTreeViewDirectiveMocks {
             },
             selectedItemId: undefined,
             isSelection: false
-        }
+        };
     }
 
     static get clickOnManufacturer() {
@@ -153,7 +153,7 @@ export class AppTreeViewDirectiveMocks {
                 itemData: AppTreeViewDirectiveMocks.manufacturers[0].productLineList[1],
                 itemElement: AppTreeViewDirectiveMocks.element
             }
-        }
+        };
     }
 
     static get clickOnManufacturerExpected() {
@@ -166,7 +166,7 @@ export class AppTreeViewDirectiveMocks {
                 itemData: AppTreeViewDirectiveMocks.manufacturers[0].productLineList[1],
                 itemElement: AppTreeViewDirectiveMocks.element
             }
-        }
+        };
     }
 
     static get enterSelectManufacturer() {
@@ -182,7 +182,7 @@ export class AppTreeViewDirectiveMocks {
                 itemData: AppTreeViewDirectiveMocks.manufacturers[0].productLineList[1],
                 itemElement: AppTreeViewDirectiveMocks.element
             }
-        }
+        };
     }
 
     static get enterSelectManufacturerExpected() {
@@ -195,7 +195,7 @@ export class AppTreeViewDirectiveMocks {
                 itemData: AppTreeViewDirectiveMocks.manufacturers[0].productLineList[1],
                 itemElement: AppTreeViewDirectiveMocks.element
             }
-        }
+        };
     }
 
     static get selectProductLineWithNoPreviousSelectedItem() {
@@ -208,7 +208,7 @@ export class AppTreeViewDirectiveMocks {
                 itemElement: AppTreeViewDirectiveMocks.element
             },
             selectedItem: undefined
-        }
+        };
     }
 
     static get selectProductLineWithNoPreviousSelectedItemExpected() {
@@ -224,7 +224,7 @@ export class AppTreeViewDirectiveMocks {
                 event: { type: eventType.DxClick },
                 itemElement: AppTreeViewDirectiveMocks.element
             }
-        }
+        };
     }
 
     static get selectProductLineWithPreviousSelectedItem() {
@@ -249,7 +249,7 @@ export class AppTreeViewDirectiveMocks {
                 event: { type: eventType.DxClick },
                 itemElement: AppTreeViewDirectiveMocks.element
             }
-        }
+        };
     }
 
     static get selectProductLineWithPreviousSelectedItemExpected() {
@@ -268,7 +268,7 @@ export class AppTreeViewDirectiveMocks {
                 event: { type: eventType.DxClick },
                 itemElement: AppTreeViewDirectiveMocks.element
             }
-        }
+        };
     }
 
     static get deselectEvent() {
@@ -293,7 +293,7 @@ export class AppTreeViewDirectiveMocks {
                 event: { type: eventType.DxClick },
                 itemElement: AppTreeViewDirectiveMocks.element
             }
-        }
+        };
     }
 
     static get deselectEventExpected() {
@@ -303,7 +303,7 @@ export class AppTreeViewDirectiveMocks {
             isSelection: false,
             deselectCalls: 1,
             selection: undefined
-        }
+        };
     }
 
     static get noTreeView() {
@@ -313,7 +313,7 @@ export class AppTreeViewDirectiveMocks {
             },
             selectedItem: undefined,
             noTreeView: true
-        }
+        };
     }
 
     static get noTreeViewExpected() {
@@ -323,7 +323,7 @@ export class AppTreeViewDirectiveMocks {
             isSelection: false,
             deselectCalls: 0,
             selection: undefined
-        }
+        };
     }
 
     static get deselectionWithEventAndWithoutParent() {
@@ -334,7 +334,7 @@ export class AppTreeViewDirectiveMocks {
                 eventParent: undefined,
                 selectedItemParent: undefined
             }
-        ]
+        ];
     }
 
     static get deselectionWithEventAndParent() {
@@ -345,7 +345,7 @@ export class AppTreeViewDirectiveMocks {
                 eventParent: document.createElement(AppTreeViewDirectiveMocks.divElement) as Element,
                 selectedItemParent: undefined
             }
-        ]
+        ];
     }
 
     static get deselectionWithoutEventAndWithParent() {
@@ -358,7 +358,7 @@ export class AppTreeViewDirectiveMocks {
                 eventParent: undefined,
                 selectedItemParent: document.createElement(AppTreeViewDirectiveMocks.divElement) as Element
             }
-        ]
+        ];
     }
 
     static get deselectionWithoutEventAndWithoutParent() {
@@ -371,7 +371,7 @@ export class AppTreeViewDirectiveMocks {
                 eventParent: undefined,
                 selectedItemParent: undefined
             }
-        ]
+        ];
     }
 
     static get deselectionWithNoEventAndNoSelectedItem() {
@@ -382,6 +382,6 @@ export class AppTreeViewDirectiveMocks {
                 eventParent: undefined,
                 selectedItemParent: undefined
             }
-        ]
+        ];
     }
 }
