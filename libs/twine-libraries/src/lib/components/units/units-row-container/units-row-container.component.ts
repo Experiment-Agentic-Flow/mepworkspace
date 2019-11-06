@@ -1,10 +1,10 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
-import { DropdownItem } from '../../../common/BaseDropdown';
+import { DropdownItem, BsBaseItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 
-import { EditingUnitRow, UnitVM } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
-import { UnitsFacade, unitsReducer } from '@hcworkspace/twine-persist';
+import { EditingUnitRow } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
+import { UnitsFacade } from '@hcworkspace/twine-persist';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
@@ -50,6 +50,15 @@ export class UnitsRowContainerComponent implements OnInit {
   @Input('unitSystems') set setUnitSystems(values: UnitSystemVM[]) {
     if (values) {
       this.unitSystems = values;
+
+      this.localUnitSystems = this.unitSystems.map(us => {
+        let item = new BsBaseItem(us.systemName);
+        item.key = us.id;
+        item.visible = true;
+        item.disabled = false;
+        return item;
+      });
+
       let us = this.unitSystems.find(us => us.systemName.toLocaleLowerCase() === 'none');
 
       if (us) {
@@ -76,8 +85,8 @@ export class UnitsRowContainerComponent implements OnInit {
   moreItems: DropdownItem[] = [];
   consts = UnitComponentConsts;
   isExpand: boolean = true;
-  localUnitSystems: UnitSystemVM[];
   noneUnitSystemId: string;
+  localUnitSystems: BsBaseItem[] = [];
 
   constructor(private unitsFacade: UnitsFacade) {}
 
@@ -228,10 +237,8 @@ export class UnitsRowContainerComponent implements OnInit {
       return false;
     }
 
-    if (this.units.unitLogic.value !== this.units.unitText) {
-      this.units.unitLogic.setValueDirect(this.units.unitText);
-      this.units.sourceUnitLogic.setValueDirect(this.units.unitText);
-    }
+    this.units.unitLogic.setValueDirect(this.units.unitText);
+    this.units.sourceUnitLogic.setValueDirect(this.units.unitText);
 
     if (!this.units.unitLogic.hasValue) {
       this.units.unitLogic.setValueDirect(this.units.unitLogic.value != null ? this.units.unitLogic.value.trim() : '');
@@ -349,25 +356,31 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
-    // if (this.units.isNewUnit) {
-    //   return false;
-    // }
+    if (this.units.isNewUnit) {
+      return false;
+    }
 
-    // if (this.units.unitHasError) {
-    //   return false;
-    // }
+    if (this.units.unitHasError) {
+      return false;
+    }
 
-    // return EditingUnitRow.errorId !== '' && EditingUnitRow.errorId !== this.units.unit.id;
+    return this.allUnits.any(units => units.unit.id !== this.units.unit.id && (units.isNewUnit || units.unitHasError));
+  }
 
+  get isSystemDisabled(): boolean{
+    if(this.units.unitSystemId === this.noneUnitSystemId){
+      return true;
+    }
     return false;
   }
 
   onChangeType(unitTypeId: string) {
     this.units.unitTypeId = unitTypeId;
     this.loadLocalUnitSystems();
-
-    if (this.localUnitSystems && this.localUnitSystems.length > 0) {
-      this.onChangeSystem(this.localUnitSystems[0].id, false);
+    let localUnitSystems = this.localUnitSystems.filter(lus => lus.visible);
+    if (localUnitSystems && localUnitSystems.length > 0) {
+      let lus = this.localUnitSystems.find(lus => lus.key === this.units.unitSystemId);
+      this.onChangeSystem(((lus == null || !lus.visible) ? localUnitSystems[0].key : this.units.unitSystemId), false);
     }
 
     this.saveChanges();
@@ -429,25 +442,18 @@ export class UnitsRowContainerComponent implements OnInit {
   confirmCancel() {}
 
   loadLocalUnitSystems() {
-    this.localUnitSystems = [];
-
-    if (
-      this.units &&
-      this.units.unitTypeId &&
-      this.unitTypes &&
-      this.unitTypes.length > 0 &&
-      this.unitSystems &&
-      this.unitSystems.length > 0
-    ) {
-      let noneUnitSystems: string[] = ['count', 'money', 'time'];
+    if (this.units &&
+      this.noneUnitSystemId && this.units.unitTypeId &&
+      this.unitTypes && this.unitTypes.length > 0 &&
+      this.localUnitSystems && this.localUnitSystems.length > 0) {
+      let noneUnitTypes: string[] = ["count", "money", "time"];
       let unitType: UnitTypeVM = this.unitTypes.find(ut => ut.id === this.units.unitTypeId);
 
       if (unitType) {
-        if (noneUnitSystems.indexOf(unitType.typeName.toLocaleLowerCase()) > -1) {
-          this.localUnitSystems = this.unitSystems.filter(us => us.systemName.toLocaleLowerCase() === 'none');
-        } else {
-          this.localUnitSystems = this.unitSystems.filter(us => us.systemName.toLocaleLowerCase() !== 'none');
-        }
+        let isNoneUnitType = noneUnitTypes.indexOf(unitType.typeName.toLocaleLowerCase()) > -1;
+        this.localUnitSystems.forEach(item => {
+          item.visible = (isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId);
+        });
       }
     }
   }
