@@ -10,6 +10,7 @@ import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
 import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
 import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 import { SystemLevelTables } from "../pageObjects/systemLevelTable";
+import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';
 
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
@@ -20,6 +21,7 @@ const loginPage = new LoginPage();
 const libraries = new Libraries();
 const systemLevelTables = new SystemLevelTables();
 const costLibraryCreationWizard = new CostLibraryCreationWizard();
+const wbsCreationWizard = new WBSCreationWizard();
 const itemsAssemblies = new ItemsAssemblies();
 
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
@@ -47,7 +49,38 @@ describe("Verify Dashboard Page", () => {
         navigationHelper.navigateToCostLibrariesPage();
     });
 
-    // it("Verify that clicking on new library button displays the drop down options", () => {
+    it('Verify that the user is able to delete all the existing cost libraries', () => {
+        libraries.deleteExistingCostLibraries();
+    });
+
+    it('Verify that the user is able to delete all the existing WBS', () => {
+        systemLevelTables.expandCollapseIcon.get(1).click();
+        systemLevelTables.deleteExistingWbs();
+    });
+
+    it('Crate a new WBS from system lavel tables', () => {
+        wbsCreationWizard.createMultipleWBSTables();
+    });
+
+    it("User should be able to navigate to cost libraries landing page from dashboard page", () => {
+        navigationHelper.navigateToCostLibrariesPage();
+    });
+
+    it('Enable Multiple WBS Tables sharing',()=>{
+        systemLevelTables.turnOnMultipleWBSTables();
+    });
+
+    it("Create a new cost library through the cost library creation wizards", () => {
+        costLibraryCreationWizard.createNewCostLibraryWithDynamicCLName();
+    });
+
+    it("User should be able to navigate to cost libraries landing page from dashboard page", () => {
+        navigationHelper.navigateToCostLibrariesPage();
+    });
+
+    
+
+   // it("Verify that clicking on new library button displays the drop down options", () => {
     //     common.clickOnElement(libraries.newLibraryButton);
     //     expect(libraries.newLibraryDropDownList.isDisplayed()).toBeTruthy();
     // });
@@ -213,7 +246,7 @@ describe("Verify Dashboard Page", () => {
         common.borderBottomBlue(costLibraryCreationWizard.clNameBorderBottom);
     });
 
-    it("Cost library name field - Keystroke should be stopped upon reaching the max length plus one", () =>{
+    it("Cost library name field - Keystroke should be stopped upon reaching the max length plus one", () => {
         common.ensureKeystrokeStopsOnReachingMaxLengthPlus1(costLibraryCreationWizard.clNameInputText, costLibraryCreationWizard.clNameBorderBottom, costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.maxLength100char, "ng-reflect-model", 101);
     });
 

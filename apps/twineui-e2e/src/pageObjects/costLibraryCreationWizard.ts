@@ -305,11 +305,11 @@ export class CostLibraryCreationWizard {
         // libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER);
         libraries.addCostLibraryButton.click();
         browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
-        this.nextButton.click().then(() => {
+        // this.nextButton.click().then(() => {
             this.enterDynamicValueIntoCostLibraryNameTextBox();
-        }).then(() => {
+        // }).then(() => {
             this.createButton.click();
-        })
+        // })
     }
 
     //Method to create new cost library with WBS and cost centers
