@@ -1,11 +1,11 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AuthguardService } from './authgard.service';
+import { AuthguardService } from './authguard.service';
 import { Store } from '@ngrx/store';
 import { AuthState } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 
-describe('AuthgardService', () => {
+describe('AuthguardService', () => {
 
   let storeStub: Store<{ auth: AuthState }>;
   let guard: AuthguardService;
@@ -34,7 +34,6 @@ describe('AuthgardService', () => {
   it('should be created', inject([AuthguardService], (service: AuthguardService) => {
     expect(service).toBeTruthy();
   }));
-
 
   xit('should return true', () => {
     guard = TestBed.get(AuthguardService);

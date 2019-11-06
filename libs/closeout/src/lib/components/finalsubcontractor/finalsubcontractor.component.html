@@ -14,7 +14,7 @@
   <div class="col-2">
     <div class="final-pricing-subtotal">
       <div>Sub-Total</div>
-      <p> {{ subContractorsPricingModel.subtotal | currency }} </p>
+      <p> {{ subContractorsPricingModel.subtotal | currency: (currencySymbol$ | async) }} </p>
     </div>
   </div>
 
@@ -26,11 +26,11 @@
       </dx-number-box>
     </div>
   </div>
-  
+
   <div class="col-3">
     <div class="final-pricing-total">
       <div>Total</div>
-      <p style="font-weight: bold"> {{ subContractorsPricingModel.total | currency }} </p>
+      <p style="font-weight: bold"> {{ subContractorsPricingModel.total | currency: (currencySymbol$ | async) }} </p>
     </div>
   </div>
 </div>

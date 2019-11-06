@@ -44,7 +44,9 @@
       </div>
 
       <div class="settings-menu">
+        <div *ngIf="isTrimbleAdmin$ | async">
         <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">Picklist Management</a>
+      </div>
         <a id="termsMenuLink" href="./assets/docs/TruEstTermsofService.pdf" target="_blank">Terms of Service</a>
       </div>
 

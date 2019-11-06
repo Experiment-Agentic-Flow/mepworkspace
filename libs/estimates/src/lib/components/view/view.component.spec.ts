@@ -107,6 +107,7 @@ describe('ViewComponent', () => {
       expect(subject.estimatesLoaded$).toBeTruthy();
       expect(subject.estimateLaborChangeSaving$).toBeFalsy();
       expect(estimateFacadeStub.allEstimates$).toBeTruthy();
+      expect(subject.isPopupCreated).toBeFalsy();
     });
   });
 
@@ -133,6 +134,7 @@ describe('ViewComponent', () => {
     component.onEstimateCreated();
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isCreateEstimatePopupVisible$).toBeUndefined();
+    expect(component.isPopupCreated).toBeFalsy();
   });
 
   it('should set popup visible to true when createEstimate() is called', () => {
@@ -147,6 +149,7 @@ describe('ViewComponent', () => {
     let isVisible = false;
     component.isCreateEstimatePopupVisible$.subscribe(data => (isVisible = data));
     expect(isVisible).toBeTruthy();
+    expect(component.isPopupCreated).toBeTruthy();
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {
@@ -157,6 +160,7 @@ describe('ViewComponent', () => {
     component.onEstimateSaveCanceled();
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isCreateEstimatePopupVisible$).toBeUndefined();
+    expect(component.isPopupCreated).toBeFalsy();
   });
 
 
@@ -192,6 +196,7 @@ describe('ViewComponent', () => {
     component.onEstimateDuplicateCanceled();
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isDuplicateEstimatePopupVisible$).toBeUndefined();
+    expect(component.isPopupCreated).toBeFalsy();
   });
 
 
@@ -203,6 +208,7 @@ describe('ViewComponent', () => {
     component.onEstimateEdited();
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isEditEstimatePopupVisible$).toBeUndefined();
+    expect(component.isPopupCreated).toBeFalsy();
   });
 
 
@@ -218,7 +224,7 @@ describe('ViewComponent', () => {
     let isVisible = false;
     component.isEditEstimatePopupVisible$.subscribe(data => (isVisible = data));
     expect(isVisible).toBeTruthy();
-
+    expect(component.isPopupCreated).toBeTruthy();
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateEdited() is called of', () => {
@@ -230,14 +236,13 @@ describe('ViewComponent', () => {
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isEditEstimatePopupVisible$).toBeUndefined();
 
-
     service.estimateCreatePopupVisibleStatus$ = of(false);
     const setItemSpCreate = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
 
     component.onEstimateCreated();
     expect(setItemSpCreate).toHaveBeenCalled();
     expect(component.isCreateEstimatePopupVisible$).toBeUndefined();
-
+    expect(component.isPopupCreated).toBeFalsy();
   });
 
   it('it should select an Estimate when called', () => {
@@ -255,7 +260,8 @@ describe('ViewComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborChosen: true
     };
     const index = 1;
 

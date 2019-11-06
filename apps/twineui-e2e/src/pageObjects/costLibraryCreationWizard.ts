@@ -313,18 +313,12 @@ export class CostLibraryCreationWizard {
 
     //Method to create new cost library with WBS and cost centers
     createNewCostLibraryWithWBSandCCChips(): void {
-        // libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER).then(() => {
             libraries.addCostLibraryButton.click().then(()=>{
             browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
             this.enterDynamicValueIntoCostLibraryNameTextBox();
             common.clickOnElement(this.wbschips.get(0));
             common.clickOnElement(this.toggleButton);
             this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
-            // common.mouseMove(this.nextButton);
-            //browserWaitHelper.waitForElementToBeClickable(this.nextButton);
-            // this.nextButton.click();
-            // browserWaitHelper.waitForTextToBePresentInElement(this.clNameFieldLabel, jsonCostLibraryCreationWizard.fieldLabels.clName);
-            // this.enterDynamicValueIntoCostLibraryNameTextBox();
             this.createButton.click();
         })
     }

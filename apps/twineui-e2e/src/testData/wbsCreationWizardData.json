@@ -47,7 +47,10 @@
     "textInput": {
         "newLevelName": "Division",
         "caseInsensitive": "EVEL 4",
-        "leadingAndTrailingSpace": "     Level 4     "
+        "leadingAndTrailingSpace": "     Level 4     ",
+        "defaultWBSName": "Work Breakdown Structure",
+        "flatWBSName": "Flat WBS",
+        "twoLevelWBSName": "WBS Hierarchy[2]"
     },
     "errorString": {
         "maxLevel": "Maximum supported levels 7 reached",
