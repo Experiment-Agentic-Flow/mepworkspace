@@ -31,7 +31,25 @@ export class UnitsComponent implements OnInit {
 
   ngOnInit() {
     this.unitsFacade.allUnits$.subscribe(results => {
-      this.setUpUnits([...results]);
+      this.setUpUnits([...results.sort((a, b) => {
+        if (a.isBaseUnit && !b.isBaseUnit) {
+          return -1;
+        }
+
+        if (!a.isBaseUnit && b.isBaseUnit) {
+          return 1;
+        }
+
+        if (a.isDefault && !b.isDefault) {
+          return -1;
+        }
+
+        if (!a.isDefault && b.isDefault) {
+          return 1;
+        }
+
+        return 0;
+      })]);
     });
 
     this.setBreadcrumbs('UNITS TABLE');
@@ -73,6 +91,7 @@ export class UnitsComponent implements OnInit {
     if (!this.hasUnitError) {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
+      unit.unit = '';
       unit.unitTypeId = this.unitTypes.find(ut => ut.typeName == 'Count').id;
       unit.unitSystemId = this.unitSystems.find(us => us.systemName == 'None').id;
       let unitRow = EditingUnitRow.fromUnitVM(unit);
@@ -149,6 +168,8 @@ export class UnitsComponent implements OnInit {
   }
 
   onUnitsScroll(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
     TwineCommon.hideDropdownOnScroll();
   }
 }
