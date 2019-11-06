@@ -22,7 +22,7 @@ describe('Next select system button tests', ()=>{
     afterAll(async(done) => {
         await deleteEstimate(estimateName);
         done();
-    });
+    })
 
     it('Test 1 - ensure that correct url is displayed when button is clicked - no files uploaded', async ()=> {
         await drawingsPage.clickSelectSystemButton();

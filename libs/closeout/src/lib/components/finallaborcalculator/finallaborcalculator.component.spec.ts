@@ -2,12 +2,11 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { FinallaborcalculatorComponent } from './finallaborcalculator.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { FinallabordetailComponent } from '../finallabordetail/finallabordetail.component';
-import { MockComponent } from 'ng-mocks';
 import { LaborPricingModel, LicenseFacade } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { Component, Input } from '@angular/core';
 
 describe('FinallaborcalculatorComponent', () => {
   let component: FinallaborcalculatorComponent;
@@ -23,10 +22,15 @@ describe('FinallaborcalculatorComponent', () => {
     }
   };
 
+  @Component({ template: '', selector: 'mep-finallabordetail' })
+  class FinallabordetailMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule],
-      declarations: [FinallaborcalculatorComponent, MockComponent(FinallabordetailComponent)],
+      declarations: [FinallaborcalculatorComponent, FinallabordetailMockComponent],
       providers: [{ provide: LicenseFacade, useFactory: () => licenseFacadeStub }]
     }).compileComponents();
   }));
