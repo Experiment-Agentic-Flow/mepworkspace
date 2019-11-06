@@ -1,13 +1,12 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinalmaterialcalculatorComponent } from './finalmaterialcalculator.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { FinalmaterialdetailComponent } from '../finalmaterialdetail/finalmaterialdetail.component';
-import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { MaterialPricingModel, LicenseFacade } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { Component, Input } from '@angular/core';
 
 describe('FinalmaterialcalculatorComponent', () => {
   let component: FinalmaterialcalculatorComponent;
@@ -23,10 +22,15 @@ describe('FinalmaterialcalculatorComponent', () => {
     }
   };
 
+  @Component({ template: '', selector: 'mep-finalmaterialdetail' })
+  class FinalmaterialdetailMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule],
-      declarations: [FinalmaterialcalculatorComponent, MockComponent(FinalmaterialdetailComponent)],
+      declarations: [FinalmaterialcalculatorComponent, FinalmaterialdetailMockComponent],
       providers: [{ provide: LicenseFacade, useFactory: () => licenseFacadeStub }]
     }).compileComponents();
   }));
