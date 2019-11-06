@@ -7,14 +7,14 @@ import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.comp
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
-
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { TwineCommon } from '../../utils/common/common';
 @Component({
   selector: 'hcworkspace-units',
   templateUrl: './units.component.html',
   styleUrls: ['./units.component.scss']
 })
 export class UnitsComponent implements OnInit {
-
   @ViewChild('truncateMaximumAliasChar', { static: true }) truncateMaximumAliasChar: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
   moreMenuItems: DropdownItem[] = [];
@@ -30,22 +30,29 @@ export class UnitsComponent implements OnInit {
 
   ngOnInit() {
     this.unitsFacade.allUnits$.subscribe(results => {
-      this.allUnits = [];
-      results.forEach(result => {
-        let unitVM = new UnitVM();
-        unitVM.loadFromDto(result);
-        let unitRow = EditingUnitRow.fromUnitVM(unitVM);
-        this.allUnits.push(unitRow);
-      });
+      this.setUpUnits([
+        ...results.sort((a, b) => {
+          if (a.isBaseUnit && !b.isBaseUnit) {
+            return -1;
+          }
+
+          if (!a.isBaseUnit && b.isBaseUnit) {
+            return 1;
+          }
+
+          if (a.isDefault && !b.isDefault) {
+            return -1;
+          }
+
+          if (!a.isDefault && b.isDefault) {
+            return 1;
+          }
+
+          return 0;
+        })
+      ]);
     });
 
-    this.unitsFacade.loadAllUnits();
-
-    // this.unitsFacade.createdId$.subscribe(createdId => {
-    //   if (createdId) {
-    //     this.allUnits.map(au => (au.unit.id = createdId.toString()));
-    //   }
-    // });
     this.setBreadcrumbs('UNITS TABLE');
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
@@ -53,11 +60,12 @@ export class UnitsComponent implements OnInit {
 
     this.unitTypesFacade.allUnittypes$.subscribe(allTypes => {
       if (allTypes) {
-        this.unitTypes = allTypes.map(dto => {
+        let unitTypes = allTypes.map(dto => {
           const unitType = new UnitTypeVM();
           unitType.loadFromDto(dto);
           return unitType;
         });
+        this.unitTypes = unitTypes.sort((a, b) => a.typeName.localeCompare(b.typeName));
       }
     });
 
@@ -71,6 +79,7 @@ export class UnitsComponent implements OnInit {
       }
     });
 
+    this.unitsFacade.loadAllUnits();
     this.unitTypesFacade.loadAllUnitTypes();
     this.unitSystemsFacade.loadAllUnitSystems();
   }
@@ -83,8 +92,9 @@ export class UnitsComponent implements OnInit {
     if (!this.hasUnitError) {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
-      unit.unitTypeId = this.unitTypes.firstOrDefault(ut => ut.typeName == "Count").id;
-      unit.unitSystemId = this.unitSystems.firstOrDefault(us => us.systemName == "US Customary").id;
+      unit.unit = '';
+      unit.unitTypeId = this.unitTypes.find(ut => ut.typeName == 'Count').id;
+      unit.unitSystemId = this.unitSystems.find(us => us.systemName == 'None').id;
       let unitRow = EditingUnitRow.fromUnitVM(unit);
       unitRow.isExpanded = true;
       this.allUnits.push(unitRow);
@@ -93,7 +103,7 @@ export class UnitsComponent implements OnInit {
         if (unitRow.unitInput) {
           unitRow.unitInput.input.nativeElement.focus();
         }
-      });
+      }, 0);
     }
   }
 
@@ -105,5 +115,60 @@ export class UnitsComponent implements OnInit {
     this.breadcrumbItems.clear();
     this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Units'), '/libraries/units']);
     this.breadcrumbItems.push([libName, '']);
+  }
+
+  setUpUnits(results: UnitDto[]) {
+    let units = results.filter(unit => !unit.isDeleted);
+
+    if (units && units.length > 0) {
+      if (this.allUnits != null && this.allUnits.length > 0) {
+        let deletedUnits: EditingUnitRow[] = [];
+        this.allUnits
+          .filter(eu => !eu.isNewUnit)
+          .forEach(eu => {
+            let unit = units.find(u => u.id === eu.unit.id);
+
+            if (unit) {
+              eu.unit.loadFromDto(unit);
+              units.remove(unit);
+            } else {
+              deletedUnits.push(eu);
+            }
+          });
+
+        if (units.length > 0) {
+          units.forEach(u => {
+            let unit = this.allUnits.find(eu => eu.unitText === u.unit);
+            if (unit) {
+              unit.unit.loadFromDto(u);
+            } else {
+              let unitVM = new UnitVM();
+              unitVM.loadFromDto(u);
+              this.allUnits.push(EditingUnitRow.fromUnitVM(unitVM));
+            }
+          });
+        }
+
+        if (deletedUnits.length > 0) {
+          deletedUnits.forEach(unit => {
+            this.allUnits.remove(unit);
+          });
+        }
+      } else {
+        this.allUnits = units.map(result => {
+          let unitVM = new UnitVM();
+          unitVM.loadFromDto(result);
+          return EditingUnitRow.fromUnitVM(unitVM);
+        });
+      }
+    } else {
+      this.allUnits = [];
+    }
+  }
+
+  onUnitsScroll(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+    TwineCommon.hideDropdownOnScroll();
   }
 }

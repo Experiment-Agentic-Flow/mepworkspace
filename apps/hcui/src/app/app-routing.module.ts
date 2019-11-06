@@ -4,10 +4,9 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
 import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
-import { LoginComponent, TheronGuard, MepAuthGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
+import { TheronGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
-import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { picklistRoutes } from '@hcworkspace/picklist';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
@@ -20,6 +19,7 @@ import { SystemsResolverService, SystemsetupestimateResolveService, Picklistsetu
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { PhysicalDrawingsGuard } from './services/physical.drawings.guard';
 import { McaaAuthenticationComponent } from 'libs/authenticate/src/lib/mcaa-authentication/mcaa-authentication.component';
+import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -44,11 +44,17 @@ const appRoutes: Routes = [
         resolve: { TakeoffResolverService }
     },
 
-    {
-        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu], 
-        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
-        resolve: { TakeoffResolverService }
-    },
+  //   {
+  //     path: 'detached-ticksheet', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu],
+  //     canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
+  //     resolve: { TakeoffResolverService }
+  // },
+
+    // {
+    //     path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
+    //     canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
+    //     resolve: { TakeoffResolverService }
+    // },
     { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ], canActivate: [MepEmsLicenseGuard, EstimatesGuard] },
 
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard,PhysicalDrawingsGuard], resolve: [DrawingsResolverService]},
@@ -67,7 +73,7 @@ const appRoutes: Routes = [
             labors: LaborResolverService,
             subs: SubResolverService,
             breakdown: BreakdownResolverService
-        }, 
+        },
     },
     {
         path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [MepAuthGuard, TheronGuard, MepcustomerGuard],

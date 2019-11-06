@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { MaterialPricingModel } from '@hcworkspace/persist';
+import { MaterialPricingModel, LicenseFacade } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-finalmaterialcalculator',
@@ -8,19 +9,20 @@ import { MaterialPricingModel } from '@hcworkspace/persist';
 })
 export class FinalmaterialcalculatorComponent implements OnInit {
   @Input() materialPricingModel: MaterialPricingModel;
+  @Input() currencySymbol$: Observable<string>;
   @Output() materialChanged: EventEmitter<MaterialPricingModel> = new EventEmitter();
-  
-  constructor() { }
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
 
-  ngOnInit() {
-  }
-  
+  constructor(private licenseFacade: LicenseFacade) {}
+
+  ngOnInit() {}
+
   onDataChange(e) {
     this.materialChanged.emit(this.materialPricingModel);
   }
 
   onFocusInAction(e: any) {
-    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    const inputEl = e.element.querySelector('.dx-texteditor-input');
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
   }

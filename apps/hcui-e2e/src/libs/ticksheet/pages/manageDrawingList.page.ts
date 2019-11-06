@@ -1,23 +1,26 @@
 import { browser, by } from 'protractor';
 import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
-export class ManageDrawingList {
+export class ManageDrawingListPage {
   addDrawing = browser.element(by.id('btnAddDrawing'));
-  manageDrawingListDialogue = browser.element(by.className('drawings-list'));
-  drawingName = this.manageDrawingListDialogue.element(by.className('dx-texteditor-input'));
-  drawingsButtons = browser.element(by.className('manage-drawings-buttons'));
-  saveButton = this.drawingsButtons.element(by.css('[data-test="save-changes"]'));
+  savePhysicalDrawingButton = browser.element(by.css('[data-test="save-changes"]'));
+  cancelPhysicalDrawingButton = browser.element(by.css('[data-test="cancel-changes"]'));
+  manageDrawingListDialogue = browser.element(by.css('[data-test="manage-drawings"]'));
+  drawingNameInputBox = this.manageDrawingListDialogue.element(by.className('dx-texteditor-input'));
+  physicalDrawingsGrid = browser.element(by.id('physicalDrawingsGrid')).element(by.css('div[class^="dx-datagrid dx-gridbase"]')).element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
+  allDrawings = this.physicalDrawingsGrid.all(by.css('[data-test-field="name"]'));
 
   async clickAddDrawing() {
     await this.addDrawing.click();
   }
 
   async enterDrawingName(newDrawing) {
-    await this.drawingName.sendKeys(newDrawing);
+    await this.drawingNameInputBox.clear();
+    await this.drawingNameInputBox.sendKeys(newDrawing);
   }
 
   async clickSaveButton() {
-    await this.saveButton.click();
+    await this.savePhysicalDrawingButton.click();
     await browserWaitUntilInvisibilityOf(this.addDrawing, 120000);
   }
 }

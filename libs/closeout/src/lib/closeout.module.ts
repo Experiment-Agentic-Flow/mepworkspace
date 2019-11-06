@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { LaborComponent } from './components/labor/labor.component';
 import { Route, RouterModule  } from '@angular/router';
-import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
 import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule, CLOSEOUT_FEATURE_KEY } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
@@ -45,6 +44,7 @@ import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.co
 import { BreakswitchComponent } from './components/breakswitch/breakswitch.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DirectlaborComponent } from './components/directlabor/directlabor.component';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
  
 
 export const closeoutRoutes: Route[] = [
