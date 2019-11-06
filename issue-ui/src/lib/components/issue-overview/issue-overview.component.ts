@@ -12,6 +12,8 @@ import { DisplayIssueMapping } from '../../services/display-issue-mapping.servic
 import { getIssueUi } from '../../+state/issue-ui.selector';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import ArrayStore from 'devextreme/data/array_store';
+import { loadMessages } from 'devextreme/localization';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'mep-issue-overview',
@@ -30,7 +32,8 @@ export class IssueOverviewComponent implements OnInit {
 
   constructor(private cd: ChangeDetectorRef,
               private readonly storeIssues: Store<IssueUIState>,
-              private readonly displayIssueMapping: DisplayIssueMapping) {
+              private readonly displayIssueMapping: DisplayIssueMapping,
+              private readonly translateService: TranslateService) {
   }
 
   ngOnInit() {
@@ -46,12 +49,26 @@ export class IssueOverviewComponent implements OnInit {
       });
 
     this.storeIssues.dispatch(LoadIssueDefinitions());
-    this.storeIssues.dispatch(LoadIssues({ page: this.issuePage }));
+    this.storeIssues.dispatch(LoadIssues());
+
+    this.loadTranslations();
   }
 
-  loadMoreIssues() {
-    this.issuePage++;
-    this.storeIssues.dispatch(LoadIssues({ page: this.issuePage }));
+  loadTranslations() {
+    const translationPromises = [
+      this.translateService.get('Filter_SelectAll').toPromise(),
+      this.translateService.get('Filter_Loading').toPromise()
+    ];
+
+    Promise.all(translationPromises).then((translations) => {
+      loadMessages(
+        {
+          en: {
+            'dxList-selectAll': translations[0],
+            'dxList-pageLoadingText': translations[1],
+          }
+        });
+    });
   }
 
   onToolbarPreparing(e: any) {

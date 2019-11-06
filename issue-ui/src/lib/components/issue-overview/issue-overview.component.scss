@@ -129,8 +129,6 @@
           line-height: 24px;
         }
 
-
-
         .dx-group-panel-item {
           &::before {
             vertical-align: middle;
@@ -170,6 +168,7 @@
   // Content
   .dx-datagrid-rowsview {
     border: 2px solid $col_gray_3;
+    background-color: $col_gray_half;
 
     // Groups rows
     .dx-row.dx-group-row:not(.dx-row-focused) {
@@ -194,7 +193,7 @@
       }
 
       &.dx-selection, &.dx-selection.dx-state-hover {
-        >td, td.dx-pointer-events-none {
+        >td, td.dx-pointer-events-none, td.dx-cell-focus-disabled, td.dx-command-expand.dx-datagrid-group-space, td:not(.dx-cell-focus-disabled) {
           background-color: $col_trimble_blue_mid;
           color: white;
           border-left: 0px;
