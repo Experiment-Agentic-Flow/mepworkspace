@@ -2,13 +2,11 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angu
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DropdownItem, BsBaseItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
-
 import { EditingUnitRow } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
 import { UnitsFacade } from '@hcworkspace/twine-persist';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
-import { BaseModalData } from '../../../common/modals/bs-base-modal';
 import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
 import { ConfirmModalData, BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
@@ -367,8 +365,8 @@ export class UnitsRowContainerComponent implements OnInit {
     return this.allUnits.any(units => units.unit.id !== this.units.unit.id && (units.isNewUnit || units.unitHasError));
   }
 
-  get isSystemDisabled(): boolean{
-    if(this.units.unitSystemId === this.noneUnitSystemId){
+  get isSystemDisabled(): boolean {
+    if (this.units.unitSystemId === this.noneUnitSystemId) {
       return true;
     }
     return false;
@@ -380,7 +378,7 @@ export class UnitsRowContainerComponent implements OnInit {
     let localUnitSystems = this.localUnitSystems.filter(lus => lus.visible);
     if (localUnitSystems && localUnitSystems.length > 0) {
       let lus = this.localUnitSystems.find(lus => lus.key === this.units.unitSystemId);
-      this.onChangeSystem(((lus == null || !lus.visible) ? localUnitSystems[0].key : this.units.unitSystemId), false);
+      this.onChangeSystem(lus == null || !lus.visible ? localUnitSystems[0].key : this.units.unitSystemId, false);
     }
 
     this.saveChanges();
@@ -442,17 +440,22 @@ export class UnitsRowContainerComponent implements OnInit {
   confirmCancel() {}
 
   loadLocalUnitSystems() {
-    if (this.units &&
-      this.noneUnitSystemId && this.units.unitTypeId &&
-      this.unitTypes && this.unitTypes.length > 0 &&
-      this.localUnitSystems && this.localUnitSystems.length > 0) {
-      let noneUnitTypes: string[] = ["count", "money", "time"];
+    if (
+      this.units &&
+      this.noneUnitSystemId &&
+      this.units.unitTypeId &&
+      this.unitTypes &&
+      this.unitTypes.length > 0 &&
+      this.localUnitSystems &&
+      this.localUnitSystems.length > 0
+    ) {
+      let noneUnitTypes: string[] = ['count', 'money', 'time'];
       let unitType: UnitTypeVM = this.unitTypes.find(ut => ut.id === this.units.unitTypeId);
 
       if (unitType) {
         let isNoneUnitType = noneUnitTypes.indexOf(unitType.typeName.toLocaleLowerCase()) > -1;
         this.localUnitSystems.forEach(item => {
-          item.visible = (isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId);
+          item.visible = isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId;
         });
       }
     }
