@@ -1,4 +1,4 @@
-<div id="priced-items-container-wrapper">
+<div id="priced-items-container-wrapper" *transloco="let ts; read:'summary'">
   <div id="priced-items-container" [mepBusy]="showBusy$ | async" mepBusySize="large">
     <div class="info-container">
       <mep-missing-information-warning-box class="info-item" (showItemsClicked)="applyMissingInformationFilter()"
@@ -10,7 +10,7 @@
 
     </div>
 
-    <div class="grid-container">
+    <div class="grid-container" *transloco="let t; read:'summary.grid'">
       <dx-data-grid id="priced-items-grid" #pricedItemsGrid [dataSource]="dataSource$ | async" showRowLines="true"
         [showBorders]="true" [allowColumnReordering]="true" [allowColumnResizing]="true"
         (onExporting)="onExporting($event)" (onExported)="onExported($event)" (onRowExpanding)="onRowExpanding($event)"
@@ -24,7 +24,7 @@
 
         <dxo-scrolling mode="virtual"></dxo-scrolling>
 
-        <dxo-search-panel id="searchBox" [visible]="true" [width]="240" placeholder="Search...">
+        <dxo-search-panel id="searchBox" [visible]="true" [width]="240" placeholder="{{ t('search') }}">
         </dxo-search-panel>
 
         <dxo-sorting mode="multiple"></dxo-sorting>
@@ -74,34 +74,34 @@
           groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
         </dxi-column>
 
-        <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+        <dxi-column dataField="itemType" caption ="{{ t('itemType') }}" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100" [allowEditing]="false"
           [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" [sortIndex]="0"
           sortOrder="asc" [allowSorting]="true">
         </dxi-column>
 
-        <dxi-column dataField="itemDescription" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+        <dxi-column dataField="itemDescription" caption ="{{ t('itemDescription') }}" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="120" [allowEditing]="false" [allowGrouping]="false">
         </dxi-column>
 
-        <dxi-column dataField="size" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+        <dxi-column dataField="size" caption ="{{ t('size') }}" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="120" [width]="120" [allowEditing]="false"
           [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc"
           calculateSortValue="sortableSize">
         </dxi-column>
 
-        <dxi-column dataField="manufacturer" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+        <dxi-column dataField="manufacturer" caption ="{{ t('manufacturer') }}" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="140" width="140" [allowEditing]="false">
         </dxi-column>
 
-        <dxi-column dataField="vendor" headerCellTemplate="defaultHeaderCell" groupCellTemplate="groupedHeaderCell"
+        <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" groupCellTemplate="groupedHeaderCell"
           [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async"
           [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCellNoBold">
           <dxo-lookup [dataSource]="vendorList" displayExpr="vendor" valueExpr="vendor">
           </dxo-lookup>
         </dxi-column>
 
-        <dxi-column dataField="quantity" headerCellTemplate="defaultHeaderCell" cellTemplate="quantityCell"
+        <dxi-column dataField="quantity" caption ="{{ t('quantity') }}" cellTemplate="quantityCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100" [allowEditing]="false"
           [allowGrouping]="false" alignment="right">
         </dxi-column>
@@ -162,22 +162,22 @@
         </div>
 
         <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">
-          Price ({{currencySymbol$ | async}})</div>
+            {{ t('price') }} ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'discountMultiplierHeader'" [attr.data-test-header]="cell.column.dataField">
-          Discount<br>Multiplier</div>
+            {{ t('discount') }}<br> {{ ts('multiplier') }}</div>
 
         <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-          Net<br>Price ({{currencySymbol$ | async}})</div>
+            {{ t('net') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
 
-        <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">Labor<br>(hrs)
+        <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('labor') }}<br>({{ ts('hrs') }})
         </div>
 
         <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-          Total<br>Price ({{currencySymbol$ | async}})</div>
+            {{ t('total') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
 
-        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>Labor
-          (hrs)
+        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('total') }}<br>{{ t('labor') }}
+          ({{ ts('hrs') }})
         </div>
 
         <div *dxTemplate="let cell of 'defaultCellNoBold'" [attr.data-test-row]="cell.rowIndex"
@@ -193,22 +193,22 @@
         <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
           [ngClass]="{'edited-cell-value': isManuallyChanged(cell), 'warning-cell-value': isWarningNecessary(cell), 'info-cell-value': (isPriceChanged$(cell) | async)}">
-          {{cell.text | number: '1.2-2'}}
+          {{cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
         </div>
 
         <div *dxTemplate="let cell of 'precisionThreeCell'" [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
           [ngClass]="{'edited-cell-value': isManuallyChanged(cell), 'warning-cell-value': isWarningNecessary(cell)}">
-          {{cell.text | number: '1.3-3'}}
+          {{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
         </div>
 
         <div *dxTemplate="let cell of 'discountMultiplierCell'" [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField" [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}">
-          <span *ngIf="cell.data.price > 0">{{cell.text | number: '1.3-3'}}</span>
+          <span *ngIf="cell.data.price > 0">{{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</span>
         </div>
 
         <div *dxTemplate="let cell of 'quantityCell'" [attr.data-test-field]="cell.column.dataField">
-          {{cell.data.quantity | number: '1.2-2'}}&nbsp;{{cell.data.quantityUnit }}
+          {{cell.data.quantity | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}&nbsp;{{cell.data.quantityUnit }}
         </div>
 
         <div *dxTemplate="let cell of 'groupedHeaderCell'" [attr.data-test-group-header]="cell.column.dataField"
@@ -227,13 +227,13 @@
 
         <div *dxTemplate="let data of 'exportButton'">
           <button type="button" class="btn btn-special" (click)="exportToExcel()" id="priced-items-grid-export-button">
-            {{(selectedPricedItems$ | async).length > 0 ? 'Export selected items' : 'Export all items'}}
+              {{ (selectedPricedItems$ | async).length > 0 ? t('exportSelectedItems') : t('exportAllItems') }}
           </button>
         </div>
       </dx-data-grid>
     </div>
 
-    <div class="footer">
+    <div class="footer" *transloco="let t; read:'summary.footer'">
       <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center"></mep-apply-discount>
 
       <div class="pricing-button">
@@ -241,16 +241,16 @@
 
           <div class="total-holder">
             <div class="total-title">
-              Summary Labor
+                {{ t('summaryLabor') }}
             </div>
             <div class="total-value" data-test="total-labor">
-              {{ totalLaborHours$ | async | number:'1.3-3' }} <span class="value-units">hrs</span>
+              {{ totalLaborHours$ | async | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }} <span class="value-units"> {{ ts('hrs') }}</span>
             </div>
           </div>
 
           <div class="total-holder">
             <div class="total-title">
-              Summary Material
+                {{ t('summaryMaterial') }}
             </div>
             <div class="total-value" data-test="total-material">
               {{ (totalMaterialCost$ | async) | currency: (currency$ | async) }}
@@ -259,7 +259,7 @@
         </div>
 
         <a class="btn btn-primary btn-lg btn-block" id="anchorQuotedItems" data-test="button-next"
-          [routerLink]="['../closeout']">Next: Closeout</a>
+          [routerLink]="['../closeout']"> {{ t('nextCloseout') }}</a>
       </div>
     </div>
   </div>
