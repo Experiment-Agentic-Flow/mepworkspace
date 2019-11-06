@@ -27,6 +27,7 @@ export class UnitDto {
   defaultConversionUnitID: string;
   targetUnitID: string;
   isDeleted: boolean;
+  isBaseUnit: boolean;
 
   constructor() {
   }

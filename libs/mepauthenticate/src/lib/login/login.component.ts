@@ -4,6 +4,7 @@ import { MepCredentialService } from '../services/credential.service';
 import { MepAuthApi } from '../publicapi/MepAuthApi';
 import { takeWhile } from 'rxjs/operators';
 import { CookieService } from 'ngx-cookie-service';
+import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
 
 @Component({
   selector: 'mep-login',
@@ -27,7 +28,6 @@ export class LoginComponent implements OnInit, OnDestroy {
         if (sessionToken != null) {
           this.appApi.setToken(sessionToken);
           isAuthenticated = true;
-          this.checkMcaaAuthDetails();
           this.router.navigate(['']);
         }
       })
@@ -46,6 +46,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
       // devnote: this variable is returned from tpass
       const code = this.route.snapshot.queryParams.code;
+      console.info(`tpass code: [${code}]` );
       if (code === undefined) {
         window.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
       }
@@ -54,26 +55,13 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.credentialService.loginAuthViaTpass(code, productId).subscribe(tpaasdata => {
           if (tpaasdata) {
             this.appApi.setToken(tpaasdata);
-            this.checkMcaaAuthDetails();
             this.router.navigate(['']);
           }
         })
       }
     }
   }
-
-  checkMcaaAuthDetails() {
-    const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
-
-    if (mcaaAuthDetailsAsCookieString) {
-      const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
-
-      if (mcaaAuthDetails) {
-        this.appApi.authenticateMcaaToken(mcaaAuthDetails, true);
-      }
-    }
-  }
-
+  
   ngOnDestroy() {
     this.alive = false;
   }
