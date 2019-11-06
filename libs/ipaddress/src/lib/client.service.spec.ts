@@ -1,3 +1,4 @@
+import { WindowToken } from './window';
 import { IpaddressConfigService } from './config/services/ipaddress-config.service';
 import { IpaddressConfig } from '@hcworkspace/ipaddress';
 import { TestBed } from '@angular/core/testing';
@@ -5,12 +6,19 @@ import { ClientService } from './client.service';
 
 describe('ClientService', () => {
   beforeEach(() => {
+    const windowMock: Window = <any>{
+      fetch() {}
+    };
+
     const ipConfig: IpaddressConfig = <any>{
       ipServiceURI: 'http://ipServiceUriTest'
     };
 
     TestBed.configureTestingModule({
-      providers: [{ provide: IpaddressConfigService, useFactory: () => ipConfig }]
+      providers: [
+        { provide: IpaddressConfigService, useFactory: () => ipConfig },
+        { provide: WindowToken, useFactory: () => windowMock }
+      ]
     });
   });
 
@@ -19,46 +27,52 @@ describe('ClientService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('getUserIp should return "0.0.0.0" (default address) when an error happened ', async () => {
+  it('getUserIp should return the ip from json() result', async () => {
     const service: ClientService = TestBed.get(ClientService);
-
-    jasmine.createSpy('fetch');
+    const window: Window = TestBed.get(WindowToken);
+    const ipAddress = '10.20.30.213';
+    const fetchResponse = {
+      ok: true,
+      json() {
+        return { ip: ipAddress };
+      }
+    };
+    const fetchSpy = spyOn(window, 'fetch').and.returnValue(<any>Promise.resolve(fetchResponse));
 
     await service.getUserIp().then(function(result: any) {
-      expect(result).toEqual('0.0.0.0');
+      expect(result.ip).toEqual(ipAddress);
     });
-  });
 
-  xit('getUserIp should return the ip', () => {
-    //TODO: can not mock the fetch method?!
-    const service: ClientService = TestBed.get(ClientService);
-
-    jasmine.createSpy('fetch').and.returnValue(Promise.resolve(<any>{ ip: '10.20.30.213' }));
-
-    service.getUserIp().then(function(result: any) {
-      expect(result).toEqual('10.20.30.213');
-    });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it('getUserIp should return defaultIp response is not OK', async () => {
     const service: ClientService = TestBed.get(ClientService);
+    const window: Window = TestBed.get(WindowToken);
     const fetchResponse = {
       ok: false
     };
-    jasmine.createSpy('fetch').and.returnValue(Promise.resolve(fetchResponse));
+    const fetchSpy = spyOn(window, 'fetch').and.returnValue(<any>Promise.resolve(fetchResponse));
 
     await service.getUserIp().then(function(result: any) {
-      expect(result).toEqual('0.0.0.0');
+      expect(result.ip).toEqual('0.0.0.0');
     });
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it('getUserIp should return defaultIp when an error is catched', async () => {
     const service: ClientService = TestBed.get(ClientService);
-
-    jasmine.createSpy('fetch').and.returnValue(Promise.reject(new Error('fetch Error')));
+    const window: Window = TestBed.get(WindowToken);
+    const fetchResponse = {
+      ok: true
+    };
+    const fetchSpy = spyOn(window, 'fetch').and.returnValue(<any>Promise.resolve(fetchResponse));
 
     await service.getUserIp().then(function(result: any) {
-      expect(result).toEqual('0.0.0.0');
+      expect(result.ip).toEqual('0.0.0.0');
     });
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 });
