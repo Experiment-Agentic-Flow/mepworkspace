@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@angular/core';
+/*import { Injectable, Inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
@@ -27,7 +27,7 @@ export class RestConfigureService {
 * @param operation - name of the operation that failed
 * @param result - optional value to return as the observable result
 */
-private handleError<T>(operation = 'operation', result?: T) {
+/*private handleError<T>(operation = 'operation', result?: T) {
   return (error: any): Observable<T> => {
 
     // TODO: send the error to remote logging infrastructure
@@ -40,3 +40,4 @@ private handleError<T>(operation = 'operation', result?: T) {
   };
 }
 }
+*/

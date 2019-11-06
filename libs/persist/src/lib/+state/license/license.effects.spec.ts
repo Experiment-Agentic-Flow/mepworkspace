@@ -13,8 +13,7 @@ import { LicenseEffects } from './license.effects';
 import { LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { RestLicenseService } from '../../license/services/rest-license.service';
-import { RestConfigureService } from '../../config/services/rest-configure.service';
+import { RestLicenseService } from '@hcworkspace/meplicense';
 
 describe('LicenseEffects', () => {
   let actions: Observable<any>;
@@ -40,8 +39,7 @@ describe('LicenseEffects', () => {
         LicenseEffects,
         DataPersistence,
         {provide: PersistConfigService, useValue: {}},
-        {provide: RestLicenseService, useValue: mockRestLicenseService},
-        {provide: RestConfigureService, useValue: mockRestConfigService},
+        {provide: RestLicenseService, useValue: mockRestLicenseService}, 
         provideMockActions(() => actions)
       ]
     });

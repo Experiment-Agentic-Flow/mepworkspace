@@ -1,16 +1,15 @@
-import { PersistConfigService } from './../../config/services/persist-config.service';
+import { RequestTrialPayload } from './../models/requestTrial-model';
 import { Injectable, Inject } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
-import { PersistConfig } from '../../config/models/PersistConfig';
-import { Customer } from '../../+state/license/customer.reducer';
-import { LogsFacade } from '@hcworkspace/logger';
 import { Entitlement } from '../models/entitlement-model';
-import { License, TrimbleLicense } from '../../+state/license/license.reducer';
-import { ValidationError } from '../../+state/license/license.actions';
-import { RequestTrialPayload } from '../models/requestTrial-model';
+import { MepLicenseConfigService } from '../config/MepLicenseConfigService';
+import { MepLicenseConfig } from '../config/MepLicenseConfig';
+import { Customer } from './../models/customer-model'
+import { License } from './../models/license-model'
+import { TrimbleLicense} from './../models/trimbleLicense-model'
 
 @Injectable({
   providedIn: 'root'
@@ -18,11 +17,10 @@ import { RequestTrialPayload } from '../models/requestTrial-model';
 export class RestLicenseService {
   
   public honeycombsku: string;
-
   public productSku: string;
   public trialProductSku: string;
 
-  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) {
+  constructor(@Inject(MepLicenseConfigService) private env: MepLicenseConfig, private httpClient: HttpClient) {
     this.honeycombsku = this.env.productSKU;
     this.productSku = this.env.productSKUv2;
     this.trialProductSku = this.env.trialproductSKU;
@@ -74,7 +72,7 @@ export class RestLicenseService {
 
   validateLicense(): Observable<any> {
     return this.httpClient.get<any>(this.env.licenseURIv2 + '/license/validate').pipe(
-      catchError(this.handleError('validateLicense', ValidationError))
+      //catchError(this.handleError('validateLicense', null))
     );
   }
 
@@ -86,9 +84,14 @@ export class RestLicenseService {
 
   }
   
-
   requestFeatureFlags(): Observable<string[]> {
     return this.httpClient.get<string[]>(this.env.featureFlagURI + '/flags/listavailable').pipe();
+  }
+
+  saveConfigureMaterialsandItemsSeed() {
+    return this.httpClient.get(this.env.estimateURI + '/system/setupTenantSystems').pipe(
+      //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
+      );
   }
 
 
@@ -104,7 +107,7 @@ export class RestLicenseService {
       if (operation !== "validateLicense") {
         console.error(error); // log to console instead
 
-        this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+        //this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
         // Let the app keep running by returning an empty result.
   
       }
