@@ -38,6 +38,9 @@
   "temperature range": "Temperature range",
   "mdp at": "M.D.P. at",
 
-  "select valve to preview": "Select a valve to preview.",
-  "select pump to preview": "Select a pump to preview."
+  "select valve to preview": "Select a valve to preview",
+  "select pump to preview": "Select a pump to preview",
+
+  "noValvesFound": "No valves found",
+  "noPumpsFound": "No pumps found"
 }
