@@ -11,7 +11,7 @@ export class UnitVM {
   unitSystemId: string;
   isDeleted: boolean;
   isDefault: boolean;
-
+  isBaseUnit: boolean;
   sourceValue: number;
   targetValue: number;
   defaultConversionUnitID: string;
@@ -27,6 +27,7 @@ export class UnitVM {
     this.unitTypeId = dto.unitTypeId;
     this.isDeleted = dto.isDeleted;
     this.isDefault = dto.isDefault;
+    this.isBaseUnit = dto.isBaseUnit;
     this.sourceValue = dto.sourceValue;
     this.targetValue = dto.targetValue;
     this.defaultConversionUnitID = dto.defaultConversionUnitID;
@@ -42,6 +43,7 @@ export class UnitVM {
     dto.unitTypeId = this.unitTypeId;
     dto.unitSystemId = this.unitSystemId;
     dto.isDefault = this.isDefault;
+    dto.isBaseUnit = this.isBaseUnit;
     dto.sourceValue = this.sourceValue;
     dto.targetValue = this.targetValue;
     dto.defaultConversionUnitID = this.defaultConversionUnitID;
@@ -70,7 +72,6 @@ export class EditingUnitRow {
   unitInput: TextInputComponent;
   isExpanded: boolean = false;
   isRowSelected: boolean;
-  isDuplicated: boolean;
   sourceUnitLogic: TextInputLogic = new TextInputLogic();
 
   get unitText(): string {
