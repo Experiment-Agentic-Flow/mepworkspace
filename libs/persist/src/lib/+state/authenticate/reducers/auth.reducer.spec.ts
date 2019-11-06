@@ -23,13 +23,10 @@ describe('auth reducer', () => {
         mcaaAuthDetails: null;
     }
 
-
     beforeEach(() => {
-
     });
 
     describe('valid auth actions', () => {
-
         describe('default', () => {
             it('should return init state', () => {
                 const action = {} as any;
@@ -38,8 +35,8 @@ describe('auth reducer', () => {
                 expect(newState).toEqual(initialState);
             });
         });
-        it('should set the authenticated flag true', () => {
 
+        it('should set the authenticated flag true', () => {
             const initial = initialState;
             const setToken = new SetToken(new fakeToken());
 
@@ -48,7 +45,6 @@ describe('auth reducer', () => {
         });
 
         it('should set the mcaaAuthDetails in state to undefined and invalid to true when the FailedMcaaAuthentication action is called', () => {
-
             const initial = initialState;
             const failedMccaAuthenticationAction = new FailedMcaaAuthentication();
 
@@ -58,7 +54,7 @@ describe('auth reducer', () => {
                 mcaaLinkDate: undefined,
                 mcaaTokenExpired: undefined,
                 invalidMcaaToken: true
-              });
+            });
         });
 
         it('should reset state', () => {
@@ -95,9 +91,6 @@ describe('auth reducer', () => {
 
             const result = authreducer(fake, action);
             expect(result.sessionAcquired).toEqual(false);
-
         });
-
-
     })
 })
