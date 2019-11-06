@@ -1,5 +1,5 @@
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/persist';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
@@ -7,6 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
+import { DxPopupComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-view',
@@ -20,7 +21,7 @@ export class ViewComponent implements OnInit {
   isCreateEstimatePopupVisible$: Observable<boolean>;
   isEditEstimatePopupVisible$: Observable<boolean>;
   isDuplicateEstimatePopupVisible$: Observable<boolean>;
-  
+
   editedEstimateId: string;
   estimatesLoaded$ = this.estimatesFacade.loaded$;
   estimateLaborChangeSaving$ = this.estimatesFacade.estimateLaborChangeSaving$;
@@ -32,12 +33,16 @@ export class ViewComponent implements OnInit {
   estimateViewModel: EstimateViewModel;
   dupEstimateViewModel: DuplicateEstimateViewModel;
 
+  @ViewChild(DxPopupComponent, {static: true}) estimatePopup: DxPopupComponent;
+  isPopupCreated: boolean;
+
   constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute) { }
 
   ngOnInit() {
     this.user = this.route.snapshot.data['user'];
     // estimates being loaded via resolver service, page should not render if load fails therefore show message
     this.logsFacade.saveLog('Estimates Loaded', 'success');
+    this.isPopupCreated = false;
   }
 
   selectEstimate(id: string) {
@@ -48,6 +53,7 @@ export class ViewComponent implements OnInit {
     this.estimateViewModel = new EstimateViewModel(this.user);
     this.estimatesFacade.setEstimateCreatePopupVisibleStatus(true);
     this.isCreateEstimatePopupVisible$ = this.estimatesFacade.estimateCreatePopupVisibleStatus$;
+    this.isPopupCreated = true;
   }
 
   deleteEstimate(estimate: Estimate) {
@@ -81,6 +87,7 @@ export class ViewComponent implements OnInit {
     this.estimateViewModel = { ...estimate };
     this.estimatesFacade.setEstimateEditPopupVisibleStatus(true);
     this.isEditEstimatePopupVisible$ = this.estimatesFacade.estimateEditPopupVisibleStatus$;
+    this.isPopupCreated = true;
     return false;
   }
 
@@ -116,5 +123,9 @@ export class ViewComponent implements OnInit {
 
   onFilterChanged(searchTerm: string) {
     this.estimatesFilter = { name: searchTerm };
+  }
+
+  onHidden() {
+    this.isPopupCreated = false;
   }
 }

@@ -5,7 +5,6 @@ import { FeatureToggleData } from '../../license/models/featureToggle-model';
 
 export const LICENSE_FEATURE_KEY = 'license';
 
-
 export interface License {
   licenseId: string;
   userId: string;
@@ -38,6 +37,7 @@ export interface LicenseState {
   featureData: FeatureToggleData;
 }
 
+
 export const initialStateLicense: LicenseState = {
   loaded: false,
   single: null,
@@ -48,7 +48,7 @@ export const initialStateLicense: LicenseState = {
   trialRequestSucceeded: false,
   trialExpired: false,
   flagsLoaded: false,
-  featureData: new FeatureToggleData()
+  featureData: undefined
 
 };
 
