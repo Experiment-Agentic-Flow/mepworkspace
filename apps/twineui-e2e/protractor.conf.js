@@ -10,7 +10,7 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'poovinraj_rajan@trimble.com',
+        username: 'venkateshkumar_selvarajan@trimble.com',
         password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'

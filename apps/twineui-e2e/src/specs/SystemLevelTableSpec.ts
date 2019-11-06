@@ -7,6 +7,7 @@ import { NavigationHelper } from '../utils/navigationHelper.util';
 import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';
 import { Libraries } from '../pageObjects/librariesPage';
 import { CostTypeTable } from '../pageObjects/costTypesTablePage';
+// import { UnitsTable } from '../pageObjects/unitsTablePage';
 import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
 import { CostLibraryCreationWizard } from "../pageObjects/costLibraryCreationWizard";
 import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
@@ -16,6 +17,7 @@ const loginPage = new LoginPage();
 const systemLevelTables = new SystemLevelTables();
 const wbsCreationWizard = new WBSCreationWizard();
 const costTypeTable = new CostTypeTable();
+// const unitsTable = new UnitsTable();
 const libraries = new Libraries();
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
@@ -26,6 +28,7 @@ const myGlobals = new MyGlobals();
 
 const jsonWBSCreationWizard = require('../testData/wbsCreationWizardData.json');
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
+// const jsonUnitsTable = require('../testData/unitsTableData.json');
 
 describe('System Level Table', () => {
 
@@ -39,9 +42,9 @@ describe('System Level Table', () => {
   });
 
   it('Verify that the System level table has four columns and eight default table category rows', () => {
-    common.mouseMove(systemLevelTables.subsAndSuppliersRatesRowHeader)
+    common.mouseMove(systemLevelTables.unitsRowHeader)
     systemLevelTables.systemLevelTableRows.count().then((count) => {
-      expect(count).toBe(8);
+      expect(count).toBe(3);
     })
     systemLevelTables.verifyTheUXOfsystemLevelTableComponents();
   });
@@ -56,36 +59,30 @@ describe('System Level Table', () => {
   });
 
   it('On hover tooltips should be displayed for WBS dropdown option', () => {
-    expect(systemLevelTables.newTableDropDownListItems.first().getAttribute("title")).toBe(jsonSystemLevelTable.toolTips.wbsDropDownOption)
+    expect(systemLevelTables.newTableDropDownListItems.getAttribute("title")).toBe(jsonSystemLevelTable.toolTips.wbsDropDownOption)
     systemLevelTables.newTableButton.click();
   });
 
-  xit("Verify that clicking on a new table button should open the drop down list if it is closed and close the drop down list if it is open", () => {
+  it("Verify that clicking on a new table button should open the drop down list if it is closed and close the drop down list if it is open", () => {
+    browserWaitHelper.waitForElement(systemLevelTables.newTableButton);
     common.clickOnComboBoxToOpenOrCloseDropDownList(systemLevelTables.newTableButton, systemLevelTables.newTableDropDownList);
   })
 
-  xit("Verify that pressing the enter key when new table drop down button has focus should open the drop down list if it is closed and close the dropdown if it is open", () => {
-    common.validateKeyboardAccessibilityOfComboBox(libraries.moreButton.last(), protractor.Key.ENTER, systemLevelTables.newTableDropDownList);
-  })
-
-  xit("Verify that pressing the space key when new table drop down button has focus should open the drop down list if it is closed and close the dropdown if it is open", () => {
-    common.validateKeyboardAccessibilityOfComboBox(libraries.moreButton.last(), protractor.Key.SPACE, systemLevelTables.newTableDropDownList);
-  })
-
-  xit("Verify that the user is able to get rid of the new table drop down by clicking away from it", () => {
+  it("Verify that the user is able to get rid of the new table drop down by clicking away from it", () => {
     common.clickAwayFromDropDownListtoCloseDropDownlist(systemLevelTables.newTableButton, systemLevelTables.newTableDropDownList, systemLevelTables.systemLevelTableHeader)
   })
 
-  it("Verify the drop down menu item\'s content", () => {
-    common.compareDropDownMenuItemsWithExpectedListItems(systemLevelTables.newTableButton, systemLevelTables.newTableDropDownList, systemLevelTables.newTableDropDownListItems, jsonSystemLevelTable.dropDownListItems.newTable)
+  it("Verify the drop down menu item content", () => {
+    systemLevelTables.newTableButton.click();
+    systemLevelTables.newTableDropDownListItems.getText().then((text) => {
+      expect(text).toBe(jsonSystemLevelTable.dropDownListItems.newTable);
+    })
+    systemLevelTables.newTableButton.click();
   })
 
-  it("Verify that all the new table drop down options are disabled except WBS option", () => {
-    systemLevelTables.ensureOptionIsDisabled(systemLevelTables.newTableDropDownListItems.get(1));
-    systemLevelTables.ensureOptionIsDisabled(systemLevelTables.newTableDropDownListItems.get(2));
-    systemLevelTables.ensureOptionIsDisabled(systemLevelTables.newTableDropDownListItems.get(3));
-    systemLevelTables.ensureOptionIsDisabled(systemLevelTables.newTableDropDownListItems.get(4));
-  })
+  // it("Verify the drop down menu item\'s content", () => {
+  //   common.compareDropDownMenuItemsWithExpectedListItems(systemLevelTables.newTableButton, systemLevelTables.newTableDropDownList, systemLevelTables.newTableDropDownListItems, jsonSystemLevelTable.dropDownListItems.newTable)
+  // })
 
   it("Verify that the user is able to select the new table drop down option through space key", () => {
     systemLevelTables.newTableButton.sendKeys(protractor.Key.SPACE, protractor.Key.TAB, protractor.Key.SPACE)
@@ -128,14 +125,6 @@ describe('System Level Table', () => {
     expect(systemLevelTables.expandCollapseIcon.first().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
   });
 
-  it('Verify that except cost types, work breakdown structures and units rest all grouping rows are disabled ', () => {
-    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.formulasRowHeader, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
-    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.laborDefinitionAndRatesRowHeader, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
-    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.equipmentDefinitionAndRatesRowHeader, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
-    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.markupsTaxesAndBondsRowHeader, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
-    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.subsAndSuppliersRatesRowHeader, jsonSystemLevelTable.systemLevelTableComponents.disabledRowOpacity);
-  });
-
   it('Check whether cost type table submenu is displayed when expanding cost types menu row', () => {
     systemLevelTables.expandCollapseIcon.first().click();
     systemLevelTables.retrieveString(systemLevelTables.costTypeTableSubmenu, jsonSystemLevelTable.systemLevelTableComponents.costTypeSubmenu);
@@ -160,7 +149,6 @@ describe('System Level Table', () => {
 
   it('Crate a new WBS from system lavel tables', () => {
     wbsCreationWizard.createNewWBS(1);
-    wbsCreationWizard.createButton.click();
   })
 
   it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
@@ -174,7 +162,7 @@ describe('System Level Table', () => {
   });
 
   it('Verify that the created WBS is dispalyed in the system level table under the WBS items', () => {
-    common.mouseMove(systemLevelTables.unitsRowHeader);
+    common.mouseMove(systemLevelTables.unitsRowHeader)
     systemLevelTables.retrieveString(systemLevelTables.wbsTableNames.last(), MyGlobals.newlyCreatedWBSName);
   })
 
@@ -236,57 +224,39 @@ describe('System Level Table', () => {
     })
   })
 
-  xit('Clicking on a WBS table listed under WBS menu should take the user to appropriate landing page', () => {
+  it('Clicking on a WBS table listed under WBS menu should take the user to appropriate landing page', () => {
     systemLevelTables.wbsTableNames.last().click();
     expect(wbsCreationWizard.wbsNameBreadcrumb.getText()).toBe(MyGlobals.newlyCreatedWBSName);
   });
 
-  xit('Pressing the enter key on the breadcrumb should take the user to the appropriate WBS table listed under WBS menu of system level table', () => {
+  it('Pressing the enter key on the breadcrumb should take the user to the appropriate WBS table listed under WBS menu of system level table', () => {
     wbsCreationWizard.breadcrumb.sendKeys(protractor.Key.ENTER);
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
   });
 
-  xit('Pressing the enter key when a WBS table listed under WBS menu has tab focus should take the user to appropriate landing page', () => {
-    systemLevelTables.wbsTableNames.last().sendKeys(protractor.Key.ENTER);
+  it('Pressing the enter key when a WBS table listed under WBS menu has tab focus should take the user to appropriate landing page', () => {
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     expect(wbsCreationWizard.wbsNameBreadcrumb.getText()).toBe(MyGlobals.newlyCreatedWBSName);
     // });
   });
 
-  xit('Pressing the spacebar key on the breadcrumb should take the user to the appropriate WBS table listed under WBS menu of system level table', () => {
+  it('Pressing the spacebar key on the breadcrumb should take the user to the appropriate WBS table listed under WBS menu of system level table', () => {
     wbsCreationWizard.breadcrumb.sendKeys(protractor.Key.SPACE);
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
   });
 
-  xit('Pressing the space key when a WBS table listed under WBS menu has tab focus should take the user to appropriate landing page', () => {
-    systemLevelTables.wbsTableNames.last().sendKeys(protractor.Key.SPACE);
+  it('Pressing the space key when a WBS table listed under WBS menu has tab focus should take the user to appropriate landing page', () => {
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
     expect(wbsCreationWizard.wbsNameBreadcrumb.getText()).toBe(MyGlobals.newlyCreatedWBSName);
   })
 
-  xit('Clicking on the breadcrumb should take the user to the appropriate WBS table listed under WBS menu of system level table', () => {
+  it('Clicking on the breadcrumb should take the user to the appropriate WBS table listed under WBS menu of system level table', () => {
     wbsCreationWizard.breadcrumb.click();
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
   });
 
   it('Verify that the More Button in WBS submenu is accessible from the System Level Table sections through mouse click', () => {
     systemLevelTables.wbsMoreButton.last().click();
-    expect(systemLevelTables.wbsMoreMenu.last().isDisplayed()).toBeTruthy();
-    systemLevelTables.wbsMoreButton.last().click();
-  })
-
-  it('Verify that the More Button in WBS submenu is accessible from the System Level Table sections through Enter key', () => {
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    expect(systemLevelTables.wbsMoreMenu.last().isDisplayed()).toBeTruthy();
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-  })
-
-  it('Verify that the More Button in WBS submenu is accessible from the System Level Table sections through Space key', () => {
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
-    expect(systemLevelTables.wbsMoreMenu.last().isDisplayed()).toBeTruthy();
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
-  })
-
-  it('Verify that the user is able to navigate through the WBS submenu more options using arrow down key', () => {
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN);
     expect(systemLevelTables.wbsMoreMenu.last().isDisplayed()).toBeTruthy();
     systemLevelTables.wbsMoreButton.last().click();
   })
@@ -471,4 +441,188 @@ describe('System Level Table', () => {
     systemLevelTables.retrieveString(systemLevelTables.wbsStatus.last(), jsonSystemLevelTable.statusText.offline);
   })
 
+  it('User should be able to expand the Units by clicking on the Units header', () => {
+    systemLevelTables.systemLevelTableRows.last().click();
+    common.mouseMove(systemLevelTables.unitsTableSubmenu);
+    expect(systemLevelTables.expandCollapseIcon.last().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+    systemLevelTables.systemLevelTableRows.last().click();
+    expect(systemLevelTables.expandCollapseIcon.last().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
+  });
+
+  it('User should be able to expand the Units by keyboard action using Enter key on the Units expand/collapse icon', () => {
+    systemLevelTables.expandCollapseIcon.last().sendKeys(protractor.Key.ENTER);
+    common.mouseMove(systemLevelTables.unitsTableSubmenu);
+    expect(systemLevelTables.expandCollapseIcon.last().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+    systemLevelTables.expandCollapseIcon.last().sendKeys(protractor.Key.ENTER);
+    expect(systemLevelTables.expandCollapseIcon.last().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
+  });
+
+  it('User should be able to expand the Units by keyboard action using Space key on the Units expand/collapse icon', () => {
+    systemLevelTables.expandCollapseIcon.last().sendKeys(protractor.Key.SPACE);
+    common.mouseMove(systemLevelTables.unitsTableSubmenu);
+    expect(systemLevelTables.expandCollapseIcon.last().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+    systemLevelTables.expandCollapseIcon.last().sendKeys(protractor.Key.SPACE);
+    expect(systemLevelTables.expandCollapseIcon.last().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
+  });
+
+  it('Verify that the user is able to delete all the existing cost libraries', () => {
+    libraries.deleteExistingCostLibraries();
+  });
+
+  it('Verify that the user is able to delete all the existing WBS', () => {
+    systemLevelTables.wbsRowHeader.click();
+    systemLevelTables.deleteExistingWbs();
+  })
+
+  it('Crate a new WBS from system lavel tables', () => {
+    wbsCreationWizard.createNewWBS(1);
+  })
+
+  it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
+    navigationHelper.navigateToCostLibrariesPage();
+  });
+
+  it('User should be able to expand the WBS menu by clicking on the WBS expand/collapse icon', () => {
+    systemLevelTables.expandCollapseIcon.get(1).click();
+    expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+  });
+
+  it('Verify that the created WBS is dispalyed in the system level table under the WBS items', () => {
+    common.mouseMove(systemLevelTables.unitsRowHeader)
+    systemLevelTables.retrieveString(systemLevelTables.wbsTableNames.last(), MyGlobals.newlyCreatedWBSName);
+  })
+
+  it('User should be able to enable table sharing by clicking on enable table sharing option', () => {
+    systemLevelTables.wbsMoreButton.last().click();
+    systemLevelTables.wbsMoreMenuTableSharingOption.last().click();
+  })
+
+  it("Create a new cost library with newly added WBS Table through the cost library creation wizards", () => {
+    costLibraryCreationWizard.createNewCostLibraryWithWBSandCCChips();
+  });
+
+  it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
+    navigationHelper.navigateToCostLibrariesPage();
+  });
+
+  it("Verify that pressing the enter key when new table drop down button has focus should open the drop down list if it is closed and close the dropdown if it is open", () => {
+    common.validateKeyboardAccessibilityOfComboBox(libraries.moreButton.last(), protractor.Key.ENTER, systemLevelTables.newTableDropDownList);
+  })
+
+  it("Verify that pressing the space key when new table drop down button has focus should open the drop down list if it is closed and close the dropdown if it is open", () => {
+    common.validateKeyboardAccessibilityOfComboBox(libraries.moreButton.last(), protractor.Key.SPACE, systemLevelTables.newTableDropDownList);
+  })
+
+  it('Verify that user can not delete the associated WBS',()=>{
+    systemLevelTables.wbsRowHeader.click();
+    systemLevelTables.deleteAssociatedWBS();
+  });
+
+  it('Verify that the user is able to delete all the existing cost libraries', () => {
+    libraries.deleteExistingCostLibraries();
+  });
+
+  it('Verify that the user is able to delete all the existing WBS', () => {
+    systemLevelTables.deleteExistingWbs();
+  })
+
+  it('Crate a new WBS from system lavel tables', () => {
+    wbsCreationWizard.createNewWBS(1);
+  })
+
+  it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
+    navigationHelper.navigateToCostLibrariesPage();
+  });
+
+  it('User should be able to expand the WBS menu by clicking on the WBS expand/collapse icon', () => {
+    systemLevelTables.expandCollapseIcon.get(1).click();
+    expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+  });
+
+
+  // it('Crate a new WBS from system lavel tables', () => {
+  //   wbsCreationWizard.createNewWBS(1);
+  // })
+
+  // it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
+  //   navigationHelper.navigateToCostLibrariesPage();
+  // });
+
+  // it('User should be able to expand the WBS menu by clicking on the WBS expand/collapse icon', () => {
+  //   systemLevelTables.expandCollapseIcon.get(1).click();
+  //   expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+  // });
+
+  // it('Verify that the created WBS is dispalyed in the system level table under the WBS items', () => {
+  //   common.mouseMove(systemLevelTables.unitsRowHeader)
+  //   systemLevelTables.retrieveString(systemLevelTables.wbsTableNames.last(), MyGlobals.newlyCreatedWBSName);
+  // })
+
+  // it('User should be able to enable table sharing by clicking on enable table sharing option', () => {
+  //   systemLevelTables.wbsMoreButton.last().click();
+  //   systemLevelTables.wbsMoreMenuTableSharingOption.last().click();
+  // })
+
+  // it("Create a new cost library with newly added WBS Table through the cost library creation wizards", () => {
+  //   costLibraryCreationWizard.createNewCostLibraryWithWBSandCCChips();
+  //   browserWaitHelper.waitForElement(itemsAssemblies.wbsChips.first());
+  //   itemsAssemblies.wbsChips.first().click();
+  // });
+
+  // it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
+  //   navigationHelper.navigateToCostLibrariesPage();
+  // });
+  
+  // it('User should be able to expand the WBS menu by clicking on the WBS expand/collapse icon', () => {
+  //   systemLevelTables.expandCollapseIcon.get(1).click();
+  //   expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+  // });
+
+  // it('Verify that the user is able to delete all the existing WBS', () => {
+  //     systemLevelTables.deleteExistingWbs();
+  // })
+
+  // it('Verify that the user is able to delete all the existing cost libraries', () => {
+  //   libraries.deleteExistingCostLibraries();
+  // });
+
+
+  it('Verify the UX of confirmation dialog box in WBS', () => {
+    systemLevelTables.wbsMoreButton.last().click();
+    common.verifyUXOfConfirmDeleteModal(systemLevelTables.wbsMoreMenuTableDeleteOption.last(), systemLevelTables.confirmationDialogBox, systemLevelTables.dialogBoxTitle, jsonSystemLevelTable.confirmationDialogBox.title, systemLevelTables.deleteInputText, systemLevelTables.dialogBoxDescription, jsonSystemLevelTable.confirmationDialogBox.description, systemLevelTables.typeDeleteLabel, jsonSystemLevelTable.confirmationDialogBox.label, systemLevelTables.deleteButton, systemLevelTables.cancelButton)
+  })
+
+  it('Upon clicking cancel, WBS confirmation dialog box should disappear', () => {
+    systemLevelTables.cancelButton.click();
+  })
+
+  it('Delete button should be enabled only upon typing in a valid text', () => {
+    common.verifyDeleteIsEnabledOnlyUponEnteringValidText(systemLevelTables.wbsMoreButton.last(), systemLevelTables.wbsMoreMenuTableDeleteOption.last(), systemLevelTables.deleteButton, systemLevelTables.cancelButton, jsonSystemLevelTable.inputText.Delete, true)
+    common.verifyDeleteIsEnabledOnlyUponEnteringValidText(systemLevelTables.wbsMoreButton.last(), systemLevelTables.wbsMoreMenuTableDeleteOption.last(), systemLevelTables.deleteButton, systemLevelTables.cancelButton, jsonSystemLevelTable.inputText.DELETE, true)
+  })
+
+  it('Make sure that the delete button is not enabled upon typing something else other than "delete"', () => {
+    common.verifyDeleteIsEnabledOnlyUponEnteringValidText(systemLevelTables.wbsMoreButton.last(), systemLevelTables.wbsMoreMenuTableDeleteOption.last(), systemLevelTables.deleteButton, systemLevelTables.cancelButton, jsonSystemLevelTable.buttonText.newTable, false)
+  })
+
+  it('Verify that the user is able to delete all the existing WBS', () => {
+    systemLevelTables.deleteExistingWbs();
+  })
+
+  // it('Check whether units table submenu is displayed when expanding units header', () => {
+  //   systemLevelTables.systemLevelTableRows.last().click();
+  //   systemLevelTables.retrieveString(systemLevelTables.unitsTableSubmenu, jsonSystemLevelTable.systemLevelTableComponents.unitsSubmenu);
+  // });
+
+  // it('Click on Unit table to navigate to its respective page', () => {
+  //   systemLevelTables.unitsTableSubmenu.click();
+  //   browserWaitHelper.waitForElement(unitsTable.unitsBreadCrumb);
+  //   systemLevelTables.retrieveString(unitsTable.unitsBreadCrumb, jsonUnitsTable.unitsTable.crumbTitle);
+  //   systemLevelTables.retrieveString(unitsTable.unitsPageHeader, jsonUnitsTable.unitsTable.unitsPageheader);
+  // });
+
+  // it('On clicking "UNITS" breadcrumb, it should take the user to system level table and the UNITS section is in expanded state', () => {
+  //   common.clickOnElement(unitsTable.unitsBreadCrumb);
+  //   expect(systemLevelTables.expandCollapseIcon.last().getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
+  // })
 });
