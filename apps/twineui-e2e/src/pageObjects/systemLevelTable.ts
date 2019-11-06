@@ -11,8 +11,8 @@ const browserWaitHelper = new BrowserWaitHelper();
 export class SystemLevelTables {
     systemLevelTableHeader = element(by.id("system-level-tables-title-bar"));
     newTableButton = element(by.id("system-new-tableButton"));
-    newTableDropDownList = element(by.className("dropdown-menu dropdown-list dropdown-menu-right show"));
-    newTableDropDownListItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'] li a"));
+    newTableDropDownList = element(by.id("system-new-tableList"));
+    newTableDropDownListItems = element.all(by.css("ul[id='system-new-tableList'] li a"));
     systemTableScrollBar = element(by.css("div[class='scroll-box']"));
     nameColumn = element(by.id("name"));
     ownerColumn = element(by.id("owner"));
@@ -29,7 +29,7 @@ export class SystemLevelTables {
     markupsTaxesAndBondsRowHeader = element(by.id("not-in-scope-Markups,Taxes and Bonds"));
     subsAndSuppliersRatesRowHeader = element(by.id("not-in-scope-Subs and Suppliers Rates"));
     expandCollapseIcon = element.all(by.css("i[id='grid-icon-button']"));
-    wbsTableNames = element.all(by.id("table-name-wbs"));
+    wbsTableNames = element.all(by.css("div[id*='table-name-wbs']"));
     wbsStatus = element.all(by.id("status-indicator"));
     wbsLastModified = element.all(by.id("last-modified-wbs"));
     wbsOwner = element.all(by.id("owner-name-wbs"));
@@ -167,5 +167,14 @@ export class SystemLevelTables {
         expect(this.cannotDeletemodalDescription.getText()).toBe(jsonSystemLevelTable.confirmationDialogBox.expectedcannotDeleteModalDescription);
         expect(this.cannotDeletemodalOkButton.isEnabled()).toBeTruthy();
         browser.driver.switchTo().activeElement().click();
+    }
+
+    //Method to push a duplicate WBS name into a global variable
+    pushDuplicateWBSNameIntoAGlobalVariable(): any {
+        this.expandCollapseIcon.get(1).click();
+        this.wbsTableNames.first().getText().then((wbsName) => {
+            MyGlobals.duplicateWBSName = wbsName;
+            return MyGlobals.duplicateWBSName;
+        });
     }
 }

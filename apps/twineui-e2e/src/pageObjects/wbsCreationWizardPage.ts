@@ -338,10 +338,6 @@ export class WBSCreationWizard {
                     })
                 }
             })
-        }).then(() => {
-            this.retrieveExistingLevelNamesList().then(() => {
-                console.log(MyGlobals.existingLevelNamesList[0]);
-            })
         })
     }
 
@@ -397,7 +393,6 @@ export class WBSCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
             this.wbsNameInputText.getAttribute("ng-reflect-model").then((text) => {
                 MyGlobals.newlyCreatedWBSName = text;
-                console.log(MyGlobals.newlyCreatedWBSName);
             })
             return MyGlobals.newlyCreatedWBSName;
         })
