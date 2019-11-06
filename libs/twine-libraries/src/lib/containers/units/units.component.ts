@@ -7,9 +7,8 @@ import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.comp
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto'; import { TwineCommon } from '../../utils/common/common';
-;
-
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { TwineCommon } from '../../utils/common/common';
 @Component({
   selector: 'hcworkspace-units',
   templateUrl: './units.component.html',
@@ -27,29 +26,31 @@ export class UnitsComponent implements OnInit {
     public unitsFacade: UnitsFacade,
     private unitTypesFacade: UnittypesFacade,
     private unitSystemsFacade: UnitsystemsFacade
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.unitsFacade.allUnits$.subscribe(results => {
-      this.setUpUnits([...results.sort((a, b) => {
-        if (a.isBaseUnit && !b.isBaseUnit) {
-          return -1;
-        }
+      this.setUpUnits([
+        ...results.sort((a, b) => {
+          if (a.isBaseUnit && !b.isBaseUnit) {
+            return -1;
+          }
 
-        if (!a.isBaseUnit && b.isBaseUnit) {
-          return 1;
-        }
+          if (!a.isBaseUnit && b.isBaseUnit) {
+            return 1;
+          }
 
-        if (a.isDefault && !b.isDefault) {
-          return -1;
-        }
+          if (a.isDefault && !b.isDefault) {
+            return -1;
+          }
 
-        if (!a.isDefault && b.isDefault) {
-          return 1;
-        }
+          if (!a.isDefault && b.isDefault) {
+            return 1;
+          }
 
-        return 0;
-      })]);
+          return 0;
+        })
+      ]);
     });
 
     this.setBreadcrumbs('UNITS TABLE');
@@ -122,25 +123,25 @@ export class UnitsComponent implements OnInit {
     if (units && units.length > 0) {
       if (this.allUnits != null && this.allUnits.length > 0) {
         let deletedUnits: EditingUnitRow[] = [];
-        this.allUnits.filter(eu => !eu.isNewUnit).forEach(eu => {
-          let unit = units.find(u => u.id === eu.unit.id);
+        this.allUnits
+          .filter(eu => !eu.isNewUnit)
+          .forEach(eu => {
+            let unit = units.find(u => u.id === eu.unit.id);
 
-          if (unit) {
-            eu.unit.loadFromDto(unit);
-            units.remove(unit);
-          }
-          else {
-            deletedUnits.push(eu);
-          }
-        });
+            if (unit) {
+              eu.unit.loadFromDto(unit);
+              units.remove(unit);
+            } else {
+              deletedUnits.push(eu);
+            }
+          });
 
         if (units.length > 0) {
           units.forEach(u => {
             let unit = this.allUnits.find(eu => eu.unitText === u.unit);
             if (unit) {
               unit.unit.loadFromDto(u);
-            }
-            else {
+            } else {
               let unitVM = new UnitVM();
               unitVM.loadFromDto(u);
               this.allUnits.push(EditingUnitRow.fromUnitVM(unitVM));
@@ -153,17 +154,15 @@ export class UnitsComponent implements OnInit {
             this.allUnits.remove(unit);
           });
         }
-      }
-      else {
+      } else {
         this.allUnits = units.map(result => {
           let unitVM = new UnitVM();
           unitVM.loadFromDto(result);
           return EditingUnitRow.fromUnitVM(unitVM);
         });
       }
-    }
-    else {
-      this.allUnits = []
+    } else {
+      this.allUnits = [];
     }
   }
 
