@@ -26,7 +26,7 @@
     </dxi-item>
 
     <dxi-item dataField="dueDate" cssClass="form-row" editorType="dxDateBox" [label]="{text: 'Bid date & time'}"
-      [editorOptions]="{ placeholder: 'Select', type: 'datetime', width: '100%', 
+      [editorOptions]="{ placeholder: 'Select', type: 'datetime', width: '100%',
       invalidDateMessage: 'The date must have the following format: mm/dd/yyyy'}">
       <dxi-validation-rule type="custom" [validationCallback]="validateCallBackDateRangeValid"
         [(message)]="dateInvalidMessage" >

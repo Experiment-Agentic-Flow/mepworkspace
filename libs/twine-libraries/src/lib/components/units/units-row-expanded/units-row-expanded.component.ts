@@ -22,9 +22,10 @@ export class UnitsRowExpandedComponent implements OnInit {
     if (value) {
       this.unitTypeId = value;
       this.loadUnitsByUnitType();
-      this.loadUnitsByUnitSystemAndUnitType();
     }
   }
+
+  @Input('noneUnitSystemId') noneUnitSystemId: string;
 
   @Output() onFieldChanges = new EventEmitter<any>();
 
@@ -42,19 +43,46 @@ export class UnitsRowExpandedComponent implements OnInit {
     if (!this.unit.targetValueLogic.value) {
       this.unit.targetValueLogic.value = '1';
     }
+
+    this.unit.sourceValueLogic.validateBlur = () => this.validateSourceValueBlur();
+    this.unit.targetValueLogic.validateBlur = () => this.validateTargetValueBlur();
+  }
+
+  validateSourceValueBlur(): boolean {
+    if (!this.unit.sourceValueLogic.hasValue) {
+      this.unit.sourceValueLogic.setValueDirect('1');
+    }
+
+    let sourceValueWithParseFloat = parseFloat(this.unit.sourceValueLogic.value);
+
+    if (this.unit.sourceValueLogic.hasValue && sourceValueWithParseFloat === 0) {
+      this.unit.sourceValueLogic.setValueDirect('1');
+    }
+
+    return true;
+  }
+
+  validateTargetValueBlur(): boolean {
+    if (!this.unit.targetValueLogic.hasValue) {
+      this.unit.targetValueLogic.setValueDirect('1');
+    }
+
+    let targetValueWithParseFloat = parseFloat(this.unit.targetValueLogic.value);
+
+    if (this.unit.targetValueLogic.hasValue && targetValueWithParseFloat === 0) {
+      this.unit.targetValueLogic.setValueDirect('1');
+    }
+
+    return true;
   }
 
   loadUnitsByUnitSystemAndUnitType() {
-    if (this.unitSystemId && this.unitTypeId) {
-      this.unitService.getOppositeUnitSystemUnits(this.unitSystemId, this.unitTypeId).subscribe(result => {
-        this.defaultConversionUnits = result
-          .filter(u => u.id !== this.unit.unit.id)
-          .map(dto => {
-            const units = new UnitVM();
-            units.loadFromDto(dto);
-            return units;
-          });
-      });
+    if (this.targetUnits && this.targetUnits.length > 0 && this.unitSystemId !== this.noneUnitSystemId) {
+      this.defaultConversionUnits = this.targetUnits.filter(
+        u => u.id !== this.unit.unit.id && u.unitSystemId !== this.unitSystemId
+      );
+    } else {
+      this.defaultConversionUnits = [];
     }
   }
 
@@ -63,11 +91,32 @@ export class UnitsRowExpandedComponent implements OnInit {
       this.unitService.getUnitsByUnitType(this.unitTypeId).subscribe(result => {
         this.targetUnits = result
           .filter(u => u.id !== this.unit.unit.id)
+          .sort((u1, u2) => {
+            if (u1.isBaseUnit && !u2.isBaseUnit) {
+              return -1;
+            }
+
+            if (!u1.isBaseUnit && u2.isBaseUnit) {
+              return 1;
+            }
+
+            if (u1.isDefault && !u2.isDefault) {
+              return -1;
+            }
+
+            if (!u1.isDefault && u2.isDefault) {
+              return 1;
+            }
+
+            return u1.unit.toLocaleLowerCase().localeCompare(u2.unit.toLocaleLowerCase());
+          })
           .map(dto => {
             const units = new UnitVM();
             units.loadFromDto(dto);
             return units;
           });
+
+        this.loadUnitsByUnitSystemAndUnitType();
       });
     }
   }
