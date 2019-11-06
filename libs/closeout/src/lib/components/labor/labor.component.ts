@@ -2,7 +2,8 @@ import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angu
 import { CloseoutFacade, LaborPayloadModel, LaborSection, LicenseFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
- 
+import { Observable } from 'rxjs';
+
 
 @Component({
   selector: 'mep-labor',
@@ -11,7 +12,7 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class LaborComponent implements OnInit, OnDestroy {
 
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() updateFooterNav: EventEmitter<string> = new EventEmitter();
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborAsync = this.closeoutFacade.labor$;
@@ -72,7 +73,7 @@ export class LaborComponent implements OnInit, OnDestroy {
       });
     }
   }
-  
+
   checkShowIndirectLaborTotals(){
     this.closeoutFacade.onShowDirectLaborTotals.pipe(takeWhile(() => this.alive)).subscribe(showDirectLabTots => {
       //this.showDirectLaborTotal = showDirectLabTots;
@@ -111,7 +112,7 @@ export class LaborComponent implements OnInit, OnDestroy {
         {
           this.directLaborMenuVisible = false;
           this.crewRateVisible = false;
-          
+
           this.indirectLaborMenuVisible = false;
           this.indirectLaborVisible = true;
 
@@ -160,7 +161,7 @@ export class LaborComponent implements OnInit, OnDestroy {
     const multiplicator = Math.pow(10, digits);
     n = parseFloat((n * multiplicator).toFixed(11));
     n = (Math.round(n) / multiplicator).toFixed(3);
-    if( negative ) {    
+    if( negative ) {
     	n = (n * -1).toFixed(3);
     }
     return n;
