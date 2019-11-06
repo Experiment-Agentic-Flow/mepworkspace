@@ -98,7 +98,7 @@
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true
-             }
+            }
           }
         },
         "serve": {
@@ -640,10 +640,8 @@
             "es5BrowserSupport": true
           },
           "configurations": {
-            "dev": {
-            },
-            "stg": {
-            },
+            "dev": {},
+            "stg": {},
             "prod": {
               "fileReplacements": [
                 {
@@ -1094,14 +1092,44 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/mepauthenticate/tsconfig.lib.json",
-              "libs/mepauthenticate/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/mepauthenticate/tsconfig.lib.json", "libs/mepauthenticate/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
+        }
+      }
+    },
+    "canvas": {
+      "projectType": "library",
+      "root": "libs/canvas",
+      "sourceRoot": "libs/canvas/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/canvas/tsconfig.lib.json",
+            "project": "libs/canvas/ng-package.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/canvas/tsconfig.lib.json", "libs/canvas/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/canvas/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/canvas/src/test.ts",
+            "tsConfig": "libs/canvas/tsconfig.spec.json",
+            "karmaConfig": "libs/canvas/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
         }
       }
     }

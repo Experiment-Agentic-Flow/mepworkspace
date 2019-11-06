@@ -15,7 +15,6 @@ import {
 } from 'devextreme-angular';
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
 import { Route, RouterModule } from '@angular/router';
-import { TicksheetComponent } from './containers/ticksheet/ticksheet.component';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +24,7 @@ import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffin
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContentDataModule } from '@hcworkspace/content-data';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
-export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetComponent, canActivate: [MepAuthGuard] }];
+// export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetComponent, canActivate: [MepAuthGuard] }];
 
 @NgModule({
   imports: [
@@ -50,7 +49,6 @@ export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetCompone
   declarations: [
     TakeoffTicksheetComponent,
     TicksheetTotalsComponent,
-    TicksheetComponent,
     JobItemComponent,
     NewSizeComponent,
     TakeoffinstructComponent
