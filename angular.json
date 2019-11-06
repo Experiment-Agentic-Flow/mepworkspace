@@ -1085,7 +1085,8 @@
             "karmaConfig": "libs/canvas/karma.conf.js"
           }
         }
-      },
+      }
+    },
     "meplicense": {
       "projectType": "library",
       "root": "libs/meplicense",
