@@ -103,7 +103,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     const newData = { id: newRowId, name: this.createUniqueName(), code: '' };
     const pd = this.localPhysicalDrawings$.value;
     pd.push(newData);
-    this.localPhysicalDrawings$.next(pd);
+    this.localPhysicalDrawings$.next([...pd]);
     this.added = true;
   }
 
@@ -128,7 +128,10 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     const rowIndex = data.row.rowIndex;
     const drawing: PhysicalDrawing = this.localPhysicalDrawings$.value[rowIndex];
     if (!await this.checkIfDrawingInUse(drawing, false)) {
-      this.localPhysicalDrawings$.value.splice(rowIndex, 1);
+      const pd = this.localPhysicalDrawings$.value;
+      pd.splice(rowIndex, 1);
+      this.localPhysicalDrawings$.next([...pd]);
+
       this.dataGrid.instance.deleteRow(rowIndex);
       this.deletedDrawings.push(drawing);
     }
