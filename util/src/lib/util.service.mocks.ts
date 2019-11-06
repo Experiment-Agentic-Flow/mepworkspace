@@ -312,7 +312,7 @@ export class UtilServiceMocks {
         return {
             category: 'endPiece',
             components: UtilServiceMocks.components
-        }
+        };
     }
 
     static get selectableItems() {
@@ -330,20 +330,20 @@ export class UtilServiceMocks {
                 ],
                 Diameter1Description: UtilServiceMocks.diameter1Description
             }
-        }
+        };
     }
 
     static get itemWithoutComponents() {
         return {
             category: 'endPiece',
             components: []
-        }
+        };
     }
 
     static get emptySelectableItems() {
         return {
             selectableItems: {}
-        }
+        };
     }
 
     static get categories() {
@@ -351,7 +351,7 @@ export class UtilServiceMocks {
             ['endPiece', [UtilServiceMocks.properties[0], UtilServiceMocks.properties[1]]],
             ['bend', UtilServiceMocks.properties],
             ['connection', UtilServiceMocks.properties]
-        ])
+        ]);
     }
 
     static get categoriesKeys() {
@@ -368,20 +368,20 @@ export class UtilServiceMocks {
                 id: 'endPiece',
                 name: 'endPiece'
             }
-        ]
+        ];
     }
 
     static get itemWithOneComponent() {
         return {
             category: UtilServiceMocks.category,
             component: UtilServiceMocks.components[0]
-        }
+        };
     }
 
     static get itemWithDiameter1Description() {
         return {
             Diameter1Description: [UtilServiceMocks.diameter1Description[0]]
-        }
+        };
     }
 
     static get itemWithOneComponentWithUndefinedData() {
@@ -395,19 +395,19 @@ export class UtilServiceMocks {
                     }
                 }
             }
-        }
+        };
     }
 
     static get itemWithEmptyDiameter1Description() {
         return {
             Diameter1Description: []
-        }
+        };
     }
 
     static get itemWithUndefinedComponent() {
         return {
             category: UtilServiceMocks.category,
             component: undefined
-        }
+        };
     }
 }
