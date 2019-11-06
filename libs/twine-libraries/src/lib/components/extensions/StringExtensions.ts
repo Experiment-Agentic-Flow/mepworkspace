@@ -17,6 +17,7 @@ interface String {
   // For inputs like project code
   isAlphaNumericWithSpace(): boolean;
   isAlphaNumericWithSpace1(): boolean;
+  isAlphaNumericWithNoSpaceUnit(): boolean;
   isControlCharacterFree(): boolean;
   isAlphaNumericSpecialsUnits(): boolean;
   isEmail(): boolean;
@@ -112,6 +113,11 @@ String.prototype.isAlphaNumericWithSpace = function(): boolean {
 String.prototype.isAlphaNumericWithSpace1= function(): boolean {
     const me = <string>this;
     return me.match(/[ +-/^*,;<>(){}\[\]]+/i) !== null;
+  };
+
+String.prototype.isAlphaNumericWithNoSpaceUnit= function(): boolean {
+    const me = <string>this;
+    return me.match(/[+-/^*,;<>(){}\[\]]+/i) !== null;
   };
 
 String.prototype.isControlCharacterFree = function(): boolean {
