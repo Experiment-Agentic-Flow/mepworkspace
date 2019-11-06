@@ -8,7 +8,11 @@ export class HttpLoader implements TranslocoLoader {
   constructor(private http: HttpClient) {}
 
   getTranslation(langPath: string) {
-    return this.http.get<Translation>(`/assets/i18n/${langPath}.json`);
+    try {
+      return this.http.get<Translation>(`/assets/i18n/${langPath}.json`);
+    } catch (error) {
+      return;
+    }
   }
 }
 
