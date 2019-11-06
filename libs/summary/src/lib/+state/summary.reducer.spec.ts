@@ -1,8 +1,9 @@
-import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary } from './summary.actions';
+import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary, UpdatePricedItemVendor } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
+ 
 
 describe('Summary Reducer', () => {
 
@@ -362,6 +363,19 @@ describe('Summary Reducer', () => {
     const currentState = summaryReducer(state, action);
     expect(currentState.selectedPricedItemIds).toEqual(['item-2', 'item-4']);
   });
+
+ it('should update vendor field when processing UpdatePricedItemLaborHours action', () => {
+
+      const state: SummaryState = <any>{
+        summary: { pricedItems: [<any>{ id: 'id', vendor: 'vendor0' }] },
+        summaryLoaded: true
+
+      };
+
+      const action = new UpdatePricedItemVendor({ ids: ['id'], vendor: 'vendor1' });
+      const currentState = summaryReducer(state, action);
+      expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].vendor).toBe('vendor1');
+    });
 
   it('should return the orginal state when an unknown action is recieved', () => {
     const originalState = { summary: {}, summaryLoaded: true }

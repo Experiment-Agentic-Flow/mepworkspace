@@ -17,6 +17,7 @@ const firefoxSupport = require('../../../../node_modules/protractor-firefox-supp
 
 export class WBSCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
+    wbsName = element(by.id("bcrumb1"));
     escIcon = element(by.css("i[class='ticons ticons-content_close close-button']"));
     stepIndicatorWizard1 = element(by.id("wizard1-step-indicator"));
     stepIndicatorCircleIcon = element.all(by.css("circle[fill]"));
@@ -407,9 +408,9 @@ export class WBSCreationWizard {
     createNewWBS(levelsToBeApplied: number): any {
         common.pageScrollBottom();
         systemLevelTables.newTableButton.click();
-        systemLevelTables.newTableDropDownListItems.get(0).click();
-        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
-        this.nextButton.click();
+        systemLevelTables.newTableDropDownListItems.click();
+        // browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
+        // this.nextButton.click();
         browserWaitHelper.waitForTextToBePresentInElement(this.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
         this.nameTheWBS();
         this.wbsHierarchyInput.click();

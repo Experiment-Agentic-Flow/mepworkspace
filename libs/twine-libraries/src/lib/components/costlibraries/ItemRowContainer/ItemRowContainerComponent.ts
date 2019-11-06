@@ -54,6 +54,49 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     public unitSearchProvider; // TODO
     private _updatedSubscription: Subscription;
 
+    private _flatWbses: WbsTypeVM[] = [];
+    private _hierWbses: WbsTypeVM[] = [];
+
+    get selectedHierWbsTypes(): WbsTypeVM[] {
+        this._hierWbses = [];
+
+        if (!this.selectedChipWbsTypes)
+            return this._hierWbses;
+
+        this.selectedChipWbsTypes.forEach (wt => {
+            //if wt has no, or only one child wbs type, this is a flat type
+            let child = this.library.systemWbsTypes.find(cwt => cwt.parentId == wt.id);
+
+            if (child)
+                child = this.library.systemWbsTypes.find(cwt => cwt.parentId == child.id);
+
+            if (child)
+                this._hierWbses.push(wt);
+        });
+
+        return this._hierWbses;
+    }
+
+    get selectedFlatWbsTypes(): WbsTypeVM[] {
+        this._flatWbses = [];
+
+        if (!this.selectedChipWbsTypes)
+            return this._flatWbses;
+
+        this.selectedChipWbsTypes.forEach (wt => {
+            //if wt has no, or only one child wbs type, this is a flat type
+            let child = this.library.systemWbsTypes.find(cwt => cwt.parentId == wt.id);
+
+            if (child)
+                child = this.library.systemWbsTypes.find(cwt => cwt.parentId == child.id);
+
+            if (! child)
+                this._flatWbses.push(wt);
+        });
+
+        return this._flatWbses;
+    }
+
     // Experiment
     public active = false;
     @Input() useOptimize: boolean;
@@ -193,6 +236,21 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         // TODO: Throttle resize events 
         if (this.isExpanded) 
             setTimeout(() => this.setTabsHeights(), 250); 
+    }
+
+    get allCostsCentersAreUnselected(): boolean {
+        // Do we have any cost centers?  
+        if (this.itemRow.collections.costCenters && this.itemRow.collections.costCenters.length > 0) {
+            // yes, are no cost item rows being displayed?
+            if (this.itemRow.costItems.length == 0) {
+                  // none are displayed, check if there are any costs for this item
+                  if (this.itemRow.item.costs && Object.keys(this.itemRow.item.costs).length > 0) {
+                    return true;  // filters must all be unselected
+                }
+            }
+        }
+
+        return false;
     }
 
     private setTabsHeights() {

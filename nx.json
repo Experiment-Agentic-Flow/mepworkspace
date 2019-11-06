@@ -91,6 +91,12 @@
     },
     "content-data": {
       "tags": []
+    },
+    "mepauthenticate": {
+      "tags": []
+    },
+    "canvas": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }

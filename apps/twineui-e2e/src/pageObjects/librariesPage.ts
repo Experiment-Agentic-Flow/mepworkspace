@@ -9,7 +9,7 @@ const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.j
 
 export class Libraries {
     librariesHeader = element(by.id("title-header-text"));
-    newLibraryButton = element(by.id("new-cost-libraryButton"));
+    addCostLibraryButton = element(by.id("new-library-button"));
     newLibraryDropDownList = element(by.className("dropdown-menu dropdown-list dropdown-menu-right show"));
     newLibraryDropDownListItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'] li a"));
     importExistingCostLibraryOption = element(by.linkText("Import Existing Cost Library"));
@@ -33,9 +33,9 @@ export class Libraries {
     deleteCostLibraryButton = element.all(by.id("bsdropdown-noroute-item-Delete"));
     enableCostLibraryIcon = element.all(by.css("i[class='ticons ticons-check white-icon']"));
     disableCostLibraryIcon = element.all(by.css("i[class='ticons ticons-eye_visibility_off white-icon']"));
-    deleteInputText = element.all(by.css("div[id='delete-text']"));
+    deleteInputText = element(by.css("logic-costLibraryDeleteConfirmModal"));
     cancelButton = element.all(by.css("primary-button[text='CANCEL']"));
-    deleteButton = element.all(by.css("button[ng-reflect-ng-class='text-button-medium,text-button']"));
+    deleteButton = element(by.id("ok-costLibraryDeleteConfirmModalButton"));
     costLibrarySnackbar = element(by.css("tr td[class='snacktext']"));
     confirmationDialogBox = element.all(by.id("dialog-box"));
     dialogBoxTitle = element.all(by.id("confirm-delete"));
@@ -57,15 +57,15 @@ export class Libraries {
     }
 
     //Method to make sure that the Import existing cost library option is disabled and grayed out
-    ensureImportFromExistingCLOptionIsDisabled(): void {
-        this.newLibraryButton.click().then(() => {
-            expect(this.newLibraryDropDownListItems.first().getCssValue("color")).toBe(jsonCostLibrarySectionData.cssAttributeValue.importExistingCLOptionColor);
-            expect(this.newLibraryDropDownListItems.first().getCssValue("cursor")).toBe(jsonCostLibrarySectionData.cssAttributeValue.importExistingCLOptionCursor);
-            expect(this.newLibraryDropDownListItems.first().isEnabled()).toBeFalsy();
-        }).then(() => {
-            this.newLibraryButton.click();
-        })
-    }
+    // ensureImportFromExistingCLOptionIsDisabled(): void {
+    //     this.newLibraryButton.click().then(() => {
+    //         expect(this.newLibraryDropDownListItems.first().getCssValue("color")).toBe(jsonCostLibrarySectionData.cssAttributeValue.importExistingCLOptionColor);
+    //         expect(this.newLibraryDropDownListItems.first().getCssValue("cursor")).toBe(jsonCostLibrarySectionData.cssAttributeValue.importExistingCLOptionCursor);
+    //         expect(this.newLibraryDropDownListItems.first().isEnabled()).toBeFalsy();
+    //     }).then(() => {
+    //         this.newLibraryButton.click();
+    //     })
+    // }
 
     //Method to delete all the existing cost llibraries
     deleteExistingCostLibraries(): any {
@@ -75,9 +75,8 @@ export class Libraries {
                     common.mouseMove(this.moreButton.get(0));
                     this.moreButton.get(0).click();
                     this.deleteCostLibraryButton.get(0).click();
-                    this.deleteInputText.get(0).click();
                     browser.driver.switchTo().activeElement().sendKeys(jsonCostLibrarySectionData.inputText.Delete);
-                    this.deleteButton.get(0).click();
+                    this.deleteButton.click();
                     expect(this.costLibrarySnackbar.isDisplayed).toBeTruthy();
                     browser.sleep(5000);
                 }

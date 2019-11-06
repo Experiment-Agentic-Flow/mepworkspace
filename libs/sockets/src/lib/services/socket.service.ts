@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { TakeoffFacade, ToolsService, EstimatesFacade } from '@hcworkspace/persist';
+import { TakeoffFacade, EstimatesFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 
 @Injectable({
@@ -10,8 +10,6 @@ export class SocketService {
   incomingEvent: any;
 
   constructor(
-
-    private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade) {

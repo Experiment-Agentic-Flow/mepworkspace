@@ -35,7 +35,9 @@
       "@hcworkspace/logger": ["libs/logger/src/index.ts"],
       "@hcworkspace/command-broker": ["libs/command-broker/src/index.ts"],
       "@hcworkspace/luckinsmodule": ["libs/luckinsmodule/src/index.ts"],
-      "@hcworkspace/content-data": ["libs/content-data/src/index.ts"]
+      "@hcworkspace/content-data": ["libs/content-data/src/index.ts"],
+      "@hcworkspace/mepauthenticate": ["libs/mepauthenticate/src/index.ts"],
+      "@hcworkspace/canvas": ["libs/canvas/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
