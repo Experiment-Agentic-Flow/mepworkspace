@@ -18,10 +18,10 @@
               {{item.text}}
             </span>
           </a>
-          <div class="vertical-menu-estimates" *transloco="let t; read:'takeoff-menu'">
+          <div class="vertical-menu-estimates" *transloco="let t; read:'menu'">
               <a routerLink="/">
                 <i  class="ticons ticons-home"></i>
-                  {{ t('back-to-estimates') }}
+                  {{ t('backToEstimates') }}
               </a>
           </div>
         </div>
@@ -45,7 +45,7 @@
     </div>
   </div>
 
-  <mep-parentnav [menuData]="menuItems$ | async" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
+  <mep-parentnav [menuData$]="menuItems$" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
 
   <div id="estimate-name-header" class="primary-font">
     <router-outlet name="nav-center"></router-outlet>

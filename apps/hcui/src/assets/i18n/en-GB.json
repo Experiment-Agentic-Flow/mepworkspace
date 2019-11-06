@@ -1,5 +1,13 @@
 {
-  "takeoff-menu": {
-    "back-to-estimates": "Back to Estimates UK"
+  "estimates": {
+    "createEstimate": "Create Estimate"
+  },
+  "menu": {
+    "drawings": "Drawings",
+    "systems": "Systems",
+    "takeoff": "Takeoff",
+    "summary": "Summary",
+    "closeout": "Tender",
+    "backToEstimates": "Back to estimates"
   }
 }
