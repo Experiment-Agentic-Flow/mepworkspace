@@ -55,7 +55,7 @@ export class UnitsRowContainerComponent implements OnInit {
         item.visible = true;
         item.disabled = false;
         return item;
-      });
+      }).sort((us1, us2) => us2.text.toLocaleLowerCase().localeCompare(us1.text.toLocaleLowerCase()));
 
       let us = this.unitSystems.find(us => us.systemName.toLocaleLowerCase() === 'none');
 
@@ -86,7 +86,7 @@ export class UnitsRowContainerComponent implements OnInit {
   noneUnitSystemId: string;
   localUnitSystems: BsBaseItem[] = [];
 
-  constructor(private unitsFacade: UnitsFacade) {}
+  constructor(private unitsFacade: UnitsFacade) { }
 
   ngOnInit() {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -145,16 +145,16 @@ export class UnitsRowContainerComponent implements OnInit {
   applyChanges(unit: EditingUnitRow) {
     let patch = new JsonPatch();
 
-    if (unit.unitLogic.dirty) {
+    if (unit.unitLogic.hasChanges) {
       patch.replace('unit', unit.unitText);
     }
 
-    if (unit.nameLogic.dirty) {
+    if (unit.nameLogic.hasChanges) {
       patch.replace('name', unit.name);
     }
 
-    if (unit.aliasesLogic.dirty) {
-      patch.replace('abbreviations', EditingUnitRow.splitAlias(unit.aliases));
+    if (unit.aliasesLogic.hasChanges) {
+      patch.replace('abbreviations', unit.aliases);
     }
 
     if (unit.unitTypeId !== unit.unit.unitTypeId) {
@@ -182,12 +182,6 @@ export class UnitsRowContainerComponent implements OnInit {
     }
 
     if (patch.items.length > 0) {
-      if (unit.aliasesLogic.dirty) {
-        patch.replace('abbreviations', []);
-        this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
-        patch = new JsonPatch();
-        patch.replace('abbreviations', EditingUnitRow.splitAlias(unit.aliases));
-      }
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
     }
   }
@@ -209,7 +203,7 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateUnitKey(): boolean {
-    if (this.units.unitLogic.value.length > this.consts.maxLengths.unit) {
+   if (this.units.unitLogic.value.length > this.consts.maxLengths.unit) {
       this.units.unitLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.units.unitLogic.errorArgs = { maxLength: this.consts.maxLengths.unit };
       return false;
@@ -285,18 +279,7 @@ export class UnitsRowContainerComponent implements OnInit {
     }
 
     if (this.units.aliasesLogic.hasValue && this.units.aliasesLogic.hasChanges) {
-      let aliasesList = [
-        ...new Set(
-          this.units.aliases
-            .split(',')
-            .map(e => {
-              e = e.trim();
-              return e;
-            })
-            .filter(e => e)
-        )
-      ];
-      let duplicateAliases: string[] = [];
+      let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.units.aliases).filter(e => e.trim()))];
 
       if (!this.units.aliasesLogic.hasError) {
         aliasesList = aliasesList.map(alias => {
@@ -319,8 +302,7 @@ export class UnitsRowContainerComponent implements OnInit {
         });
       }
 
-      aliasesList = aliasesList.map(x => x.replace(' ', ''));
-      let aliases = aliasesList.join(', ');
+      let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
 
       if (this.units.aliasesLogic.value !== aliases) {
         this.units.aliasesLogic.setValueDirect(aliases);
@@ -374,11 +356,12 @@ export class UnitsRowContainerComponent implements OnInit {
 
   onChangeType(unitTypeId: string) {
     this.units.unitTypeId = unitTypeId;
+    this.units.defaultConversionUnitID = this.units.targetUnitID = undefined;
     this.loadLocalUnitSystems();
     let localUnitSystems = this.localUnitSystems.filter(lus => lus.visible);
     if (localUnitSystems && localUnitSystems.length > 0) {
       let lus = this.localUnitSystems.find(lus => lus.key === this.units.unitSystemId);
-      this.onChangeSystem(lus == null || !lus.visible ? localUnitSystems[0].key : this.units.unitSystemId, false);
+      this.onChangeSystem(((lus == null || !lus.visible) ? localUnitSystems[0].key : this.units.unitSystemId), false);
     }
 
     this.saveChanges();
@@ -386,20 +369,12 @@ export class UnitsRowContainerComponent implements OnInit {
 
   onChangeSystem(unitSystemId: string, saveChanges: boolean = true) {
     this.units.unitSystemId = unitSystemId;
-    this.units.defaultConversionUnitID = this.units.targetUnitID = undefined;
+    this.units.defaultConversionUnitID = undefined;
 
     if (saveChanges) {
       this.saveChanges();
     }
   }
-
-  // get getTypeIcon(): string[] {
-  //   let fontIcon: string[] = [];
-  //   this.types.forEach(tf => {
-  //     fontIcon.push(tf.fontIcon);
-  //   });
-  //   return fontIcon;
-  // }
 
   showDeleteConfirmModal() {
     if (this.unitDeleteConfirmModal) {
@@ -437,25 +412,20 @@ export class UnitsRowContainerComponent implements OnInit {
     this.unitsFacade.deleteUnit(this.units.unit.id);
   }
 
-  confirmCancel() {}
+  confirmCancel() { }
 
   loadLocalUnitSystems() {
-    if (
-      this.units &&
-      this.noneUnitSystemId &&
-      this.units.unitTypeId &&
-      this.unitTypes &&
-      this.unitTypes.length > 0 &&
-      this.localUnitSystems &&
-      this.localUnitSystems.length > 0
-    ) {
-      let noneUnitTypes: string[] = ['count', 'money', 'time'];
+    if (this.units &&
+      this.noneUnitSystemId && this.units.unitTypeId &&
+      this.unitTypes && this.unitTypes.length > 0 &&
+      this.localUnitSystems && this.localUnitSystems.length > 0) {
+      let noneUnitTypes: string[] = ["count", "money", "time"];
       let unitType: UnitTypeVM = this.unitTypes.find(ut => ut.id === this.units.unitTypeId);
 
       if (unitType) {
         let isNoneUnitType = noneUnitTypes.indexOf(unitType.typeName.toLocaleLowerCase()) > -1;
         this.localUnitSystems.forEach(item => {
-          item.visible = isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId;
+          item.visible = (isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId);
         });
       }
     }
