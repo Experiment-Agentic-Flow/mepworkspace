@@ -23,7 +23,7 @@ import { ProductListHelper } from './product-list-helper';
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.scss']
 })
-export class ProductListComponent implements OnInit, OnDestroy {
+export class ProductListComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productsStore: Store<fromPSState.ProductsState>,
@@ -35,10 +35,6 @@ export class ProductListComponent implements OnInit, OnDestroy {
 
   customStore;
 
-  manufacturersSubscription: Subscription;
-
-  productsSubscription: Subscription;
-
   isPumpSelector = false;
   selectedRowItem: any;
 
@@ -49,7 +45,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === pumpCategory;
-    this.manufacturersSubscription = this.filtersStore
+    this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
         this.manufacturersList = data;
@@ -59,14 +55,6 @@ export class ProductListComponent implements OnInit, OnDestroy {
       });
   }
 
-  ngOnDestroy(): void {
-    if (this.manufacturersSubscription) {
-      this.manufacturersSubscription.unsubscribe();
-    }
-    if (this.productsSubscription) {
-      this.productsSubscription.unsubscribe();
-    }
-  }
   /**
    *  Select item on row click
    */
@@ -131,14 +119,13 @@ export class ProductListComponent implements OnInit, OnDestroy {
             resetPage = false;
             let entities = new Array<Product>();
             const data = productsQueryResults.data;
-            if (!data && data.length < 0) {
-              return entities;
+            if (data && data.length > 0) {
+              entities = ProductListHelper.parseEntities(
+                data,
+                manufacturersList,
+                dataService
+              );
             }
-            entities = ProductListHelper.parseEntities(
-              data,
-              manufacturersList,
-              dataService
-            );
 
             return entities;
           });
