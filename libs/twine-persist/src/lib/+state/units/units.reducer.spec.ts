@@ -19,7 +19,8 @@ xdescribe('Units Reducer', () => {
       targetValue: number,
       defaultConversionUnitID: string,
       targetUnitID: string,
-      isDeleted: boolean
+      isDeleted: boolean,
+      isBaseUnit: boolean
     ): UnitDto => ({
       id,
       unit,
@@ -32,7 +33,8 @@ xdescribe('Units Reducer', () => {
       targetValue,
       defaultConversionUnitID,
       targetUnitID,
-      isDeleted
+      isDeleted,
+      isBaseUnit
     });
   });
 
