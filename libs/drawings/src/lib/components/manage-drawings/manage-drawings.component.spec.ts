@@ -123,22 +123,26 @@ describe('ManageDrawingComponent', () => {
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const component = fixture.componentInstance;
 
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const saveButton = fixture.debugElement.query(By.css('[data-test="save-changes"]')).nativeElement;
-    const component = fixture.componentInstance;
-    const instance = { saveEditData() { } };
+    const saveButton = fixture.debugElement.query(By.css('[data-test="save-changes"]')).nativeElement;   
+    const instance = { saveEditData: () => Promise.resolve({}) };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(['drawing1', 'drawing2']);
 
+    component.isValid=true;
     component.dataGrid.instance = <any>instance;
-
-    const saveSpy = spyOn(component.onSave, 'emit').and.callThrough();
+    
+    spyOn(component.onSave, 'emit');
     saveButton.click();
 
-    expect(saveSpy).toHaveBeenCalledWith(['drawing1', 'drawing2']);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.onSave.emit).toHaveBeenCalledWith(['drawing1', 'drawing2']);
   });
 
   it('should emit OnClose when the cancel button is clicked', async () => {
@@ -181,6 +185,9 @@ describe('ManageDrawingComponent', () => {
       oldData: { id: 'id-2', name: 'name-2', code: 'code-2' },
       newData: { name: 'edited-name' },
       key: 'id-2',
+      element: {
+        querySelector: () => { }
+      }
     }
 
     // Act
@@ -208,13 +215,99 @@ describe('ManageDrawingComponent', () => {
       isValid: true,
       oldData: { id: 'id-2', name: 'name-2', code: 'code' },
       newData: { name: 'name-3' },
-      key: 'id-2'
+      key: 'id-2',
+      element: {
+        querySelector: () => { }
+      }
     }
 
     // Act
     subject.onRowValidating(event);
 
     // Asssert
+    expect(event.isValid).toEqual(false);
+  });
+
+  it('should fail row validation if a new drawing name is empty', () => {
+
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const subject = fixture.componentInstance;
+    const event = {
+      isValid: true,
+      oldData: null,
+      newData: { name: '' },
+      key: 'id-1',
+      element: {
+        querySelector: () => { }
+      }
+    }
+
+    // Act
+    subject.onRowValidating(event);
+
+// Asssert
+    expect(event.isValid).toEqual(false);
+  });
+  it('should fail row validation if a new drawing name consists only of white space', () => {
+
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const subject = fixture.componentInstance;
+    const event = {
+      isValid: true,
+      oldData: null,
+      newData: { name: '    ' },
+      key: 'id-1',
+      element: {
+        querySelector: () => { }
+      }
+    }
+
+    // Act
+    subject.onRowValidating(event);
+
+// Asssert
+    expect(event.isValid).toEqual(false);
+  });
+
+  it('should fail row validation if a drawing name of an existing drawing is change to only white space', () => {
+
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const subject = fixture.componentInstance;
+    const event = {
+      isValid: true,
+      oldData: { id: 'id-2', name: 'name-2', code: 'code' },
+      newData: { name: '    ' },
+      key: 'id-1',
+      element: {
+        querySelector: () => { }
+      }
+    }
+
+    // Act
+    subject.onRowValidating(event);
+
+// Asssert
     expect(event.isValid).toEqual(false);
   });
 
