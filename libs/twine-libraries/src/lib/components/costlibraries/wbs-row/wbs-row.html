@@ -33,11 +33,10 @@
             <ng-container *ngIf="droplists && droplists[i]">
                 <ul [id]="'droplist' + wbs.wbsType.id" class="wbs-droplist-container">
                     <li *ngFor="let codeandname of droplists[i]; let isx = index" 
-                    [id]="'droplist' + wbs.wbsType.id + '_' + isx" 
-                    class="wbs-droplist-item" 
-                    style="cursor: pointer" 
-                    [style.background-color]="droplistselectedindex == isx ? '#E2E2E7' : '#FFFFFF'" 
-                    (mousedown)="selectWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
+                        [id]="'droplist' + wbs.wbsType.id + '_' + isx" 
+                        [style.background-color]="droplistselectedindex == isx ? '#E2E2E7' : ''" 
+                        class="wbs-droplist-item" 
+                        (mousedown)="selectWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
                 </ul>
                 <!--
                 <datalist [id]="'droplist' + wbs.wbsType.id" class="droplist" autocomplete="off">
@@ -84,9 +83,9 @@
                 <ng-container *ngIf="droplists && droplists[i]">
                     <ul [id]="'droplist' + wbs.wbsType.id" class="wbs-droplist-container">
                         <li *ngFor="let codeandname of droplists[i]; let isx = index" 
+                            [id]="'droplist' + wbs.wbsType.id + '_' + isx" 
+                            [style.background-color]="droplistselectedindex == isx ? '#E2E2E7' : ''" 
                             class="wbs-droplist-item" 
-                            style="cursor: pointer" 
-                            [style.background-color]="droplistselectedindex == isx ? '#E2E2E7' : '#FFFFFF'" 
                             (mousedown)="selectWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
                     </ul>
                     <!--
