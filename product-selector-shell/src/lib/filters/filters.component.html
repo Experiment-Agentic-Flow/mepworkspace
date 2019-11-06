@@ -3,6 +3,7 @@
     <div class="filter-label">{{ 'search' | translate }}</div>
     <div>
       <dx-text-box
+        id="searchBox"
         placeholder="{{ 'search' | translate }}"
         valueChangeEvent="keyup"
         (onValueChanged)="onSearch($event)"
