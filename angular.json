@@ -1098,7 +1098,7 @@
         }
       }
     },
-    "canvas": {
+     "canvas": {
       "projectType": "library",
       "root": "libs/canvas",
       "sourceRoot": "libs/canvas/src",
@@ -1124,6 +1124,35 @@
             "main": "libs/canvas/src/test.ts",
             "tsConfig": "libs/canvas/tsconfig.spec.json",
             "karmaConfig": "libs/canvas/karma.conf.js"
+          }
+        }
+      },
+    "meplicense": {
+      "projectType": "library",
+      "root": "libs/meplicense",
+      "sourceRoot": "libs/meplicense/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/meplicense/tsconfig.lib.json",
+            "project": "libs/meplicense/ng-package.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/meplicense/tsconfig.lib.json", "libs/meplicense/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/meplicense/src/test.ts",
+            "tsConfig": "libs/meplicense/tsconfig.spec.json",
+            "karmaConfig": "libs/meplicense/karma.conf.js"
           }
         }
       },
