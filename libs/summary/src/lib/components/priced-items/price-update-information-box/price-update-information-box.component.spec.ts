@@ -8,10 +8,12 @@ import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../../application-services/state.service';
 import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 // tslint:disable-next-line: component-selector
 @Component({ selector: 'trimble-info-box', template: '<ng-content></ng-content>' })
-  class InfoBoxTestDoubleComponent { 
+  class InfoBoxTestDoubleComponent {
     @Input() boxType: 'info' | 'warning' = 'info';
     @Input() headerText;
     @Input() visible;
@@ -20,10 +22,10 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
   }
 
   describe('PriceUpdateInformationBoxComponent', () => {
-  
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevextremeTestDoublesModule, ],
+      imports: [RouterTestingModule, DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [ PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent],
       providers: [
         { provide: StateService, useFactory: () => ({}) },
@@ -49,11 +51,11 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       const infoBoxStub = fixture.debugElement
                 .queryAll(By.directive(InfoBoxTestDoubleComponent))
                 .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
-     
-      
+
+
       expect(infoBoxStub.boxType).toBe('info');
     });
-  
+
     it('should always display the price update notification box once a pricing update has occured', () => {
       const stateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = new BehaviorSubject(true);
@@ -63,7 +65,7 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
-      
+
       let infoBoxStub = fixture.debugElement
                 .queryAll(By.directive(InfoBoxTestDoubleComponent))
                 .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
@@ -109,9 +111,9 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
-     
+
       const updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-date']");
-      expect(updateDate.innerHTML).toContain('Oct 05 2019');
+      expect(updateDate.innerHTML).toContain('10/5/2019');
     });
 
     it('should display the available update date when a price update is available until update prices has been clicked', () => {
@@ -124,9 +126,9 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
-     
+
       let updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-date']");
-      expect(updateDate.innerHTML).toContain('Oct 05 2019');
+      expect(updateDate.innerHTML).toContain('10/5/2019');
 
       fixture.detectChanges();
       updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-date']");
@@ -151,7 +153,7 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
-     
+
       const successMessage = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-success']");
       expect(successMessage).toBeTruthy();
     });
@@ -166,7 +168,7 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
-     
+
       let updateSuccess = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-success']");
       expect(updateSuccess).toBeTruthy();
 
@@ -187,7 +189,7 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
-     
+
       const failureMessage = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-failed']");
       expect(failureMessage).toBeTruthy();
     });
@@ -202,7 +204,7 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
-     
+
       let updateFailed = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-failed']");
       expect(updateFailed).toBeTruthy();
 
@@ -227,8 +229,8 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       const infoBoxStub = fixture.debugElement
                 .queryAll(By.directive(InfoBoxTestDoubleComponent))
                 .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
-     
-      
+
+
       expect(infoBoxStub.boxType).toBe('error');
     });
 
@@ -249,7 +251,7 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
       const updatePricesButton = fixture.debugElement
                 .queryAll(By.directive(DxButtonTestDoubleComponent))
                 .map(e => e.injector.get(DxButtonTestDoubleComponent))[0];
-                
+
       expect(updatePricesButton.disabled).toBeTruthy();
     });
   });

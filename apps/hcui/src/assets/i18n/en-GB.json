@@ -10,5 +10,61 @@
     "closeout": "Tender",
     "backToEstimates": "Back to estimates",
     "menu": "Menu"
+  },
+  "summary": {
+    "hrs": "hrs",
+    "multiplier": "Multiplier",
+    "cancel": "Cancel",
+    "changeMultiplier": "Change multiplier",
+    "changeDiscountMultiplier": "Change discount multiplier",
+    "warningBox": {
+      "viewDetails": "View Details",
+      "hideDetails": "Hide Details",
+      "takeoffMissingMessage": "Some takeoff items are missing pricing or labour information:",
+      "missingMaterialPrice": "of your Priced Items is missing a material price.",
+      "missingMaterialPrices": "of your Priced Items are missing material prices.",
+      "missingLabor1": "of your Priced Items is missing labour.",
+      "missingLabor2": "of your Priced Items are missing labour.",
+      "viewTheseItems": "View these items",
+      "backToAllItems": "Back to all items",
+      "warning": "Warning"
+    },
+    "grouping": {
+      "addGrouping": "Add grouping...",
+      "clear": "Clear "
+    },
+    "grid": {
+      "search": "Search...",
+      "exportAllItems": "Export all items",
+      "exportSelectedItems": "Export selected items",
+      "itemType": "Item Type",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "manufacturer": "Manufacturer",
+      "vendor": "Vendor",
+      "quantity": "Qantity",
+      "price": "Price",
+      "discount": "Discount",
+      "net": "Net",
+      "labor": "Labour",
+      "total": "Total"
+    },
+    "footer": {
+      "summaryLabor": "Summary Labour",
+      "summaryMaterial": "Summary Material",
+      "nextCloseout": "Next: Tender",
+      "itemSelected": "item(s) selected",
+      "deselectAll": "deselect all",
+      "applyDiscount": "Apply discount multiplier to",
+      "item": "item(s)"
+    },
+    "priceUpdate": {
+      "pricingUpdate": "Pricing Update",
+      "itemsHaveANewPrice": "Some of these items may have a new price.",
+      "updatePricingInEstimate": "Would you like to update the pricing in this estimate?",
+      "updateAvailable": "Update Available:",
+      "upToDate": "Prices are up to date.",
+      "updateFailed": "Pricing update has failed."
+    }
   }
 }
