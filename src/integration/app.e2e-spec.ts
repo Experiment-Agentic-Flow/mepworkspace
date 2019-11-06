@@ -2,17 +2,16 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AppPage } from '../support/app.po';
 import { browser } from 'protractor';
 
 describe('Element Selector', () => {
-  let page: AppPage;
+  beforeAll(() => {});
 
-  beforeAll(async () => {
-    page = new AppPage();
-    await page.navigateTo();
+  beforeEach(async () => {
+    await browser.get(browser.baseUrl);
   });
-  it('Page is running', async () => {
+
+  it('Page is running', () => {
     expect(browser.baseUrl).toEqual('http://localhost:4200/');
   });
 });
