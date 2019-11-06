@@ -1,18 +1,23 @@
 import { IpaddressConfig } from './config/models/ipaddress-config';
 import { IpaddressConfigService } from './config/services/ipaddress-config.service';
 import { Injectable, Inject } from '@angular/core';
+import { WindowToken } from './window';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ClientService {
-  constructor(@Inject(IpaddressConfigService) private env: IpaddressConfig) {}
+  constructor(
+    @Inject(IpaddressConfigService) private env: IpaddressConfig,
+    @Inject(WindowToken) private window: Window
+  ) {}
 
   public async getUserIp(): Promise<string> {
-    const defaultIp = Promise.resolve('0.0.0.0');
+    const defaultIp = Promise.resolve({ ip: '0.0.0.0' });
     let ipAddress: Promise<string> | Promise<any>;
 
-    await fetch(this.env.ipServiceURI)
+    await this.window
+      .fetch(this.env.ipServiceURI)
       .then(function(response) {
         if (!response.ok) {
           ipAddress = defaultIp;

@@ -6,6 +6,7 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { IpaddressEffects } from './+state/ipaddress.effects';
 import * as fromIpaddress from './+state/ipaddress.reducer';
+import { WindowToken, windowProvider } from './window';
 
 @NgModule({
   imports: [
@@ -24,6 +25,10 @@ export class IpaddressModule {
         {
           provide: IpaddressConfigService,
           useValue: config
+        },
+        {
+          provide: WindowToken,
+          useFactory: windowProvider
         }
       ]
     };
