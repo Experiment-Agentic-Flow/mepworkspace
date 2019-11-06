@@ -1,8 +1,8 @@
+import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { catchError, take } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { IpAddressFacade } from '@hcworkspace/ipaddress';
 
 @Injectable({
   providedIn: 'root'
@@ -10,7 +10,7 @@ import { IpAddressFacade } from '@hcworkspace/ipaddress';
 export class LuckinsHttpInterceptService implements HttpInterceptor {
   private currentIp: string;
   constructor(private ipAddressFacade: IpAddressFacade) {
-    this.ipAddressFacade.userIpAddress$.pipe(take(1)).subscribe(ip => (this.currentIp = ip));
+    this.ipAddressFacade.userIpAddress$.pipe(take(1)).subscribe((ip: string) => (this.currentIp = ip));
   }
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {

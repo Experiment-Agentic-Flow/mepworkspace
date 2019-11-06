@@ -36,6 +36,16 @@ describe('HttpluckinsinterceptService', () => {
     expect(service).toBeTruthy();
   }));
 
+  it('should call userIpAddress$ on ctor to get user`s IpAddress', () => {
+    const ipFacade: IpAddressFacade = TestBed.get(IpAddressFacade);
+    const ipAddressSpy = spyOnProperty(ipFacade, 'userIpAddress$').and.returnValue(of('10.20.30.50'));
+
+    const service: LuckinsHttpInterceptService = new LuckinsHttpInterceptService(ipFacade);
+    expect(service).toBeTruthy();
+
+    expect(ipAddressSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('should add luckins header', inject(
     [LuckinsHttpClientService, HttpTestingController],
     (http: LuckinsHttpClientService, httpMock: HttpTestingController) => {
