@@ -19,7 +19,7 @@
     "changeDiscountMultiplier": "Change discount multiplier",
     "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
-    "netPrice": "Net price must be between 0.00 and 99999.00UK",
+    "netPrice": "Net price must be between 0.00 and 99999.00",
     "netPriceARequiredValue": "Net price is a required value",
     "laborGreater": "Labor must be a value of 0.0 or greater",
     "laborNumber": "Labor must be a number",
