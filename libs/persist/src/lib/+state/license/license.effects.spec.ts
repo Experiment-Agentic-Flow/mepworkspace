@@ -1,5 +1,5 @@
 import { TestBed, async } from '@angular/core/testing';
-import { of ,  Observable } from 'rxjs';
+import { of, Observable } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -14,7 +14,13 @@ import { LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RestLicenseService } from '@hcworkspace/meplicense';
+import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 
+const loggerConfig: LoggerConfig = <any>{};
+
+let logsFacade: LogsFacade = <any>{
+  saveLog() { }
+};
 describe('LicenseEffects', () => {
   let actions: Observable<any>;
   let effects: LicenseEffects;
@@ -22,7 +28,7 @@ describe('LicenseEffects', () => {
   beforeEach(() => {
 
     const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getLicense']);
-    mockRestLicenseService.getLicense.and.returnValue( of( {licenseId: '', userId: '', email: '', customerId: '', sku: ''} ) );
+    mockRestLicenseService.getLicense.and.returnValue(of({ licenseId: '', userId: '', email: '', customerId: '', sku: '' }));
 
     const mockRestConfigService = jasmine.createSpyObj('RestConfigureService', ['saveConfigureMaterialsandItemsSeed']);
     mockRestConfigService.saveConfigureMaterialsandItemsSeed.and.returnValue(of({}));
@@ -38,8 +44,10 @@ describe('LicenseEffects', () => {
       providers: [
         LicenseEffects,
         DataPersistence,
-        {provide: PersistConfigService, useValue: {}},
-        {provide: RestLicenseService, useValue: mockRestLicenseService}, 
+        { provide: LoggerConfig, useFactory: () => loggerConfig },
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: PersistConfigService, useValue: {} },
+        { provide: RestLicenseService, useValue: mockRestLicenseService },
         provideMockActions(() => actions)
       ]
     });
@@ -51,7 +59,7 @@ describe('LicenseEffects', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new LoadSingleLicense("custId", "sku") });
       expect(effects.loadLicense$).toBeObservable(
-         hot('-a-|', { a: new LicenseSingleLoaded( {licenseId: '', userId: '', email: '', customerId: '', sku: ''}) })
+        hot('-a-|', { a: new LicenseSingleLoaded({ licenseId: '', userId: '', email: '', customerId: '', sku: '' }) })
       );
     });
   });
