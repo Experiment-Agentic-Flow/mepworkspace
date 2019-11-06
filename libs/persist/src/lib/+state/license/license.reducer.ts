@@ -1,28 +1,9 @@
-import { License } from './license.reducer';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
+import { FeatureToggleData } from '../../license/models/featureToggle-model';
 
-export interface IFeatureToggle {
-  PriceSummary: boolean;
-  IndirectLabor: boolean;
-  BreakdownFactor: boolean;
-  TruEst_UKLicense:boolean;
-  TruEst_Drawings_PhysicalDrawingList: boolean;
-  TruEst_MCAA_Labor: boolean;
-
-}
 
 export const LICENSE_FEATURE_KEY = 'license';
-
-export class FeatureToggleData implements IFeatureToggle {
-  PriceSummary: boolean;  
-  IndirectLabor: boolean;
-  BreakdownFactor: boolean;
-  TruestEventLog: boolean;
-  TruEst_UKLicense: boolean;
-  TruEst_Drawings_PhysicalDrawingList: boolean;
-  TruEst_MCAA_Labor: boolean;
-}
 
 export interface License {
   licenseId: string;
@@ -52,9 +33,10 @@ export interface LicenseState {
   validationComplete: boolean;
   trialRequestSucceeded: boolean;
   trialExpired: boolean;
-  featureFlags: string[];
   flagsLoaded: boolean;
+  featureData: FeatureToggleData;
 }
+
 
 export const initialStateLicense: LicenseState = {
   loaded: false,
@@ -65,8 +47,8 @@ export const initialStateLicense: LicenseState = {
   validationComplete: false,
   trialRequestSucceeded: false,
   trialExpired: false,
-  featureFlags: null,
-  flagsLoaded: false
+  flagsLoaded: false,
+  featureData: undefined
 
 };
 
@@ -160,15 +142,25 @@ export function licenseReducer(
     }
 
     case LicenseActionTypes.FeatureFlagSuccess: {
-      state = {
-        ...state,
-        featureFlags: action.payload,
-        flagsLoaded: true
-      };
+      let identical = false;
+
+      if (state.featureData) {
+        identical = JSON.stringify(state.featureData) === JSON.stringify(action.payload);
+      }
+
+      if (!identical) {
+        state = {
+          ...state,
+          flagsLoaded: true,
+          featureData: action.payload
+        }
+      }
       break;
     }
-
-
   }
   return state;
+}
+
+function compareArrays(first, second){
+  return first.every((e)=> second.includes(e)) && second.every((e)=> first.includes(e));
 }

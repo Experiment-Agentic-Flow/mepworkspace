@@ -11,9 +11,8 @@
 
 ::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {
   height: 32px;
-
   & .ng-select-container {
-    border-radius: 0px;
+    border-radius: 0;
     height: 32px;
     min-height: 32px;
   }
@@ -23,4 +22,8 @@
   margin: 0 auto;
   text-align: center;
   position: relative;
+}
+
+::ng-deep .dx-popup-content {
+  padding: 20px 24px 24px 24px;
 }

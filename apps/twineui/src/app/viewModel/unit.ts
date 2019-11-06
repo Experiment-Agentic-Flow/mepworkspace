@@ -11,7 +11,7 @@ export class UnitVM {
   unitSystemId: string;
   isDeleted: boolean;
   isDefault: boolean;
-
+  isBaseUnit: boolean;
   sourceValue: number;
   targetValue: number;
   defaultConversionUnitID: string;
@@ -27,6 +27,7 @@ export class UnitVM {
     this.unitTypeId = dto.unitTypeId;
     this.isDeleted = dto.isDeleted;
     this.isDefault = dto.isDefault;
+    this.isBaseUnit = dto.isBaseUnit;
     this.sourceValue = dto.sourceValue;
     this.targetValue = dto.targetValue;
     this.defaultConversionUnitID = dto.defaultConversionUnitID;
@@ -42,6 +43,7 @@ export class UnitVM {
     dto.unitTypeId = this.unitTypeId;
     dto.unitSystemId = this.unitSystemId;
     dto.isDefault = this.isDefault;
+    dto.isBaseUnit = this.isBaseUnit;
     dto.sourceValue = this.sourceValue;
     dto.targetValue = this.targetValue;
     dto.defaultConversionUnitID = this.defaultConversionUnitID;
@@ -66,13 +68,10 @@ export class EditingUnitRow {
   unitTypeId: string;
   unitSystemId: string;
   defaultConversionUnitID: string;
-  targetUnitID: string
+  targetUnitID: string;
   unitInput: TextInputComponent;
   isExpanded: boolean = false;
   isRowSelected: boolean;
-  isDuplicated: boolean;
-  dirty: boolean = false;
-  isCreateSave: boolean = false;
   sourceUnitLogic: TextInputLogic = new TextInputLogic();
 
   get unitText(): string {
@@ -93,7 +92,7 @@ export class EditingUnitRow {
     if (this.aliasesLogic.hasValue) {
       return this.aliasesLogic.value.trim();
     }
-    return ''
+    return '';
   }
 
   get sourceValue(): string {
@@ -115,7 +114,13 @@ export class EditingUnitRow {
   }
 
   get unitHasError(): boolean {
-    return this.unitLogic.hasError || this.nameLogic.hasError || this.aliasesLogic.hasError || this.sourceValueLogic.hasError || this.targetValueLogic.hasError;
+    return (
+      this.unitLogic.hasError ||
+      this.nameLogic.hasError ||
+      this.aliasesLogic.hasError ||
+      this.sourceValueLogic.hasError ||
+      this.targetValueLogic.hasError
+    );
   }
 
   static fromUnitVM(unit: UnitVM): EditingUnitRow {
@@ -162,7 +167,7 @@ export class EditingUnitRow {
     }
   }
 
-  static splitString: string = ",";
+  static splitString: string = ',';
 
   static splitAlias(aliases: string): string[] {
     if (aliases) {

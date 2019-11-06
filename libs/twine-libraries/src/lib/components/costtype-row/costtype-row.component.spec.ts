@@ -35,7 +35,8 @@ describe('CosttypeRowComponent', () => {
       },
       loadAllCostTypes() { },
       createCostType: () => { },
-      editCostType: () => { }
+      editCostType: () => { },
+      clearCostTypeEditError: () => { }
     };
     TestBed.configureTestingModule({
       declarations: [

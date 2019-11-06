@@ -11,18 +11,14 @@ export * from './lib/+state/estimates/estimates/models/estimate';
 
 export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
 export * from './lib/config/models/PersistConfig';
-export * from './lib/+state/takeoff/services/tools.service';
-export * from './lib/+state/takeoff/models/canvasCommand';
-export * from './lib/+state/takeoff/models/canvasHelpMessage';
+
 export * from './lib/+state/takeoff/takeoff.actions';
 export * from './lib/+state/takeoff/takeoff.reducer';
 export * from './lib/+state/takeoff/takeoff.effects';
 export * from './lib/+state/takeoff/takeoff.facade';
 
-export * from './lib/+state/takeoff/interfaces/canvasObjects';
+export * from './lib/+state/takeoff/interfaces/takeoffObjects';
 export * from './lib/+state/takeoff/services/takeoff.service';
-export * from './lib/+state/takeoff/services/tools.service';
-export * from './lib/+state/takeoff/interfaces/canvasObjects';
 export * from './lib/+state/takeoff/models/takeoff-model';
 export * from './lib/config/services/persist-config.service';
 
@@ -36,7 +32,6 @@ export * from './lib/material/models/configureitem.model';
 export * from './lib/material/models/materialinstall.model';
 export * from './lib/ticksheet/services/ticksheet.service';
 export * from './lib/ticksheet/models/flatConfigMaterial.model';
-export * from './lib/+state/takeoff/interfaces/canvasObjects';
 export * from './lib/config/services/persist-config.service'
 export * from './lib/config/services/persist-config.service';
 
@@ -96,4 +91,5 @@ export * from './lib/ticksheet/models/flatSystem.model';
 
 export * from './lib/authenticate/services/credential.service';
 export * from './lib/authenticate/model/sessionToken.model';
+export * from './lib/license/models/featureToggle-model';
 

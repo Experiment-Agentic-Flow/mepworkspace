@@ -106,34 +106,24 @@
 }
 
 ::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
-    height: 32px;
-    width: 617px;
-    color: #BFBFC6;
-    font-family: "Open Sans";
-    font-size: 14px;
     font-style: italic;
-    line-height: 40px; /* Firefox */
+    font-family: "Open Sans";
+    color: #BFBFC6;
+    font-size: 14px;
 }
 
 :-ms-input-placeholder { /* Internet Explorer 10-11 */
-    height: 32px;
-    width: 617px;
-    color: #BFBFC6;
-    font-family: "Open Sans";
-    font-size: 14px;
     font-style: italic;
-    line-height: 19px;
-    ;
+    font-family: "Open Sans";
+    color: #BFBFC6;
+    font-size: 14px;
 }
 
-::-ms-input-placeholder { /* Microsoft Edge */
-    height: 32px;
-    width: 617px;
-    color: #BFBFC6;
-    font-family: "Open Sans";
-    font-size: 14px;
+::-webkit-input-placeholder { /* Microsoft Edge */
     font-style: italic;
-    line-height: 19px;
+    font-family: "Open Sans";
+    color: #BFBFC6;
+    font-size: 14px;
 }
 
 /* Gee, BP team needs to manage styles better, w/o classes of same name but different definition! */

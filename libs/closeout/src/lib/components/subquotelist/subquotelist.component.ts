@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { SubContractor, ContractPayloadModel, CloseoutFacade } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-subquotelist',
@@ -9,7 +10,7 @@ import { SubContractor, ContractPayloadModel, CloseoutFacade } from '@hcworkspac
 export class SubquotelistComponent implements OnInit {
   @Input() subContractors: SubContractor[];
   @Input() index: number;
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
 
 
   @Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
