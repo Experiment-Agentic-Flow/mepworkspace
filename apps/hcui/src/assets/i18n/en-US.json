@@ -1,5 +1,14 @@
 {
-  "takeoff-menu": {
-    "back-to-estimates": "Back to Estimates US"
+  "estimates": {
+    "createEstimate": "Create Estimate"
+  },
+  "menu": {
+    "drawings": "Drawings",
+    "systems": "Systems",
+    "takeoff": "Takeoff",
+    "summary": "Summary",
+    "closeout": "Closeout",
+    "backToEstimates": "Back to estimates",
+    "menu": "Menu"
   }
 }
