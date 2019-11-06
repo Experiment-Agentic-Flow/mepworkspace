@@ -7,7 +7,6 @@ import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsL
 import { TheronGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
-import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { picklistRoutes } from '@hcworkspace/picklist';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
@@ -45,11 +44,17 @@ const appRoutes: Routes = [
         resolve: { TakeoffResolverService }
     },
 
-    {
-        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu], 
-        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
-        resolve: { TakeoffResolverService }
-    },
+  //   {
+  //     path: 'detached-ticksheet', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu],
+  //     canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
+  //     resolve: { TakeoffResolverService }
+  // },
+
+    // {
+    //     path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
+    //     canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
+    //     resolve: { TakeoffResolverService }
+    // },
     { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ], canActivate: [MepEmsLicenseGuard, EstimatesGuard] },
 
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard,PhysicalDrawingsGuard], resolve: [DrawingsResolverService]},
@@ -68,7 +73,7 @@ const appRoutes: Routes = [
             labors: LaborResolverService,
             subs: SubResolverService,
             breakdown: BreakdownResolverService
-        }, 
+        },
     },
     {
         path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [MepAuthGuard, TheronGuard, MepcustomerGuard],

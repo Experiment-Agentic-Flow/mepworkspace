@@ -1,5 +1,5 @@
 <div class="container-fluid takeoff-holder"
-  [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async) 
+  [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)
   || (isCreatingJobItem$ | async) || (isGettingPricing$ | async)" mepBusySize="large" mepBusyPosition="centre" style="overflow:hidden;">
   <div class="row flex-x1-nowrap h-100">
     <div class="col" style="padding-right: 0px;">
@@ -41,7 +41,7 @@
           </div>
           <div class="col-md-6">
             <span class="float-right sidebar-controls">
-              <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
+              <a target="_blank" routerLink="detached-ticksheet" routerLinkActive="active">
                 Fullscreen <i class="fas fa-external-link-alt" title="Open in new window"></i>
               </a></span>
           </div>
