@@ -9,7 +9,7 @@
       <span class="wbs-not-available">No Work Breakdown Structures (WBS) currently available</span>
     </div>
 </div>
-<div *ngIf="isVisible && !isReadOnly">
+<div *ngIf="isVisible && !isReadOnly" [style.height]="'120px'">
     <label for="{{id}}" *ngIf="includeMagicLabel" id="{{id}}-label" class="chip-wbsbox-title">{{showMagicLabel ? label : "&nbsp;"}}</label>
     <!-- These bottom margins may not needed: [style.margin-bottom]="cssMarginBottom"-->
     <div id="{{id}}" class="chip-costCenter w-100 text-input-div" [style.border-bottom]="cssBorderBottom" [style.backgroundColor]="backgroundColor" (click)="onInputDivFocus()">

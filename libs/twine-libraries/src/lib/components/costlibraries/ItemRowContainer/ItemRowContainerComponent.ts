@@ -238,6 +238,21 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
             setTimeout(() => this.setTabsHeights(), 250); 
     }
 
+    get allCostsCentersAreUnselected(): boolean {
+        // Do we have any cost centers?  
+        if (this.itemRow.collections.costCenters && this.itemRow.collections.costCenters.length > 0) {
+            // yes, are no cost item rows being displayed?
+            if (this.itemRow.costItems.length == 0) {
+                  // none are displayed, check if there are any costs for this item
+                  if (this.itemRow.item.costs && Object.keys(this.itemRow.item.costs).length > 0) {
+                    return true;  // filters must all be unselected
+                }
+            }
+        }
+
+        return false;
+    }
+
     private setTabsHeights() {
         let id1 = `${this.id}-tab1content`;
         let id2 = `${this.id}-tab2content`;
