@@ -17,6 +17,7 @@ const firefoxSupport = require('../../../../node_modules/protractor-firefox-supp
 
 export class WBSCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
+    wbsName = element(by.id("bcrumb1"));
     escIcon = element(by.css("i[class='ticons ticons-content_close close-button']"));
     stepIndicatorWizard1 = element(by.id("wizard1-step-indicator"));
     stepIndicatorCircleIcon = element.all(by.css("circle[fill]"));

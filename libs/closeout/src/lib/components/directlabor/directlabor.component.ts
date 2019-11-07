@@ -1,7 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { EstimatesFacade, CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 
 @Component({
@@ -10,13 +9,13 @@ import * as _ from 'lodash';
   styleUrls: ['./directlabor.component.scss']
 })
 export class DirectlaborComponent implements OnInit {
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
-  
+
   currentRateType: number;
   laborModel: LaborPayloadModel;
   typeOptions: any[] = [
-    {name: 'Average crew rate', value: 1}, 
+    {name: 'Average crew rate', value: 1},
     {name: 'Calculated crew rate', value: 0}
   ];
 
