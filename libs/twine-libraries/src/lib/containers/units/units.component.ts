@@ -30,27 +30,25 @@ export class UnitsComponent implements OnInit {
 
   ngOnInit() {
     this.unitsFacade.allUnits$.subscribe(results => {
-      this.setUpUnits([
-        ...results.sort((a, b) => {
-          if (a.isBaseUnit && !b.isBaseUnit) {
-            return -1;
-          }
+      this.setUpUnits([...results.sort((a, b) => {
+        if (a.isBaseUnit && !b.isBaseUnit) {
+          return -1;
+        }
 
-          if (!a.isBaseUnit && b.isBaseUnit) {
-            return 1;
-          }
+        if (!a.isBaseUnit && b.isBaseUnit) {
+          return 1;
+        }
 
-          if (a.isDefault && !b.isDefault) {
-            return -1;
-          }
+        if (a.isDefault && !b.isDefault) {
+          return -1;
+        }
 
-          if (!a.isDefault && b.isDefault) {
-            return 1;
-          }
+        if (!a.isDefault && b.isDefault) {
+          return 1;
+        }
 
-          return 0;
-        })
-      ]);
+        return 0;
+      })]);
     });
 
     this.setBreadcrumbs('UNITS TABLE');
@@ -128,20 +126,28 @@ export class UnitsComponent implements OnInit {
           .forEach(eu => {
             let unit = units.find(u => u.id === eu.unit.id);
 
-            if (unit) {
-              eu.unit.loadFromDto(unit);
-              units.remove(unit);
-            } else {
-              deletedUnits.push(eu);
+          if (unit) {
+            eu.unit.loadFromDto(unit);
+            if (!eu.unitHasError && !eu.unitHasChanges) {
+              eu.applyVMChanges();
             }
-          });
+            units.remove(unit);
+          }
+          else {
+            deletedUnits.push(eu);
+          }
+        });
 
         if (units.length > 0) {
           units.forEach(u => {
             let unit = this.allUnits.find(eu => eu.unitText === u.unit);
             if (unit) {
               unit.unit.loadFromDto(u);
-            } else {
+              if (!unit.unitHasError && !unit.unitHasChanges) {
+                unit.applyVMChanges();
+              }
+            }
+            else {
               let unitVM = new UnitVM();
               unitVM.loadFromDto(u);
               this.allUnits.push(EditingUnitRow.fromUnitVM(unitVM));
