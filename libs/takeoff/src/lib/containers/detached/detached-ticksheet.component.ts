@@ -148,7 +148,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
         break;
       default:
-        console.log('No handler for ticksheet canvas event' + request.command);
+      //  console.log('No handler for ticksheet canvas event' + request.command);
         break;
     }
 

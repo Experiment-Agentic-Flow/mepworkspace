@@ -363,19 +363,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onloadPriceAndLabor() {
     this.picklistFacade.takeoffItemPricing$.pipe(takeWhile(() => this.alive)).subscribe(pricing => {
       if (pricing) {
-        this.cancelRun();
+       // this.cancelRun();
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
-        if (this.initNewRun) {
-          this.initNewRun = false;
-          this.runPending = true;
-          this.pendingRunTakeoffId = this.newRunInfo.data.takeoffId;
-          this.pendingRunId = this.newRunInfo.data.id;
-          this.pendingRunRowIdx = this.newRunInfo.row.rowIndex;
-          this.startRun(this.newRunInfo);
-          this.newRunInfo = null;
-          this.loadingEvent.emit(false);
-        }
+      //   if (this.initNewRun) {
+      //     this.initNewRun = false;
+      //     this.runPending = true;
+      //     this.pendingRunTakeoffId = this.newRunInfo.data.takeoffId;
+      //     this.pendingRunId = this.newRunInfo.data.id;
+      //     this.pendingRunRowIdx = this.newRunInfo.row.rowIndex;
+      //  //   this.startRun(this.newRunInfo);
+      //     this.newRunInfo = null;
+      //     this.loadingEvent.emit(false);
+      //   }
       }
     });
   }
@@ -532,16 +532,31 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  startNewRun(data, row) {
+    this.cancelRun();
+    this.initNewRun = false;
+    this.runPending = true;
+    this.pendingRunTakeoffId = data.takeoffId;
+    this.pendingRunId = data.id;
+    this.pendingRunRowIdx = row.rowIndex;
+    this.takeoffTicksheetCanvasEvent.emit({
+      command: COMMAND.startRun,
+      commandArgs: data,
+      message: null
+    });
+  }
+
   onCellPrepared(e) {
     if (e.data) {
       e.data.isValid = this.isValidRecord(e.data);
     }
   }
 
-endRun() {
+  endRun() {
     let command = null;
     const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
     if (validateResult) {
+      this.saveData();
       //check if end run clicked while run was in progress and row is valid but quantity missing
       if (!this.activeRun || this.activeRun.length === 0) {
         let validRecord = this.checkRowIsValid(this.pendingRunRowIdx);
@@ -797,13 +812,15 @@ endRun() {
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'sizeId', this.autoAssignedSize);
       this.picklistFacade.selectItemSize(ekp.data.sizeId, ekp.rowIndex);
 
-      if (ekp.data.quantity === 0) {
-        //start a new run if quantity is 0 and size has been changed
-        this.initNewRun = true;
-        this.newRunInfo = ekp;
-        this.loadingEvent.emit(true);
-      }
+      // if (ekp.data.quantity === 0) {
+      //   //start a new run if quantity is 0 and size has been changed
+      //   this.initNewRun = true;
+      //   this.newRunInfo = ekp;
+      //   this.loadingEvent.emit(true);
+      // }
     }
+
+    this.startNewRun(ekp.data, ekp.row);
   }
 
   itemSizeChanged(event, ekp, setValueMethod) {

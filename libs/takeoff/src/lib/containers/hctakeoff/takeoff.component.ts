@@ -423,7 +423,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.activeRun = event.data.currentRun;
         break;
       default:
-        console.log('No handler for canvas notify callback: ' + event.name);
+       // console.log('No handler for canvas notify callback: ' + event.name);
         break;
     }
   }
@@ -539,7 +539,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
         break;
       default:
-        console.log('No handler for ticksheet canvas event' + request.command);
+      //  console.log('No handler for ticksheet canvas event' + request.command);
         break;
     }
 
