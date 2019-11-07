@@ -28,6 +28,7 @@ export class SearchButtonsComponent implements OnInit {
   }
 
   onCancel() {
+    this.facade.cancelLoadPaging();
     this.resetData();
     this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
     this.facade.clearSelectedId();
@@ -52,6 +53,7 @@ export class SearchButtonsComponent implements OnInit {
 
   resetData() {
     this.facade.clearContentData();
+    this.facade.cancelLoadPaging();
     this.contentDataService.setSearchItemStatus(false);
     this.contentDataService.setIsSearchingStatus(false);
     this.contentDataService.showGridSpinner(false);

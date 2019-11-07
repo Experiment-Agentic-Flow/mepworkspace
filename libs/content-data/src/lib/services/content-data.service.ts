@@ -156,7 +156,7 @@ export class ContentDataService {
     );
   }
 
-  getDataSource(items: LuckinsSearchResultsViewModel[] | SearchResultsViewModel[]): DataSource {
+  getDataSource(items: LuckinsSearchResultsViewModel[] | SearchResultsViewModel[]): Observable<DataSource> {
     let dataSource = <any>{};
     if(items.length == 0){
       return dataSource;
@@ -192,7 +192,7 @@ export class ContentDataService {
       }
     });
 
-    return dataSource;
+    return of(dataSource);
   }
 
   private handleError(operation, error): Observable<any> {

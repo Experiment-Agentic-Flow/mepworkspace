@@ -10,10 +10,13 @@ import {
   RowItemSelected,
   ClearContentData,
   ClearSelectedId,
-  LoadItemDetails
+  LoadItemDetails,
+  LoadDataSource,
+  CancelLoadPaging
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
+import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
 
 @Injectable()
 export class ContentDataFacade {
@@ -23,6 +26,7 @@ export class ContentDataFacade {
   selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
   itemDetails$ = this.store.select(contentDataQuery.getItemDetails);
+  dataSource$ = this.store.select(contentDataQuery.getDataSource);
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
     this.loadGridColumns();
@@ -51,5 +55,13 @@ export class ContentDataFacade {
 
   loadItemDetails(itemId: string) {
     this.store.dispatch(new LoadItemDetails(itemId));
+  }
+
+  loadDataSource(contentData: SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]) {
+    this.store.dispatch(new LoadDataSource(contentData));
+  }
+
+  cancelLoadPaging() {
+    this.store.dispatch(new CancelLoadPaging());
   }
 }

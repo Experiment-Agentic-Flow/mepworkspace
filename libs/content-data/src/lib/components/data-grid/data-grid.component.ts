@@ -24,7 +24,7 @@ export class DataGridComponent implements OnInit {
   itemDetails: LuckinsFittingViewModel;
   firstInit: boolean = true;
 
-  dataSource: any = {};
+  dataSource = this.contentDataFacade.dataSource$;
 
   constructor(
     public sanitizer: DomSanitizer,
@@ -42,7 +42,9 @@ export class DataGridComponent implements OnInit {
         map(results => {
           if(!this.firstInit) {
             this.dataGrid.instance.pageIndex(0);
-            this.dataSource = this.contentDataService.getDataSource(results);
+            if(results.length !== 0){
+              this.contentDataFacade.loadDataSource(results);
+            }
           }
 
           if (results == null || results.length == 0) {
