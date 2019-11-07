@@ -73,6 +73,14 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       };
       break;
     }
+
+    case UnitsActionTypes.UnitRestored: {
+      var index = state.list.findIndex(ct => ct.id === action.payload.id);
+      if (index >= 0) {
+        state.list[index].isDeleted = undefined;
+      }
+      break;
+    }
   }
   return state;
 }

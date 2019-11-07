@@ -13,7 +13,10 @@ import {
   UnitEdit,
   UnitEdited,
   DeleteUnit,
-  UnitDeleted
+  UnitDeleted,
+  RestoreUnit,
+  UnitRestored,
+  UnitRestoreError
 } from './units.actions';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { map, mergeMap } from 'rxjs/operators';
@@ -77,6 +80,17 @@ export class UnitsEffects {
     onError: (action: DeleteUnit, error) => {
       console.error('Error', error);
       return new UnitsLoadError(error);
+    }
+  });
+
+   @Effect()
+  restoreCostType$ = this.dataPersistence.fetch(UnitsActionTypes.RestoreUnit, {
+    run: (action: RestoreUnit) => {
+      return this.unitService.restore<UnitDto>(action.payload.id).pipe(mergeMap(data => [new UnitRestored(data)]));
+    },
+    onError: (action: RestoreUnit, error) => {
+      console.error('Error', error);
+      return new UnitRestoreError(error);
     }
   });
 
