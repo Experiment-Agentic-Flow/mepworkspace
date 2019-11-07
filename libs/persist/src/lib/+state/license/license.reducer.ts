@@ -1,26 +1,10 @@
+import { License, TrimbleLicense } from '@hcworkspace/meplicense';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
-import { FeatureToggleData } from '../../license/models/featureToggle-model';
-
+import { FeatureToggleData } from './../../license/models/featureToggle-model'
+ 
 
 export const LICENSE_FEATURE_KEY = 'license';
-
-export interface License {
-  licenseId: string;
-  userId: string;
-  email: string;
-  customerId: string;
-  sku: string;
-}
-
-export interface TrimbleLicense {
-  id:         string;
-  productSku: string;
-  features:   string[];
-  accountId:  string;
-  uuid:       string;
-  expires:    Date;
-}
 
 export interface LicenseState {
   single: License;
