@@ -3,7 +3,7 @@ import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverS
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
-import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
+import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { TheronGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
@@ -35,7 +35,6 @@ const appRoutes: Routes = [
     {path: 'mcaareload', component: McaaAuthenticationComponent,canActivate: [MepAuthGuard, EulaGuardService] },
     {path: 'apiError', component: ApierrorComponent},
     { path: 'login/:code', component: LoginComponent },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
 
     { path: 'estimates', children: [...estimatesRoutes] },
 
@@ -85,7 +84,7 @@ const appRoutes: Routes = [
         data: { context: 'SEED' }
     },
     { path: 'licenseError', component: LicenseErrorsComponent },
-    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard] },
+    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, EstimatesGuard] },
 ];
 
 @NgModule({

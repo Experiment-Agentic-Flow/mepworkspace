@@ -1,4 +1,3 @@
-import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
@@ -14,7 +13,7 @@ import { EstimatesModule } from '@hcworkspace/estimates';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { PersistModule } from '@hcworkspace/persist';
+import { PersistModule, customerReducer, licenseReducer, initialStateLicense, initialStateCust, LicenseEffects, CustomerEffects } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -50,6 +49,9 @@ import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule } from '@hcworkspace/mepauthenticate';
 import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { MepLicenseApi, MeplicenseModule } from '@hcworkspace/meplicense';
+import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
+import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
@@ -59,6 +61,7 @@ import { mepAuthConfig } from './module-configs/mepAuthConfig';
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
+    { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
@@ -85,12 +88,15 @@ import { mepAuthConfig } from './module-configs/mepAuthConfig';
     LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),
     AuthenticateModule.forRoot(authConfig),
-    LicenseModule,
     ContentDataModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
+    StoreModule.forFeature('customer', customerReducer, {initialState: initialStateCust}),
+    EffectsModule.forFeature([CustomerEffects]),
+    StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
+    EffectsModule.forFeature([LicenseEffects]),
     MepauthenticateModule.forRoot(mepAuthConfig),
-
+    MeplicenseModule.forRoot(mepLicenseConfig),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
