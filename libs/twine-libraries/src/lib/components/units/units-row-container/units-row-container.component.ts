@@ -396,6 +396,11 @@ export class UnitsRowContainerComponent implements OnInit {
       data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
       data.okText = LocalizationManager.getElementText('UnitsComponent_DeleteConfirmModal_ConfirmText');
 
+      data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      }
+
       this.unitDeleteConfirmModal.init(data);
       this.unitDeleteConfirmModal.show();
     }
