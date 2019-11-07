@@ -32,8 +32,8 @@
       </div>
       <div class="col-2 pl-2">
         <bs-combo-box #comboBoxUnitType [id]="'unit-type' + units?.unit?.id" [fontSize]="'14px'" fontIcon="true"
-          [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
-          [itemsSource]="unitTypes" [selectedValue]="unitTypes?.length > 0 ? units?.unitTypeId : undefined"
+          [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%" [itemFontIcon]="true"
+          [items]="localUnitTypes" [selectedValue]="localUnitTypes?.length > 0 ? units?.unitTypeId : undefined"
           [textPath]="'typeName'" [keyPath]="'id'" [disabled]="isDisabled || units?.unit?.isDefault"
           [cssBorderBottom]="borderBottom" (onItem)="onChangeType($event)">
         </bs-combo-box>
