@@ -1,4 +1,4 @@
-<feature-toggle-provider [features]="featureToggleData$ | async">
+ <feature-toggle-provider [features]="featureToggleData$ | async">
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
     <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : popupVisible}"
       (click)="openPopover()">
@@ -55,4 +55,4 @@
       </div>
     </div>
   </div>
-</feature-toggle-provider>
+</feature-toggle-provider> 

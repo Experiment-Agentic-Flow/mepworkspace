@@ -20,9 +20,6 @@
     "estimates": {
       "tags": []
     },
-    "license": {
-      "tags": []
-    },
     "takeoff": {
       "tags": []
     },
@@ -97,6 +94,9 @@
     },
     "canvas": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "meplicense": {
+      "tags": []
     }
   }
 }
