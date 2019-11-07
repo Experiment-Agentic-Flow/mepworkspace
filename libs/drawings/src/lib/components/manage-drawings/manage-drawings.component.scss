@@ -1,11 +1,11 @@
 .drawings-list {
-  padding: 12px 24px 24px 24px;
+  padding: 24px;
   background-color: #f9f9fb;
   border: 1px solid #dedee0;
 }
 
 #physicalDrawingsGrid {
-  height: 158px;
+  height: 250px;
   width: 100%;
 }
 
@@ -17,6 +17,11 @@
 
   & .dx-button {
     width: 172px;
+  }
+
+  & #cancelButton{
+    margin-left: 262px;
+    margin-right: 16px;
   }
 }
 
