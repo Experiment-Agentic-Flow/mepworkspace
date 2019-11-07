@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { ProductListHelper } from './product-list-helper';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ProductListHelperMocks } from './product-list-helper.mocks';
+import { ProductListMocks } from './product-list.mocks';
 
 describe('ProductListHelper', () => {
   let dataService: DataAccessMsdsService;
@@ -30,18 +30,18 @@ describe('ProductListHelper', () => {
 
   it('parseEntities without manufacturer list', () => {
     const result = ProductListHelper.parseEntities(
-      [ProductListHelperMocks.componentResultsWithData],
+      [ProductListMocks.componentResults],
       undefined,
       dataService
     );
     expect(result).toEqual(
-      ProductListHelperMocks.expectedResultForComponentResultsWithData
+      ProductListMocks.expectedResultForComponentResultsWithData
     );
   });
 
   it('parseEntities with manufacturer list', () => {
     const result = ProductListHelper.parseEntities(
-      ProductListHelperMocks.manufacturerQueryResult,
+      ProductListMocks.manufacturerQueryResult,
       [
         {
           name: 'Danfoss',
@@ -57,7 +57,7 @@ describe('ProductListHelper', () => {
       dataService
     );
     expect(result).toEqual(
-      ProductListHelperMocks.expectedResultForManufacturerQueryResult
+      ProductListMocks.expectedResultForManufacturerQueryResult
     );
   });
 });
