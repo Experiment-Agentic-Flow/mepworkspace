@@ -42,6 +42,14 @@ export class UnitsRowContainerComponent implements OnInit {
   @Input('unitTypes') set setUnitTypes(values: UnitTypeVM[]) {
     if (values) {
       this.unitTypes = values;
+
+      this.localUnitTypes = this.unitTypes.map(ut => {
+        let item = new BsBaseItem(ut.typeName);
+        item.key = ut.id;
+        item.text = ut.typeName;
+        item.icon = ut.iconName;
+        return item;
+      });
       this.loadLocalUnitSystems();
     }
   }
@@ -49,13 +57,15 @@ export class UnitsRowContainerComponent implements OnInit {
     if (values) {
       this.unitSystems = values;
 
-      this.localUnitSystems = this.unitSystems.map(us => {
-        let item = new BsBaseItem(us.systemName);
-        item.key = us.id;
-        item.visible = true;
-        item.disabled = false;
-        return item;
-      }).sort((us1, us2) => us2.text.toLocaleLowerCase().localeCompare(us1.text.toLocaleLowerCase()));
+      this.localUnitSystems = this.unitSystems
+        .map(us => {
+          let item = new BsBaseItem(us.systemName);
+          item.key = us.id;
+          item.visible = true;
+          item.disabled = false;
+          return item;
+        })
+        .sort((us1, us2) => us2.text.toLocaleLowerCase().localeCompare(us1.text.toLocaleLowerCase()));
 
       let us = this.unitSystems.find(us => us.systemName.toLocaleLowerCase() === 'none');
 
@@ -85,8 +95,9 @@ export class UnitsRowContainerComponent implements OnInit {
   isExpand: boolean = true;
   noneUnitSystemId: string;
   localUnitSystems: BsBaseItem[] = [];
+  localUnitTypes: BsBaseItem[] = [];
 
-  constructor(private unitsFacade: UnitsFacade) { }
+  constructor(private unitsFacade: UnitsFacade) {}
 
   ngOnInit() {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -203,7 +214,7 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateUnitKey(): boolean {
-   if (this.units.unitLogic.value.length > this.consts.maxLengths.unit) {
+    if (this.units.unitLogic.value.length > this.consts.maxLengths.unit) {
       this.units.unitLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.units.unitLogic.errorArgs = { maxLength: this.consts.maxLengths.unit };
       return false;
@@ -365,7 +376,7 @@ export class UnitsRowContainerComponent implements OnInit {
     let localUnitSystems = this.localUnitSystems.filter(lus => lus.visible);
     if (localUnitSystems && localUnitSystems.length > 0) {
       let lus = this.localUnitSystems.find(lus => lus.key === this.units.unitSystemId);
-      this.onChangeSystem(((lus == null || !lus.visible) ? localUnitSystems[0].key : this.units.unitSystemId), false);
+      this.onChangeSystem(lus == null || !lus.visible ? localUnitSystems[0].key : this.units.unitSystemId, false);
     }
 
     this.saveChanges();
@@ -416,20 +427,25 @@ export class UnitsRowContainerComponent implements OnInit {
     this.unitsFacade.deleteUnit(this.units.unit.id);
   }
 
-  confirmCancel() { }
+  confirmCancel() {}
 
   loadLocalUnitSystems() {
-    if (this.units &&
-      this.noneUnitSystemId && this.units.unitTypeId &&
-      this.unitTypes && this.unitTypes.length > 0 &&
-      this.localUnitSystems && this.localUnitSystems.length > 0) {
-      let noneUnitTypes: string[] = ["count", "money", "time"];
+    if (
+      this.units &&
+      this.noneUnitSystemId &&
+      this.units.unitTypeId &&
+      this.unitTypes &&
+      this.unitTypes.length > 0 &&
+      this.localUnitSystems &&
+      this.localUnitSystems.length > 0
+    ) {
+      let noneUnitTypes: string[] = ['count', 'money', 'time'];
       let unitType: UnitTypeVM = this.unitTypes.find(ut => ut.id === this.units.unitTypeId);
 
       if (unitType) {
         let isNoneUnitType = noneUnitTypes.indexOf(unitType.typeName.toLocaleLowerCase()) > -1;
         this.localUnitSystems.forEach(item => {
-          item.visible = (isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId);
+          item.visible = isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId;
         });
       }
     }
