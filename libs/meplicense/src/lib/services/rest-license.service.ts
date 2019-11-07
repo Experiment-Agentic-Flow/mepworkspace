@@ -1,9 +1,7 @@
 import { RequestTrialPayload } from './../models/requestTrial-model';
 import { Injectable, Inject } from '@angular/core';
-import { catchError } from 'rxjs/operators';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { of } from 'rxjs';
 import { Entitlement } from '../models/entitlement-model';
 import { MepLicenseConfigService } from '../config/MepLicenseConfigService';
 import { MepLicenseConfig } from '../config/MepLicenseConfig';
@@ -84,10 +82,6 @@ export class RestLicenseService {
 
   }
   
-  requestFeatureFlags(): Observable<string[]> {
-    return this.httpClient.get<string[]>(this.env.featureFlagURI + '/flags/listavailable').pipe();
-  }
-
 }
 
 
