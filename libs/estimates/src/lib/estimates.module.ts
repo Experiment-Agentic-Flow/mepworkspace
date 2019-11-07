@@ -21,7 +21,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
+import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 

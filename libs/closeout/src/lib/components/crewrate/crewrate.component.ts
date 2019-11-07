@@ -5,6 +5,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-crewrate',
@@ -12,7 +13,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
   styleUrls: ['./crewrate.component.scss']
 })
 export class CrewrateComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   updatedLaborPayload: LaborPayloadModel;
   dataSource;
