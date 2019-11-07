@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { GeneralExpensePricingModel } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-finalgeneralexpense',
@@ -10,11 +11,12 @@ import { Router } from '@angular/router';
 
 export class FinalgeneralexpenseComponent implements OnInit {
   @Input() generalExpensePricingModel: GeneralExpensePricingModel;
+  @Input() currencySymbol$: Observable<string>;
   @Output() generalExpenseChanged: EventEmitter<GeneralExpensePricingModel> = new EventEmitter();
-   
+
   constructor(private router: Router) { }
 
-  ngOnInit() { 
+  ngOnInit() {
   }
 
   onDataChange(e) {
