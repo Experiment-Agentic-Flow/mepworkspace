@@ -8,7 +8,7 @@ import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-detached-ticksheet',
@@ -27,7 +27,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   activeEstimate = null;
   activeCommand = null;
   alive = true;
-  currencyCode: string;
+  currencyCode$: Observable<string>;
   currency: string;
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
@@ -62,10 +62,12 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
      }
 
   ngOnInit() {
-    this.currency$.pipe(take(1)).subscribe(currency => {
-      if(currency){
-        this.currencyCode = getCurrencySymbol(currency.toString(),"narrow");}
-    });
+    this.currencyCode$ = this.currency$.pipe(
+      take(1),
+      map( data => {
+        return getCurrencySymbol(data.toString(),"narrow");
+      })
+    );
 
     this.activeEstimate = this.estimatesFacade.selectedEstimates$;
     this.activeCommand = this.takeoffFacade.activeCommand$;
