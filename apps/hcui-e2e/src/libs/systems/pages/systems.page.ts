@@ -9,11 +9,6 @@ export class SystemsPage {
     chilledWaterSupplySystem = browser.element(by.cssContainingText('.system-select-name', 'Chilled Water (Supply)'));
     savedChilledWaterSupplySystem = browser.element(by.cssContainingText('.static-estimate-name', ' Chilled Water (Supply)'));
     beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
-    defaultUSSysyems = browser.element(by.css(".static-estimate-name"));
-
-    async isUSDefaultSystemsDisplayed() {
-        return (await this.defaultUSSysyems).isPresent();
-    }
 
     async clickBeginTakeoffButton(): Promise<void> {
         await this.beginTakeoffButton.click();
