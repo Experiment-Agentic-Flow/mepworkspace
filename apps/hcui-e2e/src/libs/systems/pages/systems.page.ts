@@ -9,6 +9,7 @@ export class SystemsPage {
     chilledWaterSupplySystem = browser.element(by.cssContainingText('.system-select-name', 'Chilled Water (Supply)'));
     savedChilledWaterSupplySystem = browser.element(by.cssContainingText('.static-estimate-name', ' Chilled Water (Supply)'));
     beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
+    defaultUSSysyems = browser.element(by.css(".static-estimate-name"));
 
     async isUSDefaultSystemsDisplayed() {
         return (await this.defaultUSSysyems).isPresent();
@@ -35,5 +36,13 @@ export class SystemsPage {
     async saveSelectedSystem(): Promise<void> {
         await this.saveSystemButton.click();
         await browserWaitUntilVisibilityOf(this.savedChilledWaterSupplySystem, 120000);
+    }
+
+    async isUSDefaultSystemsDisplayed() {
+        return await this.defaultUSSysyems.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
     }
 }
