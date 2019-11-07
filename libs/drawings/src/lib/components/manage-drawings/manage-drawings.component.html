@@ -31,15 +31,16 @@
       </dxi-column>
 
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
-        cellTemplate="trashTemplate" alignment="center" [width]="30">
+        [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'trashTemplate'">
-          <span style="padding:0; color:#b2b2b7; cursor:pointer; vertical-align:middle" class="btn"
-            title="Delete Drawing" (click)="$event.stopPropagation(); deleteRow(data)">
-            <img style="padding-top:10px" src="assets/images/delete_icon.png" id="deleteDrawingImage">
-          </span>
+          <div class="drawing-icons">
+            <i class="ticons ticons-trash_outline" id="deleteDrawingImage"
+              title="Delete Drawing" (click)="$event.stopPropagation(); deleteRow(data)">
+            </i>
+          </div>
         </div>
       </dxi-column>
-
+      
       <!-- Column Header Templates -->
       <div *dxTemplate="let cell of 'drawingNameHeader'" [attr.data-test-header]="cell.column.dataField"><b>Drawing Name</b></div>
       <div *dxTemplate="let cell of 'drawingCodeHeader'" [attr.data-test-header]="cell.column.dataField"><b>Code</b></div>
