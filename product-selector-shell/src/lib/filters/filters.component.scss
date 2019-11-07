@@ -5,7 +5,7 @@
     font-family: 'Segoe UI', 'Open Sans', sans-serif;
   }
 
-  margin: 23px 0 0 7px;
+  margin: 23px 4px 0 7px;
   .dx-field {
     .filter-label {
       height: 16px;
@@ -248,7 +248,6 @@
     border-right-color: $col_trimble_blue_mid;
     border-top: none;
     transition: none !important;
-    max-height: 400px;
 
     &.red-margins {
       border-bottom-color: $col_trimble_red;
@@ -258,7 +257,7 @@
 
     .dx-popup-content {
       padding: 0;
-
+      max-height: 400px;
       .dx-empty-collection {
         font-weight: lighter;
         padding-top: 0px;
