@@ -93,7 +93,9 @@ export class ProductListComponent implements OnInit {
         this.manufacturersList,
         true
       );
-      this.dataGrid.instance.getScrollable().scrollTo(0);
+      if (this.dataGrid && this.dataGrid.instance) {
+        this.dataGrid.instance.getScrollable().scrollTo(0);
+      }
     });
   }
   /**
