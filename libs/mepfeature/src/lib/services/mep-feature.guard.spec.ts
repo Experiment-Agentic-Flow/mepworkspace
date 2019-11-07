@@ -1,6 +1,5 @@
-import { MepLicenseApi } from '@hcworkspace/meplicense';
 import { TestBed, inject } from '@angular/core/testing';
-import { hot, readFirst } from '@nrwl/nx/testing';
+import { hot } from '@nrwl/nx/testing';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { MepFeatureApi} from './../publicapi/MepFeatureApi';

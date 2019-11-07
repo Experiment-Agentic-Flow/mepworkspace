@@ -1,6 +1,6 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MepFeatureConfig } from '..';
+import { MepFeatureConfig } from './config/MepFeatureConfig';
 import { MepFeatureConfigService } from './config/MepFeatureConfigService';
 
 @NgModule({
