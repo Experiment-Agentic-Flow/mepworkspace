@@ -12,7 +12,10 @@ export enum UnitsActionTypes {
   UnitEdit = '[Units] Units Edit',
   UnitEdited = '[Units] Units Edited',
   DeleteUnit = '[Units] Delete Unit',
-  UnitDeleted = '[Units] Unit Deleted'
+  UnitDeleted = '[Units] Unit Deleted',
+  RestoreUnit = '[Units] Unit Restore',
+  UnitRestored = '[Units] Unit Restored',
+  UnitRestoreError = '[Units] Unit Restore Error',
 }
 
 export class LoadUnits implements Action {
@@ -61,6 +64,21 @@ export class UnitDeleted implements Action {
   constructor(public payload: string) { }
 }
 
+export class RestoreUnit implements Action {
+  readonly type = UnitsActionTypes.RestoreUnit;
+  constructor(public payload: UnitDto) { };
+}
+
+export class UnitRestored implements Action {
+  readonly type = UnitsActionTypes.UnitRestored;
+  constructor(public payload: UnitDto) { }
+}
+
+export class UnitRestoreError implements Action {
+  readonly type = UnitsActionTypes.UnitRestoreError;
+  constructor(public payload: any) { }
+}
+
 export type UnitsAction = LoadUnits |
   UnitsLoaded | 
   UnitsLoadError | 
@@ -69,7 +87,10 @@ export type UnitsAction = LoadUnits |
   UnitEdit | 
   UnitEdited |
   DeleteUnit |
-  UnitDeleted;
+  UnitDeleted |
+  RestoreUnit |
+  UnitRestored |
+  UnitRestoreError;
 
 export const fromUnitsActions = {
   LoadUnits,
@@ -80,5 +101,8 @@ export const fromUnitsActions = {
   UnitEdit,
   UnitEdited,
   DeleteUnit,
-  UnitDeleted
+  UnitDeleted,
+  RestoreUnit,
+  UnitRestored, 
+  UnitRestoreError
 };

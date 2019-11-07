@@ -10,6 +10,8 @@ import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.c
 import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
 import { ConfirmModalData, BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
+import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { Key } from 'wijmo/wijmo';
 
 export const UnitComponentConsts = {
@@ -97,7 +99,7 @@ export class UnitsRowContainerComponent implements OnInit {
   localUnitSystems: BsBaseItem[] = [];
   localUnitTypes: BsBaseItem[] = [];
 
-  constructor(private unitsFacade: UnitsFacade) {}
+  constructor(private unitsFacade: UnitsFacade, private readonly _snackbarService: SnackbarService) { }
 
   ngOnInit() {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -138,9 +140,12 @@ export class UnitsRowContainerComponent implements OnInit {
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
+    const unitInUse = this.allUnits && this.allUnits.any(u=> (u.unit.targetUnitID === this.units.unit.id || u.unit.defaultConversionUnitID === this.units.unit.id) &&  u.unit.id != this.units.unit.id)
+    if(!unitInUse){
     const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
     available.push(deleteEntry);
     return available;
+    }
   }
 
   saveChanges() {
@@ -194,7 +199,7 @@ export class UnitsRowContainerComponent implements OnInit {
 
     if (patch.items.length > 0) {
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
-    }
+       }
   }
 
   get getColor() {
@@ -240,8 +245,8 @@ export class UnitsRowContainerComponent implements OnInit {
       return false;
     }
 
-    this.units.unitLogic.setValueDirect(this.units.unitText);
-    this.units.sourceUnitLogic.setValueDirect(this.units.unitText);
+      this.units.unitLogic.setValueDirect(this.units.unitText);
+      this.units.sourceUnitLogic.setValueDirect(this.units.unitText);
 
     if (this.units.unitLogic.dirty) {
       this.units.sourceUnitLogic.setValueDirect(this.units.unitLogic.value);
@@ -391,68 +396,63 @@ export class UnitsRowContainerComponent implements OnInit {
     }
   }
 
-  showDeleteConfirmModal() {
-    if (this.unitDeleteConfirmModal) {
-      const data = new ConfirmModalData();
-      data.width = '400px';
+  // get getTypeIcon(): string[] {
+  //   let fontIcon: string[] = [];
+  //   this.types.forEach(tf => {
+  //     fontIcon.push(tf.fontIcon);
+  //   });
+  //   return fontIcon;
+  // }
 
-      data.title = LocalizationManager.getElementText('UnitsComponent_DeleteConfirmModal_Title');
-      data.paragraphs = [LocalizationManager.getElementText('UnitsComponent_DeleteConfirmModal_Paragraph')];
-
-      data.inputLabel = LocalizationManager.getElementText('UnitsComponent_DeleteConfirmModal_ConfirmTextIndicator');
-      data.confirmText = LocalizationManager.getElementText(
-        'UnitsComponent_DeleteConfirmModal_ConfirmText'
-      ).toLocaleLowerCase();
-
-      data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-      data.okText = LocalizationManager.getElementText('UnitsComponent_DeleteConfirmModal_ConfirmText');
-
-      data.validatorBlur = (logic): boolean => {
-        logic.value = logic.value.trim();
-        return true;
+    onMoreMenuItem(key: string) {
+      if (key === MoreKeys.Delete) {
+        if (this.units.isNewUnit) {
+          this.allUnits.remove(this.units);
+        }
+        else {
+          this.deleteUnit();
+        }
       }
-
-      this.unitDeleteConfirmModal.init(data);
-      this.unitDeleteConfirmModal.show();
     }
-  }
 
-  onMoreMenuItem(key: string) {
-    // if (key === MoreKeys.Delete) {
-    //   if (this.units.isNewUnit) {
-    //     this.allUnits.remove(this.units);
-    //   }
-    //   else {
-    //     this.showDeleteConfirmModal();
-    //   }
-    // }
-  }
-
-  confirmOk() {
+  deleteUnit() {
     this.unitsFacade.deleteUnit(this.units.unit.id);
+    this.showSnackbar("UnitsRowComponent_UnitDeleted", [this.units.name], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: this.units });
   }
 
-  confirmCancel() {}
+    // Snackbar stuff
+    showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+      this._snackbarService.show("units", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+    }
+  
+    private onSnackbarUndo(data: any) {
+      if (data.action == MoreKeys.Delete){
+        this.unitsFacade.restoreUnit(data.item);
+        // Clear its flag and add CT back
+        data.item.isDeleted = undefined;
+        this.allUnits.push(data.item);
+      }
+    }
 
-  loadLocalUnitSystems() {
-    if (
-      this.units &&
-      this.noneUnitSystemId &&
-      this.units.unitTypeId &&
-      this.unitTypes &&
-      this.unitTypes.length > 0 &&
-      this.localUnitSystems &&
-      this.localUnitSystems.length > 0
-    ) {
-      let noneUnitTypes: string[] = ['count', 'money', 'time'];
-      let unitType: UnitTypeVM = this.unitTypes.find(ut => ut.id === this.units.unitTypeId);
-
-      if (unitType) {
-        let isNoneUnitType = noneUnitTypes.indexOf(unitType.typeName.toLocaleLowerCase()) > -1;
-        this.localUnitSystems.forEach(item => {
-          item.visible = isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId;
-        });
+    loadLocalUnitSystems() {
+      if (
+        this.units &&
+        this.noneUnitSystemId &&
+        this.units.unitTypeId &&
+        this.unitTypes &&
+        this.unitTypes.length > 0 &&
+        this.localUnitSystems &&
+        this.localUnitSystems.length > 0
+      ) {
+        let noneUnitTypes: string[] = ['count', 'money', 'time'];
+        let unitType: UnitTypeVM = this.unitTypes.find(ut => ut.id === this.units.unitTypeId);
+  
+        if (unitType) {
+          let isNoneUnitType = noneUnitTypes.indexOf(unitType.typeName.toLocaleLowerCase()) > -1;
+          this.localUnitSystems.forEach(item => {
+            item.visible = isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId;
+          });
+        }
       }
     }
   }
-}
