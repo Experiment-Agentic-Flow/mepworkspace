@@ -98,7 +98,7 @@
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true
-             }
+            }
           }
         },
         "serve": {
@@ -255,47 +255,6 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": ["libs/estimates/tsconfig.lib.json", "libs/estimates/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
-    "license": {
-      "root": "libs/license",
-      "sourceRoot": "libs/license/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/license/tsconfig.lib.json",
-            "project": "libs/license/ng-package.json"
-          },
-          "configurations": {
-            "dev": {
-              "project": "libs/license/ng-package.dev.json"
-            },
-            "stg": {
-              "project": "libs/license/ng-package.stg.json"
-            },
-            "prod": {
-              "project": "libs/license/ng-package.prod.json"
-            }
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/license/src/test.ts",
-            "tsConfig": "libs/license/tsconfig.spec.json",
-            "karmaConfig": "libs/license/karma.conf.js"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/license/tsconfig.lib.json", "libs/license/tsconfig.spec.json"],
             "exclude": ["**/node_modules/**"]
           }
         }
@@ -640,10 +599,8 @@
             "es5BrowserSupport": true
           },
           "configurations": {
-            "dev": {
-            },
-            "stg": {
-            },
+            "dev": {},
+            "stg": {},
             "prod": {
               "fileReplacements": [
                 {
@@ -1094,14 +1051,74 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/mepauthenticate/tsconfig.lib.json",
-              "libs/mepauthenticate/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/mepauthenticate/tsconfig.lib.json", "libs/mepauthenticate/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
+        }
+      }
+    },
+     "canvas": {
+      "projectType": "library",
+      "root": "libs/canvas",
+      "sourceRoot": "libs/canvas/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/canvas/tsconfig.lib.json",
+            "project": "libs/canvas/ng-package.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/canvas/tsconfig.lib.json", "libs/canvas/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/canvas/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/canvas/src/test.ts",
+            "tsConfig": "libs/canvas/tsconfig.spec.json",
+            "karmaConfig": "libs/canvas/karma.conf.js"
+          }
+        }
+      }
+    },
+    "meplicense": {
+      "projectType": "library",
+      "root": "libs/meplicense",
+      "sourceRoot": "libs/meplicense/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/meplicense/tsconfig.lib.json",
+            "project": "libs/meplicense/ng-package.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/meplicense/tsconfig.lib.json", "libs/meplicense/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/meplicense/src/test.ts",
+            "tsConfig": "libs/meplicense/tsconfig.spec.json",
+            "karmaConfig": "libs/meplicense/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
         }
       }
     }

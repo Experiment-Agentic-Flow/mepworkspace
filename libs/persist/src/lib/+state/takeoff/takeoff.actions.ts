@@ -1,7 +1,7 @@
 import { TakeoffViewModel, TakeoffView } from './models/takeoff-model';
 import {Action} from '@ngrx/store';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
-import { CanvasCommand } from './models/canvasCommand';
+import { CanvasCommand } from '@hcworkspace/canvas';
 
 export enum TakeoffActionTypes {
   ApiErrorTakeoff = 'API Error Takeoff',
