@@ -21,12 +21,13 @@ export class UnitDto {
   unitTypeId: string;
   unitSystemId: string;
   isDefault: boolean;
-  abbreviations: string[];
+  abbreviations: string;
   sourceValue: number;
   targetValue: number;
   defaultConversionUnitID: string;
   targetUnitID: string;
   isDeleted: boolean;
+  isBaseUnit: boolean;
 
   constructor() {
   }

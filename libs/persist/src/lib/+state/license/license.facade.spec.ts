@@ -12,15 +12,14 @@ import { NxModule } from '@nrwl/nx';
 import { LicenseEffects } from './license.effects';
 import { LicenseFacade } from './license.facade';
 
-
+import { License } from '@hcworkspace/meplicense';
 import { LicenseLoaded } from './license.actions';
 import {
   LicenseState,
-  License,
   initialStateLicense,
   licenseReducer,
 } from './license.reducer';
-import { RestLicenseService } from '../../license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/meplicense';
 import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';

@@ -1,4 +1,4 @@
-import { License } from './license.reducer';
+import { License } from '@hcworkspace/meplicense';
 import { licenseQuery } from './license.selectors';
 import { FeatureToggleData, initialFeatureData } from '../../license/models/featureToggle-model';
 
