@@ -5,7 +5,7 @@ import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinpu
 export class UnitVM {
   id: string;
   unit: string;
-  abbreviations: string[];
+  abbreviations: string;
   name: string;
   unitTypeId: string;
   unitSystemId: string;
@@ -90,7 +90,7 @@ export class EditingUnitRow {
 
   get aliases(): string {
     if (this.aliasesLogic.hasValue) {
-      return this.aliasesLogic.value.trim();
+      return this.aliasesLogic.value.replace(/ /g, '');
     }
     return '';
   }
@@ -137,7 +137,7 @@ export class EditingUnitRow {
     unit = this.unit;
     unit.unit = this.unitText;
     unit.name = this.name;
-    unit.abbreviations = EditingUnitRow.splitAlias(this.aliases);
+    unit.abbreviations = this.aliases;
     unit.sourceValue = +this.sourceValue;
     unit.targetValue = +this.targetValue;
     unit.defaultConversionUnitID = this.defaultConversionUnitID;
@@ -155,7 +155,7 @@ export class EditingUnitRow {
       this.nameLogic.setInitialValue(this.unit.name);
 
       if (this.unit.abbreviations) {
-        this.aliasesLogic.setInitialValue(EditingUnitRow.joinAlias(this.unit.abbreviations));
+        this.aliasesLogic.setInitialValue(EditingUnitRow.joinAlias(EditingUnitRow.splitAlias(this.unit.abbreviations), ', '));
       }
 
       this.sourceValueLogic.setInitialValue(this.unit.sourceValue);
@@ -169,19 +169,31 @@ export class EditingUnitRow {
 
   static splitString: string = ',';
 
-  static splitAlias(aliases: string): string[] {
+  static splitAlias(aliases: string, splitString = EditingUnitRow.splitString): string[] {
     if (aliases) {
-      return aliases.split(EditingUnitRow.splitString);
+      return aliases.replace(/ /g, '').split(splitString);
     }
 
     return [];
   }
 
-  static joinAlias(aliases: string[]): string {
+  static joinAlias(aliases: string[], splitString = EditingUnitRow.splitString): string {
     if (aliases && aliases.length > 0) {
-      return aliases.join(EditingUnitRow.splitString);
+      return aliases.join(splitString);
     }
 
     return '';
+  }
+
+  get unitHasChanges() {
+    return (this.unitText !== this.unit.unit ||
+      this.aliases !== this.unit.abbreviations ||
+      this.name !== this.unit.name ||
+      this.unitTypeId !== this.unit.unitTypeId ||
+      this.unitSystemId !== this.unit.unitSystemId ||
+      this.defaultConversionUnitID !== this.unit.defaultConversionUnitID ||
+      this.targetValueLogic.floatingPointValue !== this.unit.targetValue ||
+      this.sourceValueLogic.floatingPointValue !== this.unit.sourceValue ||
+      this.targetUnitID !== this.unit.targetUnitID)
   }
 }
