@@ -20,9 +20,6 @@
     "estimates": {
       "tags": []
     },
-    "license": {
-      "tags": []
-    },
     "takeoff": {
       "tags": []
     },
@@ -94,6 +91,12 @@
     },  
     "mepauthenticate": {
       "tags":[]
+    },    
+    "canvas": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "meplicense": {
+      "tags": []
     },
     "ipaddress": {
       "tags": []

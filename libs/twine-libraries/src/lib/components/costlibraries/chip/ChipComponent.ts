@@ -292,6 +292,7 @@ export class ChipComponent implements AfterViewChecked {
   @Output() onRemoveWhileEditing = new EventEmitter<string>();
   @Output() onMenuItem = new EventEmitter<[string, string]>();
   @Output() onErrorWhileEditing = new EventEmitter<any>();
+  @Output() onAllowEditingWhileAdding = new EventEmitter<{ onResult: Function }>();
 
   isEditing = false;
 
@@ -388,9 +389,24 @@ export class ChipComponent implements AfterViewChecked {
     // Just fire event for parent to handle de/select
     // next is deprecated
     this.onClick.emit([this.item.id, event]);
-   }
+  }
 
   edit() {
+    if (this.onAllowEditingWhileAdding) {
+      this.onAllowEditingWhileAdding.emit({
+        onResult: (result: boolean) => {
+          if (result) {
+            this.editChip();
+          };
+        }
+      });
+    }
+    else {
+      this.editChip();
+    }
+  }
+
+  private editChip() {
     if (this.item.config.chipType !== ChipTypes.Input && this.item.config.isReadOnly) return;
     let allowEditing = true;
     if(this.items)

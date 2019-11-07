@@ -1,7 +1,7 @@
 import { LicenseSingleLoaded } from './license.actions';
+import { License } from '@hcworkspace/meplicense';
 import {
   LicenseState,
-  License,
   initialStateLicense,
   licenseReducer
 } from './license.reducer';

@@ -3,11 +3,10 @@ import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverS
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
-import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
+import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { TheronGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
-import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { picklistRoutes } from '@hcworkspace/picklist';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
@@ -36,7 +35,6 @@ const appRoutes: Routes = [
     {path: 'mcaareload', component: McaaAuthenticationComponent,canActivate: [MepAuthGuard, EulaGuardService] },
     {path: 'apiError', component: ApierrorComponent},
     { path: 'login/:code', component: LoginComponent },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
 
     { path: 'estimates', children: [...estimatesRoutes] },
 
@@ -45,11 +43,17 @@ const appRoutes: Routes = [
         resolve: { TakeoffResolverService }
     },
 
-    {
-        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu], 
-        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
-        resolve: { TakeoffResolverService }
-    },
+  //   {
+  //     path: 'detached-ticksheet', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu],
+  //     canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
+  //     resolve: { TakeoffResolverService }
+  // },
+
+    // {
+    //     path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
+    //     canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
+    //     resolve: { TakeoffResolverService }
+    // },
     { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ], canActivate: [MepEmsLicenseGuard, EstimatesGuard] },
 
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard,PhysicalDrawingsGuard], resolve: [DrawingsResolverService]},
@@ -68,7 +72,7 @@ const appRoutes: Routes = [
             labors: LaborResolverService,
             subs: SubResolverService,
             breakdown: BreakdownResolverService
-        }, 
+        },
     },
     {
         path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [MepAuthGuard, TheronGuard, MepcustomerGuard],
@@ -80,7 +84,7 @@ const appRoutes: Routes = [
         data: { context: 'SEED' }
     },
     { path: 'licenseError', component: LicenseErrorsComponent },
-    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard] },
+    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, EstimatesGuard] },
 ];
 
 @NgModule({
