@@ -73,7 +73,7 @@
     
     <div [ngClass]="'combo-box-no-border'" *ngIf="!useOptimize || active">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
-        <bs-check-box-combo-box id="{{id}}" *ngIf="useBs4"
+        <bs-check-box-combo-box id="{{id}}"
                    fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" [fontSize]="'14px'"
                    height="36px" width="100%" menuWidth="100%"
                    [disabled]="disabled" [isCssNoBorder]="logic.noBorder"
