@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import {
   DataAccessMsdsService,
   Manufacturer
@@ -17,6 +17,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { ProductListHelper } from './product-list-helper';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'app-product-list',
@@ -29,6 +30,8 @@ export class ProductListComponent implements OnInit {
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService
   ) {}
+  @ViewChild(DxDataGridComponent, { static: false })
+  dataGrid: DxDataGridComponent;
 
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
@@ -90,6 +93,7 @@ export class ProductListComponent implements OnInit {
         this.manufacturersList,
         true
       );
+      this.dataGrid.instance.getScrollable().scrollTo(0);
     });
   }
   /**
