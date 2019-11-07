@@ -7,12 +7,12 @@ import { TranslocoService } from "@ngneat/transloco";
 
 @Injectable({ providedIn: 'root' })
 export class NavigationService {
-  private subscription: Subscription = Subscription.EMPTY;
+  private translationSubscription: Subscription = Subscription.EMPTY;
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
 
   constructor(private estimateFacade: EstimatesFacade, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private translocoService: TranslocoService) {
     let menu;
-    this.subscription = this.translocoService.selectTranslateObject('menu').subscribe(result => menu = result);
+    this.translationSubscription = this.translocoService.selectTranslateObject('menu').subscribe(result => menu = result);
 
     this.menuItems$ = combineLatest(estimateFacade.selectedEstimates$,drawingsFacade.allDrawings$, licenseFacade.featurePhysicalDrawings$).pipe(
       map(([estimate, drawings, physicalDrawingsFeature]) => {
@@ -35,6 +35,6 @@ export class NavigationService {
   }
 
   unsubscribe() {
-    this.subscription.unsubscribe();
+    this.translationSubscription.unsubscribe();
   }
 }
