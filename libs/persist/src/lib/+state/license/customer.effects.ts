@@ -14,7 +14,7 @@ import {
   SelectCurrentCustomer,
 
 } from './customer.actions';
-import { RestLicenseService } from '../../license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
 
 
