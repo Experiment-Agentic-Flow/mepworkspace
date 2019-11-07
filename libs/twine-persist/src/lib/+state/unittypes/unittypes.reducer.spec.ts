@@ -7,9 +7,10 @@ describe('Unittypes Reducer', () => {
   let createUnittypes;
 
   beforeEach(() => {
-    createUnittypes = (id: string, name = ''): UnitTypeDto => ({
+    createUnittypes = (id: string, name = '', iconName: string = ''): UnitTypeDto => ({
       id,
       typeName: name || `name-${id}`,
+      iconName
     });
   });
 
