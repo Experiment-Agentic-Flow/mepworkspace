@@ -8,7 +8,6 @@ export interface IFeatureToggle {
 
 }
 
-
 export class FeatureToggleData implements IFeatureToggle {
   PriceSummary: boolean;  
   IndirectLabor: boolean;

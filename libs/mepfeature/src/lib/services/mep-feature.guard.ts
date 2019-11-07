@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { UrlTree, CanActivate, Router } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { filter, switchMap, withLatestFrom } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { filter, switchMap } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { MepFeatureApi } from './../../lib/publicapi/MepFeatureApi'
 
