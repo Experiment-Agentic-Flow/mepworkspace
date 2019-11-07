@@ -26,7 +26,7 @@ export class ClientService {
         }
       })
       .catch(function(error) {
-        console.log('An error appeared while requesting the ipAddress..' + error);
+        console.log('An error occurred while requesting the ip address..' + error);
         ipAddress = defaultIp;
       });
 
