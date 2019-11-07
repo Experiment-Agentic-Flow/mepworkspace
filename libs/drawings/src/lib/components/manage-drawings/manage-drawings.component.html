@@ -31,13 +31,12 @@
       </dxi-column>
 
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
-        [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="30">
+        cellTemplate="trashTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'trashTemplate'">
-          <div class="drawing-icons">
-            <i class="ticons ticons-trash_outline" id="deleteDrawingImage"
-              title="Delete Drawing" (click)="$event.stopPropagation(); deleteRow(data)">
-            </i>
-          </div>
+          <span style="padding:0; color:#b2b2b7; cursor:pointer; vertical-align:middle" class="btn"
+            title="Delete Drawing" (click)="$event.stopPropagation(); deleteRow(data)">
+            <img style="padding-top:10px" src="assets/images/delete_icon.png" id="deleteDrawingImage">
+          </span>
         </div>
       </dxi-column>
 
@@ -54,6 +53,6 @@
 </div>
 
 <div class="manage-drawings-buttons">
-  <dx-button class="btn btn-secondary --small" data-test="cancel-changes" itemType="button" text="Cancel" (onClick)="cancel()"></dx-button>
+  <dx-button class="btn btn-secondary --small" data-test="cancel-changes" itemType="button" text="Cancel" (onClick)="cancel()" id="cancelButton"></dx-button>
   <dx-button class="btn btn-primary --small" data-test="save-changes" itemType="button" text="Save" (onClick)="save()"></dx-button>
 </div>
