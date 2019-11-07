@@ -20,7 +20,6 @@ export class FeatureToggleData implements IFeatureToggle {
 }
 
 export const initialFeatureData: FeatureToggleData = {
-
   PriceSummary: false,
   IndirectLabor: false,
   BreakdownFactor: false,
@@ -28,5 +27,4 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_UKLicense: false,
   TruEst_Drawings_PhysicalDrawingList: false,
   TruEst_MCAA_Labor: false
-
 }
