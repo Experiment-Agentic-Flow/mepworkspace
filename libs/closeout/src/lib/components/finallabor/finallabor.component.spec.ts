@@ -1,18 +1,25 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinallaborComponent } from './finallabor.component';
-import { MockComponent } from 'ng-mocks';
-import { FinallaborcalculatorComponent } from '../finallaborcalculator/finallaborcalculator.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Component, Input } from '@angular/core';
+import { Observable } from 'rxjs';
+import { LaborPricingModel } from '@hcworkspace/persist';
 
 describe('FinallaborComponent', () => {
   let component: FinallaborComponent;
   let fixture: ComponentFixture<FinallaborComponent>;
 
+  @Component({ template: '', selector: 'mep-finallaborcalculator' })
+  class FinallaborcalculatorMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+    @Input() laborPricingModel: LaborPricingModel;
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
-      declarations: [ FinallaborComponent, MockComponent(FinallaborcalculatorComponent), ]
+      declarations: [ FinallaborComponent, FinallaborcalculatorMockComponent ]
     })
     .compileComponents();
   }));
