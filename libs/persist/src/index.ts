@@ -1,5 +1,4 @@
 export * from './lib/persist.module';
-export * from './lib/config/services/rest-configure.service'
 
 export * from './lib/+state/estimates/estimates/estimates.facade';
 export * from './lib/+state/estimates/estimates/estimates.actions';
@@ -51,8 +50,6 @@ export * from './lib/authenticate/services/httpintercept.service';
 export * from './lib/ticksheet/models/takeoffPart.model';
 export * from './lib/ticksheet/models/newitem-model';
 
-export * from './lib/license/services/rest-license.service';
-
 export * from './lib/+state/license/customer.actions';
 export * from './lib/+state/license/customer.effects';
 export * from './lib/+state/license/customer.facade';
@@ -72,7 +69,6 @@ export * from './lib/+state/closeout/closeout.selectors';
 export * from './lib/+state/closeout/closeout.reducer';
 export * from './lib/+state/closeout/models/equipment';
 export * from './lib/+state/closeout/models/generalExpense';
-export * from './lib/license/models/entitlement-model';
 export * from './lib/+state/closeout/models/labor';
 export * from './lib/+state/closeout/models/subContractors';
 export * from './lib/+state/closeout/models/finalPricing';
