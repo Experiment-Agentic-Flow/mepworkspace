@@ -48,6 +48,7 @@ export class SearchComponent implements OnInit {
   }
 
   onSearch() {
+    this.facade.cancelLoadPaging();
     this.facade.clearContentData();
     this.facade.clearSelectedId();
     this.contentDataService.setIsSearchingStatus(true);
@@ -65,6 +66,7 @@ export class SearchComponent implements OnInit {
   }
 
   resetForm() {
+    this.facade.cancelLoadPaging();
     this.facade.clearContentData();
     this.contentDataService.showItemDetails(false);
     this.contentDataService.showDetailsSpinner(false);

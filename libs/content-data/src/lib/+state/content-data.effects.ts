@@ -9,7 +9,10 @@ import {
   ContentDataActionTypes,
   ClearContentData,
   LoadItemDetails,
-  ItemDetailsLoaded
+  ItemDetailsLoaded,
+  LoadDataSource,
+  CancelLoadPaging,
+  DataSourceLoaded
 } from './content-data.actions';
 import { map, switchMap, catchError, take } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
@@ -61,6 +64,25 @@ export class ContentDataEffects {
     tap(error => {
       this.contentDataService.setError(error);
     })
+  );
+
+  @Effect()
+  loadDataSource$ = this.actions$.pipe(
+    ofType<LoadDataSource | CancelLoadPaging>(
+      ContentDataActionTypes.LoadDataSource,
+      ContentDataActionTypes.CancelLoadPaging
+    ),
+    switchMap(action =>
+      action.type === ContentDataActionTypes.CancelLoadPaging
+        ? of()
+        : this.contentDataService.getDataSource(action.payload).pipe(
+          take(1),
+          map(data => {
+            return new DataSourceLoaded(data);
+          }),
+          catchError(error => of(new ContentDataLoadError(error)))
+      )
+    )
   );
   constructor(private actions$: Actions, private contentDataService: ContentDataService) {}
 }

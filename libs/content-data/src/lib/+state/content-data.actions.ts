@@ -1,3 +1,4 @@
+import DataSource  from 'devextreme/data/data_source';
 import { Action } from '@ngrx/store';
 import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
@@ -13,7 +14,10 @@ export enum ContentDataActionTypes {
   ClearContentData = '[ContentData] Clear Content Data',
   ClearSelectedId = '[ContentData] Clear Selected Id',
   LoadItemDetails = '[ContentData] Load Item Details',
-  ItemDetailsLoaded = '[ContentData] Item Details Loaded'
+  ItemDetailsLoaded = '[ContentData] Item Details Loaded',
+  LoadDataSource = '[ContentData] Load Data Source',
+  DataSourceLoaded = '[ContentData] Data Source Loaded',
+  CancelLoadPaging = '[ContentData] Cancel Load Paging'
 }
 
 export class LoadContentData implements Action {
@@ -61,6 +65,21 @@ export class ItemDetailsLoaded implements Action {
   constructor(public payload: LuckinsFittingViewModel) {}
 }
 
+export class LoadDataSource implements Action {
+  readonly type = ContentDataActionTypes.LoadDataSource;
+  constructor(public payload: SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]) {}
+}
+
+export class DataSourceLoaded implements Action {
+  readonly type = ContentDataActionTypes.DataSourceLoaded;
+  constructor(public payload: DataSource) {}
+}
+
+export class CancelLoadPaging implements Action {
+  readonly type = ContentDataActionTypes.CancelLoadPaging;
+  constructor() {}
+}
+
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
@@ -70,7 +89,10 @@ export type ContentDataAction =
   | ClearContentData
   | ClearSelectedId
   | LoadItemDetails
-  | ItemDetailsLoaded;
+  | ItemDetailsLoaded
+  | LoadDataSource
+  | DataSourceLoaded
+  | CancelLoadPaging;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -81,5 +103,8 @@ export const fromContentDataActions = {
   ClearContentData,
   ClearSelectedId,
   LoadItemDetails,
-  ItemDetailsLoaded
+  ItemDetailsLoaded,
+  LoadDataSource,
+  DataSourceLoaded,
+  CancelLoadPaging
 };
