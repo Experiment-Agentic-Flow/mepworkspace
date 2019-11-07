@@ -85,16 +85,18 @@ describe('ProductListComponent', () => {
 
   using
     .cases(
-      ProductListMocks.filterStoreMockWithSelectedCategory,
-      ProductListMocks.filterStoreMockWithNullSelectedCategory
+      [ProductListMocks.filterStoreMockWithSelectedCategory, true],
+      [ProductListMocks.filterStoreMockWithNullSelectedCategory, false]
     )
-    .it('getEntities with selectedCategory', store => {
+    .it('getEntities with selectedCategory', (store, isDataGridNull) => {
       spyOn(component as any, 'setCustomStore').and.returnValues(
         new CustomStore()
       );
       spyOn((component as any).filtersStore, 'pipe').and.returnValues(
         of(store)
       );
+
+      component.dataGrid = isDataGridNull ? null : component.dataGrid;
 
       (component as any).getEntities();
 
@@ -145,10 +147,10 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: { classList: list }
     };
-
     spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
     spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
     spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
+
     component.selectItem(event);
 
     expect((component as any).productsStore.dispatch).toHaveBeenCalledTimes(1);
@@ -164,10 +166,10 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-
     spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
 
     component.selectItem(event);
+
     expect((component as any).productsStore.dispatch).toHaveBeenCalledTimes(1);
     expect(component.selectedRowItem.classList).toEqual(
       event.rowElement.classList
