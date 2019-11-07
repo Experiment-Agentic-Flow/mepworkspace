@@ -122,4 +122,55 @@ describe('ProductListComponent', () => {
 
       expect(dataService.getProductListWithPagination).toHaveBeenCalledTimes(1);
     });
+
+  it('selectItem when rowElement equals selectedRowItem', () => {
+    const list = document.getElementById('gridContainer').classList;
+    component.selectedRowItem = { classList: list };
+    const event = {
+      rowElement: component.selectedRowItem
+    };
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+
+    component.selectItem(event);
+
+    expect((component as any).productsStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(component.selectedRowItem).toBeUndefined();
+  });
+
+  it('selectItem when rowElement not equal with selectedRowItem', () => {
+    const list = document.getElementById('gridContainer').classList;
+
+    component.selectedRowItem = { classList: list };
+    list.add('dx-row');
+    const event = {
+      rowElement: { classList: list }
+    };
+
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
+    component.selectItem(event);
+
+    expect((component as any).productsStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(component.selectedRowItem.classList.remove).toHaveBeenCalledTimes(1);
+    expect(component.selectedRowItem.classList.add).toHaveBeenCalledTimes(1);
+  });
+
+  it('selectItem with selectedRowItem null', () => {
+    component.selectedRowItem = null;
+    const list = document.getElementById('gridContainer').classList;
+    const event = {
+      rowElement: {
+        classList: list
+      }
+    };
+
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+
+    component.selectItem(event);
+    expect((component as any).productsStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(component.selectedRowItem.classList).toEqual(
+      event.rowElement.classList
+    );
+  });
 });
