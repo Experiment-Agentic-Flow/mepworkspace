@@ -5,7 +5,7 @@ import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
 import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
 import { TheronGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
-import { takeoffRoutes } from '@hcworkspace/takeoff';
+import { takeoffRoutes, DetachedTicksheetComponent } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { picklistRoutes } from '@hcworkspace/picklist';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
@@ -44,11 +44,11 @@ const appRoutes: Routes = [
         resolve: { TakeoffResolverService }
     },
 
-  //   {
-  //     path: 'detached-ticksheet', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu],
-  //     canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
-  //     resolve: { TakeoffResolverService }
-  // },
+    {
+      path: 'ticksheet', component: DetachedTicksheetComponent,
+      canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
+      resolve: { TakeoffResolverService }
+  },
 
     // {
     //     path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],

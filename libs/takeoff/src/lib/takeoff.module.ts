@@ -19,7 +19,7 @@ import { DetachedTicksheetComponent } from './containers/detached/detached-ticks
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]},
-  {path: 'detached-ticksheet', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard]}
+  // {path: 'detached-ticksheet', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard]}
 ];
 
 
