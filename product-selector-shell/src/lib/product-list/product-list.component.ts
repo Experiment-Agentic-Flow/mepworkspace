@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import {
   DataAccessMsdsService,
   Manufacturer
@@ -17,27 +17,26 @@ import CustomStore from 'devextreme/data/custom_store';
 import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { ProductListHelper } from './product-list-helper';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'app-product-list',
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.scss']
 })
-export class ProductListComponent implements OnInit, OnDestroy {
+export class ProductListComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService
   ) { }
+  @ViewChild(DxDataGridComponent, { static: false })
+  dataGrid: DxDataGridComponent;
 
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
 
   customStore;
-
-  manufacturersSubscription: Subscription;
-
-  productsSubscription: Subscription;
 
   isPumpSelector = false;
   selectedRowItem: any;
@@ -49,7 +48,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === pumpCategory;
-    this.manufacturersSubscription = this.filtersStore
+    this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
         this.manufacturersList = data;
@@ -59,14 +58,6 @@ export class ProductListComponent implements OnInit, OnDestroy {
       });
   }
 
-  ngOnDestroy(): void {
-    if (this.manufacturersSubscription) {
-      this.manufacturersSubscription.unsubscribe();
-    }
-    if (this.productsSubscription) {
-      this.productsSubscription.unsubscribe();
-    }
-  }
   /**
    *  Select item on row click
    */
@@ -102,6 +93,9 @@ export class ProductListComponent implements OnInit, OnDestroy {
         this.manufacturersList,
         true
       );
+      if (this.dataGrid && this.dataGrid.instance) {
+        this.dataGrid.instance.getScrollable().scrollTo(0);
+      }
     });
   }
   /**
@@ -131,14 +125,13 @@ export class ProductListComponent implements OnInit, OnDestroy {
             resetPage = false;
             let entities = new Array<Product>();
             const data = productsQueryResults.data;
-            if (!data && data.length < 0) {
-              return entities;
+            if (data && data.length > 0) {
+              entities = ProductListHelper.parseEntities(
+                data,
+                manufacturersList,
+                dataService
+              );
             }
-            entities = ProductListHelper.parseEntities(
-              data,
-              manufacturersList,
-              dataService
-            );
 
             return entities;
           });
