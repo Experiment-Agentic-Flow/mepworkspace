@@ -53,6 +53,9 @@ export class SystemLevelTables {
     cannotDeletemodalHeader = element(by.id("title-wbsTypeCantDeleteModal"));
     cannotDeletemodalDescription = element(by.id("paragraphs-wbsTypeCantDeleteModal"));
     cannotDeletemodalOkButton = element(by.id("ok-wbsTypeCantDeleteModalButton"));
+    onlineWBS = element.all(by.css("div[class='online-indicator']"));
+    wbsTableRows = element.all(by.xpath("//div[@class='row system-table-row']"));
+    // wbsTableStatusIndicator = element.all(by.css("div[class='col-auto status'] div"));
 
 
     //Method to verify the UX of system level table rows
@@ -103,16 +106,31 @@ export class SystemLevelTables {
     }
 
     //Method to retrive list of WBS tables displayed under WBS section of system level tables
-    async retrieveListOfAvailableWBSTables(): Promise<any> {
-        const arr = [];
-        await this.wbsTableNames.each((wbsTableName) => {
-            common.mouseMove(wbsTableName);
-            wbsTableName.getText().then((name) => {
-                const wbsNames = name.toUpperCase();
-                arr.push(wbsNames);
-                MyGlobals.availableWBSTablesList = arr.sort();
-            })
-        })
+    async retrieveListOfOnlineWBSTables(): Promise<any> {
+        await this.wbsTableRows.each((wbsTableRow) => {
+            // common.mouseMove(wbsTableRow);
+            const respectiveTableName = element.all(by.xpath("//div[@class='col-auto status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto status']//parent::div[@class='row']/child::div[1]"));
+            wbsTableRow.element(by.css("div[class='col-auto status'] div")).getAttribute('class').then((wbsStatus) => {
+                if (wbsStatus === 'online-indicator') {
+                    respectiveTableName.get(0).getText().then((onlineWBS1) => {
+                        if (onlineWBS1 !== MyGlobals.availableWBSTablesList[0]) {
+                            console.log(onlineWBS1)
+                            MyGlobals.availableWBSTablesList.push(onlineWBS1);
+                            console.log("Online 1: " + MyGlobals.availableWBSTablesList)
+                        }
+                        else {
+                            respectiveTableName.get(1).getText().then((onlineWBS2) => {
+                                console.log(onlineWBS2)
+                                MyGlobals.availableWBSTablesList.push(onlineWBS2);
+                                console.log("Online 2: " + MyGlobals.availableWBSTablesList)
+                            });
+                        }
+                    })
+                }
+            });
+        });
+        MyGlobals.availableWBSTablesList.sort();
+        console.log("Overall array: " + MyGlobals.availableWBSTablesList);
         return MyGlobals.availableWBSTablesList;
     }
 
@@ -136,6 +154,7 @@ export class SystemLevelTables {
         this.wbsTableNames.count().then((tileCount) => {
             if (tileCount > 0) {
                 for (let i = tileCount; i > 0; i--) {
+                    common.pageScrollBottom();
                     common.mouseMove(this.wbsMoreButton.get(0));
                     this.wbsMoreButton.get(0).click().then(() => {
                         this.wbsMoreMenuTableDeleteOption.first().click();
@@ -165,10 +184,13 @@ export class SystemLevelTables {
 
     //Method to turn on multiple WBS Tables
     turnOnMultipleWBSTables(): void {
+        common.pageScrollBottom();
         this.expandCollapseIcon.get(1).click();
         this.wbsMoreButton.last().click();
-        this.wbsMoreMenuTableSharingOption.last().click();
-        this.wbsMoreButton.get(2).click();
-        this.wbsMoreMenuTableSharingOption.get(2).click();
+        this.wbsMoreMenuTableSharingOption.last().click().then(() => {
+            browser.sleep(2000);
+            this.wbsMoreButton.get(2).click();
+            this.wbsMoreMenuTableSharingOption.get(2).click();
+        })
     }
 }

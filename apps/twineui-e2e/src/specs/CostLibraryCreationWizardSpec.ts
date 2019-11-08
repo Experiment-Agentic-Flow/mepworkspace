@@ -58,7 +58,7 @@ describe("Verify Dashboard Page", () => {
         systemLevelTables.deleteExistingWbs();
     });
 
-    it('Crate a new WBS from system lavel tables', () => {
+    it('Create multiple WBSes from system lavel tables', () => {
         wbsCreationWizard.createMultipleWBSTables();
     });
 
@@ -66,21 +66,17 @@ describe("Verify Dashboard Page", () => {
         navigationHelper.navigateToCostLibrariesPage();
     });
 
-    it('Enable Multiple WBS Tables sharing',()=>{
+    it('Enable Tables sharing for multiple WBSes',()=>{
         systemLevelTables.turnOnMultipleWBSTables();
     });
 
     it("Create a new cost library through the cost library creation wizards", () => {
+        browser.sleep(3000);
         costLibraryCreationWizard.createNewCostLibraryWithDynamicCLName();
-    });
-
-    it("User should be able to navigate to cost libraries landing page from dashboard page", () => {
         navigationHelper.navigateToCostLibrariesPage();
     });
 
-    
-
-   // it("Verify that clicking on new library button displays the drop down options", () => {
+    // it("Verify that clicking on new library button displays the drop down options", () => {
     //     common.clickOnElement(libraries.newLibraryButton);
     //     expect(libraries.newLibraryDropDownList.isDisplayed()).toBeTruthy();
     // });
@@ -151,9 +147,9 @@ describe("Verify Dashboard Page", () => {
     it("User should be able to close the cost library creation wizard by shifting focus to Esc button and hitting SPACE on it", () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.SPACE);
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
-        common.mouseMove(systemLevelTables.expandCollapseIcon.get(1));
+        common.pageScrollBottom();
         systemLevelTables.expandCollapseIcon.get(1).click().then(() => {
-            systemLevelTables.retrieveListOfAvailableWBSTables();
+            systemLevelTables.retrieveListOfOnlineWBSTables();
         });
     });
 
@@ -288,13 +284,13 @@ describe("Verify Dashboard Page", () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     });
 
-    // it("Verify the field label of WBS bounding box", () => {
-    //     expect(costLibraryCreationWizard.wbsFieldLabel.getText()).toBe(jsonCostLibraryCreationWizard.fieldLabels.WBS);
-    // });
+    it("Verify the field label of WBS bounding box", () => {
+        expect(costLibraryCreationWizard.wbsFieldLabel.getText()).toBe(jsonCostLibraryCreationWizard.fieldLabels.WBS);
+    });
 
-    // it("Verify that WBS bounding box is populated with all the available WBS tables", () => {
-    //     costLibraryCreationWizard.compareWBSChipListWithAvailableWBSTables();
-    // });
+    it("Verify that WBS bounding box is populated with all the available WBS tables", () => {
+        costLibraryCreationWizard.compareWBSChipListWithAvailableWBSTables();
+    });
 
     // it("By default, all the WBS chips should be in de-selected state", () => {
     //     costLibraryCreationWizard.verifyTheStateOfChips(costLibraryCreationWizard.wbschips, deselectedChipBgColorRgb, deselectedChipBgColorRgba, costLibraryCreationWizard.wbsChipText, deselectedChipTextColorRgb, deselectedChipTextColorRgba);
