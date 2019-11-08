@@ -54,7 +54,7 @@
     },
     "errorString": {
         "maxLevel": "Maximum supported levels 7 reached",
-        "duplicationErrorWBSName": "Duplicate WBS names not permitted",
-        "duplicateLevel": "Duplicate WBS level not permitted"
+        "duplicationErrorWBSName": "Duplicate WBS hierarchy names not permitted",
+        "duplicateLevel": "Duplicate WBS level names not permitted"
     }
 }

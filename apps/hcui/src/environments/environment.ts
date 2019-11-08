@@ -26,12 +26,13 @@ export const environment = {
     socketsURI : "wss://dev-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
 
-    // local
-    // closeoutURI: "http://localhost:49792/closeouts",
+    //local
+    //closeoutURI: "http://localhost:49792/closeouts",
     //authenicationURI : "http://localhost:5000/authentications",
     //licenseURI : "http://localhost:5000/licenses",
-    // estimateURI : "http://localhost:49791/estimates",
+    //estimateURI : "http://localhost:49791/estimates",
     //takeoffURI : "http://localhost:49792/takeoffs",
+    //luckinsURI : "http://localhost:49792",
     //summaryURI : "http://localhost:44074/summaries/summary",
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
@@ -44,5 +45,6 @@ export const environment = {
     featureFlagURI : "https://dev-services.trimbleplatform.ninja/featureflags",
    
     luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
-    trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja"
+    trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
+    ipServiceURI: "https://api.ipify.org?format=json"
 };
