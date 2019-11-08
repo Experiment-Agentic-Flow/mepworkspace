@@ -11,6 +11,9 @@
         (onValueChanged)="onSearch($event)"
         showClearButton="true"
       >
+        <div *dxTemplate="let data of 'item'">
+          <div [innerHTML]="data | markText: searchInput"></div>
+        </div>
       </dx-autocomplete>
       <!-- <dx-text-box
       placeholder="{{ 'search' | translate }}"

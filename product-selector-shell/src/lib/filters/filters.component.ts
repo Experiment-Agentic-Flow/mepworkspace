@@ -49,6 +49,7 @@ export class FiltersComponent implements OnInit {
   currentDiameter: Value;
   currentManufacturers = new Array<string>();
   suggestionsList = new Array<string>();
+  searchInput;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -181,6 +182,7 @@ export class FiltersComponent implements OnInit {
    */
   onSearch(event: any) {
     if (event.value !== event.previousValue) {
+      this.searchInput = event.value;
       this.filtersStore
         .pipe(select(fromPSState.getSuggestions))
         .subscribe(data => {
