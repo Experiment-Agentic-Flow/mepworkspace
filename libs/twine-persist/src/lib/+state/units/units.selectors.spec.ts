@@ -13,7 +13,7 @@ xdescribe('Units Selectors', () => {
       id: string,
       unit = '',
       name: string,
-      abbreviations: string[],
+      abbreviations: string,
       unitSystemId: string,
       unitTypeId: string,
       isDefault: boolean,
@@ -40,7 +40,7 @@ xdescribe('Units Selectors', () => {
     });
     storeState = {
       units: {
-        list: createUnits('1', 'PRODUCT-AAA', 'PRODUCT-A', [], '1', '1', false, 1, 1, '1', '1', false, false),
+        list: createUnits('1', 'PRODUCT-AAA', 'PRODUCT-A', '', '1', '1', false, 1, 1, '1', '1', false, false),
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true
