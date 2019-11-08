@@ -29,7 +29,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
-    public navigationService: NavigationService,
+    public navigationService: NavigationService
   ) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
