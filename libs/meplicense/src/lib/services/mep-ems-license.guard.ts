@@ -13,22 +13,11 @@ export class MepEmsLicenseGuard implements CanActivate {
 
   constructor(private appApi: MepLicenseApi, private router: Router) {  
   }
-
-  waitForFlags() : Observable<boolean> {
-    return this.appApi.featureFlagsAcquired$.pipe(
-      watch('wait for flags', 60),
-      filter(acq => acq)
-    )
-  }
-
+ 
   waitForSession(): Observable<boolean> {
     return this.appApi.sessionAcquired$.pipe(
       watch('licensed session', 60),
-      filter(acq => acq),
-      switchMap(  () => {
-        this.appApi.fetchFeatureFlags();
-        return this.waitForFlags();
-      })
+      filter(acq => acq)
     )
   }
 
