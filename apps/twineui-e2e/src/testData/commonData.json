@@ -22,6 +22,7 @@
         "singleCharWithLeadingAndTrailingSpace": " C ",
         "singleCharWithLeadingSpace": " C",
         "singleCharWithTrailingSpace": "C ",
+        "doubleChar": "CC",
         "stringsWithSpacesInBetween": "Cost      Library",
         "acceptedSplCharacters": "-'+!@#$%&*^"
     },

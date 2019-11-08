@@ -1,13 +1,38 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent } from 'ng-mocks';
 import { FinalmasterComponent } from './finalmaster.component';
-import { FinalrentalequipmentComponent } from '../finalrentalequipment/finalrentalequipment.component';
-import { FinalgeneralexpenseComponent } from '../finalgeneralexpense/finalgeneralexpense.component';
-import { FinalsubcontractorComponent } from '../finalsubcontractor/finalsubcontractor.component';
-import { FinallaborComponent } from '../finallabor/finallabor.component';
-import { FinalmaterialComponent } from '../finalmaterial/finalmaterial.component';
-import { CloseoutFacade } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
+import { of, Observable } from 'rxjs';
+import { Component, Input } from '@angular/core';
+
+@Component({ template: '', selector: 'mep-finalmaterial' })
+  class FinalmaterialMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+    @Input() materialPricingModel: MaterialPricingModel;
+  }
+
+@Component({ template: '', selector: 'mep-finallabor' })
+class FinallaborMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() laborPricingModel: LaborPricingModel;
+}
+
+@Component({ template: '', selector: 'mep-finalrentalequipment' })
+class FinalrentalequipmentMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() rentalEquipmentPricingModel: RentalEquipmentPricingModel;
+}
+
+@Component({ template: '', selector: 'mep-finalgeneralexpense' })
+class FinalgeneralexpenseMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() generalExpensePricingModel: GeneralExpensePricingModel;
+}
+
+@Component({ template: '', selector: 'mep-finalsubcontractor' })
+class FinalsubcontractorMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() subContractorsPricingModel: SubContractorsPricingModel;
+}
 
 describe('FinalmasterComponent', () => {
   let component: FinalmasterComponent;
@@ -27,11 +52,11 @@ describe('FinalmasterComponent', () => {
          {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
        ],
       declarations: [ FinalmasterComponent,
-        MockComponent(FinalrentalequipmentComponent),
-        MockComponent(FinalmaterialComponent),
-        MockComponent(FinalgeneralexpenseComponent),
-        MockComponent(FinalsubcontractorComponent),
-        MockComponent(FinallaborComponent)]
+        FinalmaterialMockComponent,
+        FinallaborMockComponent,
+        FinalrentalequipmentMockComponent,
+        FinalgeneralexpenseMockComponent,
+        FinalsubcontractorMockComponent]
     })
     .compileComponents();
   }));

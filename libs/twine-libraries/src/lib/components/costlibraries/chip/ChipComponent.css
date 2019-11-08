@@ -55,3 +55,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.noSelect {
+  /* disabling selection when double-clicking the icon */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
