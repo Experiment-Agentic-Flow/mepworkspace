@@ -1,7 +1,7 @@
-import { License } from './license.reducer';
+import { License } from '@hcworkspace/meplicense';
 import { licenseQuery } from './license.selectors';
-import { FeatureToggleData, initialFeatureData } from '../../license/models/featureToggle-model';
-
+import { FeatureToggleData, initialFeatureData } from '@hcworkspace/mepfeature';
+ 
 describe('License Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   // const getLicenseId = it => it['id'];

@@ -188,7 +188,7 @@ export class SystemlevelTablesComponent implements OnInit {
         if (ltype.elements && ltype.elements.length > 0) {
           let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
             if (selectedWbsTypes && selectedWbsTypes.length > 0) {
-              let wbsType = selectedWbsTypes.find(wt => ! wt.parentWorkBreakDownTypeId); // get top of wbs hierarchy
+              let wbsType = selectedWbsTypes.find(wt => !wt.parentWorkBreakDownTypeId); // get top of wbs hierarchy
 
               if (wbsType) {
                 let element = document.getElementById('wbsType' + wbsType.id);
@@ -234,8 +234,8 @@ export class SystemlevelTablesComponent implements OnInit {
 
   moreClicked(key: string, wbsType: WbsTypeDto) {
     if (key == WbsMoreKeys.statusOnline || key == WbsMoreKeys.statusOffline) {
-        let newValue = key == WbsMoreKeys.statusOnline;
-        this.changeWbsTypeOnlineStatus(wbsType, newValue);
+      let newValue = key == WbsMoreKeys.statusOnline;
+      this.changeWbsTypeOnlineStatus(wbsType, newValue);
     }
 
     if (key == WbsMoreKeys.deleteWbsType) {
@@ -244,19 +244,19 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   changeWbsTypeOnlineStatus(wbsType: WbsTypeDto, newValue: boolean) {
-      const patch = new JsonPatch();
-      patch.replace('isOnline', newValue);
-      
-      this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
-      // deal with success or failure on update
-      this.systemWbsesFacade.getUpdated$.subscribe(result => {
-          // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want 
-          if (result && result.id == wbsType.id) 
-              wbsType.isOnline = newValue;
-      },
+    const patch = new JsonPatch();
+    patch.replace('isOnline', newValue);
+
+    this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
+    // deal with success or failure on update
+    this.systemWbsesFacade.getUpdated$.subscribe(result => {
+      // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want 
+      if (result && result.id == wbsType.id)
+        wbsType.isOnline = newValue;
+    },
       error => {
-          // TODO: handle errors - show snackbar?
-          console.log("Error updating Online: " + error);
+        // TODO: handle errors - show snackbar?
+        console.log("Error updating Online: " + error);
       });
   }
 
@@ -356,6 +356,11 @@ export class SystemlevelTablesComponent implements OnInit {
 
       data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
       data.okText = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText');
+
+      data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      }
 
       this.wbsTypeDeleteConfirmModal.init(data);
       this.wbsTypeDeleteConfirmModal.show();

@@ -13,7 +13,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { FeatureFlagSuccess } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
-import { FeatureToggleData } from '@hcworkspace/persist';
+import { FeatureToggleData } from '@hcworkspace/mepfeature';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
@@ -148,7 +148,7 @@ describe('Auth Effects', () => {
                 emissions.push(x);
             });
 
-            expect(authEffectsSpy).toHaveBeenCalledWith({ mcaaToken: 'PASSED', mcaaLinkDate: '2019-01-01T00:00:00.000Z', mcaaTokenExpired: false }, undefined, true);
+            expect(authEffectsSpy).toHaveBeenCalledWith({ mcaaToken: 'PASSED', mcaaLinkDate: '2019-01-01T07:00:00.000Z', mcaaTokenExpired: false }, undefined, true);
 
         });
 
@@ -248,7 +248,7 @@ describe('Auth Effects', () => {
 
             expect(emissions).toEqual([new SaveMcaaDetails(<any>{
                 mcaaToken: 'PASSED',
-                mcaaLinkDate: '2019-01-01T00:00:00.000Z',
+                mcaaLinkDate: '2019-01-01T07:00:00.000Z',
                 mcaaTokenExpired: false
             })]);
           });
@@ -286,7 +286,7 @@ describe('Auth Effects', () => {
 
             expect(emissions).toEqual([new ExpireMcaaToken(<any>{
                 mcaaToken: 'PASSED',
-                mcaaLinkDate: '2019-01-01T00:00:00.000Z',
+                mcaaLinkDate: '2019-01-01T07:00:00.000Z',
                 mcaaTokenExpired: true
             })]);
           });

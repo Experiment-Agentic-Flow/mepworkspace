@@ -3,7 +3,7 @@
    <div class="subtotal-section">
      <div style="text-align: right">
        <div style="padding-top: 10px">Sub-Total</div>
-       <p *ngIf="subContractorGroup.calculated" style="font-weight: bold" >  {{ subContractorGroup.subtotal | currency }} </p>
+       <p *ngIf="subContractorGroup.calculated" style="font-weight: bold" >  {{ subContractorGroup.subtotal | currency: (currencySymbol$ | async) }} </p>
        <p *ngIf="!subContractorGroup.calculated" style="font-weight: bold">Not Calculated</p>
      </div>
    </div>
@@ -11,27 +11,27 @@
      <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="footer-percentages">
        <div class="footer-percentage">
          <div class="overhead-label">Tax</div>
-         <dx-number-box id="tax" [(value)]="subContractorGroup.tax" format="#0.##%" (change)="onDataChange($event)"
-           [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+         <dx-number-box id="tax" [(value)]="subContractorGroup.tax" format="#0.##%" (onValueChanged)="onDataChange($event)" valueChangeEvent="change"
+          [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
          </dx-number-box>
        </div>
        <div class="footer-percentage">
          <div class="overhead-label">Overhead</div>
-         <dx-number-box id="overhead" [(value)]="subContractorGroup.overhead" format="#0.##%"
-           (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+         <dx-number-box id="overhead" [(value)]="subContractorGroup.overhead" format="#0.##%" (onValueChanged)="onDataChange($event)" valueChangeEvent="change"
+            [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
          </dx-number-box>
        </div>
      </div>
      <div class="footer-percentage">
        <div class="overhead-label">Markup</div>
-       <dx-number-box id="markup" [(value)]="subContractorGroup.markup" format="#0.##%" (change)="onDataChange($event)"
+       <dx-number-box id="markup" [(value)]="subContractorGroup.markup" format="#0.##%" (onValueChanged)="onDataChange($event)" valueChangeEvent="change"
          [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
        </dx-number-box>
      </div>
    </div>
    <div class="total-cost-subgroup">
      <div style="padding-top: 10px">Total Cost</div>
-     <p *ngIf="subContractorGroup.calculated" style="font-weight: bold"> {{ subContractorGroup.total | currency }} </p>
+     <p *ngIf="subContractorGroup.calculated" style="font-weight: bold"> {{ subContractorGroup.total | currency: (currencySymbol$ | async) }} </p>
      <p *ngIf="!subContractorGroup.calculated" style="font-weight: bold">Not Calculated</p>
    </div>
  </div>
