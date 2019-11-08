@@ -7,7 +7,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import {
   DxSelectBoxModule,
   DxTextBoxModule,
-  DxTagBoxModule
+  DxTagBoxModule,
+  DxAutocompleteModule
 } from 'devextreme-angular';
 import {
   ComponentFixture,
@@ -70,7 +71,8 @@ describe('FiltersComponent', () => {
         DxSelectBoxModule,
         HttpClientTestingModule,
         DxTextBoxModule,
-        DxTagBoxModule
+        DxTagBoxModule,
+        DxAutocompleteModule
       ],
       declarations: [FiltersComponent],
       providers: [provideMockStore({ initialState })]

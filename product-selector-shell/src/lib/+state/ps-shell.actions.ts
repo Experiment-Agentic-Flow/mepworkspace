@@ -46,6 +46,14 @@ export const loadDiametersSuccess = createAction(
 );
 
 /**
+ * Load Suggestions Success action
+ */
+export const loadSuggestionsSuccess = createAction(
+  '[Filters] Load suggestions Success',
+  props<{ suggestions: string[] }>()
+);
+
+/**
  * Load Products Success action
  */
 export const loadProductsSuccess = createAction(
@@ -99,4 +107,12 @@ export const foundTrimbleId = createAction(
 export const changeTextSearch = createAction(
   '[Filters] Change text search',
   props<{ newSearchedWord: string }>()
+);
+
+/**
+ * Suggestions action
+ */
+export const suggestionsList = createAction(
+  '[Filters] Suggestions',
+  props<{ suggestions: Array<string> }>()
 );
