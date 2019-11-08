@@ -54,6 +54,9 @@ import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipaddressConfig } from './module-configs/ipaddressConfig';
+import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
+import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
+import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
@@ -64,6 +67,7 @@ import { ipaddressConfig } from './module-configs/ipaddressConfig';
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
+    { provide: MepFeatureApi, useExisting: MepFeatureApiService},
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
@@ -100,6 +104,7 @@ import { ipaddressConfig } from './module-configs/ipaddressConfig';
     EffectsModule.forFeature([LicenseEffects]),
     MepauthenticateModule.forRoot(mepAuthConfig),
     MeplicenseModule.forRoot(mepLicenseConfig),
+    MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
