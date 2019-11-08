@@ -165,7 +165,8 @@ export class WbsRowComponent {
         this.collapseLists.emit(1);
 
         //get the index of this wbstype
-        const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
+        const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );        
+        const wbsType = this._wbstypes[level];
 
         //start with nothing
         this.list = null;
@@ -175,12 +176,12 @@ export class WbsRowComponent {
             let parentWbs = this.wbses[level - 1];
             let parentId = parentWbs.id;
             if (parentId)
-                this.list = this.library.systemWbses.filter( w => w.wbsType && w.wbsType.id == wbsTypeId && w.parent.id == parentId );
+                this.list = wbsType.wbses.filter(w => w.parent.id == parentId);
         }
 
         if (!this.list) {
             //get all wbs items for this type
-            this.list = this.library.systemWbses.filter( w =>w.wbsType &&  w.wbsType.id == wbsTypeId );
+            this.list = wbsType.wbses.filter( w =>w.wbsType &&  w.wbsType.id == wbsTypeId );
         }
 
         //sort the wbs by code, then by name
@@ -243,15 +244,16 @@ export class WbsRowComponent {
             this.droplists[ix] = null;
         }
 
-        let wbsType = this.library.systemWbsTypes.find( w => w.id == wbsTypeId );
+        //let wbsType = this.library.systemWbsTypes.find( w => w.id == wbsTypeId );
         let wbs: WbsVM;
         const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
+        let wbsType = this._wbstypes[level];
 
         //unassigned or assigned wbs
         if (codeandname == this.unassignText) {
             wbs = this.createPlaceHolder(wbsType);
         } else {
-            wbs = this.library.systemWbses.find( w => w.code + " " + w.name == codeandname && w.wbsType && w.wbsType.id == wbsTypeId );
+            wbs = wbsType.wbses.find( w => w.code + " " + w.name == codeandname);
         }
 
         //if no change, we're done
@@ -281,24 +283,34 @@ export class WbsRowComponent {
         }
 
         popwbs = wbs;
-        //find the bottom level wbs to assign on the item
-        for (let wix = level + 1; wix < this.wbses.length; wix++) {
-            let wt = this._wbstypes[wix];
 
-            if (popwbs.id) {
-                //find the first child (as sorted by code and name)
-                let wbses = this.library.systemWbses.filter( w => w.parent && w.parent.id == popwbs.id ).sort(this.compareWbs);
+        let pathToBottom = this.findFirstCompletePath(popwbs);
+        if (pathToBottom) {
+            tempWbses = pathToBottom;
+            popwbs = pathToBottom.last();
+        } else {
+            //find the bottom level wbs to assign on the item
+            for (let wix = level + 1; wix < this.wbses.length; wix++) {
+                let wt = this._wbstypes[wix];
 
-                //if no child wbses exist
-                if (wbses.length == 0)
+                if (popwbs.id) {
+                    //find the first child (as sorted by code and name)
+                    //let wbses = this.library.systemWbses.filter( w => w.parent && w.parent.id == popwbs.id ).sort(this.compareWbs);
+                    let wbses: WbsVM[] = [];
+                    if (wt && wt.wbses)
+                        wbses = wt.wbses.filter(w => w.parent && w.parent.id == popwbs.id).sort(this.compareWbs);
+
+                    //if no child wbses exist
+                    if (wbses.length == 0)
+                        popwbs = this.createPlaceHolder(wt);
+                    else
+                        popwbs = wbses[0];
+                } else {
                     popwbs = this.createPlaceHolder(wt);
-                else
-                    popwbs = wbses[0];
-            } else {
-                popwbs = this.createPlaceHolder(wt);
-            }
+                }
 
-            tempWbses[wix] = popwbs;
+                tempWbses[wix] = popwbs;
+            }
         }
 
         //popwbs now contains the bottom level wbs, which is the one attached to the item that we save
@@ -492,5 +504,41 @@ export class WbsRowComponent {
     ngOnDestroy() {
         if (this.itemUpdateSub)
           this.itemUpdateSub.unsubscribe();
+    }
+
+
+    findFirstCompletePath(wbsStart: WbsVM): WbsVM[] {
+        let results: WbsVM[] = [];
+    
+        if (this.findFirstLower(wbsStart, results)) {
+            results.reverse();
+            return results;
+        }
+    
+        return undefined;
+    }
+    
+    private findFirstLower(wbs: WbsVM, results: WbsVM[]): boolean {
+      let index = this._wbstypes.indexOf(wbs.wbsType);  
+      
+      // is this the bottom?
+      if (index+1 === this._wbstypes.length) {
+          results.push(wbs);
+          return true;
+      }
+      
+      let wbses = this._wbstypes[index+1].wbses.filter(w => w.parent && w.parent.id == wbs.id).sort(this.compareWbs);
+      if (wbses.length === 0)
+          return false;
+
+      for (let ix = 0; ix < wbses.length; ++ix) {
+          let found = this.findFirstLower(wbses[ix], results);
+          if (found) {
+              results.push(wbs);
+              return true;
+          }
+      }
+
+      return false;
     }
 }
