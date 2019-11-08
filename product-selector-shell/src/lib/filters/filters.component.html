@@ -1,13 +1,23 @@
 <div class="dx-fieldset filters-container">
   <div class="dx-field">
-    <div class="filter-label">{{ 'search' | translate }}</div>
+    <div class="filter-label">
+      {{ (isPumpSelector ? 'searchPumps' : 'searchValves') | translate }}
+    </div>
     <div>
-      <dx-text-box
+      <dx-autocomplete
         placeholder="{{ 'search' | translate }}"
+        [dataSource]="suggestionsList"
         valueChangeEvent="keyup"
         (onValueChanged)="onSearch($event)"
         showClearButton="true"
-      ></dx-text-box>
+      >
+      </dx-autocomplete>
+      <!-- <dx-text-box
+      placeholder="{{ 'search' | translate }}"
+      valueChangeEvent="keyup"
+      (onValueChanged)="onSearch($event)"
+      showClearButton="true"
+    ></dx-text-box> -->
     </div>
   </div>
   <div class="dx-field">
