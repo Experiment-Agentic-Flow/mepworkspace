@@ -394,7 +394,9 @@ export class WBSCreationWizard {
     //Method to name the WBS
     nameTheWBS(): any {
         browser.sleep(1000);
-        this.wbsNameInputText.click();
+        this.wbsNameInputText.click().then(() => {
+            browser.sleep(2000);
+        })
         common.clearTextFieldAndInputText(this.wbsNameInputText, common.fnRandomChar());
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
             this.wbsNameInputText.getAttribute("ng-reflect-model").then((text) => {
