@@ -17,12 +17,8 @@ import { takeWhile, map, withLatestFrom, switchMap } from 'rxjs/operators';
 import { combineLatest, Observable, of } from 'rxjs';
 
 import {
-  ToolsService,
-  COMMAND,
   EstimatesFacade,
   TakeoffPartView,
-  CanvasCommand,
-  CanvasCommandRequest,
   PicklistsFacade,
   FlatSystemsView,
   AuditTrailRecord,
@@ -40,6 +36,8 @@ import { watch } from 'rxjs-watcher';
 
 // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
+import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -122,7 +120,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   constructor(
     private estimatesService: EstimatesFacade,
-    private toolsService: ToolsService,
     public contentDataService: ContentDataService,
     private contentDataFacade: ContentDataFacade,
     private logsFacade: LogsFacade,
@@ -305,7 +302,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.contentDataService.setSearchItemStatus(true);
 
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
-    
+
     if(itemName && itemName.length > 0) {
       this.contentDataFacade.setIsSearchingStatus(true);
       this.contentDataService.showGridSpinner(true);
@@ -468,8 +465,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onInitNewRow(event) {
-    event.data.id = this.toolsService.newGuid();
-    event.data.takeoffId = this.toolsService.newGuid();
+    event.data.id = Guid.create().toString();
+    event.data.takeoffId = Guid.create().toString();
     event.data.version = 1;
     this.addRowInit = true;
     event.data.quantity = 0;

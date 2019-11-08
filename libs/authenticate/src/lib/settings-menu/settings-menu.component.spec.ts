@@ -45,11 +45,11 @@ describe('SettingsMenuComponent', () => {
       get userName$() { return of(null); },
       logout() { }
     };
- 
+
     const customerFacadeStub = {
       get selectedCustomer$() { return of(null); }
     };
-   
+
     storeState = {
       auth: <any>{
         accessToken: '',
@@ -124,7 +124,7 @@ describe('SettingsMenuComponent', () => {
       fixture.detectChanges();
 
       component.addMcaaToken();
-      
+
       expect(routerSpy).toHaveBeenCalledWith(['/mcaaauthentication'])
     });
 
@@ -135,57 +135,57 @@ describe('SettingsMenuComponent', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
       component.popupVisible = true;
- 
+
       fixture.detectChanges();
       component.addMcaaToken();
-      
+
       expect(component.popupVisible).toEqual(false);
     });
-        
+
     it('should display "Add MCAA Token" when no MCAA token is set', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
         component = fixture.componentInstance;
-        
+
       component.mcaaToken$ = new BehaviorSubject<string>(undefined);
         fixture.detectChanges();
-        
+
         const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
       expect(mcaaTokenButton.innerHTML).toContain('Add MCAA Token');
     });
-        
+
     it('should display "Update MCAA Token" when an MCAA token is set', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
         component = fixture.componentInstance;
-        
+
       component.mcaaToken$ = new BehaviorSubject<string>("test-token");
         fixture.detectChanges();
-        
+
         const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
       expect(mcaaTokenButton.innerHTML).toContain('Update MCAA Token');
     });
-        
+
     it('should display linked date when an MCAA token has not expired', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
-        
+
       component.mcaaToken$ = new BehaviorSubject<string>('test-token');
       component.mcaaLinkDate$ = new BehaviorSubject<Date>(new Date('2019-12-31'));
       component.mcaaExpired$ = new BehaviorSubject<boolean>(false);
       fixture.detectChanges();
-        
+
       const mcaaLinkDateLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-link-date']");
       expect(mcaaLinkDateLabel.innerHTML).toContain('Linked 12/31/19');
     });
-        
+
     it('should display linked date when an MCAA token has expired', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
-        
+
       component.mcaaToken$ = new BehaviorSubject<string>('test-token');
       component.mcaaLinkDate$ = new BehaviorSubject<Date>(new Date('2018-01-01'));
       component.mcaaExpired$ = new BehaviorSubject<boolean>(true);
       fixture.detectChanges();
-        
+
       const mcaaLinkDateLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-link-date']");
       expect(mcaaLinkDateLabel.innerHTML).toContain('Key expired');
     });
