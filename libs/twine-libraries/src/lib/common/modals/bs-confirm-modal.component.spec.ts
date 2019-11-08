@@ -45,7 +45,6 @@ describe(BsConfirmModalComponent.name, () => {
         fixture.detectChanges();
         expect(document.activeElement.id).toBe(`logic-${component.id}`);
         expect(component.okDisabled).toBeTruthy();
-        expect(component.focused).toBeTruthy();
 
         const helper = new TestHelper(fixture.debugElement);
         helper.mustHaveIds([component.id, `title-${component.id}`, `paragraphs-${component.id}`, `label-${component.id}`, `name-text-${component.id}`, `buttons-${component.id}`]);

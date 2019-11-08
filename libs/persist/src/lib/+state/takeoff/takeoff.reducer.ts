@@ -1,7 +1,7 @@
 import { TakeoffAction, TakeoffActionTypes, SaveTakeoff } from './takeoff.actions';
 import { TakeoffViewModel, TakeoffDataModel } from './models/takeoff-model';
-import { CanvasCommand } from './models/canvasCommand';
-import { AuditTrailRecord, CanvasObject } from './interfaces/canvasObjects';
+import { AuditTrailRecord } from './interfaces/takeoffObjects';
+import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
 
 
 /**

@@ -1,4 +1,4 @@
- <div class="row" *ngIf="selectedItemsCount$ | async as count">
+ <div class="row apply-discount" *ngIf="selectedItemsCount$ | async as count">
   <div class="col text-left" style="padding-top: 2px">
       <span class="font-weight-bold">{{count}} item(s) selected</span> (<a [routerLink]="" (click)="deselectAllSelectedItems($event)">deselect all</a>):
       <button
