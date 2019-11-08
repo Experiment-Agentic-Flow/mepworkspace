@@ -52,6 +52,8 @@ import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { MepLicenseApi, MeplicenseModule } from '@hcworkspace/meplicense';
 import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
+import { IpaddressModule } from '@hcworkspace/ipaddress';
+import { ipaddressConfig } from './module-configs/ipaddressConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
@@ -93,7 +95,8 @@ import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
     PersistModule.forRoot(persistConfig),
     AuthenticateModule.forRoot(authConfig),
     ContentDataModule,
-    StoreModule.forRoot (reducers, {metaReducers} ),
+    IpaddressModule.forRoot(ipaddressConfig),
+    StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('customer', customerReducer, {initialState: initialStateCust}),
     EffectsModule.forFeature([CustomerEffects]),
