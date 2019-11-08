@@ -7,7 +7,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HttpClient } from '@angular/common/http';
 import { hot, cold } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { DataAccessMSDSServiceMocks } from './data-access-msds.service.mocks';
 import { EType } from '../enums/eType';
 
@@ -371,4 +371,21 @@ describe('DataAccessMsdsService', () => {
     .it('getNoPropertyValue', (type, expectedResult) => {
       expect((service as any).getNoPropertyValue(type)).toEqual(expectedResult);
     });
+
+  using
+    .cases(['', EMPTY, 0], ['Be', of(['Belimo']), 1])
+    .it(
+      'getSuggestionsList',
+      (searchedWord, suggestionsList, numberOfCalls) => {
+        spyOn((service as any).httpClient, 'get').and.returnValue(
+          suggestionsList
+        );
+        const result = service.getSuggestionsList(searchedWord);
+
+        expect((service as any).httpClient.get).toHaveBeenCalledTimes(
+          numberOfCalls
+        );
+        expect(result).toEqual(suggestionsList);
+      }
+    );
 });

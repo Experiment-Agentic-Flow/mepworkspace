@@ -359,6 +359,17 @@ export class DataAccessMsdsService {
     return this.getBatchData(url);
   }
 
+  /**
+   * Gets suggestions list from MepSchemaDataService
+   */
+  getSuggestionsList(searchedWord: string): Observable<any> {
+    if (searchedWord && searchedWord.length > 0) {
+      const url = `${this.baseUrl}ComponentCollections/suggestions?phrase=${searchedWord}`;
+      return this.httpClient.get(url);
+    }
+    return EMPTY;
+  }
+
   // -----------------------------valve-----------------------------------------------
 
   /**
