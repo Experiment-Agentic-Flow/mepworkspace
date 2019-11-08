@@ -82,6 +82,7 @@ export interface FiltersState {
   categories: string[];
   manufacturers: Manufacturer[];
   diameters: number[];
+  suggestions: string[];
 
   selectedCategory: string;
   selectedManufacturers: string[]; // IDs
@@ -98,6 +99,7 @@ export const initialFiltersState: FiltersState = {
   categories: [],
   manufacturers: [],
   diameters: [],
+  suggestions: [],
 
   selectedCategory: null,
   selectedManufacturers: null,
@@ -131,6 +133,13 @@ const filtersReducer = createReducer(
     (state, { diameters }): FiltersState => ({
       ...state,
       diameters: diameters ? diameters : []
+    })
+  ),
+  on(
+    PSActions.loadSuggestionsSuccess,
+    (state, { suggestions }): FiltersState => ({
+      ...state,
+      suggestions: suggestions ? suggestions : []
     })
   ),
   on(
@@ -212,6 +221,14 @@ export const getFilters = createSelector(
 export const getDiameters = createSelector(
   getFiltersState,
   (state: FiltersState) => state.diameters
+);
+
+/**
+ * suggestions selector
+ */
+export const getSuggestions = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.suggestions
 );
 
 // -----------------------------------------PRODUCTS------------------------------------

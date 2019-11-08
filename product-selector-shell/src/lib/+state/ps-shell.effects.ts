@@ -98,6 +98,25 @@ export class PSEffects {
   );
 
   /**
+   * Load suggestions$ of pseffects
+   */
+  loadSuggestions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeTextSearch),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.dataService.getSuggestionsList(store.searchedWord).pipe(
+          map(suggestionsQueryResult =>
+            actions.loadSuggestionsSuccess({
+              suggestions: suggestionsQueryResult
+            })
+          )
+        )
+      )
+    )
+  );
+
+  /**
    * DeselectProduct$ of pseffects
    */
   deselectProduct$ = createEffect(() =>
