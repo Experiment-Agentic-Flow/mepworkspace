@@ -1,7 +1,8 @@
 import { TestBed, inject } from '@angular/core/testing';
 
 import { SettingsService } from './settings.service';
-import { KEY_BINDING_ACTION } from '@hcworkspace/persist';
+import { KEY_BINDING_ACTION } from '@hcworkspace/canvas';
+
 
 describe('SettingsService', () => {
   beforeEach(() => {

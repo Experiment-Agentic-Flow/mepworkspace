@@ -84,16 +84,15 @@
   </div>
 
   <dx-popup [width]="670" [height]="536" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false"
-  [closeOnOutsideClick]="false" [showCloseButton]="false" [visible]="showManageDrawings$ | async"
-  (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
-  <div *dxTemplate="let data of 'content'">
+    [closeOnOutsideClick]="false" [showCloseButton]="false" [visible]="showManageDrawings$ | async"
+    (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
+    <div *dxTemplate="let data of 'content'">
 
-    <mep-manage-drawings *ngIf="showManageDrawings$ | async" (onSave)="savePhysicalDrawings($event)"
-      (onClose)="closePhysicalDrawings()">
-    </mep-manage-drawings>
+      <mep-manage-drawings *ngIf="showManageDrawings$ | async" (onSave)="savePhysicalDrawings($event)"
+        (onClose)="closePhysicalDrawings()">
+      </mep-manage-drawings>
 
-  </div>
-
-</dx-popup>
+    </div>
+  </dx-popup>
 
 </feature-toggle-provider>

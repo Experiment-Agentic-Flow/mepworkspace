@@ -12,20 +12,20 @@ import { NxModule } from '@nrwl/nx';
 import { LicenseEffects } from './license.effects';
 import { LicenseFacade } from './license.facade';
 
-
+import { License } from '@hcworkspace/meplicense';
 import { LicenseLoaded } from './license.actions';
 import {
   LicenseState,
-  License,
   initialStateLicense,
   licenseReducer,
 } from './license.reducer';
-import { RestLicenseService } from '../../license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/meplicense';
 import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { licenseQuery } from './license.selectors';
-import { FeatureToggleData } from '../../license/models/featureToggle-model';
+import { FeatureToggleData, RestFeatureService } from '@hcworkspace/mepfeature';
+ 
 
 interface TestSchema {
   license: LicenseState;
@@ -35,12 +35,20 @@ describe('LicenseFacade', () => {
   let facade: LicenseFacade;
   let store: Store<TestSchema>;
   let createLicense;
-
+  
   const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getLicense']);
   mockRestLicenseService.getLicense.and.returnValue( of( {} ));
 
   const mockRestEstimateService = jasmine.createSpyObj('RestEstimateService', ['getEstimates']);
   mockRestEstimateService.getEstimates.and.returnValue( of ( {}));
+
+  const mockRestFeatureService = jasmine.createSpyObj('RestFeatureService', ['requestFeatureFlags']);
+  mockRestFeatureService.requestFeatureFlags.and.returnValue(of({ priceSummary: true,
+    indirectLabor: true,
+    breakdownFactor: true,
+    truEst_UKLicense: true,
+    truEst_Drawings_PhysicalDrawingList: true,
+    truEst_MCAA_Labor: true }));
 
   beforeEach(() => {
 
@@ -75,6 +83,7 @@ describe('LicenseFacade', () => {
           LicenseFacade,
           {provide: RestLicenseService, useValue: mockRestLicenseService},
           {provide: RestEstimateService, useValue: mockRestEstimateService},
+          { provide: RestFeatureService, useValue: mockRestFeatureService },
           { provide: LogsFacade, useFactory: () => logsFacade },
           
 
