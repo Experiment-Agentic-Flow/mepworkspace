@@ -19,7 +19,7 @@ import { LocalizationManager } from "../../../common/localization/LocalizationMa
 })
 export class WbsRowComponent {
 
-    @Input() library: LibraryDataVM;
+    //@Input() library: LibraryDataVM;
     @Input() wbsType: WbsTypeVM;
     @Input() item: ItemVM;
     @Output() collapseLists = new EventEmitter<any>();
@@ -450,8 +450,17 @@ export class WbsRowComponent {
         }
     }
 
+    /*
     private findWbsTypeChild(wbsTypeCode: string) : WbsTypeVM {
         return this.library.systemWbsTypes.find( w => w.parent && w.parent.code == wbsTypeCode);
+    }
+    */
+
+    private setUpWbsTypes() {
+        if (this.wbsType.wbsHierarchy)
+            this._wbstypes = this.wbsType.wbsHierarchy.wbsTypes;
+        else
+            this._wbstypes = [this.wbsType];
     }
 
     //get the wbstypes and wbses for this.wbsType
@@ -459,12 +468,15 @@ export class WbsRowComponent {
     private getWbses() : WbsVM[] {
         if (! this._wbses && this.wbsType) {
             //get wbstype hierarchy
+            /*
             this._wbstypes = [];
             let wbsType = this.wbsType;  //start with the one we were given, which is the top level of the hierarchy, such as "CSI"
             while (wbsType) {
                 this._wbstypes.push(wbsType);
                 wbsType = this.findWbsTypeChild(wbsType.code);
             }
+            */
+           this.setUpWbsTypes();
 
             //get item wbses
             this._wbses = [];
@@ -475,8 +487,11 @@ export class WbsRowComponent {
                     this._wbses.push(itemWbs);
                     itemWbs = itemWbs.parent;
                 }
+
+                this._wbses.reverse();
             } else {
                 //create placeholders for unassigned wbs
+                /*
                 let itemWbsType = bottomType;
                 while (itemWbsType) {
                     let placeholder = this.createPlaceHolder(itemWbsType);
@@ -485,13 +500,17 @@ export class WbsRowComponent {
                     if (this._wbstypes.length > 1 && itemWbsType && ! itemWbsType.parent) //don't output the top type of hierarchical wbstypes e.g. "CSI"
                         break;
                 }
+                */
+                this._wbstypes.forEach(wt => this._wbses.push(this.createPlaceHolder(wt)));
             }
 
+            /*
             this._wbses = this._wbses.reverse();
             //for hierarchical wbs, remove the top level e.g. "CSI"
             if (this._wbstypes.length > 1) {
                 this._wbstypes.splice(0, 1);
             }
+            */
         }
 
         return this._wbses;
