@@ -96,7 +96,7 @@ export class FiltersComponent implements OnInit {
    * Selects category
    */
   selectCategory(event: any) {
-    if (event.value !== event.previousValue) {
+    if (event.value !== event.previousValue && event.previousValue !== undefined) {
       this.currentCategory = event.value;
       this.currentManufacturers = null;
       this.currentDiameter = null;
@@ -112,7 +112,7 @@ export class FiltersComponent implements OnInit {
    * Selects manufacturers
    */
   selectManufacturers(event: any) {
-    if (event.value !== event.previousValue) {
+    if (event.value !== event.previousValue && event.previousValue !== undefined) {
       this.currentManufacturers = event.value;
       this.currentDiameter = null;
       this.filtersStore.dispatch(
@@ -127,11 +127,10 @@ export class FiltersComponent implements OnInit {
    * Selects diameter
    */
   selectDiameter(event: any) {
-    if (
-      !!event.previousValue &&
+    if (event.previousValue === undefined || (!!event.previousValue &&
       !!event.value &&
       event.value.value === event.previousValue.value
-    ) {
+    )) {
       return;
     }
     this.currentDiameter = event.value;
