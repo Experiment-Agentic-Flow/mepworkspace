@@ -20,7 +20,7 @@ import {
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { using } from 'jasmine-test-cases';
+import { PropertyPipe } from '../product-details/product-property.pipe';
 
 describe('ProductSelectorShellComponent', () => {
   let component: ProductSelectorShellComponent;
@@ -43,7 +43,8 @@ describe('ProductSelectorShellComponent', () => {
         ProductSelectorShellComponent,
         FiltersComponent,
         ProductDetailsComponent,
-        ProductListComponent
+        ProductListComponent,
+        PropertyPipe
       ],
       imports: [
         SharedButtonsModule,
