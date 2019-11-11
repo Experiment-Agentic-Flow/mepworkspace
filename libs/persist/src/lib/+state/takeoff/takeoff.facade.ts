@@ -6,10 +6,10 @@ import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
 import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, RunStarted, RunEnded, RunCancelled } from './takeoff.actions';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
-import { CanvasCommand } from './models/canvasCommand';
 import { TakeoffViewModel } from './models/takeoff-model'
 import { BehaviorSubject, Observable } from 'rxjs';
 import { DateutilsService } from '@hcworkspace/utils-common';
+import { CanvasCommand } from '@hcworkspace/canvas';
 
 @Injectable({
   providedIn: 'root'
