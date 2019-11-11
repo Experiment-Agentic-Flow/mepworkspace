@@ -448,11 +448,11 @@
 
               <!-- Column Header Templates -->
               <div *dxTemplate="let cell of 'unitPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-                Price ({{ currencyCode }})
+                Price ({{ currencyCode$ | async }})
               </div>
 
               <div *dxTemplate="let cell of 'priceTotalHeader'" [attr.data-test-header]="cell.column.dataField">
-                Total Price ({{ currencyCode }})
+                Total Price ({{ currencyCode$ | async }})
               </div>
 
               <div *dxTemplate="let cell of 'unitLaborHeader'" [attr.data-test-header]="cell.column.dataField">
