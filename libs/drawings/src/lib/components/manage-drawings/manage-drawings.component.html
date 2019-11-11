@@ -1,6 +1,6 @@
 <div class="drawings-list" data-test="manage-drawings">
   <div>
-    <dx-button id="btnAddDrawing" data-test="add-drawing" template="buttonTemplate" (onClick)="addDrawing($event)">
+    <dx-button id="btnAddDrawing" data-test="add-drawing" template="buttonTemplate" (onClick)="addDrawing();$event.stopPropagation;">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
         <i class="ticons ticons-add_circle_outline" style="font-size: 20px; display: block;"></i>Add a Drawing
       </div>
@@ -35,7 +35,7 @@
         [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'trashTemplate'">
           <div class="drawing-icons">
-            <i class="ticons ticons-trash_outline"
+            <i class="ticons ticons-trash_outline" id="delete-drawing-{{data.rowIndex}}"
               title="Delete Drawing" (click)="deleteRow(data, $event)">
             </i>
           </div>
