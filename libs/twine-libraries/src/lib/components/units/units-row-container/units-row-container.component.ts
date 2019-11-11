@@ -42,6 +42,14 @@ export class UnitsRowContainerComponent implements OnInit {
   @Input('unitTypes') set setUnitTypes(values: UnitTypeVM[]) {
     if (values) {
       this.unitTypes = values;
+
+      this.localUnitTypes = this.unitTypes.map(ut => {
+        let item = new BsBaseItem(ut.typeName);
+        item.key = ut.id;
+        item.text = ut.typeName;
+        item.icon = ut.iconName;
+        return item;
+      });
       this.loadLocalUnitSystems();
     }
   }
@@ -49,13 +57,15 @@ export class UnitsRowContainerComponent implements OnInit {
     if (values) {
       this.unitSystems = values;
 
-      this.localUnitSystems = this.unitSystems.map(us => {
-        let item = new BsBaseItem(us.systemName);
-        item.key = us.id;
-        item.visible = true;
-        item.disabled = false;
-        return item;
-      });
+      this.localUnitSystems = this.unitSystems
+        .map(us => {
+          let item = new BsBaseItem(us.systemName);
+          item.key = us.id;
+          item.visible = true;
+          item.disabled = false;
+          return item;
+        })
+        .sort((us1, us2) => us2.text.toLocaleLowerCase().localeCompare(us1.text.toLocaleLowerCase()));
 
       let us = this.unitSystems.find(us => us.systemName.toLocaleLowerCase() === 'none');
 
@@ -85,6 +95,7 @@ export class UnitsRowContainerComponent implements OnInit {
   isExpand: boolean = true;
   noneUnitSystemId: string;
   localUnitSystems: BsBaseItem[] = [];
+  localUnitTypes: BsBaseItem[] = [];
 
   constructor(private unitsFacade: UnitsFacade) {}
 
@@ -145,16 +156,16 @@ export class UnitsRowContainerComponent implements OnInit {
   applyChanges(unit: EditingUnitRow) {
     let patch = new JsonPatch();
 
-    if (unit.unitLogic.dirty) {
+    if (unit.unitLogic.hasChanges) {
       patch.replace('unit', unit.unitText);
     }
 
-    if (unit.nameLogic.dirty) {
+    if (unit.nameLogic.hasChanges) {
       patch.replace('name', unit.name);
     }
 
-    if (unit.aliasesLogic.dirty) {
-      patch.replace('abbreviations', EditingUnitRow.splitAlias(unit.aliases));
+    if (unit.aliasesLogic.hasChanges) {
+      patch.replace('abbreviations', unit.aliases);
     }
 
     if (unit.unitTypeId !== unit.unit.unitTypeId) {
@@ -182,12 +193,6 @@ export class UnitsRowContainerComponent implements OnInit {
     }
 
     if (patch.items.length > 0) {
-      if (unit.aliasesLogic.dirty) {
-        patch.replace('abbreviations', []);
-        this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
-        patch = new JsonPatch();
-        patch.replace('abbreviations', EditingUnitRow.splitAlias(unit.aliases));
-      }
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
     }
   }
@@ -238,6 +243,10 @@ export class UnitsRowContainerComponent implements OnInit {
     this.units.unitLogic.setValueDirect(this.units.unitText);
     this.units.sourceUnitLogic.setValueDirect(this.units.unitText);
 
+    if (this.units.unitLogic.dirty) {
+      this.units.sourceUnitLogic.setValueDirect(this.units.unitLogic.value);
+    }
+
     if (!this.units.unitLogic.hasValue) {
       this.units.unitLogic.setValueDirect(this.units.unitLogic.value != null ? this.units.unitLogic.value.trim() : '');
       this.units.unitLogic.errorCode = 'FieldDataError_FieldIsRequired';
@@ -285,18 +294,7 @@ export class UnitsRowContainerComponent implements OnInit {
     }
 
     if (this.units.aliasesLogic.hasValue && this.units.aliasesLogic.hasChanges) {
-      let aliasesList = [
-        ...new Set(
-          this.units.aliases
-            .split(',')
-            .map(e => {
-              e = e.trim();
-              return e;
-            })
-            .filter(e => e)
-        )
-      ];
-      let duplicateAliases: string[] = [];
+      let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.units.aliases).filter(e => e.trim()))];
 
       if (!this.units.aliasesLogic.hasError) {
         aliasesList = aliasesList.map(alias => {
@@ -319,8 +317,7 @@ export class UnitsRowContainerComponent implements OnInit {
         });
       }
 
-      aliasesList = aliasesList.map(x => x.replace(' ', ''));
-      let aliases = aliasesList.join(', ');
+      let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
 
       if (this.units.aliasesLogic.value !== aliases) {
         this.units.aliasesLogic.setValueDirect(aliases);
@@ -374,6 +371,7 @@ export class UnitsRowContainerComponent implements OnInit {
 
   onChangeType(unitTypeId: string) {
     this.units.unitTypeId = unitTypeId;
+    this.units.defaultConversionUnitID = this.units.targetUnitID = undefined;
     this.loadLocalUnitSystems();
     let localUnitSystems = this.localUnitSystems.filter(lus => lus.visible);
     if (localUnitSystems && localUnitSystems.length > 0) {
@@ -386,20 +384,12 @@ export class UnitsRowContainerComponent implements OnInit {
 
   onChangeSystem(unitSystemId: string, saveChanges: boolean = true) {
     this.units.unitSystemId = unitSystemId;
-    this.units.defaultConversionUnitID = this.units.targetUnitID = undefined;
+    this.units.defaultConversionUnitID = undefined;
 
     if (saveChanges) {
       this.saveChanges();
     }
   }
-
-  // get getTypeIcon(): string[] {
-  //   let fontIcon: string[] = [];
-  //   this.types.forEach(tf => {
-  //     fontIcon.push(tf.fontIcon);
-  //   });
-  //   return fontIcon;
-  // }
 
   showDeleteConfirmModal() {
     if (this.unitDeleteConfirmModal) {
@@ -416,6 +406,11 @@ export class UnitsRowContainerComponent implements OnInit {
 
       data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
       data.okText = LocalizationManager.getElementText('UnitsComponent_DeleteConfirmModal_ConfirmText');
+
+      data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      }
 
       this.unitDeleteConfirmModal.init(data);
       this.unitDeleteConfirmModal.show();
