@@ -24,9 +24,10 @@ import { UserResolverService } from './services/user-resolver.service';
 import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { MepFeatureGuard } from '@hcworkspace/mepfeature';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard],
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService

@@ -64,23 +64,13 @@ describe('MepEmsLicenseGuard', () => {
     expect(guard).toBeTruthy();
   }));
 
-  it('should wait for flags', async () => {
-    const testFacade = TestBed.get(MepLicenseApi);
-    spyOnProperty(testFacade, 'featureFlagsAcquired$').and.returnValue( hot('ek', {e: false, k: true})  );
-
-    const expected$ = hot('-d', { d: true });
-    expect(gguard.waitForFlags()).toBeObservable(expected$);
-  });
-
+  
   it('should wait for session', async () => {
     const testFacade = TestBed.get(MepLicenseApi);
 
     spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('ek', {e: false, k: true}) );
-    spyOn(testFacade, 'fetchFeatureFlags').and.callFake( () => {});
-    
+   
     const expected$ = hot('-d', { d: true });
-
-    spyOn(gguard, 'waitForFlags').and.returnValue( expected$ );
 
     expect(gguard.waitForSession()).toBeObservable(expected$);
   } );
