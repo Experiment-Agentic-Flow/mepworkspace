@@ -17,6 +17,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number;
+  isValid = true;
 
   public dataSource$: Observable<PhysicalDrawing[]>;
   public showBusy$: BehaviorSubject<boolean>;
@@ -77,26 +78,50 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   onRowValidating(e) {
+    this.isValid = true;
     const allDrawings: PhysicalDrawing[] = this.localPhysicalDrawings$.value;
-    const otherDrawings = allDrawings.filter(d => d.id !== e.oldData.id);
-    const thisDrawing = { id: e.key, name: e.oldData.name, code: e.oldData.code };
+    let thisDrawing: PhysicalDrawing;
+    let otherDrawings: PhysicalDrawing[];
+    if (e.oldData !== null) {
+      otherDrawings = allDrawings.filter(d => d.id !== e.oldData.id);
+      thisDrawing = { id: e.key, name: e.oldData.name, code: e.oldData.code };
+    }
+    else {
+      thisDrawing = { id: e.key, name: undefined, code: undefined };
+    }
 
     // Editing an existing row (e.newData will only contain the newly edited cell)
     if (e.newData.name !== undefined) {
       thisDrawing.name = e.newData.name;
     }
+
     if (e.newData.code !== undefined) {
       thisDrawing.code = e.newData.code;
     }
 
-    e.isValid = !otherDrawings.find(d => d.name === thisDrawing.name && d.code === thisDrawing.code);
+    if (thisDrawing.name.trim() === '') {
+      e.isValid = false;
+      e.newData.name = '';
+    } else {
+      e.isValid = !otherDrawings.find(d => d.name === thisDrawing.name && d.code === thisDrawing.code);
+      if (!e.isValid) {
+        e.errorText = 'This Drawing Name & Code have already been used';
+      }
+    }
 
     if (!e.isValid) {
-      e.errorText = 'This Name & Code has already been used';
+      this.isValid = false;
+      // Workaround because sometimes the datagrid sometimes does not display the error message if it is on the last row of the grid
+      let erRow = e.element.querySelector(".dx-invalid-message");
+      if (erRow) {
+        e.component.getScrollable().scrollToElement(erRow);
+      }
     }
   }
 
-  addDrawing() {
+  addDrawing(event) {
+    event.stopPropagation();
+
     const newRowId = Guid.create().toString();
     this.newDrawingIds.push(newRowId);
 
@@ -107,15 +132,19 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.added = true;
   }
 
-  async save() {
+  async save(event) {
+    this.isValid = true;
+
     // Commit the current cell edit
     this.dataGrid.instance.saveEditData().then(async () => {
-      // Before saving, perform extra check that the deleted drawings aren't used
-      if (!await this.anyDeletedDrawingsInUse()) {
-        this.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => {
-          this.onSave.emit(this.localPhysicalDrawings$.value);
-          this.onClose.emit();
-        });
+      if (this.isValid) {
+        // Before saving, perform extra check that the deleted drawings aren't used
+        if (!await this.anyDeletedDrawingsInUse()) {
+          this.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => {
+            this.onSave.emit(this.localPhysicalDrawings$.value);
+            this.onClose.emit();
+          });
+        }
       }
     });
   }
@@ -124,7 +153,9 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.onClose.emit();
   }
 
-  async deleteRow(data) {
+  async deleteRow(data, event) {
+    event.stopPropagation();
+
     const rowIndex = data.row.rowIndex;
     const drawing: PhysicalDrawing = this.localPhysicalDrawings$.value[rowIndex];
     if (!await this.checkIfDrawingInUse(drawing, false)) {

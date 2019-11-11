@@ -1,6 +1,6 @@
 <div class="drawings-list" data-test="manage-drawings">
   <div>
-    <dx-button id="btnAddDrawing" data-test="add-drawing" template="buttonTemplate" (onClick)="addDrawing();$event.stopPropagation;">
+    <dx-button id="btnAddDrawing" data-test="add-drawing" template="buttonTemplate" (onClick)="addDrawing($event)">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
         <i class="ticons ticons-add_circle_outline" style="font-size: 20px; display: block;"></i>Add a Drawing
       </div>
@@ -23,7 +23,7 @@
       <!-- Column Definitions -->
       <dxi-column dataField="name" headerCellTemplate="drawingNameHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [width]="300">
-        <dxi-validation-rule type="required" message="Name is required"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="Drawing Name is required"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="code" headerCellTemplate="drawingCodeHeader" cellTemplate="defaultCell"
@@ -35,8 +35,8 @@
         [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'trashTemplate'">
           <div class="drawing-icons">
-            <i class="ticons ticons-trash_outline" id="deleteDrawingImage"
-              title="Delete Drawing" (click)="$event.stopPropagation(); deleteRow(data)">
+            <i class="ticons ticons-trash_outline"
+              title="Delete Drawing" (click)="deleteRow(data, $event)">
             </i>
           </div>
         </div>
