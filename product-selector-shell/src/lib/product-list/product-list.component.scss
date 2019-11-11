@@ -1,9 +1,6 @@
 @import '../../../../../shared/styles/colors.scss';
-.list-height {
-  height: auto !important;
-}
 .dx-fieldset {
-  height: 100%;
+  height: auto;
   align-items: stretch;
   display: flex;
   flex-direction: column;
