@@ -26,22 +26,22 @@
   "diameters": "Diameters",
   "noResults": "No results",
 
-  "available valves": "Available valves",
-  "available pumps": "Available pumps",
+  "availableValves": "Available valves",
+  "availablePumps": "Available pumps",
 
-  "selected valve": "Selected valve",
-  "selected pump": "Selected pump",
+  "selectedValve": "Selected valve",
+  "selectedPump": "Selected pump",
 
   "type": "Type",
   "manufacturer": "Manufacturer",
-  "article number": "Article number",
+  "articleNumber": "Article number",
   "gtin": "GTIN",
-  "pressure stage": "Pressure stage",
-  "temperature range": "Temperature range",
-  "mdp at": "M.D.P. at",
+  "pressureStage": "Pressure stage",
+  "temperatureRange": "Temperature range",
+  "mdpAt": "M.D.P. at",
 
-  "select valve to preview": "Select a valve to preview",
-  "select pump to preview": "Select a pump to preview",
+  "selectValveToPreview": "Select a valve to preview",
+  "selectPumpToPreview": "Select a pump to preview",
 
   "noValvesFound": "No valves found",
   "noPumpsFound": "No pumps found"
