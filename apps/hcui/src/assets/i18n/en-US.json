@@ -71,7 +71,7 @@
       "updatePricingInEstimate": "Would you like to update the pricing in this estimate?",
       "updateAvailable": "Update Available:",
       "upToDate": "Prices are up to date.",
-      "updateFailed": "Pricing update has failed."
+      "updateFailed": "Pricing update has failed." 
     }
   }
 }
