@@ -7,13 +7,15 @@ import { Route, RouterModule } from '@angular/router';
 import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-info-box.component'
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const uiCommonRoutes: Route[] = [
   {path: '', component: UiCommonComponent, canActivate: [MepAuthGuard]}
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init()],
   declarations: [TrimbleButtonComponent, TrimbleInputfieldComponent, TrimbleInfoBoxComponent, UiCommonComponent, UiVersionBannerComponent
   ],
   exports:[TrimbleButtonComponent, TrimbleInputfieldComponent, TrimbleInfoBoxComponent, UiVersionBannerComponent]
