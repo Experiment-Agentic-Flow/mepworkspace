@@ -3,11 +3,10 @@ import { DrawingsConfig } from './../../config/drawings.config';
 import { Drawing } from './../../models/drawing-model';
 import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
-import { map, takeWhile, take } from 'rxjs/operators';
+import { map, takeWhile, take, tap } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
 import { StateService } from '../../application-services/state.service';
 import { watch } from 'rxjs-watcher';
-import { observableToBeFn } from 'rxjs/internal/testing/TestScheduler';
 
 @Component({
   selector: 'mep-drawing-select',
@@ -22,7 +21,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   hasPhysicalDrawings$: Observable<boolean>;
   physicalDrawings$: Observable<any[]>;
   sortedDigitalDrawings$: Observable<Drawing[]>;
-  selectedId$;
+  selectedId$: Observable<any>;
   loadDrawingsBusy$: Observable<boolean>;
   showManageDrawings$ = new BehaviorSubject(false);
   featureFlags$: Observable<any>;
@@ -69,26 +68,28 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
       }));
     
     this.physicalDrawings$ = combineLatest([this.stateService.physicalDrawings$, this.stateService.selectedPhysicalDrawing$, this.stateService.selectedEstimateId$]).pipe(       
-      map(([[...physicalDrawings], selectedPhysicalDrawing, estimateId]) => {
-        if (physicalDrawings && physicalDrawings.length > 0){
+      map(([physicalDrawings, selectedPhysicalDrawing, estimateId]) => {
+
+        let updatedDrawings = [...physicalDrawings];
+        if (physicalDrawings && physicalDrawings.length > 0) {
           if (!physicalDrawings.find(item => item.id === estimateId)){
             //add the no drawing which will be the estimate id, but dont save in the physical drawing list
-            physicalDrawings.unshift({
+            updatedDrawings.unshift({
               id: estimateId,
               name: "No Drawing"
             });
           }
 
           if (!selectedPhysicalDrawing) { 
-            this.stateService.selectPhysicalDrawing(physicalDrawings[0].id); 
-          }  
+            this.stateService.selectPhysicalDrawing(updatedDrawings[0].id); 
+          }
+
         }
         else{
-          physicalDrawings = [];
+          updatedDrawings=[];
         }
-        return physicalDrawings;
+        return updatedDrawings;
       }));
-
 
     this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
       watch('drawing select', 500),
@@ -123,7 +124,8 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     this.featureFlags$ = this.stateService.featureFlags$;
 
     this.showUploadDrawing$ =  combineLatest([this.drawingsFacade.allDrawings$, this.featureFlags$]).pipe(
-        map(([drawings, flags]) => !flags['TruEst_Drawings_PhysicalDrawingList'] ? this.showUploadDrawing : this.showUploadDrawing && drawings.some(d => d.isDigitalDrawing)));
+      map(([drawings, flags]) => !flags['TruEst_Drawings_PhysicalDrawingList'] ? this.showUploadDrawing : this.showUploadDrawing && drawings.some(d => d.isDigitalDrawing)));
+
   }
 
   onUploadNewDrawing() {
