@@ -21,6 +21,7 @@ exports.config = {
         // { 'browserName' : 'MicrosoftEdge'},
         // { 'browserName': 'firefox' }
     ],
+    w3c: false,
     framework: 'jasmine',
     specs: [
 
@@ -31,7 +32,8 @@ exports.config = {
         // './src/**/CostLibraryCreationWizardSpec.ts',        
         // './src/**/CostLibrarySectionSpec.ts',
         // './src/**/WBSCreationWizardSpec.ts',
-        './src/**/WBSLandingPageSpec.ts'
+        './sampleScripts/**/spec1-create-cost-library-test.e2e-spec.ts'
+        //'./src/**/WBSLandingPageSpec.ts'
 
 /*****************Yet To Be Converted To Mono Repo*******************/
 
