@@ -1,0 +1,37 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { PropertyPipe } from './product-property.pipe';
+import { using } from 'jasmine-test-cases';
+
+describe('PropertyPipe', () => {
+  let pipe: PropertyPipe;
+
+  beforeEach(() => {
+    pipe = new PropertyPipe();
+  });
+
+  it('should create', () => {
+    expect(pipe).toBeTruthy();
+  });
+
+  using
+    .cases(
+      [NaN, 'unknown', null],
+      [null, 'unknown', null],
+      [undefined, 'unknown', null],
+      ['-', 'unknown', null],
+      ['Value', 'Value', null],
+      [10, '10', null],
+      ['Value', 'Value bar', ' bar'],
+      [NaN, 'unknown', ' bar'],
+      ['-', 'unknown', ' bar'],
+      [10, '10 bar', ' bar']
+    )
+    .it('transform', (value, expectedValue, additionalValue) => {
+      const resultValue = pipe.transform(value, additionalValue);
+
+      expect(resultValue).toBe(expectedValue);
+    });
+});

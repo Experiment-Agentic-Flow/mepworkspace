@@ -3,7 +3,7 @@
  */
 
 import { Product } from 'libs/ps/util/src/lib/models/product';
-import { of } from 'rxjs/internal/observable/of';
+import { ControlType } from '@contentselectorworkspacenew/ps/util';
 
 export class ProductListMocks {
   static get componentResults() {
@@ -115,7 +115,7 @@ export class ProductListMocks {
 
   static get expectedResultForComponentResultsWithData() {
     return new Array<Product>({
-      category: '90° Bend F/F',
+      category: 'BEND',
       manufacturerId: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
       manufacturerName: '-',
       productLineId: '',
@@ -124,6 +124,11 @@ export class ProductListMocks {
       diameter1Description: '12',
       diameter1: 12,
       valveAngle: NaN,
+      portToPortLength: NaN,
+      type: '90° Bend F/F',
+      etim: '-',
+      controlType: ControlType.Unknown,
+      specification: '-',
       pressureStage: NaN,
       image: 'assets/no-image.png',
       maximumPressureDifference: NaN,
@@ -163,7 +168,13 @@ export class ProductListMocks {
               GTIN: '7318793784001',
               ManufacturerArtNo: '52 720-820',
               ManufacturerUrl: 'http://www.imi-hydronic.com',
-              Type: 'Thermostatic regulating valve'
+              Type: 'Thermostatic regulating valve',
+              Specification: 'BPV',
+              ETIMArticleClass: 'EC011490',
+              Length1: 10,
+              Length2: NaN,
+              ExternalLength1: 25,
+              ExternalLength2: 35
             }
           }
         },
@@ -203,7 +214,14 @@ export class ProductListMocks {
               ManufacturerArtNo: '52 265-040',
               ManufacturerUrl:
                 'https://www.imi-hydronic.com/sites/nl/nl-nl/producten/inregeling-regeling-en-motoren-(aandrijvingen)/drukverschilregelaars/drukverschilregelaars/Pages/default.aspx',
-              Type: 'Pressure regulator, Inside thread 20-80 kPa'
+              Type: 'Pressure regulator, Inside thread 20-80 kPa',
+              Specification: 'BPV2',
+              ETIMArticleClass: 'EC01190',
+              ControlType: 2,
+              Length1: 1,
+              Length2: 15,
+              ExternalLength1: 25,
+              ExternalLength2: 35
             }
           }
         },
@@ -220,7 +238,7 @@ export class ProductListMocks {
   static get expectedResultForManufacturerQueryResult() {
     return new Array<Product>(
       {
-        category: 'Thermostatic regulating valve',
+        category: 'VALVE',
         manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
         manufacturerName: 'Danfoss',
         productLineId: '',
@@ -229,6 +247,11 @@ export class ProductListMocks {
         diameter1Description: '3/4\'\'',
         diameter1: 26.9,
         valveAngle: 45,
+        type: 'Thermostatic regulating valve',
+        etim: 'EC011490',
+        controlType: ControlType.Unknown,
+        specification: 'BPV',
+        portToPortLength: NaN,
         pressureStage: 10,
         image:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
@@ -241,7 +264,7 @@ export class ProductListMocks {
           'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim'
       },
       {
-        category: 'Pressure regulator, Inside thread 20-80 kPa',
+        category: 'BALANCINGVALVE',
         manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
         manufacturerName: 'IMI Hydronic Engineering',
         productLineId: '',
@@ -250,6 +273,11 @@ export class ProductListMocks {
         diameter1Description: '1 1/2\'\'',
         diameter1: 48.3,
         valveAngle: NaN,
+        type: 'Pressure regulator, Inside thread 20-80 kPa',
+        etim: 'EC01190',
+        controlType: ControlType.Wheel,
+        specification: 'BPV2',
+        portToPortLength: 76,
         pressureStage: 16,
         image: 'assets/no-image.png',
         maximumPressureDifference: 15,
@@ -261,53 +289,5 @@ export class ProductListMocks {
           'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim'
       }
     );
-  }
-
-  static get productListWithData() {
-    return {
-      data: new Array<Product>(
-        {
-          category: 'Thermostatic regulating valve',
-          manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
-          manufacturerName: 'Danfoss',
-          productLineId: '',
-          id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
-          name: '',
-          diameter1Description: '3/4\'\'',
-          diameter1: 26.9,
-          valveAngle: 45,
-          pressureStage: 10,
-          image:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
-          maximumPressureDifference: 0,
-          minimumMediumTemperature: 0,
-          maximumMediumTemperature: 0,
-          gtin: '7318793784001',
-          articleNumber: '52 720-820',
-          trimbimUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim'
-        },
-        {
-          category: 'Pressure regulator, Inside thread 20-80 kPa',
-          manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-          manufacturerName: 'IMI Hydronic Engineering',
-          productLineId: '',
-          id: 'be57ec39-dfc1-47da-90bc-c2c16eb84116',
-          name: '',
-          diameter1Description: '1 1/2\'\'',
-          diameter1: 48.3,
-          valveAngle: NaN,
-          pressureStage: 16,
-          image: 'assets/no-image.png',
-          maximumPressureDifference: 15,
-          minimumMediumTemperature: 0,
-          maximumMediumTemperature: 0,
-          gtin: '7318793623904',
-          articleNumber: '52 265-040',
-          trimbimUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim'
-        }
-      )
-    };
   }
 }
