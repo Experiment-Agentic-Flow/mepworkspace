@@ -119,9 +119,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     }
   }
 
-  addDrawing(event) {
-    event.stopPropagation();
-
+  addDrawing() {
     const newRowId = Guid.create().toString();
     this.newDrawingIds.push(newRowId);
 

@@ -316,11 +316,8 @@ describe('ManageDrawingComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const fakeEvent = {
-      stopPropagation: function() {}
-    };
     const component = fixture.componentInstance;
-    component.addDrawing(fakeEvent);
+    component.addDrawing();
 
     let emits: PhysicalDrawing;
     component.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => emits = pd[2]);
