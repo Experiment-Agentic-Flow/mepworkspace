@@ -84,10 +84,10 @@
 
 
     <!-- Define name of the hierarchy -->
-    <div *ngIf="showingDefineWbsHierarchy">`
+    <div *ngIf="showingDefineWbsHierarchy">
       <!-- Wbs Hierachy Name field -->
       <div class="flexRowStatic wbs-name-row" style="margin-top:15px">
-        <text-input [id]="'name'" #nameEditor [textInput]="name" [includeMagicLabel]="true"
+        <text-input [id]="'name'" [textInput]="name" [includeMagicLabel]="true"
           label="Work Breakdown Structure(WBS) Name" [maxLength]="consts.maxLengths.wbsHierarchyName + 1"
           i18n-bind-label="Work Breakdown Structure(WBS) Name Label@@WbsCreateComponent_Work Breakdown Structure(WBS) Name Label"
           placeHolder="Work Breakdown Structure(WBS) Name" [isCssTextInput]="true" [restoreFocusOnError]="false">
@@ -107,8 +107,8 @@
                 Hierarchy Levels</label>
               <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="numberOfLevelsLogic" [minimumValue]="1"
                 [maximumValue]="consts.maxLengths.numberOfHierarchyLevels" (onClickPlusEvent)="hierarchyAdd($event)"
-                (focusout)="hierarchysAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)"
-                (index)="hierarchysAdd($event)" (keyup)="hierarchysValidation($event)"
+                (focusout)="hierarchiesAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)"
+                (index)="hierarchiesAdd($event)" (keyup)="hierarchysValidation($event)"
                 style="cursor:pointer;width:35%;">
               </plusminus-text-input>
             </div>
@@ -127,7 +127,7 @@
         <div *ngIf="showingDefineWbsTypes" class="flex-column hierarchy-level-scrollbar">
           <div *ngFor="let hierarchyLevel of hierarchyLevels">
             <div style="margin-top: 15px; width: 99%;">
-              <text-input #hierarchyLevelRef [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name"
+              <text-input [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name"
                 [includeMagicLabel]="true" [maxLength]="consts.maxLengths.wbsTypeName + 1"
                 [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true"
                 (focusout)="hierarchyLevelFocusOut($event)" [restoreFocusOnError]="false">
@@ -148,7 +148,7 @@
           [rightIcon]="false" (onButton)="previous()">
         </primary-button>
       </div>
-      <div class="flex-fill"></div>
+      <div *ngIf="showingCreateButton" class="flex-fill"></div>
       <div *ngIf="showingCreateButton" id="create-button" style="margin-left: 330px;margin-top: 30px;">
         <primary-button  width="180px" height="44px" id="create" text="CREATE"
           i18n-text="Create page button label@@WbsCreateComponent_CreateButton" title="Create"
@@ -156,7 +156,7 @@
           [svgIcon]="'wizard:rightarrow'" [disabled]="createButtonDisabled" (onButton)="createWbs()">
         </primary-button>
       </div>
-      <div class="flex-fill"></div>
+      <div *ngIf="showingNextButton" class="flex-fill"></div>
       <div *ngIf="showingNextButton" id="next-button" style="margin-left: 330px;margin-top: 30px;">
         <primary-button width="180px" height="44px" id="next" text="NEXT"
           i18n-text="Next page button label@@WbsCreateComponent_NextButton" title="Next"
@@ -167,3 +167,15 @@
     </div>
   </div>
 </div>
+
+<ng-container>
+    <span hidden id="default_wbs_hierarchy_name" i18n="@@Default_Wbs_Hierarchy_Name">
+        Work Breakdown Structure [[[0]]]
+    </span>
+    <span hidden id="default_wbs_type_name" i18n="@@Default_Wbs_Type_Name">
+        Level [[0]]
+    </span>
+    <span hidden id="default_wbs_type_label" i18n="@@Default_Wbs_Type_Label">
+        Hierarchy Level [[0]]
+    </span>
+</ng-container>

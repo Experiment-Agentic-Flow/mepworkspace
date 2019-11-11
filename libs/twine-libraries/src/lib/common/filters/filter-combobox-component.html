@@ -49,10 +49,10 @@
 
                     <!--Select all & Clear-->
                     <div style="margin-top:6px;padding-bottom: 16px;">
-                        <a (click)="selectAll()" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
+                        <a (click)="selectAll()" (keydown)="onKeyDownSelectAll($event)" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
                            i18n="@@FilterComboBoxComponent_SelectAll" id="select-all" tabindex="0">Select All</a>
                         <span style="margin: 5px 5px;">&nbsp;</span>
-                        <a (click)="clearFilterOption()" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
+                        <a (click)="clearFilterOption()" (keydown)="onKeyDownClear($event)" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
                            i18n="@@FilterComboBoxComponent_Clear" id="clear" tabindex="0">Clear</a>
                     </div>
                     <!--Search textbox-->

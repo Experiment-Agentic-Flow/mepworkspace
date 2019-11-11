@@ -72,9 +72,9 @@
         Tax
       </div>
       <div>
-        <dx-number-box id="footerTax" [(value)]="finalPricingPayloadModel.footerTax" format="#0.##%" (change)="onDataChange($event)"
-        [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-      </dx-number-box>
+        <dx-number-box id="footerTax" [(value)]="finalPricingPayloadModel.footerTax" format="#0.##%" (onValueChanged)="onDataChange($event)"
+          [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign" valueChangeEvent="change">
+        </dx-number-box>
       </div>
     </div>
 
@@ -83,9 +83,9 @@
         Overhead
       </div>
       <div>
-        <dx-number-box id="footerOverhead" [(value)]="finalPricingPayloadModel.footerOverhead" format="#0.##%" (change)="onDataChange($event)"
-        [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-      </dx-number-box>
+        <dx-number-box id="footerOverhead" [(value)]="finalPricingPayloadModel.footerOverhead" format="#0.##%" (onValueChanged)="onDataChange($event)"
+          [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign" valueChangeEvent="change">
+        </dx-number-box>
       </div>
     </div>
 
@@ -94,9 +94,9 @@
         Markup
       </div>
       <div>
-        <dx-number-box id="footerMarkup" [(value)]="finalPricingPayloadModel.footerMarkup" format="#0.##%" (change)="onDataChange($event)"
-        [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-      </dx-number-box>
+        <dx-number-box id="footerMarkup" [(value)]="finalPricingPayloadModel.footerMarkup" format="#0.##%" (onValueChanged)="onDataChange($event)"
+          [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign" valueChangeEvent="change">
+        </dx-number-box>
       </div>
     </div>
   </div>
@@ -118,7 +118,7 @@
           Project Total
         </div>
         <div class="total-value">
-          <p> {{ finalPricingPayloadModel?.footerProjectTotal | currency: (currency$ | async) }} </p>
+          <p> {{ finalPricingPayloadModel?.footerProjectTotal | currency: (currencySymbol$ | async) }} </p>
         </div>
       </div>
 

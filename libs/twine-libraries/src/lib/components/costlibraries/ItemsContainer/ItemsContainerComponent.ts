@@ -85,7 +85,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // TODO: remove this mock data a some point
         if ( ! this.library.formulas || this.library.formulas.length === 0) {
             this.library.formulas = [];
-            this.library.formulas.push({id: "1", name: "This feature is coming soon..."});
+            this.library.formulas.push({id: "1", name: "Coming Soon..."});
             //this.library.formulas.push({id: "1", name: "Slab Area"});
             //this.library.formulas.push({id: "2", name: "Slab Volume"});
         }
