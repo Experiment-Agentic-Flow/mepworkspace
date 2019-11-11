@@ -1,3 +1,4 @@
+import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { LuckinsHttpInterceptorHandlerService } from './luckins-http-interceptor-handler.service';
 import { LuckinsHttpHandlerService } from './luckins-http-handler.service';
 import { of } from 'rxjs';
@@ -7,6 +8,11 @@ import { LuckinsHttpInterceptService } from '../interceptors/luckins-http-interc
 describe('LuckinshttpinterceptorhandlerService', () => {
   let service: LuckinsHttpInterceptorHandlerService;
   let http: LuckinsHttpClientService;
+  let ipAddressFacade: IpAddressFacade = <any>{
+    get userIpAddress$() {
+      return of('10.1.2.2');
+    }
+  };
 
   const httpbackend = <any>{
     handle() {
@@ -19,10 +25,10 @@ describe('LuckinshttpinterceptorhandlerService', () => {
     }
   };
   beforeEach(() => {
-      (service = new LuckinsHttpInterceptorHandlerService(
-        new LuckinsHttpHandlerService(httpbackend, injector, HTTP_LUCKINS_INTERCEPTORS),
-        new LuckinsHttpInterceptService()
-      )),
+    (service = new LuckinsHttpInterceptorHandlerService(
+      new LuckinsHttpHandlerService(httpbackend, injector, HTTP_LUCKINS_INTERCEPTORS),
+      new LuckinsHttpInterceptService(ipAddressFacade)
+    )),
       (http = new LuckinsHttpClientService(httpbackend, injector));
   });
 
