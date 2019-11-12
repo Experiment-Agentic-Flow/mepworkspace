@@ -1,5 +1,5 @@
 <div class="container-fluid takeoff-holder"
-  [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async) 
+  [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)
   || (isCreatingJobItem$ | async) || (isGettingPricing$ | async)" mepBusySize="large" mepBusyPosition="centre" style="overflow:hidden;">
   <div class="row flex-x1-nowrap h-100">
     <div class="col" style="padding-right: 0px;">
@@ -131,7 +131,7 @@
     </div>
   </div>
   <div class="pricing-button">
-    <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
+    <mep-ticksheet-totals [currencyCode$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
     <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> Next: Summary
     </button>
   </div>

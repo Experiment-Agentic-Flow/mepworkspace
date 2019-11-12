@@ -6,7 +6,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
 import {
   PersistConfigService,
-  ToolsService,
   EstimatesFacade,
   TicksheetService,
   PicklistsFacade,
@@ -26,6 +25,7 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
 import { hot, getTestScheduler } from '@nrwl/nx/testing';
 import { PricingViewModel } from 'libs/persist/src/lib/item/models/pricingview-model';
+import { ToolsService } from '@hcworkspace/canvas';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {

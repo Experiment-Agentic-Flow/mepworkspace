@@ -71,7 +71,7 @@ export class NavigationHelper {
 
     //Method to navigate to cost libraries page
     navigateToCostLibrariesPage(): void {
-        common.clickOnElement(leftNavigationPanel.librariesLink);
+        common.clickOnElement(leftNavigationPanel.costLibrariesLink);
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
     }
 
