@@ -85,7 +85,12 @@ describe('TreeViewComponent', () => {
       ],
       // clicking on a manufacturer
       [
-        { itemData: { ...TreeViewComponentMocks.productLine, productLineList: ['mock'] } },
+        {
+          itemData: {
+            ...TreeViewComponentMocks.productLine,
+            productLineList: ['mock']
+          }
+        },
         TreeViewComponentMocks.clickOnManufacturerItem
       ],
       // select
@@ -161,20 +166,11 @@ describe('TreeViewComponent', () => {
   using
     .cases(
       // on up arrow key press
-      [
-        TreeViewComponentMocks.upArrowKeyPressed,
-        1
-      ],
+      [TreeViewComponentMocks.upArrowKeyPressed, 1],
       // on down arrow key press
-      [
-        TreeViewComponentMocks.downArrowKeyPressed,
-        1
-      ],
+      [TreeViewComponentMocks.downArrowKeyPressed, 1],
       // on pressing another key
-      [
-        TreeViewComponentMocks.anotherKeyPressed,
-        0
-      ]
+      [TreeViewComponentMocks.anotherKeyPressed, 0]
     )
     .it('test key down event', (input, expectedResult) => {
       spyOn(input.element.nextElementSibling, 'focus');
@@ -236,19 +232,15 @@ describe('TreeViewComponent', () => {
 
     component.resetList();
 
-    expect(component.selectedProductLine).toEqual(TreeViewComponentMocks.emptyProductLine);
+    expect(component.selectedProductLine).toEqual(
+      TreeViewComponentMocks.emptyProductLine
+    );
   });
 
   using
     .cases(
-      [
-        TreeViewComponentMocks.newSubscriptions,
-        false
-      ],
-      [
-        TreeViewComponentMocks.undefinedSubscriptions,
-        true
-      ]
+      [TreeViewComponentMocks.newSubscriptions, false],
+      [TreeViewComponentMocks.undefinedSubscriptions, true]
     )
     .it('test on destroy', (input, subscriptionsAreEmpty) => {
       component.manufacturersSubscription = input.manufacturersSubscription;
@@ -306,10 +298,7 @@ describe('TreeViewComponent', () => {
   using
     .cases(
       // store has data
-      [
-        TreeViewComponentMocks.storeData,
-        false
-      ],
+      [TreeViewComponentMocks.storeData, false],
       // store returns no data
       [[], true]
     )
@@ -324,7 +313,7 @@ describe('TreeViewComponent', () => {
             noContent: storeNoContent
           });
         },
-        dispatch() { }
+        dispatch() {}
       };
 
       component.ngOnInit();
@@ -334,5 +323,39 @@ describe('TreeViewComponent', () => {
       expect(service.noDisplayDataWarning).toHaveBeenCalledTimes(
         storeNoContent ? 0 : 1
       );
+    });
+
+  using
+    .cases(
+      [[], true],
+      [
+        [
+          {
+            id: 'id',
+            name: 'name',
+            productLineList: []
+          }
+        ],
+        true
+      ],
+      [
+        [
+          {
+            id: 'id',
+            name: 'name',
+            productLineList: [
+              { manufacturerId: 'id', id: 'plid', name: 'plname' }
+            ]
+          }
+        ],
+        false
+      ]
+    )
+    .it('test No Product Lines', (manufacturers, expectedResult) => {
+      component.manufacturers = manufacturers;
+
+      const result = component.noProductLines();
+
+      expect(result).toBe(expectedResult);
     });
 });

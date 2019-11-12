@@ -254,12 +254,24 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Checks if there are no product lines available.
+   * Checks if there are no product lines available after search.
    */
   noProductLinesDisplayed(): boolean {
     return (
       document.getElementsByClassName(treeViewItem).length === 0 &&
       this.searchValue === this.emptyString
+    );
+  }
+
+  /**
+   * Checks if there are no product lines available.
+   */
+  noProductLines(): boolean {
+    return (
+      this.manufacturers.length === 0 ||
+      this.manufacturers.find(
+        manufacturer => manufacturer.productLineList.length > 0
+      ) === undefined
     );
   }
 }

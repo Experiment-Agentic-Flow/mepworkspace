@@ -223,11 +223,6 @@
   &.dx-state-focused:not(.border-red) {
     border: 1px solid $col_trimble_blue_mid !important;
   }
-
-  &.disable-search {
-    pointer-events: none !important;
-    opacity: 0.5;
-  }
 }
 
 ::ng-deep.dx-scrollable {
