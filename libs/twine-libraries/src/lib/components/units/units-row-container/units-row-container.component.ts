@@ -30,7 +30,6 @@ export const UnitComponentConsts = {
   styleUrls: ['./units-row-container.component.scss']
 })
 export class UnitsRowContainerComponent implements OnInit {
-  @ViewChild('aliasInformationModal', { static: true }) aliasInformationModal: BsSimpleModalComponent;
   @Input('units') set setUnits(value: EditingUnitRow) {
     if (value) {
       this.units = value;
@@ -41,7 +40,6 @@ export class UnitsRowContainerComponent implements OnInit {
     }
   }
   @Input() allUnits: EditingUnitRow[];
-  @Input() moreMenuItems: DropdownItem[];
   @Input('unitTypes') set setUnitTypes(values: UnitTypeVM[]) {
     if (values) {
       this.unitTypes = values;
@@ -77,6 +75,11 @@ export class UnitsRowContainerComponent implements OnInit {
       }
 
       this.loadLocalUnitSystems();
+    }
+  }
+  @Input('divUnitRow') set setDivUnitRow(value: HTMLElement) {
+    if (value) {
+      this.units.divUnitRow = value;
     }
   }
 
@@ -118,6 +121,12 @@ export class UnitsRowContainerComponent implements OnInit {
 
   toggleExpandUnit() {
     this.units.isExpanded = !this.units.isExpanded;
+
+    if (this.units.isExpanded) {
+      if (this.units.divUnitRow) {
+        this.units.divUnitRow.scrollIntoView();
+      }
+    }
   }
 
   get toolTipUnitName() {
@@ -136,13 +145,6 @@ export class UnitsRowContainerComponent implements OnInit {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.toggleExpandUnit();
     }
-  }
-
-  get moreMenuItemsToDisplay(): DropdownItem[] {
-    let available: DropdownItem[] = [];
-    let deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-    available.push(deleteEntry);
-    return available;
   }
 
   saveChanges() {
