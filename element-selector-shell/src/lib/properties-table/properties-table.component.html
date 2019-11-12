@@ -21,7 +21,6 @@
     </label>
     <dx-text-box
       [ngClass]="{
-        'disable-search': noPropertiesContent(prop.propertyName),
         'border-red': noResultsDisplayed(i)
       }"
       class="dx-list-search"
@@ -36,6 +35,7 @@
       (onKeyDown)="keyDownEvent($event)"
       placeholder="Search/select"
       [focusStateEnabled]="!noPropertiesContent(prop.propertyName)"
+      [disabled]="noPropertiesContent(prop.propertyName)"
     ></dx-text-box>
     <dx-text-box
       class="dx-list-select dx-list-search"
