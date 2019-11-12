@@ -24,7 +24,7 @@
               <primary-button class="section-action" [id]="'wbs-level-add'"
                 [ngClass]="hasWbsError?'disableClickEvent':'enableClickEvent'" charIcon="+" [rightIcon]="false"
                 text="ADD LEVEL 1" height="2.5em" i18n-buttonText="ADD ITEM@@WbsComponent_Lables_AddLevel"
-                id="add-level" (onButton)="addLevel()">
+                id="add-level" (onButton)="addLevel()" [disabled]="showSettings">
               </primary-button>
             </section-header>
             <div class="hierarchy-levels-label">
@@ -61,7 +61,7 @@
     <div class="contanier scroll-bar-wrap" style="margin: 0px 12px 0px 15px; height: calc(100vh - 290px);">
       <div class="scroll-box" (scroll)="onScroll($event)">
         <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="wbsHierarchies" [wbs]="wbs"
-          [parentWbses]="wbses" [allWbses]="allWbses"></wbs-items-container>
+          [parentWbses]="wbses" [allWbses]="allWbses" [showSettingsPanel]="showSettings"></wbs-items-container>
       </div>
       <!-- For TypeScript strings -->
     </div>
