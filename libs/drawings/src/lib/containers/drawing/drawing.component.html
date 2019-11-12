@@ -3,7 +3,7 @@
     <div class="card-body">
       <div class="row">
         <div class="col text-center upload-title">
-          Upload your drawings
+          {{ 'drawings.title' | transloco }}
         </div>
       </div>
       <div class="uploader-holder">
@@ -37,8 +37,8 @@
 
   <div class="footer">
     <div class="next-button">
-      <dx-button 
-        text="Next: Select systems"
+      <dx-button
+        text="{{ 'drawings.selectSystems' | transloco }}"
         type="default"
         class="btn btn-primary float-right"
         id="select-systems-button"
