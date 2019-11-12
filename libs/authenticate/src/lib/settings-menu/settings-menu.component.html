@@ -1,4 +1,4 @@
- <feature-toggle-provider [features]="featureToggleData$ | async">
+<feature-toggle-provider [features]="featureToggleData$ | async" *transloco="let t; read:'settingsMenu'">
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
     <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : popupVisible}"
       (click)="openPopover()">
@@ -45,14 +45,14 @@
 
       <div class="settings-menu">
         <div *ngIf="isTrimbleAdmin$ | async">
-        <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">Picklist Management</a>
+        <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{ t('picklistManagement') }}</a>
       </div>
-        <a id="termsMenuLink" href="./assets/docs/TruEstTermsofService.pdf" target="_blank">Terms of Service</a>
+        <a id="termsMenuLink" href="./assets/docs/TruEstTermsofService.pdf" target="_blank">{{ t('termsOfService') }}</a>
       </div>
 
       <div id="settingsLogout" class="settings-logout" (click)="logout()">
-        <i class="ticons ticons-power"></i> Sign Out
+        <i class="ticons ticons-power"></i>{{ t('signOut') }}
       </div>
     </div>
   </div>
-</feature-toggle-provider> 
+</feature-toggle-provider>
