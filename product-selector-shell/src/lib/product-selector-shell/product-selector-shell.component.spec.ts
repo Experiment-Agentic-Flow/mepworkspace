@@ -20,6 +20,7 @@ import {
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { PropertyPipe } from '../product-details/product-property.pipe';
 
 describe('ProductSelectorShellComponent', () => {
@@ -54,7 +55,8 @@ describe('ProductSelectorShellComponent', () => {
         DxSelectBoxModule,
         DxDataGridModule,
         DxTabPanelModule,
-        DxAutocompleteModule
+        DxAutocompleteModule,
+        SharedUtilsPipesMarkTextModule
       ],
       providers: [
         { provide: Store, useValue: storeMock },

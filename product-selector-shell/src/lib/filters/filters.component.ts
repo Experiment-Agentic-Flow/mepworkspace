@@ -25,6 +25,7 @@ import {
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'app-filters',
@@ -49,6 +50,7 @@ export class FiltersComponent implements OnInit {
   currentDiameter: Value;
   currentManufacturers = new Array<string>();
   suggestionsList = new Array<string>();
+  searchInput;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -101,7 +103,7 @@ export class FiltersComponent implements OnInit {
    * Selects category
    */
   selectCategory(event: any) {
-    if (event.value !== event.previousValue) {
+    if (event.previousValue !== undefined && event.value !== event.previousValue) {
       this.currentCategory = event.value;
       this.currentManufacturers = null;
       this.currentDiameter = null;
@@ -117,7 +119,7 @@ export class FiltersComponent implements OnInit {
    * Selects manufacturers
    */
   selectManufacturers(event: any) {
-    if (event.value !== event.previousValue) {
+    if (event.previousValue !== undefined && event.value !== event.previousValue) {
       this.currentManufacturers = event.value;
       this.currentDiameter = null;
       this.filtersStore.dispatch(
@@ -132,11 +134,10 @@ export class FiltersComponent implements OnInit {
    * Selects diameter
    */
   selectDiameter(event: any) {
-    if (
-      !!event.previousValue &&
+    if (event.previousValue === undefined || (!!event.previousValue &&
       !!event.value &&
       event.value.value === event.previousValue.value
-    ) {
+    )) {
       return;
     }
     this.currentDiameter = event.value;
@@ -181,16 +182,18 @@ export class FiltersComponent implements OnInit {
    */
   onSearch(event: any) {
     if (event.value !== event.previousValue) {
-      this.filtersStore
-        .pipe(select(fromPSState.getSuggestions))
-        .subscribe(data => {
-          this.suggestionsList = data;
-        });
+      this.searchInput = event.value;
       this.filtersStore.dispatch(
         fromPSShellAction.changeTextSearch({
           newSearchedWord: event.value
         })
       );
+      this.filtersStore
+        .select(fromPSState.getSuggestions)
+        .pipe(debounceTime(300))
+        .subscribe(data => {
+          this.suggestionsList = data;
+        });
     }
   }
 
