@@ -1,14 +1,11 @@
 @import '../../../../../shared/styles/colors.scss';
-.list-height {
-  height: auto !important;
-}
 .dx-fieldset {
-  margin-top: 23px;
-  height: 100%;
+  height: auto;
   align-items: stretch;
   display: flex;
   flex-direction: column;
   position: relative;
+  margin: 23px 0px 0px 20px;
 
   .filter-label {
     height: 16px;
@@ -17,79 +14,82 @@
     line-height: 16px;
     margin-bottom: 4px;
   }
-}
 
-::ng-deep #gridContainer {
-  height: 100%;
-  border: 1px solid $col_gray_1;
-  .dx-row:not(.dx-freespace-row) {
-    border-bottom: 1px solid $col_gray_1;
-    &:hover {
-      background-color: $col_trimble_blue_light;
-      & > tr:not(:first-child) {
-        & > td {
-          &:first-child {
+  ::ng-deep #gridContainer {
+    height: calc(100% - 20px);
+    border: 1px solid $col_gray_1;
+
+    .dx-row:not(.dx-freespace-row) {
+      border-bottom: 1px solid $col_gray_1;
+      &:hover {
+        background-color: $col_trimble_blue_light;
+        & > tr:not(:first-child) {
+          & > td {
+            &:first-child {
+              color: $col_white;
+              opacity: 0.75;
+            }
             color: $col_white;
-            opacity: 0.75;
           }
-          color: $col_white;
-        }
-      }
-    }
-
-    & > tr {
-      & > td {
-        vertical-align: middle;
-        padding: 0;
-        font-size: 12px;
-        line-height: 16px;
-        font-family: 'Segoe UI', sans-serif;
-        color: $col_trimble_gray;
-        &:first-child {
-          color: $col_gray_7;
-        }
-        & > img {
-          height: 60px;
-          width: 91px;
-          padding-left: 11px;
-          padding-right: 20px;
         }
       }
 
-      &:first-child {
+      & > tr {
         & > td {
-          padding-top: 10px;
-          padding-bottom: 10px;
-        }
-      }
-
-      &:nth-child(2) {
-        & > td {
-          padding-top: 9px;
-        }
-      }
-
-      &:last-child {
-        & > td {
-          padding-bottom: 7px;
-        }
-      }
-    }
-
-    &.selected-item {
-      background-color: $col_trimble_blue_mid;
-      & > tr:not(:first-child) {
-        & > td {
-          color: $col_white;
+          vertical-align: middle;
+          padding: 0;
+          font-size: 12px;
+          line-height: 16px;
+          font-family: 'Segoe UI', sans-serif;
+          color: $col_trimble_gray;
           &:first-child {
-            opacity: 0.75;
+            color: $col_gray_7;
+          }
+          & > img {
+            height: 60px;
+            width: 91px;
+            padding-left: 11px;
+            padding-right: 20px;
+          }
+        }
+
+        &:nth-child(2) {
+          & > td {
+            padding-top: 9px;
+          }
+        }
+
+        &:last-child {
+          & > td {
+            padding-bottom: 7px;
+          }
+        }
+      }
+
+      &.selected-item {
+        background-color: $col_trimble_blue_mid;
+        & > tr:not(:first-child) {
+          & > td {
+            color: $col_white;
+            &:first-child {
+              opacity: 0.75;
+            }
           }
         }
       }
     }
-  }
 
-  .dx-datagrid .dx-column-lines > td {
-    border: none;
+    .dx-datagrid {
+      .dx-datagrid-nodata {
+        color: $col_gray_3;
+        font-family: Arial, 'Segoe UI', sans-serif;
+        font-size: 12px;
+        font-style: italic;
+      }
+
+      .dx-column-lines > td {
+        border: none;
+      }
+    }
   }
 }

@@ -38,6 +38,7 @@ import {
 import { EffectsModule } from '@ngrx/effects';
 import { PSEffects } from './+state/ps-shell.effects';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
+import { PropertyPipe } from './product-details/product-property.pipe';
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
@@ -79,7 +80,8 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     ProductDetailsComponent,
     ValvesAdditionalFiltersComponent,
     PumpAdditionalFiltersComponent,
-    ProductSelectorShellComponent
+    ProductSelectorShellComponent,
+    PropertyPipe
   ],
   providers: [
     ErrorHandlerService,

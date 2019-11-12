@@ -9,6 +9,9 @@ import { DxTabPanelModule } from 'devextreme-angular';
 import { of } from 'rxjs/internal/observable/of';
 import { Store, StoreModule } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
+import { ControlType } from '@contentselectorworkspacenew/ps/util';
+import { using } from 'jasmine-test-cases';
+import { PropertyPipe } from './product-property.pipe';
 
 const storeMock = {
   pipe() {
@@ -27,7 +30,7 @@ describe('ProductDetailsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProductDetailsComponent],
+      declarations: [ProductDetailsComponent, PropertyPipe],
       imports: [
         HttpClientTestingModule,
         DxTabPanelModule,
@@ -52,5 +55,34 @@ describe('ProductDetailsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  using
+    .cases(
+      [ControlType.None, 'None'],
+      [ControlType.Gearbox, 'Gearbox'],
+      [ControlType.Handle, 'Handle'],
+      [ControlType.Wheel, 'Wheel'],
+      [ControlType.Unknown, 'Unknown']
+    )
+    .it(
+      'get control type',
+      (controlType: ControlType, controlTypeExpectedValue: string) => {
+        const controlTyperesult = component.getControlType(controlType);
+
+        expect(controlTyperesult).toBe(controlTypeExpectedValue);
+      }
+    );
+
+  it('view 3D', () => {
+    component.showImage = true;
+    component.view3D();
+    expect(component.showImage).toBe(false);
+  });
+
+  it('view Image', () => {
+    component.showImage = false;
+    component.viewImage();
+    expect(component.showImage).toBe(true);
   });
 });

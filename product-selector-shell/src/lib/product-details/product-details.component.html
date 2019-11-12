@@ -65,13 +65,13 @@
                 <div
                   class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
                 >
-                  {{ 'type' | translate }}
+                  {{ 'category' | translate }}
                 </div>
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
                 >
-                  {{ entity.category }}
+                  {{ entity.category | productproperty | translate }}
                 </div>
               </div>
               <div class="row">
@@ -84,7 +84,76 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
                 >
-                  {{ entity.manufacturerName }}
+                  {{ entity.manufacturerName | productproperty | translate }}
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'specification' | translate }}
+                </div>
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  placement="left"
+                >
+                  {{ entity.specification | productproperty | translate }}
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'type' | translate }}
+                </div>
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  placement="left"
+                >
+                  {{ entity.type | productproperty | translate }}
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'diameter' | translate }}
+                </div>
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  placement="left"
+                >
+                  {{ entity.diameter1 | productproperty | translate }}
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'port to port' | translate }}
+                </div>
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  placement="left"
+                >
+                  {{ entity.portToPortLength | productproperty | translate }}
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'control type' | translate }}
+                </div>
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  placement="left"
+                >
+                  {{
+                    this.getControlType(entity.controlType)
+                      | productproperty
+                      | translate
+                  }}
                 </div>
               </div>
               <div class="row">
@@ -97,7 +166,7 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
                 >
-                  {{ entity.articleNumber }}
+                  {{ entity.articleNumber | productproperty | translate }}
                 </div>
               </div>
               <div class="row">
@@ -110,7 +179,20 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
                 >
-                  {{ entity.gtin }}
+                  {{ entity.gtin | productproperty | translate }}
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'etim' | translate }}
+                </div>
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  placement="left"
+                >
+                  {{ entity.etim | productproperty | translate }}
                 </div>
               </div>
               <div class="row">
@@ -118,7 +200,7 @@
                   {{ 'pressure stage' | translate }}
                 </div>
                 <div class="col-sm-12 col-md-6 property-line-height">
-                  {{ entity.pressureStage }}
+                  {{ entity.pressureStage | productproperty | translate }}
                 </div>
               </div>
               <div class="row">
@@ -128,16 +210,29 @@
                   {{ 'temperature range' | translate }}
                 </div>
                 <div class="col-sm-12 col-md-6 property-line-height">
-                  {{ entity.minimumMediumTemperature }}&#8451; -
-                  {{ entity.maximumMediumTemperature }}&#8451;
+                  {{
+                    entity.minimumMediumTemperature
+                      | productproperty: ' &#8451;'
+                      | translate
+                  }}
+                  -
+                  {{
+                    entity.maximumMediumTemperature
+                      | productproperty: ' &#8451;'
+                      | translate
+                  }}
                 </div>
               </div>
               <div class="row">
                 <div class="col-sm-12 col-md-6 label-text property-line-height">
-                  {{ 'mdp at' | translate }} 20&#8451;
+                  {{ 'mdp at' | translate | productproperty: ' 20&#8451;' }}
                 </div>
                 <div class="col-sm-12 col-md-6 property-line-height">
-                  {{ entity.maximumPressureDifference }} bar
+                  {{
+                    entity.maximumPressureDifference
+                      | productproperty: ' bar'
+                      | translate
+                  }}
                 </div>
               </div>
             </div>
