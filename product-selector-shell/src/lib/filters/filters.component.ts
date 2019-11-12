@@ -25,6 +25,7 @@ import {
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'app-filters',
@@ -188,9 +189,9 @@ export class FiltersComponent implements OnInit {
           newSearchedWord: event.value
         })
       );
-
       this.filtersStore
-        .pipe(select(fromPSState.getSuggestions))
+        .select(fromPSState.getSuggestions)
+        .pipe(debounceTime(300))
         .subscribe(data => {
           this.suggestionsList = data;
         });

@@ -29,6 +29,7 @@ import {
   FilterItem,
   Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -72,7 +73,8 @@ describe('FiltersComponent', () => {
         HttpClientTestingModule,
         DxTextBoxModule,
         DxTagBoxModule,
-        DxAutocompleteModule
+        DxAutocompleteModule,
+        SharedUtilsPipesMarkTextModule
       ],
       declarations: [FiltersComponent],
       providers: [provideMockStore({ initialState })]
