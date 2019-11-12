@@ -131,7 +131,7 @@
     </div>
   </div>
   <div class="pricing-button">
-    <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
+    <mep-ticksheet-totals [currencyCode$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
     <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> Next: Summary
     </button>
   </div>

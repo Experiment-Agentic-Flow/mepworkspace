@@ -36,6 +36,7 @@ export class WbsItemRowComponent implements OnInit {
   }
   @Input() allWbses: EditingWbsRow[];
   @Input() parentWbses: EditingWbsRow[];
+  @Input() showSettingsPanel: boolean = false;
 
   @ViewChild('textCode', { static: false })
   set setTextCode(value: TextInputComponent) {
@@ -57,7 +58,7 @@ export class WbsItemRowComponent implements OnInit {
   public wbsDescriptionMaxLength = WbsDto.constraints.name.maxLength;
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
   public wbsCodeMaxLength = WbsDto.constraints.code.maxLength;
-  public wbsCodeMinLength = WbsDto.constraints.code.maxLength;
+  public wbsCodeMinLength = WbsDto.constraints.code.minLength;
 
   moreMenuItems: DropdownItem[] = [];
   _deleteText: string = '';
@@ -164,9 +165,9 @@ export class WbsItemRowComponent implements OnInit {
       return false;
     }
 
-    if (this.hasDuplication()) {
-      return false;
-    }
+    //if (this.hasDuplication()) {
+    //  return false;
+    //}
 
     return true;
   }
@@ -182,9 +183,9 @@ export class WbsItemRowComponent implements OnInit {
       return false;
     }
 
-    if (this.hasDuplication()) {
-      return false;
-    }
+    //if (this.hasDuplication()) {
+    //  return false;
+    //}
 
     return true;
   }
@@ -198,6 +199,10 @@ export class WbsItemRowComponent implements OnInit {
 
     if (this.wbs.codeLogic.value !== this.wbs.code) {
       this.wbs.codeLogic.setValueDirect(this.wbs.code);
+    }
+
+    if (this.hasDuplication()) {
+      return false;
     }
 
     return true;
@@ -218,6 +223,10 @@ export class WbsItemRowComponent implements OnInit {
       this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.wbs.nameLogic.errorArgs = { minLength: this.wbsDescriptionMinLength };
 
+      return false;
+    }
+
+    if (this.hasDuplication()) {
       return false;
     }
 
