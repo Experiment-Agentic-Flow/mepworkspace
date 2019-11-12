@@ -3,5 +3,7 @@
  */
 
 export const environment = {
-  production: true
+  production: true,
+  nsApiUrl: '',
+  msdsApiUrl: ''
 };
