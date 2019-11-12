@@ -3,7 +3,7 @@ import { unitsQuery } from './units.selectors';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 
 xdescribe('Units Selectors', () => {
-  const ERROR_MSG = 'No Error Available';
+  const ERROR_MSG = { id: '', message: 'No Error Available', type: '' };
   const getUnitsId = it => it['id'];
 
   let storeState;
@@ -64,7 +64,7 @@ xdescribe('Units Selectors', () => {
     });
 
     it("getError() should return the current 'error' storeState", () => {
-      const result = unitsQuery.getError(storeState);
+      const result = unitsQuery.getUnitsError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });
