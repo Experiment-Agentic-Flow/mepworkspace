@@ -65,21 +65,12 @@
           <div id="enable-multi-pricing" class="multi-pricing-on">{{ nomenclature.multiPricingOn }}</div>
         </div>
         <div class="flex-column">
-          <div id="cost-center-toggle-button" style="width: 32px; height: 32px; cursor: pointer;">
-            <div
-              *ngIf="!enableOrDisableButtons"
-              (click)="setSwitchOnOrOff()"
-              tabindex="0"
-              (keyup)="onTabKeySwitchGroup($event)"
-            >
+          <div id="cost-center-toggle-button" (click)="setSwitchOnOrOff()" tabindex="0"
+          (keyup)="onTabKeySwitchGroup($event)" style="width: 32px; height: 32px; cursor: pointer;">
+            <div *ngIf="!enableOrDisableButtons" >
               <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
             </div>
-            <div
-              *ngIf="enableOrDisableButtons"
-              (click)="setSwitchOnOrOff()"
-              tabindex="0"
-              (keydown)="onTabKeySwitchGroup($event)"
-            >
+            <div *ngIf="enableOrDisableButtons">
               <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
             </div>
           </div>

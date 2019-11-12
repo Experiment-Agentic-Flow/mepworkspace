@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { KEY_BINDING_ACTION } from '@hcworkspace/persist';
+import { KEY_BINDING_ACTION } from '@hcworkspace/canvas';
+
 
 @Injectable({
   providedIn: 'root'
