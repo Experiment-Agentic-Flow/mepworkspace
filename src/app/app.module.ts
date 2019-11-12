@@ -13,6 +13,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 
 import { AppComponent } from './app.component';
+import { environment } from '../environments/environment';
 
 @NgModule({
   declarations: [AppComponent],
@@ -24,7 +25,11 @@ import { AppComponent } from './app.component';
     StoreModule.forRoot({}),
     StoreDevtoolsModule.instrument({ name: 'Node Solver', maxAge: 50 }),
   ],
-  providers: [],
+  providers:
+  [
+    { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
+    { provide: 'nsApiUrl', useValue: environment.nsApiUrl }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule {}
