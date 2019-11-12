@@ -5,12 +5,15 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { WbsItemsFacade } from '@hcworkspace/twine-persist';
+import { WbsItemsFacade, WbsService } from '@hcworkspace/twine-persist';
 import { Key } from 'wijmo/wijmo';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
-import * as $ from "jquery";
+import { BsConfirmModalComponent, ConfirmModalData } from '../../../common/modals/bs-confirm-modal.component';
+import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
+import { BaseModalData } from '../../../common/modals/bs-base-modal';
 
 @Component({
   selector: 'wbs-item-row',
@@ -33,6 +36,7 @@ export class WbsItemRowComponent implements OnInit {
   }
   @Input() allWbses: EditingWbsRow[];
   @Input() parentWbses: EditingWbsRow[];
+  @Input() showSettingsPanel: boolean = false;
 
   @ViewChild('textCode', { static: false })
   set setTextCode(value: TextInputComponent) {
@@ -46,15 +50,15 @@ export class WbsItemRowComponent implements OnInit {
       this.wbs.nameInput = value;
     }
   }
-  @ViewChild('divWbsRow', { static: false }) divWbsRow: ElementRef;
-  @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
+  @ViewChild('wbsItemsDeleteConfirmModal', { static: true }) wbsItemsDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('wbsItemsCantDeleteModal', { static: true }) wbsItemsCantDeleteModal: BsSimpleModalComponent;
 
   // wbs item object
   public units: MockUnits[] = [];
   public wbsDescriptionMaxLength = WbsDto.constraints.name.maxLength;
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
   public wbsCodeMaxLength = WbsDto.constraints.code.maxLength;
-  public wbsCodeMinLength = WbsDto.constraints.code.maxLength;
+  public wbsCodeMinLength = WbsDto.constraints.code.minLength;
 
   moreMenuItems: DropdownItem[] = [];
   _deleteText: string = '';
@@ -71,7 +75,10 @@ export class WbsItemRowComponent implements OnInit {
   lastModifiedBy: string;
   backgroundColor: string;
 
-  constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {
+  constructor(private wbsItemsFacade: WbsItemsFacade,
+    private wbsService: WbsService,
+    private readonly _snackbarService: SnackbarService,
+    private costLibraryItemService: CostLibraryItemService) {
     // Mock units data
     let sampleUnits = new MockUnits();
     sampleUnits.id = 1;
@@ -113,7 +120,7 @@ export class WbsItemRowComponent implements OnInit {
       if (this.wbs.isNewParentWbs) {
         this.deleteWbs();
       } else {
-        this.showDeletePopup();
+        this.showWbsItemsDeleteConfirmModal();
       }
     }
   }
@@ -158,9 +165,9 @@ export class WbsItemRowComponent implements OnInit {
       return false;
     }
 
-    if (this.hasDuplication()) {
-      return false;
-    }
+    //if (this.hasDuplication()) {
+    //  return false;
+    //}
 
     return true;
   }
@@ -176,9 +183,9 @@ export class WbsItemRowComponent implements OnInit {
       return false;
     }
 
-    if (this.hasDuplication()) {
-      return false;
-    }
+    //if (this.hasDuplication()) {
+    //  return false;
+    //}
 
     return true;
   }
@@ -192,6 +199,10 @@ export class WbsItemRowComponent implements OnInit {
 
     if (this.wbs.codeLogic.value !== this.wbs.code) {
       this.wbs.codeLogic.setValueDirect(this.wbs.code);
+    }
+
+    if (this.hasDuplication()) {
+      return false;
     }
 
     return true;
@@ -212,6 +223,10 @@ export class WbsItemRowComponent implements OnInit {
       this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.wbs.nameLogic.errorArgs = { minLength: this.wbsDescriptionMinLength };
 
+      return false;
+    }
+
+    if (this.hasDuplication()) {
       return false;
     }
 
@@ -294,7 +309,7 @@ export class WbsItemRowComponent implements OnInit {
     } else {
       setTimeout(() => {
         wbsRow.codeInput.input.nativeElement.focus();
-      });
+      }, 0);
     }
   }
 
@@ -339,56 +354,24 @@ export class WbsItemRowComponent implements OnInit {
     }
   }
 
-  private _keyCantDeleteModal: string = '#cantDeleteModal';
   deleteLevels: EditingWbsRow[] = [];
 
-  //To display popup
-  showDeletePopup() {
-    this._keyCantDeleteModal = '#cantDeleteModal';
-    this._keyCantDeleteModal = this._keyCantDeleteModal + this.wbs.wbs.id;
-    this.deleteText = '';
-    $(this._keyCantDeleteModal).show();
-    setTimeout(() => {
-      if (this.deleteInput) {
-        this.deleteInput.nativeElement.focus();
-      }
-    });
-  }
-
-  //To hide delete popup
-  hideDeletePopup() {
-    $(this._keyCantDeleteModal).hide();
-    this.deleteText = '';
-  }
 
   //Deleting Wbs item
   deleteWbs() {
-    if (this.wbs.isNewParentWbs) {
-      this.deleteWbsFromCollection();
-      return;
-    }
-
-    if (this.deleteText.trim().toLowerCase() == 'delete') {
-      this.deleteLevels = [this.wbs];
-      this.getLevelsForDeletion(this.wbs);
-      this.deleteLevels.forEach(r => this.wbsItemsFacade.deleteWbsItem(r.wbs.id));
-      this.deleteWbsFromCollection();
-    }
-
-    this.hideDeletePopup();
-    this.showSnackbar('WbsItemsContainerComponent_WbsDeleted', [], SnackbarEntryActionType.None, undefined);
+    this.deleteWbsFromCollection();
+    this.showSnackbar('WbsItemsContainerComponent_WbsDeleted', [], SnackbarEntryActionType.None);
   }
 
   deleteWbsFromCollection() {
     let wbses = this.getSiblingWbses;
-
-    let wbs = wbses.find(w => (w.wbs.id !== this.wbs.wbs.id) && w.dirty);
+    let wbs = wbses.find(w => (w.wbs.id !== this.wbs.wbs.id) && (this.wbs.code === w.code || this.wbs.name === w.name));
 
     if (wbs) {
-      if (wbs.codeLogic.errorCode === 'FieldDataError_WbsItemCodeAlreadyExists' && this.wbs.code === wbs.code) {
+      if (wbs.codeLogic.errorCode === 'FieldDataError_WbsItemCodeAlreadyExists') {
         wbs.codeLogic.errorCode = '';
       }
-      else if (wbs.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists' && this.wbs.name === wbs.name) {
+      else if (wbs.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists') {
         wbs.nameLogic.errorCode = '';
       }
 
@@ -414,12 +397,12 @@ export class WbsItemRowComponent implements OnInit {
   static readonly constRouter = 'WBS Items';
 
   // Snackbar stuff
-  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, messageType = SnackbarEntryMessageType.Success) {
     this._snackbarService.show(
       WbsItemRowComponent.constRouter,
-      SnackbarEntryMessageType.Success,
+      messageType,
       LocalizationManager.getElementText(messageId, messageArgs),
-      SnackbarEntryActionType.None
+      actionType
     );
   }
 
@@ -442,6 +425,73 @@ export class WbsItemRowComponent implements OnInit {
     }
 
     return this.allWbses.any(wbs => wbs.wbs.id !== this.wbs.wbs.id && (wbs.isNewParentWbs || wbs.wbsHasError));
+  }
+
+  showWbsItemsDeleteConfirmModal() {
+    if (this.wbsItemsDeleteConfirmModal) {
+      const data = new ConfirmModalData();
+      data.width = "500px";
+
+      data.title = LocalizationManager.getElementText('WbsComponent_WbsItemsDeleteConfirmModal_Title');
+      data.paragraphs = [LocalizationManager.getElementText('WbsComponent_WbsItemsDeleteConfirmModal_Paragraph')];
+
+      data.inputLabel = LocalizationManager.getElementText('WbsComponent_WbsItemsDeleteConfirmModal_ConfirmTextIndicator');
+      data.confirmText = LocalizationManager.getElementText("WbsComponent_WbsItemsDeleteConfirmModal_ConfirmText").toLocaleLowerCase();
+
+      data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+      data.okText = LocalizationManager.getElementText('WbsComponent_WbsItemsDeleteConfirmModal_ConfirmText');
+
+      data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      }
+
+      this.wbsItemsDeleteConfirmModal.init(data);
+      this.wbsItemsDeleteConfirmModal.show();
+    }
+  }
+
+  private showWbsItemsCantDeleteModal() {
+    if (this.wbsItemsCantDeleteModal) {
+      const data = new BaseModalData();
+      data.modalClass = "modal-lg";
+      data.width = "560px";
+
+      data.title = LocalizationManager.getElementText('WbsComponent_WbsItemsCantDeleteModal_Title');
+      data.paragraphs = [
+        LocalizationManager.getElementText('WbsComponent_WbsItemsCantDeleteModal_Paragraph')
+      ];
+
+      data.okText = LocalizationManager.getElementText('Generic_OK');
+
+      this.wbsItemsCantDeleteModal.init(data);
+      this.wbsItemsCantDeleteModal.show();
+    }
+  }
+
+  wbsItemsDeleteConfirmOk() {
+    this.deleteLevels = [this.wbs];
+    this.getLevelsForDeletion(this.wbs);
+    this.costLibraryItemService.checkWbsIsInUse(this.deleteLevels.map(level => level.wbs.id))
+      .subscribe(result => {
+        if (result) {
+          this.showWbsItemsCantDeleteModal();
+        }
+        else {
+          this.wbsService.delete(this.wbs.wbs.id)
+            .subscribe(result => {
+              this.deleteWbs();
+            }, error => {
+              this.showSnackbar('WbsComponent_DeleteError', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+            })
+        }
+      }, error => {
+        this.showSnackbar('WbsComponent_DeleteError', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+      });
+  }
+
+  wbsItemsDeleteConfirmCancel() {
+
   }
 }
 

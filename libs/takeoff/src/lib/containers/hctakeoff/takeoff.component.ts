@@ -1,25 +1,25 @@
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import {
-  ToolsService,
-  TOOL_CATEGORY,
-  CanvasCommand,
-  COMMAND,
-  CANVAS_CALLBACK,
+
   TakeoffFacade,
   TakeoffViewModel,
-  CanvasObject,
+
   AuditTrailRecord,
-  CanvasCommandRequest,
-  PicklistsFacade
+
+  PicklistsFacade,
+  EstimatesFacade
 } from '@hcworkspace/persist';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
+import { CanvasCommand, TOOL_CATEGORY, ToolsService, CanvasObject, CANVAS_CALLBACK, COMMAND, CanvasCommandRequest } from '@hcworkspace/canvas';
+import { Observable } from 'rxjs';
+import { getCurrencySymbol } from '@angular/common';
 
 @Component({
   selector: 'mep-takeoff',
@@ -114,6 +114,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
+  currency$ = this.estimatesFacade.currency$;
+  currencySymbol$: Observable<string>;
 
   collapseVisible = true;
 
@@ -124,7 +126,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private router: Router,
     private ticksheetService: TicksheetService,
-    private picklistFacade: PicklistsFacade
+    private picklistFacade: PicklistsFacade,
+    private estimatesFacade: EstimatesFacade
   ) { }
 
   ngOnInit() {
@@ -144,6 +147,13 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.styles = this.settingsService.getDefaultStyles();
     this.systems = this.settingsService.getDefaultSystems();
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
+
+    this.currencySymbol$ = this.currency$.pipe(
+      take(1),
+      map( data => {
+        return getCurrencySymbol(data.toString(),"narrow")
+      }
+    ));
   }
 
   private streamActiveScale() {
@@ -552,6 +562,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   setActiveCommand(command: CanvasCommand, message) {
+
+    if(!command){
+      return;
+    }
     if (message) command.instructions = message;
     if (command.executeImmediately) {
       this.activeCommand = command;
