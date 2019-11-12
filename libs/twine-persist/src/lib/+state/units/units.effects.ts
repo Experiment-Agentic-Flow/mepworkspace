@@ -90,7 +90,7 @@ export class UnitsEffects {
       return new UnitsError({ id: action.payload, message: error.error, type: 'restore' });
     }
   });
-
+  
   constructor(
     private actions$: Actions,
     private unitService: UnitService,
