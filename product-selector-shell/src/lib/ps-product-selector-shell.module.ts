@@ -37,7 +37,7 @@ import {
 } from './+state/ps-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { PSEffects } from './+state/ps-shell.effects';
-import { MarkTextPipe } from './filters/mark-text.pipe';
+import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
@@ -66,6 +66,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     DxCheckBoxModule,
     DxTemplateModule,
     DxAutocompleteModule,
+    SharedUtilsPipesMarkTextModule,
     StoreModule.forFeature('Filters', reducerFilters),
     StoreModule.forFeature('Products', reduceProducts),
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
@@ -78,8 +79,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     ProductDetailsComponent,
     ValvesAdditionalFiltersComponent,
     PumpAdditionalFiltersComponent,
-    ProductSelectorShellComponent,
-    MarkTextPipe
+    ProductSelectorShellComponent
   ],
   providers: [
     ErrorHandlerService,
