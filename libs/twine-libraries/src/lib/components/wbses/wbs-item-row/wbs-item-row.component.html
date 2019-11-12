@@ -75,7 +75,7 @@
     </div>
   </div>
   <div class="col-auto pl-2">
-    <more-menu id="Wbs-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)" [disabled]="showSettingsPanel"></more-menu>
+    <more-menu id="Wbs-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)" [disabled]="isDisabled || showSettingsPanel"></more-menu>
   </div>
 </div>
 
