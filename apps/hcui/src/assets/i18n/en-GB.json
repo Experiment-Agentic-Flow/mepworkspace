@@ -80,6 +80,7 @@
     "browseFiles": "Browse files",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
-    "selectSystems": "Next: Select systems"
+    "selectSystems": "Next: Select systems",
+    "continueWithoutDrawings": "Continue without drawings"
   }
 }
