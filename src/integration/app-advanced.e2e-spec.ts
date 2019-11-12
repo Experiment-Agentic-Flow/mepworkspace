@@ -13,7 +13,6 @@ describe('Element Selector Advanced', async () => {
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
   const dxListItem = 'dx-list-item';
-  const disableSearch = 'disable-search';
   const reflectFocusState = 'ng-reflect-focus-state-enabled';
   const color = 'color';
   const itemContent = 'dx-item-content';
@@ -260,7 +259,7 @@ describe('Element Selector Advanced', async () => {
     for (index = 0; index < numberOfSearchBox; index++) {
       expect(
         await page.getSearchSelectBoxByID(index).getAttribute(classAttribute)
-      ).toContain(disableSearch);
+      ).toContain(stateDisabled);
 
       expect(await page.getSearchSelectBoxByID(index).isEnabled()).toBe(true);
 
