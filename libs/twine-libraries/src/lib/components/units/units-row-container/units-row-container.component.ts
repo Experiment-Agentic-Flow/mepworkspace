@@ -245,10 +245,9 @@ export class UnitsRowContainerComponent implements OnInit {
       return false;
     }
 
-      this.units.unitLogic.setValueDirect(this.units.unitText);
-      this.units.sourceUnitLogic.setValueDirect(this.units.unitText);
+    this.units.unitLogic.setValueDirect(this.units.unitText);
 
-    if (this.units.unitLogic.dirty) {
+    if (this.units.unitLogic.dirty && !this.units.unitLogic.hasError) {
       this.units.sourceUnitLogic.setValueDirect(this.units.unitLogic.value);
     }
 
