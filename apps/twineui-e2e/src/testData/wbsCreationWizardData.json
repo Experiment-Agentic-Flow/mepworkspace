@@ -50,7 +50,7 @@
         "caseInsensitive": "EVEL 4",
         "defaultWBSName": "Work Breakdown Structure",
         "flatWBSName": "Flat WBS",
-        "twoLevelWBSName": "WBS Hierarchy[2]"
+        "twoLevelWBSName": "WBS Hierarchy[2]",
         "blankSpaces": "                                    "
     },
     "errorString": {
