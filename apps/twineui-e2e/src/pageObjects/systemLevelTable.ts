@@ -12,7 +12,7 @@ export class SystemLevelTables {
     systemLevelTableHeader = element(by.id("system-level-tables-title-bar"));
     newTableButton = element(by.id("system-new-tableButton"));
     newTableDropDownList = element(by.id("system-new-tableList"));
-    newTableDropDownListItems = element(by.id("bsdropdown-noroute-item-Work Breakdown Structure (WBS)"));
+    newTableDropDownListItems = element.all(by.css("ul[id='system-new-tableList'] li a"));
     systemTableScrollBar = element(by.css("div[class='scroll-box']"));
     nameColumn = element(by.id("name"));
     ownerColumn = element(by.id("owner"));
@@ -192,5 +192,14 @@ export class SystemLevelTables {
             this.wbsMoreButton.get(2).click();
             this.wbsMoreMenuTableSharingOption.get(2).click();
         })
+    }
+
+    //Method to push a duplicate WBS name into a global variable
+    pushDuplicateWBSNameIntoAGlobalVariable(): any {
+        this.expandCollapseIcon.get(1).click();
+        this.wbsTableNames.first().getText().then((wbsName) => {
+            MyGlobals.duplicateWBSName = wbsName;
+            return MyGlobals.duplicateWBSName;
+        });
     }
 }
