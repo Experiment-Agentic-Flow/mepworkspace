@@ -334,6 +334,12 @@ export class UnitsRowContainerComponent implements OnInit {
       }
     }
 
+    // For empty space check
+    if (!this.units.aliasesLogic.hasValue){
+      let value = this.units.aliasesLogic.value.trim();
+      this.units.aliasesLogic.value = value;
+    }
+
     return true;
   }
 
