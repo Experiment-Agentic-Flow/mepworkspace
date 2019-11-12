@@ -28,6 +28,8 @@ import { GroupingComponent } from './components/priced-items/grouping/grouping.c
 import { FormsModule } from '@angular/forms';
 import { PriceUpdateInformationBoxComponent } from './components/priced-items/price-update-information-box/price-update-information-box.component';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const summaryRoutes: Route[] =
   [
@@ -58,11 +60,12 @@ export const summaryRoutes: Route[] =
     NgSelectModule,
     DxListModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
-    EffectsModule.forFeature([SummaryEffects])
-
+    EffectsModule.forFeature([SummaryEffects]),
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent, 
+    SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,
     MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent
   ],
   exports: [

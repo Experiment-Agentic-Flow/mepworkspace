@@ -1,19 +1,19 @@
  <div class="row apply-discount" *ngIf="selectedItemsCount$ | async as count">
-  <div class="col text-left" style="padding-top: 2px">
-      <span class="font-weight-bold">{{count}} item(s) selected</span> (<a [routerLink]="" (click)="deselectAllSelectedItems($event)">deselect all</a>):
+  <div class="col text-left" style="padding-top: 2px" *transloco="let t; read:'summary.footer'">
+      <span class="font-weight-bold">{{count}} {{ t('itemSelected') }}</span> (<a [routerLink]="" (click)="deselectAllSelectedItems($event)">{{ t('deselectAll') }}</a>):
       <button
         *ngIf="count>0"
         class="ml-2 btn btn-secondary"
         id="apply-discount-multiplier"
         data-test="apply-discount-multiplier"
         (click)="showApplyDiscountDialog($event)">
-        Apply discount multiplier to {{count}} item(s)</button>
+        {{ t('applyDiscount') }} {{count}} {{ t('item') }}</button>
   </div>
 </div>
 
 <dx-popup
 id="change-discount-multiplier-popup"
-title="Change discount multiplier"
+title= "{{ ts('changeDiscountMultiplier') }}"
 [showCloseButton]="false"
 [showTitle]="true"
 [(visible)]="showDialog"
@@ -24,23 +24,24 @@ title="Change discount multiplier"
 width="450px"
 height="230px"
 [deferRendering]="false"
-contentTemplate="applyDiscountTemplate">
+contentTemplate="applyDiscountTemplate"
+*transloco="let ts; read:'summary'">
   <div *dxTemplate="let data of 'applyDiscountTemplate'" class="d-flex align-items-start flex-column bd-highlight mb-3">
     <div class="p-2 bd-highlight">
     <dx-validation-group #discountValidation id="discountValidation">
-    Multiplier:<dx-number-box id="discountValue" #discountControl valueChangeEvent="keyup" validationMessageMode="always" width="300px"
+        {{ ts('multiplier') }}:<dx-number-box id="discountValue" #discountControl valueChangeEvent="keyup" validationMessageMode="always" width="300px"
     [(value)]="discountValue" data-test="discount-value" [showSpinButtons]="false" mode="text">
       <dx-validator>
-          <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false" message="Discount multiplier must be a number greater than or equal to 0"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
+          <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false" message="{{ ts('discountMultiplierGreater') }}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ ts('discountMultiplierARequiredValue') }}"></dxi-validation-rule>
       </dx-validator>
     </dx-number-box>
     <div class="pb-3"></div>
     </dx-validation-group>
     </div>
     <div class="mt-auto p-2 bd-highlight">
-      <button class="btn btn-secondary" id="btnCancelDiscount" data-test="cancel-apply-discount" (click)="cancelDialog($event)">Cancel</button>&nbsp;
-      <button class="btn btn-secondary" id="btnApplyDiscount" data-test="change-multiplier" (click)="applyDiscount($event)">Change multiplier</button>
+      <button class="btn btn-secondary" id="btnCancelDiscount" data-test="cancel-apply-discount" (click)="cancelDialog($event)">{{ ts('cancel') }}</button>&nbsp;
+      <button class="btn btn-secondary" id="btnApplyDiscount" data-test="change-multiplier" (click)="applyDiscount($event)">{{ ts('changeMultiplier') }}</button>
     </div>
   </div>
 </dx-popup>
