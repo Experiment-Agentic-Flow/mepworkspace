@@ -176,14 +176,6 @@ describe('WBS creation', () => {
     //     browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
     // });
 
-    // it("Make sure that the WBS name field does not allow duplicates", () => {
-    //     common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 35);
-    //     browser.driver.switchTo().activeElement().sendKeys(MyGlobals.duplicateWBSName, protractor.Key.TAB);
-    //     common.borderBottomRed(wbsCreationWizard.wbsNameBorderBottom);
-    //     browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wbsNameErrorMsg, jsonWBSCreationWizard.errorString.duplicationErrorWBSName);
-    //     expect(wbsCreationWizard.createButton.isEnabled()).toBeFalsy();
-    // });
-
     it("User should be able to close the WBS creation wizard by shifting focus to Esc button and hitting ENTER on it", () => {
         pending("Have to update the script after setting up the default cursor focus to WBS name field");
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.ENTER);
