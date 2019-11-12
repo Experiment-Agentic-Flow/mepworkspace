@@ -33,19 +33,21 @@
       </tr>
       <tr>
         <td>Category</td>
-        <td>{{ product.data.category }}</td>
+        <td>{{ product.data.category | productproperty | translate }}</td>
       </tr>
       <tr>
         <td>Manufacturer</td>
-        <td>{{ product.data.manufacturerName }}</td>
+        <td>
+          {{ product.data.manufacturerName | productproperty | translate }}
+        </td>
       </tr>
       <tr>
         <td>Article number</td>
-        <td>{{ product.data.articleNumber }}</td>
+        <td>{{ product.data.articleNumber | productproperty | translate }}</td>
       </tr>
       <tr>
         <td>GTIN</td>
-        <td>{{ product.data.gtin }}</td>
+        <td>{{ product.data.gtin | productproperty | translate }}</td>
       </tr>
     </tbody>
 
