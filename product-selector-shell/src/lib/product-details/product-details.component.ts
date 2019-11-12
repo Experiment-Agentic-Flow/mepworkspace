@@ -2,13 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
-
-// import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
-// import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esnext/TrimbimPlugin';
-// import { Observable } from 'rxjs';
-// import { HttpClient } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
+
 import * as fromPSState from '../+state/ps-shell.reducer';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import {
@@ -41,7 +37,7 @@ export class ProductDetailsComponent implements OnInit {
 
   constructor(
     private readonly productsStore: Store<fromPSState.ProductsState>
-  ) {}
+  ) { }
 
   /**
    * Views image
