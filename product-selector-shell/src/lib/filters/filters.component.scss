@@ -239,7 +239,8 @@
     }
   }
 
-  &.dx-selectbox-popup-wrapper .dx-overlay-content {
+  &.dx-selectbox-popup-wrapper .dx-overlay-content,
+  &.dx-autocomplete-popup-wrapper .dx-overlay-content {
     border-radius: 0;
     box-shadow: none;
     border: 1px solid;

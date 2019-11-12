@@ -18,11 +18,13 @@ import * as util from '@contentselectorworkspacenew/ps/util';
 
 import {
   readD1Description,
-  readD1
+  readD1,
+  pumpCategory
 } from '@contentselectorworkspacenew/ps/util';
 
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersService } from './filters.service';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
   selector: 'app-filters',
@@ -35,6 +37,7 @@ export class FiltersComponent implements OnInit {
     private readonly filterService: FiltersService
   ) { }
 
+  isPumpSelector = false;
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
   groupedDiameters: DataSource;
@@ -45,6 +48,7 @@ export class FiltersComponent implements OnInit {
   currentCategory: string;
   currentDiameter: Value;
   currentManufacturers = new Array<string>();
+  suggestionsList = new Array<string>();
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -52,6 +56,7 @@ export class FiltersComponent implements OnInit {
   minSearchLengthOption = 0;
 
   ngOnInit() {
+    this.isPumpSelector = UserConfig.category === pumpCategory;
     this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
 
     this.filtersStore
@@ -175,6 +180,11 @@ export class FiltersComponent implements OnInit {
    */
   onSearch(event: any) {
     if (event.value !== event.previousValue) {
+      this.filtersStore
+        .pipe(select(fromPSState.getSuggestions))
+        .subscribe(data => {
+          this.suggestionsList = data;
+        });
       this.filtersStore.dispatch(
         fromPSShellAction.changeTextSearch({
           newSearchedWord: event.value

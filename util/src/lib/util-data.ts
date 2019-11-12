@@ -25,6 +25,16 @@ export const readMaxTem =
   'attributeSets.catalogArticle.data.MaximumMediumTemperature';
 export const readManufacturerName = 'attributeSets.item.data.name';
 export const readGTIN = 'attributeSets.catalogArticle.data.GTIN';
+export const readETIM = 'attributeSets.catalogArticle.data.ETIMArticleClass';
+export const readSpecification =
+  'attributeSets.catalogArticle.data.Specification';
+export const readControlType = 'attributeSets.catalogArticle.data.ControlType';
+export const readLength1 = 'attributeSets.catalogArticle.data.Length1';
+export const readExternalLength1 =
+  'attributeSets.catalogArticle.data.ExternalLength1';
+export const readLength2 = 'attributeSets.catalogArticle.data.Length2';
+export const readExternalLength2 =
+  'attributeSets.catalogArticle.data.ExternalLength2';
 
 export const image = 'binaries.Icon.url';
 export const trimbimUrl = 'binaries.ModelGeometryTrimBim.url';
