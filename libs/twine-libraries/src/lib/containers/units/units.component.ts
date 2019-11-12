@@ -20,7 +20,6 @@ import { BaseModalData } from '../../common/modals/bs-base-modal';
 export class UnitsComponent implements OnInit {
   @ViewChild('unitCantDeleteModal', { static: true }) unitCantDeleteModal: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
-  moreMenuItems: DropdownItem[] = [];
   allUnits: EditingUnitRow[] = [];
   public unitTypes: UnitTypeVM[] = [];
   public unitSystems: UnitSystemVM[] = [];
@@ -37,6 +36,8 @@ export class UnitsComponent implements OnInit {
       this.setUpUnits([...results]);
       this.allUnits = [...this.allUnits];
     });
+
+    this.setBreadcrumbs('UNITS TABLE');
 
     this.unitTypesFacade.allUnittypes$.subscribe(allTypes => {
       if (allTypes) {
@@ -155,6 +156,11 @@ export class UnitsComponent implements OnInit {
       setTimeout(() => {
         if (unitRow.unitInput) {
           unitRow.unitInput.input.nativeElement.focus();
+        }
+
+        let divUnitRow = unitRow.divUnitRow;
+        if (divUnitRow) {
+          divUnitRow.scrollIntoView();
         }
       }, 0);
     }
