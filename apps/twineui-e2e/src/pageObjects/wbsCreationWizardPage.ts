@@ -4,11 +4,13 @@ import { Common } from '../utils/common.util';
 import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { SystemLevelTables } from './systemLevelTable';
+import { NavigationHelper } from '../utils/navigationHelper.util';
 
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const myGlobals = new MyGlobals();
 const systemLevelTables = new SystemLevelTables();
+const navigationHelper = new NavigationHelper();
 
 const jsonWBSCreationWizard = require('../testData/wbsCreationWizardData.json');
 const jsonCommon = require('../testData/commonData.json');
@@ -17,6 +19,7 @@ const firefoxSupport = require('../../../../node_modules/protractor-firefox-supp
 
 export class WBSCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
+    wbsName = element(by.id("bcrumb1"));
     escIcon = element(by.css("i[class='ticons ticons-content_close close-button']"));
     stepIndicatorWizard1 = element(by.id("wizard1-step-indicator"));
     stepIndicatorCircleIcon = element.all(by.css("circle[fill]"));
@@ -406,7 +409,6 @@ export class WBSCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
             this.wbsNameInputText.getAttribute("ng-reflect-model").then((text) => {
                 MyGlobals.newlyCreatedWBSName = text;
-                console.log(MyGlobals.newlyCreatedWBSName)
             })
             return MyGlobals.newlyCreatedWBSName;
         })
@@ -427,5 +429,16 @@ export class WBSCreationWizard {
         common.retrieveCurrentSystemDate();
         common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
         common.retrieveCurrentSysDateAndAddAMinuteToIt();
+    }
+
+    //Method to create multiple WBS Table
+    createMultipleWBSTables(): void {
+        this.createNewWBS(1);
+        navigationHelper.navigateToCostLibrariesPage();
+        this.createNewWBS(1);
+        navigationHelper.navigateToCostLibrariesPage();
+        this.createNewWBS(1);
+        navigationHelper.navigateToCostLibrariesPage();
+        this.createNewWBS(1);
     }
 }

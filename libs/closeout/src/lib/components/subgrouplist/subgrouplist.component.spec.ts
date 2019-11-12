@@ -5,11 +5,10 @@ import { MockComponent } from 'ng-mocks';
 import { SubaddgroupComponent } from '../subaddgroup/subaddgroup.component';
 import { SubgroupComponent } from '../subgroup/subgroup.component';
 import { SubaddquoteComponent } from '../subaddquote/subaddquote.component';
-import { SubquotelistComponent } from '../subquotelist/subquotelist.component';
-import { SubgroupfooterComponent } from '../subgroupfooter/subgroupfooter.component';
-import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { CloseoutFacade, SubContractorGroup, SubContractor } from '@hcworkspace/persist';
+import { of, Observable } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Component, Input } from '@angular/core';
 
 class SubContractorGroupMock implements SubContractorGroup{
   id: string;     name: string;
@@ -23,6 +22,18 @@ class SubContractorGroupMock implements SubContractorGroup{
   deleted: boolean;
 }
 
+@Component({ template: '', selector: 'mep-subquotelist' })
+  class SubquotelistMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+    @Input() subContractors: SubContractor[];
+  }
+
+@Component({ template: '', selector: 'mep-subgroupfooter' })
+class SubgroupfooterMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() subContractorGroup: SubContractor[];
+  @Input() index: number;
+}
 
 describe('SubgrouplistComponent', () => {
   let component: SubgrouplistComponent;
@@ -41,11 +52,11 @@ describe('SubgrouplistComponent', () => {
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],
       declarations: [ SubgrouplistComponent,
+      SubquotelistMockComponent,
+      SubgroupfooterMockComponent,
       MockComponent(SubaddgroupComponent),
       MockComponent(SubgroupComponent),
-      MockComponent(SubaddquoteComponent),
-      MockComponent(SubquotelistComponent),
-      MockComponent(SubgroupfooterComponent)
+      MockComponent(SubaddquoteComponent)
       ]
     })
     .compileComponents();
@@ -125,8 +136,8 @@ describe('SubgrouplistComponent', () => {
     expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
     expect(component.currentlyEditingSubContractorGroup).toBeNull();
   });
-   
-  it('should handle Enter/Escape keyup events', () => { 
+
+  it('should handle Enter/Escape keyup events', () => {
     // set up for private method
     const subContractorGroupModel = new SubContractorGroupMock();
     subContractorGroupModel.name = 'test';

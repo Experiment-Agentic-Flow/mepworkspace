@@ -15,6 +15,7 @@
         "markupsTaxesAndBondsText": "Markups,Taxes and Bonds",
         "SubsAndSuppliersRatesText": "Subs and Suppliers Rates",
         "costTypeSubmenu": "Cost Type Table",
+        "unitsSubmenu": "Units Table",
         "onHoverScrollBar": "scroll",
         "disabledRowOpacity": "1"
     },
@@ -51,13 +52,7 @@
         "offline": "Offline"
     },
     "dropDownListItems": {
-        "newTable": [
-            "Work Breakdown Structure (WBS)",
-            "Formulas",
-            "Labor Definition and Rates",
-            "Equipment Definition and Rates",
-            "Markups, Taxes, and Bonds"
-        ],
+        "newTable": "Work Breakdown Structure (WBS)",
         "sharedTableMoreMenu": [
             "Disable WBS Table Sharing",
             "Delete"

@@ -13,7 +13,7 @@ xdescribe('Units Selectors', () => {
       id: string,
       unit = '',
       name: string,
-      abbreviations: string[],
+      abbreviations: string,
       unitSystemId: string,
       unitTypeId: string,
       isDefault: boolean,
@@ -21,7 +21,8 @@ xdescribe('Units Selectors', () => {
       targetValue: number,
       defaultConversionUnitID: string,
       targetUnitID: string,
-      isDeleted: boolean
+      isDeleted: boolean,
+      isBaseUnit: boolean
     ): UnitDto => ({
       id,
       unit,
@@ -34,11 +35,12 @@ xdescribe('Units Selectors', () => {
       targetValue,
       defaultConversionUnitID,
       targetUnitID,
-      isDeleted
+      isDeleted,
+      isBaseUnit
     });
     storeState = {
       units: {
-        list: createUnits('1', 'PRODUCT-AAA', 'PRODUCT-A', [], '1', '1', false, 1, 1, '1', '1', false),
+        list: createUnits('1', 'PRODUCT-AAA', 'PRODUCT-A', '', '1', '1', false, 1, 1, '1', '1', false, false),
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true
