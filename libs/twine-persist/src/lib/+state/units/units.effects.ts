@@ -6,7 +6,6 @@ import { UnitsPartialState } from './units.reducer';
 import {
   LoadUnits,
   UnitsLoaded,
-  UnitsLoadError,
   UnitsActionTypes,
   CreateUnit,
   UnitCreated,
@@ -16,7 +15,7 @@ import {
   UnitDeleted,
   RestoreUnit,
   UnitRestored,
-  UnitRestoreError
+  UnitsError
 } from './units.actions';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { map, mergeMap } from 'rxjs/operators';
@@ -36,7 +35,7 @@ export class UnitsEffects {
 
     onError: (action: LoadUnits, error) => {
       console.error('Error', error);
-      return new UnitsLoadError(error);
+      return new UnitsError({ id: undefined, message: error.error, type: 'load' });
     }
   });
 
@@ -47,7 +46,7 @@ export class UnitsEffects {
     },
     onError: (action: CreateUnit, error) => {
       console.error('Error', error);
-      return new UnitsLoadError(error);
+      return new UnitsError({ id: undefined, message: error.error, type: 'create' });
     }
   });
 
@@ -56,14 +55,13 @@ export class UnitsEffects {
     run: (action: UnitEdit) => {
       return this.unitService
         .update<UnitDto>(action.payload.id, action.patch)
-        .pipe(mergeMap(data => 
-          {
-            return [new UnitEdited(action.payload)];
-          }));
+        .pipe(mergeMap(data => {
+          return [new UnitEdited(action.payload)];
+        }));
     },
     onError: (action: UnitEdit, error) => {
       console.error('Error', error);
-      return new UnitsLoadError(error);
+     return new UnitsError({ id: action.payload.id, message: error.error, type: 'edit' });
     }
   });
 
@@ -72,25 +70,24 @@ export class UnitsEffects {
     run: (action: DeleteUnit) => {
       return this.unitService
         .delete(action.payload)
-        .pipe(mergeMap(data => 
-          {
-            return [new UnitDeleted(action.payload)];
-          }));
+        .pipe(mergeMap(data => {
+          return [new UnitDeleted(action.payload)];
+        }));
     },
     onError: (action: DeleteUnit, error) => {
       console.error('Error', error);
-      return new UnitsLoadError(error);
+      return new UnitsError({ id: action.payload, message: error.error, type: 'delete' });
     }
   });
 
-   @Effect()
+  @Effect()
   restoreCostType$ = this.dataPersistence.fetch(UnitsActionTypes.RestoreUnit, {
     run: (action: RestoreUnit) => {
-      return this.unitService.restore<UnitDto>(action.payload.id).pipe(mergeMap(data => [new UnitRestored(data)]));
+      return this.unitService.restore<UnitDto>(action.payload).pipe(mergeMap(data => [new UnitRestored(data)]));
     },
     onError: (action: RestoreUnit, error) => {
       console.error('Error', error);
-      return new UnitRestoreError(error);
+      return new UnitsError({ id: action.payload, message: error.error, type: 'restore' });
     }
   });
 
@@ -98,5 +95,5 @@ export class UnitsEffects {
     private actions$: Actions,
     private unitService: UnitService,
     private dataPersistence: DataPersistence<UnitsPartialState>
-  ) {}
+  ) { }
 }
