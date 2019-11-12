@@ -33,6 +33,7 @@ export class LeftNavigationPanel {
   activityIconLeftNavMenu = element(by.id("Activity")).element(by.css("mat-icon[title='Activity']"));
   settingsLink = element(by.id("navmenu-settings"));
   settingsIconLeftNavMenu = element(by.id("Settings")).element(by.css("mat-icon[title='Settings']"));
+  costLibrariesLink = element(by.css("div[ng-reflect-router-link='/libraries']"));
   showMoreLessButton = element(by.css("div[class='showMore']"));
   projectsExpandIcon = element(by.css("mat-icon[class='icon project-material-icons alignIcon mat-icon mat-icon-no-color']"));
   projectsCollapseIcon = element(by.css("mat-icon[class='project-material-icons alignIcon mat-icon icon mat-icon-no-color']"));
