@@ -13,7 +13,7 @@ xdescribe('Units Reducer', () => {
       name: string,
       unitSystemId: string,
       unitTypeId: string,
-      abbreviations: string[],
+      abbreviations: string,
       isDefault: boolean,
       sourceValue: number,
       targetValue: number,

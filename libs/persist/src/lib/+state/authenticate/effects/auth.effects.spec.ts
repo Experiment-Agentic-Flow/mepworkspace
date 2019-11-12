@@ -13,7 +13,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { FeatureFlagSuccess } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
-import { FeatureToggleData } from '@hcworkspace/persist';
+import { FeatureToggleData } from '@hcworkspace/mepfeature';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
@@ -119,7 +119,7 @@ describe('Auth Effects', () => {
 
             const mcaaDetailsAsString = JSON.stringify({
                 mcaaToken: "PASSED",
-                mcaaLinkDate: new Date('01/01/2019'),
+                mcaaLinkDate: new Date('2019-01-01T00:00:00.000Z'),
                 mcaaTokenExpired: false
             });
 
@@ -211,7 +211,7 @@ describe('Auth Effects', () => {
 
             const mcaaDetailsAsString = JSON.stringify({
                 mcaaToken: "PASSED",
-                mcaaLinkDate: new Date('01/01/2019'),
+                mcaaLinkDate: new Date('2019-01-01T00:00:00.000Z'),
                 mcaaTokenExpired: false
             });
 
@@ -246,7 +246,7 @@ describe('Auth Effects', () => {
 
             const mcaaDetailsAsString = JSON.stringify({
                 mcaaToken: "PASSED",
-                mcaaLinkDate: new Date('01/01/2019'),
+                mcaaLinkDate: new Date('2019-01-01T00:00:00.000Z'),
                 mcaaTokenExpired: false
             });
 

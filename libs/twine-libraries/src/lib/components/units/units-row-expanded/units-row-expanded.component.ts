@@ -12,14 +12,14 @@ export class UnitsRowExpandedComponent implements OnInit {
   @Input('isDisabled') isDisabled: boolean;
 
   @Input('unitSystemId') set setUnitSystemId(value: string) {
-    if (value) {
+    if (value && this.unitSystemId != value) {
       this.unitSystemId = value;
       this.loadUnitsByUnitSystemAndUnitType();
     }
   }
 
   @Input('unitTypeId') set setUnitTypeId(value: string) {
-    if (value) {
+    if (value && this.unitTypeId != value) {
       this.unitTypeId = value;
       this.loadUnitsByUnitType();
     }
@@ -33,8 +33,9 @@ export class UnitsRowExpandedComponent implements OnInit {
   targetUnits: UnitVM[] = [];
   unitSystemId: string;
   unitTypeId: string;
+  isTypeLoading:boolean = false;
 
-  constructor(private unitService: UnitService) {}
+  constructor(private unitService: UnitService) { }
 
   ngOnInit() {
     if (!this.unit.sourceValueLogic.value) {
@@ -83,13 +84,22 @@ export class UnitsRowExpandedComponent implements OnInit {
     else {
       this.defaultConversionUnits = [];
     }
+
+    if (!this.unit.unit.isDefault && !this.unit.defaultConversionUnitID && !this.isTypeLoading) {
+      setTimeout(() => {
+        this.unit.defaultConversionUnitID = this.defaultConversionUnits.length > 0 ? this.defaultConversionUnits[0].id : undefined;
+        this.updateConversionValues();
+      }, 0);
+    }
   }
 
   loadUnitsByUnitType() {
     if (this.unitTypeId) {
+      this.isTypeLoading = true;
       this.unitService
         .getUnitsByUnitType(this.unitTypeId)
         .subscribe(result => {
+          this.isTypeLoading = false;
           this.targetUnits = result.filter(u => u.id !== this.unit.unit.id)
             .sort((u1, u2) => {
               if (u1.isBaseUnit && !u2.isBaseUnit) {
@@ -116,23 +126,31 @@ export class UnitsRowExpandedComponent implements OnInit {
               return units;
             });
 
-          this.loadUnitsByUnitSystemAndUnitType();
+          setTimeout(() => {
+            if (!this.unit.unit.isDefault && !this.unit.targetUnitID) {
+              this.unit.targetUnitID = this.targetUnits.length > 0 ? this.targetUnits[0].id : undefined;
+            }
+
+            this.loadUnitsByUnitSystemAndUnitType();
+          }, 0)
         });
     }
   }
 
   updateConversionValues() {
-    this.onFieldChanges.emit();
+    if (!this.unit.isNewUnit) {
+      this.onFieldChanges.emit();
+    }
   }
 
   onSetConversionUnit(conversionUnitId: string) {
     this.unit.defaultConversionUnitID = conversionUnitId;
-    this.onFieldChanges.emit();
+    this.updateConversionValues();
   }
 
   onSetTargetUnit(targetUnitId: string) {
     this.unit.targetUnitID = targetUnitId;
-    this.onFieldChanges.emit();
+    this.updateConversionValues();
   }
 
   numericWithDecimalOnly(event): boolean {

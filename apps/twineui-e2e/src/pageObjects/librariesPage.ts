@@ -9,7 +9,6 @@ const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.j
 
 export class Libraries {
     librariesHeader = element(by.id("title-header-text"));
-    // newLibraryButton = element(by.id("new-cost-libraryButton"));
     addCostLibraryButton = element(by.id("new-library-button"));
     newLibraryDropDownList = element(by.className("dropdown-menu dropdown-list dropdown-menu-right show"));
     newLibraryDropDownListItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'] li a"));

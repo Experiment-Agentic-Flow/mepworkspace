@@ -3,7 +3,7 @@ import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } 
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
-import { DxFormComponent, DxSelectBoxComponent} from 'devextreme-angular';
+import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService } from '@hcworkspace/utils-common';
@@ -54,9 +54,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
-    
+
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
-    
+
     // show Mcaa Labor in list but disabled if the Mcaa feature flag is set, the user has expired authentication token and it is a new estimate (HON-1926)
     this.showDisabledMcaaLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe
       (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
@@ -70,11 +70,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, this.showDisabledMcaaLabor$, of(this.laborUnits)).pipe(
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails, disableMcaaLabor, laborUnits]) => {
-          
-         // Default new estimates to "Trimble Labor" (for US) and "UK Labour" (for UK) if "MCAA Labour" is unavailable
+
+        // Default new estimates to "Trimble Labor" (for US) and "UK Labour" (for UK) if "MCAA Labour" is unavailable
         if (!mcaaLaborFeatureFlag || !mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaTokenExpired) {
           if (this.estimateViewModel && !this.isExistingEstimate) {
-            if(this.isUkLicense) {
+            if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
             } else {
               this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
@@ -89,7 +89,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           (mcaaLaborFeatureFlag && this.isExistingEstimate && mcaaAuthDetails.mcaaToken && mcaaAuthDetails.mcaaTokenExpired === false); // user has feature flag, it is an existing estimate and user has a valid mcaaToken
 
         return laborUnits.filter(laborUnit => {
-          if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) { 
+          if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) {
             return false;
           }
           if (laborUnit === LaborUnits.UKLabour) {
@@ -99,7 +99,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         }).map((unit) => {
           return unit === LaborUnits.MCAALabor && disableMcaaLabor ? { text: unit, disabled: true } : unit; // makes McaaLabor disabled in list
         })
-    }));
+      }));
   }
 
   ngOnInit() {
@@ -114,7 +114,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     });
 
     if (this.estimateViewModel && !this.isExistingEstimate) {
-      if(this.isUkLicense) {
+      if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
       } else {
         this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
@@ -133,7 +133,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   validateCallBackEstimateIdNotTaken(e) {
     e.isValid = true;
     const selectedJobIndex = this.estimates.findIndex(
-      p => p.estimateid === e.value && p.id !== this.estimateViewModel.id
+      p => p.estimateid === e.value.trim() && p.id !== this.estimateViewModel.id
     );
     if (selectedJobIndex !== -1 && e.value !== null) {
       e.isValid = false;
@@ -188,19 +188,26 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   onFormSubmit(e) {
     const result = this.estimateForm.instance.validate().isValid;
 
-    if(this.isUkLicense){
+    if (this.isUkLicense) {
       this.estimateViewModel.currency = Currency.GBP;
       this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
 
-    if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor){
+    if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) {
       this.estimateViewModel.mcaaLaborChosen = true;
     }
 
     // UPDATE
     if (result) {
+      //eliminate leading/trailing spaces
+      if (this.estimateViewModel.estimateid) {
+        this.estimateViewModel.estimateid = this.estimateViewModel.estimateid.trim();
+      }
+      if (this.estimateViewModel.name) {
+        this.estimateViewModel.name = this.estimateViewModel.name.trim();
+      }
       if (this.estimateViewModel.id) {
         this.estimateFacade.editEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate updated', 'success');
@@ -253,7 +260,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    if(this.isUkLicense) {
+    if (this.isUkLicense) {
       this.estimateForm.instance.itemOption("laborUnits", "visible", false);
     }
   }
