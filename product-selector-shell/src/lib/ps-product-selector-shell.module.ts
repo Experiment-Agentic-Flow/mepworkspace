@@ -25,7 +25,8 @@ import {
   DxTagBoxModule,
   DxTabPanelModule,
   DxCheckBoxModule,
-  DxTemplateModule
+  DxTemplateModule,
+  DxAutocompleteModule
 } from 'devextreme-angular';
 import { PsUtilModule } from '@contentselectorworkspacenew/ps/util';
 import { StoreModule } from '@ngrx/store';
@@ -36,6 +37,7 @@ import {
 } from './+state/ps-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { PSEffects } from './+state/ps-shell.effects';
+import { PropertyPipe } from './product-details/product-property.pipe';
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
@@ -63,6 +65,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     DxTabPanelModule,
     DxCheckBoxModule,
     DxTemplateModule,
+    DxAutocompleteModule,
     StoreModule.forFeature('Filters', reducerFilters),
     StoreModule.forFeature('Products', reduceProducts),
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
@@ -75,7 +78,8 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     ProductDetailsComponent,
     ValvesAdditionalFiltersComponent,
     PumpAdditionalFiltersComponent,
-    ProductSelectorShellComponent
+    ProductSelectorShellComponent,
+    PropertyPipe
   ],
   providers: [
     ErrorHandlerService,
