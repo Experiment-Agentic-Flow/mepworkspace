@@ -73,3 +73,21 @@
     height: 32px;
   }
 }
+
+::ng-deep .dx-popup-title.dx-toolbar{
+  padding: 0px 20px;
+}
+
+::ng-deep .dx-popup-content {
+  padding: 10px 24px 0px 24px;
+}
+
+::ng-deep .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title .dx-toolbar-before {
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+}
+
+::ng-deep .dx-popup-normal {
+  padding: 24px 0;
+}
