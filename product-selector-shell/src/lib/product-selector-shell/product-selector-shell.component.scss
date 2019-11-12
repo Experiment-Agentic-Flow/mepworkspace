@@ -21,16 +21,16 @@
     height: inherit;
 
     .col-flex-filters {
-      flex: 0 0 25%;
-      max-width: 25%;
+      flex: 0 0 27%;
+      max-width: 27%;
       height: inherit;
       .filters {
         flex: 0 1 auto;
       }
     }
     .col-flex-list {
-      flex: 0 0 40%;
-      max-width: 40%;
+      flex: 0 0 39%;
+      max-width: 39%;
       height: inherit;
       .product-list {
         flex: 1 1 auto;
@@ -40,9 +40,11 @@
     }
 
     .col-flex-details {
-      flex: 0 0 35%;
-      max-width: 35%;
+      flex: 0 0 34%;
+      max-width: 34%;
       height: inherit;
+      padding-right: 2px;
+
       .product-details {
         flex: 1 1 auto;
         display: flex;
@@ -53,7 +55,11 @@
 
   .selector-buttons {
     flex: 0 1 auto;
-    padding-bottom: 16px;
+    padding-bottom: 17px;
     padding-top: 16px;
+
+    .col-12 {
+      padding-left: 2px;
+    }
   }
 }

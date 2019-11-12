@@ -11,6 +11,7 @@ import {
   Manufacturer,
   EType
 } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { ControlType } from 'libs/ps/util/src/lib/models/controlType';
 
 export class ProductListHelper {
   private static readonly stringEmpty = '';
@@ -37,7 +38,8 @@ export class ProductListHelper {
       }
 
       const entity: Product = {
-        category: dataService.getJsonProperty(element, util.readCatalogType),
+        category: dataService.getJsonProperty(element, util.readCategory),
+        type: dataService.getJsonProperty(element, util.readCatalogType),
         manufacturerId: dataService.getJsonProperty(
           element,
           util.readManufacturerId
@@ -86,7 +88,34 @@ export class ProductListHelper {
           util.readArticleNumber
         ),
         gtin: dataService.getJsonProperty(element, util.readGTIN),
-        trimbimUrl: url !== this.noPropValue ? url : undefined
+        trimbimUrl: url !== this.noPropValue ? url : undefined,
+        specification: dataService.getJsonProperty(
+          element,
+          util.readSpecification
+        ),
+        etim: dataService.getJsonProperty(element, util.readETIM),
+        controlType: isNaN(
+          dataService.getJsonProperty(element, util.readControlType)
+        )
+          ? ControlType.Unknown
+          : (dataService.getJsonProperty(
+              element,
+              util.readControlType,
+              EType.Number
+            ) as ControlType),
+        portToPortLength:
+          dataService.getJsonProperty(element, util.readLength1, EType.Number) +
+          dataService.getJsonProperty(element, util.readLength2, EType.Number) +
+          dataService.getJsonProperty(
+            element,
+            util.readExternalLength1,
+            EType.Number
+          ) +
+          dataService.getJsonProperty(
+            element,
+            util.readExternalLength2,
+            EType.Number
+          )
       };
 
       entities.push(entity);

@@ -2,6 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 import { Entity } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { ControlType } from './controlType';
 
 export interface Product extends Entity {
   manufacturerName: string;
@@ -16,4 +17,9 @@ export interface Product extends Entity {
   articleNumber: string;
   gtin: string;
   trimbimUrl: string;
+  type: string;
+  specification: string;
+  portToPortLength: number;
+  controlType: ControlType;
+  etim: string;
 }
