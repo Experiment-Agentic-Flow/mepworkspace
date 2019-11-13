@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter, SimpleChanges, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, Input, Output, EventEmitter, SimpleChanges, OnDestroy, HostListener } from '@angular/core';
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
@@ -46,6 +46,7 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
 
   @Output() onNewRow = new EventEmitter<string>();
   @Output() onUpdatedRow = new EventEmitter<CostType>();
+  @Output() onEscNewRow = new EventEmitter<CostType>();
   @Output() onMoreMenu = new EventEmitter<string>();
   @Input() moreMenuItems: DropdownItem[];
   @Input() isEnabled: boolean;
@@ -404,13 +405,13 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
       if (this.name.dirty && this.name.value != undefined) {
         let idInUse = this.allCostTypes.any(i => i.id === this.costType.id);
         if (!idInUse) {
-          let nameInUse = this.allCostTypes.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+          let nameInUse = this.allCostTypes.any(p => p.name.toLowerCase() === this.name.value.toLowerCase() && !p.isDeleted);
           this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         }
         if (this.name.hasError) return false;
       }
 
-      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name.toLowerCase() === this.name.value.toLowerCase())
+      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name.toLowerCase() === this.name.value.toLowerCase() && !r.isDeleted)
       if (nameInUse) {
         this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostType }
@@ -446,12 +447,19 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTabEsc(event: KeyboardEvent) {
-    if (event.keyCode == Key.Escape)
-      if (this.isNewRow) {
-        if ((this.name.value == undefined && this.costTypeTemplate == undefined) || this.name.errorCode == 'FieldDataError_FieldIsRequired' || this.name.value.trim() == '') {
-          this.onMoreMenu.emit(MoreKeys.Delete);
-        }
+
+  @HostListener('document:keyup', ['$event.key'])
+  onTabEsc(key: string) {
+    switch (key) {
+      case 'Escape':
+        if (this.isNewRow) {
+          if ((this.name.value == undefined && this.costTypeTemplate == undefined)
+          || (this.name.value !== undefined && this.costTypeTemplate == undefined)
+          || (this.name.value == undefined && this.costTypeTemplate !== undefined)
+          || (this.name.hasError && this.costTypeTemplate !== undefined)
+          || this.name.errorCode == 'FieldDataError_FieldIsRequired' || this.name.value.trim() == '') {
+            this.onEscNewRow.emit(this.costType);
+          }
         else if ((this.costTypeTemplate !== undefined && this.name.errorCode == 'FieldDataError_FieldIsRequired')) {
           return;
         }
@@ -459,6 +467,7 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
       else if (this.name.value || this.name.value.trim() == '') {
         this.name.revertToOriginal();
       }
+    }
   }
 
   private showCostTypeCantChangeModal() {

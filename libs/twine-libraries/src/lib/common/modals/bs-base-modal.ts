@@ -17,6 +17,7 @@ export class BaseModalData {
 
 export class BsBaseModal {
   @Input() id: string = "bs-modal";
+  @Input() backdrop: boolean = false;
 
   // Modal classes like modal-sm/lg
   modalClass: string;

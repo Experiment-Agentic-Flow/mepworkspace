@@ -15,7 +15,9 @@ export const UNITS_FEATURE_KEY = 'units';
 export interface UnitsState {
   list: UnitDto[]; // list of Units; analogous to a sql normalized table
   loaded: boolean; // has the Units list been loaded
-  error?: any; // last none error (if any)
+  error?: { id: string, message: string, type: string }; // last none error (if any)
+  deletedUnitId?: string;
+  restoredUnitId?: string;
 }
 
 export interface UnitsPartialState {
@@ -24,7 +26,10 @@ export interface UnitsPartialState {
 
 export const initialStateUnits: UnitsState = {
   list: [],
-  loaded: false
+  loaded: false,
+  error: undefined,
+  deletedUnitId: undefined,
+  restoredUnitId: undefined
 };
 
 export function unitsReducer(state: UnitsState = initialStateUnits, action: UnitsAction): UnitsState {
@@ -52,16 +57,26 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
 
       state = {
         ...state,
-        list: unitsList,
-        loaded: true
+        list: unitsList
       };
       break;
     }
 
     case UnitsActionTypes.UnitDeleted: {
+      const targetUnitsIndex = state.list.findIndex(x => x.id === action.payload);
+      const unit = state.list[targetUnitsIndex];
+
+      const updatedUnit = {
+        ...unit,
+        isDeleted: true
+      };
+
+      const unitsList = [...state.list];
+      unitsList[targetUnitsIndex] = updatedUnit;
       state = {
         ...state,
-        list: state.list.filter(unit => unit.id !== action.payload)
+        list: unitsList,
+        deletedUnitId: action.payload
       };
       break;
     }
@@ -71,6 +86,66 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
         ...state,
         list: [...state.list, action.payload]
       };
+      break;
+    }
+
+    case UnitsActionTypes.UnitRestored: {
+      const targetUnitsIndex = state.list.findIndex(x => x.id === action.payload.id);
+      const unit = state.list[targetUnitsIndex];
+
+      const updatedUnit = {
+        ...unit,
+        ...action.payload,
+        isDeleted: false
+      };
+
+      const unitsList = [...state.list];
+      unitsList[targetUnitsIndex] = updatedUnit;
+
+      state = {
+        ...state,
+        list: unitsList,
+        restoredUnitId: action.payload.id
+      };
+      break;
+    }
+
+    case UnitsActionTypes.UnitsError: {
+      state = {
+        ...state,
+        error: action.payload
+      }
+      break;
+    }
+
+    case UnitsActionTypes.ClearUnits: {
+      state = {
+        ...initialStateUnits
+      }
+      break;
+    }
+
+    case UnitsActionTypes.ClearUnitsError: {
+      state = {
+        ...state,
+        error: undefined
+      }
+      break;
+    }
+
+    case UnitsActionTypes.ClearDeletedUnit: {
+      state = {
+        ...state,
+        deletedUnitId: undefined
+      }
+      break;
+    }
+
+    case UnitsActionTypes.ClearRestoredUnit: {
+      state = {
+        ...state,
+        restoredUnitId: undefined
+      }
       break;
     }
   }
