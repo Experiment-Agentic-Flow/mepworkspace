@@ -48,7 +48,6 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   public focusHelper = new FocusHelper();
 
   @ViewChild('costTypeSettingsPanel', { static: false }) costTypeSettingsPanel: SidePanelComponent;
-  @ViewChildren(CosttypeRowComponent) costTypeRow: QueryList<CosttypeRowComponent>;
   
   constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade, 
     private readonly _snackbarService: SnackbarService) {
@@ -89,22 +88,20 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     return this.costTypeData && this.costTypeData.any(r => r.isNewCostType);
   }
 
-  nameHasError: boolean;
-
-  get isNameHasError() {
-    var costTypeRow = this.costTypeRow.toArray();
-    debugger;
-    if (costTypeRow.length > 0) {
-      costTypeRow.forEach(element =>{
-        if(element.name.hasError)
-        return true;
-      });
-    }
-    return false;
-  }
+  // get isNameHasError() {
+  //   var costTypeRow = this.costTypeRow.toArray();
+  //   debugger;
+  //   if (costTypeRow.length > 0) {
+  //     costTypeRow.forEach(element =>{
+  //       if(element.name.hasError)
+  //       return true;
+  //     });
+  //   }
+  //   return false;
+  // }
 
   addCostType() {
-    if (!this.adding && !this.hasError || !this.isNameHasError) {
+    if (!this.adding) {
       var costType = new CostType();
       this.costTypeData.push(costType);
       this.scrollToBottom();
