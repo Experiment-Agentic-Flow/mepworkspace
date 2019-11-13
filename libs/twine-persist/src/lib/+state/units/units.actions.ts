@@ -6,22 +6,28 @@ import { JsonPatch } from '../../CrudService';
 export enum UnitsActionTypes {
   LoadUnits = '[Units] Load Units',
   UnitsLoaded = '[Units] Units Loaded',
-  UnitsLoadError = '[Units] Units Load Error',
+  UnitsError = '[Units] Units Error',
   CreateUnit = '[Units] Units Create',
   UnitCreated = '[Units] Units Created',
   UnitEdit = '[Units] Units Edit',
   UnitEdited = '[Units] Units Edited',
   DeleteUnit = '[Units] Delete Unit',
-  UnitDeleted = '[Units] Unit Deleted'
+  UnitDeleted = '[Units] Unit Deleted',
+  RestoreUnit = '[Units] Unit Restore',
+  UnitRestored = '[Units] Unit Restored',
+  ClearUnits = '[Units] Clear Units',
+  ClearUnitsError = '[Units] Clear Units Error',
+  ClearDeletedUnit = '[Units] Clear Deleted Unit',
+  ClearRestoredUnit = '[Units] Clear Restored Unit'
 }
 
 export class LoadUnits implements Action {
   readonly type = UnitsActionTypes.LoadUnits;
 }
 
-export class UnitsLoadError implements Action {
-  readonly type = UnitsActionTypes.UnitsLoadError;
-  constructor(public payload: any) { }
+export class UnitsError implements Action {
+  readonly type = UnitsActionTypes.UnitsError;
+  constructor(public payload: { id: string, message: string, type: string }) { }
 }
 
 export class UnitsLoaded implements Action {
@@ -48,7 +54,7 @@ export class UnitEdit implements Action {
 
 export class UnitEdited implements Action {
   readonly type = UnitsActionTypes.UnitEdited;
-  constructor(public payload: UnitDto) {}
+  constructor(public payload: UnitDto) { }
 }
 
 export class DeleteUnit implements Action {
@@ -61,24 +67,63 @@ export class UnitDeleted implements Action {
   constructor(public payload: string) { }
 }
 
+export class RestoreUnit implements Action {
+  readonly type = UnitsActionTypes.RestoreUnit;
+  constructor(public payload: string) { };
+}
+
+export class UnitRestored implements Action {
+  readonly type = UnitsActionTypes.UnitRestored;
+  constructor(public payload: UnitDto) { }
+}
+
+export class ClearUnits implements Action {
+  readonly type = UnitsActionTypes.ClearUnits;
+}
+
+export class ClearUnitsError implements Action {
+  readonly type = UnitsActionTypes.ClearUnitsError;
+}
+
+export class ClearDeletedUnit implements Action {
+  readonly type = UnitsActionTypes.ClearDeletedUnit;
+}
+
+export class ClearRestoredUnit implements Action {
+  readonly type = UnitsActionTypes.ClearRestoredUnit;
+}
+
+
 export type UnitsAction = LoadUnits |
-  UnitsLoaded | 
-  UnitsLoadError | 
-  CreateUnit | 
-  UnitCreated | 
-  UnitEdit | 
+  UnitsLoaded |
+  UnitsError |
+  CreateUnit |
+  UnitCreated |
+  UnitEdit |
   UnitEdited |
   DeleteUnit |
-  UnitDeleted;
+  UnitDeleted |
+  RestoreUnit |
+  UnitRestored |
+  ClearUnitsError |
+  ClearDeletedUnit |
+  ClearRestoredUnit |
+  ClearUnits;
 
 export const fromUnitsActions = {
   LoadUnits,
   UnitsLoaded,
-  UnitsLoadError,
+  UnitsError,
   CreateUnit,
   UnitCreated,
   UnitEdit,
   UnitEdited,
   DeleteUnit,
-  UnitDeleted
+  UnitDeleted,
+  RestoreUnit,
+  UnitRestored,
+  ClearUnitsError,
+  ClearDeletedUnit,
+  ClearRestoredUnit,
+  ClearUnits
 };
