@@ -91,3 +91,9 @@
 ::ng-deep .dx-popup-normal {
   padding: 24px 0;
 }
+
+::ng-deep #physicalDrawingsGrid .dx-datagrid-rowsview .dx-row > td {  
+  
+  white-space: pre;  
+  
+}
