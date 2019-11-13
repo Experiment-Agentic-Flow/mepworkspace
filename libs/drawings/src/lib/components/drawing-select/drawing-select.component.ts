@@ -52,6 +52,10 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
           }
         }
 
+        if (physicalDrawings.length > 0){
+          return physicalDrawings[0].id
+        }
+
         return estimateId;
       }));
   }
