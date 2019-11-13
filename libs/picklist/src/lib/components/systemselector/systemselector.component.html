@@ -1,4 +1,4 @@
-<ng-select [items]="systems" placeholder="Select or type a system" bindLabel="name" bindValue="id" id="systemSelect"
+<ng-select [items]="systems" placeholder="{{ translationSystems.selectSystem }}" bindLabel="name" bindValue="id" id="systemSelect"
   (search)="onSearch($event)" (change)="onChange($event)">
   <ng-template ng-option-tmp let-item="item">
     <div class="system-select-option">
@@ -11,19 +11,19 @@
     <div class="system-select-create">
       <a [routerLink]="" (click)="onCreateNewSystem($event)">
         <i class="ticons ticons-add_circle_outline"></i>
-        <span>Create New System {{search != null && search.length > 0 ? '"' : ''}}{{search}}{{search != null && search.length > 0 ? '"' : ''}}</span>
+        <span>{{ translationSystems.createSystem }} {{search != null && search.length > 0 ? '"' : ''}}{{search}}{{search != null && search.length > 0 ? '"' : ''}}</span>
       </a>
     </div>
   </ng-template>
 </ng-select>
 
-<dx-popup [width]="400" [height]="208" [showTitle]="true" title="Create New System" [dragEnabled]="false"
+<dx-popup [width]="400" [height]="208" [showTitle]="true" title="{{ translationSystems.createSystem }}" [dragEnabled]="false"
   [closeOnOutsideClick]="true" [(visible)]="popupVisible" >
   <div *dxTemplate="let data of 'content'">
     <form (submit)="onFormSubmit()">
       <dx-form [formData]="newSystem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true" >
         <dxi-item dataField="name">
-          <dxi-validation-rule type="required" message="System name is required"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ translationSystems.systemNameRequired }}"></dxi-validation-rule>
         </dxi-item>
         <dxi-item itemType="button" [buttonOptions]="submitButtonOptions"></dxi-item> 
       </dx-form>

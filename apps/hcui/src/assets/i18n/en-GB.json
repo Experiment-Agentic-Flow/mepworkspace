@@ -73,5 +73,31 @@
       "upToDate": "Prices are up to date.",
       "updateFailed": "Pricing update has failed."
     }
-  }
+  },
+  "systems": {
+    "title": "Select your system, materials and colors",
+    "description": "Systems are categories of materials, like 'Chilled Water' and 'Domestic Hot Water'. During estimation items will be color coded by system.",
+    "addSystem": "Add System",
+    "nextTakeOff": "Next: Begin Takeoff",
+    "selectSystem": "Select or type a system",
+    "removeSystem": "Remove this system",
+    "createSystem": "Create New System",
+    "saveSystem": "Save System",
+    "addPicklist": "+ Add picklist",
+    "addCategory": "+ Add category",
+    "picklist": "Picklist",
+    "category": "Category",
+    "systemInUseValidation": "This System is in use. Select a unique System.",
+    "picklistInUseValidation": "This Picklist is in use. Enter a unique Picklist.", 
+    "systemRequired": "System is required",
+    "picklistRequired": "Picklist is required",
+    "systemNameRequired": "System name is required",
+    "removeSystemTitle": "Remove System",     
+    "removeSystemQuestion": "Are you sure you want to remove this system?"   
+  },
+  "save": "Save",
+  "cancel": "Cancel",
+  "name": "Name",
+  "edit": "Edit",
+  "remove": "Remove"
 }

@@ -10,12 +10,11 @@ import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Discriminator } from '@hcworkspace/adminpicklist';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 class MockRestServiceStub {
-
-
   constructor() {
-
   }
 }
 
@@ -23,13 +22,22 @@ describe('SystemhostComponent', () => {
   let component: SystemhostComponent;
   let fixture: ComponentFixture<SystemhostComponent>;
 
-
   const mockRestService = new MockRestServiceStub();
-
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject() { return <any>{ removeSystemTitle: "Remove system", removeSystemQuestion: "Remove system?" } },
+    translate() {},
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false
+    },
+    getActiveLang() {},
+    langChanges$: of()
+  }
+  
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule,
-        RouterTestingModule],
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule],
       declarations: [
         SystemhostComponent,
         // MockSystemSeletorComponent,
@@ -38,6 +46,7 @@ describe('SystemhostComponent', () => {
         MockComponent(PicklisteditComponent)
       ],
       providers: [
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     })
       .compileComponents();
@@ -93,6 +102,7 @@ describe('SystemhostComponent', () => {
 
   it('should remove the pickListSetupViewModel', () => {
     let pickListSetupViewModel: PickListSetupViewModel;
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
 
     pickListSetupViewModel = {
       id: '123',
@@ -108,10 +118,14 @@ describe('SystemhostComponent', () => {
       discriminator: null
     }
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+    const translationSpy = spyOn(translocoService, 'translate');
+
     const expected = 0;
     component.removeSystemNew();
     fixture.detectChanges();
+
     expect(confirmSpy).toHaveBeenCalled();
+    expect(translationSpy).toHaveBeenCalledTimes(2);
   });
 
   it('should emit on save', () => {

@@ -3,6 +3,7 @@ import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@h
 import { confirm, custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-systemhost',
@@ -18,11 +19,11 @@ export class SystemhostComponent implements OnInit {
   @Output() removePicklistSelected: EventEmitter<any> = new EventEmitter();
   @Output() deleteNewSystemForEstimate: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   systemSetupViewModel: SystemSetupViewModel;
-
+  translationSystems: { removeSystemTitle: any; removeSystemQuestion: any; };
 
   systemSelected = false;
   trackPicklistSelects: PickListSetupViewModel[];
-  constructor(private route: ActivatedRoute, public sanitizer: DomSanitizer) {
+  constructor(private route: ActivatedRoute, public sanitizer: DomSanitizer, private translocoService: TranslocoService) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
 
@@ -42,6 +43,7 @@ export class SystemhostComponent implements OnInit {
       originalSeedSystemId: null,
       discriminator: null
     }
+    this.translationSystems = translocoService.translateObject('systems');   
   }
 
   ngOnInit() {
@@ -92,15 +94,15 @@ export class SystemhostComponent implements OnInit {
 
   removeSystemNew() {
     const result = custom({
-      title: "Remove System",
-      message: "Are you sure you want to remove this system?",
+      title: this.translationSystems.removeSystemTitle,
+      message: this.translationSystems.removeSystemQuestion,
       buttons: [{
-        text: "Cancel",
+        text: this.translocoService.translate("cancel"), 
         onClick: (e) => {
           return false;
         }
       }, {
-        text: "Remove",
+        text: this.translocoService.translate("remove"),
         elementAttr: { class: 'modal-delete-button' },
         onClick: (e) => {
           return true;

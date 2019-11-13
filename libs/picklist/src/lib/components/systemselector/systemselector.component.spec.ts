@@ -12,6 +12,8 @@ import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '@hcworkspace/content-data';
 import { Discriminator } from '@hcworkspace/adminpicklist';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+
 describe('SystemselectorComponent', () => {
   let component: SystemselectorComponent;
   let fixture: ComponentFixture<SystemselectorComponent>;
@@ -29,8 +31,12 @@ describe('SystemselectorComponent', () => {
       isUkLicense$: of()
     };
 
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() { return <any>{ saveSystem: "Save system"} }
+    }
+
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, FormsModule, ReactiveFormsModule, RouterTestingModule, DevextremeTestDoublesModule],
+      imports: [HttpClientTestingModule, FormsModule, ReactiveFormsModule, RouterTestingModule, DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
         SystemselectorComponent,
         MockComponent(NgSelectComponent)
@@ -39,7 +45,8 @@ describe('SystemselectorComponent', () => {
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
-        { provide: StateService, useValue: contentDataStateServiceStub }
+        { provide: StateService, useValue: contentDataStateServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     }).compileComponents();
   }));
