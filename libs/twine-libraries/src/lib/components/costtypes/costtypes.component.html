@@ -48,7 +48,7 @@
                     [isEnabled]="costType.isNewCostType? !disableExistingRowsExceptNewRow : disableExistingRowsExceptNewRow"
                     [moreMenuItems]="moreMenuItems" (onMoreMenu)="moreClicked($event, costType)"
                     (onUpdatedRow)="costTypeUpdated($event)" (onNewRow)="costTypeAdded($event)"
-                    (hasError)="hasError=$event">
+                    (hasError)="hasError=$event" (onEscNewRow)="escapeNewRow($event, costType)">
                 </hcworkspace-costtype-row>
             </div>
         </div>
