@@ -97,12 +97,6 @@ describe('ESShell Reducer', () => {
     }
   };
 
-  beforeEach(() => {
-    jasmine.DEFAULT_TIMEOUT_INTERVAL = 800000;
-  });
-
-  afterEach(() => {});
-
   describe('Error', () => {
     it('undefined error state', () => {
       const result = reducerError(undefined, {} as any);
