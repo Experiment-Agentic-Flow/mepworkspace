@@ -19,7 +19,8 @@ import * as util from '@contentselectorworkspacenew/ps/util';
 import {
   readD1Description,
   readD1,
-  pumpCategory
+  pumpCategory,
+  keyCodes
 } from '@contentselectorworkspacenew/ps/util';
 
 import '@contentselectorworkspacenew/shared/set-extend';
@@ -36,7 +37,7 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly filterService: FiltersService
-  ) { }
+  ) {}
 
   isPumpSelector = false;
   categories = new Array<FilterItem>();
@@ -103,7 +104,10 @@ export class FiltersComponent implements OnInit {
    * Selects category
    */
   selectCategory(event: any) {
-    if (event.previousValue !== undefined && event.value !== event.previousValue) {
+    if (
+      event.previousValue !== undefined &&
+      event.value !== event.previousValue
+    ) {
       this.currentCategory = event.value;
       this.currentManufacturers = null;
       this.currentDiameter = null;
@@ -119,7 +123,10 @@ export class FiltersComponent implements OnInit {
    * Selects manufacturers
    */
   selectManufacturers(event: any) {
-    if (event.previousValue !== undefined && event.value !== event.previousValue) {
+    if (
+      event.previousValue !== undefined &&
+      event.value !== event.previousValue
+    ) {
       this.currentManufacturers = event.value;
       this.currentDiameter = null;
       this.filtersStore.dispatch(
@@ -134,10 +141,12 @@ export class FiltersComponent implements OnInit {
    * Selects diameter
    */
   selectDiameter(event: any) {
-    if (event.previousValue === undefined || (!!event.previousValue &&
-      !!event.value &&
-      event.value.value === event.previousValue.value
-    )) {
+    if (
+      event.previousValue === undefined ||
+      (!!event.previousValue &&
+        !!event.value &&
+        event.value.value === event.previousValue.value)
+    ) {
       return;
     }
     this.currentDiameter = event.value;
@@ -289,12 +298,11 @@ export class FiltersComponent implements OnInit {
   /**
    * Opens list
    */
-  openList(filterComponent: any) {
-    const timeout = 100;
-    setTimeout(() => {
+  openList(event: any, filterComponent: any) {
+    if (event.event.keyCode === keyCodes.Tab) {
       if (!filterComponent.opened) {
         filterComponent.instance.open();
       }
-    }, timeout);
+    }
   }
 }
