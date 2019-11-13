@@ -38,14 +38,21 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) {
     
     this.selectedId$ = combineLatest([
-      this.drawingsFacade.selectedId$, this.stateService.selectedPhysicalDrawingId$, this.drawingsFacade.allDrawings$,this.stateService.selectedEstimateId$
+      this.drawingsFacade.selectedId$, this.stateService.selectedPhysicalDrawingId$, this.drawingsFacade.allDrawings$,this.stateService.selectedEstimateId$, this.stateService.physicalDrawings$
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([selectedDrawingId, selectedPhysicalDrawingId, allDrawings, estimateId]) => {
+      map(([selectedDrawingId, selectedPhysicalDrawingId, allDrawings, estimateId,physicalDrawings]) => {
         if (allDrawings.length > 1){
           return selectedDrawingId;
         }
-        return selectedPhysicalDrawingId || estimateId;
+
+        if (selectedPhysicalDrawingId){
+          if (physicalDrawings.find(item => item.id === selectedPhysicalDrawingId)){
+            return selectedPhysicalDrawingId;
+          }
+        }
+
+        return estimateId;
       }));
   }
 
@@ -67,29 +74,32 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
         return physicalDrawings && physicalDrawings.length > 0;
       }));
     
-    this.physicalDrawings$ = combineLatest([this.stateService.physicalDrawings$, this.stateService.selectedPhysicalDrawing$, this.stateService.selectedEstimateId$]).pipe(       
-      map(([physicalDrawings, selectedPhysicalDrawing, estimateId]) => {
-
-        let updatedDrawings = [...physicalDrawings];
-        if (physicalDrawings && physicalDrawings.length > 0) {
-          if (!physicalDrawings.find(item => item.id === estimateId)){
-            //add the no drawing which will be the estimate id, but dont save in the physical drawing list
-            updatedDrawings.unshift({
-              id: estimateId,
-              name: "No Drawing"
-            });
+      this.physicalDrawings$ = combineLatest([this.stateService.physicalDrawings$, this.stateService.selectedPhysicalDrawingId$, this.stateService.selectedEstimateId$]).pipe(       
+        map(([[...physicalDrawings], selectedPhysicalDrawingId, estimateId]) => {
+          if (physicalDrawings && physicalDrawings.length > 0){
+            
+            const noDrawingItemIndex = physicalDrawings.findIndex(item => item.id === estimateId);
+            
+            if (noDrawingItemIndex < 0){
+              //add the no drawing which will be the estimate id, but dont save in the physical drawing list
+              physicalDrawings.push({
+                id: estimateId,
+                name: "No drawing"
+              });
+            }
+            else{
+              physicalDrawings.push(physicalDrawings.splice(noDrawingItemIndex, 1)[0]);
+            }
+  
+            if (!selectedPhysicalDrawingId) { 
+              this.stateService.selectPhysicalDrawing(physicalDrawings[0].id); 
+            }  
           }
-
-          if (!selectedPhysicalDrawing) { 
-            this.stateService.selectPhysicalDrawing(updatedDrawings[0].id); 
+          else{
+            physicalDrawings = [];
           }
-
-        }
-        else{
-          updatedDrawings=[];
-        }
-        return updatedDrawings;
-      }));
+          return physicalDrawings;
+        }));
 
     this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
       watch('drawing select', 500),
