@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { DropdownItem } from '../../common/BaseDropdown';
@@ -17,7 +17,7 @@ import { BaseModalData } from '../../common/modals/bs-base-modal';
   templateUrl: './units.component.html',
   styleUrls: ['./units.component.scss']
 })
-export class UnitsComponent implements OnInit {
+export class UnitsComponent implements OnInit, OnDestroy {
   @ViewChild('unitCantDeleteModal', { static: true }) unitCantDeleteModal: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
   allUnits: EditingUnitRow[] = [];
@@ -128,13 +128,14 @@ export class UnitsComponent implements OnInit {
     });
 
     this.setBreadcrumbs('UNITS TABLE');
-    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
-    moreMenuItems.key = MoreKeys.Delete;
-    this.moreMenuItems.push(moreMenuItems);
 
     this.unitsFacade.loadAllUnits();
     this.unitTypesFacade.loadAllUnitTypes();
     this.unitSystemsFacade.loadAllUnitSystems();
+  }
+
+  ngOnDestroy() {
+    this.unitsFacade.clearUnits();
   }
 
   get hasUnitError(): boolean {
@@ -158,7 +159,7 @@ export class UnitsComponent implements OnInit {
           unitRow.unitInput.input.nativeElement.focus();
         }
 
-        let divUnitRow = unitRow.divUnitRow;
+        let divUnitRow = unitRow.divUnitRow
         if (divUnitRow) {
           divUnitRow.scrollIntoView();
         }
@@ -286,5 +287,10 @@ export class UnitsComponent implements OnInit {
       this.unitCantDeleteModal.init(data);
       this.unitCantDeleteModal.show();
     }
+  }
+
+  onNewRowDelete(unit: EditingUnitRow) {
+    this.allUnits.remove(unit);
+    this.allUnits = [...this.allUnits];
   }
 }

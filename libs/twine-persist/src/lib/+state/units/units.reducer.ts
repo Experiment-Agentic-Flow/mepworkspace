@@ -26,7 +26,10 @@ export interface UnitsPartialState {
 
 export const initialStateUnits: UnitsState = {
   list: [],
-  loaded: false
+  loaded: false,
+  error: undefined,
+  deletedUnitId: undefined,
+  restoredUnitId: undefined
 };
 
 export function unitsReducer(state: UnitsState = initialStateUnits, action: UnitsAction): UnitsState {
@@ -111,6 +114,13 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       state = {
         ...state,
         error: action.payload
+      }
+      break;
+    }
+
+    case UnitsActionTypes.ClearUnits: {
+      state = {
+        ...initialStateUnits
       }
       break;
     }
