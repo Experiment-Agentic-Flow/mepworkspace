@@ -7,7 +7,7 @@ import { ControlType, Product } from '@contentselectorworkspacenew/ps/util';
 export class StateMocks {
   static get product() {
     return {
-      category: 'BEND',
+      category: 'BALANCINGVALVE',
       manufacturerId: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
       manufacturerName: '-',
       productLineId: '',
@@ -17,7 +17,7 @@ export class StateMocks {
       diameter1: 12,
       valveAngle: NaN,
       portToPortLength: NaN,
-      type: '90° Bend F/F',
+      type: 'Pressure regulator, Inside thread 20-80 kPa',
       etim: '-',
       controlType: ControlType.Unknown,
       specification: '-',

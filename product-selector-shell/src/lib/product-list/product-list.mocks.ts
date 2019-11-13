@@ -12,11 +12,11 @@ export class ProductListMocks {
       attributeSets: {
         item: {
           data: {
-            name: '90° Bend F/F , 12-12',
+            name: 'Pressure regulator, Inside thread 20-80 kPa',
             manufacturer: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
             productLine: '164801ba-e098-43ce-bff4-34fc279fbee1',
             sheet: '6d95ecb9-6fb5-4a0c-9b11-fd79b22c6be1',
-            category: 'BEND'
+            category: 'BALANCINGVALVE'
           }
         },
         catalogArticle: {
@@ -27,7 +27,7 @@ export class ProductListMocks {
             ManufacturerArtNo: '124002A12',
             ManufacturerUrl:
               'https://www.sanha.com/en/about-sanha/downloads/brochures/',
-            Type: '90° Bend F/F'
+            Type: 'Pressure regulator, Inside thread 20-80 kPa'
           }
         }
       }
@@ -42,11 +42,11 @@ export class ProductListMocks {
           attributeSets: {
             item: {
               data: {
-                name: '90° Bend F/F , 12-12',
+                name: 'Pressure regulator, Inside thread 20-80 kPa',
                 manufacturer: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
                 productLine: '164801ba-e098-43ce-bff4-34fc279fbee1',
                 sheet: '6d95ecb9-6fb5-4a0c-9b11-fd79b22c6be1',
-                category: 'BEND'
+                category: 'BALANCINGVALVE'
               }
             },
             catalogArticle: {
@@ -57,7 +57,7 @@ export class ProductListMocks {
                 ManufacturerArtNo: '124002A12',
                 ManufacturerUrl:
                   'https://www.sanha.com/en/about-sanha/downloads/brochures/',
-                Type: '90° Bend F/F'
+                Type: 'Pressure regulator, Inside thread 20-80 kPa'
               }
             }
           }
@@ -115,7 +115,7 @@ export class ProductListMocks {
 
   static get expectedResultForComponentResultsWithData() {
     return new Array<Product>({
-      category: 'BEND',
+      category: 'BALANCINGVALVE',
       manufacturerId: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
       manufacturerName: '-',
       productLineId: '',
@@ -125,7 +125,7 @@ export class ProductListMocks {
       diameter1: 12,
       valveAngle: NaN,
       portToPortLength: NaN,
-      type: '90° Bend F/F',
+      type: 'Pressure regulator, Inside thread 20-80 kPa',
       etim: '-',
       controlType: ControlType.Unknown,
       specification: '-',
