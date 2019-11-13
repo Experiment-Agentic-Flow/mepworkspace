@@ -5,11 +5,13 @@ import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { clickButton, ngSelectValue } from 'libs/test-helpers';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('GroupingComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule, NgSelectModule],
+      imports: [FormsModule, NgSelectModule,TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [ GroupingComponent ]
     })
     .compileComponents();
@@ -25,7 +27,7 @@ describe('GroupingComponent', () => {
     const selects = fixture.debugElement.queryAll(By.css('ng-select'));
 
     expect(selects.length).toBe(1);
-    expect((<HTMLSelectElement>selects[0].nativeElement).innerText).toBe('Add grouping...');
+    expect((<HTMLSelectElement>selects[0].nativeElement).innerText).toBe('en.summary.grouping.addGrouping');
   });
 
   it('should add another select box when the last is selected', () => {
@@ -179,7 +181,7 @@ describe('GroupingComponent', () => {
 
     fixture.componentInstance.selectedColumns = ['two', 'one', 'not a column'];
     fixture.componentInstance.ngOnChanges(<any>{ selectedColumns: { currentValue: ['two', 'one', 'not a column'] } })
-    
+
     expect(fixture.componentInstance.selectedColumns).toEqual(['two', 'one']);
   }));
 
@@ -193,7 +195,7 @@ describe('GroupingComponent', () => {
     ngSelectValue(fixture, '#group-select-0', available[0]);
     ngSelectValue(fixture, '#group-select-1', available[1]);
     ngSelectValue(fixture, '#group-select-2', available[2]);
-    
+
     const emits = [];
     fixture.componentInstance.selectedColumnsChange.subscribe(v => emits.push(v));
 
@@ -221,6 +223,6 @@ describe('GroupingComponent', () => {
     clickButton(fixture, '#group-clear-1');
 
     expect(fixture.componentInstance.selectedColumns.filter(column => column === 'two').length).toEqual(0);
-    expect(emits).toEqual([['one','three']]);   
+    expect(emits).toEqual([['one','three']]);
   });
 });

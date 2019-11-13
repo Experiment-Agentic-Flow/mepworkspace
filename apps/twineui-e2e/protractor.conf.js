@@ -24,16 +24,16 @@ exports.config = {
     framework: 'jasmine',
     specs: [
 
-/**************** Mono Repo Converted ************************/
+/**************** Mono Repo Converted Modules ************************/
         
         // './src/**/CostTypesTableSpec.ts',
         //  './src/**/SystemLevelTableSpec.ts'
-        // './src/**/CostLibraryCreationWizardSpec.ts',        
+        './src/**/CostLibraryCreationWizardSpec.ts',        
         // './src/**/CostLibrarySectionSpec.ts',
-        // './src/**/WBSCreationWizardSpec.ts',
-        './src/**/WBSLandingPageSpec.ts'
+        './src/**/WBSCreationWizardSpec.ts',
+        // './src/**/WBSLandingPageSpec.ts'
 
-/*****************Yet To Be Converted To Mono Repo*******************/
+/***************** Yet To Be Converted To Mono Repo *******************/
 
         // './src/**/DashboardSpec.ts',
         // './src/**/ProjectInventorySpec.ts'

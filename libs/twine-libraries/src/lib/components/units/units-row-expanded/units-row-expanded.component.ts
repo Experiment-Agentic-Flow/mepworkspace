@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, OnChanges } from '@angular/core';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 
@@ -7,23 +7,13 @@ import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.serv
   templateUrl: './units-row-expanded.component.html',
   styleUrls: ['./units-row-expanded.component.scss']
 })
-export class UnitsRowExpandedComponent implements OnInit {
+export class UnitsRowExpandedComponent implements OnInit, OnChanges {
   @Input('unit') unit: EditingUnitRow;
   @Input('isDisabled') isDisabled: boolean;
 
-  @Input('unitSystemId') set setUnitSystemId(value: string) {
-    if (value && this.unitSystemId != value) {
-      this.unitSystemId = value;
-      this.loadUnitsByUnitSystemAndUnitType();
-    }
-  }
+  @Input('unitSystemId') unitSystemId:string
 
-  @Input('unitTypeId') set setUnitTypeId(value: string) {
-    if (value && this.unitTypeId != value) {
-      this.unitTypeId = value;
-      this.loadUnitsByUnitType();
-    }
-  }
+  @Input('unitTypeId') unitTypeId:string
 
   @Input('noneUnitSystemId') noneUnitSystemId: string;
 
@@ -31,9 +21,7 @@ export class UnitsRowExpandedComponent implements OnInit {
 
   defaultConversionUnits: UnitVM[] = [];
   targetUnits: UnitVM[] = [];
-  unitSystemId: string;
-  unitTypeId: string;
-  isTypeLoading:boolean = false;
+  isTypeLoading: boolean = false;
 
   constructor(private unitService: UnitService) { }
 
@@ -47,6 +35,15 @@ export class UnitsRowExpandedComponent implements OnInit {
 
     this.unit.sourceValueLogic.validateBlur = () => this.validateSourceValueBlur();
     this.unit.targetValueLogic.validateBlur = () => this.validateTargetValueBlur();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.unitTypeId.currentValue !== changes.unitTypeId.previousValue) {
+      this.loadUnitsByUnitType()
+    }
+    else if (changes.unitSystemId.currentValue !== changes.unitSystemId.previousValue) {
+      this.loadUnitsByUnitSystemAndUnitType()
+    }
   }
 
   validateSourceValueBlur(): boolean {
@@ -85,7 +82,7 @@ export class UnitsRowExpandedComponent implements OnInit {
       this.defaultConversionUnits = [];
     }
 
-    if (!this.unit.unit.isDefault && !this.unit.defaultConversionUnitID && !this.isTypeLoading) {
+    if (!this.unit.unit.isDefault && !this.isTypeLoading && (!this.unit.defaultConversionUnitID || this.defaultConversionUnits.length === 0 || !this.defaultConversionUnits.any(unit => unit.id === this.unit.defaultConversionUnitID))) {
       setTimeout(() => {
         this.unit.defaultConversionUnitID = this.defaultConversionUnits.length > 0 ? this.defaultConversionUnits[0].id : undefined;
         this.updateConversionValues();
@@ -100,7 +97,7 @@ export class UnitsRowExpandedComponent implements OnInit {
         .getUnitsByUnitType(this.unitTypeId)
         .subscribe(result => {
           this.isTypeLoading = false;
-          this.targetUnits = result.filter(u => u.id !== this.unit.unit.id)
+          this.targetUnits = result.filter(u => u.id !== this.unit.unit.id && !u.isDeleted)
             .sort((u1, u2) => {
               if (u1.isBaseUnit && !u2.isBaseUnit) {
                 return -1;

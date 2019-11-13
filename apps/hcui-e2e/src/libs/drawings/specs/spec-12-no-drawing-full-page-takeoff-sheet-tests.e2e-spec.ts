@@ -30,7 +30,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
 
     it('Test 1 - ensure that full page takeoff sheet is displayed when no drawings are uploaded when clicked on takeoff button on systems page', async () => {
         await secondaryNavigationPage.clickSystemsLink();
-        await systemsPage.takeoffButton.click();
+        await systemsPage.beginTakeoffButton.click();
         await takeoffPage.hasPageLoaded();
 
         await expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
@@ -61,7 +61,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.uploadSingleFile(drawingName);
         await secondaryNavigationPage.clickSystemsLink();
-        await systemsPage.takeoffButton.click();
+        await systemsPage.beginTakeoffButton.click();
         await takeoffPage.hasPageLoaded();
 
         await expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');

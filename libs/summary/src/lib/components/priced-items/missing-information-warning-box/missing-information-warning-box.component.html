@@ -1,21 +1,22 @@
 <trimble-info-box data-test="missing-information-warning"
+  *transloco="let t; read:'summary.warningBox'"
   [boxType]="'warning'"
   [visible]="showWarning$ | async"
-  [headerText]="'Warning'">
+  [headerText]= "t('warning')"  >
     <div>
-      <span>Some takeoff items are missing pricing or labor information:</span>
+      <span> {{ t('takeoffMissingMessage') }}</span>
       <div class="indent" *ngIf="missingNetPriceCount$ | async" [ngPlural]="missingNetPriceCount$ | async">
-        <ng-template ngPluralCase="=1"><span data-test="net-price-singular-warning">{{missingNetPriceCount$ | async}} of your Priced Items is missing a material price.</span></ng-template>
-        <ng-template ngPluralCase="other"><span data-test="net-price-plural-warning">{{missingNetPriceCount$ | async}} of your Priced Items are missing material prices.</span></ng-template>
+        <ng-template ngPluralCase="=1"><span data-test="net-price-singular-warning">{{(missingNetPriceCount$ | async) | translocoDecimal}} {{ t('missingMaterialPrice') }}</span></ng-template>
+        <ng-template ngPluralCase="other"><span data-test="net-price-plural-warning">{{(missingNetPriceCount$ | async) | translocoDecimal}} {{ t('missingMaterialPrices') }}</span></ng-template>
       </div>
       <div class="indent" *ngIf="missingLaborCount$ | async" [ngPlural]="missingLaborCount$ | async">
-        <ng-template ngPluralCase="=1"><span data-test="labor-singular-warning">{{missingLaborCount$ | async}} of your Priced Items is missing labor.</span></ng-template>
-        <ng-template ngPluralCase="other"><span data-test="labor-plural-warning">{{missingLaborCount$ | async}} of your Priced Items are missing labor.</span></ng-template>
+        <ng-template ngPluralCase="=1"><span data-test="labor-singular-warning">{{(missingLaborCount$ | async) | translocoDecimal}} {{ t('missingLabor1') }}</span></ng-template>
+        <ng-template ngPluralCase="other"><span data-test="labor-plural-warning">{{(missingLaborCount$ | async) | translocoDecimal}} {{ t('missingLabor2') }}</span></ng-template>
       </div>
     </div>
-    <div class="indent info-footer"> 
-      <a class="action-link" *ngIf="isShowingAllItems" [routerLink]="" data-test="show-items-link" (click)="onShowItemsClicked()">View these items</a>
-      <a class="action-link" *ngIf="!isShowingAllItems" [routerLink]="" data-test="show-all-items-link" (click)="onShowAllItemsClicked()">Back to all items</a>
+    <div class="indent info-footer">
+      <a class="action-link" *ngIf="isShowingAllItems" [routerLink]="" data-test="show-items-link" (click)="onShowItemsClicked()">{{ t('viewTheseItems') }}</a>
+      <a class="action-link" *ngIf="!isShowingAllItems" [routerLink]="" data-test="show-all-items-link" (click)="onShowAllItemsClicked()">{{ t('backToAllItems') }}</a>
     </div>
-    
+
 </trimble-info-box>

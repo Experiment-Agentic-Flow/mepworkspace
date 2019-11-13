@@ -49,6 +49,9 @@ import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule } from '@hcworkspace/mepauthenticate';
 import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
+import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepLicenseApi, MeplicenseModule } from '@hcworkspace/meplicense';
 import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
@@ -71,7 +74,12 @@ import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
-    }
+    },
+    {
+      provide: TRANSLOCO_CONFIG,
+      useValue: defaultsTranslocoConfig as TranslocoConfig
+    },
+    translocoLoader
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),
@@ -109,7 +117,9 @@ import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
-    AppRoutingModule
+    AppRoutingModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   bootstrap: [AppComponent]
 })

@@ -7,7 +7,6 @@ import { Observable } from 'rxjs';
 import { map, takeWhile, take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
 
-
 @Component({
   selector: 'mep-equipmenttab',
   templateUrl: './equipmenttab.component.html',
@@ -60,17 +59,16 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     );
 
     this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.updatedEquipmentPayload =  {...x};
+      this.updatedEquipmentPayload = { ...x };
     });
   }
 
   deleteRow(data) {
-    this.dataSourceDeleting(data.row.rowIndex);
+    this.dataSourceDeleting(data.row.key);
   }
 
-
-  dataSourceDeleting(index: number) {
-    this.updatedEquipmentPayload.equipmentList[index].delete = true;
+  dataSourceDeleting(key: string) {
+    this.updatedEquipmentPayload.equipmentList.find(el => el.id === key).delete = true;
     this.saveEquipment.emit(this.updatedEquipmentPayload);
   }
 
@@ -168,8 +166,6 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
-
-      //console.log("gridRowLength "+this.gridRowLength)
       if (this.added) {
         this.added = false;
         setTimeout(() => {
@@ -193,8 +189,6 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
           this.dataGrid.instance.columnOption("tax", "visible", false);
           this.dataGrid.instance.columnOption("overhead", "visible", false);
         }
-    });
+      });
   }
 }
-
-
