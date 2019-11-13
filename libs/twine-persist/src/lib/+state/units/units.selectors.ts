@@ -8,7 +8,7 @@ const getLoaded = createSelector(
   getUnitsState,
   (state: UnitsState) => state.loaded
 );
-const getError = createSelector(
+const getUnitsError = createSelector(
   getUnitsState,
   (state: UnitsState) => state.error
 );
@@ -19,9 +19,23 @@ const getAllUnits = createSelector(
     return isLoaded ? state.list : [];
   }
 );
+const getDeletedUnit = createSelector(
+  getUnitsState,
+  (state: UnitsState) => {
+    return state.deletedUnitId;
+  }
+);
+const getRestoredUnit = createSelector(
+  getUnitsState,
+  (state: UnitsState) => {
+    return state.restoredUnitId;
+  }
+);
 
 export const unitsQuery = {
   getLoaded,
-  getError,
-  getAllUnits
+  getUnitsError,
+  getAllUnits,
+  getDeletedUnit,
+  getRestoredUnit
 };
