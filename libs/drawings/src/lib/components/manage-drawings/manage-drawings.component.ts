@@ -167,10 +167,10 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   createUniqueName(): string {
-    let newName = 'New Drawing';
+    let newName = 'New drawing';
     let count = 2;
     while (this.isNameUsed(newName)) {
-      newName = 'New Drawing ' + count;
+      newName = 'New drawing ' + count;
       count++;
     }
     return newName;
@@ -202,11 +202,11 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
         if (drawingInUse) {
           if (saving) {
-            alert('You cannot remove drawing "' + drawing.name + '" because there are takeoffs or annotations already associated with it.',
+            alert('You cannot remove drawing "' + drawing.name + '" because there are takeoffs already associated with it.',
               'Remove Drawing');
           }
           else {
-            alert('You cannot remove this drawing because there are takeoffs or annotations already associated with it.',
+            alert('You cannot remove this drawing because there are takeoffs already associated with it.',
               'Remove Drawing');
           }
         }
