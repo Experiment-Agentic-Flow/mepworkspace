@@ -20,11 +20,10 @@ import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/ser
 })
 export class SystemlevelTablesComponent implements OnInit {
   private myScrollContainer: ElementRef;
-  @ViewChild('scroll', { static: false }) set setScrollContainer(value: ElementRef) {
+  @ViewChild('scroll', { static: true }) set setScrollContainer(value: ElementRef) {
     if (value) {
       this.myScrollContainer = value;
       (this.myScrollContainer.nativeElement as HTMLElement).addEventListener('scroll', this.onScroll);
-      this.resetToSelectedWbs();
     }
   }
   @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
@@ -93,8 +92,8 @@ export class SystemlevelTablesComponent implements OnInit {
   ];
   //systemWbses: any;
   //wbs: any;
-  isResetedToSelectedRow: boolean = false;
   deleteWbsTypeDto: WbsTypeDto;
+  loading: boolean = false;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -102,6 +101,7 @@ export class SystemlevelTablesComponent implements OnInit {
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryService: CostLibraryService
   ) { }
+
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
       if (data) {
@@ -122,18 +122,23 @@ export class SystemlevelTablesComponent implements OnInit {
           });
 
           libraryType.elements = elements;
-
-          setTimeout(() => {
-            if (this.route.snapshot.url.last() != null && this.route.snapshot.url.last().path === 'wbsType') {
-              this.isResetedToSelectedRow = false;
-              this.resetToSelectedWbs();
-            }
-          });
         }
+      }
+
+      if (this.loading) {
+        if (this.route.snapshot.url.last() != null && this.route.snapshot.url.last().path === 'wbsType') {
+          setTimeout(() => {
+
+            this.resetToSelectedWbs();
+          }, 0);
+        }
+
+        this.loading = false;
       }
     });
 
     this.systemWbsesFacade.loadAllSystemWbses();
+    this.loading = true;
 
     let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
     item.action = () => {
@@ -147,17 +152,17 @@ export class SystemlevelTablesComponent implements OnInit {
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
-
+ 
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_LaborDefinitionAndRates'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
-
+ 
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_EquipmentDefinitionAndRates'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
-
+ 
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
@@ -175,43 +180,52 @@ export class SystemlevelTablesComponent implements OnInit {
     let deleteItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     deleteItem.key = MoreKeys.Delete;
     this.moreMenuItems.push(deleteItem);
-  }
 
-  resetToSelectedWbs() {
-    if (this.route.snapshot.url.last() != null && this.myScrollContainer && !this.isResetedToSelectedRow) {
+    if (this.route.snapshot.url.last() != null) {
       const path = this.route.snapshot.url.last().path;
       const ltype = this.libraryTypes.find(lt => lt.type === path);
       ltype.status = false;
       this.myScrollContainer.nativeElement.focus();
 
-      if (ltype.type === 'wbsType') {
-        if (ltype.elements && ltype.elements.length > 0) {
-          let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
-            if (selectedWbsTypes && selectedWbsTypes.length > 0) {
-              let wbsType = selectedWbsTypes.find(wt => !wt.parentWorkBreakDownTypeId); // get top of wbs hierarchy
+      if (ltype.type !== 'wbsType') {
+        setTimeout(() => {
+          let element = document.getElementById(ltype.type);
 
-              if (wbsType) {
-                let element = document.getElementById('wbsType' + wbsType.id);
+          if (element) {
+            element.focus();
+          }
+        }, 0)
+      }
+    }
+  }
 
-                if (element) {
-                  element.focus();
-                  this.isResetedToSelectedRow = true;
-                }
+
+  resetToSelectedWbs() {
+    const path = this.route.snapshot.url.last().path;
+    const ltype = this.libraryTypes.find(lt => lt.type === path);
+    this.myScrollContainer.nativeElement.focus();
+
+    if (ltype.type === 'wbsType') {
+      if (ltype.elements && ltype.elements.length > 0) {
+        let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+          if (selectedWbsTypes && selectedWbsTypes.length > 0) {
+            let wbsType = selectedWbsTypes.find(wt => !wt.parentWorkBreakDownTypeId); // get top of wbs hierarchy
+
+            if (wbsType) {
+              let element = document.getElementById('wbsType' + wbsType.id);
+
+              if (element) {
+                element.focus();
               }
             }
+          }
 
-            if (selectionSubscription) {
-              selectionSubscription.unsubscribe();
-            }
-          });
-        }
-      } else {
-        let element = document.getElementById(ltype.type);
+          if (selectionSubscription) {
+            selectionSubscription.unsubscribe();
+          }
 
-        if (element) {
-          element.focus();
-          this.isResetedToSelectedRow = true;
-        }
+          this.systemWbsesFacade.clearSelectedWbsTypes();
+        });
       }
     }
   }
@@ -315,7 +329,8 @@ export class SystemlevelTablesComponent implements OnInit {
     this.router.navigate([table.route]);
   }
 
-  status(item: any) {
+  status(item: any, expandCollapseIcon: HTMLElement) {
+    expandCollapseIcon.focus();
     return (item.status = !item.status);
   }
 
@@ -325,9 +340,9 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
-  onKeyUpStatus(event: KeyboardEvent, item: any) {
+  onKeyUpStatus(event: KeyboardEvent, item: any, expandCollapseIcon: HTMLElement) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.status(item);
+      this.status(item, expandCollapseIcon);
       event.stopPropagation();
     }
   }

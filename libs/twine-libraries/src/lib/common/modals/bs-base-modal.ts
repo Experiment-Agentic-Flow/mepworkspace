@@ -17,6 +17,9 @@ export class BaseModalData {
 
 export class BsBaseModal {
   @Input() id: string = "bs-modal";
+  @Input() closeClickOutside: boolean = false;
+  @Input() modalDialog: boolean = true;
+  @Input() closeOnEsc: boolean = false;
 
   // Modal classes like modal-sm/lg
   modalClass: string;
@@ -38,7 +41,10 @@ export class BsBaseModal {
   }
 
   show() {
-    $(`#${this.id}`).modal('show');
+    $(`#${this.id}`).modal({
+      backdrop: (this.modalDialog ? (this.closeClickOutside ? true : 'static') : false),
+      keyboard: this.closeOnEsc
+    });
   }
 
   onOk() {
