@@ -45,7 +45,7 @@
       </div>
       <div class="col-auto" style="width:80px;"></div>
     </div>
-    <div class="contanier" style="height: calc(100vh - 280px); overflow-y:auto;" (scroll)="onUnitsScroll($event)">
+    <div class="contanier" style="height: calc(100vh - 280px); overflow-y:auto;">
       <div class="row align-items-center w-100 unit-rows m-0" *ngFor="let unit of allUnits | nonDeleted" #divUnitRow>
         <div class="col">
           <hcworkspace-units-row-container [units]="unit" [allUnits]="allUnits" [unitTypes]="unitTypes"
