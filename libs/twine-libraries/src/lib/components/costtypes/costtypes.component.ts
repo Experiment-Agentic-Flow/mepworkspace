@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, EventEmitter, AfterViewChecked, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, AfterViewChecked, ViewChild, ViewChildren, QueryList } from '@angular/core';
 import { CosttypesFacade, CostCenter, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
@@ -14,6 +14,7 @@ import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import * as $ from 'jquery';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
+import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -47,6 +48,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   public focusHelper = new FocusHelper();
 
   @ViewChild('costTypeSettingsPanel', { static: false }) costTypeSettingsPanel: SidePanelComponent;
+  @ViewChildren(CosttypeRowComponent) costTypeRow: QueryList<CosttypeRowComponent>;
   
   constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade, 
     private readonly _snackbarService: SnackbarService) {
@@ -87,8 +89,22 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     return this.costTypeData && this.costTypeData.any(r => r.isNewCostType);
   }
 
+  nameHasError: boolean;
+
+  get isNameHasError() {
+    var costTypeRow = this.costTypeRow.toArray();
+    debugger;
+    if (costTypeRow.length > 0) {
+      costTypeRow.forEach(element =>{
+        if(element.name.hasError)
+        return true;
+      });
+    }
+    return false;
+  }
+
   addCostType() {
-    if (!this.adding && !this.hasError) {
+    if (!this.adding && !this.hasError || !this.isNameHasError) {
       var costType = new CostType();
       this.costTypeData.push(costType);
       this.scrollToBottom();
@@ -178,7 +194,16 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
         this.costTypeDeleted(costType);
       }
     }
+  }
 
+  escapeNewRow(costType: CostType) {
+    let data = this.costTypeData && this.costTypeData.any(r => r.isNewCostType);
+    if(data){
+      costType.pendingDelete = false;
+      this.costTypeData.remove(costType);
+      this.scrollToBottom();
+      costType.isDeleted = true;
+    }
   }
 
   navigateToLibrariesPage() {
