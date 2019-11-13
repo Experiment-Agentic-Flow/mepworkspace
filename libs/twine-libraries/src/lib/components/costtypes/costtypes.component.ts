@@ -34,10 +34,10 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   showSettingsPanel = false;
   readonly breadcrumbItems: [string, string][] = [];
 
-  get disableExistingRowsExceptNewRow() {
+  get disableRowsExceptEditRow() {
     if (this.costTypeData) {
-      var isNewRowExists = this.costTypeData.find(x => x.isNewCostType);
-      if (isNewRowExists) {
+      var isEditRowExists = this.costTypeData.find(x => x.isInEditState);
+      if (isEditRowExists) {
         return true;
       }
     }
@@ -84,7 +84,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   get adding() {
-    return this.costTypeData && this.costTypeData.any(r => r.isNewCostType);
+    return this.costTypeData && this.costTypeData.any(r => r.isInEditState);
   }
 
   addCostType() {
@@ -138,7 +138,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   duplicateCostType(costType: CostType) {
 
-    if (costType.isNewCostType)
+    if (costType.isInEditState)
       return;
 
     // prevent duplicating while a duplicate already in progress
@@ -161,7 +161,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
       console.log("skipped deleting costtype: " + costType.name);
       return;
     }
-    if (costType.isNewCostType) {
+    if (costType.isInEditState) {
       costType.pendingDelete = true;
       this.costTypeDeleted(costType);
       return;
@@ -181,7 +181,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   escapeNewRow(costType: CostType) {
-    let data = this.costTypeData && this.costTypeData.any(r => r.isNewCostType);
+    let data = this.costTypeData && this.costTypeData.any(r => r.id == undefined);
     if(data){
       costType.pendingDelete = false;
       this.costTypeData.remove(costType);
