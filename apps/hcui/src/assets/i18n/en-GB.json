@@ -1,6 +1,29 @@
 {
   "estimates": {
-    "createEstimate": "Create Estimate"
+    "createEstimate": "Create Estimate",
+    "editEstimate": "Edit Estimate",
+    "estimateName": "Estimate name",
+    "nameUsed": "This is in use.  Enter a unique Estimate name.",
+    "estimateID": "Estimate ID",
+    "idNumberJob": "ID number for job (optional)",
+    "idUsed": "This is in use.  Enter a unique Estimate ID.",
+    "estimatorName": "Estimator name",
+    "dateAndTime": "Submit by date & time",
+    "select": "Select",
+    "laborUnits": "Labour Units",
+    "measurementUnits": "Measurement Units",
+    "createEstimateButton": "Create estimate",
+    "saveEstimateButton": "Save estimate",
+    "estimateNameRequired": "Estimate name is required",
+    "estimatorNameRequired": "Estimator name is required",
+    "invalidFormatDateAndTime": "The date must have the following format: dd/mm/yyyy",
+    "invalidDateTooLittle": "Submit date must be the estimate create date or later.",
+    "invalidDateMessage": "Submit date must be within 1 year of today",
+    "unitsRequired": "Units is required",
+    "mcaaExpiredWarningPart1": "MCAA Token expired. Click",
+    "mcaaExpiredWarningPart2": "here",
+    "mcaaExpiredWarningPart3": "to update token.",
+    "cancel": "Cancel"
   },
   "menu": {
     "drawings": "Drawings",
@@ -74,6 +97,15 @@
       "updateFailed": "Pricing update has failed."
     }
   },
+  "drawings": {
+    "title": "Upload your drawings",
+    "dragAndDrop": "Drag and drop your files here OR",
+    "browseFiles": "Browse files",
+    "searchByDrawingName": "Search by drawing name",
+    "uploaded": "Uploaded",
+    "selectSystems": "Next: Select systems",
+    "continueWithoutDrawings": "Continue without drawings"
+  },
   "systems": {
     "title": "Select your system, materials and colors",
     "description": "Systems are categories of materials, like 'Chilled Water' and 'Domestic Hot Water'. During estimation items will be color coded by system.",
@@ -99,5 +131,5 @@
   "cancel": "Cancel",
   "name": "Name",
   "edit": "Edit",
-  "remove": "Remove"
+  "remove": "Remove"  
 }

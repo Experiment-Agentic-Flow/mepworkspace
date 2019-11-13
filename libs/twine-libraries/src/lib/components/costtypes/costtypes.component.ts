@@ -88,7 +88,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   addCostType() {
-    if (!this.adding && !this.hasError) {
+    if (!this.adding) {
       var costType = new CostType();
       this.costTypeData.push(costType);
       this.scrollToBottom();
@@ -178,7 +178,16 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
         this.costTypeDeleted(costType);
       }
     }
+  }
 
+  escapeNewRow(costType: CostType) {
+    let data = this.costTypeData && this.costTypeData.any(r => r.isNewCostType);
+    if(data){
+      costType.pendingDelete = false;
+      this.costTypeData.remove(costType);
+      this.scrollToBottom();
+      costType.isDeleted = true;
+    }
   }
 
   navigateToLibrariesPage() {
