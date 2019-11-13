@@ -39,6 +39,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { MockStore } from '@ngrx/store/testing';
 import * as helper from '@angular/common';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -345,7 +346,8 @@ describe('TakeoffComponent', () => {
         NgSelectModule,
         HttpClientTestingModule,
         CanvasModule,
-        RouterTestingModule.withRoutes(routes)
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule
       ],
       providers: [
        // CanvasEffects, provideMockActions(() => actions),
