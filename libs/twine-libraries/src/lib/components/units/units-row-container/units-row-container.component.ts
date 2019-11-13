@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DropdownItem, BsBaseItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
@@ -6,7 +6,6 @@ import { EditingUnitRow } from '../../../../../../../apps/twineui/src/app/viewMo
 import { UnitsFacade } from '@hcworkspace/twine-persist';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
 import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
@@ -91,6 +90,7 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   @ViewChild('unitDeleteConfirmModal', { static: true }) unitDeleteConfirmModal: BsConfirmModalComponent;
+  @Output() onNewRowDelete: EventEmitter<EditingUnitRow> = new EventEmitter();
 
   units: EditingUnitRow;
   unitTypes: UnitTypeVM[];
@@ -123,9 +123,12 @@ export class UnitsRowContainerComponent implements OnInit {
     this.units.isExpanded = !this.units.isExpanded;
 
     if (this.units.isExpanded) {
-      if (this.units.divUnitRow) {
-        this.units.divUnitRow.scrollIntoView();
-      }
+      setTimeout(() => {
+        let divUnitRow = this.units.divUnitRow
+        if (divUnitRow) {
+          divUnitRow.scrollIntoView();
+        }
+      }, 0)
     }
   }
 
@@ -335,7 +338,7 @@ export class UnitsRowContainerComponent implements OnInit {
     }
 
     // For empty space check
-    if (!this.units.aliasesLogic.hasValue && this.units.aliasesLogic.value){
+    if (!this.units.aliasesLogic.hasValue && this.units.aliasesLogic.value) {
       let value = this.units.aliasesLogic.value.trim();
       this.units.aliasesLogic.value = value;
     }
@@ -410,7 +413,7 @@ export class UnitsRowContainerComponent implements OnInit {
   onMoreMenuItem(key: string) {
     if (key === MoreKeys.Delete) {
       if (this.units.isNewUnit) {
-        this.allUnits.remove(this.units);
+        this.onNewRowDelete.emit(this.units);
       }
       else {
         if (this.allUnits.any(u => (u.unit.targetUnitID === this.units.unit.id || u.unit.defaultConversionUnitID === this.units.unit.id) && !u.unit.isDeleted && u.unit.id != this.units.unit.id)) {
