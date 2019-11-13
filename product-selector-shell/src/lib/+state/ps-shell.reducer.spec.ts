@@ -2,24 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  reducerTrimbleId,
-  initialTrimbleIdState,
-  reducerProducts,
-  initialProductsState,
-  initialFiltersState,
-  reducerFilters,
-  getTrimbleId,
-  getCategories,
-  getManufacturers,
-  getFilters,
-  getDiameters,
-  getSuggestions,
-  getProducts,
-  getSelectedProduct,
-  getFiltersError,
-  getProductsError
-} from './ps-shell.reducer';
+import * as PsShellReducer from './ps-shell.reducer';
 import * as PSActions from './ps-shell.actions';
 import { using } from 'jasmine-test-cases';
 import { StateMocks } from './state.mocks';
@@ -33,8 +16,8 @@ describe('PSShell reducer', () => {
 
   describe('TrimbleId', () => {
     it('undefined trimbleId state', () => {
-      const result = reducerTrimbleId(undefined, {} as any);
-      expect(result).toEqual(initialTrimbleIdState);
+      const result = PsShellReducer.reducerTrimbleId(undefined, {} as any);
+      expect(result).toEqual(PsShellReducer.initialTrimbleIdState);
     });
 
     using
@@ -42,7 +25,7 @@ describe('PSShell reducer', () => {
         [
           // unknown action
           {} as any,
-          initialTrimbleIdState.trimbleId
+          PsShellReducer.initialTrimbleIdState.trimbleId
         ],
         [
           // null selectedProduct
@@ -58,8 +41,8 @@ describe('PSShell reducer', () => {
         ]
       )
       .it('actions', (selectProductAction, expectedTrimbleId) => {
-        const result = reducerTrimbleId(
-          initialTrimbleIdState,
+        const result = PsShellReducer.reducerTrimbleId(
+          PsShellReducer.initialTrimbleIdState,
           selectProductAction
         );
         expect(result.trimbleId).toEqual(expectedTrimbleId);
@@ -73,9 +56,10 @@ describe('PSShell reducer', () => {
           // unknown action
           {} as any,
           {
-            products: initialProductsState.products,
-            selectedProduct: initialProductsState.selectedProduct,
-            error: initialProductsState.error
+            products: PsShellReducer.initialProductsState.products,
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            error: PsShellReducer.initialProductsState.error
           }
         ],
         [
@@ -85,8 +69,9 @@ describe('PSShell reducer', () => {
           }),
           {
             products: null,
-            selectedProduct: initialProductsState.selectedProduct,
-            error: initialProductsState.error
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            error: PsShellReducer.initialProductsState.error
           }
         ],
         [
@@ -96,8 +81,9 @@ describe('PSShell reducer', () => {
           }),
           {
             products: [StateMocks.product],
-            selectedProduct: initialProductsState.selectedProduct,
-            error: initialProductsState.error
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            error: PsShellReducer.initialProductsState.error
           }
         ],
         [
@@ -106,9 +92,9 @@ describe('PSShell reducer', () => {
             selectedProduct: null
           }),
           {
-            products: initialProductsState.products,
+            products: PsShellReducer.initialProductsState.products,
             selectedProduct: null,
-            error: initialProductsState.error
+            error: PsShellReducer.initialProductsState.error
           }
         ],
         [
@@ -118,13 +104,17 @@ describe('PSShell reducer', () => {
           }),
           {
             products: [StateMocks.product],
-            selectedProduct: initialProductsState.selectedProduct,
-            error: initialProductsState.error
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            error: PsShellReducer.initialProductsState.error
           }
         ]
       )
       .it('actions', (productsAction, expectedProducts) => {
-        const result = reducerProducts(initialProductsState, productsAction);
+        const result = PsShellReducer.reducerProducts(
+          PsShellReducer.initialProductsState,
+          productsAction
+        );
         expect(result).toEqual(expectedProducts);
       });
   });
@@ -136,15 +126,18 @@ describe('PSShell reducer', () => {
           // unknown action
           {} as any,
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -153,15 +146,18 @@ describe('PSShell reducer', () => {
             manufacturers: null
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -171,14 +167,17 @@ describe('PSShell reducer', () => {
           }),
           {
             manufacturers: [StateMocks.manufacturer],
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -187,15 +186,18 @@ describe('PSShell reducer', () => {
             categories: null
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -204,15 +206,18 @@ describe('PSShell reducer', () => {
             categories: StateMocks.categories
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
             categories: StateMocks.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -221,15 +226,18 @@ describe('PSShell reducer', () => {
             diameters: null
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -238,15 +246,18 @@ describe('PSShell reducer', () => {
             diameters: StateMocks.diameters
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
             diameters: StateMocks.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -255,15 +266,18 @@ describe('PSShell reducer', () => {
             suggestions: null
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -272,15 +286,18 @@ describe('PSShell reducer', () => {
             suggestions: StateMocks.suggestions
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
             suggestions: StateMocks.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -289,15 +306,17 @@ describe('PSShell reducer', () => {
             newCategory: null
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
             selectedCategory: null,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -306,15 +325,17 @@ describe('PSShell reducer', () => {
             newCategory: StateMocks.categories[0]
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
             selectedCategory: StateMocks.categories[0],
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -323,15 +344,17 @@ describe('PSShell reducer', () => {
             newManufacturers: null
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
             selectedManufacturers: null,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -340,15 +363,17 @@ describe('PSShell reducer', () => {
             newManufacturers: StateMocks.selectedManufacturers
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
             selectedManufacturers: StateMocks.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -357,15 +382,17 @@ describe('PSShell reducer', () => {
             newDiameter: null
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
             selectedDiameter: null,
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -374,15 +401,17 @@ describe('PSShell reducer', () => {
             newDiameter: StateMocks.diameters[0]
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
             selectedDiameter: StateMocks.diameters[0],
-            searchedWord: initialFiltersState.searchedWord,
-            error: initialFiltersState.error
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -391,15 +420,18 @@ describe('PSShell reducer', () => {
             newSearchedWord: null
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
             searchedWord: null,
-            error: initialFiltersState.error
+            error: PsShellReducer.initialFiltersState.error
           }
         ],
         [
@@ -408,41 +440,47 @@ describe('PSShell reducer', () => {
             newSearchedWord: StateMocks.searchedWord
           }),
           {
-            manufacturers: initialFiltersState.manufacturers,
-            categories: initialFiltersState.categories,
-            diameters: initialFiltersState.diameters,
-            suggestions: initialFiltersState.suggestions,
-            selectedCategory: initialFiltersState.selectedCategory,
-            selectedManufacturers: initialFiltersState.selectedManufacturers,
-            selectedDiameter: initialFiltersState.selectedDiameter,
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
             searchedWord: StateMocks.searchedWord,
-            error: initialFiltersState.error
+            error: PsShellReducer.initialFiltersState.error
           }
         ]
       )
       .it('actions', (productsAction, expectedProducts) => {
-        const result = reducerFilters(initialFiltersState, productsAction);
+        const result = PsShellReducer.reducerFilters(
+          PsShellReducer.initialFiltersState,
+          productsAction
+        );
         expect(result).toEqual(expectedProducts);
       });
 
     it('getTrimbleId()', () => {
-      const result = getTrimbleId(StateMocks.storeState);
+      const result = PsShellReducer.getTrimbleId(StateMocks.storeState);
       expect(result).toEqual(StateMocks.storeState.TrimbleId.trimbleId);
     });
 
     it('getCategories()', () => {
-      const results = getCategories(StateMocks.storeState);
+      const results = PsShellReducer.getCategories(StateMocks.storeState);
 
       expect(results).toEqual(StateMocks.storeState.Filters.categories);
     });
 
     it('getManufacturers', () => {
-      const results = getManufacturers(StateMocks.storeState);
+      const results = PsShellReducer.getManufacturers(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Filters.manufacturers);
     });
 
     it('getFilters', () => {
-      const results = getFilters(StateMocks.storeState);
+      const results = PsShellReducer.getFilters(StateMocks.storeState);
       expect(results.selectedCategory).toEqual(
         StateMocks.storeState.Filters.selectedCategory
       );
@@ -461,29 +499,29 @@ describe('PSShell reducer', () => {
     });
 
     it('getDiameters()', () => {
-      const results = getDiameters(StateMocks.storeState);
+      const results = PsShellReducer.getDiameters(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Filters.diameters);
     });
 
     it('getSuggestions()', () => {
-      const results = getSuggestions(StateMocks.storeState);
+      const results = PsShellReducer.getSuggestions(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Filters.suggestions);
     });
     it('getProducts()', () => {
-      const results = getProducts(StateMocks.storeState);
+      const results = PsShellReducer.getProducts(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Products.products);
     });
     it('getSelectedProduct()', () => {
-      const results = getSelectedProduct(StateMocks.storeState);
+      const results = PsShellReducer.getSelectedProduct(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Products.selectedProduct);
     });
     it('getFiltersError()', () => {
-      const results = getFiltersError(StateMocks.storeState);
+      const results = PsShellReducer.getFiltersError(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Filters.error);
     });
 
     it('getProductsError()', () => {
-      const results = getProductsError(StateMocks.storeState);
+      const results = PsShellReducer.getProductsError(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Products.error);
     });
   });
