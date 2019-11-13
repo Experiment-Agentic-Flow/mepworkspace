@@ -4,58 +4,60 @@
       <dxo-label [visible]="false"></dxo-label>
     </dxi-item>
 
-    <dxi-item dataField="name" cssClass="form-row" [label]="{text: 'Job Name'}" id="txtEstimateName" #nameTextBox>
-      <dxi-validation-rule type="required" message="job name is required"></dxi-validation-rule>
+    <dxi-item dataField="name" cssClass="form-row" [label]="{text: 'estimates.jobName' | transloco}" id="txtEstimateName" #nameTextBox>
+      <dxi-validation-rule type="required" message="{{'estimates.jobNameIsRequired' | transloco}}"></dxi-validation-rule>
       <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateNameNotTaken"
-        message="This is in use. Enter a unique Estimate name.">
+        message="{{'estimates.nameUsed' | transloco}}">
       </dxi-validation-rule>
     </dxi-item>
 
-    <dxi-item dataField="estimateid" cssClass="form-row" [label]="{text: 'Estimate ID'}"
-      [editorOptions]="{ placeholder: 'ID number for job (optional)' }">
+    <div *transloco="let t; read:'estimates'">
+    <dxi-item dataField="estimateid" cssClass="form-row" [label]="{text: t('estimateID')}"
+      [editorOptions]="{ placeholder: t('idNumberJob') }">
       <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken"
-        message="This is in use. Enter a unique Estimate ID.">
+        message="{{t('idUsed')}}">
       </dxi-validation-rule>
     </dxi-item>
 
-    <dxi-item itemType="group" caption="What to copy">
+    <dxi-item itemType="group" caption = "{{ t('whatToCopy')}}">
       <dxi-item itemType="simple" dataField="systems" editorType="dxCheckBox" cssClass="form-row"
-        [editorOptions]="{ text: 'Systems' }">
+        [editorOptions]="{ text: t('systems') }">
         <dxo-label [visible]="false"></dxo-label>
       </dxi-item>
 
       <dxi-item itemType="simple" dataField="closeout" editorType="dxCheckBox" cssClass="form-row"
-        [editorOptions]="{ text: 'Closeout information' }">
+        [editorOptions]="{ text: t('closeoutInfo') }">
         <dxo-label [visible]="false"></dxo-label>
       </dxi-item>
-
       <dxi-item itemType="simple" dataField="laborColumn" editorType="dxCheckBox" cssClass="form-row"
-        [editorOptions]="{ text: 'Labor Units', disabled: disableLabor$ | async }">
+        [editorOptions]="{ text:  t('laborUnits'), disabled: disableLabor$ | async }">
         <dxo-label [visible]="false"></dxo-label>
       </dxi-item>
+    </dxi-item>
+    </div>
       <dxi-item name="laborDisabledLabel" #mcaaExpiredWarning data-test="mcaa-expired-warning" id="mcaaExpiredWarning" [visible]="disableLabor$ | async">
         <dxo-label [visible]="false"></dxo-label>
         <div *dxTemplate id="mcaaTokenExpired" class="mcaa-expired dx-widget" data-test="mcaa-token-expired">
           <div *ngIf="!(hasMcaaMcaaToken$ | async)">
-            Unable to copy MCAA labor units due to not having MCAA. Click <a class="mcaaLink" routerLink="/mcaaauthentication">here</a> to add MCAA token.
+              {{'estimates.laborNotHavingMCAA' | transloco}} <a class="mcaaLink" routerLink="/mcaaauthentication">{{'estimates.here' | transloco}}</a> {{'estimates.addMCAA' | transloco}}
           </div>
           <div *ngIf="(hasMcaaMcaaToken$ | async)">
-            Unable to copy MCAA labor units due to expired MCAA token. Click <a class="mcaaLink" routerLink="/mcaaauthentication">here</a> to update.
+              {{'estimates.laborExpiredMCAA' | transloco}} <a class="mcaaLink" routerLink="/mcaaauthentication">{{'estimates.here' | transloco}}</a> {{'estimates.toUpdate' | transloco}}
           </div>
         </div>
       </dxi-item>
-    </dxi-item>
-
     <dx-validation-summary id="summary" validationGroup="estimateData"></dx-validation-summary>
   </dx-form>
-  <div class="form-row">
+
+
+  <div class="form-row" *transloco="let t; read:'estimates'">
     <div class="col-6">
-      <dx-button itemType="button" text="Cancel" [useSubmitBehavior]="false" class="btn btn-secondary --small"
+      <dx-button itemType="button" text="{{t('cancel')}}" [useSubmitBehavior]="false" class="btn btn-secondary --small"
         (onClick)="this.onCancel()">
       </dx-button>
     </div>
     <div class="col-6">
-      <dx-button itemType="button" text="Duplicate" [useSubmitBehavior]="true" class="btn btn-primary --small">
+      <dx-button itemType="button" text="{{t('duplicate')}}" [useSubmitBehavior]="true" class="btn btn-primary --small">
       </dx-button>
     </div>
   </div>
