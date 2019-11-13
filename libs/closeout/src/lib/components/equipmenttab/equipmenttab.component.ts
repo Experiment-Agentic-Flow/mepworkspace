@@ -1,6 +1,6 @@
 import DataSource from 'devextreme/data/data_source';
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, ViewChild } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade, CloseoutFacade } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from "rxjs/operators";
@@ -18,7 +18,8 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
 
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
-  equipmentDataSource: DataSource;
+  //equipmentDataSource: DataSource;
+  equipmentAsync = this.closeoutFacade.equipment$;
   rateTypesData: string[] = [...Object.values(RateType)];
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
    
@@ -27,7 +28,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   gridRowLength: number;
   gridUpdated = false;
  
-  constructor(private licenseFacade: LicenseFacade) {
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
   }
 
   ngOnInit() {
