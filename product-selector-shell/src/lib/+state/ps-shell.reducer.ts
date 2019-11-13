@@ -287,7 +287,7 @@ const productsReducer = createReducer(
  * @param action action
  * @returns products products
  */
-export function reduceProducts(
+export function reducerProducts(
   state: ProductsState | undefined,
   action: Action
 ): ProductsState {
