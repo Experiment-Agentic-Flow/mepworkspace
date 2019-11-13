@@ -2,6 +2,8 @@ import { browser, by } from "protractor";
 import { browserIsElementVisible, browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
 
 export class SystemsPage {
+    takeoffButton = browser.element(by.id('btnBeginTakeoff'));
+    defaultUSSysyems = browser.element(by.css(".static-estimate-name"));
     addSystemButton = browser.element(by.id('btnAddSystem'));
     saveSystemButton = browser.element(by.id('btnSaveSystem'));
     chilledWaterSupplySystem = browser.element(by.cssContainingText('.system-select-name', 'Chilled Water (Supply)'));
@@ -29,5 +31,13 @@ export class SystemsPage {
     async saveSelectedSystem(): Promise<void> {
         await this.saveSystemButton.click();
         await browserWaitUntilVisibilityOf(this.savedChilledWaterSupplySystem, 120000);
+    }
+
+    async isUSDefaultSystemsDisplayed() {
+        return await this.defaultUSSysyems.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
     }
 }
