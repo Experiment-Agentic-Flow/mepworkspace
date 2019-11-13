@@ -3,12 +3,12 @@
     <div class="container">
       <div class="card mx-auto">
         <div class="card-body">
-          <h4 id="txtSelectSystem">Select your system, materials and colors</h4>
-          <br>
-          <p id="txtSystemPicklists"> Systems are categories of materials, like "Chilled Water" and "Domestic Hot
-            Water".
-            During estimation items will be color coded by system.</p>
-          <dx-button #btnAddSystem text="Add System" (onClick)="addSystem()" id="btnAddSystem"></dx-button>
+          <div *transloco="let t; read:'systems'">
+            <h4 id="txtSelectSystem">{{ t('title') }}</h4>
+            <br>
+            <p id="txtSystemPicklists">{{ t('description') }}</p>
+          </div>
+          <dx-button #btnAddSystem text="{{ 'systems.addSystem' | transloco }}" (onClick)="addSystem()" id="btnAddSystem"></dx-button>
 
           <div *ngIf="newSystemAddVisible">
             <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)"
@@ -28,8 +28,8 @@
 </div>
 
 <div class="footer">
-  <div class="next-button">
-      <dx-button #btnBeginTakeoff text="Next: Begin Takeoff" [routerLink]="nextLocation$ | async" type="default" class="btn float-right"
+  <div class="next-button" *transloco="let t; read:'systems'">
+      <dx-button #btnBeginTakeoff text="{{ t('nextTakeOff') }}" [routerLink]="nextLocation$ | async" type="default" class="btn float-right"
         id="btnBeginTakeoff"></dx-button>
   </div>
 </div>
