@@ -8,12 +8,6 @@ import { using } from 'jasmine-test-cases';
 import { StateMocks } from './state.mocks';
 
 describe('PSShell reducer', () => {
-  beforeEach(() => {
-    jasmine.DEFAULT_TIMEOUT_INTERVAL = 800000;
-  });
-
-  afterEach(() => {});
-
   describe('TrimbleId', () => {
     it('undefined trimbleId state', () => {
       const result = PsShellReducer.reducerTrimbleId(undefined, {} as any);
