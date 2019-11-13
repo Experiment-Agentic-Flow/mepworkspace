@@ -49,7 +49,6 @@ describe('GetabComponent', () => {
   });
 
   it('should populate the datasource for ge grid on init', () => {
-
     const closeoutFacade = TestBed.get(CloseoutFacade);
     const geListVar = [{ id: 'geList 1' }];
     const ge = { id: 'ge 1', equipmenetList: geListVar };
@@ -67,7 +66,7 @@ describe('GetabComponent', () => {
     spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
     const data = { row: { rowIndex: 1, key: 'id-1' } };
     subject.deleteRow(data);
-    expect(subject.dataSourceDeleting).toHaveBeenCalled();
+    expect(subject.dataSourceDeleting).toHaveBeenCalledWith('id-1');
   });
 
   it('should focus onEditorPreparing', () => {
@@ -173,7 +172,6 @@ describe('GetabComponent', () => {
       generalExpenseList: GeneralExpenseViewModel[];
       generalExpenseInitialCost: number;
       generalExpenseTotalCost: number;
-
     }
 
     const foo = new GepMock();
@@ -218,7 +216,6 @@ describe('GetabComponent', () => {
     Object.keys(update)[0] = 'generalExpense';
 
     expect(spy).toHaveBeenCalledWith(subject.updatedGeneralExpensePayload);
-
   })
 
   it('should emit save of general expense payload when the quantity value is changed in the grid', () => {
@@ -229,7 +226,6 @@ describe('GetabComponent', () => {
       generalExpenseList: GeneralExpenseViewModel[];
       generalExpenseInitialCost: number;
       generalExpenseTotalCost: number;
-
     }
 
     const foo = new GepMock();
@@ -274,7 +270,6 @@ describe('GetabComponent', () => {
     Object.keys(update)[0] = 'quantity';
 
     expect(spy).toHaveBeenCalledWith(subject.updatedGeneralExpensePayload);
-
   })
 
   it('should emit save of general expense payload when the cost value is changed in the grid', () => {
@@ -285,7 +280,6 @@ describe('GetabComponent', () => {
       generalExpenseList: GeneralExpenseViewModel[];
       generalExpenseInitialCost: number;
       generalExpenseTotalCost: number;
-
     }
 
     const foo = new GepMock();

@@ -65,7 +65,7 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   }
 
   dataSourceDeleting(key: string) {
-    this.updatedLaborPayload.indirectLaborCrewItemList.find(ep => ep.id === key).delete = true;
+    this.updatedLaborPayload.indirectLaborCrewItemList.find(il => il.id === key).delete = true;
     this.saveLabor.emit(this.updatedLaborPayload);
   }
 
