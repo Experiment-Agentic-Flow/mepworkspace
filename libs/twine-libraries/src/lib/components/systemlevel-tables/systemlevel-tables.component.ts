@@ -315,7 +315,8 @@ export class SystemlevelTablesComponent implements OnInit {
     this.router.navigate([table.route]);
   }
 
-  status(item: any) {
+  status(item: any, expandCollapseIcon: HTMLElement) {
+    expandCollapseIcon.focus();
     return (item.status = !item.status);
   }
 
@@ -325,9 +326,9 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
-  onKeyUpStatus(event: KeyboardEvent, item: any) {
+  onKeyUpStatus(event: KeyboardEvent, item: any, expandCollapseIcon: HTMLElement) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.status(item);
+      this.status(item, expandCollapseIcon);
       event.stopPropagation();
     }
   }

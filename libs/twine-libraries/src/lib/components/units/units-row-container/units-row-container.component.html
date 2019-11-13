@@ -49,7 +49,7 @@
     </div>
   </div>
   <div class="col-auto pr-1 pl-0 text-right" style="width:80px; cursor: pointer;">
-    <more-menu *ngIf="!units?.unit?.isBaseUnit" [id]="'unit-more-menu' + units?.unit?.id" [items]="moreMenuItemsToDisplay" [disabled]="isDisabled"
+    <more-menu *ngIf="!units?.unit?.isBaseUnit" [id]="'unit-more-menu' + units?.unit?.id" [items]="moreItems" [disabled]="isDisabled"
       (onItem)="onMoreMenuItem($event, units)"></more-menu>
   </div>
 </div>
