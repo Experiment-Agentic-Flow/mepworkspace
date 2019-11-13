@@ -132,6 +132,13 @@ export class BaseDropdown {
     }
   }
 
+  onKeyPress(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
   protected useTemplate = false;
   protected _iconClass = 'add-icon';
 }
