@@ -270,6 +270,15 @@ export class UnitsRowContainerComponent implements OnInit {
       return false;
     }
 
+    if (
+      this.allUnits.any(
+        i => i.unit.id !== this.units.unit.id && EditingUnitRow.splitAlias(i.aliases).indexOf(this.units.unitText) > -1
+      )
+    ) {
+      this.units.unitLogic.errorCode = 'FieldDataError_AliasAlreadyExistsinUnit';
+      return false;
+    }
+
     return true;
   }
 
@@ -279,13 +288,13 @@ export class UnitsRowContainerComponent implements OnInit {
       const alias = aliasesLogicList[index];
 
       if (alias.startsWithNonNumber()) {
-        this.units.aliasesLogic.errorCode = 'FieldDataError_MustBeginWithNonNumber';
+        this.units.aliasesLogic.errorCode = 'FieldDataError_MustBeginWithNonNumberAlias';
         return false;
       }
 
       const res = alias.isAlphaNumericWithNoSpaceUnit();
       if (res) {
-        this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecial';
+        this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecialAlias';
         return false;
       }
     }
@@ -299,6 +308,17 @@ export class UnitsRowContainerComponent implements OnInit {
       return false;
     }
 
+    let units = this.allUnits.filter(
+      i => i.unit.id !== this.units.unit.id && EditingUnitRow.splitAlias(this.units.aliases).indexOf(i.unitText) > -1
+    );
+    if (units && units.length > 0) {
+      this.units.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExistsinUnit';
+      this.units.aliasesLogic.errorArgs = {
+        assetType: EditingUnitRow.joinAlias(units.map(unit => unit.unitText), ', ')
+      };
+      return false;
+    }
+    
     if (this.units.aliasesLogic.hasValue) {
       if (this.units.aliasesLogic.hasChanges) {
         let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.units.aliases).filter(e => e.trim()))];
