@@ -71,6 +71,7 @@ export class EditingUnitRow {
   defaultConversionUnitID: string;
   targetUnitID: string;
   unitInput: TextInputComponent;
+  divUnitRow: HTMLElement;
   isExpanded: boolean = false;
   isRowSelected: boolean;
   sourceUnitLogic: TextInputLogic = new TextInputLogic();
