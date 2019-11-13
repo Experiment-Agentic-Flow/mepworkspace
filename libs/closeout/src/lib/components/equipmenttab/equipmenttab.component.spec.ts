@@ -80,14 +80,11 @@ describe('EquipmenttabComponent', () => {
   it('should call deleteRow when deleteRow is clicked', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
     const spy = spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
-    const data = { row: { rowIndex: 1 } };
+    const data = { row: { rowIndex: 1, key: 'id-1' } };
     subject.deleteRow(data);
     expect(subject.dataSourceDeleting).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(1);
+    expect(spy).toHaveBeenCalledWith('id-1');
   });
-
-
-
 
   it('should handle dataSourceDeleting', () => {
     class EquipMock implements EquipmentPayloadModel {
@@ -131,7 +128,7 @@ describe('EquipmenttabComponent', () => {
       delete: true
     });
 
-    component.dataSourceDeleting(0);
+    component.dataSourceDeleting('123');
     expect(spy).toHaveBeenCalled();
   });
 
