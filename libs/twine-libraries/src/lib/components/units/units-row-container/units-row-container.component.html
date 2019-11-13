@@ -49,13 +49,10 @@
     </div>
   </div>
   <div class="col-auto pr-1 pl-0 text-right" style="width:80px; cursor: pointer;">
-    <more-menu id="unit-more-menu" [items]="moreMenuItemsToDisplay" [disabled]="units?.unit?.isBaseUnit"
-      (onItem)="onMoreMenuItem($event)"></more-menu>
+    <more-menu *ngIf="!units?.unit?.isBaseUnit" [id]="'unit-more-menu' + units?.unit?.id" [items]="moreItems" [disabled]="isDisabled"
+      (onItem)="onMoreMenuItem($event, units)"></more-menu>
   </div>
 </div>
 <hcworkspace-units-row-expanded *ngIf="units?.isExpanded" (onFieldChanges)="saveChanges()" [unit]="units"
   [isDisabled]="isDisabled" [unitSystemId]="units?.unitSystemId" [unitTypeId]="units?.unitTypeId" [noneUnitSystemId]="noneUnitSystemId">
 </hcworkspace-units-row-expanded>
-<bs-confirm-modal #unitDeleteConfirmModal [id]="'unitDeleteConfirmModal'+units?.unit?.id" (okClicked)="confirmOk()"
-  (cancelClicked)="confirmCancel()">
-</bs-confirm-modal>
