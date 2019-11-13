@@ -453,12 +453,13 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
     switch (key) {
       case 'Escape':
         if (this.isNewRow) {
-          if ((this.name.value == undefined && this.costTypeTemplate == undefined) 
+          if ((this.name.value == undefined && this.costTypeTemplate == undefined)
           || (this.name.value !== undefined && this.costTypeTemplate == undefined)
           || (this.name.value == undefined && this.costTypeTemplate !== undefined)
+          || (this.name.hasError && this.costTypeTemplate !== undefined)
           || this.name.errorCode == 'FieldDataError_FieldIsRequired' || this.name.value.trim() == '') {
             this.onEscNewRow.emit(this.costType);
-          }        
+          }
         else if ((this.costTypeTemplate !== undefined && this.name.errorCode == 'FieldDataError_FieldIsRequired')) {
           return;
         }
