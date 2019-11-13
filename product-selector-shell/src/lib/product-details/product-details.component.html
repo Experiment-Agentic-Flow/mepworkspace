@@ -1,7 +1,7 @@
 <div class="dx-fieldset list-height details-container">
   <div class="selected-label">
     <label>{{
-      (isPumpSelector ? 'selected pump' : 'selected valve') | translate
+      (isPumpSelector ? 'selectedPump' : 'selectedValve') | translate
     }}</label>
   </div>
   <dx-tab-panel
@@ -260,7 +260,7 @@
               </div>
               <div class="row">
                 <div class="col-sm-12 col-md-6 label-text property-line-height">
-                  {{ 'pressure stage' | translate }}
+                  {{ 'pressureStage' | translate }}
                 </div>
                 <div
                   class="col-sm-12 col-md-6 property-line-height"
@@ -280,7 +280,7 @@
                 <div
                   class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
                 >
-                  {{ 'temperature range' | translate }}
+                  {{ 'temperatureRange' | translate }}
                 </div>
                 <div
                   class="col-sm-12 col-md-6 property-line-height"
@@ -333,9 +333,8 @@
         </div>
         <div *ngIf="!entity" class="no-selection-container">
           <span class="no-select-text">{{
-            (isPumpSelector
-              ? 'select pump to preview'
-              : 'select valve to preview') | translate
+            (isPumpSelector ? 'selectPumpTo Preview' : 'selectValveToPreview')
+              | translate
           }}</span>
         </div>
       </div>
