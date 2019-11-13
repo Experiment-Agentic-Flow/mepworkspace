@@ -41,7 +41,7 @@
     "unitsRequired": "Units is required",
     "mcaaExpiredWarningPart1": "MCAA Token expired. Click",
     "mcaaExpiredWarningPart2": "here",
-    "mcaaExpiredWarningPart3": "to update token.",
+    "mcaaExpiredWarningPart3": "to update token."
   },
   "menu": {
     "drawings": "Drawings",
