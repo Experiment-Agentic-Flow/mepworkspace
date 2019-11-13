@@ -251,9 +251,7 @@ describe('ESShell Reducer', () => {
           // unknown
           {} as any,
           initialTreeViewState.manufacturers,
-          initialTreeViewState.error,
-          initialTreeViewState.noContent,
-          initialTreeViewState.showTreeViewLoading
+          initialTreeViewState.error
         ],
         [
           // undefined manufacturer
@@ -262,9 +260,7 @@ describe('ESShell Reducer', () => {
             noContent: undefined
           }),
           initialTreeViewState.manufacturers,
-          initialTreeViewState.error,
-          initialTreeViewState.noContent,
-          initialTreeViewState.showTreeViewLoading
+          initialTreeViewState.error
         ],
         [
           // load manufacturer succedded
@@ -273,9 +269,7 @@ describe('ESShell Reducer', () => {
             noContent: false
           }),
           testManufacturers,
-          initialTreeViewState.error,
-          initialTreeViewState.noContent,
-          initialTreeViewState.showTreeViewLoading
+          initialTreeViewState.error
         ],
         [
           // load fail
@@ -283,27 +277,21 @@ describe('ESShell Reducer', () => {
             newError: newValue
           }),
           initialTreeViewState.manufacturers,
-          newValue,
-          initialTreeViewState.noContent,
-          initialTreeViewState.showTreeViewLoading
+          newValue
         ],
         [
           ESActions.showTreeViewLoadingScreen({
             showTreeViewLoading: false
           }),
           initialTreeViewState.manufacturers,
-          initialTreeViewState.error,
-          initialTreeViewState.noContent,
-          initialTreeViewState.showTreeViewLoading
+          initialTreeViewState.error
         ],
         [
           ESActions.showTreeViewLoadingScreen({
             showTreeViewLoading: true
           }),
           initialTreeViewState.manufacturers,
-          initialTreeViewState.error,
-          initialTreeViewState.noContent,
-          initialTreeViewState.showTreeViewLoading
+          initialTreeViewState.error
         ]
       )
       .it('actions', (action, expectedManufacturers, expectedError) => {
