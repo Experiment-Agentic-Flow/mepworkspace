@@ -52,7 +52,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   dateFormatter = {
     formatter: (date) => {
-      const options = {hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute : "2-digit"};
+      const options = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute : "2-digit" };
       const value = new Intl.DateTimeFormat(this.localizationLanguage, options).format(date);
       return value;
     },
