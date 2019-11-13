@@ -1,8 +1,8 @@
-import { PersistConfigService, EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, PicklistsFacade, Currency } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
-import { CanvasModule, ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CanvasCommandRequest, CANVAS_CALLBACK, canvasReducer, CanvasState, CanvasEffects, ToolbarComponent, CanvasComponent, ContextMenuComponent, EditObjectComponent, SelectedObjectBarComponent, AutoCountComponent, EditStyleComponent, EditTakeoffComponent, HoverPanelComponent, FilterTakeoffComponent, NotificationPanelComponent, KEY_BINDING_ACTION, initialCanvasState } from '@hcworkspace/canvas';
+import { CanvasModule, ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CanvasCommandRequest, CANVAS_CALLBACK, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
 
 import {
   DxDataGridModule,
@@ -37,11 +37,9 @@ import { DrawingRotationComponent } from '@hcworkspace/drawings'
 import { DrawingListItemComponent } from '@hcworkspace/drawings'
 import { LogsFacade } from '@hcworkspace/logger';
 import { ContentDataService } from '@hcworkspace/content-data';
-import { EffectsModule } from '@ngrx/effects';
-import { EditTextComponent } from 'libs/canvas/src/lib/components/edit-object/edit-text/edit-text.component';
-import { DataPersistence, NxModule } from '@nrwl/angular';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockStore } from '@ngrx/store/testing';
+import * as helper from '@angular/common';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -207,7 +205,10 @@ describe('TakeoffComponent', () => {
   };
 
   estimatesFacadeStub = <any>{
-    selectedEstimates$: of({})
+    selectedEstimates$: of({}),
+    get currency$() {
+      return of(null);
+    }
   };
 
   contentDataServiceStub = <any>{
@@ -345,7 +346,8 @@ describe('TakeoffComponent', () => {
         NgSelectModule,
         HttpClientTestingModule,
         CanvasModule,
-        RouterTestingModule.withRoutes(routes)
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule
       ],
       providers: [
        // CanvasEffects, provideMockActions(() => actions),
@@ -688,5 +690,75 @@ describe('TakeoffComponent', () => {
       expect(component.collapseVisible).toBeFalsy();
     })
 
+  });
+
+  describe('getCurrencySymbol', () => {
+    it('should get USD currency from EstimatesFacade and call getCurrencySymbol', () => {
+      const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      const expectedCurrency = Currency.USD;
+      const expectedCurrencySymbol = '$';
+      const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+
+      spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
+      spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
+
+      fixture = TestBed.createComponent(TakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.currency$).toBeDefined;
+
+      const emits = [];
+      component.currency$.subscribe(data => {
+        emits.push(data);
+      });
+
+      expect(emits.length).toBe(1);
+      expect(expectedCurrency).toEqual(emits[0]);
+
+      expect(component.currencySymbol$).toBeDefined;
+      const emitsSymbol = [];
+      component.currencySymbol$.subscribe(data => {
+        emitsSymbol.push(data);
+      });
+
+      expect(emitsSymbol.length).toBe(1);
+      expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
+      expect(helper.getCurrencySymbol).toHaveBeenCalled();
+    });
+
+    it('should get GBP currency from EstimatesFacade and call getCurrencySymbol', () => {
+      const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      const expectedCurrency = Currency.GBP;
+      const expectedCurrencySymbol = '£';
+      const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+
+      spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
+      spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
+
+      fixture = TestBed.createComponent(TakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.currency$).toBeDefined;
+
+      const emits = [];
+      component.currency$.subscribe(data => {
+        emits.push(data);
+      });
+
+      expect(emits.length).toBe(1);
+      expect(expectedCurrency).toEqual(emits[0]);
+
+      expect(component.currencySymbol$).toBeDefined;
+      const emitsSymbol = [];
+      component.currencySymbol$.subscribe(data => {
+        emitsSymbol.push(data);
+      });
+
+      expect(emitsSymbol.length).toBe(1);
+      expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
+      expect(helper.getCurrencySymbol).toHaveBeenCalled();
+    });
   });
 });

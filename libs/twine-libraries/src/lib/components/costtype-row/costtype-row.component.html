@@ -6,7 +6,7 @@
     <div class="col-1" style="width: 56px; text-align: center; font-size:24px; padding-top: 10px;">
       <i class="ticons ticons-{{costType?.iconName}}"></i>
     </div>
-    <div class="col-3" style="width: 294px; padding-right:20px"
+    <div class="col-4" style="width: 294px; padding-right:20px"
       [ngClass]="isEnabled?'disabledExistingRows':'enabledExistingDiv'">
       <text-input #textCostCategory [id]="'costcategory-name-' + costType?.id" [textInput]="name"
         bind-placeHolder="'Enter a cost category name...'"
@@ -17,7 +17,6 @@
         [cssBorderBottom]="borderBottom"
         [title]="toolTipCostTypeName"
         [isCssNoBorder]="true"
-        (keyup)="onTabEsc($event)"
         (editingComplete)="applyNameChanges()"
         data-role="tagsinput"
       >
@@ -26,7 +25,7 @@
     <div class="col-4" style="width: 360px; ">
       <div
         id="cost-types"
-        style="height: 56px; cursor: pointer; padding: 1px; border-bottom: 1px solid #E2E2E7; padding-right:20px"
+        style="cursor: pointer; padding: 1px; padding-right:20px"
         [ngClass]="isEnabled?'disabledExistingRows':'enabledExistingDiv'">
         <combo-box *ngIf="useBsCombo" [id]="'costtype-' + costType?.id" #comboBoxCostType [userOption]="false"
           [isSelected]="true" [includeMagicLabel]="false" bind-placeHolder="'Select a cost type...'"
@@ -46,8 +45,8 @@
 
         <!-- TODO: Handle focusout and OnItem -->
         <bs-combo-box #bsComboBoxCostType [id]="'costtype-' + costType?.id" [itemsSource]="costTypesTemplates"
-          [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined" 
-          (onItem)="templateComboBoxChanged($event)" height="54px" width="100%" menuWidth="100%" menuHeight="187px"
+          [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
+          (onItem)="templateComboBoxChanged($event)" height="40px" width="100%" menuWidth="100%" menuHeight="187px"
           bind-placeholder="'Select a cost type...'" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#363545"
           iconSize="24px" [cssBorderBottom]="borderBottom" (OnValidateSelectedValue)="validateCostTypeCombo($event)">
           <!-- icon="arrow_drop_down" fontIcon="true" [disabled]="true"-->
@@ -56,7 +55,7 @@
     </div>
     <!-- <div class="col-1"></div> -->
 
-    <div class="centerVertical col-3 pr-2" style=" width: 328px; cursor: pointer;"
+    <div class="centerVertical col-2 pr-2" style=" width: 328px; cursor: pointer; padding-left: 4px;"
       [ngClass]="isEnabled?'disabledExistingRows':'enabledExistingDiv'">
       {{ costType?.lastModified | date: 'MMM dd y h:mm a' }}
     </div>

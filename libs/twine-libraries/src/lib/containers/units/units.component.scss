@@ -84,3 +84,11 @@
   font-size: 14px;
   border-bottom: 1px solid #e2e2e7;
 }
+
+.disableClickEvent{
+  pointer-events: none;
+}
+
+.enableClickEvent{
+  pointer-events: all;
+}

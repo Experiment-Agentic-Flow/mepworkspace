@@ -1,13 +1,16 @@
+import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
-import { DxFormComponent, DxSelectBoxComponent} from 'devextreme-angular';
+import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import { McaaAuthDetails } from '@hcworkspace/mepauthenticate';
+import moment = require('moment');
+
 @Component({
   selector: 'mep-newestimate',
   templateUrl: './newestimate.component.html',
@@ -39,12 +42,28 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   buttonText: string;
   isUkLicense: boolean;
 
+  translationEstimates: any;
+  localizationLanguage = "en-US";
+
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
 
+
+  dateFormatter = {
+    formatter: (date) => {
+      const options = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute : "2-digit" };
+      const value = new Intl.DateTimeFormat(this.localizationLanguage, options).format(date);
+      return value;
+    },
+    parser: (value) => {
+      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
+    }
+  }
+
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
-    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService) {
+    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService, private translocoService: TranslocoService) {
+    this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
@@ -54,9 +73,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
-    
+
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
-    
+
     // show Mcaa Labor in list but disabled if the Mcaa feature flag is set, the user has expired authentication token and it is a new estimate (HON-1926)
     this.showDisabledMcaaLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe
       (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
@@ -70,11 +89,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, this.showDisabledMcaaLabor$, of(this.laborUnits)).pipe(
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails, disableMcaaLabor, laborUnits]) => {
-          
-         // Default new estimates to "Trimble Labor" (for US) and "UK Labour" (for UK) if "MCAA Labour" is unavailable
+
+        // Default new estimates to "Trimble Labor" (for US) and "UK Labour" (for UK) if "MCAA Labour" is unavailable
         if (!mcaaLaborFeatureFlag || !mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaTokenExpired) {
           if (this.estimateViewModel && !this.isExistingEstimate) {
-            if(this.isUkLicense) {
+            if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
             } else {
               this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
@@ -89,7 +108,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           (mcaaLaborFeatureFlag && this.isExistingEstimate && mcaaAuthDetails.mcaaToken && mcaaAuthDetails.mcaaTokenExpired === false); // user has feature flag, it is an existing estimate and user has a valid mcaaToken
 
         return laborUnits.filter(laborUnit => {
-          if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) { 
+          if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) {
             return false;
           }
           if (laborUnit === LaborUnits.UKLabour) {
@@ -100,12 +119,14 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           return unit === LaborUnits.MCAALabor && disableMcaaLabor ? { text: unit, disabled: true } : unit; // makes McaaLabor disabled in list
         })
     }));
+
+    this.localizationLanguage = translocoService.getActiveLang();
   }
 
   ngOnInit() {
     this.estimateViewModelClone = { ...this.estimateViewModel };
     this.isExistingEstimate = this.estimateViewModelClone.id !== undefined;
-    this.isExistingEstimate ? this.buttonText = 'Save estimate' : this.buttonText = 'Create estimate';
+    this.isExistingEstimate ? this.buttonText = this.translationEstimates.saveEstimateButton : this.buttonText = this.translationEstimates.createEstimateButton;
 
     this.estimateFacade.allEstimates$.pipe(
       takeWhile(() => this.alive)
@@ -114,7 +135,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     });
 
     if (this.estimateViewModel && !this.isExistingEstimate) {
-      if(this.isUkLicense) {
+      if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
       } else {
         this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
@@ -133,7 +154,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   validateCallBackEstimateIdNotTaken(e) {
     e.isValid = true;
     const selectedJobIndex = this.estimates.findIndex(
-      p => p.estimateid === e.value && p.id !== this.estimateViewModel.id
+      p => p.estimateid === e.value.trim() && p.id !== this.estimateViewModel.id
     );
     if (selectedJobIndex !== -1 && e.value !== null) {
       e.isValid = false;
@@ -158,12 +179,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     mindate.setHours(0, 0, 0, 0); // last midnight
 
     let maxdate = this.addDays(mindate, 365);
-    const dateTooLittle = "Bid date must be the estimate create date or later."
+    const dateTooLittle = this.translationEstimates.invalidDateTooLittle;
     if (e.value) {
       //verify biddate not greater than maxDate
       if (this.dateUtilsService.compareDate(e.value, maxdate) === 1) {
-        e.isValid = false
-        this.dateInvalidMessage = "Bid date must be within 1 year of today."
+        e.isValid = false;
+        this.dateInvalidMessage = this.translationEstimates.invalidDateMessage;
       }
       //verify biddate not less than bid createDate if editing an estimate, can be equal
       else if (this.estimateViewModel.id)//means we're editing an existing estimate
@@ -188,19 +209,26 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   onFormSubmit(e) {
     const result = this.estimateForm.instance.validate().isValid;
 
-    if(this.isUkLicense){
+    if (this.isUkLicense) {
       this.estimateViewModel.currency = Currency.GBP;
       this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
 
-    if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor){
+    if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) {
       this.estimateViewModel.mcaaLaborChosen = true;
     }
 
     // UPDATE
     if (result) {
+      //eliminate leading/trailing spaces
+      if (this.estimateViewModel.estimateid) {
+        this.estimateViewModel.estimateid = this.estimateViewModel.estimateid.trim();
+      }
+      if (this.estimateViewModel.name) {
+        this.estimateViewModel.name = this.estimateViewModel.name.trim();
+      }
       if (this.estimateViewModel.id) {
         this.estimateFacade.editEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate updated', 'success');
@@ -253,7 +281,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    if(this.isUkLicense) {
+    if (this.isUkLicense) {
       this.estimateForm.instance.itemOption("laborUnits", "visible", false);
     }
   }

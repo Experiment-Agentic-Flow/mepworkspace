@@ -3,7 +3,7 @@ import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 
@@ -49,8 +49,9 @@ export class CloseoutComponent implements OnInit {
     this.closeoutFacade.loadFinalPricing();
 
     this.currencySymbol$ = this.currency$.pipe(
+      take(1),
       map( data => {
-        return getCurrencySymbol(data.toString(),"narrow")
+        return getCurrencySymbol(data.toString(),"narrow");
       }
     ));
 

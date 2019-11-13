@@ -36,6 +36,7 @@ export class WbsItemRowComponent implements OnInit {
   }
   @Input() allWbses: EditingWbsRow[];
   @Input() parentWbses: EditingWbsRow[];
+  @Input() showSettingsPanel: boolean = false;
 
   @ViewChild('textCode', { static: false })
   set setTextCode(value: TextInputComponent) {
