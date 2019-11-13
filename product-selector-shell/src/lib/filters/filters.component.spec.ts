@@ -30,7 +30,7 @@ import {
   Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
-import { keyCodes } from 'libs/ps/util/src/lib/util-data';
+import { keyCodes } from '@contentselectorworkspacenew/ps/util';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
