@@ -18,7 +18,7 @@
               <!-- font buttons -->
               <icon-button id="wbs-settings" fontIcon="true" shouldShowCircle="false" icon="settings"
                 class="library-icon" i18n-title="Settings@@Settings" title="Settings" style="margin-right: 15px"
-                (onButton)="openSettings()">
+                (onButton)="openSettings()" [disabled]="showSettings">
               </icon-button>
               <!-- Action buttons -->
               <primary-button class="section-action" [id]="'wbs-level-add'"
