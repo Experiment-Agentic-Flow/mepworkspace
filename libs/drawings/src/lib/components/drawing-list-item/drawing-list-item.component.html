@@ -1,9 +1,9 @@
 <form #drawingEditForm="ngForm" data-save="false" [attr.id]="'drawing_' + index">
-  <div class="row row-holder" [ngClass]="{'editing' : isEditing}">
-    <div class="col-3 image-container" [ngClass]="drawing.rotation % 180 == 0 ? 'drawing-preview-thumbnail':'drawing-preview-thumbnail-rotated'" 
+  <div class="row row-holder" [ngClass]="{'editing' : isEditing}" *transloco=" let t; read: 'drawings'">
+    <div class="col-3 image-container" [ngClass]="drawing.rotation % 180 == 0 ? 'drawing-preview-thumbnail':'drawing-preview-thumbnail-rotated'"
     data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing)">
       <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" [ngStyle]="{ 'transform' : 'rotate(' + drawing.rotation + 'deg)' }"
-      [ngClass]="drawing.rotation % 180 == 0 ? 'w-100 img-fluid':'h-100'" /> 
+      [ngClass]="drawing.rotation % 180 == 0 ? 'w-100 img-fluid':'h-100'" />
 
       <i class="ticons ticons-expand_content thumbnail-expand"></i>
     </div>
@@ -40,7 +40,7 @@
       </div>
     </div>
 
-    <div *ngIf="drawing.createdDate" class="col-2 drawing-upload-date" data-test="drawing-upload-date">Uploaded<br>
+    <div *ngIf="drawing.createdDate" class="col-2 drawing-upload-date" data-test="drawing-upload-date">{{ t('uploaded') }}<br>
       {{drawing.createdDate | date : 'MMM d, y'}}<br>
       {{drawing.createdDate | date : 'HH:mm a'}}
     </div>
