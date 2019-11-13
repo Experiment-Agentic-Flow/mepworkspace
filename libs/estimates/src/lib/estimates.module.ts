@@ -26,6 +26,7 @@ import { DupestimateComponent } from './components/dupestimate/dupestimate.compo
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { MepFeatureGuard } from '@hcworkspace/mepfeature';
 import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const estimatesRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard],
@@ -50,7 +51,8 @@ export const estimatesRoutes: Route[] = [
     EffectsModule.forFeature([EstimatesEffects]),
     DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule,
     UtilsCommonModule,
-    TranslocoModule
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
     EstimatesComponent, CreateComponent, EstimatesnavComponent,
