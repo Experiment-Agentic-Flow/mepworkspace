@@ -34,13 +34,16 @@ export class CloseoutComponent implements OnInit {
   paramObj = {};
   currency$ = this.estimatesFacade.currency$;
   currencySymbol$: Observable<string>;
+  updatedEquipmentPayload: EquipmentPayloadModel;
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
 
   constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute,private estimatesFacade: EstimatesFacade ) { }
 
   ngOnInit() {
-
+    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.updatedEquipmentPayload = _.cloneDeep(x);
+    });
     this.selectedPanel = 'labor';
     this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
     //to navigate to rental equipment on RentalEquipment click

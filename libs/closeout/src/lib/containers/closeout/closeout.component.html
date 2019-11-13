@@ -34,7 +34,7 @@
       </div>
 
       <div *ngIf="showEquipment" class="row" class="equipment-container text-center">
-        <mep-equipmenttab [currencySymbol$]="currencySymbol$" (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
+        <mep-equipmenttab [currencySymbol$]="currencySymbol$" (saveEquipment)="onSaveEquipment($event)" [updatedEquipmentPayload]="updatedEquipmentPayload"></mep-equipmenttab>
       </div>
 
       <div *ngIf="showGE" class="row" class="equipment-container text-center">

@@ -13,13 +13,6 @@
   display: inline-block;
 }
 
-.equipment-grid-holder {
-  // display: flex;
-  // justify-content: space-around;
-  // flex-grow: 0;
-
-}
-
 ::ng-deep #btnAddEquipment {
   border-radius: 8px;
   border: 1px dashed #D0D0D7;
@@ -87,4 +80,12 @@
 
 .closeout-footer-totalcost {
   margin-left: 24px;
+}
+
+// ::ng-deep .ostTicksheet #gridContainerEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
+//   border-color: transparent;  
+// }
+
+::ng-deep  #gridContainerEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
+  border-color: transparent;  
 }
