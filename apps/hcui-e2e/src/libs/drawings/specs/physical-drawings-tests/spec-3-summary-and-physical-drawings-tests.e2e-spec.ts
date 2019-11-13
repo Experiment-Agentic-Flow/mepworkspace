@@ -1,0 +1,85 @@
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
+import { createNewEstimate, deleteEstimate, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { browser } from "protractor";
+import { DrawingsPage } from "../../pages/drawings.page";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { SystemsPage } from "../../../systems/pages/systems.page";
+import { selectPhysicalDrawingInGrid, renamePhysicalDrawingTo, openManageDrawingsDialogue, addPhysicalDrawings } from "../../utils/physical-drawing-helper.util";
+import { addChilledWaterSupplySystem } from "../../../systems/utils/add-system-helper.util";
+import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
+import { uploadTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
+import { EstimatesPage } from "../../../estimates/pages/estimates.page";
+import { SummaryPage } from "../../../summary/pages/summary.page";
+import { GroupingDropDownList } from "../../../summary/pricedItems/pages/grouping-drop-down-list.page";
+import { PricedItemsGridColumns, PricedItemsPage } from "../../../summary/pricedItems/pages/priced-items.page";
+
+describe('Summary and physical drawings tests', () => {
+  const estimateName = generateUniqueName('SummaryAndPhysicalDrawingTests');
+  const drawingsPage = new DrawingsPage();
+  const systemsPage = new SystemsPage();
+  const ticksheetPage = new TicksheetPage();
+  const estimatesPage = new EstimatesPage();
+  const pricedItemsPage = new PricedItemsPage();
+  const groupingDropDownList = new GroupingDropDownList();
+
+  beforeAll(async (done) => {
+    await browser.waitForAngularEnabled();
+    await loginIfUserIsNotAlreadyLoggedIn();
+    await createNewEstimate(estimateName);
+    await drawingsPage.clickContinueWithoutDrawingLink();
+    await addChilledWaterSupplySystem();
+    await systemsPage.clickBeginTakeoffButton();
+    await addPhysicalDrawings('TestDrawing1', 'TestDrawing2');
+    await ticksheetPage.selectPhysicalDrawing('TestDrawing1');
+    await uploadTakeoffItem('Carbon Steel, Std Wt, Groove', 'VIC 10 90 Elbow', '3/4', 78);
+    await ticksheetPage.selectPhysicalDrawing('TestDrawing2');
+    await uploadTakeoffItem('Copper, Type L, 95/5 Solder', 'Type L Hard Copper Tube PE', '1', 45);
+    await ticksheetPage.selectPhysicalDrawing('No Drawing');
+    await uploadTakeoffItem('Copper, Type L, 95/5 Solder', 'Type L Hard Copper Tube PE', '1-1/4', 145);
+    await ticksheetPage.clickNextSummaryButton();
+    await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
+    done();
+  })
+
+  afterAll(async (done) => {
+    await deleteEstimate(estimateName);
+    done();
+  })
+
+  it('Test01 - ensure that uploaded takeoff items are displayed under correct group on summary page - TestDrawing1 group', async () => {
+    await pricedItemsPage.expandGroup('TestDrawing1');
+    const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
+    expect(allColumnValues).toEqual(['Elbow', 'VIC 10 90 Elbow', '3/4', 'Victaulic', '78.00 ', '225.00', '1.000', '225.00', '0.398', '17,550.00', '31.044'])
+    await pricedItemsPage.collapseGroup('TestDrawing1');
+  })
+
+  it('Test02 - ensure that uploaded takeoff items are displayed under correct group on summary page - TestDrawing2 group', async () => {
+    await pricedItemsPage.expandGroup('TestDrawing2');
+    const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
+    expect(allColumnValues).toEqual(['Pipe', 'Type L Hard Copper Tube PE', '1', 'Cambridge-Lee', '45.00 ', '6.54', '1.000', '6.54', '0.053', '294.30', '2.385'])
+    await pricedItemsPage.collapseGroup('TestDrawing2');
+  })
+
+  it('Test03 - ensure that uploaded takeoff items are displayed under correct group on summary page - No Drawing group', async () => {
+    await pricedItemsPage.expandGroup('No Drawing');
+    const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
+    expect(allColumnValues).toEqual(['Pipe', 'Type L Hard Copper Tube PE', '1-1/4', 'Cambridge-Lee', '145.00 ', '9.14', '1.000', '9.14', '0.060', '1,325.30', '8.700'])
+    await pricedItemsPage.collapseGroup('No Drawing');
+  })
+
+  it('Test04 - ensure that uploaded takeoff items are displayed under correct group on summary page after drawing is renamed', async () => {
+    await browser.get(browser.baseUrl + '/ticksheet');
+    await openManageDrawingsDialogue();
+    await selectPhysicalDrawingInGrid('TestDrawing1');
+    await renamePhysicalDrawingTo('NewTestDrawing1');
+    await ticksheetPage.clickNextSummaryButton();
+    await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
+    await pricedItemsPage.expandGroup('NewTestDrawing1');
+    const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
+    expect(allColumnValues).toEqual(['Elbow', 'VIC 10 90 Elbow', '3/4', 'Victaulic', '78.00 ', '225.00', '1.000', '225.00', '0.398', '17,550.00', '31.044'])
+    await pricedItemsPage.collapseGroup('NewTestDrawing1');
+  })
+})
+
+
+
