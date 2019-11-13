@@ -24,7 +24,24 @@
     "addMCAA": "to add MCAA token.",
     "toUpdate": "to update.",
     "warningDelete": "Are you sure you want to delete the estimate ",
-    "cannotBeUndone": " This cannot be undone."
+    "cannotBeUndone": " This cannot be undone.",
+    "editEstimate": "Edit Estimate",
+    "estimateName": "Estimate name",
+    "estimatorName": "Estimator name",
+    "dateAndTime": "Submit by date & time",
+    "select": "Select",
+    "measurementUnits": "Measurement Units",
+    "createEstimateButton": "Create estimate",
+    "saveEstimateButton": "Save estimate",
+    "estimateNameRequired": "Estimate name is required",
+    "estimatorNameRequired": "Estimator name is required",
+    "invalidFormatDateAndTime": "The date must have the following format: dd/mm/yyyy",
+    "invalidDateTooLittle": "Submit date must be the estimate create date or later.",
+    "invalidDateMessage": "Submit date must be within 1 year of today",
+    "unitsRequired": "Units is required",
+    "mcaaExpiredWarningPart1": "MCAA Token expired. Click",
+    "mcaaExpiredWarningPart2": "here",
+    "mcaaExpiredWarningPart3": "to update token.",
   },
   "menu": {
     "drawings": "Drawings",
@@ -97,6 +114,15 @@
       "upToDate": "Prices are up to date.",
       "updateFailed": "Pricing update has failed."
     }
+  },
+  "drawings": {
+    "title": "Upload your drawings",
+    "dragAndDrop": "Drag and drop your files here OR",
+    "browseFiles": "Browse files",
+    "searchByDrawingName": "Search by drawing name",
+    "uploaded": "Uploaded",
+    "selectSystems": "Next: Select systems",
+    "continueWithoutDrawings": "Continue without drawings"
   },
   "settingsMenu":{
     "picklistManagement": "Picklist Management",
