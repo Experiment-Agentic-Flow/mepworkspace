@@ -18,7 +18,6 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
 
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
-  //equipmentDataSource: DataSource;
   equipmentAsync = this.closeoutFacade.equipment$;
   rateTypesData: string[] = [...Object.values(RateType)];
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
@@ -26,7 +25,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number;
-  gridUpdated = false;
+ 
  
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
   }
@@ -100,7 +99,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     }
   }
 
-  onContentReady() {
+  onContentReady(e) {
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
