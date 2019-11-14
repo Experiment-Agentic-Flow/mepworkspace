@@ -1,9 +1,13 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../dist/out-tsc/apps/elementselector-e2e",
+    "outDir": "../../dist/out-tsc/apps/productselector-e2e",
     "module": "commonjs",
     "target": "es5",
-    "types": ["jasmine", "jasminewd2", "node"]
+    "types": [
+      "jasmine",
+      "jasminewd2",
+      "node"
+    ]
   }
 }

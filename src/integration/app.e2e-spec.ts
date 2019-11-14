@@ -4,8 +4,8 @@
 
 import { browser } from 'protractor';
 
-describe('Element Selector', () => {
-  beforeAll(() => {});
+describe('Product Selector', () => {
+  beforeAll(() => { });
 
   beforeEach(async () => {
     await browser.get(browser.baseUrl);
