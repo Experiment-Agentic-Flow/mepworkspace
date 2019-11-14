@@ -5,7 +5,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { of, Observable, forkJoin, EMPTY } from 'rxjs';
-import { map, reduce, concatMap, startWith } from 'rxjs/operators';
+import { map, reduce, concatMap, startWith, catchError } from 'rxjs/operators';
 
 import { Manufacturer } from '../models/manufacturer';
 import { ProductLine } from '../models/productline';
@@ -318,8 +318,11 @@ export class DataAccessMsdsService {
       pageNumber: this.currentPage
     }).pipe(
       map(batch => ({
-        data: batch.data
-      }))
+        data: (batch && batch.data) ? batch.data : []
+      })),
+      catchError(() => {
+        return EMPTY;
+      })
     );
     return products$;
   }
