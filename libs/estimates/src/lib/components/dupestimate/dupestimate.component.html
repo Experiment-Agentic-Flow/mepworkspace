@@ -50,14 +50,14 @@
   </dx-form>
 
 
-  <div class="form-row" *transloco="let t; read:'estimates'">
+  <div class="form-row" *transloco="let t;">
     <div class="col-6">
       <dx-button itemType="button" text="{{t('cancel')}}" [useSubmitBehavior]="false" class="btn btn-secondary --small"
         (onClick)="this.onCancel()">
       </dx-button>
     </div>
     <div class="col-6">
-      <dx-button itemType="button" text="{{t('duplicate')}}" [useSubmitBehavior]="true" class="btn btn-primary --small">
+      <dx-button itemType="button" text="{{t('estimates.duplicate')}}" [useSubmitBehavior]="true" class="btn btn-primary --small">
       </dx-button>
     </div>
   </div>
