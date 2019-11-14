@@ -2,10 +2,11 @@ import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/cor
 import { DomSanitizer } from '@angular/platform-browser';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
-import { map, switchMap } from 'rxjs/operators';
+import { map, switchMap, take } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-data-grid',
@@ -23,27 +24,32 @@ export class DataGridComponent implements OnInit {
   searchingGrid$: Observable<boolean>;
   itemDetails: LuckinsFittingViewModel;
   firstInit: boolean = true;
-
-  dataSource = this.contentDataFacade.dataSource$;
+  searchResult: any[];
+  isUkLicense = false;
 
   constructor(
     public sanitizer: DomSanitizer,
     private contentDataFacade: ContentDataFacade,
-    private contentDataService: ContentDataService
+    private contentDataService: ContentDataService,
+    private licenseFacade: LicenseFacade
   ) {}
+
 
   ngOnInit() {
     this.noDataGridText$ = this.contentDataService.noDataGridText$;
     this.showGridSpinner$ = this.contentDataService.showGridSpinner$;
     this.searchingGrid$ = this.contentDataService.isSearchingStatus$;
 
+    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => this.isUkLicense = result);
+
     this.searchResults$
       .pipe(
         map(results => {
           if(!this.firstInit) {
-            this.dataGrid.instance.pageIndex(0);
             if(results.length !== 0){
-              this.contentDataFacade.loadDataSource(results);
+              this.searchResult = results;
+              this.contentDataService.showGridSpinner(false);
+              this.contentDataService.setIsSearchingStatus(false);
             }
           }
 
@@ -107,6 +113,26 @@ export class DataGridComponent implements OnInit {
     if (event.data.tsiItemCode) {
       this.contentDataService.showDetailsSpinner(true);
       this.contentDataService.showItemDetails(false);
+    }
+  }
+
+
+  onOptionChanged(event) {
+    if(this.isUkLicense){
+      if (event.fullName === "paging.pageIndex") {
+        console.log("page: " + event.value);
+
+        this.contentDataService.showGridSpinner(true);
+        this.contentDataService.setIsSearchingStatus(true);
+
+        this.contentDataFacade.cancelLoadPaging();
+
+        let skip = 5*event.value;
+        let params = '?';
+        params += 'skip=' + skip;
+        params += '&take=' + 5;
+        this.contentDataFacade.loadDataSourceItems(this.searchResult, params);
+      }
     }
   }
 }

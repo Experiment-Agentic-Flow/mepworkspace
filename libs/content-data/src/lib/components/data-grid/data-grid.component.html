@@ -2,7 +2,7 @@
   <dx-data-grid
     #bdGridView
     id="bdGridView"
-    [dataSource]="dataSource | async"
+    [dataSource]="searchResults$ | async"
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
     [rowAlternationEnabled]="false"
@@ -13,6 +13,7 @@
     [noDataText]="(searchingGrid$ | async) ? 'Searching...' : (noDataGridText$ | async)"
     [columnAutoWidth]="true"
     [columns]="gridColumns$ | async"
+    (onOptionChanged)="onOptionChanged($event)"
   >
   <dxo-load-panel [enabled]="false"></dxo-load-panel>
   <dxo-remote-operations

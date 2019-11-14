@@ -56,19 +56,11 @@ const getItemDetails = createSelector(
   }
 );
 
-const getDataSource = createSelector(
-  getContentDataState,
-  (state: ContentDataState) => {
-    return state.dataSource;
-  }
-);
-
 export const contentDataQuery = {
   getLoaded,
   getSelectedId,
   getAllContentData,
   getSelectedContentData,
   getItemDetailsLoaded,
-  getItemDetails,
-  getDataSource
+  getItemDetails
 };
