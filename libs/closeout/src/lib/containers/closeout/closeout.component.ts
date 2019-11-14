@@ -265,4 +265,7 @@ export class CloseoutComponent implements OnInit {
     inputEl.selectionEnd = inputEl.value.length;
   }
 
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }
