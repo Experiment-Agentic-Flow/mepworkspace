@@ -66,6 +66,7 @@ describe('ViewComponent', () => {
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return <any>{} },
+      translate(){},
       getActiveLang() {return ""},
       config: {
         availableLangs: ['en-GB', 'en-US'],
@@ -294,8 +295,13 @@ describe('ViewComponent', () => {
     const estimateModel = <any>{ id: "estimate.id", name: "estimate.name"};
 
     const confirmSpy = spyOn(dialog, "custom").and.callThrough();
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translateSpy = spyOn(translocoService, "translate");
+    
     component.deleteEstimate(estimateModel);
+
     expect(confirmSpy).toHaveBeenCalled();
+    expect(translateSpy).toHaveBeenCalled();
   });
 
 });
