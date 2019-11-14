@@ -1,4 +1,4 @@
-<div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100">
+<div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100" *transloco="let t; read:'menu'">
   <div class="row nav fixed-top p-2">
     <div class="col-5">
       <a *ngIf="hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
@@ -6,7 +6,7 @@
 
       <div class="vertical-menu" *ngIf="!hideMenu" (click)="clickedInside = true">
         <div id="verticalMenuOpen" class="vertical-menu-open" [ngClass]="{ 'menu-active' : showVerticalMenu }" (click)="showVerticalMenu = !showVerticalMenu" >
-          Menu
+          {{ t('menu') }}
         </div>
 
         <div class="vertical-menu-popover" *ngIf="showVerticalMenu">
@@ -21,7 +21,7 @@
           <div class="vertical-menu-estimates">
               <a routerLink="/">
                 <i  class="ticons ticons-home"></i>
-                  Back to Estimates
+                  {{ t('backToEstimates') }}
               </a>
           </div>
         </div>
@@ -45,7 +45,7 @@
     </div>
   </div>
 
-  <mep-parentnav [menuData]="menuItems$ | async" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
+  <mep-parentnav [menuData$]="menuItems$" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
 
   <div id="estimate-name-header" class="primary-font">
     <router-outlet name="nav-center"></router-outlet>

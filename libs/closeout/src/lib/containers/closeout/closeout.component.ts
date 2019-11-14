@@ -1,9 +1,9 @@
 import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade, EstimatesFacade } from '@hcworkspace/persist';
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 
@@ -12,7 +12,7 @@ import { Observable } from 'rxjs';
   templateUrl: './closeout.component.html',
   styleUrls: ['./closeout.component.scss']
 })
-export class CloseoutComponent implements OnInit {
+export class CloseoutComponent implements OnInit, OnDestroy {
   subContractors = null;
   finalPricing = null;
 
@@ -34,13 +34,16 @@ export class CloseoutComponent implements OnInit {
   paramObj = {};
   currency$ = this.estimatesFacade.currency$;
   currencySymbol$: Observable<string>;
+  updatedEquipmentPayload: EquipmentPayloadModel;
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
 
   constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute,private estimatesFacade: EstimatesFacade ) { }
 
   ngOnInit() {
-
+    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.updatedEquipmentPayload = _.cloneDeep(x);
+    });
     this.selectedPanel = 'labor';
     this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
     //to navigate to rental equipment on RentalEquipment click
@@ -49,8 +52,9 @@ export class CloseoutComponent implements OnInit {
     this.closeoutFacade.loadFinalPricing();
 
     this.currencySymbol$ = this.currency$.pipe(
+      take(1),
       map( data => {
-        return getCurrencySymbol(data.toString(),"narrow")
+        return getCurrencySymbol(data.toString(),"narrow");
       }
     ));
 
@@ -261,4 +265,7 @@ export class CloseoutComponent implements OnInit {
     inputEl.selectionEnd = inputEl.value.length;
   }
 
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }

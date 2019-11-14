@@ -28,15 +28,15 @@
         </div>
         <div class="row align-items-center w-100 header-row">
             <div class="col-1">&nbsp;</div>
-            <div id="Cost-Category-label" class="col-3 cost-category-header" data-toggle="tooltip" data-placement="top"
+            <div id="Cost-Category-label" class="col-4 cost-category-header" data-toggle="tooltip" data-placement="top"
                 title="Cost Category">
                 Cost Category
             </div>
-            <div id="Cost-Type-label" class="col-4 cost-type-header pl-2" data-toggle="tooltip" data-placement="top"
+            <div id="Cost-Type-label" class="col-4 cost-type-header" data-toggle="tooltip" data-placement="top"
                 title="Cost Type">
                 Cost Type
             </div>
-            <div id="Date-Modified-label" class="col-3 date-modified-header" data-toggle="tooltip" data-placement="top"
+            <div id="Date-Modified-label" class="col-2 date-modified-header" data-toggle="tooltip" data-placement="top"
                 title="Date Modified">
                 Date Modified
             </div>
@@ -48,7 +48,7 @@
                     [isEnabled]="costType.isNewCostType? !disableExistingRowsExceptNewRow : disableExistingRowsExceptNewRow"
                     [moreMenuItems]="moreMenuItems" (onMoreMenu)="moreClicked($event, costType)"
                     (onUpdatedRow)="costTypeUpdated($event)" (onNewRow)="costTypeAdded($event)"
-                    (hasError)="hasError=$event">
+                    (hasError)="hasError=$event" (onEscNewRow)="escapeNewRow($event, costType)">
                 </hcworkspace-costtype-row>
             </div>
         </div>

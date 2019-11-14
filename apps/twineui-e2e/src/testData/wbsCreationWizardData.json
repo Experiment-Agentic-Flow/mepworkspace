@@ -22,6 +22,7 @@
         "importExistingWBSTable": "Import Existing WBS Table",
         "createYourOwn": "Create Your Own",
         "defaultWBSName": "Work Breakdown Structure",
+        "caseInsensitiveLevelName": "LEVEL 4",
         "defaultLevelNames": [ 
             "Level 1",
             "Level 2",
@@ -47,10 +48,10 @@
     "textInput": {
         "newLevelName": "Division",
         "caseInsensitive": "EVEL 4",
-        "leadingAndTrailingSpace": "     Level 4     ",
         "defaultWBSName": "Work Breakdown Structure",
         "flatWBSName": "Flat WBS",
-        "twoLevelWBSName": "WBS Hierarchy[2]"
+        "twoLevelWBSName": "WBS Hierarchy[2]",
+        "blankSpaces": "                                    "
     },
     "errorString": {
         "maxLevel": "Maximum supported levels 7 reached",

@@ -69,7 +69,7 @@ export class ExpireMcaaToken implements Action {
 
 export class FailedMcaaAuthentication implements Action {
   readonly type = AuthActionTypes.FailedMcaaAuthentication;
-  constructor(public mcaaAuthDetails: McaaAuthDetails) {}
+  constructor() {}
 }
 
 export type AuthActionsUnion =

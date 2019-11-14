@@ -7,8 +7,8 @@
     cursor: pointer;
     background-color: white;
     position: relative;
-    /* Pop up over others */
-    z-index: 3000;
+    /* Pop up over others 
+    z-index: 3000;*/
     /* min-width: 150px; */
     width: 230px;
     overflow: auto;
