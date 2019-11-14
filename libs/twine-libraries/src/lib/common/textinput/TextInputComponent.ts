@@ -44,6 +44,18 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() alwaysShowLabel: boolean = false;
     @Input() includeMagicLabel: boolean;
 
+    // Size
+    get divHeight(): string {
+        if (this._divHeight !== undefined) {
+            return this._divHeight;
+        }
+        return this.isCssMedium? "37px" : "45px";
+    }
+    @Input() set divHeight(height: string) {
+        this._divHeight = height;
+    }
+    private _divHeight: string;
+
     // Styles/classes
     @Input() inheritBackground: boolean = false;
     @Input() cssBorderBottom: string;
