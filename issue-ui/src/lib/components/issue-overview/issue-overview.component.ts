@@ -18,7 +18,7 @@ import { TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'mep-issue-overview',
   templateUrl: './issue-overview.component.html',
-  styleUrls: ['./issue-overview.component.scss']
+  styleUrls: []
 })
 export class IssueOverviewComponent implements OnInit {
   issues: DisplayIssue[];
