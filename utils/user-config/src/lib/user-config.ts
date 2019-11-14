@@ -3,6 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
+import { pumpCategory } from 'libs/ps/util/src/lib/util-data';
 
 @Injectable()
 export class UserConfig {
@@ -58,7 +59,7 @@ export class UserConfig {
       this.resultBoundObjectName = undefined;
       this.language = undefined;
       this.trimbleId = undefined;
-      this.category = undefined;
+      this.category = pumpCategory;
     }
     return this.resultBoundObjectName;
   }
