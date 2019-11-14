@@ -11,7 +11,7 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { FiltersComponent } from './filters/filters.component';
 import { ProductListComponent } from './product-list/product-list.component';
 import { ProductDetailsComponent } from './product-details/product-details.component';
-import { ValvesAdditionalFiltersComponent } from './valves-additional-filters/ValvesAdditionalFiltersComponent';
+import { ValvesAdditionalFiltersComponent } from './valves-additional-filters/valves-additional-filters.component';
 import { PumpAdditionalFiltersComponent } from './pump-additional-filters/pump-additional-filters.component';
 import { ProductSelectorShellComponent } from './product-selector-shell/product-selector-shell.component';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
@@ -89,4 +89,4 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   ],
   exports: [ProductSelectorShellComponent]
 })
-export class PsProductSelectorShellModule {}
+export class PsProductSelectorShellModule { }

@@ -328,7 +328,7 @@ describe('FiltersComponent', () => {
   });
 
   using
-    .cases(['VALVE', 'VALVE', 0], ['VALVE', 'THREEWAYVALVE', 1], ['VALVE', undefined, 0])
+    .cases(['VALVE', 'VALVE', 0], ['VALVE', 'THREEWAYVALVE', 1], ['VALVE', undefined, 1], [null, undefined, 0])
     .it(
       'test selected category value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
@@ -366,6 +366,11 @@ describe('FiltersComponent', () => {
       ],
       [
         '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        undefined,
+        1
+      ],
+      [
+        null,
         undefined,
         0
       ]
@@ -406,6 +411,11 @@ describe('FiltersComponent', () => {
       [
         { value: '120', sortingValue: null },
         { value: '70', sortingValue: 82 },
+        1
+      ],
+      [
+        { value: '120', sortingValue: null },
+        undefined,
         1
       ],
       [null, { value: '70', sortingValue: 82 }, 1],

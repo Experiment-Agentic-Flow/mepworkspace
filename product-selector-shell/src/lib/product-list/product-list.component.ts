@@ -123,10 +123,9 @@ export class ProductListComponent implements OnInit {
           .then(productsQueryResults => {
             resetPage = false;
             let entities = new Array<Product>();
-            const data = productsQueryResults.data;
-            if (data && data.length > 0) {
+            if (productsQueryResults && productsQueryResults.data && productsQueryResults.data.length > 0) {
               entities = ProductListHelper.parseEntities(
-                data,
+                productsQueryResults.data,
                 manufacturersList,
                 dataService
               );
