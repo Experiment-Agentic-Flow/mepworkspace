@@ -14,6 +14,9 @@ export const readArticleNumber =
 export const readD1Description =
   'attributeSets.catalogArticle.data.Diameter1Description';
 export const readD1 = 'attributeSets.catalogArticle.data.Diameter1';
+export const readD2Description =
+  'attributeSets.catalogArticle.data.Diameter2Description';
+export const readD2 = 'attributeSets.catalogArticle.data.Diameter2';
 export const readValveAngle = 'attributeSets.catalogArticle.data.ValveAngle';
 export const readPressureStage =
   'attributeSets.catalogArticle.data.PressureStage';
@@ -35,6 +38,8 @@ export const readExternalLength1 =
 export const readLength2 = 'attributeSets.catalogArticle.data.Length2';
 export const readExternalLength2 =
   'attributeSets.catalogArticle.data.ExternalLength2';
+export const readMotorPower = 'attributeSets.catalogArticle.data.MotorPower';
+export const readNominalVolumeFlowRate = 'attributeSets.catalogArticle.data.NominalVolumeFlowRate';
 
 export const image = 'binaries.Icon.url';
 export const trimbimUrl = 'binaries.ModelGeometryTrimBim.url';

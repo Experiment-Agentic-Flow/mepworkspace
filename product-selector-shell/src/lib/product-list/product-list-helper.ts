@@ -57,6 +57,15 @@ export class ProductListHelper {
           util.readD1,
           EType.Number
         ),
+        diameter2Description: dataService.getJsonProperty(
+          element,
+          util.readD2Description
+        ),
+        diameter2: dataService.getJsonProperty(
+          element,
+          util.readD2,
+          EType.Number
+        ),
         valveAngle: dataService.getJsonProperty(
           element,
           util.readValveAngle,
@@ -115,6 +124,16 @@ export class ProductListHelper {
             element,
             util.readExternalLength2,
             EType.Number
+          ),
+        nominalVolumeFlowRate:
+          dataService.getJsonProperty(
+            element, util.readNominalVolumeFlowRate, EType.Number),
+        connectionType:
+          dataService.getJsonProperty(
+            element, util.readConnectionType),
+        motorPower:
+          dataService.getJsonProperty(
+            element, util.readMotorPower
           )
       };
 

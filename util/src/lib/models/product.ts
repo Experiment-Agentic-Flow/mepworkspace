@@ -8,6 +8,8 @@ export interface Product extends Entity {
   manufacturerName: string;
   diameter1Description: string;
   diameter1: number;
+  diameter2Description: string;
+  diameter2: number;
   valveAngle: number;
   pressureStage: number;
   image: string;
@@ -22,4 +24,10 @@ export interface Product extends Entity {
   portToPortLength: number;
   controlType: ControlType;
   etim: string;
+  nominalVolumeFlowRate: number;
+  connectionType: string;
+  motorPower: number;
+ // minimumPressureStage: number;
+  // incomingDiameter: number;
+  // outgoingDiameter: number;
 }
