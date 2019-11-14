@@ -7,6 +7,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -45,7 +46,7 @@ describe('PicklistComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule, TranslocoTestingModule
       ],
       declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub],
       providers: [
