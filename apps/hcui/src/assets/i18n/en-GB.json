@@ -133,8 +133,8 @@
     "signOut": "Sign Out"
   },
   "systems": {
-    "title": "Select your system, materials and colors",
-    "description": "Systems are categories of materials, like 'Chilled Water' and 'Domestic Hot Water'. During estimation items will be color coded by system.",
+    "title": "Select your system, materials and colours",
+    "description": "Systems are categories of materials, like 'Chilled Water' and 'Domestic Hot Water'. During estimation items will be colour coded by system.",
     "addSystem": "Add System",
     "nextTakeOff": "Next: Begin Takeoff",
     "selectSystem": "Select or type a system",
