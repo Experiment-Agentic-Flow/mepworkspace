@@ -104,17 +104,10 @@ export class FiltersComponent implements OnInit {
    * Selects category
    */
   selectCategory(event: any) {
-<<<<<<< HEAD
     if (event.previousValue === undefined && event.value === null) {
       return;
     }
     if (event.value !== event.previousValue) {
-=======
-    if (
-      event.previousValue !== undefined &&
-      event.value !== event.previousValue
-    ) {
->>>>>>> dev
       this.currentCategory = event.value;
       this.currentManufacturers = null;
       this.currentDiameter = null;
