@@ -7,15 +7,17 @@
           <div class="col-auto"
             [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px', 'padding-right': '6px' }">
             <div class="row align-items-end">
-              <div class="col-auto text-center" id="ExpandCollapseIcon"
-                [ngClass]="{ 'div-circle': (wbs?.children?.length > 0) }" (click)="onExpandOrCollapseClick()"
-                (keyup)="onKeyupExpandOrCollapse($event)" tabindex="0">
-                <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"
-                  *ngIf="wbs?.children?.length > 0; else noExpandIcon;"></i>
-                <ng-template #noExpandIcon>
-                  <div style="width: 32px;"></div>
-                </ng-template>
+              <div *ngIf="wbs?.children?.length > 0; else noExpandIcon;"
+                    class="col-auto text-center" id="ExpandCollapseIcon"
+                    [ngClass]="{ 'div-circle': (wbs?.children?.length > 0) }"
+                    (click)="onExpandOrCollapseClick()"
+                    (keyup)="onKeyupExpandOrCollapse($event)"
+                    tabindex="0">
+                <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"></i>
               </div>
+              <ng-template #noExpandIcon>
+                <div style="width: 32px;" id="ExpandCollapseIcon"></div>
+              </ng-template>
             </div>
           </div>
           <div class="col-auto wbs-text-medium text-truncate" [title]="wbs?.wbs?.wbsType?.name"
@@ -53,7 +55,7 @@
           <bs-combo-box #bsComboBoxCostType [id]="'wbs-unit'" [itemsSource]="units" (onItem)="onFocus()" [disabled]="(wbs?.wbsHasError || isDisabled)"
             (OnFocusOutEvent)="onFocusOut()" height="38px" width="100%" menuWidth="100%" menuHeight="auto"
             bind-placeholder="'Select a cost type...'" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#767373"
-            iconSize="24px" [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [inheritBackground]="true" (focus)="onFocus()"> 
+            iconSize="24px" [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [inheritBackground]="true" (focus)="onFocus()">
           </bs-combo-box>
         </div>
       </div> -->
@@ -62,7 +64,7 @@
   <div class="col-auto wbs-row-level-button pl-2" style="width: 85px;">
     <div class="row align-items-center" [ngClass]="wbs?.isNewParentWbs ? 'disableAddLevel':'enableAddLevel'"
       *ngIf="wbs?.levelNo < wbsHierarchies?.length" (keyup)="onTabAddChildLevel($event)" (click)="addChildLevels()"
-      tabindex="0" id="wbs-child-level-add">
+      [tabindex]="showSettingsPanel ? '-1' : '0'" id="wbs-child-level-add" >
       <div class="col-auto" style="padding-top:6px;">
         <i class="ticons ticons-add_circle"></i>
       </div>
@@ -73,7 +75,7 @@
     </div>
   </div>
   <div class="col-auto pl-2">
-    <more-menu id="Wbs-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)"></more-menu>
+    <more-menu id="Wbs-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)" [disabled]="isDisabled || showSettingsPanel"></more-menu>
   </div>
 </div>
 

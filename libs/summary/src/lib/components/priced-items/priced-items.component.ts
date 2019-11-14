@@ -147,8 +147,9 @@ export class PricedItemsComponent implements OnDestroy {
 
   ngOnInit() {
     this.currencySymbol$ = this.currency$.pipe(
+      take(1),
       map( data => {
-        return getCurrencySymbol(data.toString(),"narrow")
+        return getCurrencySymbol(data.toString(),"narrow");
       }
     ));
 

@@ -1,6 +1,7 @@
 import { UnitDto } from '../dto/unit-dto';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
+import { Pipe, PipeTransform } from '@angular/core';
 
 export class UnitVM {
   id: string;
@@ -70,9 +71,14 @@ export class EditingUnitRow {
   defaultConversionUnitID: string;
   targetUnitID: string;
   unitInput: TextInputComponent;
+  divUnitRow: HTMLElement;
   isExpanded: boolean = false;
   isRowSelected: boolean;
   sourceUnitLogic: TextInputLogic = new TextInputLogic();
+  saveChanges: () => void;
+  validateUnitBlur: () => boolean;
+  validateAliasesBlur: () => boolean;
+  showCantDeleteModal: () => void;
 
   get unitText(): string {
     if (this.unitLogic.hasValue) {
@@ -195,5 +201,31 @@ export class EditingUnitRow {
       this.targetValueLogic.floatingPointValue !== this.unit.targetValue ||
       this.sourceValueLogic.floatingPointValue !== this.unit.sourceValue ||
       this.targetUnitID !== this.unit.targetUnitID)
+  }
+
+  checkSave() {
+    if (this.validateUnitBlur) {
+      this.unitLogic.dirty = true;
+      this.validateUnitBlur();
+    }
+
+    if (this.validateAliasesBlur) {
+      this.aliasesLogic.dirty = true;
+      this.validateAliasesBlur();
+    }
+
+    if (!this.unitHasError && this.unitHasChanges) {
+      this.saveChanges();
+    }
+  }
+}
+
+@Pipe({
+  name: 'nonDeleted'
+})
+export class NonDeletedPipe implements PipeTransform {
+  transform(items: any[]): any[] {
+    if (!items) return [];
+    return items.filter(item => item.unit.isDeleted !== true);
   }
 }

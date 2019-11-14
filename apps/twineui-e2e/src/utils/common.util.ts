@@ -364,6 +364,7 @@ export class Common {
 
     // Method to clear the field and sends input
     clearTextFieldAndInputText(ele, textInput): any {
+        ele.click();
         ele.clear();
         ele.sendKeys(textInput);
     }
