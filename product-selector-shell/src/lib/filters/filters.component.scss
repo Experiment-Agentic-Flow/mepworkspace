@@ -51,7 +51,7 @@
       .dx-texteditor-container .dx-texteditor-input-container {
         padding-right: 0;
         min-width: 30px;
-
+        padding-bottom: 0;
         .dx-texteditor-input {
           min-height: 22px;
           padding: 2px 8px 2px;
@@ -194,6 +194,8 @@
   }
   &.dx-tagbox-popup-wrapper .dx-overlay-content {
     .dx-popup-content {
+      max-height: 400px;
+
       .dx-scrollable {
         .dx-list-select-all {
           display: none;

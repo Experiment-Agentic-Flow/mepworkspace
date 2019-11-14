@@ -17,27 +17,41 @@ import {
   DxTabPanelModule,
   DxAutocompleteModule
 } from 'devextreme-angular';
-import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { PropertyPipe } from '../product-details/product-property.pipe';
+import { provideMockStore } from '@ngrx/store/testing';
+
+const initialState = {
+  Filters: {
+    categories: [],
+    manufacturers: [],
+    diameters: [],
+
+    selectedCategory: null,
+    selectedManufacturers: null,
+    selectedDiameter: null,
+
+    error: null
+  },
+  Products: {
+    products: [],
+    selectedProduct: null,
+
+    error: null
+  },
+  TrimbleId: {
+    trimbleId: ''
+  }
+};
 
 describe('ProductSelectorShellComponent', () => {
   let component: ProductSelectorShellComponent;
   let fixture: ComponentFixture<ProductSelectorShellComponent>;
   let translateService: TranslateService;
   let spyUse: jasmine.Spy;
-  const storeMock = {
-    pipe() {
-      return of({
-        selectablePropertiesHeader: [],
-        selectablePropertiesContent: [],
-        components: []
-      });
-    },
-    dispatch() {}
-  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [
@@ -48,7 +62,6 @@ describe('ProductSelectorShellComponent', () => {
         PropertyPipe
       ],
       imports: [
-        SharedButtonsModule,
         TranslateModule.forRoot({}),
         DxTextBoxModule,
         DxTagBoxModule,
@@ -56,15 +69,15 @@ describe('ProductSelectorShellComponent', () => {
         DxDataGridModule,
         DxTabPanelModule,
         DxAutocompleteModule,
+        SharedButtonsModule,
         SharedUtilsPipesMarkTextModule
       ],
       providers: [
-        { provide: Store, useValue: storeMock },
         {
           provide: 'msdsApiUrl',
-          useValue:
-            'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/'
-        }
+          useValue: ''
+        },
+        provideMockStore({ initialState })
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(ProductSelectorShellComponent);

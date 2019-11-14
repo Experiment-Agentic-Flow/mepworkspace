@@ -3,7 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ValvesAdditionalFiltersComponent } from './ValvesAdditionalFiltersComponent';
+import { ValvesAdditionalFiltersComponent } from './valves-additional-filters.component';
 
 describe('ValvesAdditionalFiltersComponent', () => {
   let component: ValvesAdditionalFiltersComponent;
