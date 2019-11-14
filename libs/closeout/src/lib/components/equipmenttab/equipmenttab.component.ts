@@ -52,11 +52,11 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   }
 
   deleteRow(data) {
-    this.dataSourceDeleting(data.row.key);
+    this.dataSourceDeleting(data.row.key.id);
   }
 
-  dataSourceDeleting(index: number) {
-    this.updatedEquipmentPayload.equipmentList[index].delete = true;
+  dataSourceDeleting(key: string) {
+    this.updatedEquipmentPayload.equipmentList.find(el => el.id === key).delete = true;
     this.saveEquipment.emit(this.updatedEquipmentPayload);
   }
 

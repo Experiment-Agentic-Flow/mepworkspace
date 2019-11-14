@@ -131,7 +131,7 @@ describe('EquipmenttabComponent', () => {
   it('should call deleteRow when deleteRow is clicked', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
     const spy = spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
-    const data = { row: { rowIndex: 1, key: 'id-1' } };
+    const data = { row: { rowIndex: 1, key: { id: 'id-1'} } };
     subject.deleteRow(data);
     expect(subject.dataSourceDeleting).toHaveBeenCalled();
     expect(spy).toHaveBeenCalledWith('id-1');
@@ -157,7 +157,7 @@ describe('EquipmenttabComponent', () => {
       delete: true
     });
 
-    component.dataSourceDeleting(0);
+    component.dataSourceDeleting('123');
     expect(spy).toHaveBeenCalled();
   });
 
