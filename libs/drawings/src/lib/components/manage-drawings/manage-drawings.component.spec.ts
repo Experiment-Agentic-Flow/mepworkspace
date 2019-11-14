@@ -301,6 +301,33 @@ describe('ManageDrawingComponent', () => {
     expect(event.isValid).toEqual(false);
   });
 
+  it('should trim white space from front and back of value on row updating', () => {
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const subject = fixture.componentInstance;
+    const event = {
+      isValid: true,
+      oldData: null,
+      newData: { name: '    test     ' },
+      key: 'id-1',
+      element: {
+        querySelector: () => { }
+      }
+    }
+
+    // Act
+    subject.onRowUpdating(event);
+
+    // Asssert
+    expect(event.newData.name).toEqual('test');
+  });
+
   it('should create a unique drawing name when Add button is clicked', async () => {
     const stateService: StateService = TestBed.get(StateService);
 
