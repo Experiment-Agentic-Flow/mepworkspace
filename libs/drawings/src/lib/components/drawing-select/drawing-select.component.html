@@ -4,7 +4,7 @@
 
     <ng-select [items]="sortedDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id"
       id="drawingSelect" (change)="onDrawingChanged($event)" [disabled]="isDisabled" [ngModel]="selectedId$ | async"
-      data-test="select-drawings">
+      data-test="select-drawings" [clearable]="false">
 
       <ng-template ng-option-tmp let-item="item">
         <div title="{{item.name}}">{{item.name}}</div>
