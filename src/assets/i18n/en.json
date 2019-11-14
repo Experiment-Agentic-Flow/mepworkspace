@@ -3,21 +3,17 @@
   "edit": "Edit",
   "cancel": "Cancel",
   "search/select": "Search/select",
-
   "image": "Image",
   "3D": "3D",
-
   "VALVE": "Globe valve",
   "BALANCINGVALVE": "Balancing valve",
   "BALLVALVE": "Ball valve",
   "BUTTERFLYVALVE": "Butterfly valve",
   "NONRETURNVALVE": "Non Return valve",
   "THREEWAYVALVE": "Threeway valve",
-
   "DOUBLEPUMP": "Double pump",
   "PUMP": "Pump",
   "FOUNDATIONPUMP": "Foundation pump",
-
   "search": "Search",
   "searchValves": "Search valves",
   "searchPumps": "Search pumps",
@@ -25,13 +21,10 @@
   "manufacturers": "Manufacturers",
   "diameters": "Diameters",
   "noResults": "No results",
-
-  "available valves": "Available valves",
-  "available pumps": "Available pumps",
-
-  "selected valve": "Selected valve",
-  "selected pump": "Selected pump",
-
+  "availableValves": "Available valves",
+  "availablePumps": "Available pumps",
+  "selectedValve": "Selected valve",
+  "selectedPump": "Selected pump",
   "unknown": "Unknown",
   "type": "Type",
   "category": "Category",
@@ -41,15 +34,13 @@
   "control type": "Control type",
   "etim": "ETIM",
   "manufacturer": "Manufacturer",
-  "article number": "Article number",
+  "articleNumber": "Article number",
   "gtin": "GTIN",
-  "pressure stage": "Pressure stage",
-  "temperature range": "Temperature range",
-  "mdp at": "Maximum Differential Pressure at",
-
-  "select valve to preview": "Select a valve to preview",
-  "select pump to preview": "Select a pump to preview",
-
+  "pressureStage": "Pressure stage",
+  "temperatureRange": "Temperature range",
+  "mdpAt": "Maximum differential pressure at",
+  "selectValveToPreview": "Select a valve to preview",
+  "selectPumpToPreview": "Select a pump to preview",
   "noValvesFound": "No valves found",
   "noPumpsFound": "No pumps found"
 }
