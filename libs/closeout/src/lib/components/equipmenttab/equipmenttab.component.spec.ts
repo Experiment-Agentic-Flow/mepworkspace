@@ -138,32 +138,10 @@ describe('EquipmenttabComponent', () => {
   });
 
   it('should handle dataSourceDeleting', () => {
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;     
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
 
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
     const spy = spyOn(component.saveEquipment, 'emit');
-    component.updatedEquipmentPayload = new EquipMock();
-    component.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
+  
+    component.updatedEquipmentPayload.equipmentList = foo.equipmentList
     component.updatedEquipmentPayload.equipmentList.push({
       id: '123',
       equipment: '123',
@@ -179,7 +157,7 @@ describe('EquipmenttabComponent', () => {
       delete: true
     });
 
-    component.dataSourceDeleting('123');
+    component.dataSourceDeleting(0);
     expect(spy).toHaveBeenCalled();
   });
 
