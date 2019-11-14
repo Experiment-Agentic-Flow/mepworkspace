@@ -9,9 +9,9 @@
   </div>
 
     <div class="equipment-grid-holder">
-      <dx-data-grid id="gridContainerEquipment" [dataSource]="dataSource$ | async" showRowLines="true"
-        [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)"
-        (onContentReady)="onContentReady($event)" data-test="dxDataGrid">
+      <dx-data-grid id="gridContainerEquipment" [dataSource]="updatedEquipmentPayload.equipmentList" showRowLines="true"
+        [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)"
+        data-test="dxDataGrid" (onRowUpdating)="onRowUpdating($event)">
 
         <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
         </dxo-filter-row>

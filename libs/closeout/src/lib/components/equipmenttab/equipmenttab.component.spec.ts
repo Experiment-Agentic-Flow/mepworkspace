@@ -1,14 +1,65 @@
+import { EquipmentViewModel, NewEquipmentViewModel } from './../../../../../persist/src/lib/+state/closeout/models/equipment';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of } from 'rxjs';
-import { CloseoutFacade, EquipmentPayloadModel, EquipmentViewModel, RateType, UpdatablePropertyNamesEquipment, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade, EquipmentPayloadModel, RateType, LicenseFacade } from '@hcworkspace/persist';
 
 describe('EquipmenttabComponent', () => {
-
+  let foo: EquipmentPayloadModel;
   let component: EquipmenttabComponent;
   let fixture: ComponentFixture<EquipmenttabComponent>;
+
+
+
+  class EquipMock implements EquipmentPayloadModel {
+    id: string;
+    estimateId: string;
+    equipmentList: EquipmentViewModel[];
+    equipmentInitialCost: number;
+    equipmentTotalCost: number;
+  }
+
+  class EqplistMock implements EquipmentViewModel {
+    id: '123';
+    equipment: string;
+    quantity: number;
+    rentalLength: number;
+    rateType: RateType;
+    rentalRate: number;
+    initialTotal: number;
+    tax: number;
+    overhead: number;
+    markup: number;
+    adjustedTotal: number;
+    delete: boolean;
+  }
+  foo = new EquipMock();
+  foo.id = '123';
+  foo.estimateId = '111';
+  foo.equipmentInitialCost = 1;
+  foo.equipmentTotalCost = 2;
+  foo.equipmentList = new Array<EqplistMock>();
+  foo.equipmentList.push({
+    id: '123',
+    equipment: '123',
+    quantity: 1,
+    rentalLength: 2,
+    rateType: RateType.Weekly,
+    rentalRate: 2,
+    initialTotal: 2,
+    tax: 2,
+    overhead: 2,
+    markup: 2,
+    adjustedTotal: 2,
+    delete: true
+  });
+
+  
+
   beforeEach(async(() => {
+
+    
 
     const closeoutFacade = <any>{
       get equipment$() {
@@ -36,11 +87,17 @@ describe('EquipmenttabComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EquipmenttabComponent);
-    component = fixture.componentInstance;    
+    component = fixture.componentInstance;  
+    component.updatedEquipmentPayload = foo;  
     component.dataGrid = <any>{ instance: { 
       columnOption: jasmine.createSpy('columnOption')
       }
     };
+
+    
+
+  
+   
     fixture.detectChanges();
   });
 
@@ -64,55 +121,27 @@ describe('EquipmenttabComponent', () => {
   // });
 
   it('should populate the datasource for equipmenet grid on init', () => {
-
-    const closeoutFacade = TestBed.get(CloseoutFacade);
-    const equipmenetListVar = [{ id: 'equipmentList 1' }];
-    const equipment = { id: 'equipment 1', equipmenetList: equipmenetListVar };
-    const closeoutFacadeSpy = spyOnProperty(closeoutFacade, 'equipment$').and.returnValue(of(equipment));
-
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-
+    subject.updatedEquipmentPayload = foo;    
+    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;   
     subject.ngOnInit();
-    expect(closeoutFacadeSpy).toHaveBeenCalled();
-    expect(subject.updatedEquipmentPayload.id.startsWith('equipment 1'));
+    expect(subject.updatedEquipmentPayload.equipmentList).toBeTruthy();
   });
 
   it('should call deleteRow when deleteRow is clicked', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
     const spy = spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
-    const data = { row: { rowIndex: 1, key: 'id-1' } };
+    const data = { row: { rowIndex: 1, key: { id: 'id-1'} } };
     subject.deleteRow(data);
     expect(subject.dataSourceDeleting).toHaveBeenCalled();
     expect(spy).toHaveBeenCalledWith('id-1');
   });
 
   it('should handle dataSourceDeleting', () => {
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;     
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
 
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
     const spy = spyOn(component.saveEquipment, 'emit');
-    component.updatedEquipmentPayload = new EquipMock();
-    component.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
+  
+    component.updatedEquipmentPayload.equipmentList = foo.equipmentList
     component.updatedEquipmentPayload.equipmentList.push({
       id: '123',
       equipment: '123',
@@ -170,10 +199,9 @@ describe('EquipmenttabComponent', () => {
     expect(spy).toHaveBeenCalled();
   })
 
-  //dataSourceUpdating
-  xit('should handle  dataSourceUpdating', () => {
-
-
+  it('should emit save of equipment payload when the equipment value is changed in the grid', () => {
+    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
+ 
     class EquipMock implements EquipmentPayloadModel {
       id: string;
       estimateId: string;
@@ -181,8 +209,7 @@ describe('EquipmenttabComponent', () => {
       equipmentInitialCost: number;
       equipmentTotalCost: number;
     }
-
-    const foo = new EquipMock();
+  
     class EqplistMock implements EquipmentViewModel {
       id: '123';
       equipment: string;
@@ -197,494 +224,50 @@ describe('EquipmenttabComponent', () => {
       adjustedTotal: number;
       delete: boolean;
     }
-
-
+    foo = new EquipMock();
+    foo.id = '123';
+    foo.estimateId = '111';
+    foo.equipmentInitialCost = 1;
+    foo.equipmentTotalCost = 2;
     foo.equipmentList = new Array<EqplistMock>();
-    component.updatedEquipmentPayload = new EquipMock();
-    component.updatedEquipmentPayload.equipmentList = foo.equipmentList;
+    foo.equipmentList.push({
+      id: '123',
+      equipment: '123',
+      quantity: 1,
+      rentalLength: 2,
+      rateType: RateType.Weekly,
+      rentalRate: 2,
+      initialTotal: 2,
+      tax: 2,
+      overhead: 2,
+      markup: 2,
+      adjustedTotal: 2,
+      delete: true
+    });
+    subject.updatedEquipmentPayload = foo;
+    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
+    const update = { quantity: 2 };
+    const eventData = {
+      oldData: { quantity: 1
+      },
+      newData: {  quantity: 2
+      }
+    };
 
-    // const equipString = 'equipment';
-    //UpdatablePropertyNamesEquipment = 'equipment';
-    const update: Partial<Pick<EquipmentViewModel, UpdatablePropertyNamesEquipment>> = new EqplistMock(), equipString = 'equipment';
-
-    const spy = spyOn(component.saveEquipment, 'emit');
-    component.dataSourceUpdating('123', update);
+    const spyOnRowUpdating =  spyOn(subject, 'onRowUpdating').and.callThrough();
+    const spyconsolidateChanges = spyOn(subject, 'consolidateChanges').and.callThrough();
+    const spy = spyOn(subject.saveEquipment, 'emit');
+    
     const key = '123';
-    component.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
-    const equipmentListIndex = component.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-    component.updatedEquipmentPayload.equipmentList[equipmentListIndex].equipment = update.equipment;
-    expect(spy).toHaveBeenCalled();
-  })
-
-  it('should emit save of equipment payload when the equipment value is changed in the grid', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.equipmentList = new Array<EqplistMock>();
-
-    subject.updatedEquipmentPayload = foo;
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
-
-    const spy = spyOn(subject.saveEquipment, 'emit');
-
-    subject.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
-    subject.updatedEquipmentPayload.equipmentList.push({
-      id: 'id',
-      equipment: 'Fork Lifts',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { equipment: 'Fork Lifts' };
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const equipmentListIndex = subject.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-    subject.updatedEquipmentPayload.equipmentList[equipmentListIndex].equipment = update.equipment;
-    Object.keys(update)[0] = 'equipment';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
-
-  })
-
-  it('should emit save of equipment payload when the quantity value is changed in the grid', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.equipmentList = new Array<EqplistMock>();
-
-    subject.updatedEquipmentPayload = foo;
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
-
-    const spy = spyOn(subject.saveEquipment, 'emit');
-
-    subject.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
-    subject.updatedEquipmentPayload.equipmentList.push({
-      id: 'id',
-      equipment: 'Fork Lifts',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { quantity: 1 };
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
 
     const equipmentListIndex = subject.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
     subject.updatedEquipmentPayload.equipmentList[equipmentListIndex].quantity = update.quantity;
-    Object.keys(update)[0] = 'quantity';
+    subject.onRowUpdating(eventData);
+    subject.consolidateChanges(eventData.oldData, eventData.newData);
 
     expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
-
-  })
-
-  it('should emit save of equipment payload when the rentalLength value is changed in the grid', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.equipmentList = new Array<EqplistMock>();
-
-    subject.updatedEquipmentPayload = foo;
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
-
-    const spy = spyOn(subject.saveEquipment, 'emit');
-
-    subject.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
-    subject.updatedEquipmentPayload.equipmentList.push({
-      id: 'id',
-      equipment: 'Fork Lifts',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { rentalLength: 2 };
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const equipmentListIndex = subject.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-    subject.updatedEquipmentPayload.equipmentList[equipmentListIndex].quantity = update.rentalLength;
-    Object.keys(update)[0] = 'rentalLength';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
-
-  })
-
-  it('should emit save of equipment payload when the rateType value is changed in the grid', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.equipmentList = new Array<EqplistMock>();
-
-    subject.updatedEquipmentPayload = foo;
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
-
-    const spy = spyOn(subject.saveEquipment, 'emit');
-
-    subject.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
-    subject.updatedEquipmentPayload.equipmentList.push({
-      id: 'id',
-      equipment: 'Fork Lifts',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { rateType: RateType.Weekly };
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const equipmentListIndex = subject.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-    subject.updatedEquipmentPayload.equipmentList[equipmentListIndex].rateType = update.rateType;
-    Object.keys(update)[0] = 'rateType';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
-
-  })
-
-  it('should emit save of equipment payload when the rentalRate value is changed in the grid', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.equipmentList = new Array<EqplistMock>();
-
-    subject.updatedEquipmentPayload = foo;
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
-
-    const spy = spyOn(subject.saveEquipment, 'emit');
-
-    subject.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
-    subject.updatedEquipmentPayload.equipmentList.push({
-      id: 'id',
-      equipment: 'Fork Lifts',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { rentalRate: 2 };
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const equipmentListIndex = subject.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-    subject.updatedEquipmentPayload.equipmentList[equipmentListIndex].rentalRate = update.rentalRate;
-    Object.keys(update)[0] = 'rentalRate';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
-
-  })
-
-  it('should emit save of equipment payload when the tax value is changed in the grid', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.equipmentList = new Array<EqplistMock>();
-
-    subject.updatedEquipmentPayload = foo;
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
-
-    const spy = spyOn(subject.saveEquipment, 'emit');
-
-    subject.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
-    subject.updatedEquipmentPayload.equipmentList.push({
-      id: 'id',
-      equipment: 'Fork Lifts',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { tax: 2 };
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const equipmentListIndex = subject.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-    subject.updatedEquipmentPayload.equipmentList[equipmentListIndex].tax = update.tax;
-    Object.keys(update)[0] = 'tax';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
-
-  })
-
-  it('should emit save of equipment payload when the overhead value is changed in the grid', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.equipmentList = new Array<EqplistMock>();
-
-    subject.updatedEquipmentPayload = foo;
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
-
-    const spy = spyOn(subject.saveEquipment, 'emit');
-
-    subject.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
-    subject.updatedEquipmentPayload.equipmentList.push({
-      id: 'id',
-      equipment: 'Fork Lifts',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { overhead: 2 };
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const equipmentListIndex = subject.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-    subject.updatedEquipmentPayload.equipmentList[equipmentListIndex].overhead = update.overhead;
-    Object.keys(update)[0] = 'overhead';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
-
-  })
-
-  it('should emit save of equipment payload when the markup value is changed in the grid', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.equipmentList = new Array<EqplistMock>();
-
-    subject.updatedEquipmentPayload = foo;
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
-
-    const spy = spyOn(subject.saveEquipment, 'emit');
-
-    subject.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
-    subject.updatedEquipmentPayload.equipmentList.push({
-      id: 'id',
-      equipment: 'Fork Lifts',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { markup: 2 };
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const equipmentListIndex = subject.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-    subject.updatedEquipmentPayload.equipmentList[equipmentListIndex].overhead = update.markup;
-    Object.keys(update)[0] = 'markup';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
+    expect(spyOnRowUpdating).toHaveBeenCalled();
+    expect(spyconsolidateChanges).toHaveBeenCalled();
 
   })
 
@@ -737,12 +320,16 @@ describe('EquipmenttabComponent', () => {
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false); 
     });
 
-    it('should NOT hide `overhead` and `tax` columns for US license', () => {        
+    it('should NOT hide `overhead` and `tax` columns for US license', () => {  
+
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
       spyOnProperty(licenseFacade, "isUkLicenseFlag$").and.returnValue(of(false));   
 
       fixture = TestBed.createComponent(EquipmenttabComponent);
-      component = fixture.componentInstance;                    
+      component = fixture.componentInstance;       
+      
+      component.updatedEquipmentPayload = foo;    
+      component.updatedEquipmentPayload.equipmentList = foo.equipmentList;         
       component.dataGrid = <any>{ instance: { 
           columnOption: jasmine.createSpy('columnOption'),
         } 
