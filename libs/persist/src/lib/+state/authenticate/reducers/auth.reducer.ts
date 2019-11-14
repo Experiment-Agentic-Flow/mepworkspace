@@ -75,9 +75,9 @@ export function authreducer(
       return {
         ...state,
         mcaaAuthDetails: {
-          mcaaToken: action.mcaaAuthDetails.mcaaToken,
-          mcaaLinkDate: action.mcaaAuthDetails.mcaaLinkDate,
-          mcaaTokenExpired: action.mcaaAuthDetails.mcaaTokenExpired,
+          mcaaToken: undefined,
+          mcaaLinkDate: undefined,
+          mcaaTokenExpired: undefined,
           invalidMcaaToken: true
         }
       }

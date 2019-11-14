@@ -1,7 +1,7 @@
 <input-label *ngIf="includeMagicLabel" [inputId]="id" [hasValue]="textInput.hasValue" [label]="label" [isCssMedium]="isCssMedium" [alwaysShowLabel]="alwaysShowLabel"></input-label>
-<div id="{{id}}Bar"
-     [ngClass]="[isCssMedium?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-flat-border']"
-     [style.border-bottom]="liveBorderBottom" [style.background-color]="liveBackgroundColor" [style.color]="liveColor">
+<div id="{{id}}Bar" [style.height]="divHeight"
+    [ngClass]="[isCssMedium?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-flat-border']"
+    [style.border-bottom]="liveBorderBottom" [style.background-color]="liveBackgroundColor" [style.color]="liveColor">
     <div *ngIf="icon" [ngClass]="[(isSvgIcon)?'svgsize-small':'svg-size', (isSvgAlign)?'svg-align': '']">
         <mat-icon inline="true" [svgIcon]="iconIsMaterial ? null : icon" attr.aria-label="Icon">{{iconIsMaterial ? icon : ''}}</mat-icon>
     </div>
