@@ -28,7 +28,7 @@ import {
   templateUrl: './tree-view.component.html',
   styleUrls: ['./tree-view.component.scss']
 })
-export class TreeViewComponent implements OnInit, OnDestroy {
+export class TreeViewComponent implements OnInit {
   @ViewChild(TreeViewDirective, { static: false })
   treeViewDirective: TreeViewDirective;
 
@@ -36,12 +36,10 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) {}
+  ) { }
 
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
-  manufacturersSubscription: Subscription;
-  loadingScreenSubscription: Subscription;
   productline = 'Filters.productline';
   readonly emptyString = '';
   unspecifiedManufacturerName = 'Unspecified';
@@ -59,7 +57,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * on init
    */
   ngOnInit() {
-    this.manufacturersSubscription = this.productsStore
+    this.productsStore
       .pipe(select(fromESState.getManufacturers))
       .subscribe(data => {
         data.manufacturers.forEach(manufacturer => {
@@ -67,8 +65,8 @@ export class TreeViewComponent implements OnInit, OnDestroy {
             return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
               ? -1
               : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-              ? 1
-              : 0;
+                ? 1
+                : 0;
           });
           manufacturer.productLineList.forEach(productLine => {
             productLine.tags = manufacturer.name;
@@ -80,23 +78,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
           : this.handlerService.noDisplayDataWarning();
       });
 
-    this.loadingScreenSubscription = this.productsStore
+    this.productsStore
       .pipe(select(fromESState.getTreeViewLoadingScreen))
       .subscribe(showState => {
         this.showLoadingScreenOnTreeView = showState;
       });
-  }
-
-  /**
-   * on destroy
-   */
-  ngOnDestroy() {
-    if (this.manufacturersSubscription) {
-      this.manufacturersSubscription.unsubscribe();
-    }
-    if (this.loadingScreenSubscription) {
-      this.loadingScreenSubscription.unsubscribe();
-    }
   }
 
   /**
@@ -140,12 +126,12 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         return x.name === this.unspecifiedManufacturerName
           ? -1
           : y.name === this.unspecifiedManufacturerName
-          ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-          ? 1
-          : 0;
+            ? 1
+            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+              ? -1
+              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+                ? 1
+                : 0;
       });
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;

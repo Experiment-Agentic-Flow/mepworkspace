@@ -72,8 +72,6 @@ describe('TreeViewComponent', () => {
 
   it('should initialize', () => {
     expect(component.treeViewDirective).toBeTruthy();
-    expect(component.manufacturersSubscription).toBeTruthy();
-    expect(component.loadingScreenSubscription).toBeTruthy();
   });
 
   using
@@ -239,31 +237,6 @@ describe('TreeViewComponent', () => {
 
   using
     .cases(
-      [TreeViewComponentMocks.newSubscriptions, false],
-      [TreeViewComponentMocks.undefinedSubscriptions, true]
-    )
-    .it('test on destroy', (input, subscriptionsAreEmpty) => {
-      component.manufacturersSubscription = input.manufacturersSubscription;
-      component.loadingScreenSubscription = input.loadingScreenSubscription;
-      if (!subscriptionsAreEmpty) {
-        spyOn(component.manufacturersSubscription, 'unsubscribe');
-        spyOn(component.loadingScreenSubscription, 'unsubscribe');
-      }
-
-      component.ngOnDestroy();
-
-      if (!subscriptionsAreEmpty) {
-        expect(
-          component.manufacturersSubscription.unsubscribe
-        ).toHaveBeenCalled();
-        expect(
-          component.loadingScreenSubscription.unsubscribe
-        ).toHaveBeenCalled();
-      }
-    });
-
-  using
-    .cases(
       // no manufacturers
       [[], []],
       // no generic manufacturer in array
@@ -313,12 +286,11 @@ describe('TreeViewComponent', () => {
             noContent: storeNoContent
           });
         },
-        dispatch() {}
+        dispatch() { }
       };
 
       component.ngOnInit();
 
-      expect(component.manufacturersSubscription).toBeTruthy();
       expect(service.noDataError).toHaveBeenCalledTimes(storeNoContent ? 1 : 0);
       expect(service.noDisplayDataWarning).toHaveBeenCalledTimes(
         storeNoContent ? 0 : 1

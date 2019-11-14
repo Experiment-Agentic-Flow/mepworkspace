@@ -46,7 +46,7 @@ describe('FiltersComponent', () => {
         }
       });
     },
-    dispatch() {}
+    dispatch() { }
   };
 
   beforeEach(() => {
@@ -109,13 +109,13 @@ describe('FiltersComponent', () => {
     ];
     const expectedCurrentFitting = { id: 'bend', name: 'Bend' };
     const state = {
-      fittingsList: expectedCategories,
+      fittingsList: ['bend', 'endPiece'],
       discipline: 'Piping',
-      fitting: expectedCurrentFitting
+      fitting: 'bend'
     };
 
     spyOn((component as any).filtersStore, 'pipe').and.returnValue(of(state));
-
+    spyOn((component as any).filterService, 'translateCategories').and.returnValue(of(expectedCategories));
     component.ngOnInit();
 
     expect(component.categories).toEqual(expectedCategories);
@@ -426,8 +426,8 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [{ opened: false, instance: { open: () => {} } }],
-      [{ opened: true, instance: { open: () => {} } }]
+      [{ opened: false, instance: { open: () => { } } }],
+      [{ opened: true, instance: { open: () => { } } }]
     )
     .it(
       'test if dropdown opens on focus',
