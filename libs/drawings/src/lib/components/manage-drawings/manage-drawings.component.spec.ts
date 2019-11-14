@@ -440,7 +440,7 @@ describe('ManageDrawingComponent', () => {
     await component.deleteRow(data, fakeEvent);
 
     const spy = spyOn(component, 'checkIfDrawingInUse').and.callThrough();
-    await component.save(fakeEvent);
+    await component.save();
     flush();
     expect(spy).toHaveBeenCalledTimes(2);
   }));
