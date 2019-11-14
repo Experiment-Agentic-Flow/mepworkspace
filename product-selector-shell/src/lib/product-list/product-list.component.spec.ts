@@ -18,6 +18,7 @@ import {
 } from '@contentselectorworkspacenew/ps/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
+import { PropertyPipe } from '../product-details/product-property.pipe';
 
 describe('ProductListComponent', () => {
   let component: ProductListComponent;
@@ -25,7 +26,7 @@ describe('ProductListComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProductListComponent],
+      declarations: [ProductListComponent, PropertyPipe],
       imports: [
         DxDataGridModule,
         HttpClientTestingModule,
