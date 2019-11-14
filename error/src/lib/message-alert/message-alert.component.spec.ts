@@ -43,7 +43,7 @@ describe('ErrorHandlerComponent', () => {
   });
 
   it('closeWarning', () => {
-    component.keyWarning = { name: 'No Data', type: 'error' };
+    component.keyWarning = { name: 'noData', type: 'error' };
     fixture.detectChanges();
     spyOn(component, 'closeWarning').and.callThrough();
 
