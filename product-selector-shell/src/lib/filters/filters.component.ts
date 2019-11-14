@@ -19,7 +19,8 @@ import * as util from '@contentselectorworkspacenew/ps/util';
 import {
   readD1Description,
   readD1,
-  pumpCategory
+  pumpCategory,
+  keyCodes
 } from '@contentselectorworkspacenew/ps/util';
 
 import '@contentselectorworkspacenew/shared/set-extend';
@@ -103,10 +104,17 @@ export class FiltersComponent implements OnInit {
    * Selects category
    */
   selectCategory(event: any) {
+<<<<<<< HEAD
     if (event.previousValue === undefined && event.value === null) {
       return;
     }
     if (event.value !== event.previousValue) {
+=======
+    if (
+      event.previousValue !== undefined &&
+      event.value !== event.previousValue
+    ) {
+>>>>>>> dev
       this.currentCategory = event.value;
       this.currentManufacturers = null;
       this.currentDiameter = null;
@@ -298,12 +306,11 @@ export class FiltersComponent implements OnInit {
   /**
    * Opens list
    */
-  openList(filterComponent: any) {
-    const timeout = 100;
-    setTimeout(() => {
+  openList(event: any, filterComponent: any) {
+    if (event.event.keyCode === keyCodes.Tab) {
       if (!filterComponent.opened) {
         filterComponent.instance.open();
       }
-    }, timeout);
+    }
   }
 }
