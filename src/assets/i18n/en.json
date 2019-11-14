@@ -3,7 +3,7 @@
   "place": "Place",
   "edit": "Edit",
   "cancel": "Cancel",
-  "Filters": {
+  "filters": {
     "discipline": "Discipline",
     "fittings": "Fittings",
     "productline": "Product line",
@@ -25,27 +25,27 @@
   "secondBranchDiameter": "Second branch",
   "pressureStage": "Pressure stage",
   "diameter": "Diameter",
-  "Server error": {
+  "serverError": {
     "title": "Server error",
     "message": "There seems to be a problem connecting to the server.",
     "linkMessage": "Try again"
   },
-  "Web address not found": {
+  "webAddressNotFound": {
     "title": "Web address not found",
     "message": "The content you’re trying to access is no longer available.",
     "linkMessage": ""
   },
-  "General error": {
+  "generalError": {
     "title": "General error",
     "message": "An unknown error has occurred.",
     "linkMessage": "Try again"
   },
-  "Log in needed": {
+  "logInNeeded": {
     "title": "Log in needed",
     "message": "There seems to be an authorization problem. Please",
     "linkMessage": "log in"
   },
-  "No Data": {
+  "noData": {
     "title": "No Data",
     "message": "The selected content isn’t available. Please try a different selection",
     "linkMessage": ""
