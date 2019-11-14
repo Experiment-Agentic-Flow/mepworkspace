@@ -301,7 +301,7 @@ describe('ManageDrawingComponent', () => {
     expect(event.isValid).toEqual(false);
   });
 
-  it('should trim white space from front and back of value on row updating', () => {
+  it('should trim white space from front and end of value on row updating', () => {
     // Arrange
     const stateService: StateService = TestBed.get(StateService);
     stateService.physicalDrawings$ = of([]);
