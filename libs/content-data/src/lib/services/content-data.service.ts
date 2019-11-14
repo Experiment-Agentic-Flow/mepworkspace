@@ -156,43 +156,13 @@ export class ContentDataService {
     );
   }
 
-  getDataSource(items: LuckinsSearchResultsViewModel[] | SearchResultsViewModel[]): Observable<DataSource> {
-    let dataSource = <any>{};
-    if(items.length == 0){
-      return dataSource;
-    }
-
-    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUkLicense => {
+  getDataSourceItems(items: LuckinsSearchResultsViewModel[], params: any): Observable<any> {
+    return this.contentDataStateService.isUkLicense$.pipe(
+      switchMap(isUkLicense => {
       if (isUkLicense) {
-        dataSource = new DataSource({
-          load: loadOptions => {
-            let params = '?';
-            params += 'skip=' + loadOptions.skip;
-            params += '&take=' + loadOptions.take;
-
-            this.showGridSpinner(true);
-
-            return this.luckinsSearchService
-              .getMore(params, items as LuckinsSearchResultsViewModel[])
-              .toPromise()
-              .then((data: any) => {
-                this.showGridSpinner(false);
-                this.setIsSearchingStatus(false);
-                return {
-                  data: data.items,
-                  totalCount: data.totalCount
-                };
-              });
-          }
-        });
-      } else {
-        dataSource = new DataSource(items);
-        this.showGridSpinner(false);
-        this.setIsSearchingStatus(false);
+        return this.luckinsSearchService.getMore(params, items);
       }
-    });
-
-    return of(dataSource);
+    }));
   }
 
   private handleError(operation, error): Observable<any> {

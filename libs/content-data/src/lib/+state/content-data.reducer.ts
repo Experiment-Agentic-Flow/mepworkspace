@@ -1,4 +1,3 @@
-import DataSource from 'devextreme/data/data_source';
 import { ContentDataAction, ContentDataActionTypes } from './content-data.actions';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
@@ -22,7 +21,6 @@ export interface ContentDataState {
   loaded: boolean; // has the ContentData list been loaded
   itemDetailsLoaded?: boolean;
   itemDetails?: LuckinsFittingViewModel;
-  dataSource: DataSource;
 }
 
 export interface ContentDataPartialState {
@@ -34,8 +32,7 @@ export const initialState: ContentDataState = {
   showSearchResults: false,
   loaded: false,
   itemDetailsLoaded: false,
-  itemDetails: null,
-  dataSource: undefined
+  itemDetails: null
 };
 
 export function contentDataReducer(
@@ -84,17 +81,10 @@ export function contentDataReducer(
       };
       break;
     }
-    case ContentDataActionTypes.DataSourceLoaded: {
+    case ContentDataActionTypes.DataSourceItemsLoaded: {
       state = {
         ...state,
-        dataSource: action.payload
-      }
-      break;
-    }
-    case ContentDataActionTypes.CancelLoadPaging: {
-      state = {
-        ...state,
-        dataSource: undefined
+        list: [...action.payload]
       }
       break;
     }

@@ -1,4 +1,3 @@
-import DataSource  from 'devextreme/data/data_source';
 import { Action } from '@ngrx/store';
 import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
@@ -15,8 +14,8 @@ export enum ContentDataActionTypes {
   ClearSelectedId = '[ContentData] Clear Selected Id',
   LoadItemDetails = '[ContentData] Load Item Details',
   ItemDetailsLoaded = '[ContentData] Item Details Loaded',
-  LoadDataSource = '[ContentData] Load Data Source',
-  DataSourceLoaded = '[ContentData] Data Source Loaded',
+  LoadDataSourceItems = '[ContentData] Load Data Source Items',
+  DataSourceItemsLoaded = '[ContentData] Data Source Items Loaded',
   CancelLoadPaging = '[ContentData] Cancel Load Paging'
 }
 
@@ -65,14 +64,14 @@ export class ItemDetailsLoaded implements Action {
   constructor(public payload: LuckinsFittingViewModel) {}
 }
 
-export class LoadDataSource implements Action {
-  readonly type = ContentDataActionTypes.LoadDataSource;
-  constructor(public payload: SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]) {}
+export class LoadDataSourceItems implements Action {
+  readonly type = ContentDataActionTypes.LoadDataSourceItems;
+  constructor(public payload: LuckinsSearchResultsViewModel[], public params: any) {}
 }
 
-export class DataSourceLoaded implements Action {
-  readonly type = ContentDataActionTypes.DataSourceLoaded;
-  constructor(public payload: DataSource) {}
+export class DataSourceItemsLoaded implements Action {
+  readonly type = ContentDataActionTypes.DataSourceItemsLoaded;
+  constructor(public payload: any) {}
 }
 
 export class CancelLoadPaging implements Action {
@@ -90,8 +89,8 @@ export type ContentDataAction =
   | ClearSelectedId
   | LoadItemDetails
   | ItemDetailsLoaded
-  | LoadDataSource
-  | DataSourceLoaded
+  | LoadDataSourceItems
+  | DataSourceItemsLoaded
   | CancelLoadPaging;
 
 export const fromContentDataActions = {
@@ -104,7 +103,7 @@ export const fromContentDataActions = {
   ClearSelectedId,
   LoadItemDetails,
   ItemDetailsLoaded,
-  LoadDataSource,
-  DataSourceLoaded,
+  LoadDataSourceItems,
+  DataSourceItemsLoaded,
   CancelLoadPaging
 };
