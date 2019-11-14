@@ -60,7 +60,7 @@
                   {{ entity.specification | productproperty | translate }}
                 </div>
               </div>
-              <div class="row">
+              <div *ngIf="!isPumpSelector" class="row">
                 <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
                   {{ 'type' | translate }}
                 </div>
@@ -84,7 +84,23 @@
                   {{ entity.portToPortLength | productproperty | translate }}
                 </div>
               </div>
-              <div class="row">
+              <div *ngIf="isPumpSelector" class="row">
+                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+                  {{ 'nominalVolumeFlowRate' | translate}}
+                </div>
+                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                  {{ entity.nominalVolumeFlowRate | productproperty: ' m&#179;/h' | translate }}
+                </div>
+              </div>
+              <div *ngIf="isPumpSelector" class="row">
+                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+                  {{ 'dischargeHeadAtNominalFlowRate' | translate }}
+                </div>
+                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                  15m
+                </div>
+              </div>
+              <div  *ngIf="!isPumpSelector" class="row">
                 <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
                   {{ 'control type' | translate }}
                 </div>
@@ -96,7 +112,7 @@
                   }}
                 </div>
               </div>
-              <div class="row">
+              <div *ngIf="!isPumpSelector" class="row">
                 <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
                   {{ 'articleNumber' | translate }}
                 </div>
@@ -112,7 +128,7 @@
                   {{ entity.gtin | productproperty | translate }}
                 </div>
               </div>
-              <div class="row">
+              <div *ngIf="!isPumpSelector" class="row">
                 <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
                   {{ 'etim' | translate }}
                 </div>
@@ -120,7 +136,7 @@
                   {{ entity.etim | productproperty | translate }}
                 </div>
               </div>
-              <div class="row">
+              <div *ngIf="!isPumpSelector" class="row">
                 <div class="col-sm-12 col-md-6 label-text property-line-height">
                   {{ 'pressureStage' | translate }}
                 </div>
@@ -146,7 +162,31 @@
                   }}
                 </div>
               </div>
-              <div class="row">
+              <div *ngIf="isPumpSelector" class="row">
+                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+                  {{ 'connectionType' | translate }}
+                </div>
+                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                  {{ entity.connectionType | productproperty | translate }}
+                </div>
+              </div>
+              <div *ngIf="isPumpSelector" class="row">
+                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+                  {{ 'minimumPressureStage' | translate }}
+                </div>
+                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                  {{entity.pressureStage| productproperty:"bar"|translate}}
+                </div>
+              </div>
+              <div *ngIf="isPumpSelector" class="row">
+                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+                  {{  'motorPower' | translate }}
+                </div>
+                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                  {{ entity.motorPower | productproperty: 'watt' | translate }}
+                </div>
+              </div>
+              <div *ngIf="!isPumpSelector" class="row">
                 <div class="col-sm-12 col-md-6 label-text property-line-height">
                   {{ 'mdpAt' | translate | productproperty: ' 20&#8451;' }}
                 </div>
@@ -156,6 +196,22 @@
                       | productproperty: ' bar'
                       | translate
                   }}
+                </div>
+              </div>
+              <div *ngIf="isPumpSelector" class="row">
+                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+                  {{ 'incomingDiameter' | translate }}
+                </div>
+                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                  30
+                </div>
+              </div>
+              <div *ngIf="isPumpSelector" class="row">
+                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+                  {{ 'outgoingDiameter'| translate}}
+                </div>
+                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                  20
                 </div>
               </div>
             </div>
