@@ -41,8 +41,8 @@ export class FiltersComponent implements OnInit {
   dropdownContentFitting: DOMTokenList;
   errorData: HttpErrorResponse;
   noResults = 'noResults';
-  disciplineLabel = 'Filters.discipline';
-  fittings = 'Filters.fittings';
+  disciplineLabel = 'filters.discipline';
+  fittings = 'filters.fittings';
   isFitting = true;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>, private readonly filterService: FiltersService
