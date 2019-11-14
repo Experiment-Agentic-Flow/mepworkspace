@@ -1,5 +1,5 @@
 import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade, EstimatesFacade } from '@hcworkspace/persist';
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -12,7 +12,7 @@ import { Observable } from 'rxjs';
   templateUrl: './closeout.component.html',
   styleUrls: ['./closeout.component.scss']
 })
-export class CloseoutComponent implements OnInit {
+export class CloseoutComponent implements OnInit, OnDestroy {
   subContractors = null;
   finalPricing = null;
 
