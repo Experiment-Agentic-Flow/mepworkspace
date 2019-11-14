@@ -53,7 +53,7 @@
     <dx-validation-summary id="summary" validationGroup="estimateData"></dx-validation-summary>
   </dx-form>
 
-  <div class="create-estimate-buttons" *transloco="let t; read:'estimates'">
+  <div class="create-estimate-buttons" *transloco="let t;">
     <div>
       <dx-button id="btnCancelNewEstimate" itemType="button" text="{{t('cancel')}}" [useSubmitBehavior]="false"
         class="btn btn-secondary --small" (onClick)="this.onCancel()">
