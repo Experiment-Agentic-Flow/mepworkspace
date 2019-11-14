@@ -12,6 +12,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selectors';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -63,7 +64,8 @@ describe('SettingsMenuComponent', () => {
       imports: [DevextremeTestDoublesModule,
         HttpClientTestingModule,
         FeatureToggleModule,
-        RouterTestingModule.withRoutes(routes)
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule
       ],
       declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent), MCAAAuthenticationStubComponent],
       providers: [

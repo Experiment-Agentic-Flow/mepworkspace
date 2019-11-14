@@ -16,6 +16,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { CanvasModule } from '@hcworkspace/canvas';
 import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
+import { TranslocoModule } from '@ngneat/transloco';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}
@@ -43,7 +44,8 @@ export const takeoffRoutes: Route[] = [
     StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
     EffectsModule.forFeature([TakeoffEffects]),
     DrawingsModule,
-    CanvasModule
+    CanvasModule,
+    TranslocoModule
   ],
   declarations: [
     TakeoffComponent,

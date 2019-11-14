@@ -1,16 +1,35 @@
 {
   "estimates": {
     "createEstimate": "Create Estimate",
-    "editEstimate": "Edit Estimate",
-    "estimateName": "Estimate name",
-    "nameUsed": "This is in use.  Enter a unique Estimate name.",
+    "filterEstimates": "Filter estimates",
+    "duplicate": "Duplicate",
+    "duplicateEstimate": "Duplicate estimate",
+    "delete": "Delete",
+    "edit": "Edit",
+    "jobName": "Job Name",
+    "jobNameIsRequired": "job name is required",
+    "nameUsed": "This is in use. Enter a unique Estimate name.",
     "estimateID": "Estimate ID",
     "idNumberJob": "ID number for job (optional)",
-    "idUsed": "This is in use.  Enter a unique Estimate ID.",
+    "idUsed": "This is in use. Enter a unique Estimate ID.",
+    "whatToCopy": "What to copy",
+    "systems": "Systems",
+    "closeoutInfo": "Closeout information",
+    "laborUnits": "Labour Units",
+    "cancel": "Cancel",
+    "deleteEstimate": "Delete estimate",
+    "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
+    "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
+    "here": "here",
+    "addMCAA": "to add MCAA token.",
+    "toUpdate": "to update.",
+    "warningDelete": "Are you sure you want to delete the estimate ",
+    "cannotBeUndone": " This cannot be undone.",
+    "editEstimate": "Edit Estimate",
+    "estimateName": "Estimate name",
     "estimatorName": "Estimator name",
     "dateAndTime": "Submit by date & time",
     "select": "Select",
-    "laborUnits": "Labour Units",
     "measurementUnits": "Measurement Units",
     "createEstimateButton": "Create estimate",
     "saveEstimateButton": "Save estimate",
@@ -22,8 +41,7 @@
     "unitsRequired": "Units is required",
     "mcaaExpiredWarningPart1": "MCAA Token expired. Click",
     "mcaaExpiredWarningPart2": "here",
-    "mcaaExpiredWarningPart3": "to update token.",
-    "cancel": "Cancel"
+    "mcaaExpiredWarningPart3": "to update token."
   },
   "menu": {
     "drawings": "Drawings",
@@ -96,5 +114,19 @@
       "upToDate": "Prices are up to date.",
       "updateFailed": "Pricing update has failed."
     }
+  },
+  "drawings": {
+    "title": "Upload your drawings",
+    "dragAndDrop": "Drag and drop your files here OR",
+    "browseFiles": "Browse files",
+    "searchByDrawingName": "Search by drawing name",
+    "uploaded": "Uploaded",
+    "selectSystems": "Next: Select systems",
+    "continueWithoutDrawings": "Continue without drawings"
+  },
+  "settingsMenu":{
+    "picklistManagement": "Picklist Management",
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out"
   }
 }
