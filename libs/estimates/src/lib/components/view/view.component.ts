@@ -66,7 +66,7 @@ export class ViewComponent implements OnInit {
       title: this.translationEstimates.deleteEstimate,
       message:  this.translationEstimates.warningDelete + '<strong>' + estimate.name + '</strong>?' + this.translationEstimates.cannotBeUndone,
       buttons: [{
-        text: this.translationEstimates.cancel,
+        text: this.translocoService.translate('cancel'),
         onClick: (e) => {
           return false;
         }
