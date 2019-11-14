@@ -130,7 +130,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.added = true;
   }
 
-  async save(event) {
+  async save() {
     this.isValid = true;
 
     // Commit the current cell edit
