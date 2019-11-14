@@ -12,6 +12,7 @@ import * as fromESShellAction from './../+state/es-shell.actions';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { FiltersService } from './filters.service';
 
 @Component({
   selector: 'app-filters',
@@ -44,8 +45,8 @@ export class FiltersComponent implements OnInit {
   fittings = 'Filters.fittings';
   isFitting = true;
   constructor(
-    private readonly filtersStore: Store<fromESShellReducer.FiltersState>
-  ) {}
+    private readonly filtersStore: Store<fromESShellReducer.FiltersState>, private readonly filterService: FiltersService
+  ) { }
 
   ngOnInit() {
     this.filtersStore.dispatch(fromESShellAction.initiliazeFilters());
@@ -53,16 +54,19 @@ export class FiltersComponent implements OnInit {
     this.filtersStore
       .pipe(select(fromESShellReducer.getFittings))
       .subscribe(data => {
-        if (data.fittingsList && data.fitting) {
-          this.categories = data.fittingsList;
-          this.currentFitting =
-            this.categories.find(f => f.id === data.fitting) ||
-            this.categories[0];
+        this.filterService.translateCategories(data.fittingsList).subscribe(data1 => {
+          this.categories = data1;
 
-          if (UserConfig.pipesCategory === data.fitting) {
-            this.isFitting = false;
+          if (this.categories && data.fitting) {
+            this.currentFitting =
+              this.categories.find(f => f.id === data.fitting) ||
+              this.categories[0];
+
+            if (UserConfig.pipesCategory === data.fitting) {
+              this.isFitting = false;
+            }
           }
-        }
+        });
       });
 
     if (util.disciplines && util.disciplines.length > 0) {

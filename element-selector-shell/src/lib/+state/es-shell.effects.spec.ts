@@ -117,8 +117,8 @@ describe('ESEfects', () => {
       [
         actions.loadFittingsSuccess({
           fittingsList: [
-            { id: 'bend', name: 'Bend' },
-            { id: 'doubleTee', name: 'Double tee' }
+            'bend',
+            'doubleTee'
           ],
           newFitting: 'bend'
         }),
@@ -173,8 +173,8 @@ describe('ESEfects', () => {
       [
         actions.loadFittingsSuccess({
           fittingsList: [
-            { id: 'bend', name: 'Bend' },
-            { id: 'doubleTee', name: 'Double tee' }
+            'bend',
+            'doubleTee'
           ],
           newFitting: 'bend'
         })

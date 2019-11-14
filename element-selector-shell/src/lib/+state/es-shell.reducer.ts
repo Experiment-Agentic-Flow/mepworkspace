@@ -40,7 +40,7 @@ export interface TreeViewState {
  * Filters state interface
  */
 export interface FiltersState {
-  fittingsList: FilterItem[];
+  fittingsList: Array<string>;
   discipline: string;
   fitting: string;
   selectedProductLine: string;

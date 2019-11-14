@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable, forkJoin, Subject } from 'rxjs';
+import { Observable, Subject, of } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
 import {
@@ -15,19 +15,18 @@ import {
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import Query from 'devextreme/data/query';
+import { nameof } from 'ts-simple-nameof';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) {}
+  constructor(private readonly translateService: TranslateService) { }
 
   loadCategories(): Observable<any> {
-    const subject = new Subject<any>();
-    const categoriesList = new Array<FilterItem>();
-    let defaultFitting = null;
-
     let fittingsMap = new Map<string, Property[]>();
+    let defaultFitting = null;
     if (
       !UserConfig.category ||
       UserConfig.category !== UserConfig.pipesCategory
@@ -40,36 +39,29 @@ export class FiltersService {
       defaultFitting = UserConfig.category;
     }
 
-    const fittingsKeys = Array.from(fittingsMap.keys());
-    fittingsKeys.forEach(key => {
-      const category: FilterItem = {
-        id: key,
-        name: ''
-      };
-      categoriesList.push(category);
-    });
+    const categoriesList = Array.from(fittingsMap.keys());
+    return of({ categoriesList, defaultFitting });
+  }
 
-    const allObs = forkJoin([
-      ...categoriesList.map(r => this.translateService.get(r.id))
-    ]);
-    allObs.subscribe(res => {
-      categoriesList.map((element, index) => {
-        element.name = res[index];
+  translateCategories(rawCategories: Array<string>): Observable<any> {
+    let categoriesList = new Array<FilterItem>();
+    if (!rawCategories || rawCategories.length === 0) {
+      return;
+    }
+    const subject = new Subject<any>();
+
+    this.translateService.get(rawCategories).subscribe(translatedCategories => {
+      rawCategories.map(categoryKey => {
+        const category: FilterItem = {
+          id: categoryKey,
+          name: translatedCategories[categoryKey]
+        };
+        categoriesList.push(category);
       });
 
-      // sort the categories
-      if (categoriesList.length > 1) {
-        categoriesList.sort((x, y) => {
-          return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-            ? 1
-            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-            ? -1
-            : 0;
-        });
-      }
-      subject.next({ categoriesList, defaultFitting });
+      categoriesList = Query(categoriesList).sortBy(nameof<FilterItem>(c => c.name)).toArray();
+      subject.next(categoriesList);
     });
-
     return subject.asObservable();
   }
 }

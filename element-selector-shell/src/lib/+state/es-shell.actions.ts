@@ -24,7 +24,7 @@ export const LoadFail = createAction('Errors', props<{ newError: any }>());
  */
 export const loadFittingsSuccess = createAction(
   '[Filters] Load fittings Success',
-  props<{ fittingsList: FilterItem[]; newFitting: string }>()
+  props<{ fittingsList: Array<string>; newFitting: string }>()
 );
 
 /** Change Discipline Action */
