@@ -328,12 +328,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
     .update(this.library.id, patch)
     .subscribe(
-        // TODO: Uncomment when removing WBS is ready
-        (/*data: LibraryDataDto*/) => {
+        (data: LibraryDataDto) => {
           this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
           this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
-          //this.library.lastModified = data.lastModified;
-          //this.library.lastModifiedBy = data.lastModifiedBy;
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
           this._chipWbsTypes = undefined;
         },
         err => console.log(err) // TODO: Handle error correctly.
