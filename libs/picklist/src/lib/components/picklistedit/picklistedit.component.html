@@ -1,5 +1,5 @@
-<div class="add-system-picklist">
-  <div class="dropdown-title">Picklist</div>
+<div class="add-system-picklist" *transloco="let t; read:'systems'">
+  <div class="dropdown-title">{{ t('picklist') }}</div>
       
   <div class="picklist-row-holder">
     <dx-select-box [items]="tenantPicklistsForEstimate" [value]=selectedPicklistId
@@ -8,8 +8,8 @@
         <div id={{data.name}} style="display:inline-block">{{data.name}}</div>
       </div>
       <dx-validator>
-        <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
-        <dxi-validation-rule type="custom" [validationCallback]="validateCallBackPicklistNotTaken" message="This Picklist is in use.  Enter a unique Picklist.">
+        <dxi-validation-rule type="required" message="{{ t('picklistRequired') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="custom" [validationCallback]="validateCallBackPicklistNotTaken" message="{{ t('picklistInUseValidation') }}">
                 </dxi-validation-rule>
       </dx-validator>
     </dx-select-box>
