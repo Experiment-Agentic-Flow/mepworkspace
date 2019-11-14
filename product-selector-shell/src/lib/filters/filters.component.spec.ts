@@ -30,6 +30,7 @@ import {
   Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
+import { keyCodes } from '@contentselectorworkspacenew/ps/util';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -298,25 +299,28 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [{ opened: false, instance: { open: () => { } } }],
-      [{ opened: true, instance: { open: () => { } } }]
+      [
+        { opened: false, instance: { open: () => { } } },
+        { event: { keyCode: keyCodes.Tab } },
+        1
+      ],
+      [
+        { opened: true, instance: { open: () => { } } },
+        { event: { keyCode: 12 } },
+        0
+      ]
     )
     .it(
-      'test if dropdown opens on focus',
-      fakeAsync(filterComponent => {
-        spyOn(component, 'openList').and.callThrough();
-        spyOn(window, 'setTimeout').and.callThrough();
+      'test if dropdown opens on key up',
+      (filterComponent, event, expectedNumberOfCalls) => {
         spyOn(filterComponent.instance, 'open');
-
-        component.openList(filterComponent);
-        tick(101);
+        component.openList(event, filterComponent);
         fixture.detectChanges();
 
-        expect(window.setTimeout).toHaveBeenCalled();
         expect(filterComponent.instance.open).toHaveBeenCalledTimes(
-          filterComponent.opened ? 0 : 1
+          expectedNumberOfCalls
         );
-      })
+      }
     );
 
   it('test reset search text on close dropdown', () => {

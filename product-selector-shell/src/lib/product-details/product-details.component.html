@@ -1,7 +1,7 @@
 <div class="dx-fieldset list-height details-container">
   <div class="selected-label">
     <label>{{
-      (isPumpSelector ? 'selected pump' : 'selected valve') | translate
+      (isPumpSelector ? 'selectedPump' : 'selectedValve') | translate
     }}</label>
   </div>
   <dx-tab-panel
@@ -70,6 +70,12 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.category | productproperty) === 'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
                 >
                   {{ entity.category | productproperty | translate }}
                 </div>
@@ -83,6 +89,12 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.manufacturerName | productproperty) === 'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
                 >
                   {{ entity.manufacturerName | productproperty | translate }}
                 </div>
@@ -96,6 +108,12 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.specification | productproperty) === 'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
                 >
                   {{ entity.specification | productproperty | translate }}
                 </div>
@@ -109,6 +127,12 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.type | productproperty) === 'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
                 >
                   {{ entity.type | productproperty | translate }}
                 </div>
@@ -122,8 +146,14 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.diameter1 | productproperty) === 'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
                 >
-                  {{ entity.diameter1 | productproperty | translate }}
+                  {{ entity.diameter1 | productproperty: ' mm' | translate }}
                 </div>
               </div>
               <div class="row">
@@ -135,8 +165,16 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.portToPortLength | productproperty) === 'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
                 >
-                  {{ entity.portToPortLength | productproperty | translate }}
+                  {{
+                    entity.portToPortLength | productproperty: ' mm' | translate
+                  }}
                 </div>
               </div>
               <div class="row">
@@ -148,6 +186,13 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
+                  [ngStyle]="{
+                    'font-style':
+                      (getControlType(entity.controlType) | productproperty) ===
+                      'Unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
                 >
                   {{
                     this.getControlType(entity.controlType)
@@ -165,6 +210,12 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.articleNumber | productproperty) === 'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
                 >
                   {{ entity.articleNumber | productproperty | translate }}
                 </div>
@@ -178,6 +229,12 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.gtin | productproperty) === 'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
                 >
                   {{ entity.gtin | productproperty | translate }}
                 </div>
@@ -191,25 +248,52 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height"
                   placement="left"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.etim | productproperty) === 'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
                 >
                   {{ entity.etim | productproperty | translate }}
                 </div>
               </div>
               <div class="row">
                 <div class="col-sm-12 col-md-6 label-text property-line-height">
-                  {{ 'pressure stage' | translate }}
+                  {{ 'pressureStage' | translate }}
                 </div>
-                <div class="col-sm-12 col-md-6 property-line-height">
-                  {{ entity.pressureStage | productproperty | translate }}
+                <div
+                  class="col-sm-12 col-md-6 property-line-height"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.pressureStage | productproperty) === 'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
+                >
+                  {{
+                    entity.pressureStage | productproperty: ' bar' | translate
+                  }}
                 </div>
               </div>
               <div class="row">
                 <div
                   class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
                 >
-                  {{ 'temperature range' | translate }}
+                  {{ 'temperatureRange' | translate }}
                 </div>
-                <div class="col-sm-12 col-md-6 property-line-height">
+                <div
+                  class="col-sm-12 col-md-6 property-line-height"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.minimumMediumTemperature | productproperty) ===
+                        'unknown' ||
+                      (entity.maximumMediumTemperature | productproperty) ===
+                        'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
+                >
                   {{
                     entity.minimumMediumTemperature
                       | productproperty: ' &#8451;'
@@ -225,9 +309,18 @@
               </div>
               <div class="row">
                 <div class="col-sm-12 col-md-6 label-text property-line-height">
-                  {{ 'mdp at' | translate | productproperty: ' 20&#8451;' }}
+                  {{ 'mdpAt' | translate | productproperty: ' 20&#8451;' }}
                 </div>
-                <div class="col-sm-12 col-md-6 property-line-height">
+                <div
+                  class="col-sm-12 col-md-6 property-line-height"
+                  [ngStyle]="{
+                    'font-style':
+                      (entity.maximumPressureDifference | productproperty) ===
+                      'unknown'
+                        ? 'italic'
+                        : 'normal'
+                  }"
+                >
                   {{
                     entity.maximumPressureDifference
                       | productproperty: ' bar'
@@ -240,9 +333,8 @@
         </div>
         <div *ngIf="!entity" class="no-selection-container">
           <span class="no-select-text">{{
-            (isPumpSelector
-              ? 'select pump to preview'
-              : 'select valve to preview') | translate
+            (isPumpSelector ? 'selectPumpTo Preview' : 'selectValveToPreview')
+              | translate
           }}</span>
         </div>
       </div>

@@ -17,6 +17,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TranslateModule } from '@ngx-translate/core';
+import { PropertyPipe } from '../product-details/product-property.pipe';
 
 const initialState = {
   Filters: {
@@ -44,7 +45,7 @@ describe('ProductListComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProductListComponent],
+      declarations: [ProductListComponent, PropertyPipe],
       imports: [
         DxDataGridModule,
         HttpClientTestingModule,
