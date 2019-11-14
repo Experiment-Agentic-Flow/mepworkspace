@@ -8,6 +8,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-view',
@@ -33,10 +34,14 @@ export class ViewComponent implements OnInit {
   estimateViewModel: EstimateViewModel;
   dupEstimateViewModel: DuplicateEstimateViewModel;
 
+  translationEstimates: any;
+
   @ViewChild(DxPopupComponent, {static: true}) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
 
-  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute) { }
+  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute, private translocoService: TranslocoService) {
+    this.translationEstimates = translocoService.translateObject('estimates');
+  }
 
   ngOnInit() {
     this.user = this.route.snapshot.data['user'];
@@ -58,15 +63,15 @@ export class ViewComponent implements OnInit {
 
   deleteEstimate(estimate: Estimate) {
     const result = custom({
-      title: 'Delete Estimate',
-      message: 'Are you sure you want to delete the estimate <strong>' + estimate.name + '</strong>? This cannot be undone.',
+      title: this.translationEstimates.deleteEstimate,
+      message:  this.translationEstimates.warningDelete + '<strong>' + estimate.name + '</strong>?' + this.translationEstimates.cannotBeUndone,
       buttons: [{
-        text: 'Cancel',
+        text: this.translationEstimates.cancel,
         onClick: (e) => {
           return false;
         }
       }, {
-        text: 'Delete',
+        text: this.translationEstimates.delete,
         elementAttr: { class: 'modal-delete-button' },
         onClick: (e) => {
           return true;

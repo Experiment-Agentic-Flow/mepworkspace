@@ -1,18 +1,18 @@
 <div *ngFor="let data of picklistsForEstimate; let i=index">
-  <div class="row">
+  <div class="row" *transloco="let t; read:'systems'">
     <div class="col-lg-8 padding-0" style="padding-left: 75px; padding-right: 5px">
       <div class="dx-field">
         <label class="dx-field-item-label dx-field-item-label-location-top" for="name">
           <span class="dx-field-item-label-content">
-            <span id="lblPicklist" class="dx-field-item-label-text">Category</span>
+            <span id="lblPicklist" class="dx-field-item-label-text">{{ t('category') }}</span>
           </span>
         </label>
         <div id="picklistTextPanel">
           <dx-text-box id="pickListTextBox" valueExpr="name" [disabled]="data.used" [(value)]="data.name">
             <dx-validator>
-              <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
+              <dxi-validation-rule type="required" message="{{ t('picklistRequired') }}"></dxi-validation-rule>
               <dxi-validation-rule type="custom" [validationCallback]="validateCallBackPicklistNotTaken"
-                message="This Picklist is in use.  Enter a unique Picklist.">
+                message="{{ t('picklistInUseValidation') }}">
               </dxi-validation-rule>
             </dx-validator>
           </dx-text-box>
