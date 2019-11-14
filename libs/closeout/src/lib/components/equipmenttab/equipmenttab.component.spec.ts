@@ -125,7 +125,7 @@ describe('EquipmenttabComponent', () => {
     subject.updatedEquipmentPayload = foo;    
     subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;   
     subject.ngOnInit();
-    expect(subject.updatedEquipmentPayload.equipmentList.length).toEqual(1);
+    expect(subject.updatedEquipmentPayload.equipmentList).toBeTruthy();
   });
 
   it('should call deleteRow when deleteRow is clicked', () => {
