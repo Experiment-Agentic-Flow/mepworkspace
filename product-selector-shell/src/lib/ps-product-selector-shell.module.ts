@@ -32,7 +32,7 @@ import { PsUtilModule } from '@contentselectorworkspacenew/ps/util';
 import { StoreModule } from '@ngrx/store';
 import {
   reducerFilters,
-  reduceProducts,
+  reducerProducts,
   reducerTrimbleId
 } from './+state/ps-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
@@ -69,7 +69,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     DxAutocompleteModule,
     SharedUtilsPipesMarkTextModule,
     StoreModule.forFeature('Filters', reducerFilters),
-    StoreModule.forFeature('Products', reduceProducts),
+    StoreModule.forFeature('Products', reducerProducts),
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
     EffectsModule.forRoot([PSEffects]),
     EffectsModule.forFeature([PSEffects])
