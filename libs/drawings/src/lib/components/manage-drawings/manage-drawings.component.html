@@ -14,7 +14,8 @@
       noDataText="No Drawings"
       (onContentReady)="onContentReady($event)"
       (onEditorPreparing)="onEditorPreparing($event)"
-      (onRowValidating)="onRowValidating($event)">
+      (onRowValidating)="onRowValidating($event)"
+      (onRowUpdating)="onRowUpdating($event)">
 
       <dxo-scrolling mode="virtual"></dxo-scrolling>
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
