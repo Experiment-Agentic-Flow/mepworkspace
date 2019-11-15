@@ -18,7 +18,7 @@ import {
     OnDisplayIssueDoubleClickCompleted,
     OnDisplayIssueClickCompleted
 } from './issue-ui.actions';
-import { IssueController } from '../controllers/issue-controller';
+import { IssueController, SignalHandler } from '../controllers/issue-controller';
 import { Issue, IssueDefinition } from '../..';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -218,7 +218,9 @@ export let expectedIssues: Issue[];
 export let expectedIssueDefinition: IssueDefinition;
 
 class IssueControllerMock extends IssueController {
-
+    setReloadIssuesHandler(reloadSignal: SignalHandler) {
+      // Not yet implemented
+    }
     getIssues(page: number): Issue[] {
         return page === 0 ? expectedIssues : null;
     }
