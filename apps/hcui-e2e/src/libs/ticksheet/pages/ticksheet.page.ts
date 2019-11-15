@@ -8,7 +8,7 @@ export class TicksheetPage {
   menuButton = browser.element(by.id('verticalMenuOpen'));
 
   drawingSelectBox = browser.element(by.id('drawingSelect'));
-  drawingSelectInputBox = this.drawingSelectBox.element(by.css('div[class^="ng-select-container"]')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.css('input[type="text"]'));
+  drawingSelectInputBox = this.drawingSelectBox.element(by.css('div[class^="ng-select-container"]')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-value"]'));
   drawingDropDown = browser.element(by.className('ng-arrow-wrapper'));
   manageDrawingsListOptionWhenNoDrawings = browser.element(by.css('[data-test="manage-drawings-option"]'));
   manageDrawingsListOptionWhenDrawingsListNotEmpty = browser.element(by.css('[data-test="manage-physical-drawings-option"]'));

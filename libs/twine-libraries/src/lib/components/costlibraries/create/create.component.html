@@ -39,7 +39,8 @@
           [maxLength]="consts.maxLengths.costLibraryName + 1"
           [isCssTextInput]="true"
           (initialized)="nameEditor.autoFocus(false)"
-          [restoreFocusOnError]="false">
+          [restoreFocusOnError]="false"
+          [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
 
@@ -111,7 +112,7 @@
         </div>
       </div>
 
-      // Cost Library Name field       
+      // Cost Library Name field
       <div class="flexRowStatic cost-library-name-row">
         <text-input
           [id]="'name'" #nameEditor
@@ -125,7 +126,7 @@
           (initialized)="nameEditor.autoFocus(false)">
         </text-input>
       </div>
-      
+
       <div class="row w-100 mt-3 ml-0 mr-0">
         <div class="col-md border form-view">
           <div id="form-view-radio-button" class="row float-right">
