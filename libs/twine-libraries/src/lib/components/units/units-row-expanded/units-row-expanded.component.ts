@@ -11,9 +11,9 @@ export class UnitsRowExpandedComponent implements OnInit, OnChanges {
   @Input('unit') unit: EditingUnitRow;
   @Input('isDisabled') isDisabled: boolean;
 
-  @Input('unitSystemId') unitSystemId:string
+  @Input('unitSystemId') unitSystemId: string
 
-  @Input('unitTypeId') unitTypeId:string
+  @Input('unitTypeId') unitTypeId: string
 
   @Input('noneUnitSystemId') noneUnitSystemId: string;
 
@@ -38,11 +38,13 @@ export class UnitsRowExpandedComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.unitTypeId.currentValue !== changes.unitTypeId.previousValue) {
-      this.loadUnitsByUnitType()
-    }
-    else if (changes.unitSystemId.currentValue !== changes.unitSystemId.previousValue) {
-      this.loadUnitsByUnitSystemAndUnitType()
+    if (changes.unitTypeId && changes.unitSystemId) {
+      if (changes.unitTypeId.currentValue !== changes.unitTypeId.previousValue) {
+        this.loadUnitsByUnitType()
+      }
+      else if (changes.unitSystemId.currentValue !== changes.unitSystemId.previousValue) {
+        this.loadUnitsByUnitSystemAndUnitType()
+      }
     }
   }
 
