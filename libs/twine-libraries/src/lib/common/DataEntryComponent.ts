@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
 //import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
-import { DataEntryLogic } from "./DataEntryLogic";
+import { DataEntryLogic, DummyUnit } from "./DataEntryLogic";
 import { DataEntryMode } from "./DataEntryLogic";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { nameof } from "../utils/nameof"; 
@@ -10,7 +10,7 @@ import { nameof } from "../utils/nameof";
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 //import { FieldValueRec } from 'app/estimating/spreadsheet/view/ViewUtils'
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-
+3
 @Component({
     selector: "data-entry",
     templateUrl: "./DataEntryComponent.html",
@@ -126,9 +126,4 @@ export class DataEntryComponent implements OnInit, OnChanges {
         
         return units;
     }
-}
-
-export class DummyUnit {
-    id: string;
-    name: string;
 }
