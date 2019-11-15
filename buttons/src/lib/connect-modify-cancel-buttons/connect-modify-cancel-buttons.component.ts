@@ -39,7 +39,9 @@ export class ConnectModifyCancelButtonsComponent implements OnInit {
    * Secondary bound method
    */
   secondaryBoundMethod() {
-    window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
+    window[this.boundObjectName][this.boundMethodNameSecondaryButton](
+      this.parsedValue
+    );
   }
 
   /**
