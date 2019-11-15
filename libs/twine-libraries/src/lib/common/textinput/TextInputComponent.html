@@ -12,8 +12,9 @@
            (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (click)="onFocus()" (focus)="onFocus()" (focusout)="onFocusOut()" autocomplete="off"
            [style.background-color]="liveBackgroundColor"
            [style.color]="liveColor"/>
-    <div *ngIf="rightIcon" (click)="clickRightIcon()" style="cursor: pointer;" class="svg-size">
-        <mat-icon inline="true" [svgIcon]="rightIconIsMaterial ? null : rightIcon" [ngClass]="(isCssMedium)?'svg-size-medium':''" attr.aria-label="Icon">{{rightIconIsMaterial ? rightIcon : ''}}</mat-icon>
+    <div *ngIf="rightIcon" (click)="clickRightIcon()" [style.cursor]="!disabled? 'pointer' : ''">
+        <mat-icon *ngIf="!rightIconIsMaterial" inline="true" [svgIcon]="rightIcon" [ngClass]="(isCssMedium)?'svg-size-medium':'svg-size'" attr.aria-label="Icon"></mat-icon>
+        <div *ngIf="rightIconIsMaterial" [style.font-size]="iconSize" class="centerVertical"><i [ngClass]="'ticons ticons-' + rightIcon"></i></div>
     </div>
 </div>
 <text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error" [textInput]="textInput"></text-input-error>

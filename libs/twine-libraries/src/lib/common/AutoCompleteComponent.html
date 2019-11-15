@@ -1,8 +1,8 @@
 <!-- Relative position is REQUIRED to position and scroll the dropdown -->
-<div style="width:100%; position: relative">
+<div style="width:100%; position: relative" [style.height]="height">
     <text-input [id]="id" [textInput]="textInput" [maxLength]="maxLength" [isCssMedium]="overrideCss" [placeHolder]="placeHolder" [title]="title" [disabled]="disabled"
-                [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon" [rightIconIsMaterial]="rightIconIsMaterial"
-                [includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel"
+                [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon" [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize"
+                [includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel" [isCssNoBorder]="isCssNoBorder"
                 (rightIconClick)="onRightIcon()" (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (focus)="onFocus($event)" (focusout)="onFocusOut($event)">
     </text-input>
     <!-- Component sets width. Default hidden to avoid popping up on other auto-completes -->

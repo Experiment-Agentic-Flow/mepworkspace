@@ -5,7 +5,7 @@
         class="dropdown-toggle bs-combo" [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
         [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
         [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled"
-        (click)="onClick()" (focus)="onFocus()" >
+        (click)="onClick()" (focus)="onFocus()">
         <div class="centerVertical">
             <!-- Left icon if given -->
             <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass"></mat-icon>

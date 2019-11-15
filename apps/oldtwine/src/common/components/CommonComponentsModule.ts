@@ -7,7 +7,6 @@ import { RouterModule } from "@angular/router"
 
 import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 
-import { AutoCompleteComponent } from "./AutoCompleteComponent"
 import { BannerComponent } from "../../common/banner/BannerComponent"
 import { BaseComboComponent } from "./BaseComboComponent"
 import { TwineLocComponent } from "./TwineLocComponent"
@@ -23,14 +22,12 @@ import { SortingColumnHeaderComponent } from './SortingColumnHeaderComponent'
         TwineCommonModule
     ],
     declarations: [
-        AutoCompleteComponent,
         BannerComponent,
         BaseComboComponent,
         SortingColumnHeaderComponent,
         TwineLocComponent
     ],
     exports: [
-        AutoCompleteComponent,
         BannerComponent,
         BaseComboComponent,
         SortingColumnHeaderComponent,
