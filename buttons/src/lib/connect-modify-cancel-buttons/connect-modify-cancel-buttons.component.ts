@@ -4,8 +4,6 @@
 
 import { Component, OnInit, Input } from '@angular/core';
 
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-
 @Component({
   selector: 'app-connect-modify-cancel-buttons',
   templateUrl: './connect-modify-cancel-buttons.component.html',
@@ -26,11 +24,7 @@ export class ConnectModifyCancelButtonsComponent implements OnInit {
 
   constructor() { }
 
-  ngOnInit() {
-    this.primaryButtonTextName = 'Connect';
-    this.secondaryButtonTextName = 'Modify';
-    this.ternaryButtonTextName = 'Cancel';
-  }
+  ngOnInit() {}
 
   /**
    * Primary bound method
