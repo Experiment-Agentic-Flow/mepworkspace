@@ -43,7 +43,7 @@
         <text-input #textConvertFrom [id]="'textConvertFrom' + unit?.unit?.id" [textInput]="unit?.sourceValueLogic"
           [isCssMedium]="true" bind-placeHolder="'Specify conversion value...'"
           (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit.isDefault"
-          [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)">
+          [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
       <div class="col">
@@ -61,7 +61,7 @@
         <text-input #textConvertTo [id]="'textConvertTo' + unit?.unit?.id" [textInput]="unit?.targetValueLogic"
           [isCssMedium]="true" bind-placeHolder="'Specify conversion value...'"
           (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit.isDefault"
-          [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)">
+          [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
       <div class="col">

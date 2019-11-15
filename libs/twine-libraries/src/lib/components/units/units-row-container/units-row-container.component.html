@@ -11,7 +11,7 @@
           bind-placeHolder="'Specify Unit...'"
           i18n-bind-placeHolder="Placeholder for Unit@@UnitsRowContainerComponent_UnitPlaceholder" [isCssMedium]="true"
           (editingComplete)="saveChanges()" [title]="toolTipUnitName" [maxLength]="consts.maxLengths.unit + 1"
-          [disabled]="isDisabled || units?.unit.isDefault" [restoreFocusOnError]="false">
+          [disabled]="isDisabled || units?.unit.isDefault" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
       <div class="col-4 pl-2">
@@ -19,7 +19,7 @@
           bind-placeHolder="'Separate Multiple aliases with commas...'"
           i18n-bind-placeHolder="Placeholder for aliases@@UnitsRowContainerComponent_AliasesPlaceholder"
           [isCssMedium]="true" [title]="toolTipAliasName" [disabled]="isDisabled" (editingComplete)="saveChanges()"
-          [restoreFocusOnError]="false">
+          [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
       <div class="col-2 pl-2">
@@ -27,7 +27,7 @@
           bind-placeHolder="'Specify name...'"
           i18n-bind-placeHolder="Placeholder for name@@UnitsRowContainerComponent_NamePlaceholder" [isCssMedium]="true"
           [title]="toolTipName" (editingComplete)="saveChanges()" [maxLength]="consts.maxLengths.name + 1"
-          [disabled]="isDisabled" [restoreFocusOnError]="false">
+          [disabled]="isDisabled" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
       <div class="col-2 pl-2">

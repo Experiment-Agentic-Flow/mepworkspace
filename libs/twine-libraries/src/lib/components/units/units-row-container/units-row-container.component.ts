@@ -298,7 +298,7 @@ export class UnitsRowContainerComponent implements OnInit {
         return false;
       }
 
-      const res = alias.isAlphaNumericWithNoSpaceUnit();
+      const res = alias.isAlphaNumericWithSpace1();
       if (res) {
         this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecialAlias';
 
