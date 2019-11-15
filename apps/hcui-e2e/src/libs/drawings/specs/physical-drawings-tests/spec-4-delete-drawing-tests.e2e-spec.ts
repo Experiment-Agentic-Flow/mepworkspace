@@ -43,7 +43,7 @@ describe('Delete physical drawing tests', () => {
     await manageDrawingListPage.deleteDrawing(0);
     await manageDrawingListPage.clickSaveButton();
     const drawingsInDropDownList = await ticksheetPage.getAllPhysicalDrawingsInDropDownList();
-    expect(drawingsInDropDownList).toEqual(['No drawing','TestDrawing2']);
+    expect(drawingsInDropDownList).toEqual(['TestDrawing2','No drawing']);
     await ticksheetPage.clickDrawingDropDown();
   })
 
@@ -74,7 +74,7 @@ describe('Delete physical drawing tests', () => {
   it('Test05 - ensure that drawing with the same name as deleted drawing can be created', async () => {  
     await addPhysicalDrawings('TestDrawing1','TestDrawing2');
     const drawingsInDropDownList = await ticksheetPage.getAllPhysicalDrawingsInDropDownList();
-    expect(drawingsInDropDownList).toEqual(['No drawing','TestDrawing1','TestDrawing2']);
+    expect(drawingsInDropDownList).toEqual(['TestDrawing1','TestDrawing2','No drawing']);
   })
 })
 
