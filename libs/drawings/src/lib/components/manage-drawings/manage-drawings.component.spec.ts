@@ -301,12 +301,39 @@ describe('ManageDrawingComponent', () => {
     expect(event.isValid).toEqual(false);
   });
 
+  it('should trim white space from front and end of value on row updating', () => {
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const subject = fixture.componentInstance;
+    const event = {
+      isValid: true,
+      oldData: null,
+      newData: { name: '    test     ' },
+      key: 'id-1',
+      element: {
+        querySelector: () => { }
+      }
+    }
+
+    // Act
+    subject.onRowUpdating(event);
+
+    // Asssert
+    expect(event.newData.name).toEqual('test');
+  });
+
   it('should create a unique drawing name when Add button is clicked', async () => {
     const stateService: StateService = TestBed.get(StateService);
 
     stateService.physicalDrawings$ = of([
-      { id: 'id-1', name: 'New Drawing', code: 'code-1' },
-      { id: 'id-3', name: 'New Drawing 2', code: 'code-2' }
+      { id: 'id-1', name: 'New drawing', code: 'code-1' },
+      { id: 'id-3', name: 'New drawing 2', code: 'code-2' }
     ]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(false);
@@ -321,7 +348,7 @@ describe('ManageDrawingComponent', () => {
 
     let emits: PhysicalDrawing;
     component.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => emits = pd[2]);
-    expect(emits.name).toEqual('New Drawing 3');
+    expect(emits.name).toEqual('New drawing 3');
   });
 
   it('should delete the given grid row when delete button is clicked on drawing w/o takeoff', async () => {

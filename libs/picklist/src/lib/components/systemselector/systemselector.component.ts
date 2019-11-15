@@ -26,7 +26,7 @@ export class SystemselectorComponent implements OnInit {
   popupVisible = false;
   newSystem: any;
   uoms: string[];
-  translationSystems: { saveSystem: any; };
+  translationSystems: { saveSystem: any, selectSystem: any, createSystem: any };
 
   submitButtonOptions: any = {
     type: 'default',
