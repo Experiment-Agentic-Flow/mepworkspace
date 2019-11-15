@@ -13,8 +13,8 @@
           <!-- Title -->
           <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
           <!-- Action buttons -->
-          <primary-button class="section-action" [ngClass]="hasUnitError?'disableClickEvent':'enableClickEvent'"
-            charIcon="+" [rightIcon]="false" text="ADD" height="2.5em"
+          <primary-button class="section-action"
+            charIcon="+" [rightIcon]="false" text="ADD" height="2.5em" [disabled]="snackBarIsOpen || hasUnitError"
             i18n-buttonText="ADD ITEM@@UnitsComponent_Lables_AddItem" id="add-item" (onButton)="addUnit()">
           </primary-button>
         </section-header>
