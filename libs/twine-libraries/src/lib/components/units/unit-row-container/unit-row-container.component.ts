@@ -2,7 +2,7 @@ import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angu
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DropdownItem, BsBaseItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
-import { EditingUnitRow } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
+import { EditingUnitRow, UnitOfMeasureToFrom, UnitVM } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
 import { UnitsFacade } from '@hcworkspace/twine-persist';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
@@ -12,6 +12,7 @@ import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal
 import { Key } from 'wijmo/wijmo';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { BsComboBoxComponent } from '../../../common/BsComboBoxComponent';
+import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -26,21 +27,27 @@ export const UnitComponentConsts = {
 };
 
 @Component({
-  selector: 'hcworkspace-units-row-container',
-  templateUrl: './units-row-container.component.html',
-  styleUrls: ['./units-row-container.component.scss']
+  selector: 'hcworkspace-unit-row-container',
+  templateUrl: './unit-row-container.component.html',
+  styleUrls: ['./unit-row-container.component.scss']
 })
-export class UnitsRowContainerComponent implements OnInit {
-  @Input('units') set setUnits(value: EditingUnitRow) {
+export class UnitRowContainerComponent implements OnInit {
+  @Input('unit') set setUnits(value: EditingUnitRow) {
     if (value) {
-      this.units = value;
-      this.units.saveChanges = this.saveChanges.bind(this);
-      this.units.validateUnitBlur = this.validateUnitBlur.bind(this);
-      this.units.validateAliasesBlur = this.validateAliasesBlur.bind(this);
+      this.unit = value;
+      this.unit.saveChanges = this.saveChanges.bind(this);
+      this.unit.validateUnitBlur = this.validateUnitBlur.bind(this);
+      this.unit.validateAliasesBlur = this.validateAliasesBlur.bind(this);
       this.loadLocalUnitSystems();
+      this.loadDefaultTargetUnits();
     }
   }
-  @Input() allUnits: EditingUnitRow[];
+  @Input('allUnits') set setAllUnits(value: EditingUnitRow[]) {
+    if (value) {
+      this.allUnits = value;
+      this.loadDefaultTargetUnits();
+    }
+  }
   @Input('unitTypes') set setUnitTypes(values: UnitTypeVM[]) {
     if (values) {
       this.unitTypes = values;
@@ -80,21 +87,22 @@ export class UnitsRowContainerComponent implements OnInit {
   }
   @Input('divUnitRow') set setDivUnitRow(value: HTMLElement) {
     if (value) {
-      this.units.divUnitRow = value;
+      this.unit.divUnitRow = value;
     }
   }
 
   @ViewChild('textUnit', { static: false })
   set setTextCode(value: TextInputComponent) {
-    if (this.units) {
-      this.units.unitInput = value;
+    if (this.unit) {
+      this.unit.unitInput = value;
     }
   }
 
   @ViewChild('unitDeleteConfirmModal', { static: true }) unitDeleteConfirmModal: BsConfirmModalComponent;
   @Output() onNewRowDelete: EventEmitter<EditingUnitRow> = new EventEmitter();
 
-  units: EditingUnitRow;
+  unit: EditingUnitRow;
+  allUnits: EditingUnitRow[];
   unitTypes: UnitTypeVM[];
   unitSystems: UnitSystemVM[];
   moreItems: DropdownItem[] = [];
@@ -103,6 +111,8 @@ export class UnitsRowContainerComponent implements OnInit {
   noneUnitSystemId: string;
   localUnitSystems: BsBaseItem[] = [];
   localUnitTypes: BsBaseItem[] = [];
+  defaultConversionUnits: UnitVM[];
+  targetUnits: UnitVM[];
 
   constructor(private unitsFacade: UnitsFacade,
     private readonly _snackbarService: SnackbarService) { }
@@ -112,22 +122,22 @@ export class UnitsRowContainerComponent implements OnInit {
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
 
-    this.units.unitLogic.validateKey = () => this.validateUnitKey();
-    this.units.unitLogic.validateBlur = () => this.validateUnitBlur();
+    this.unit.unitLogic.validateKey = () => this.validateUnitKey();
+    this.unit.unitLogic.validateBlur = () => this.validateUnitBlur();
 
-    this.units.nameLogic.validateKey = () => this.validateNameKey();
-    this.units.nameLogic.validateBlur = () => this.validateNameBlur();
+    this.unit.nameLogic.validateKey = () => this.validateNameKey();
+    this.unit.nameLogic.validateBlur = () => this.validateNameBlur();
 
-    this.units.aliasesLogic.validateKey = () => this.validateAliasesKey();
-    this.units.aliasesLogic.validateBlur = () => this.validateAliasesBlur();
+    this.unit.aliasesLogic.validateKey = () => this.validateAliasesKey();
+    this.unit.aliasesLogic.validateBlur = () => this.validateAliasesBlur();
   }
 
   toggleExpandUnit() {
-    this.units.isExpanded = !this.units.isExpanded;
+    this.unit.isExpanded = !this.unit.isExpanded;
 
-    if (this.units.isExpanded) {
+    if (this.unit.isExpanded) {
       setTimeout(() => {
-        let divUnitRow = this.units.divUnitRow;
+        let divUnitRow = this.unit.divUnitRow;
         if (divUnitRow) {
           divUnitRow.scrollIntoView();
         }
@@ -136,15 +146,15 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   get toolTipUnitName() {
-    return this.units.unitLogic.hasValue ? this.units.unitLogic.value : '';
+    return this.unit.unitLogic.hasValue ? this.unit.unitLogic.value : '';
   }
 
   get toolTipAliasName() {
-    return this.units.aliasesLogic.hasValue ? this.units.aliasesLogic.value : '';
+    return this.unit.aliasesLogic.hasValue ? this.unit.aliasesLogic.value : '';
   }
 
   get toolTipName() {
-    return this.units.nameLogic.hasValue ? this.units.nameLogic.value : '';
+    return this.unit.nameLogic.hasValue ? this.unit.nameLogic.value : '';
   }
 
   onKeyupExpandOrCollapse(event: KeyboardEvent) {
@@ -154,12 +164,12 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   saveChanges() {
-    if (!this.isDisabled && !this.units.unitHasError) {
-      if (this.units.isNewUnit) {
-        this.units.isCreateSave = true;
-        this.unitsFacade.createUnit(this.units.toUnitVM().toDto());
+    if (!this.isDisabled && !this.unit.unitHasError) {
+      if (this.unit.isNewUnit) {
+        this.unit.isCreateSave = true;
+        this.unitsFacade.createUnit(this.unit.toUnitVM().toDto());
       } else {
-        this.applyChanges(this.units);
+        this.applyChanges(this.unit);
       }
     }
   }
@@ -191,16 +201,14 @@ export class UnitsRowContainerComponent implements OnInit {
       patch.replace('defaultConversionUnitID', unit.defaultConversionUnitID);
     }
 
-    if (unit.sourceValueLogic.hasChanges) {
-      patch.replace('sourcevalue', unit.sourceValue);
-    }
+    let utf = new UnitOfMeasureToFrom();
+    utf.fromFactor = unit.sourceValueLogic.floatingPointValue;
+    utf.toFactor = unit.targetValueLogic.floatingPointValue;
+    utf.toCode = this.allUnits.find(u => u.unit.id == unit.targetUnitID).unit.unit;
+    let definition = utf.toDefinition();
 
-    if (unit.targetValueLogic.hasChanges) {
-      patch.replace('targetvalue', unit.targetValue);
-    }
-
-    if (unit.targetUnitID !== unit.unit.targetUnitID) {
-      patch.replace('targetUnitID', unit.targetUnitID);
+    if (definition !== unit.unit.definition) {
+      patch.replace('definition', definition);
     }
 
     if (patch.items.length > 0) {
@@ -209,7 +217,7 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   get getColor() {
-    if (this.units.isNewUnit) {
+    if (this.unit.isNewUnit) {
       return 'rgb(207, 225, 238)';
     } else {
       return '';
@@ -217,7 +225,7 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   get borderBottom() {
-    if (this.units.isNewUnit) {
+    if (this.unit.isNewUnit) {
       return 'none';
     } else {
       return null;
@@ -225,24 +233,24 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateUnitKey(): boolean {
-    if (this.units.unitLogic.value.length > this.consts.maxLengths.unit) {
-      this.units.unitLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.units.unitLogic.errorArgs = { maxLength: this.consts.maxLengths.unit };
+    if (this.unit.unitLogic.value.length > this.consts.maxLengths.unit) {
+      this.unit.unitLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.unit.unitLogic.errorArgs = { maxLength: this.consts.maxLengths.unit };
       return false;
     }
 
-    if (this.units.unitLogic.value.startsWithNonNumber()) {
-      this.units.unitLogic.errorCode = 'FieldDataError_UnitMustBeginWithNonNumber';
+    if (this.unit.unitLogic.value.startsWithNonNumber()) {
+      this.unit.unitLogic.errorCode = 'FieldDataError_UnitMustBeginWithNonNumber';
       return false;
     }
 
-    const res = this.units.unitLogic.value.isAlphaNumericWithSpace1();
+    const res = this.unit.unitLogic.value.isAlphaNumericWithSpace1();
     if (res) {
-      this.units.unitLogic.errorCode = 'FieldDataError_FieldMustBeSpecialUnit';
+      this.unit.unitLogic.errorCode = 'FieldDataError_FieldMustBeSpecialUnit';
       return false;
     }
 
-    this.units.unitLogic.errorCode = '';
+    this.unit.unitLogic.errorCode = '';
     return true;
   }
 
@@ -251,30 +259,28 @@ export class UnitsRowContainerComponent implements OnInit {
       return false;
     }
 
-    this.units.unitLogic.setValueDirect(this.units.unitText);
+    this.unit.unitLogic.setValueDirect(this.unit.unitText);
 
-    if (this.units.unitLogic.dirty && !this.units.unitLogic.hasError) {
-      this.units.sourceUnitLogic.setValueDirect(this.units.unitLogic.value);
+    if (this.unit.unitLogic.dirty && !this.unit.unitLogic.hasError) {
+      this.unit.sourceUnitLogic.setValueDirect(this.unit.unitLogic.value);
     }
 
-    if (!this.units.unitLogic.hasValue) {
-      this.units.unitLogic.setValueDirect(this.units.unitLogic.value != null ? this.units.unitLogic.value.trim() : '');
-      this.units.unitLogic.errorCode = 'FieldDataError_FieldIsRequired';
+    if (!this.unit.unitLogic.hasValue) {
+      this.unit.unitLogic.setValueDirect(this.unit.unitLogic.value != null ? this.unit.unitLogic.value.trim() : '');
+      this.unit.unitLogic.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
 
-    if (this.units.unitLogic.value.length > 0 && this.units.unitLogic.value.length < this.consts.minLengths.unit) {
-      this.units.unitLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.units.unitLogic.errorArgs = { minLength: this.consts.minLengths.unit };
+    if (this.unit.unitLogic.value.length > 0 && this.unit.unitLogic.value.length < this.consts.minLengths.unit) {
+      this.unit.unitLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.unit.unitLogic.errorArgs = { minLength: this.consts.minLengths.unit };
       return false;
     }
 
     if (
-      this.allUnits.any(
-        i => !i.unit.isDeleted && i.unit.id !== this.units.unit.id && i.unitText === this.units.unitText
-      )
+      this.allUnits.any(i => !i.unit.isDeleted && i.unit.id !== this.unit.unit.id && i.unitText === this.unit.unitText)
     ) {
-      this.units.unitLogic.errorCode = 'FieldDataError_UnitAlreadyExists';
+      this.unit.unitLogic.errorCode = 'FieldDataError_UnitAlreadyExists';
       return false;
     }
 
@@ -292,24 +298,24 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   validateAliasesKey(): boolean {
-    const aliasesLogicList = this.units.aliasesLogic.value.split(',');
+    const aliasesLogicList = this.unit.aliasesLogic.value.split(',');
     for (let index = 0; index < aliasesLogicList.length; index++) {
       const alias = aliasesLogicList[index];
 
       if (alias.startsWithNonNumber()) {
-        this.units.aliasesLogic.errorCode = 'FieldDataError_MustBeginWithNonNumberAlias';
+        this.unit.aliasesLogic.errorCode = 'FieldDataError_MustBeginWithNonNumberAlias';
         return false;
       }
 
       const res = alias.isAlphaNumericWithSpace1();
       if (res) {
-        this.units.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecialAlias';
+        this.unit.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecialAlias';
 
         return false;
       }
     }
 
-    this.units.aliasesLogic.errorCode = '';
+    this.unit.aliasesLogic.errorCode = '';
     return true;
   }
 
@@ -319,11 +325,11 @@ export class UnitsRowContainerComponent implements OnInit {
     }
 
     let units = this.allUnits.filter(
-      i => i.unit.id !== this.units.unit.id && EditingUnitRow.splitAlias(this.units.aliases).indexOf(i.unitText) > -1
+      i => i.unit.id !== this.unit.unit.id && EditingUnitRow.splitAlias(this.unit.aliases).indexOf(i.unitText) > -1
     );
     if (units && units.length > 0) {
-      this.units.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
-      this.units.aliasesLogic.errorArgs = {
+      this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
+      this.unit.aliasesLogic.errorArgs = {
         assetType: EditingUnitRow.joinAlias(units.map(unit => unit.unitText), ', ')
       };
       return false;
@@ -333,22 +339,22 @@ export class UnitsRowContainerComponent implements OnInit {
       //if (this.units.aliasesLogic.hasChanges) {
         let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.units.aliases).filter(e => e.trim()))];
 
-        if (!this.units.aliasesLogic.hasError) {
+        if (!this.unit.aliasesLogic.hasError) {
           aliasesList = aliasesList.map(alias => {
             if (alias.length > this.consts.maxLengths.aliases) {
-              this.units.aliasesLogic.errorCode = 'FieldDataError_UnitAliasMaxCharacter';
+              this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasMaxCharacter';
             }
 
             if (
               this.allUnits.any(
                 unit =>
                   !unit.unit.isDeleted &&
-                  unit.unit.id !== this.units.unit.id &&
+                  unit.unit.id !== this.unit.unit.id &&
                   unit.aliasesLogic.hasValue &&
                   unit.aliases.split(',').indexOf(alias) > -1
               )
             ) {
-              this.units.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
+              this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
             }
 
             return alias;
@@ -357,8 +363,8 @@ export class UnitsRowContainerComponent implements OnInit {
 
         let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
 
-        if (this.units.aliasesLogic.value !== aliases) {
-          this.units.aliasesLogic.setValueDirect(aliases);
+        if (this.unit.aliasesLogic.value !== aliases) {
+          this.unit.aliasesLogic.setValueDirect(aliases);
         }
       }
      else {
@@ -368,22 +374,22 @@ export class UnitsRowContainerComponent implements OnInit {
     }
 
     // For empty space check
-    if (!this.units.aliasesLogic.hasValue && this.units.aliasesLogic.value) {
-      let value = this.units.aliasesLogic.value.trim();
-      this.units.aliasesLogic.value = value;
+    if (!this.unit.aliasesLogic.hasValue && this.unit.aliasesLogic.value) {
+      let value = this.unit.aliasesLogic.value.trim();
+      this.unit.aliasesLogic.value = value;
     }
 
     return true;
   }
 
   validateNameKey(): boolean {
-    if (this.units.nameLogic.value.length > this.consts.maxLengths.name) {
-      this.units.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.units.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.name };
+    if (this.unit.nameLogic.value.length > this.consts.maxLengths.name) {
+      this.unit.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.unit.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.name };
       return false;
     }
 
-    this.units.nameLogic.errorCode = '';
+    this.unit.nameLogic.errorCode = '';
     return true;
   }
 
@@ -392,75 +398,89 @@ export class UnitsRowContainerComponent implements OnInit {
       return false;
     }
 
-    if (this.units.nameLogic.value !== this.units.name) {
-      this.units.nameLogic.setValueDirect(this.units.name);
+    if (this.unit.nameLogic.value !== this.unit.name) {
+      this.unit.nameLogic.setValueDirect(this.unit.name);
     }
 
     return true;
   }
 
   get isDisabled(): boolean {
-    if (this.units.pendingDelete || this._snackbarService.entry != undefined) {
+    if (this.unit.pendingDelete || this._snackbarService.entry != undefined) {
       return true;
     }
 
-    if (this.units.isNewUnit) {
-      return this.units.isCreateSave;
+    if (this.unit.isNewUnit) {
+      return this.unit.isCreateSave;
     }
 
-    if (this.units.unitHasError) {
+    if (this.unit.unitHasError) {
       return false;
     }
 
     return this.allUnits.any(
-      units => !units.unit.isDeleted && units.unit.id !== this.units.unit.id && (units.isNewUnit || units.unitHasError || units.pendingDelete || units.pendingRestore)
+      unit => !unit.unit.isDeleted && unit.unit.id !== this.unit.unit.id && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore)
     );
   }
 
   get isSystemDisabled(): boolean {
-    if (this.units.unitSystemId === this.noneUnitSystemId) {
+    if (this.unit.unitSystemId === this.noneUnitSystemId) {
       return true;
     }
     return false;
   }
 
   onChangeType(unitTypeId: string) {
-    this.units.unitTypeId = unitTypeId;
-    this.units.defaultConversionUnitID = this.units.targetUnitID = undefined;
+    this.unit.unitTypeId = unitTypeId;
+    this.unit.targetUnitID = undefined;
     this.loadLocalUnitSystems();
     let localUnitSystems = this.localUnitSystems.filter(lus => lus.visible);
     if (localUnitSystems && localUnitSystems.length > 0) {
-      let lus = this.localUnitSystems.find(lus => lus.key === this.units.unitSystemId);
-      this.onChangeSystem(lus == null || !lus.visible ? localUnitSystems[0].key : this.units.unitSystemId, false);
+      let lus = this.localUnitSystems.find(lus => lus.key === this.unit.unitSystemId);
+      this.onChangeSystem(lus == null || !lus.visible ? localUnitSystems[0].key : this.unit.unitSystemId, false);
     }
 
-    this.saveChanges();
+    setTimeout(() => {
+      this.loadDefaultTargetUnits();
+
+      setTimeout(() => {
+        this.unit.defaultConversionUnitID = this.defaultConversionUnits[0].id;
+        this.unit.targetUnitID = this.targetUnits[0].id;
+        this.saveChanges();
+      }, 0);
+    }, 0);
   }
 
   onChangeSystem(unitSystemId: string, saveChanges: boolean = true) {
-    this.units.unitSystemId = unitSystemId;
-    this.units.defaultConversionUnitID = undefined;
+    this.unit.unitSystemId = unitSystemId;
+    this.unit.defaultConversionUnitID = undefined;
 
     if (saveChanges) {
-      this.saveChanges();
+      setTimeout(() => {
+        this.loadDefaultConversionUnits();
+        setTimeout(() => {
+          this.unit.defaultConversionUnitID = this.defaultConversionUnits[0].id;
+          this.saveChanges();
+        }, 0);
+      }, 0);
     }
   }
 
   onMoreMenuItem(key: string) {
     if (key === MoreKeys.Delete) {
-      if (this.units.isNewUnit) {
-        this.onNewRowDelete.emit(this.units);
+      if (this.unit.isNewUnit) {
+        this.onNewRowDelete.emit(this.unit);
       } else {
         if (
           this.allUnits.any(
             u =>
-              (u.unit.targetUnitID === this.units.unit.id || u.unit.defaultConversionUnitID === this.units.unit.id) &&
+              (u.targetUnitID === this.unit.unit.id || u.unit.defaultConversionUnitID === this.unit.unit.id) &&
               !u.unit.isDeleted &&
-              u.unit.id != this.units.unit.id
+              u.unit.id != this.unit.unit.id
           )
         ) {
-          if (this.units.showCantDeleteModal) {
-            this.units.showCantDeleteModal();
+          if (this.unit.showCantDeleteModal) {
+            this.unit.showCantDeleteModal();
           }
         } else {
           this.units.pendingDelete = true;
@@ -471,21 +491,21 @@ export class UnitsRowContainerComponent implements OnInit {
   }
 
   deleteUnit() {
-    this.unitsFacade.deleteUnit(this.units.unit.id);
+    this.unitsFacade.deleteUnit(this.unit.unit.id);
   }
 
   loadLocalUnitSystems() {
     if (
-      this.units &&
+      this.unit &&
       this.noneUnitSystemId &&
-      this.units.unitTypeId &&
+      this.unit.unitTypeId &&
       this.unitTypes &&
       this.unitTypes.length > 0 &&
       this.localUnitSystems &&
       this.localUnitSystems.length > 0
     ) {
       let noneUnitTypes: string[] = ['count', 'money', 'time'];
-      let unitType: UnitTypeVM = this.unitTypes.find(ut => ut.id === this.units.unitTypeId);
+      let unitType: UnitTypeVM = this.unitTypes.find(ut => ut.id === this.unit.unitTypeId);
 
       if (unitType) {
         let isNoneUnitType = noneUnitTypes.indexOf(unitType.typeName.toLocaleLowerCase()) > -1;
@@ -493,6 +513,23 @@ export class UnitsRowContainerComponent implements OnInit {
           item.visible = isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId;
         });
       }
+    }
+  }
+
+  loadDefaultConversionUnits() {
+    if (this.unit.unitSystemId !== this.noneUnitSystemId) {
+      this.defaultConversionUnits = this.targetUnits.filter(au => au.unitSystemId !== this.unit.unitSystemId);
+    } else {
+      this.defaultConversionUnits = [];
+    }
+  }
+
+  loadDefaultTargetUnits() {
+    if (this.allUnits && this.allUnits.length > 0 && this.unit) {
+      this.targetUnits = this.allUnits
+        .filter(au => au.unit.id !== this.unit.unit.id && au.unitTypeId === this.unit.unitTypeId)
+        .map(u => u.unit);
+      this.loadDefaultConversionUnits();
     }
   }
 
