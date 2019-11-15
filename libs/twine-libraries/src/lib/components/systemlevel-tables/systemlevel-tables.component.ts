@@ -223,8 +223,6 @@ export class SystemlevelTablesComponent implements OnInit {
           if (selectionSubscription) {
             selectionSubscription.unsubscribe();
           }
-
-          this.systemWbsesFacade.clearSelectedWbsTypes();
         });
       }
     }

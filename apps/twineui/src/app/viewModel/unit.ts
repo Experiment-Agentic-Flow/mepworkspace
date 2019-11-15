@@ -2,6 +2,7 @@ import { UnitDto } from '../dto/unit-dto';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 import { Pipe, PipeTransform } from '@angular/core';
+import { BsComboBoxComponent } from 'libs/twine-libraries/src/lib/common/BsComboBoxComponent';
 
 export class UnitVM {
   id: string;
@@ -75,6 +76,10 @@ export class EditingUnitRow {
   isExpanded: boolean = false;
   isRowSelected: boolean;
   sourceUnitLogic: TextInputLogic = new TextInputLogic();
+  isCreateSave: boolean = false;
+  lastFocusElement: HTMLElement;
+  pendingDelete: boolean = false;
+  pendingRestore: boolean = false;
   saveChanges: () => void;
   validateUnitBlur: () => boolean;
   validateAliasesBlur: () => boolean;
