@@ -1,32 +1,62 @@
-import { LoginPage } from "../../../../../apps/twineui-e2e/src/pageObjects/loginPage";
+import { LoginPage } from "../../../src/pageObjects/loginPage";
 import { TwineNavigationHelperUtil } from "../../commonUtils/twine-navigation-helper.util";
-import { CreateCostLibraryPage } from "../../createCostLibrary/pages/create-cost-library.page";
 import { CostLibraryPage } from "../../costLibrary/pages/cost-library.page";
 import { LibrariesPage } from "../pages/libraries.page";
-import { createNewCostLibrary } from "../../createCostLibrary/utils/create-cost-library-helper.util";
+import { CreateNewCostLibraryUtil } from "../../createCostLibrary/utils/create-cost-library-helper.util";
+import { RetryHelper } from '../../../../../common_e2e_files/utils/retryHelper.util';
 
 describe('Grouped Priced Items - Select group box Tests', () => {
+
   const logInpage = new LoginPage();
   const twineNavigationHelperUtil = new TwineNavigationHelperUtil();
   const librariesPage = new LibrariesPage();
-  const createCostLibraryPage = new CreateCostLibraryPage();
   const costLibrarypage = new CostLibraryPage();
+  const createNewCostLibraryUtil = new CreateNewCostLibraryUtil();
+  const retryHelper = new RetryHelper();
 
-    beforeAll(async (done) => {
+    beforeAll(async () => {
+
         await twineNavigationHelperUtil.navigateToLogInUrl();
+
         await logInpage.login('qa.solihull@gmail.com', 'QASolihull123!');
+
+        //await twineNavigationHelperUtil.navigateToURLAndLogon('qa.solihull@gmail.com', 'QASolihull123!');
+
         await librariesPage.deleteAllCostLibraries();
-        done();
-    })
+        
+    });
 
-    afterAll(async (done) => {
-        done();
-    })
+    afterAll(async () => {
 
-    fit('Test 1 - ensure that group select box is displayed and enabled by default', async () => {
+    });
+
+    it('Test 1 - ensure that group select box is displayed and enabled by default', async () => {
+
+      const newCostLibraryName = 'TEST1';
+
       await librariesPage.clickAddCostLibraryButton();
-      await createNewCostLibrary('TEST1');
+
+      await createNewCostLibraryUtil.createNewCostLibrary(newCostLibraryName);
+
       await costLibrarypage.clickCostLibrariesLink();
-      expect(librariesPage.isCostLibraryCreated('TEST1')).toBeTruthy();
-    })
-})
+
+      expect(librariesPage.getTextFirstCostLibraryCardName()).toBe(newCostLibraryName);
+
+    });
+
+    let myReporter = {          
+      specDone: function(result) {
+              
+          if (result.status === 'failed') {
+
+              let specName = './sampleScripts/libraries/specs/spec1-create-cost-library-test.e2e-spec.ts';
+              let application = 'twineui-e2e'
+
+              retryHelper.retryHelperAddFailedSpecFile(specName, application);
+          };
+      },
+  };
+      
+  jasmine.getEnv().addReporter(myReporter);
+
+});
