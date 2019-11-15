@@ -1,5 +1,5 @@
 <div class="row align-items-center pl-2 pr-2 text-center" style="padding-bottom: 6px; padding-top: 9px;"
-  [style.border-left]="units?.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
+  [style.border-left]="units?.isExpanded ? '5px solid #009AD9' : '5px solid transparent'" (focusout)="onUnitsRowFocusOut($event)">
   <div (click)="toggleExpandUnit()" class="col-auto" style="width:80px;">
     <i [ngClass]="units?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
       (keyup)="onKeyupExpandOrCollapse($event)" tabindex="0" style="cursor: pointer; font-size: 24px;"></i>
