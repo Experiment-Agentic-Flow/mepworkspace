@@ -77,7 +77,7 @@ export class DataEntryLogic {
             const provider = new NameSearchProvider<DummyUnit>();
             // TODO: Finish
             let n = 1;
-            ["Feet", "Meter"].forEach(name => {
+            ["Feet", "Yards", "Miles", "Meters", "Kilometers"].forEach(name => {
                 let unit = new DummyUnit();
                 unit.name = name;
                 unit.id = "" + n;
