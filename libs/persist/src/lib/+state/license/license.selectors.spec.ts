@@ -1,10 +1,9 @@
 import { License } from '@hcworkspace/meplicense';
 import { licenseQuery } from './license.selectors';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/mepfeature';
- 
+
 describe('License Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  // const getLicenseId = it => it['id'];
   const getLicenseId = it => it['licenseId'];
 
   let storeState;
@@ -58,24 +57,29 @@ describe('License Selectors', () => {
       expect(result).toBe(ERROR_MSG);
     });
 
-    it('featureFlagData should return the feature flags for the current user if they have been acquired', () => {
-
+    it('featureFlagData should return the TruEst_MCAA_Labor feature flag for the current user if it has been acquired', () => {
       const features = new FeatureToggleData();
       features.TruEst_MCAA_Labor = true;
       storeState.license.flagsLoaded = true;
       storeState.license.featureData = features;
       const result = licenseQuery.featureFlagData(storeState);
       expect(result.TruEst_MCAA_Labor).toBe(true);
-
     });
-    
-    it('featureFlagData should return false for all feature flags if they have not yet been acquired', () => {
 
+    it('featureFlagData should return the TruEst_Schedule_Items feature flag for the current user if it has been acquired', () => {
       const features = new FeatureToggleData();
-      storeState.license.flagsLoaded =false;
+      features.TruEst_Schedule_Items = true;
+      storeState.license.flagsLoaded = true;
+      storeState.license.featureData = features;
+      const result = licenseQuery.featureFlagData(storeState);
+      expect(result.TruEst_Schedule_Items).toBe(true);
+    });
+
+    it('featureFlagData should return false for all feature flags if they have not yet been acquired', () => {
+      const features = new FeatureToggleData();
+      storeState.license.flagsLoaded = false;
       const result = licenseQuery.featureFlagData(storeState);
       expect(result).toEqual(initialFeatureData);
-
     });
   });
 });
