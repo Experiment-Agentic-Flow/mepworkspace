@@ -20,22 +20,24 @@
                 (onFocusEvent)="onFocusEvent.next()">
     </text-input>
 </div>
-<!-- TODO: restore autocomplete
 <div *ngIf="isAutoComplete" [style.width]="logic.widthInPx" class="data-ctrl">
-    <auto-complete id="{{id}}"
-                   [textInput]="logic.textInputLogic"
-                   [includeMagicLabel]="logic.includeMagicLabel"
-                   placeHolder=""
-                   [alwaysShowLabel]="logic.alwaysShowLabel"
-                   [label]="logic.label"
-                   [maxLength]="logic.maxLength + 1"
-                   [overrideCss]="true"
-                   [searchProvider]="logic.autoCompleteProvider"
-                   (suggestionSelected)="logic.onSuggestionSelected($event, id)"
-                   (suggestionEntered)="logic.onSuggestionEntered($event, id)">
-    </auto-complete>
+    <div [ngClass]="'combo-box-no-border'">
+        <auto-complete id="{{id}}"
+            [textInput]="logic.textInputLogic"
+            [disabled]="disabled"
+            [includeMagicLabel]="logic.includeMagicLabel"
+            [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
+            [alwaysShowLabel]="logic.alwaysShowLabel"
+            [label]="logic.label"
+            [maxLength]="logic.maxLength + 1"
+            overrideCss="true" isCssNoBorder="true" [height]="'37px'"
+            rightIcon="arrow_drop_down" rightIconIsMaterial="true" iconSize="24px"
+            [searchProvider]="logic.autoCompleteProvider"
+            (suggestionSelected)="logic.onSuggestionSelected($event, id)"
+            (suggestionEntered)="logic.onSuggestionEntered($event, id)">
+        </auto-complete>
+    </div>
 </div>
--->
 <div *ngIf="isComboBox" [style.width]="logic.width" class="data-ctrl">
     <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.comboBoxSelectedId}">{{logic.comboBoxText}}</span>
     <ng-container *ngIf="!useOptimize || active">
