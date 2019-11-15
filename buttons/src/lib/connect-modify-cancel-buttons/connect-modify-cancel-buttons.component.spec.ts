@@ -2,28 +2,35 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DxButtonModule } from 'devextreme-angular/ui/button';
+import { ConnectModifyCancelButtonsComponent } from './connect-modify-cancel-buttons.component';
+import { HttpClientModule } from '@angular/common/http';
+import { TranslateModule } from '@ngx-translate/core';
 
-// import { ConnectModifyCancelButtonsComponent } from './solve-modify-cancel-buttons.component';
+describe('ConnectModifyCancelButtonsComponent', () => {
+  let component: ConnectModifyCancelButtonsComponent;
+  let fixture: ComponentFixture<ConnectModifyCancelButtonsComponent>;
 
-// describe('ConnectModifyCancelButtonsComponent', () => {
-//   let component: ConnectModifyCancelButtonsComponent;
-//   let fixture: ComponentFixture<ConnectModifyCancelButtonsComponent>;
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      declarations: [ ConnectModifyCancelButtonsComponent ],
+      imports: [DxButtonModule, HttpClientModule, TranslateModule.forRoot()]
+    })
+    .compileComponents();
+  });
 
-//   beforeEach(async(() => {
-//     TestBed.configureTestingModule({
-//       declarations: [ ConnectModifyCancelButtonsComponent ]
-//     })
-//     .compileComponents();
-//   }));
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ConnectModifyCancelButtonsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-//   beforeEach(() => {
-//     fixture = TestBed.createComponent(ConnectModifyCancelButtonsComponent);
-//     component = fixture.componentInstance;
-//     fixture.detectChanges();
-//   });
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
 
-//   it('should create', () => {
-//     expect(component).toBeTruthy();
-//   });
-// });
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
