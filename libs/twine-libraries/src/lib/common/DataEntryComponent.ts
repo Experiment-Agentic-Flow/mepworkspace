@@ -111,4 +111,24 @@ export class DataEntryComponent implements OnInit, OnChanges {
     onItemClicked(event: MouseEvent) {
         event.stopPropagation();
     }*/
+
+    get dummies(): DummyUnit[] {
+        const units: DummyUnit[] = [];
+
+        let n = 1;
+        ["Feet", "Meter"].forEach(name => {
+            let unit = new DummyUnit();
+            unit.name = name;
+            unit.id = "" + n;
+            n++;
+            units.push(unit);
+        });
+        
+        return units;
+    }
+}
+
+export class DummyUnit {
+    id: string;
+    name: string;
 }
