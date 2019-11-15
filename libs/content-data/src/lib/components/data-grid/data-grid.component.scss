@@ -29,6 +29,16 @@
   margin-right: 0px;
 }
 
+::ng-deep #bdGridView .dx-datagrid tr.dx-row.dx-data-row{
+  border: none;
+  //border-color: transparent;
+}
+
+::ng-deep #bdGridView .dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+  border: 1px solid rgb(226, 226, 231);
+  border-top: none;
+}
+
 ::ng-deep #bdGridView .dx-datagrid-rowsview {
   height: 200px;
 
@@ -61,7 +71,7 @@
 
 ::ng-deep #bdGridView .dx-datagrid-rowsview {
   border: 1px solid rgb(226, 226, 231);
-  border-top: none;
+  //border-top: none;
 }
 
 ::ng-deep #bdGridView .dx-scrollable-container {

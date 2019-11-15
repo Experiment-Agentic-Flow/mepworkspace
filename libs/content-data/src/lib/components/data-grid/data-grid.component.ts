@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { LicenseFacade } from '@hcworkspace/persist';
+import { LuckinsSearchResultsViewModel } from '../../models/luckins-search-view.model';
 
 @Component({
   selector: 'mep-data-grid',
@@ -26,6 +27,7 @@ export class DataGridComponent implements OnInit {
   firstInit: boolean = true;
   searchResult: any[];
   isUkLicense = false;
+  showRowAndColumLines: boolean;
 
   constructor(
     public sanitizer: DomSanitizer,
@@ -50,6 +52,8 @@ export class DataGridComponent implements OnInit {
               this.searchResult = results;
               this.contentDataService.showGridSpinner(false);
               this.contentDataService.setIsSearchingStatus(false);
+
+              this.showRowAndColumLines = true;
             }
           }
 
@@ -122,17 +126,36 @@ export class DataGridComponent implements OnInit {
       if (event.fullName === "paging.pageIndex") {
         console.log("page: " + event.value);
 
+        let skip = 5*event.value;
+
+        if(this.checkForItemsToLoad(this.searchResult, {skip, take: 5})){
+          return;
+        }
+
+        this.showRowAndColumLines = false;
+
         this.contentDataService.showGridSpinner(true);
         this.contentDataService.setIsSearchingStatus(true);
 
         this.contentDataFacade.cancelLoadPaging();
 
-        let skip = 5*event.value;
         let params = '?';
         params += 'skip=' + skip;
         params += '&take=' + 5;
         this.contentDataFacade.loadDataSourceItems(this.searchResult, params);
       }
     }
+  }
+
+  checkForItemsToLoad(listOfItems: LuckinsSearchResultsViewModel[], params: any): boolean{
+    let isLoaded = true;
+    let itemsOnPage = listOfItems.slice(params.skip, params.skip + params.take);
+    itemsOnPage.forEach(item => {
+      if(item.catalogueNumber === null || undefined){
+        isLoaded = false;
+        return;
+      }
+    });
+    return isLoaded;
   }
 }

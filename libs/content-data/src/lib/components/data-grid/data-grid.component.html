@@ -14,11 +14,10 @@
     [columnAutoWidth]="true"
     [columns]="gridColumns$ | async"
     (onOptionChanged)="onOptionChanged($event)"
+    [showRowLines]="showRowAndColumLines"
+    [showColumnLines]="showRowAndColumLines"
   >
   <dxo-load-panel [enabled]="false"></dxo-load-panel>
-  <dxo-remote-operations
-    [paging]="true">
-  </dxo-remote-operations>
 
     <dxo-selection mode="single"></dxo-selection>
     <dxo-header-filter [visible]="true" [allowSearch]="true"> </dxo-header-filter>
