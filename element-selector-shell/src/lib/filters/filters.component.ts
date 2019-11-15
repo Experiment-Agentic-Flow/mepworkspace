@@ -54,8 +54,8 @@ export class FiltersComponent implements OnInit {
     this.filtersStore
       .pipe(select(fromESShellReducer.getFittings))
       .subscribe(data => {
-        this.filterService.translateCategories(data.fittingsList).subscribe(data1 => {
-          this.categories = data1;
+        this.filterService.translateCategories(data.fittingsList).subscribe(translatedData => {
+          this.categories = translatedData;
 
           if (this.categories && data.fitting) {
             this.currentFitting =
