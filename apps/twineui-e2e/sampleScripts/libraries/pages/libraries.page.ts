@@ -1,56 +1,72 @@
-import { browser, by, ElementFinder } from "protractor";
+import { browser, by, element } from "protractor";
 import { browserWaitUntilElementIsClickable } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
 import { CreateCostLibraryPage } from "../../createCostLibrary/pages/create-cost-library.page";
 import { async } from "q";
 import { protractor } from "protractor/built/ptor";
 
 export class LibrariesPage {
-  static timeOut = 120000;
 
-  addCostLibraryButton = browser.element(by.id('new-library-button'));
-  allCostLibraryCards = browser.element.all(by.id('cost-library-tile-view-card'));
-  allCostLibraryCardNames = browser.element.all(by.id('cost-library-card-name'));
-  moreMenusOnLibraryCard = browser.element(by.id('cost-library-more-menuSvg'));
-  allCostLibraryMoreMenuButtons = browser.element.all(by.id('cost-library-more-menuButton'));
-  deleteCostLibraryLink = browser.element(by.id('bsdropdown-noroute-item-Delete'));
-  confirmDeleteTextBox = browser.element(by.id('logic-costLibraryDeleteConfirmModal'));
-  deleteButton = browser.element(by.id('ok-costLibraryDeleteConfirmModalButton'));
+  static timeout = 120000;
 
-  async deleteAllCostLibraries() {
+  addCostLibraryButton = element(by.id('new-library-button'));
+  allCostLibraryCards = element.all(by.id('cost-library-tile-view-card'));
+  allCostLibraryCardNames = element.all(by.id('cost-library-card-name'));
+  moreMenusOnLibraryCard = element(by.id('cost-library-more-menuSvg'));
+  allCostLibraryMoreMenuButtons = element.all(by.id('cost-library-more-menuButton'));
+  deleteCostLibraryLink = element(by.id('bsdropdown-noroute-item-Delete'));
+  confirmDeleteTextBox = element(by.id('logic-costLibraryDeleteConfirmModal'));
+  deleteButton = element(by.id('ok-costLibraryDeleteConfirmModalButton'));
+  firstCostLibraryCardName = element.all(by.id('cost-library-card-name')).get(0);
+
+  public async deleteAllCostLibraries() {
+    
     const noOfLibraries = await this.allCostLibraryCards.count();
-    console.log('noOfLibraries = '+noOfLibraries)
-    for(let i = 0; i<= noOfLibraries-1; i++){
-      await this.allCostLibraryMoreMenuButtons.get(i).click();
+
+    for (let i = 0; i<= noOfLibraries-1; i++) {
+      
+      // always want to click delete for the first record not i 
+      // since the second time through the loop there might not be a second record 
+      // since you deleted the first one there may not be a second one
+      await this.allCostLibraryMoreMenuButtons.get(0).click();
+
       await this.deleteCostLibraryLink.click();
+
       await this.confirmDeleteTextBox.sendKeys('delete' + protractor.Key.ENTER);
-    }
-  }
 
-  getRequiredCostLibrary(costLibraryName: string): ElementFinder { return browser.element(by.cssContainingText('[id=cost-library-card-name]', costLibraryName)); }
+    };
 
-  async clickAddCostLibraryButton() {
+    //await browser.sleep(1000);
+
+  };
+
+  public async clickAddCostLibraryButton() {
+    
     const createCostLibrarypage = new CreateCostLibraryPage();
 
     await this.addCostLibraryButton.click();
-    await browserWaitUntilElementIsClickable(createCostLibrarypage.createButton, LibrariesPage.timeOut);
-  }
 
-  async isCostLibraryCreated(libraryName: string) {
-    const allCostLibrariesWithSameName = await this.allCostLibraryCards.filter(async (costLibraryCard) => {
-      const costLibraryName = await costLibraryCard.getText();
-      return costLibraryName === libraryName;
-    }).first();
-    if(allCostLibrariesWithSameName.length > 0){
-      return true;
-    }else{
-      return false;
-    }
-  }
+    await browserWaitUntilElementIsClickable(createCostLibrarypage.createButton, LibrariesPage.timeout);
 
-  async clickOnCostLibrary(libraryName: string) {
+  };
+
+  public async clickOnCostLibrary(libraryName: string) {
+
     await this.allCostLibraryCards.filter(async (costLibraryCard) => {
+
       const costLibraryName = await costLibraryCard.getText();
+
       return costLibraryName === libraryName;
+
     }).first().click();
-  }
-}
+
+  };
+
+  public async getTextFirstCostLibraryCardName(): Promise<string> {
+    
+    let result = await this.firstCostLibraryCardName.getText();
+
+    return result;
+    
+  };
+
+}; // end LibrariesPage
