@@ -176,12 +176,12 @@ export class WbsRowComponent {
             let parentWbs = this.wbses[level - 1];
             let parentId = parentWbs.id;
             if (parentId)
-                this.list = wbsType.wbses.filter(w => w.parent.id == parentId);
+                this.list = wbsType.wbses.filter(w => w.parent.id == parentId && this.wbsHasCompletePath(w)); 
         }
 
         if (!this.list) {
             //get all wbs items for this type
-            this.list = wbsType.wbses.filter( w =>w.wbsType &&  w.wbsType.id == wbsTypeId );
+            this.list = wbsType.wbses.filter( w =>w.wbsType &&  w.wbsType.id == wbsTypeId && this.wbsHasCompletePath(w));
         }
 
         //sort the wbs by code, then by name
@@ -525,10 +525,13 @@ export class WbsRowComponent {
           this.itemUpdateSub.unsubscribe();
     }
 
+    wbsHasCompletePath(wbs: WbsVM): boolean {
+      return this.findFirstCompletePath(wbs) != undefined;
+    }
 
     findFirstCompletePath(wbsStart: WbsVM): WbsVM[] {
         let results: WbsVM[] = [];
-    
+     
         if (this.findFirstLower(wbsStart, results)) {
             results.reverse();
             return results;
@@ -539,7 +542,6 @@ export class WbsRowComponent {
     
     private findFirstLower(wbs: WbsVM, results: WbsVM[]): boolean {
       let index = this._wbstypes.indexOf(wbs.wbsType);  
-      
       // is this the bottom?
       if (index+1 === this._wbstypes.length) {
           results.push(wbs);
