@@ -21,7 +21,7 @@
               [itemsSource]="defaultConversionUnits"
               [selectedValue]="defaultConversionUnits?.length > 0 ? unit?.defaultConversionUnitID : undefined"
               [textPath]="'unit'" [keyPath]="'id'" (onItem)="onSetConversionUnit($event)" [icon]="'arrow_drop_down'"
-              [disabled]="isDisabled || unit?.unit.isDefault || unitSystemId === noneUnitSystemId">
+              [disabled]="isDisabled || unit?.unit.isDefault || unit?.unitSystemId === noneUnitSystemId">
             </bs-combo-box>
           </div>
         </div>
