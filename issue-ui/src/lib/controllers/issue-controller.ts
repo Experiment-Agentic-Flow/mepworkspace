@@ -5,7 +5,11 @@
 import { IssueDefinition } from './../models/issue-definition';
 import { Issue } from '../models/issue';
 
+export type SignalHandler = () => void;
+
 export abstract class IssueController {
+  abstract setReloadIssuesHandler(reloadSignal: SignalHandler);
+
   abstract getIssues(page: number): Issue[];
   abstract getIssueDefinitions(page: number): IssueDefinition[];
 
