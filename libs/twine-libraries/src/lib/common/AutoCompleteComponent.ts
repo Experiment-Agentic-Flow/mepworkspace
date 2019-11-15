@@ -1,8 +1,8 @@
-import { Component, Input, Output, AfterViewInit, EventEmitter, HostListener } from "@angular/core"
+import { Component, Input, Output, AfterViewInit, EventEmitter } from "@angular/core"
 import { Key } from "wijmo/wijmo"
-import { TextInputLogic } from "./TextInputLogic"
-import { BaseComboComponent } from "./BaseComboComponent"
-import { ISearchType, SuggestionSelection, SearchProvider } from "../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
+import { TextInputLogic } from "./textinput/TextInputLogic"
+import { BaseComboComponent } from "./combobox/BaseComboComponent"
+import { ISearchType, SuggestionSelection, SearchProvider } from "./autoComplete/SearchProviders"
 
 // AutoCompleteComponent auto-completes a user's input for places or names, by providing suggestions for the user to choose one from.
 // A place could be the location of a project or the address of a customer's client, and it gets suggestions from provides like Google Places DB or equivalent.
@@ -15,18 +15,20 @@ import { ISearchType, SuggestionSelection, SearchProvider } from "../../../../..
     selector: "auto-complete",
     templateUrl: "./AutoCompleteComponent.html",
     styleUrls: [
-        "./DropDownList.css",
+        "./combobox/DropDownList.css",
     ]
 })
 export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {
     @Input() textInput: TextInputLogic;
     @Input() maxLength: number;
-    //@Input() minLength: number;
+    @Input() height: string;
     @Input() searchProvider: SearchProvider;
     @Input() overrideCss: boolean = false;
     @Input() includeMagicLabel: boolean;
     @Input() label: string;
     @Input() alwaysShowLabel: boolean = false;
+    @Input() isCssNoBorder: boolean = false;
+    @Input() iconSize: string;
 
     @Output() suggestionSelected = new EventEmitter<SuggestionSelection>();
     @Output() suggestionEntered = new EventEmitter<string>();

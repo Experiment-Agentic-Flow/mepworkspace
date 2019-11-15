@@ -11,9 +11,9 @@ import { TwineCommonSimpleControlsModule } from './simple-controls/twine-common-
 import { TwineDataSourcesModule } from './data-sources/twine-data-sources.module';
 
 import { AttributeListPanelComponent, Attribute } from "./attribute-list-panel/attribute-list-panel.component";
+import { AutoCompleteComponent } from './AutoCompleteComponent';
 import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
-import { BsAutoCompleteComponent } from './BsAutoCompleteComponent';
 import { BsComboBoxComponent } from './BsComboBoxComponent';
 import { BsCheckBoxComboBoxComponent } from './BsCheckBoxComboBoxComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
@@ -72,8 +72,8 @@ import { UserAvatarComponent } from "./UserAvatarComponent";
     AttributeListPanelComponent,
     BaseComboComponent,
     BreadcrumbComponent,
-    BsAutoCompleteComponent,
     BsComboBoxComponent,
+    AutoCompleteComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
     BsSimpleModalComponent,
@@ -124,7 +124,7 @@ import { UserAvatarComponent } from "./UserAvatarComponent";
     AttributeListPanelComponent,
     BaseComboComponent,
     BreadcrumbComponent,
-    BsAutoCompleteComponent,
+    AutoCompleteComponent,
     BsComboBoxComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,

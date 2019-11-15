@@ -36,6 +36,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() iconIsMaterial: boolean;
     @Input() rightIcon: string;
     @Input() rightIconIsMaterial: boolean;
+    @Input() iconSize: string;
     @Input() isSvgIcon: boolean = false;
     @Input() isSvgAlign: boolean = false;
 
@@ -129,7 +130,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     clickRightIcon() {
-        this.rightIconClick.emit(null);
+        if (!this.disabled)
+            this.rightIconClick.emit(null);
     }
 
     editCompleted() {
