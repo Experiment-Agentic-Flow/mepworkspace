@@ -3,9 +3,9 @@ import { TextInputLogic } from "./textinput/TextInputLogic";
 import { DataType } from 'wijmo/wijmo';
 import { TextInputRules, TextInputRulesCharacterTest } from "../utils/textinputrules/textinputrules"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-//TODO: add autocomplete stuff back
 import { NameSearchType, SearchProvider, NameSearchProvider, SuggestionSelection } from "./autoComplete/SearchProviders"
-
+// TODO: Find right place
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 //TODO: restore this at some point
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 
@@ -74,11 +74,12 @@ export class DataEntryLogic {
         this.showPlaceHolders = true;
 
         if (dataEntryMode === DataEntryMode.AutoComplete) {
-            const provider = new NameSearchProvider<DummyUnit>();
-            // TODO: Finish
+            const provider = new NameSearchProvider<UnitDto>();
+            // TODO: Get real units
+            // Use some length ones for now
             let n = 1;
             ["Feet", "Yards", "Miles", "Meters", "Kilometers"].forEach(name => {
-                let unit = new DummyUnit();
+                let unit = new UnitDto();
                 unit.name = name;
                 unit.id = "" + n;
                 n++;
@@ -86,6 +87,7 @@ export class DataEntryLogic {
             });
             provider.reloadSuggestions();
             this.autoCompleteProvider = provider;
+            // TODO: Set selected by value (unit it)
         }
 
         if (dataEntryMode === DataEntryMode.ComboBox) {
@@ -218,16 +220,17 @@ export class DataEntryLogic {
     onSuggestionSelected(selected: SuggestionSelection) {
         let entry = (selected.suggestion as NameSearchType<{ id: number, name: string }>).getValue();
         this.textInputLogic.value = Object.throwIfUndefined(entry.name);
-        // TODO
-        //this.dataChanged(this.id, this.dataEntryInfo.fieldName, entry.name);
+        // TODO: Uncomment when ready
+        //this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, entry.id);
     }
 
-    onSuggestionEntered(id: string) {
+    onSuggestionEntered(acId: string) {
         if (this.textInputLogic.hasValue) {
             if (this.dataEntryInfo.dataType == DataType.Number) {
                 //this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.floatingPointValue);
             }
             else {
+                //console.log("onSuggestionEntered", this.textInputLogic.value, acId)
                 //this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.value);
             }
         }
@@ -351,10 +354,4 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
         this.visible = true;
         this.textInputRules = textInputRules;
     }
-}
-
-// TODO: Use right one
-export class DummyUnit {
-    id: string;
-    name: string;
 }
