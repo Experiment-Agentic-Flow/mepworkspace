@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
 //import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
-import { DataEntryLogic, DummyUnit } from "./DataEntryLogic";
+import { DataEntryLogic } from "./DataEntryLogic";
 import { DataEntryMode } from "./DataEntryLogic";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { nameof } from "../utils/nameof"; 
@@ -111,19 +111,4 @@ export class DataEntryComponent implements OnInit, OnChanges {
     onItemClicked(event: MouseEvent) {
         event.stopPropagation();
     }*/
-
-    get dummies(): DummyUnit[] {
-        const units: DummyUnit[] = [];
-
-        let n = 1;
-        ["Feet", "Meter"].forEach(name => {
-            let unit = new DummyUnit();
-            unit.name = name;
-            unit.id = "" + n;
-            n++;
-            units.push(unit);
-        });
-        
-        return units;
-    }
 }
