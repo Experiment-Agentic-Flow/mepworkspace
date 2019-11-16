@@ -31,6 +31,7 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
 import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
+import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -104,7 +105,19 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
             const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
-            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
+            // TODO: Use unit svc
+            // Use some length ones for now
+            const units: UnitDto[] = [];
+            let n = 1;
+            ["Feet", "Yards", "Miles", "Meters", "Kilometers"].forEach(name => {
+              let unit = new UnitDto();
+              unit.name = name;
+              unit.id = "" + n;
+              units.push(unit);
+              n++;
+            });
+
+            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes, units);
             this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(instance.library.name);
           }),
