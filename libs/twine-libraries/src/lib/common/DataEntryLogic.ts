@@ -73,29 +73,33 @@ export class DataEntryLogic {
         this.noBorder = false;
         this.showPlaceHolders = true;
 
-        if (dataEntryMode === DataEntryMode.AutoComplete) {
-            const provider = new NameSearchProvider<UnitDto>();
-            // TODO: Get real units
-            // Use some length ones for now
-            let n = 1;
-            ["Feet", "Yards", "Miles", "Meters", "Kilometers"].forEach(name => {
-                let unit = new UnitDto();
-                unit.name = name;
-                unit.id = "" + n;
-                n++;
-                provider.addItem(unit);
-            });
-            provider.reloadSuggestions();
-            this.autoCompleteProvider = provider;
-            // TODO: Set selected by value (unit it)
-        }
-
         if (dataEntryMode === DataEntryMode.ComboBox) {
             this.comboBoxSource = [];
         }
 
         if (dataEntryMode === DataEntryMode.CheckboxComboBox) {
             this.comboBoxSource = [];
+        }
+    }
+
+    private getUnitNameById(unitId: string): string {
+        const provider = this.autoCompleteProvider as NameSearchProvider<UnitDto>;
+        const found = provider.findItemById(unitId);
+        return found? found.getValue().name : undefined;
+    }
+
+    setupUints(units: UnitDto[]) {
+        const provider = new NameSearchProvider<UnitDto>();
+        this.autoCompleteProvider = provider;
+
+        if (units){
+            provider.setItems(units);
+            provider.reloadSuggestions();
+    
+            const found = provider.findItemById(this.textInputLogic.value)
+            if (found) {
+                this.textInputLogic.setInitialValue(found.getValue().name);
+            }
         }
     }
 
@@ -109,6 +113,9 @@ export class DataEntryLogic {
                 valueStringOrNumber = typeof value === "string" ? value : (value ? value.toString() : "");
             }
 
+            if (dataEntryMode === DataEntryMode.AutoComplete) {
+                valueStringOrNumber = this.getUnitNameById(valueStringOrNumber as string);
+            }
             this.textInputLogic.setValueDirect(valueStringOrNumber);
         } else if (dataEntryMode === DataEntryMode.ComboBox) {
             if (value === null || value === undefined) 
@@ -218,10 +225,9 @@ export class DataEntryLogic {
     }
 
     onSuggestionSelected(selected: SuggestionSelection) {
-        let entry = (selected.suggestion as NameSearchType<{ id: number, name: string }>).getValue();
+        let entry = (selected.suggestion as NameSearchType<{ id: string, name: string }>).getValue();
         this.textInputLogic.value = Object.throwIfUndefined(entry.name);
-        // TODO: Uncomment when ready
-        //this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, entry.id);
+        this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, entry.id);
     }
 
     onSuggestionEntered(acId: string) {
