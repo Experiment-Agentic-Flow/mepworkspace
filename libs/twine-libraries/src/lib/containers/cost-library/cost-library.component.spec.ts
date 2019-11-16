@@ -50,7 +50,7 @@ describe(CostLibraryComponent.name, () => {
         CostLibrarySettingsComponent
       ],
       providers: [
-        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}
+        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries", unitURI: 'http://localhost:49791/units'}}
       ]
     })
     .compileComponents();

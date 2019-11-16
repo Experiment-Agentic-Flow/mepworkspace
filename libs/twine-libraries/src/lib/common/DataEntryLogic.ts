@@ -92,7 +92,7 @@ export class DataEntryLogic {
         const provider = new NameSearchProvider<UnitDto>();
         this.autoCompleteProvider = provider;
 
-        if (units){
+        if (units) {
             provider.setItems(units);
             provider.reloadSuggestions();
     
@@ -227,7 +227,8 @@ export class DataEntryLogic {
     onSuggestionSelected(selected: SuggestionSelection) {
         let entry = (selected.suggestion as NameSearchType<{ id: string, name: string }>).getValue();
         this.textInputLogic.value = Object.throwIfUndefined(entry.name);
-        this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, entry.id);
+        // TODO: Uom.id is longer than 15, so either change the max or store sth else
+        //this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, entry.id);
     }
 
     onSuggestionEntered(acId: string) {

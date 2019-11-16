@@ -398,7 +398,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             },
             error => {
                 // TODO: show error state
-                console.log("itemService patch failed: " + error);
+                console.log("itemService patch failed: ", error);
                 console.log("     Patch data: " + JSON.stringify(patch));
             });
         }
