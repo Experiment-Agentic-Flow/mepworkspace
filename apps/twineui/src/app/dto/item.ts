@@ -12,7 +12,7 @@ export class ItemDto {
     libraryId: string;
     code: string;
     description: string;
-    takeoffUnit: string;
+    takeOffUnit: string;
     partNumber: string;
     priceCode: string;
     note: string;
@@ -29,5 +29,6 @@ export class ItemDto {
 
 export enum ItemFieldNames {
     code = "code",
-    costTypes = "costTypes"
+    costTypes = "costTypes",
+    takeOffUnit = "takeOffUnit"
 }

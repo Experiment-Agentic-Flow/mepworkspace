@@ -34,8 +34,8 @@
             height="37px" width="100%" menuWidth="100%" inputDivHeight="34px"
             rightIcon="arrow_drop_down" rightIconIsMaterial="true" iconSize="24px"
             [searchProvider]="logic.autoCompleteProvider"
-            (suggestionSelected)="logic.onSuggestionSelected($event, id)"
-            (suggestionEntered)="logic.onSuggestionEntered($event, id)">
+            (suggestionSelected)="logic.onSuggestionSelected($event)"
+            (suggestionEntered)="logic.onSuggestionEntered($event)">
         </auto-complete>
     </div>
 </div>
