@@ -275,6 +275,7 @@
                   <div *ngIf="ekp.data.customItem === false">
                     <dx-select-box
                       #sizesSelectBox
+                      [acceptCustomValue]="false"
                       [dataSource]="sizes$ | async"
                       [value]="ekp.data.sizeId"
                       [searchEnabled]="true"
@@ -343,7 +344,7 @@
                     id="tbQuantity"
                     [value]="data.data.quantity"
                     format="#,##0.00"
-                    (onValueChanged)="onQuantityChanged(data, this.tbQuantity.value)" 
+                    (onValueChanged)="onQuantityChanged(data, this.tbQuantity.value)"
                     valueChangeEvent="change"
                     [step]="0"
                     type="fixedPoint"
