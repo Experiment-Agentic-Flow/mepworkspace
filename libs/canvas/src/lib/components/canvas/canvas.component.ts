@@ -162,7 +162,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           this.MEPCanvas[command.command](command.commandArgs);
           break;
         default:
-         // console.log('No handler for tool.type: ' + command.type);
+          console.log('No handler for tool.type: ' + command.type);
          break;
       }
     }

@@ -4,12 +4,13 @@ import { Store } from '@ngrx/store';
 
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, RunStarted, RunEnded, RunCancelled } from './takeoff.actions';
+import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, RunStarted, RunEnded, RunCancelled, RunUpdated, UpdateNewRunQuantity } from './takeoff.actions';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { TakeoffViewModel } from './models/takeoff-model'
 import { BehaviorSubject, Observable } from 'rxjs';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import { CanvasCommand } from '@hcworkspace/canvas';
+import { AuditTrailRecord } from './interfaces/takeoffObjects';
 
 @Injectable({
   providedIn: 'root'
@@ -31,6 +32,7 @@ export class TakeoffFacade {
   takeoffDeleting$ = this.store.select(takeoffQuery.getTakeoffDeleting);
 
   runActive$ = this.store.select(takeoffQuery.getRunActive);
+  newRun$ = this.store.select(takeoffQuery.getNewRun);
   runValid$ = this.store.select(takeoffQuery.getRunValid);
 
   private _isTicksheetCollapsed$ = new BehaviorSubject(false);
@@ -111,12 +113,20 @@ export class TakeoffFacade {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
   }
 
-  runStarted(takeoffId: string){
-    this.store.dispatch(new RunStarted(takeoffId));
+  runStarted(takeoff: AuditTrailRecord){
+    this.store.dispatch(new RunStarted(takeoff));
   }
 
-  runEnded(takeoffId: string){
-    this.store.dispatch(new RunEnded(takeoffId));
+  updateRun(takeoff: AuditTrailRecord){
+    this.store.dispatch(new RunUpdated(takeoff));
+  }
+
+  updateNewRunQuantity(quantity: number){
+    this.store.dispatch(new UpdateNewRunQuantity(quantity));
+  }
+
+  runEnded(generateCommand: boolean){
+    this.store.dispatch(new RunEnded(generateCommand));
   }
 
   runCancelled(takeoffId: string){

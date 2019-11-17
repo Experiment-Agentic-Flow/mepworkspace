@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContextMenuComponent } from './context-menu.component';
 import { FormsModule } from '@angular/forms';
-import { PersistConfigService } from '@hcworkspace/persist';
+
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -25,8 +25,8 @@ describe('ContextMenuComponent', () => {
       imports:[FormsModule, HttpClientTestingModule],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: PersistConfigService, useValue: {}}]
+        { provide: LogsFacade, useFactory: () => logsFacade}
+      ]
     })
     .compileComponents();
   }));
