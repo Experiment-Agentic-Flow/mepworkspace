@@ -2,28 +2,39 @@ import { TakeoffViewModel, TakeoffView } from './models/takeoff-model';
 import {Action} from '@ngrx/store';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { CanvasCommand } from '@hcworkspace/canvas';
+import { AuditTrailRecord } from '@hcworkspace/persist';
 
 export enum TakeoffActionTypes {
   ApiErrorTakeoff = 'API Error Takeoff',
+
   LoadTakeoff = "[Takeoff] Load Takeoff",
   TakeoffLoaded = "[Takeoff] Takeoff Loaded",
   TakeoffRecordsLoaded = "[Takeoff] Takeoff Records Loaded",
   TakeoffLoadError = "[Takeoff] Takeoff Load Error",
+
   SaveTakeoff = "[Takeoff] Save Takeoff",
   TakeoffSaved = "[Takeoff] Takeoff Saved",
   TakeoffSaveError = "[Takeoff] Takeoff Save Error",
+
   UpdateTakeoff = "[Takeoff] Update Takeoff",
   TakeoffUpdated = "[Takeoff] Takeoff Updated",
+
   DeleteTakeoff = "[Takeoff] Delete Takeoff",
   TakeoffDeleted = "[Takeoff] Takeoff Deleted",
   DeleteTakeoffError = "[Takeoff] Takeoff Deleted Error",
+
   UnloadTakeoff = "[Takeoff]  UnloadTakeoff",
+
   AddTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Added",
   ClearTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Cleared",
+
   ChangeTakeoffScale = "[Takeoff] Change Takeoff Scale",
+
   RunStarted = "[Takeoff] Run Started",
+  RunUpdated = "[Takeoff] Run Updated",
   RunEnded = "[Takeoff] Run Ended",
-  RunCancelled = "[Takeoff] Run Cancelled"
+  RunCancelled = "[Takeoff] Run Cancelled",
+  UpdateNewRunQuantity = "[Takeoff] New Run Quantity Updated"
 }
 
 export class ApiErrorTakeoff implements Action {
@@ -107,26 +118,35 @@ export class ChangeTakeoffScale implements Action {
 
  export class RunStarted implements Action {
   readonly type = TakeoffActionTypes.RunStarted;
-  constructor( public payload: string ) {}
+  constructor( public takeoff: AuditTrailRecord ) {}
+}
+
+export class RunUpdated implements Action {
+  readonly type = TakeoffActionTypes.RunUpdated;
+  constructor( public takeoff: AuditTrailRecord ) {}
 }
 
 export class RunEnded implements Action {
   readonly type = TakeoffActionTypes.RunEnded;
-  constructor( public payload: string ) {}
+  constructor( public generateCommand: boolean ) {}
 }
 
 export class RunCancelled implements Action {
   readonly type = TakeoffActionTypes.RunCancelled;
-  constructor( public payload: string ) {}
+  constructor( public takeoffId: string ) {}
 }
 
+export class UpdateNewRunQuantity implements Action {
+  readonly type = TakeoffActionTypes.UpdateNewRunQuantity;
+  constructor( public quantity: any ) {}
+}
 
 export type TakeoffAction = ApiErrorTakeoff |
 LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded |
 TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |
 DeleteTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand |
 ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale |
-RunStarted | RunEnded | RunCancelled;
+RunStarted | RunUpdated | RunEnded | RunCancelled | UpdateNewRunQuantity;
 
 export const fromTakeoffActions = {
   ApiErrorTakeoff,
@@ -144,6 +164,8 @@ export const fromTakeoffActions = {
   DeleteTakeoff,
   TakeoffDeleted,
   RunStarted,
+  RunUpdated,
   RunEnded,
-  RunCancelled
+  RunCancelled,
+  UpdateNewRunQuantity
 };

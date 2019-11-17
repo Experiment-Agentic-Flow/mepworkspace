@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY} from '../models/canvasCommand';
+import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY, CanvasCommandRequest} from '../models/canvasCommand';
 import { Guid } from 'guid-typescript';
 import { HELP_MESSAGE } from '../models/canvasHelpMessage';
 import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
+import { of, Observable } from 'rxjs';
 
 
 
@@ -12,7 +13,31 @@ import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
 })
 export class ToolsService {
 
+
   constructor() { }
+
+  buildCommand(request: CanvasCommandRequest): Observable<CanvasCommand> {
+    let command = null;
+
+    switch (request.command) {
+      case COMMAND.startRun:
+        command = this.buildAddTakeoffCommand(request.commandArgs);
+        break;
+      case COMMAND.endRun:
+        command = this.buildEndTakeoffCommand();
+        break;
+      case COMMAND.cancelRun:
+        command = this.buildCancelTakeoffCommand();
+        break;
+      case COMMAND.deleteByTakeoffId:
+        command = this.buildDeleteTakeoffCommand(request.commandArgs);
+        break;
+      default:
+        console.log('No handler for canvas command' + request.command);
+        break;
+    }
+    return of(command);
+  }
 
   // // not ideal, move to somewhere else (utils) or use a third party
   // newGuid() {

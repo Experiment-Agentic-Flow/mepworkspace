@@ -48,6 +48,7 @@ describe('TakeoffFacade', () => {
       footerPriceTotal: null,
       canvasMetrics: [],
       auditTrail: [],
+      newRun: null,
       takeoffSaving: false,
       takeoffDeleting: false,
       runActive: false,

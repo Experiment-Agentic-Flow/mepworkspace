@@ -278,7 +278,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           );
 
           if(options.runEnded){
-            this.takeoffFacade.runEnded("");
+            this.takeoffFacade.runEnded(true);
           }
 
           this.clearNotificationMessage();
@@ -421,11 +421,26 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         this.activeRun = event.data.currentRun;
+        let count = this.countRun(event.data.currentRun);
+        this.takeoffFacade.updateNewRunQuantity(count);
         break;
       default:
        // console.log('No handler for canvas notify callback: ' + event.name);
         break;
     }
+  }
+  countRun(currentRun: any) {
+    let count = 0;
+    let length = 0;
+    currentRun.forEach(element => {
+      if(element.counted){
+        count++;
+        if(element.length){
+          length += element.length;
+        }
+      }
+    });
+    return length > 0 ? length : count;
   }
 
   onNotificationPanelEvent(event: any) {
@@ -520,31 +535,36 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   processCommandRequest(request: CanvasCommandRequest) {
-    let command = null;
+    //let command = this.toolsService.buildCommand(request);
+    // let command = null;
 
     switch (request.command) {
       case COMMAND.startRun:
-        command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
-        this.takeoffFacade.runStarted(request.commandArgs.takeoffId);
+       // command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
+        this.takeoffFacade.runStarted(request.commandArgs);
         break;
+        case COMMAND.updateRun:
+          // command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
+           this.takeoffFacade.updateRun(request.commandArgs);
+           break;
       case COMMAND.endRun:
-        command = this.toolsService.buildEndTakeoffCommand();
-        this.takeoffFacade.runEnded("");
+      //  command = this.toolsService.buildEndTakeoffCommand();
+        this.takeoffFacade.runEnded(true);
         break;
       case COMMAND.cancelRun:
-        command = this.toolsService.buildCancelTakeoffCommand();
+      //  command = this.toolsService.buildCancelTakeoffCommand();
         this.takeoffFacade.runCancelled("");
         break;
       case COMMAND.deleteByTakeoffId:
-        command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+      //  command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
         break;
       default:
       //  console.log('No handler for ticksheet canvas event' + request.command);
         break;
     }
 
-    if (command)
-      this.setActiveCommand(command, request.message);
+   // if (command)
+    //  this.setActiveCommand(command, request.message);
 
   }
 

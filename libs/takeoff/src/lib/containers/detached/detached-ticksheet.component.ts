@@ -138,11 +138,11 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         break;
       case COMMAND.endRun:
         command = this.toolsService.buildEndTakeoffCommand();
-        this.takeoffFacade.runEnded("");
+        this.takeoffFacade.runEnded(true);
         break;
       case COMMAND.cancelRun:
         command = this.toolsService.buildCancelTakeoffCommand();
-        this.takeoffFacade.runCancelled("");
+        this.takeoffFacade.runCancelled(request.commandArgs.takeoffId);
         break;
       case COMMAND.deleteByTakeoffId:
         command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);

@@ -1,4 +1,4 @@
-import { UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, TakeoffRecordsLoaded } from './takeoff.actions';
+import { UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, TakeoffRecordsLoaded, RunStarted, RunCancelled, RunEnded, UpdateNewRunQuantity } from './takeoff.actions';
 import {
   TakeoffState,
   initialTakeoffState,
@@ -6,12 +6,56 @@ import {
 } from './takeoff.reducer';
 
 import { AuditTrailRecord } from './interfaces/takeoffObjects';
-import { TakeoffView, TakeoffDataModel } from './models/takeoff-model';
+import { TakeoffView, TakeoffDataModel, TakeoffViewModel } from './models/takeoff-model';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/canvas';
 
 describe('Takeoff Reducer', () => {
   const getTakeoffId = it => it['id'];
   let createTakeoff;
+
+  function getMockTakeoffVM(): TakeoffViewModel {
+    return {
+        groupId: 'groupId',
+        itemId: 'objectGroupId',
+        auditType: 'composite',
+        primaryPayload: null,
+        secondaryPayload: null
+    }
+  }
+
+  function getMockAuditTrailRecord(): AuditTrailRecord {
+    return {
+       takeoffId: 'takeoffId',
+       id: 'id', //matches groupId in canvasObject
+       quantity: 0,
+       isValid: false,
+       systemColor: 'color',
+       systemId: 'sysId',
+       systemName: 'sysName',
+       picklistId: 'picklistId',
+       picklistName: 'picklistName',
+       jobItem: false,
+       itemId: 'itemId',
+       flatId:'flatId',
+       fittingEntryId: 'fitEntId',
+       type: 'type',
+       customItem: false,
+       sizeId: 'sizeId',
+       unitPrice: 0,
+       unitLabor: 0,
+       itemName: 'itemName',
+       materialName: 'matName',
+       itemType: 'itemType',
+       manufacturerName: 'manufacName',
+       userQuantityEdit: false,
+       drawingName: 'drawName',
+       estimateId: 'estId',
+       priceTotal: 0,
+       laborTotal: 0,
+       sortOrder: null,
+       version: 0
+     }
+   }
 
   beforeEach(() => {
     createTakeoff = (id: string, name = ''): TakeoffState => ({
@@ -21,6 +65,7 @@ describe('Takeoff Reducer', () => {
       footerPriceTotal: null,
       canvasMetrics: [],
       auditTrail: [],
+      newRun: null,
       takeoffSaving: false,
       takeoffDeleting: false,
       runActive: false,
@@ -73,6 +118,47 @@ describe('Takeoff Reducer', () => {
 
     })
 
+    it('should create a new takeoff audit trail object when a run is started', ()=>{
+      const newTakeoff: AuditTrailRecord = getMockAuditTrailRecord();
+      const action = new RunStarted(newTakeoff);
+      const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      expect(result.newRun).toBeTruthy(true);
+    })
+
+    it('should clear the new takeoff audit trail object when a run is cancelled', ()=>{
+      const newTakeoff: AuditTrailRecord = getMockAuditTrailRecord();
+      const action = new RunStarted(newTakeoff);
+      const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      expect(result.newRun).toBeTruthy(true);
+
+      const clearAction = new RunCancelled(newTakeoff.takeoffId);
+      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, clearAction);
+      expect(newResult.newRun).toBeNull();
+    })
+
+    it('should clear the new takeoff audit trail object when a run is ended', ()=>{
+      const newTakeoff: AuditTrailRecord = getMockAuditTrailRecord();
+      const action = new RunStarted(newTakeoff);
+      const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      expect(result.newRun).toBeTruthy(true);
+
+      const clearAction = new RunEnded(true);
+      const newResult: TakeoffState = takeoffReducer(result, clearAction);
+      expect(newResult.newRun).toBeNull();
+    })
+
+    it('should update the new takeoff audit trail object when RunQuantityFromCanvasUpdated', ()=>{
+      const newTakeoff: AuditTrailRecord = getMockAuditTrailRecord();
+      const action = new RunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      expect(newState.newRun).toBeTruthy(true);
+      expect(newState.newRun.quantity).toBe(0);
+
+      const updateAction = new UpdateNewRunQuantity(50);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+      expect(newResult.newRun.quantity).toBe(50);
+    })
+
   });
 
   describe('unknown action', () => {
@@ -84,6 +170,8 @@ describe('Takeoff Reducer', () => {
     });
   });
 });
+
+
 
 function defineMockData() {
   class SecondaryPayload implements AuditTrailRecord {

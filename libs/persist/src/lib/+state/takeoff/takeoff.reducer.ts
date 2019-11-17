@@ -19,6 +19,7 @@ export interface TakeoffState {
   auditTrail: AuditTrailRecord[];
   list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
   selectedId?: string | number; // which Takeoff record has been selected
+  newRun: AuditTrailRecord;
   canvasCommands?: CanvasCommand[]; // incoming canvas commands
   activeCommand?: CanvasCommand; // currently executing canvas command
   loaded: boolean; // has the Takeoff list been loaded, also provides the busy spinner when loading takeoff
@@ -39,6 +40,7 @@ export const initialTakeoffState: TakeoffState = {
   canvasMetrics: null,
   auditTrail: null,
   list: [],
+  newRun: null,
   canvasCommands: [],
   activeCommand: null,
   loaded: false,
@@ -77,6 +79,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         auditTrail: null,
         canvasCommands: [],
         activeCommand: null,
+        newRun: null,
         loaded: false,
         takeoffSaving: false
       };
@@ -154,6 +157,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     case TakeoffActionTypes.RunStarted: {
       state = {
         ...state,
+        newRun: action.takeoff,
         runActive: true
       };
 
@@ -162,6 +166,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     case TakeoffActionTypes.RunEnded: {
       state = {
         ...state,
+        newRun: null,
         runActive: false
       };
 
@@ -170,12 +175,25 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     case TakeoffActionTypes.RunCancelled: {
       state = {
         ...state,
+        newRun: null,
         runActive: false
       };
 
       break;
     }
+    case TakeoffActionTypes.UpdateNewRunQuantity: {
+      const updatedRun = state.newRun;
+      if(updatedRun){
+        updatedRun.quantity = action.quantity;
+      }
+      state = {
+        ...state,
+        newRun: updatedRun,
+        runActive: false
+      };
 
+      break;
+    }
 
 
   }
