@@ -59,7 +59,7 @@ export class UserConfig {
       this.resultBoundObjectName = undefined;
       this.language = undefined;
       this.trimbleId = undefined;
-      this.category = pumpCategory;
+    //  this.category = pumpCategory;
     }
     return this.resultBoundObjectName;
   }
