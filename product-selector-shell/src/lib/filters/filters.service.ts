@@ -12,12 +12,14 @@ import {
   valvesCategories
 } from 'libs/ps/util/src/lib/util-data';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { nameof } from 'ts-simple-nameof';
+import Query from 'devextreme/data/query';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) {}
+  constructor(private readonly translateService: TranslateService) { }
 
   loadCategories(): Observable<Array<string>> {
     const categories =
@@ -29,7 +31,7 @@ export class FiltersService {
   }
 
   translateCategories(rawCategories: Array<string>): Array<FilterItem> {
-    const categories = new Array<FilterItem>();
+    let categories = new Array<FilterItem>();
     if (!rawCategories || rawCategories.length === 0) {
       return;
     }
@@ -43,13 +45,7 @@ export class FiltersService {
         categories.push(category);
       });
 
-      categories.sort((x, y) => {
-        return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-          ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : 0;
-      });
+      categories = Query(categories).sortBy(nameof<FilterItem>(c => c.name)).toArray();
     });
 
     return categories;
