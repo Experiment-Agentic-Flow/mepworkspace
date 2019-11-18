@@ -4,11 +4,10 @@ import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
 import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
-import { Observable, race, merge, of, combineLatest } from 'rxjs';
+import { Observable, race, merge, of } from 'rxjs';
 import { NavigationService } from './services/navigation.service';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-
 
 @Component({
   selector: 'mep-root',
@@ -41,14 +40,12 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
       filter(token => token !== null),
       withLatestFrom(this.authFacade.isLogRocketEnabled$),
       watch('LR setup')
-    ).subscribe(  ([x, lr]) => {
-
+    ).subscribe(([x, lr]) => {
       if (lr) {
         this.userName = x.name;
         this.userEmail = x.email;
