@@ -118,25 +118,6 @@
                   {{ entity.specification | productproperty | translate }}
                 </div>
               </div>
-              <div *ngIf="!isPumpSelector"class="row">
-                <div
-                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
-                >
-                  {{ 'type' | translate }}
-                </div>
-                <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
-                  placement="left"
-                  [ngStyle]="{
-                    'font-style':
-                      (entity.type | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
-                  }"
-                >
-                  {{ entity.type | productproperty | translate }}
-                </div>
-              </div>
               <div class="row">
                 <div
                   class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
@@ -177,66 +158,6 @@
                   }}
                 </div>
               </div>
-              <div *ngIf="isPumpSelector" class="row">
-                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
-                  {{ 'nominalVolumeFlowRate' | translate}}
-                </div>
-                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                  {{ entity.nominalVolumeFlowRate | productproperty: ' m&#179;/h' | translate }}
-                </div>
-              </div>
-              <div *ngIf="isPumpSelector" class="row">
-                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
-                  {{ 'dischargeHeadAtNominalFlowRate' | translate }}
-                </div>
-                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                  15m
-                </div>
-              </div>
-          
-                  <div  *ngIf="!isPumpSelector" class="row">
-                <div
-                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
-                >
-                  {{ 'control type' | translate }}
-                </div>
-                <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
-                  placement="left"
-                  [ngStyle]="{
-                    'font-style':
-                      (getControlType(entity.controlType) | productproperty) ===
-                      'Unknown'
-                        ? 'italic'
-                        : 'normal'
-                  }"
-                >
-                  {{
-                    this.getControlType(entity.controlType)
-                      | productproperty
-                      | translate
-                  }}
-                </div>
-              </div>
-               <div *ngIf="!isPumpSelector" class="row">
-                <div
-                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
-                >
-                  {{ 'articleNumber' | translate }}
-                </div>
-                <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
-                  placement="left"
-                  [ngStyle]="{
-                    'font-style':
-                      (entity.articleNumber | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
-                  }"
-                >
-                  {{ entity.articleNumber | productproperty | translate }}
-                </div>
-              </div>
               <div class="row">
                 <div
                   class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
@@ -256,26 +177,7 @@
                   {{ entity.gtin | productproperty | translate }}
                 </div>
               </div>
-               <div *ngIf="!isPumpSelector" class="row">
-                <div
-                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
-                >
-                  {{ 'etim' | translate }}
-                </div>
-                <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
-                  placement="left"
-                  [ngStyle]="{
-                    'font-style':
-                      (entity.etim | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
-                  }"
-                >
-                  {{ entity.etim | productproperty | translate }}
-                </div>
-              </div>
-              <div *ngIf="!isPumpSelector" class="row">
+              <div class="row">
                 <div class="col-sm-12 col-md-6 label-text property-line-height">
                   {{ 'pressureStage' | translate }}
                 </div>
@@ -289,7 +191,7 @@
                   }"
                 >
                   {{
-                    entity.pressureStage | productproperty: ' bar' | translate
+                    entity.pressureStage | productproperty: 'bar' | translate
                   }}
                 </div>
               </div>
@@ -324,7 +226,24 @@
                   }}
                 </div>
               </div>
-              <div *ngIf="isPumpSelector" class="row">
+              <div *ngIf="isPumpSelector">
+              <div  class="row">
+                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+                  {{ 'nominalVolumeFlowRate' | translate}}
+                </div>
+                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                  {{ entity.nominalVolumeFlowRate | productproperty: ' m&#179;/h' | translate }}
+                </div>
+              </div>
+              <div  class="row">
+                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+                  {{ 'dischargeHeadAtNominalFlowRate' | translate }}
+                </div>
+                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                  {{ entity.dischargeHead | productproperty: ' m' | translate}}
+                </div>
+              </div>
+              <div  class="row">
                 <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
                   {{ 'connectionType' | translate }}
                 </div>
@@ -332,23 +251,108 @@
                   {{ entity.connectionType | productproperty | translate }}
                 </div>
               </div>
-              <div *ngIf="isPumpSelector" class="row">
-                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
-                  {{ 'minimumPressureStage' | translate }}
-                </div>
-                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                  {{entity.pressureStage| productproperty:"bar"|translate}}
-                </div>
-              </div>
-              <div *ngIf="isPumpSelector" class="row">
+              <div class="row">
                 <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
                   {{  'motorPower' | translate }}
                 </div>
                 <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                  {{ entity.motorPower | productproperty: 'watt' | translate }}
+                  {{ entity.motorPower | productproperty: ' watt' | translate }}
                 </div>
               </div>
-              <div *ngIf="!isPumpSelector" class="row">
+
+              <div  class="row">
+                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+                  {{ 'outgoingDiameter'| translate}}
+                </div>
+                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                  {{ entity.diameter2 | productproperty: ' mm' | translate}}
+                </div>
+                </div>
+            </div>
+            <div *ngIf="!isPumpSelector">
+            <div class="row">
+              <div
+                class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+              >
+                {{ 'type' | translate }}
+              </div>
+              <div
+                class="col-sm-12 col-md-6 text-overflow property-line-height"
+                placement="left"
+                [ngStyle]="{
+                  'font-style':
+                    (entity.type | productproperty) === 'unknown'
+                      ? 'italic'
+                      : 'normal'
+                }"
+              >
+                {{ entity.type | productproperty | translate }}
+              </div>
+            </div>
+            <div  class="row">
+              <div
+                class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+              >
+                {{ 'control type' | translate }}
+              </div>
+              <div
+                class="col-sm-12 col-md-6 text-overflow property-line-height"
+                placement="left"
+                [ngStyle]="{
+                  'font-style':
+                    (getControlType(entity.controlType) | productproperty) ===
+                    'Unknown'
+                      ? 'italic'
+                      : 'normal'
+                }"
+              >
+                {{
+                  this.getControlType(entity.controlType)
+                    | productproperty
+                    | translate
+                }}
+              </div>
+            </div>
+            <div  class="row">
+              <div
+                class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+              >
+                {{ 'etim' | translate }}
+              </div>
+              <div
+                class="col-sm-12 col-md-6 text-overflow property-line-height"
+                placement="left"
+                [ngStyle]="{
+                  'font-style':
+                    (entity.etim | productproperty) === 'unknown'
+                      ? 'italic'
+                      : 'normal'
+                }"
+              >
+                {{ entity.etim | productproperty | translate }}
+              </div>
+            </div>
+             <div  class="row">
+              <div
+                class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+              >
+                {{ 'articleNumber' | translate }}
+              </div>
+              <div
+                class="col-sm-12 col-md-6 text-overflow property-line-height"
+                placement="left"
+                [ngStyle]="{
+                  'font-style':
+                    (entity.articleNumber | productproperty) === 'unknown'
+                      ? 'italic'
+                      : 'normal'
+                }"
+              >
+                {{ entity.articleNumber | productproperty | translate }}
+              </div>             
+            </div>
+
+              <div class="row">
                 <div class="col-sm-12 col-md-6 label-text property-line-height">
                   {{ 'mdpAt' | translate | productproperty: ' 20&#8451;' }}
                 </div>
@@ -369,22 +373,11 @@
                   }}
                 </div>
               </div>
-              <div *ngIf="isPumpSelector" class="row">
-                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
-                  {{ 'incomingDiameter' | translate }}
-                </div>
-                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                  30
-                </div>
               </div>
-              <div *ngIf="isPumpSelector" class="row">
-                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
-                  {{ 'outgoingDiameter'| translate}}
-                </div>
-                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                  20
-                </div>
-              </div>
+
+           
+  
+     
             </div>
           </div>
         </div>

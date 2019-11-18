@@ -27,7 +27,5 @@ export interface Product extends Entity {
   nominalVolumeFlowRate: number;
   connectionType: string;
   motorPower: number;
- // minimumPressureStage: number;
-  // incomingDiameter: number;
-  // outgoingDiameter: number;
+  dischargeHead: number;
 }
