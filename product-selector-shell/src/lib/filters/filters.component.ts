@@ -37,7 +37,7 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly filterService: FiltersService
-  ) { }
+  ) {}
 
   isPumpSelector = false;
   categories = new Array<FilterItem>();
@@ -144,7 +144,8 @@ export class FiltersComponent implements OnInit {
     if (event.previousValue === undefined && event.value === null) {
       return;
     }
-    if (!!event.previousValue &&
+    if (
+      !!event.previousValue &&
       !!event.value &&
       event.value.value === event.previousValue.value
     ) {
@@ -198,12 +199,9 @@ export class FiltersComponent implements OnInit {
           newSearchedWord: event.value
         })
       );
-      this.filtersStore
-        .select(fromPSState.getSuggestions)
-        .pipe(debounceTime(300))
-        .subscribe(data => {
-          this.suggestionsList = data;
-        });
+      this.filtersStore.select(fromPSState.getSuggestions).subscribe(data => {
+        this.suggestionsList = data;
+      });
     }
   }
 

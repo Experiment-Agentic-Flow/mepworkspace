@@ -7,7 +7,6 @@
       <dx-autocomplete
         placeholder="{{ 'search' | translate }}"
         [dataSource]="suggestionsList"
-        valueChangeEvent="keyup"
         (onValueChanged)="onSearch($event)"
         showClearButton="true"
       >
