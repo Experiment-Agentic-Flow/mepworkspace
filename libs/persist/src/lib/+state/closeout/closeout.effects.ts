@@ -1,6 +1,6 @@
 
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { ESTIMATE_FEATURE_KEY } from '../estimates/estimates/estimates.reducer';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
@@ -411,7 +411,6 @@ export class CloseoutEffects {
     run: (action: UpdateGeneralExpensePricingModel, state: CloseoutPartialState) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
       payload.generalExpensePricing = action.payload;
-
 
       return this.closeoutService.saveFinalPricing(payload).pipe(
         map(data => {
