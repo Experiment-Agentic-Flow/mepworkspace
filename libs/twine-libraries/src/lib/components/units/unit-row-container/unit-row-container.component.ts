@@ -208,7 +208,7 @@ export class UnitRowContainerComponent implements OnInit {
     let definition = utf.toDefinition();
 
     if (definition !== unit.unit.definition) {
-      patch.replace('definition', definition);
+      patch.replace('definition', this.unit.unit.definition = definition);
     }
 
     if (patch.items.length > 0) {
