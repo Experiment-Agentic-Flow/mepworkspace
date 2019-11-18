@@ -3,7 +3,7 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, protractor } from 'protractor';
+import { browser, protractor, element } from 'protractor';
 
 describe('Element Selector Basic', async () => {
   let page: AppPage;
@@ -15,6 +15,8 @@ describe('Element Selector Basic', async () => {
   const selectedTreeItem = 'selected-tree-item';
   const dxStateFocused = 'dx-state-focused';
   const sleepTime = 500;
+  const dataPlaceholder = 'data-dx_placeholder';
+  const texteditorInput = 'dx-texteditor-input';
 
   beforeAll(async () => {
     page = new AppPage();
@@ -242,4 +244,27 @@ describe('Element Selector Basic', async () => {
       )
     );
   });
+
+  it('Correct translates', async () => {
+
+    expect(await page.getDisciplineLabel()).toBe('Discipline');
+    expect(await page.getFittingsLabel()).toBe('Fittings');
+
+    expect(await page.getProductLineLabel()).toEqual('Product line');
+    expect(await page.getTypeLabel()).toEqual('Type');
+    expect(await page.getIncomingLabel()).toEqual('Incoming Ø');
+    expect(await page.getOutgoingLabel()).toEqual('Outgoing Ø');
+
+    const placeholderList = page.getPlaceholders();
+    for (let i = 0; i < await placeholderList.count(); i++)
+      expect(await placeholderList.get(i).getAttribute(dataPlaceholder)).toEqual('Search/select');
+
+    const emptyMessages = page.getEmptyMessages();
+    for (let i = 0; i < await emptyMessages.count(); i++)
+      expect(await emptyMessages.get(i).getText()).toEqual('No product line selected');
+
+    expect(await page.getPlaceButton().getAttribute('aria-label')).toEqual('Place');
+    expect(await page.getCancelButton().getAttribute('aria-label')).toEqual('Cancel');
+  });
+
 });
