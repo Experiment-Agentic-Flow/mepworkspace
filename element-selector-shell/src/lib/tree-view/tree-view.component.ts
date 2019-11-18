@@ -40,7 +40,7 @@ export class TreeViewComponent implements OnInit {
 
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
-  productline = 'Filters.productline';
+  productline = 'filters.productline';
   readonly emptyString = '';
   unspecifiedManufacturerName = 'Unspecified';
   noProductLinesAvailable = 'noProductLinesAvailable';
