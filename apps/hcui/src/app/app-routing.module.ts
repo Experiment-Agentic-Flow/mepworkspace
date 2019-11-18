@@ -1,4 +1,3 @@
-
 import { ApierrorComponent } from './apierror/apierror.component';
 import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService, BreakdownResolverService } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
@@ -27,7 +26,6 @@ const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: Es
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
 const appRoutes: Routes = [
-
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
     { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: '', children: [...estimatesRoutes] },
@@ -46,10 +44,10 @@ const appRoutes: Routes = [
     },
 
     {
-      path: 'ticksheet', component: DetachedTicksheetComponent,
-      canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
-      resolve: { TakeoffResolverService }
-  },
+        path: 'ticksheet', component: DetachedTicksheetComponent,
+        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, EstimatesGuard],
+        resolve: { TakeoffResolverService }
+    },
 
     // {
     //     path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
@@ -96,6 +94,6 @@ const appRoutes: Routes = [
     imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
     exports: [RouterModule]
 })
-export class AppRoutingModule {
 
+export class AppRoutingModule {
 }
