@@ -57,19 +57,6 @@ describe('PSEfects', () => {
       ]
     });
     psEffects = TestBed.get(PSEffects);
-    state = {
-      Filters: {
-        categories: [],
-        manufacturers: [],
-        diameters: [],
-        suggestions: [],
-        selectedCategory: 'VALVE',
-        selectedManufacturers: [],
-        selectedDiameter: 0,
-        searchedWord: undefined,
-        error: null
-      }
-    };
   });
 
   afterEach(() => {
