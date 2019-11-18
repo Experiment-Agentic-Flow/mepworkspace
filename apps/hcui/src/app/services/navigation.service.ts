@@ -43,6 +43,7 @@ export class NavigationService {
             // User has TruEst_Schedule_Items feature flag
             showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
             otherMenuItems = [
+              { text: menu.estimateSetup, link: '/estimate-setup', dataTest: 'estimate-setup-link' },
               { text: menu.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' },
               { text: menu.summary, link: '/summary', dataTest: 'summary-link' },
               { text: menu.closeout, link: '/closeout', dataTest: 'closeout-link' }

@@ -54,7 +54,8 @@
     "summary": "Summary",
     "closeout": "Closeout",
     "backToEstimates": "Back to estimates",
-    "menu": "Menu"
+    "menu": "Menu",
+    "estimateSetup": "Estimate Setup"
   },
   "summary": {
     "hrs": "hrs",

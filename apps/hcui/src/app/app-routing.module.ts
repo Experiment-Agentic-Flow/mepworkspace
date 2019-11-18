@@ -21,6 +21,7 @@ import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { PhysicalDrawingsGuard } from './services/physical.drawings.guard';
 import { McaaAuthenticationComponent } from 'libs/authenticate/src/lib/mcaa-authentication/mcaa-authentication.component';
 import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -37,6 +38,8 @@ const appRoutes: Routes = [
     { path: 'login/:code', component: LoginComponent },
 
     { path: 'estimates', children: [...estimatesRoutes] },
+
+    { path: 'estimate-setup', component: EstimateSetupComponent, canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
 
     {
         path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
