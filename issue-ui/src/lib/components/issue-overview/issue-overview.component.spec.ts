@@ -14,6 +14,9 @@ import { IssueUIState } from '../../+state/issue-ui.states';
 import { DisplayIssue, IssueType } from '../../models/display-issue';
 import { OnDisplayIssueDoubleClick, OnDisplayIssueClick } from '../../+state/issue-ui.actions';
 import { LocalTranslateLoaderFactory } from '../../shared-issue-ui.module';
+import { IssueController } from '../../controllers/issue-controller';
+import { Issue } from '../../models/issue';
+import { IssueDefinition } from '../../models/issue-definition';
 
 describe('IssueOverviewComponent', () => {
     let component: IssueOverviewComponent;
@@ -34,9 +37,11 @@ describe('IssueOverviewComponent', () => {
                 deps: []
               }
             })],
-            providers: [provideMockStore({ initialState })],
-        })
-            .compileComponents();
+            providers: [
+              { provide: IssueController, useClass: IssueControllerMock },
+              provideMockStore({ initialState })
+            ],
+        }).compileComponents();
     }));
 
     beforeEach(() => {
@@ -160,4 +165,22 @@ export class TranslatePipeMock implements PipeTransform {
     public transform(query: string, ...args: any[]): any {
         return query;
     }
+}
+
+class IssueControllerMock extends IssueController {
+  getIssues(page: number): Issue[] {
+      return null;
+  }
+  getIssueDefinitions(page: number): IssueDefinition[] {
+      return null;
+  }
+  getAffectedEntityDisplayName(issue: Issue): string {
+      return '';
+  }
+  onClick(issue: Issue): void {
+
+  }
+  onDoubleClick(issue: Issue): void {
+
+  }
 }

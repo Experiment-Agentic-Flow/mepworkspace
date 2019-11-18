@@ -4,11 +4,10 @@
 
 import { IssueDefinition } from './../models/issue-definition';
 import { Issue } from '../models/issue';
-
-export type SignalHandler = () => void;
+import { EventEmitter } from '@angular/core';
 
 export abstract class IssueController {
-  abstract setReloadIssuesHandler(reloadSignal: SignalHandler);
+  issuesChanged: EventEmitter<any> = new EventEmitter();
 
   abstract getIssues(page: number): Issue[];
   abstract getIssueDefinitions(page: number): IssueDefinition[];
