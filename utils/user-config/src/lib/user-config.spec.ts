@@ -31,13 +31,15 @@ describe('UserConfig', () => {
           region: 'testRegion',
           resultBoundObjectName: 'testBoundObject',
           uILanguage: 'testLanguage',
-          trimbleID: 'testTrimbleID'
+          trimbleID: 'testTrimbleID',
+          category: 'category'
         },
         'testToken',
         'testRegion',
         'testBoundObject',
         'testLanguage',
         'testTrimbleID',
+        'category',
         'inputObject'
       ],
       [
@@ -47,19 +49,22 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         undefined,
-        'inputObject'
-      ],
-      [
-        {},
-        undefined,
-        undefined,
-        undefined,
-        undefined,
         undefined,
         'inputObject'
       ],
       [
         {},
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        'inputObject'
+      ],
+      [
+        {},
+        undefined,
         undefined,
         undefined,
         undefined,
@@ -77,6 +82,7 @@ describe('UserConfig', () => {
         resultObject,
         language,
         trimbleId,
+        category,
         inputObjectName
       ) => {
         const params = new URL('http://test.com/');
@@ -91,7 +97,21 @@ describe('UserConfig', () => {
         expect(UserConfig.resultBoundObjectName).toBe(resultObject);
         expect(UserConfig.language).toBe(language);
         expect(UserConfig.trimbleId).toBe(trimbleId);
+        expect(UserConfig.category).toBe(category);
         expect(resultObjectName).toBe(resultObject);
       }
     );
+  using
+    .cases(
+      ['', undefined],
+      ['Pump', 'pump'],
+      ['Valve', 'valve'],
+      ['Fittings', 'fittings'],
+      ['Flowpath', 'flowpath']
+    )
+    .it('Set category from URL', (category, expectedCategory) => {
+      const params = new URL(`http://test.com/?category=${category}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.category).toEqual(expectedCategory);
+    });
 });
