@@ -284,10 +284,10 @@ export class UnitRowContainerComponent implements OnInit {
       return false;
     }
 
-    let units = this.allUnits.find(i => i.unit.id !== this.units.unit.id && EditingUnitRow.splitAlias(i.aliases).indexOf(this.units.unitText) > -1);
+    let units = this.allUnits.find(i => i.unit.id !== this.unit.unit.id && EditingUnitRow.splitAlias(i.aliases).indexOf(this.unit.unitText) > -1);
     if (units) {
-      this.units.unitLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExistsinUnit';
-      this.units.unitLogic.errorArgs = {
+      this.unit.unitLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExistsinUnit';
+      this.unit.unitLogic.errorArgs = {
         assetType: units.unitText
       };
 
@@ -335,9 +335,9 @@ export class UnitRowContainerComponent implements OnInit {
       return false;
     }
 
-    if (this.units.aliasesLogic.hasValue) {
+    if (this.unit.aliasesLogic.hasValue) {
       //if (this.units.aliasesLogic.hasChanges) {
-        let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.units.aliases).filter(e => e.trim()))];
+        let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.unit.aliases).filter(e => e.trim()))];
 
         if (!this.unit.aliasesLogic.hasError) {
           aliasesList = aliasesList.map(alias => {
@@ -368,8 +368,8 @@ export class UnitRowContainerComponent implements OnInit {
         }
       }
      else {
-      if (this.units.aliasesLogic.value !== this.units.aliases) {
-        this.units.aliasesLogic.setValueDirect(this.units.aliases);
+      if (this.unit.aliasesLogic.value !== this.unit.aliases) {
+        this.unit.aliasesLogic.setValueDirect(this.unit.aliases);
       }
     }
 
@@ -483,7 +483,7 @@ export class UnitRowContainerComponent implements OnInit {
             this.unit.showCantDeleteModal();
           }
         } else {
-          this.units.pendingDelete = true;
+          this.unit.pendingDelete = true;
           this.deleteUnit();
         }
       }
@@ -534,8 +534,8 @@ export class UnitRowContainerComponent implements OnInit {
   }
 
   onUnitsRowFocusOut(event: FocusEvent) {
-    if (this.units.isNewUnit && this.units.isCreateSave) {
-      this.units.lastFocusElement = (event.relatedTarget as HTMLElement);
+    if (this.unit.isNewUnit && this.unit.isCreateSave) {
+      this.unit.lastFocusElement = (event.relatedTarget as HTMLElement);
     }
   }
 }

@@ -176,9 +176,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([libName, '']);
   }
 
-  setUpUnits(results: UnitDto[]) {
-    let units = results.filter(unit => !unit.isDeleted);
-
+  setUpUnits(units: UnitDto[]) {
     if (units && units.length > 0) {
       if (this.allUnits != null && this.allUnits.length > 0) {
         let deletedUnits: EditingUnitRow[] = [];
