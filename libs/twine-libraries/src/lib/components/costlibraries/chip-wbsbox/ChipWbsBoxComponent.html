@@ -1,11 +1,11 @@
-<span id="{{id}}-title" class="chip-wbsbox-title" style="margin-left: 5px">{{wbsBoxTitle}}</span>
+<span id="{{id}}-title" class="chip-wbsbox-title" style="margin-left: 0px">{{wbsBoxTitle}}</span>
 <div *ngIf="isReadOnly" [id]="id" class="chip-wbsbox">
     <div *ngIf="items.length > 0" id="{{id}}-list" class="chips-list">
         <ng-container *ngFor="let item of items">
             <chip [item]="item" (onSave)="updateChipItem($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event, item)"></chip>
         </ng-container>
     </div>
-    <div *ngIf="items.length < 1" id="wbs-not-available">
+    <div *ngIf="items.length < 1" id="wbs-not-available" style="padding-top:8px;">
       <span class="wbs-not-available">No Work Breakdown Structures (WBS) currently available</span>
     </div>
 </div>

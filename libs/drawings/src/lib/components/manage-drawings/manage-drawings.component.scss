@@ -74,7 +74,7 @@
   }
 }
 
-::ng-deep .dx-popup-title.dx-toolbar{
+::ng-deep .dx-popup-title.dx-toolbar {
   padding: 0px 20px;
 }
 
@@ -90,4 +90,8 @@
 
 ::ng-deep .dx-popup-normal {
   padding: 24px 0;
+}
+
+::ng-deep #physicalDrawingsGrid .dx-datagrid-rowsview .dx-row > td {
+  white-space: pre;
 }

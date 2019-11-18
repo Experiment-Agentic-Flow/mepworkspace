@@ -25,16 +25,16 @@
       <div class="wbs-step-indicator">
           <mat-icon *ngIf="stepIndicator == 12" id="wizard1-step-indicator" svgIcon="wizard:eststep10f2complete" inline="true"></mat-icon>
           <mat-icon *ngIf="stepIndicator == 22" id="wizard2-step-indicator" svgIcon="wizard:eststep20f2complete" inline="true"></mat-icon>
-          <!-- 
+          <!--
           <mat-icon *ngIf="stepIndicator == 13" id="wizard3-step-indicator" svgIcon="wizard:eststep10f3complete" inline="true"></mat-icon>
           <mat-icon *ngIf="stepIndicator == 23" id="wizard4-step-indicator" svgIcon="wizard:eststep20f3complete" inline="true"></mat-icon>
-          <mat-icon *ngIf="stepIndicator == 33" id="wizard5-step-indicator" svgIcon="wizard:eststep30f3complete" inline="true"></mat-icon> 
+          <mat-icon *ngIf="stepIndicator == 33" id="wizard5-step-indicator" svgIcon="wizard:eststep30f3complete" inline="true"></mat-icon>
           -->
       </div>
     </div>
 
     <!-- Radio button page deciding how to create the WBS -->
-    <div *ngIf="showingCreateFromOptions">  
+    <div *ngIf="showingCreateFromOptions">
       <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 24px;">
       </div>
       <div style="margin-left: 75px;">
@@ -70,7 +70,7 @@
         </div>
       </div>
     </div>
-    
+
     <!-- Radio buttons deciding if to create flat wbsType or a hierachy of WbsTypes -->
     <!-- This is just testing code, not active and not styled  -->
     <div *ngIf="showingRadioOptions">
@@ -90,7 +90,7 @@
         <text-input [id]="'name'" [textInput]="name" [includeMagicLabel]="true"
           label="Work Breakdown Structure(WBS) Name" [maxLength]="consts.maxLengths.wbsHierarchyName + 1"
           i18n-bind-label="Work Breakdown Structure(WBS) Name Label@@WbsCreateComponent_Work Breakdown Structure(WBS) Name Label"
-          placeHolder="Work Breakdown Structure(WBS) Name" [isCssTextInput]="true" [restoreFocusOnError]="false">
+          placeHolder="Work Breakdown Structure(WBS) Name" [isCssTextInput]="true" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
 
@@ -130,7 +130,7 @@
               <text-input [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name"
                 [includeMagicLabel]="true" [maxLength]="consts.maxLengths.wbsTypeName + 1"
                 [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true"
-                (focusout)="hierarchyLevelFocusOut($event)" [restoreFocusOnError]="false">
+                (focusout)="hierarchyLevelFocusOut($event)" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
               </text-input>
             </div>
           </div>
