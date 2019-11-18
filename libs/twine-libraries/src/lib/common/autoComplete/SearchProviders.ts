@@ -131,8 +131,8 @@ export class NameSearchProvider<T> extends SearchProvider {
         return this.items.firstOrDefault(i => i.toString().toLowerCase() === lower);
     }
 
-    findItemById(id: string): NameSearchType<T> {
-        return this.items.firstOrDefault(i => i.getValue()['id'] === id);
+    findItemByProperty(name: string, value: string): NameSearchType<T> {
+        return this.items.firstOrDefault(i => i.getValue()[name] === value);
     }
 
     // Reload suggestions for showing them all
