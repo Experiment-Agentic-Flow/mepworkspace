@@ -67,7 +67,7 @@ export class ContentDataEffects {
   );
 
   @Effect()
-  loadDataSource$ = this.actions$.pipe(
+  loadDataSourceItems$ = this.actions$.pipe(
     ofType<LoadDataSourceItems | CancelLoadPaging>(
       ContentDataActionTypes.LoadDataSourceItems,
       ContentDataActionTypes.CancelLoadPaging
@@ -75,7 +75,7 @@ export class ContentDataEffects {
     switchMap(action =>
       action.type === ContentDataActionTypes.CancelLoadPaging
         ? of()
-        : this.contentDataService.getDataSourceItems(action.payload, action.params).pipe(
+        : this.contentDataService.getDataSourceItems(action.payload).pipe(
           take(1),
           map(data => {
             return new DataSourceItemsLoaded(data);

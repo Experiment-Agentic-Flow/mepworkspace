@@ -156,11 +156,11 @@ export class ContentDataService {
     );
   }
 
-  getDataSourceItems(items: LuckinsSearchResultsViewModel[], params: any): Observable<any> {
+  getDataSourceItems(items: LuckinsSearchResultsViewModel[]): Observable<LuckinsSearchResultsViewModel[]> {
     return this.contentDataStateService.isUkLicense$.pipe(
       switchMap(isUkLicense => {
       if (isUkLicense) {
-        return this.luckinsSearchService.getMore(params, items);
+        return this.luckinsSearchService.getMore(items);
       }
     }));
   }

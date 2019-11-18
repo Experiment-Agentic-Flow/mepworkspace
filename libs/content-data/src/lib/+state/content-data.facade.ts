@@ -56,8 +56,8 @@ export class ContentDataFacade {
     this.store.dispatch(new LoadItemDetails(itemId));
   }
 
-  loadDataSourceItems(contentData: LuckinsSearchResultsViewModel[], params: any) {
-    this.store.dispatch(new LoadDataSourceItems(contentData, params));
+  loadDataSourceItems(contentData: LuckinsSearchResultsViewModel[]) {
+    this.store.dispatch(new LoadDataSourceItems(contentData));
   }
 
   cancelLoadPaging() {

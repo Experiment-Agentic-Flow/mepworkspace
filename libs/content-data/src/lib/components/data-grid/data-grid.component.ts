@@ -27,7 +27,8 @@ export class DataGridComponent implements OnInit {
   firstInit: boolean = true;
   searchResult: any[];
   isUkLicense = false;
-  showRowAndColumLines: boolean;
+  showRowAndColumnLines: boolean;
+  readonly pageSize: number = 5;
 
   constructor(
     public sanitizer: DomSanitizer,
@@ -48,13 +49,14 @@ export class DataGridComponent implements OnInit {
       .pipe(
         map(results => {
           if(!this.firstInit) {
-            if(results.length !== 0){
-              this.searchResult = results;
-              this.contentDataService.showGridSpinner(false);
-              this.contentDataService.setIsSearchingStatus(false);
+            this.contentDataService.showGridSpinner(false);
+            this.contentDataService.setIsSearchingStatus(false);
 
-              this.showRowAndColumLines = true;
-            }
+            //show grid lines only when results are loaded
+            this.showRowAndColumnLines = true;
+
+            //used for UK paging
+            this.searchResult = results;
           }
 
           if (results == null || results.length == 0) {
@@ -120,42 +122,42 @@ export class DataGridComponent implements OnInit {
     }
   }
 
-
   onOptionChanged(event) {
     if(this.isUkLicense){
       if (event.fullName === "paging.pageIndex") {
-        console.log("page: " + event.value);
+        //skip and take handle the number of items per page
+        let skip = this.pageSize*event.value;
+        const take = this.pageSize;
+        let itemsOnPage = this.searchResult.slice(skip, skip + take);
 
-        let skip = 5*event.value;
-
-        if(this.checkForItemsToLoad(this.searchResult, {skip, take: 5})){
-          return;
+        //check if items are already loaded for this page
+        if(this.itemsAreLoaded(itemsOnPage)){
+          return; //skip the cancelLoadPaging and loadDataSourceItems as there are already loaded results
         }
 
-        this.showRowAndColumLines = false;
-
+        //when a new page is loading, the grid lines should not be shown
+        this.showRowAndColumnLines = false;
         this.contentDataService.showGridSpinner(true);
         this.contentDataService.setIsSearchingStatus(true);
 
+        //cancel previous request
         this.contentDataFacade.cancelLoadPaging();
 
-        let params = '?';
-        params += 'skip=' + skip;
-        params += '&take=' + 5;
-        this.contentDataFacade.loadDataSourceItems(this.searchResult, params);
+        //load next page
+        this.contentDataFacade.loadDataSourceItems(itemsOnPage);
       }
     }
   }
 
-  checkForItemsToLoad(listOfItems: LuckinsSearchResultsViewModel[], params: any): boolean{
+  itemsAreLoaded(itemsOnPage: LuckinsSearchResultsViewModel[]): boolean{
     let isLoaded = true;
-    let itemsOnPage = listOfItems.slice(params.skip, params.skip + params.take);
-    itemsOnPage.forEach(item => {
-      if(item.catalogueNumber === null || undefined){
+    for(let item of itemsOnPage){
+      //check by catalogueNumber (should be set when item was previously loaded) if item is loaded
+      if(item.catalogueNumber == null){
         isLoaded = false;
-        return;
+        break;
       }
-    });
+    }
     return isLoaded;
   }
 }

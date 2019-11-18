@@ -219,16 +219,15 @@ describe('LuckinsSearchService', () => {
       config.luckinsURI = 'https://dev-luckinsserviceTest';
 
       const items = <any>[];
-      const params = <any>{};
 
-      const result = service.getMore(params, items);
+      const result = service.getMore(items);
       expect(result).toBeTruthy();
 
       result.subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins/moreResults' + params, items);
+      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins/moreResults', items);
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.luckinsURI + '/luckins/moreResults' + params, items);
+      expect(testRequest.request.url).toEqual(config.luckinsURI + '/luckins/moreResults', items);
     });
 
     it('should return an observable that emits the result.', () => {
@@ -239,11 +238,10 @@ describe('LuckinsSearchService', () => {
 
       let dataResult: any;
       const items = <any>[];
-      const params = <any>{};
 
-      service.getMore(params, items).subscribe(result => (dataResult = result));
+      service.getMore(items).subscribe(result => (dataResult = result));
 
-      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins/moreResults' + params, items);
+      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins/moreResults', items);
 
       testRequest.flush(<any>{
         data: [
@@ -268,19 +266,18 @@ describe('LuckinsSearchService', () => {
       });
     });
 
-    it('should catchError when the httpClient POST throws an error for getContentData', () => {
+    it('should catchError when the httpClient POST throws an error for getMore', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
       const logsFacade: LogsFacade = TestBed.get(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
       const items = <any>[];
-      const params = <any>{};
       config.luckinsURI = 'https://dev-luckinsserviceTest';
-      const contentDataUri = config.luckinsURI + '/luckins/moreResults' + params;
+      const contentDataUri = config.luckinsURI + '/luckins/moreResults';
 
       let errors = [];
-      service.getMore(params, items).subscribe({ error: result => errors.push(result) });
+      service.getMore(items).subscribe({ error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(contentDataUri, items);
 

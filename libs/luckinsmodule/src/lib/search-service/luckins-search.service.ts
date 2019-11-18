@@ -23,8 +23,8 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('get Luckins ContentData', error)));
   }
 
-  getMore(params: any, items: LuckinsSearchResultsViewModel[]): Observable<any>{
-    return this.httpClient.post(this.luckinsConfig.luckinsURI + '/luckins/moreResults' + params, items)
+  getMore(items: LuckinsSearchResultsViewModel[]): Observable<LuckinsSearchResultsViewModel[]>{
+    return this.httpClient.post(this.luckinsConfig.luckinsURI + '/luckins/moreResults', items)
     .pipe(catchError(error => this.handleError('get more Luckins ContentData', error)));
   }
 

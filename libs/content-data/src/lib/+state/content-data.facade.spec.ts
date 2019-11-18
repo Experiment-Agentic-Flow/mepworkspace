@@ -8,7 +8,8 @@ import {
   ClearContentData,
   ClearSelectedId,
   LoadItemDetails,
-  ContentDataLoadError
+  LoadDataSourceItems,
+  CancelLoadPaging
 } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
 import {
@@ -248,5 +249,27 @@ describe('ContentDataFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(jasmine.any(LoadItemDetails));
+  });
+
+  it('loadDataSourceItems should dispatch a LoadDataSourceItems action', () => {
+    const service = TestBed.get(ContentDataService);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const subject = new ContentDataFacade(store, service);
+
+    subject.loadDataSourceItems([<any>{}]);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(LoadDataSourceItems));
+  });
+
+  it('cancelLoadPaging should dispatch a CancelLoadPaging action', () => {
+    const service = TestBed.get(ContentDataService);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const subject = new ContentDataFacade(store, service);
+
+    subject.cancelLoadPaging();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(CancelLoadPaging));
   });
 });

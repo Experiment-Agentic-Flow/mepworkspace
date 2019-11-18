@@ -375,71 +375,22 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('should getDataSource() with paging when using a UK license', fakeAsync(() => {
+  it('should getDataSourceItems() when using a UK license', () => {
     const luckinsSearch = TestBed.get(LuckinsSearchService);
     const stateService: StateService = TestBed.get(StateService);
     const service: ContentDataService = TestBed.get(ContentDataService);
 
     stateService.isUkLicense$ = of(true);
 
-    const luckinsSearchSpy = spyOn(luckinsSearch, 'getMore').and.returnValue(
-      of(<any>{ items: [<any>{ tsiItemCode: '1234' }], totalCount: 1 })
-    );
-    const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
-    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+    const luckinsSearchSpy = spyOn(luckinsSearch, 'getMore').and.returnValue(of([<any>{ tsiItemCode: '1234' }]));
 
-    const dataSource = service.getDataSource([<any>{ tsiItemCode: '1234' }]);
-    expect(dataSource).toBeTruthy();
+    const emits = [];
+    service.getDataSourceItems([<any>{ tsiItemCode: '1234' }]).subscribe(value => {
+      emits.push(value);
+      expect(luckinsSearchSpy).toHaveBeenCalled();
+    });
 
-    dataSource.load();
-
-    expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
-
-    flush();
-
-    expect(luckinsSearchSpy).toHaveBeenCalled();
-    expect(dataSource.items().length).toBe(1);
-    expect(dataSource.items()[0]).toEqual(<any>{ tsiItemCode: '1234' });
-    expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(false);
-    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
-  }));
-
-  it('should getDataSource() for UK as default when there are no results', () => {
-    const stateService: StateService = TestBed.get(StateService);
-    const service: ContentDataService = TestBed.get(ContentDataService);
-
-    stateService.isUkLicense$ = of(true);
-
-    const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
-    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
-
-    const dataSource = service.getDataSource([]);
-
-    expect(dataSource).toEqual(<any>{});
-
-    expect(setIsSearchingStatusSpy).not.toHaveBeenCalled();
-    expect(showGridSpinnerSpy).not.toHaveBeenCalled();
-  });
-
-  it('should getDataSource() with no paging when using a US license', () => {
-    const stateService: StateService = TestBed.get(StateService);
-    const service: ContentDataService = TestBed.get(ContentDataService);
-
-    stateService.isUkLicense$ = of(false);
-
-    const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
-    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
-
-    let items = [<any>{ fittingEntryID: '1234US' }];
-    const dataSource = service.getDataSource(items);
-    expect(dataSource).toBeTruthy();
-
-    dataSource.load();
-
-    expect(dataSource.items().length).toBe(1);
-    expect(dataSource.items()[0]).toEqual(items[0]);
-    expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(false);
-    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(emits[0]).toEqual([<any>{ tsiItemCode: '1234' }]);
   });
 
   it('should set value to isSearchingStatus$ when setIsSearchingStatus is called', () => {
