@@ -10,7 +10,7 @@ import { nameof } from "../utils/nameof";
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 //import { FieldValueRec } from 'app/estimating/spreadsheet/view/ViewUtils'
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-
+3
 @Component({
     selector: "data-entry",
     templateUrl: "./DataEntryComponent.html",

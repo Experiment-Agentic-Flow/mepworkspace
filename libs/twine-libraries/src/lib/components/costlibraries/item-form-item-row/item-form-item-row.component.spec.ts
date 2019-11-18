@@ -77,7 +77,7 @@ describe(ItemFormItemRowComponent.name, () => {
     const itemRow = new ItemRow(item, collections, wbsTypes);
 
     item.description = descriptionText;
-    item.takeoffUnit = "each";
+    item.takeOffUnit = "each";
     item.code = "abc123";
     item.costs = {};
 
