@@ -3,12 +3,12 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { UtilsService } from './utils-service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { cold } from '@nrwl/nx/testing';
-import { categories } from './util-data';
 import { using } from 'jasmine-test-cases';
 import { MeasureUnit } from './measure-unit';
+
+import { UtilsService } from './utils-service';
 import { UtilServiceMocks } from './util.service.mocks';
 
 describe('UtilsService', () => {
@@ -21,8 +21,7 @@ describe('UtilsService', () => {
         UtilsService,
         {
           provide: 'msdsApiUrl',
-          useValue:
-            'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/'
+          useValue: ''
         }
       ]
     });
@@ -87,25 +86,6 @@ describe('UtilsService', () => {
 
       expect(result).toEqual(expectedResult);
     });
-
-  using
-    .cases(
-      [
-        UtilServiceMocks.categories,
-        UtilServiceMocks.categoriesKeys
-      ],
-      [new Map(), []]
-    )
-    .it(
-      'test add fitting and categories',
-      (mockedCategories, expectedResult) => {
-        spyOn(categories, 'keys').and.returnValue(mockedCategories.keys());
-
-        const result = utilService.addFittingsCategories();
-
-        expect(result).toEqual(expectedResult);
-      }
-    );
 
   using
     .cases(
