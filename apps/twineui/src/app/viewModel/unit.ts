@@ -173,11 +173,13 @@ export class EditingUnitRow {
       let found = units.find(u => u.unit == utf.toCode);
       if (found) this.targetUnitID = found.id;
 
-      this.isAssociatedWithOtherUnit = units.any(unit => {
-        let utf = new UnitOfMeasureToFrom();
-        utf.fromDefinition(unit.definition, undefined);
-        return unit.defaultConversionUnitID === this.unit.id || utf.toCode === this.unit.unit;
-      });
+      if (!this.isNewUnit) {
+        this.isAssociatedWithOtherUnit = units.any(unit => {
+          let utf = new UnitOfMeasureToFrom();
+          utf.fromDefinition(unit.definition, undefined);
+          return unit.defaultConversionUnitID === this.unit.id || utf.toCode === this.unit.unit;
+        });
+      }
     }
   }
 

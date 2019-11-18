@@ -177,6 +177,8 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   setUpUnits(units: UnitDto[]) {
+    let cloneUnits: UnitDto[] = [...units];
+
     if (units && units.length > 0) {
       if (this.allUnits != null && this.allUnits.length > 0) {
         let deletedUnits: EditingUnitRow[] = [];
@@ -188,7 +190,7 @@ export class UnitComponent implements OnInit, OnDestroy {
             if (unit) {
               eu.unit.loadFromDto(unit);
               if (!eu.unitHasError) {
-                eu.applyVMChanges(units);
+                eu.applyVMChanges(cloneUnits);
               }
               units.remove(unit);
             } else {
@@ -210,7 +212,7 @@ export class UnitComponent implements OnInit, OnDestroy {
               }, 0);
               unit.unit.loadFromDto(u);
               if (!unit.unitHasError) {
-                unit.applyVMChanges(units);
+                unit.applyVMChanges(cloneUnits);
               }
             } else {
               let unitVM = new UnitVM();
