@@ -1,8 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
-import { DropdownItem } from '../../common/BaseDropdown';
-import { MoreKeys } from '../../common/MoreMenuComponent';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
@@ -23,6 +21,7 @@ export class UnitsComponent implements OnInit, OnDestroy {
   allUnits: EditingUnitRow[] = [];
   public unitTypes: UnitTypeVM[] = [];
   public unitSystems: UnitSystemVM[] = [];
+  private unitsLoading: boolean = false;
 
   constructor(
     public unitsFacade: UnitsFacade,
@@ -35,6 +34,7 @@ export class UnitsComponent implements OnInit, OnDestroy {
     this.unitsFacade.allUnits$.subscribe(results => {
       this.setUpUnits([...results]);
       this.allUnits = [...this.allUnits];
+      this.unitsLoading = false;
     });
 
     this.setBreadcrumbs('UNITS TABLE');
@@ -65,13 +65,7 @@ export class UnitsComponent implements OnInit, OnDestroy {
         let unit = this.allUnits.find(unit => unit.unit.id === id);
 
         if (unit) {
-          let errorUnits = this.allUnits.filter(du => !du.unit.isDeleted && du.unitHasError);
-
-          if (errorUnits && errorUnits.length > 0) {
-            for (let errorUnit of errorUnits) {
-              errorUnit.checkSave();
-            }
-          }
+          unit.pendingDelete = false;
 
           this.showSnackbar('UnitsRowComponent_UnitDeleted', [],
             SnackbarEntryMessageType.Success,
@@ -87,12 +81,23 @@ export class UnitsComponent implements OnInit, OnDestroy {
     this.unitsFacade.unitsError$.subscribe((error: { id: string, message: string, type: string }) => {
       if (error) {
         if (error.id && error.message) {
-          let messages = error.message.split('-');
-          if (messages && messages.length > 0 && messages[0] === '424') {
-            let unit = this.allUnits.find(unit => unit.unit.id === error.id);
-            if (unit) {
+          let unit = this.allUnits.find(unit => unit.unit.id === error.id);
+
+          if (unit) {
+            let messages = error.message.split('-');
+            if (messages && messages.length > 0 && messages[0] === '424') {
               if (error.type === 'delete') {
+                unit.pendingDelete = false;
                 this.showCantDeleteModal();
+              }
+            }
+            else {
+              if (error.type === 'delete') {
+                unit.pendingDelete = false;
+              }
+              else if (error.type === 'restore') {
+                unit.unit.isDeleted = true;
+                unit.pendingRestore = false;
               }
             }
           }
@@ -112,24 +117,18 @@ export class UnitsComponent implements OnInit, OnDestroy {
         let unit = this.allUnits.find(unit => unit.unit.id === id);
 
         if (unit && !unit.unit.isDeleted) {
+          unit.pendingRestore = false;
           unit.applyVMChanges();
-          if (unit.validateAliasesBlur && unit.validateUnitBlur) {
-            unit.unitLogic.dirty = true;
-            unit.aliasesLogic.dirty = true;
-            unit.validateAliasesBlur();
-            unit.validateUnitBlur();
-            this.unitsFacade.clearRestoredUnit();
-          }
         }
-        else {
-          this.unitsFacade.clearRestoredUnit();
-        }
+
+        this.unitsFacade.clearRestoredUnit();
       }
     });
 
     this.setBreadcrumbs('UNITS TABLE');
 
     this.unitsFacade.loadAllUnits();
+    this.unitsLoading = true;
     this.unitTypesFacade.loadAllUnitTypes();
     this.unitSystemsFacade.loadAllUnitSystems();
   }
@@ -139,11 +138,11 @@ export class UnitsComponent implements OnInit, OnDestroy {
   }
 
   get hasUnitError(): boolean {
-    return this.allUnits.any(unit => unit.isNewUnit || unit.unitHasError);
+    return this.allUnits.any(unit => !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore));
   }
 
   addUnit() {
-    if (!this.hasUnitError) {
+    if (!this.hasUnitError && !this.unitsLoading) {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
       unit.unit = '';
@@ -198,6 +197,15 @@ export class UnitsComponent implements OnInit, OnDestroy {
           units.forEach(u => {
             let unit = this.allUnits.find(eu => eu.unitText === u.unit && eu.isNewUnit && eu.unit.isDeleted !== true);
             if (unit) {
+              unit.isCreateSave = false;
+              setTimeout(() => {
+                if (unit.lastFocusElement) {
+                  unit.lastFocusElement.focus();
+                }
+                else {
+                  unit.unitInput.input.nativeElement.focus();
+                }
+              }, 0);
               unit.unit.loadFromDto(u);
               if (!unit.unitHasError && !unit.unitHasChanges) {
                 unit.applyVMChanges();
@@ -254,8 +262,11 @@ export class UnitsComponent implements OnInit, OnDestroy {
     TwineCommon.hideDropdownOnScroll();
   }
 
-  onUndoDelete(unit: EditingUnitRow) {
-    if (unit) {
+  onUndoDelete(data: EditingUnitRow) {
+    if (data) {
+      let unit = this.allUnits.find(unit => unit.unit.id === data.unit.id);
+      unit.unit.isDeleted = false;
+      unit.pendingRestore = true;
       this.unitsFacade.restoreUnit(unit.unit.id);
     }
   }
@@ -292,5 +303,9 @@ export class UnitsComponent implements OnInit, OnDestroy {
   onNewRowDelete(unit: EditingUnitRow) {
     this.allUnits.remove(unit);
     this.allUnits = [...this.allUnits];
+  }
+
+  get snackBarIsOpen(): boolean {
+    return this._snackbarService.entry != undefined;
   }
 }

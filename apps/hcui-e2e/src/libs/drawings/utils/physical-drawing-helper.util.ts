@@ -4,7 +4,7 @@ import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-w
 import { ManageDrawingListPage } from "../../ticksheet/pages/manageDrawingList.page";
 import { by } from "protractor";
 
-export async function openManageDrawingsDialogue() {
+export async function openManageDrawingsDialogue(): Promise<void>  {
   const ticksheetPage = new TicksheetPage();
 
   await ticksheetPage.clickDrawingDropDown();

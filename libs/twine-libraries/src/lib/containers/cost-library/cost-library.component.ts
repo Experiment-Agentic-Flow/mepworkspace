@@ -199,7 +199,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.library = this.library;
     item.id = undefined;
     item.code = undefined;
-    item.takeoffUnit = "";
+    item.takeOffUnit = "";
     item.formulaId = "";
 
     // support notion of a isSampleLib
@@ -208,7 +208,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       item.id = `Test Item Id ${Math.random()}`;
       item.code = (Math.random() * 10000).toString();
       item.description = `Test Item ${Math.random()}`;  // TODO: I18N
-      item.takeoffUnit = "each";
+      item.takeOffUnit = "each";
       item.formulaId = "1";
       }
 
@@ -328,12 +328,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
     .update(this.library.id, patch)
     .subscribe(
-        // TODO: Uncomment when removing WBS is ready
-        (/*data: LibraryDataDto*/) => {
+        (data: LibraryDataDto) => {
           this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
           this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
-          //this.library.lastModified = data.lastModified;
-          //this.library.lastModifiedBy = data.lastModifiedBy;
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
           this._chipWbsTypes = undefined;
         },
         err => console.log(err) // TODO: Handle error correctly.
@@ -1094,7 +1093,7 @@ export class LibraryMock {
     item.id = "1";
     item.code = "0010";
     item.description = "4 inch concrete slab";
-    item.takeoffUnit = "sqft";
+    item.takeOffUnit = "sqft";
     item.formulaId = "1";
     //item.costs = {};
     item.wbses = {};
@@ -1140,7 +1139,7 @@ export class LibraryMock {
       item.id = "" + (ix + 2);
       item.code = "00" + ((ix + 2) * 10);
       item.description = "Concrete slab finishing with id=" + (ix + 2);
-      item.takeoffUnit = "sqft";
+      item.takeOffUnit = "sqft";
       //item.costs = {};
       item.wbses = {};
       item.costs = {};

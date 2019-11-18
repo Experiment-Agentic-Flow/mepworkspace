@@ -34,7 +34,7 @@
             [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true"
             [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [title]="this.wbs.code" [isCssNoBorder]="true"
             [escapeKeyReverts]="true" (focus)="onFocus()" [restoreFocusOnError]="false" [inheritBackground]="true"
-            data-role="tagsinput">
+            data-role="tagsinput" [simulateNextInputControlOnEnter]="false">
           </text-input>
         </div>
       </div>
@@ -46,7 +46,7 @@
             [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true"
             [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [title]="this.wbs.name" [isCssNoBorder]="true"
             [escapeKeyReverts]="true" (focus)="onFocus()" [restoreFocusOnError]="false" [inheritBackground]="true"
-            data-role="tagsinput">
+            data-role="tagsinput" [simulateNextInputControlOnEnter]="false">
           </text-input>
         </div>
       </div>
