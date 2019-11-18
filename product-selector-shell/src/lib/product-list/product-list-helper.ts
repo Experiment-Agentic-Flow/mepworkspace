@@ -134,6 +134,10 @@ export class ProductListHelper {
         motorPower:
           dataService.getJsonProperty(
             element, util.readMotorPower
+          ),
+        dischargeHead:
+          dataService.getJsonProperty(
+            element, util.readDischargeHead
           )
       };
 

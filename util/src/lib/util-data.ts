@@ -40,6 +40,7 @@ export const readExternalLength2 =
   'attributeSets.catalogArticle.data.ExternalLength2';
 export const readMotorPower = 'attributeSets.catalogArticle.data.MotorPower';
 export const readNominalVolumeFlowRate = 'attributeSets.catalogArticle.data.NominalVolumeFlowRate';
+export const readDischargeHead = 'attributeSets.catalogArticle.data.DischargeHead';
 
 export const image = 'binaries.Icon.url';
 export const trimbimUrl = 'binaries.ModelGeometryTrimBim.url';
