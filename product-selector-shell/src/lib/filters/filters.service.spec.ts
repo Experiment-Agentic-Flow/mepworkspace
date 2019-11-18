@@ -4,7 +4,6 @@
 
 import { TestBed } from '@angular/core/testing';
 import { FiltersService } from './filters.service';
-import { StoreModule } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs/internal/observable/of';
 import { using } from 'jasmine-test-cases';
@@ -18,10 +17,12 @@ import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 
 describe('FiltersService', () => {
   let service: FiltersService;
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), TranslateModule.forRoot()]
+      imports: [TranslateModule.forRoot()]
     });
+
     service = TestBed.get(FiltersService);
   });
 
@@ -40,6 +41,7 @@ describe('FiltersService', () => {
     )
     .it('load categories', (userCategory, expectedCategoriesLength) => {
       UserConfig.category = userCategory;
+
       service.loadCategories().subscribe(categories => {
         expect(categories.length).toBe(expectedCategoriesLength);
       });
@@ -64,6 +66,7 @@ describe('FiltersService', () => {
         spyOn((service as any).translateService, 'get').and.returnValue(
           of(translateResult)
         );
+
         const categories = service.translateCategories(categoriesKey);
 
         expect(categories).toEqual(translateCategoriesResult);
