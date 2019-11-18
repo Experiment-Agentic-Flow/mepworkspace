@@ -31,6 +31,7 @@ class RouterLinkTestDoubleDirective {
   @Component({ template: '', selector: 'mep-getab' })
   class GetabMockComponent {
     @Input() currencySymbol$: Observable<string>;
+    @Input() updatedGeneralExpensePayload: GeneralExpensePayloadModel;
   }
 
   @Component({ template: '', selector: 'mep-subgrouplist' })
@@ -74,6 +75,7 @@ describe('CloseoutComponent', () => {
     get loadedFinalPricing$() { return of(); },
     get finalPricing$() { return of({footerTax:0}); },
     get equipment$() { return of(); },
+    get generalExpense$() { return of(); }
   }
 
   const estimatesStub = <any>{
