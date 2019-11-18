@@ -34,11 +34,6 @@ import { debounceTime } from 'rxjs/operators';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  constructor(
-    private readonly filtersStore: Store<fromPSState.FiltersState>,
-    private readonly filterService: FiltersService
-  ) { }
-
   isPumpSelector = false;
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
@@ -51,12 +46,24 @@ export class FiltersComponent implements OnInit {
   currentDiameter: Value;
   currentManufacturers = new Array<string>();
   suggestionsList = new Array<string>();
-  searchInput;
+  searchInput: any;
+  searchButton: any;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
   searchTimeoutOption = 200;
   minSearchLengthOption = 0;
+
+  constructor(
+    private readonly filtersStore: Store<fromPSState.FiltersState>,
+    private readonly filterService: FiltersService
+  ) {
+    this.searchButton = {
+      icon: 'search',
+      disabled: true,
+      stylingMode: 'text'
+    };
+  }
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === pumpCategory;
@@ -144,7 +151,8 @@ export class FiltersComponent implements OnInit {
     if (event.previousValue === undefined && event.value === null) {
       return;
     }
-    if (!!event.previousValue &&
+    if (
+      !!event.previousValue &&
       !!event.value &&
       event.value.value === event.previousValue.value
     ) {
@@ -171,7 +179,7 @@ export class FiltersComponent implements OnInit {
     diameters.forEach(element => {
       if (element.value && element.value.toUpperCase().includes('DN')) {
         element.type = 'DN';
-      } else if (element.value && element.value.includes('\'\'')) {
+      } else if (element.value && element.value.includes("''")) {
         element.type = 'Inches';
       } else {
         element.type = 'Milimeters';
