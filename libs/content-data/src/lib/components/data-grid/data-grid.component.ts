@@ -132,6 +132,10 @@ export class DataGridComponent implements OnInit {
 
         //check if items are already loaded for this page
         if(this.itemsAreLoaded(itemsOnPage)){
+          //reset these in order to not show spinner and show datagrid lines when items are loaded
+          this.showRowAndColumnLines = true;
+          this.contentDataService.showGridSpinner(false);
+          this.contentDataService.setIsSearchingStatus(false);
           return; //skip the cancelLoadPaging and loadDataSourceItems as there are already loaded results
         }
 
