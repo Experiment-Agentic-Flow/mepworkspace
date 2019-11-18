@@ -167,7 +167,6 @@ export class EditingUnitRow {
 
       let utf = new UnitOfMeasureToFrom();
       utf.fromDefinition(this.unit.definition, undefined);
-
       this.sourceValueLogic.setInitialValue(utf.fromFactor);
       this.targetValueLogic.setInitialValue(utf.toFactor);
       this.unitTypeId = this.unit.unitTypeId;
