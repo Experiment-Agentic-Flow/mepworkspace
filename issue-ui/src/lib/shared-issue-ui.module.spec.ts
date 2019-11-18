@@ -5,7 +5,7 @@
 import { async, TestBed } from '@angular/core/testing';
 import { SharedIssueUiModule, LocalTranslateLoaderFactory } from './shared-issue-ui.module';
 import { HttpClient } from '@angular/common/http';
-import { IssueController, SignalHandler } from './controllers/issue-controller';
+import { IssueController } from './controllers/issue-controller';
 import { LocalTranslateLoader } from './services/local-translate-loader';
 
 describe('SharedIssueUiModule', () => {
@@ -52,9 +52,6 @@ describe('SharedIssueUiModule', () => {
   });
 
   class IssueControllerMock extends IssueController {
-    setReloadIssuesHandler(reloadSignal: SignalHandler) {
-      throw new Error('Method not implemented.');
-    }
     getIssues(page: number): import('..').Issue[] {
       throw new Error('Method not implemented.');
     }
