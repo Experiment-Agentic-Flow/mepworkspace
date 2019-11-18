@@ -179,7 +179,7 @@
               </div>
               <div class="row">
                 <div class="col-sm-12 col-md-6 label-text property-line-height">
-                  {{ 'pressureStage' | translate }}
+                  {{ (isPumpSelector ?'minimumPressureStage': 'pressureStage')| translate }}
                 </div>
                 <div
                   class="col-sm-12 col-md-6 property-line-height"
@@ -248,7 +248,9 @@
                   {{ 'connectionType' | translate }}
                 </div>
                 <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                  {{ entity.connectionType | productproperty | translate }}
+                  {{ this.getConnectionType(entity.connectionType) 
+                    | productproperty 
+                    | translate }}
                 </div>
               </div>
               <div class="row">
