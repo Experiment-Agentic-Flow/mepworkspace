@@ -134,7 +134,7 @@
   },
   "systems": {
     "title": "Define your systems",
-    "description": "Systems are categories of materials, like 'Chilled Water' and 'Domestic Hot Water'. While estimating, TruEst will color code takeoff items by system.",
+    "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be color-coded by the system of the material you've selected.",
     "addSystem": "Add system",
     "addNewSystem": "Add new system",
     "nextTakeOff": "Next: Begin Takeoff",
