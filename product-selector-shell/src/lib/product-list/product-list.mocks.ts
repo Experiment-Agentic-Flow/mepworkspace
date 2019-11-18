@@ -141,8 +141,8 @@ export class ProductListMocks {
       trimbimUrl: undefined,
       nominalVolumeFlowRate: NaN,
       connectionType: '-',
-      motorPower: 1.1,
-      dischargeHead: 150
+      motorPower: NaN,
+      dischargeHead: NaN
 
     });
   }
@@ -273,8 +273,8 @@ export class ProductListMocks {
           'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
         nominalVolumeFlowRate: NaN,
         connectionType: '-',
-        motorPower: 1.1,
-        dischargeHead: 150
+        motorPower: NaN,
+        dischargeHead: NaN
       },
       {
         category: 'BALANCINGVALVE',
@@ -304,8 +304,8 @@ export class ProductListMocks {
           'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim',
         nominalVolumeFlowRate: NaN,
         connectionType: '-',
-        motorPower: 1.1,
-        dischargeHead: 150
+        motorPower: NaN,
+        dischargeHead: NaN
       }
     );
   }
