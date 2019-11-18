@@ -17,12 +17,8 @@ import { takeWhile, map, withLatestFrom, switchMap } from 'rxjs/operators';
 import { combineLatest, Observable, of } from 'rxjs';
 
 import {
-  ToolsService,
-  COMMAND,
   EstimatesFacade,
   TakeoffPartView,
-  CanvasCommand,
-  CanvasCommandRequest,
   PicklistsFacade,
   FlatSystemsView,
   AuditTrailRecord,
@@ -40,6 +36,8 @@ import { watch } from 'rxjs-watcher';
 
 // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
+import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -50,7 +48,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() enableOST = false;
   @Input() activeAuditTrail: AuditTrailRecord[];
   @Input() activeCommand: CanvasCommand;
-  @Input() currencyCode: string;
+  @Input() currencyCode$: Observable<string>;
   @Input() activeRun: any;
   @Input() activeDrawing: any; //pre-existing condition
   @Input() showInstructions: boolean;
@@ -122,7 +120,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   constructor(
     private estimatesService: EstimatesFacade,
-    private toolsService: ToolsService,
     public contentDataService: ContentDataService,
     private contentDataFacade: ContentDataFacade,
     private logsFacade: LogsFacade,
@@ -468,8 +465,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onInitNewRow(event) {
-    event.data.id = this.toolsService.newGuid();
-    event.data.takeoffId = this.toolsService.newGuid();
+    event.data.id = Guid.create().toString();
+    event.data.takeoffId = Guid.create().toString();
     event.data.version = 1;
     this.addRowInit = true;
     event.data.quantity = 0;
@@ -507,6 +504,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.stopPropagation();
     this.isEditing = true;
     this.editIndex = 0;
+    if(this.activeAuditTrail.length > 1) { // Focus on the second cell if this isn't the first takeoff
+      this.tickSheetDataGrid.instance.focus(this.tickSheetDataGrid.instance.getCellElement(this.editIndex, 1));
+    }
   }
 
   onFocusInAction(e: any) {
@@ -604,7 +604,7 @@ endRun() {
     }
     let rows = this.tickSheetDataGrid.instance.getVisibleRows();
     let row = rows[idx];
-    if (!row.data.quantity) {//devnote: quantity less than 0/negative is allowed
+    if (row && !row.data.quantity) {//devnote: quantity less than 0/negative is allowed
       return false;
     }
     return true;

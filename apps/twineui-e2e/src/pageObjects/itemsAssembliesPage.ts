@@ -28,11 +28,13 @@ export class ItemsAssemblies {
     toolTipGearIcon = element(by.id("settingsButton"));
     gridIcon = element(by.css("i[class='ticons ticons-model_grid']"));
     toolTipGridFormViewIcon = element(by.id("gridon"));
-    filterIcon = element(by.css("i[class='ticons ticons-filter']"));
+    filterIcon = element(by.css("div[id='filterSvg']"));
     toolTipFilterIcon = element(by.id("filterButton"));
     addButton = element(by.css("primary-button[id='add-item']"));
     costCenterLabel = element(by.css("span[id='panelCostCenters-title']"));
+    wbsLabel = element(by.css("span[id='panelWbsTypes-title']"));
     costCenterAddIcon = element(by.css("button[id='panelCostCentersAddButton']"));
+    wbsAddIcon = element(by.css("button[id='panelWbsTypesAddButton']"));
     costCenterTextBox = element(by.id("panelCostCenters-editor"));
     borderBottomCCChip = element(by.id("panelCostCenters-editorBar"));
     costCenterErrorMsg = element(by.css("div[id='panelCostCentersError']"));
@@ -47,24 +49,22 @@ export class ItemsAssemblies {
     itemRows = element.all(by.css("div[class='item-row-container']"));
     itemCodeBorderBottom = element.all(by.css("div[id*='codeBar']"));
     itemCodeInputText = element.all(by.css("input[id*=':code']"));
-    costCategoryDropdown = element.all(by.css("div[id*='costTypes']"));
-    cCDropdownListItem1 = element.all(by.css("span[id*=':costTypesSuggestions-checkbox-label']")).get(0);
+    costCategoryDropdown = element.all(by.css("button[id*=':costTypesButton']"));
+    cCDropdownListItem = element.all(by.css("a[class='dropdown-item dropdown-item-padding useEllipses centerVertical'] span[title]"));
     cCDropdownListItem1Dropbox = element.all(by.css("custom-checkbox[ng-reflect-id='item--costTypesSuggestions-che']")).get(0);
-    cCDropdownListItem2 = element.all(by.css("span[id*=':costTypesSuggestions-checkbox-label']")).get(1);
-    cCDropdownListItem3 = element.all(by.css("span[id*=':costTypesSuggestions-checkbox-label']")).get(2);
     costFieldPlaceholder1 = element.all(by.css("div[class='nocost-text']")).get(0);
     costFieldPlaceholder2 = element.all(by.css("div[class='nocost-text']")).get(1);
     costTypeRowLabel = element.all(by.css("span[id*=':COSTLABEL']"));
-    costTabLayout = element.all(by.css("div[id*='-tab1content']"));
+    costTabLayout = element(by.css("div[id*='-tab1content']"));
     itemRowExpandIcon = element.all(by.css("i[class='ticons ticons-chevron_down']"));
     itemRowCollapseIcon = element.all(by.css("i[class='ticons ticons-chevron_right']"));
-    costTypeTab = element.all(by.css("div[id*='-tab1']"));
+    costTypeTab = element(by.css("div[id*='-tab1']"));
+    wbsTab = element(by.css("div[id*='-tab2']"));
     itemsPageSnackbar = element(by.css("tr td[class='snacktext']"));
     snackBarUndo = element(by.css("#snackbar-btn-txt"));
-
-    settingsPanel = element(by.id("panel"));
+    settingsPanel = element(by.css("div[id='panel']"));
     toolTipSettingsPanelCloseIcon = element(by.id("close"));
-    settingsPanelCloseIcon = element(by.css("i[class = 'ticons ticons-content_close twine-icon-button']"));
+    settingsPanelCloseIcon = element(by.css("div[id='closeButton']"));
     settingsPanelEditIcon = element(by.css("div[id='edit-btn']"));
     settingsPanelCLNameField = element(by.css("input[id='name-']"));
     settingsPanelCLNameFieldBorderBottom = element(by.css("div[id='name-Bar']"));
@@ -74,40 +74,40 @@ export class ItemsAssemblies {
     settingsPanelLastModifiedByText = element(by.css("div[id='attribute-Last Modified By']"));
     settingsPanelCreatedOnText = element(by.css("div[id='attribute-Created On']"));
     settingsPanelCLSharingHeader = element.all(by.css("h1[class='card-title']")).get(0);
-    settingsPanelCLSharingToggle = element.all(by.css("div[class='custom-control custom-switch align-self-end']")).get(0);
+    settingsPanelCLSharingToggle = element.all(by.css("div[id='toggleOnlineSwitch']"));
     settingsPanelCLSharingToggleStatus = element(by.id("online-text"));
-    settingsPanelCLSharingHintText = element.all(by.css("div[class='d-flex flex-row justify-content-between']")).get(0);
+    settingsPanelCLSharingHintText = element.all(by.css("div[class='d-flex flex-row justify-content-between align-items-center']"));
     settingsPanelManageWBSHeader = element.all(by.css("h1[class='card-title']")).get(1);
-    settingsPanelManageWBSHintText = element(by.css("p[class='card-text']"));
+    settingsPanelManageWBSHintText = element.all(by.css("p[class='card-text']")).get(0);
     settingsPanelMultiPricingHeader = element.all(by.css("h1[class='card-title']")).get(2);
-    settingsPanelMultiPricingToggle = element.all(by.css("div[class='custom-control custom-switch align-self-end']")).get(1);
-    settingsPanelMultiPricingHintText = element.all(by.css("div[class='d-flex flex-row justify-content-between']")).get(1);
+    settingsPanelMultiPricingToggle = element.all(by.css("div[id='togglePricingSwitch']"));
+    settingsPanelMultiPricingToggleFieldLabel = element(by.css("span[id='enabled-text']"));
+    settingsPanelMultiPricingHintText = element.all(by.css("div[class='d-flex flex-row justify-content-between']"));
+    settingsPanelManageCostCenterHeader = element.all(by.css("h1[class='card-title']")).get(3);
+    settingsPanelManageCostCenterHintText = element.all(by.css("p[class='card-text']")).get(1);
     settingsPanelcostCenterChip = element.all(by.css("chip-lite-delete[id*='-costCenter']"));
     settingsPanelWBSChip = element.all(by.css("chip-lite-delete[id*='-wbsType']"));
-    settingsPanelChipIcon = element.all(by.id("chip-delete-icon"));
+    chipRemoveIcon = element.all(by.css("mat-icon[id='chip-delete-icon']"));
     itemCodeError = element(by.id("item--codeError"));
     expandCollapseIcon = element(by.css("i[class = 'ticons ticons-chevron_down']"));
     itemDescriptionInputText = element(by.css("input[id*=':description']"));
-    costCategoryDropDown = element.all(by.css("bs-check-box-combo-box div[class='dropdown']"));
-    // costCategoryDropDown = element.all(by.css("button[id='item::costTypesButton']"));
-    costCategoryDropDownField = element.all(by.css("span[class='selected-text']"));
-    costCategoryDropDownCheckBox = element.all(by.css("div[class='cb-div centerVertical'] span[class='checkmark']"));
-    costCategoryDropDownList = element.all(by.css("a[class='dropdown-item dropdown-item-padding useEllipses centerVertical'] span[title]"));
-
     confirmationBox = element(by.id("dialog-bs-confirm"));
     confirmationBoxTitle = element(by.id("title-bs-confirm"));
     confirmationBoxTextboxLabel = element(by.id("label-bs-confirm"));
     confirmationBoxCancelButton = element(by.id("cancel-bs-confirmButton"));
     confirmationBoxRemoveOkButton = element(by.id("ok-bs-confirmButton"));
     confirmationBoxTextbox = element(by.id("logic-bs-confirm"));
-
+    confirmationBoxHintText = element(by.id("paragraphs-bs-confirm"));
+    confirmationBoxErrorString = element(by.id("bs-confirmError"));
+    multiPricingEnableHintText = element.all(by.css("div[id='paragraphs-bs-confirm'] > div"));
     multiPricingDisableConfirmationBox = element(by.id("dialog-bs-simple"));
     multiPricingDisableConfirmationBoxTitle = element(by.id("title-bs-simple"));
     multiPricingDisableConfirmationBoxRemoveOkButton = element(by.id("ok-bs-simpleButton"));
+    multiPricingDisableConfirmationBoxHintText = element(by.id("paragraphs-bs-simple"));
 
 
-    //Method to verify whether only duplicate option is visible while clicking more button when the row count is 1
-    MakeSureMoreButtonHasOnlyDuplicateOptionWhenRowCountIsOne(): any {
+     //Method to verify whether only duplicate option is visible while clicking more button when the row count is 1
+     MakeSureMoreButtonHasOnlyDuplicateOptionWhenRowCountIsOne(): any {
         common.retrieveCount(this.moreButton);
         if (MyGlobals.retrievedCount > 1) {
             for (let i = MyGlobals.retrievedCount; i > 1; i--) {
@@ -196,6 +196,7 @@ export class ItemsAssemblies {
 
     //Method to make sure that the changes made to the cost library name via settings panel gets reflected in breadcrumb and cost library tile
     ensureChangesMadeToCLNameGetsReflectedInBreadcrumbAndCLTile(): void {
+        this.settingsPanelEditIcon.click();
         browser.driver.switchTo().activeElement().clear();
         this.settingsPanelCLNameField.sendKeys(common.fnRandomChar()).then(() => {
             browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
@@ -218,39 +219,41 @@ export class ItemsAssemblies {
         common.retrieveStringAndCompareItWithExpected(this.settingsPanelLastModifiedByText, jsonItemsPage.settingsPanel.lastModifiedByText);
         common.retrieveStringAndCompareItWithExpected(this.settingsPanelCreatedOnText, jsonItemsPage.settingsPanel.createdOnText);
         common.retrieveStringAndCompareItWithExpected(this.settingsPanelCLSharingHeader, jsonItemsPage.settingsPanel.costLibrarySharingHeader);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelCLSharingHintText, jsonItemsPage.settingsPanel.costLibrarySharingPlaceholder);
+        common.retrieveStringAndCompareItWithExpected(this.settingsPanelCLSharingHintText, jsonItemsPage.settingsPanel.costLibrarySharingHintText);
         common.retrieveStringAndCompareItWithExpected(this.settingsPanelManageWBSHeader, jsonItemsPage.settingsPanel.manageWBSHeader);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelManageWBSHintText, jsonItemsPage.settingsPanel.manageWBSPlaceholder);
-        common.mouseMove(this.settingsPanelMultiPricingHintText);
+        common.retrieveStringAndCompareItWithExpected(this.settingsPanelManageWBSHintText, jsonItemsPage.settingsPanel.manageWBSHintText);
+        common.mouseMove(this.settingsPanelManageCostCenterHintText);
         common.retrieveStringAndCompareItWithExpected(this.settingsPanelMultiPricingHeader, jsonItemsPage.settingsPanel.multiDimesionalPricingHeader);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelMultiPricingHintText, jsonItemsPage.settingsPanel.multiDimesionalPricingPlaceholder);
+        common.retrieveStringAndCompareItWithExpected(this.settingsPanelMultiPricingHintText, jsonItemsPage.settingsPanel.multiDimesionalPricingHintText);
+        common.retrieveStringAndCompareItWithExpected(this.settingsPanelManageCostCenterHeader, jsonItemsPage.settingsPanel.manageCCHeader);
+        common.retrieveStringAndCompareItWithExpected(this.settingsPanelManageCostCenterHintText, jsonItemsPage.settingsPanel.manageCCHintText);
     }
-
+    
     //Method to verify the UI components of settings panel confirmation box
-    verifyTheUIComponentsOfSettingsPanelConfirmationBox(ele1, ele2, ele3, ele4, ele5, expectedText1, expectedText2, expectedText3, expectedText4): void {
-        common.retrieveStringAndCompareItWithExpected(ele1, expectedText1);
-        common.retrieveStringAndCompareItWithExpected(ele2, expectedText2);
-        expect(ele3.isDisplayed()).toBeTruthy();
-        common.retrieveStringAndCompareItWithExpected(ele3, expectedText3);
-        expect(ele4.isDisplayed()).toBeTruthy();
-        expect(ele5.isDisplayed()).toBeTruthy();
-        common.retrieveStringAndCompareItWithExpected(ele5, expectedText4);
+    verifyTheUIComponentsOfSettingsPanelConfirmationBox(title, hintText, label, cancelButton, textbox, removeButton, expectedTitle, expectedHintText, expectedLabel, expectedBtnTextCancel, expectedBtnTextRemove): void {
+        common.retrieveStringAndCompareItWithExpected(title, expectedTitle);
+        common.retrieveStringAndCompareItWithExpected(hintText, expectedHintText);
+        common.retrieveStringAndCompareItWithExpected(label, expectedLabel);
+        common.retrieveStringAndCompareItWithExpected(cancelButton, expectedBtnTextCancel);
+        expect(textbox.isDisplayed()).toBeTruthy();
+        common.retrieveStringAndCompareItWithExpected(removeButton, expectedBtnTextRemove);
     }
 
     //Method to check whether adding a new cost center from the items page reflects in settings panel
-    verifyTheUpdationOfNewlyAddedccChipInSettingsPanel(): void {
+    ensureSettingsPanelIsUpdatedWithNewlyAddedCC(): void {
         this.costCenterAddIcon.click();
-        this.costCenterTextBox.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-        this.gearIcon.click();
-        browserWaitHelper.waitForElement(this.settingsPanelcostCenterChip.get(1));
-        common.mouseMove(this.settingsPanelcostCenterChip.get(1));
-        common.retrieveElementAttributeValueAndCompareItWithExpected(this.settingsPanelcostCenterChip.get(1), 'ng-reflect-label', jsonCostLibraryCreationWizard.textInput.ccValidInput4);
+        this.costCenterTextBox.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput2);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER).then(() => {
+            this.gearIcon.click();
+            browserWaitHelper.waitForTextToBePresentInElement(this.settingsPanelcostCenterChip.get(1), jsonCostLibraryCreationWizard.textInput.ccValidInput2);
+            this.settingsPanelCloseIcon.click();
+        })
     }
 
     //Method to verify whether user is be able to save the edited name of the cost library after hitting ENTER/TAB key
-    verifyThatEditedCLNameIsSavedAfterRectifyingDuplicateError(): void {
-        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
+    verifyTheAcceptanceOfEditedDuplicateNameInClNameField(): void {
+        this.settingsPanelCLNameField.click();
+        common.clearTextFieldAndInputText(this.settingsPanelCLNameField, jsonItemsPage.settingsPanel.editedDuplicateCostLibraryName);
         common.borderBottomBlue(this.settingsPanelCLNameFieldBorderBottom);
         browser.sleep(4000);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER).then(() => {
@@ -285,12 +288,70 @@ export class ItemsAssemblies {
         this.costCenterTextBox.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         common.borderBottomRed(this.borderBottomCCChip);
-        expect(this.costCenterErrorMsg.getText()).toBe(jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
-        this.costCenterAddIcon.click().then(() => {
-            this.retrieveCostCenterChipCountAfterAdditionDeletion();
+        common.retrieveStringAndCompareItWithExpected(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
+        browser.driver.switchTo().activeElement().clear();
+        this.retrieveCostCenterChipCountAfterAdditionDeletion().then(() => {
+            expect(this.costCenterChips.count()).toEqual(MyGlobals.costCenterChipCountAfterAdditionDeletion);
         })
-        expect(this.costCenterChips.count()).toEqual(MyGlobals.costCenterChipCountAfterAdditionDeletion);
     }
+
+    //Method to verify whether the added cost center gets reflected in item row
+    verifyUpdationOfCostCenterInItemRow(): void {
+        this.addButton.click();
+        common.borderBottomBlue(this.itemCodeInputText);
+        browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar(), protractor.Key.TAB).then(() => {
+            this.costCategoryDropdown.click();
+            // this.cCDropdownListItem.get(0).click();
+            // this.costTypeTab.click();
+            // browser.sleep(3000);
+            // expect(this.costTypeRowLabel.get(0).getText()).toContain(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+        });
+    }
+
+    //Method to verify the updation of cost type tab when the user selects multiple cost categories
+    verifyUpdationOfCostCategoryInItemRow(): void {
+        this.costCategoryDropdown.get(0).click().then(() => {
+            this.cCDropdownListItem.get(1).click();
+            this.cCDropdownListItem.get(2).click();
+            browser.sleep(3000);
+        })
+        this.cCDropdownListItem.get(1).getText().then((costLabel) => {
+            MyGlobals.costRowFieldLabel = costLabel;
+            common.mouseMove(this.costTypeRowLabel.get(1));
+            expect(this.costTypeRowLabel.get(6).getText()).toContain(MyGlobals.costRowFieldLabel);
+        })
+        this.cCDropdownListItem.get(2).getText().then((costLabel) => {
+            MyGlobals.costRowFieldLabel = costLabel;
+            common.mouseMove(this.costTypeRowLabel.get(2));
+            expect(this.costTypeRowLabel.get(12).getText()).toContain(MyGlobals.costRowFieldLabel);
+        })
+    }
+
+    //Method to verify the UI aspects of reassignment of ost type confirmation box
+    verifyUIAspectsOfReassignmentOfCostTypeConfirmationBox(): void {
+        const title = MyGlobals.editedCLName;
+        const confirmationBoxHintText = "Removing the last cost center/location will result in all cost type information in " + title + " being reassigned to the system default, and multi-dimensional pricing being disabled.";
+        this.verifyTheUIComponentsOfSettingsPanelConfirmationBox(this.confirmationBoxTitle, this.confirmationBoxHintText, this.confirmationBoxTextboxLabel, this.confirmationBoxCancelButton, this.confirmationBoxTextbox, this.confirmationBoxRemoveOkButton, jsonItemsPage.confirmationBox.removeLastCostCenterTitle, confirmationBoxHintText, jsonItemsPage.confirmationBox.removeTextboxLabel, jsonItemsPage.confirmationBox.cancelButton, jsonItemsPage.confirmationBox.okButton);
+    }
+
+    //Method to verify the UI aspects of multi-dimensional pricing enale confirmation box
+    verifyUIAspectsOfMultiPricingEnableConfirmationBox(): void {
+        const title = MyGlobals.editedCLName;
+        const confirmationBoxHintText = "You currently have items in " + title + " that are not yet assigned to a cost center or location.";
+        this.verifyTheUIComponentsOfSettingsPanelConfirmationBox(this.confirmationBoxTitle, this.multiPricingEnableHintText.get(0), this.confirmationBoxTextboxLabel, this.confirmationBoxCancelButton, this.confirmationBoxTextbox, this.confirmationBoxRemoveOkButton, jsonItemsPage.confirmationBox.multiDimesionalPricingEnableTitle, confirmationBoxHintText, jsonItemsPage.confirmationBox.multiDimesionalPricingEnableTextboxLabel, jsonItemsPage.confirmationBox.cancelButton, jsonItemsPage.confirmationBox.okButton);
+    }
+
+    //Method to verify whether error string doesn't get retained in confirmation box
+    verifyErrorStringDoesNotRetainInConfirmationBox(): void {
+        this.settingsPanelMultiPricingToggle.click()
+        common.clearTextFieldAndInputText(this.confirmationBoxTextbox, protractor.Key.SPACE);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        common.borderBottomRed(this.confirmationBoxErrorString);
+        this.confirmationBoxCancelButton.click();
+        this.settingsPanelMultiPricingToggle.click();
+        common.borderBottomBlue(this.confirmationBoxTextbox);
+    }
+
 
     // //Method to make sure remove button is enabled upon entering valid text
     // verifyTheEnableStateOfRemoveButtonInConfirmationBox(): void {
@@ -305,18 +366,6 @@ export class ItemsAssemblies {
     //     })
     // }
 
-    //Method to make sure cost tab gets updated when the user selects cost categories
-    verifyTheUpdationOfCostTypeTab(cCdropdown, dropDownListItem, costTypeRowLabel): void {
-        cCdropdown.click();
-        dropDownListItem.click();
-        dropDownListItem.getText().then((costLabel) => {
-            MyGlobals.costRowFieldLabel = costLabel;
-            this.costTabLayout.click();
-            common.mouseMove(costTypeRowLabel);
-            expect(costTypeRowLabel.getText()).toContain(MyGlobals.costRowFieldLabel);
-        })
-    }
-
     //Method to make sure that cost center field does not allow duplicate values
     ensureCCFieldDoesNotAllowDuplicateValues(ele, duplicateValue): void {
         ele.sendKeys(duplicateValue);
@@ -326,14 +375,36 @@ export class ItemsAssemblies {
         })
     }
 
+    //Method to delete the last available cost center chip and enabling the multi pricing toggle in settings panel
+    verifyTheDeletionAndAdditionOfLastCCChipFromSettingsPanel(): void {
+        this.chipRemoveIcon.get(1).click();
+        expect(this.confirmationBox.isDisplayed()).toBeTruthy();
+        common.clearTextFieldAndInputText(this.confirmationBoxTextbox, jsonItemsPage.confirmationBox.removeTextLowerCase);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+        this.settingsPanelMultiPricingToggle.click().then(() => {
+            expect(this.confirmationBox.isDisplayed()).toBeTruthy();
+        })
+        common.clearTextFieldAndInputText(this.confirmationBoxTextbox, jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+    }
+
+    // //Method to delete and add wbs chip in settings panel
+    // verifyTheDeletionAndAdditionOfWbsChipFromSettingsPanel(): void {
+    //     this.chipRemoveIcon.get(0).click();
+    //     expect(this.confirmationBox.isDisplayed()).toBeTruthy();
+    //     common.clearTextFieldAndInputText(this.confirmationBoxTextbox, jsonItemsPage.confirmationBox.removeTextLowerCase);
+    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    //     this.wbsAddIcon.click();
+    //     common.clearTextFieldAndInputText(this.confirmationBoxTextbox, jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+    // }
+
     //Method to verify that change in status of CL from settings panel is reflected on the tile in libraries page
     verifyChangeinCostLibraryStatusisReflectedinItemsPage(expectedText, colorCode): void {
         this.costLibrariesBreadcrumb.click();
         const title = MyGlobals.editedCLName;
+        browser.sleep(2000);
         const statusIcon = element(by.xpath("//div/span[contains(text(), '" + title + "')]//parent::div//parent::div//parent::div//parent::div/div/div/i"));
         const clHatIcon = element(by.xpath("//div/span[contains(text(), '" + title + "')]/ancestor::div[@id='cost-library-tile-view-card']/div/i"));
         const clEnableStatus = element(by.xpath("//div/span[contains(text(), '" + title + "')]/ancestor::div[@id='cost-library-tile-view-card']/div/div/div"));
-        browser.sleep(6000);
         expect(statusIcon.getAttribute("id")).toBe(expectedText);
         expect(clEnableStatus.getCssValue("border-top")).toBe(colorCode);
         clHatIcon.click();

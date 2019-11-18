@@ -1,17 +1,23 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent } from 'ng-mocks';
 import { FinalmaterialComponent } from './finalmaterial.component';
-import { FinalmaterialcalculatorComponent } from '../finalmaterialcalculator/finalmaterialcalculator.component';
+import { Component, Input } from '@angular/core';
+import { Observable } from 'rxjs';
+import { MaterialPricingModel } from '@hcworkspace/persist';
 
 describe('FinalmaterialComponent', () => {
   let component: FinalmaterialComponent;
   let fixture: ComponentFixture<FinalmaterialComponent>;
 
+  @Component({ template: '', selector: 'mep-finalmaterialcalculator' })
+  class FinalmaterialcalculatorMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+    @Input() materialPricingModel: MaterialPricingModel;
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ FinalmaterialComponent, MockComponent(FinalmaterialcalculatorComponent) ]
-    })
-    .compileComponents();
+      declarations: [FinalmaterialComponent, FinalmaterialcalculatorMockComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

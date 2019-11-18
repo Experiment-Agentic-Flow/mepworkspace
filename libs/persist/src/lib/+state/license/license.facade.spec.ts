@@ -12,20 +12,20 @@ import { NxModule } from '@nrwl/nx';
 import { LicenseEffects } from './license.effects';
 import { LicenseFacade } from './license.facade';
 
-
+import { License } from '@hcworkspace/meplicense';
 import { LicenseLoaded } from './license.actions';
 import {
   LicenseState,
-  License,
   initialStateLicense,
   licenseReducer,
-  FeatureToggleData
 } from './license.reducer';
-import { RestLicenseService } from '../../license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/meplicense';
 import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { licenseQuery } from './license.selectors';
+import { FeatureToggleData, RestFeatureService } from '@hcworkspace/mepfeature';
+ 
 
 interface TestSchema {
   license: LicenseState;
@@ -35,12 +35,21 @@ describe('LicenseFacade', () => {
   let facade: LicenseFacade;
   let store: Store<TestSchema>;
   let createLicense;
-
+  
   const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getLicense']);
   mockRestLicenseService.getLicense.and.returnValue( of( {} ));
 
   const mockRestEstimateService = jasmine.createSpyObj('RestEstimateService', ['getEstimates']);
   mockRestEstimateService.getEstimates.and.returnValue( of ( {}));
+
+  const mockRestFeatureService = jasmine.createSpyObj('RestFeatureService', ['requestFeatureFlags']);
+  mockRestFeatureService.requestFeatureFlags.and.returnValue(of({ priceSummary: true,
+    indirectLabor: true,
+    breakdownFactor: true,
+    truEst_UKLicense: true,
+    truEst_Drawings_PhysicalDrawingList: true,
+    truEst_MCAA_Labor: true,
+    truEst_Schedule_Items: true }));
 
   beforeEach(() => {
 
@@ -75,6 +84,7 @@ describe('LicenseFacade', () => {
           LicenseFacade,
           {provide: RestLicenseService, useValue: mockRestLicenseService},
           {provide: RestEstimateService, useValue: mockRestEstimateService},
+          { provide: RestFeatureService, useValue: mockRestFeatureService },
           { provide: LogsFacade, useFactory: () => logsFacade },
           
 
@@ -138,6 +148,25 @@ describe('LicenseFacade', () => {
 
       expect(emits).toEqual([true]);      
     });
+
+    it('featureSchedule_Items$ should return whether the current user has the TruEst_Schedule_Items feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector=> {
+        if (selector === licenseQuery.featureFlagsAcquired){
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData><unknown>{ TruEst_Schedule_Items: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureSchedule_Items$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);      
+    });
+
     /**
      * The initially generated facade::loadAll() returns empty array
      */

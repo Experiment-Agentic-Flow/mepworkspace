@@ -1,18 +1,18 @@
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade } from '@hcworkspace/persist';
-import { Component, OnInit, Inject, LOCALE_ID, Input, Output, EventEmitter } from '@angular/core';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade, EstimatesFacade } from '@hcworkspace/persist';
+import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
-import { getLocaleCurrencySymbol } from '@angular/common';
+import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-closeout',
   templateUrl: './closeout.component.html',
   styleUrls: ['./closeout.component.scss']
 })
-export class CloseoutComponent implements OnInit {
-  currencyCode: string;
+export class CloseoutComponent implements OnInit, OnDestroy {
   subContractors = null;
   finalPricing = null;
 
@@ -32,20 +32,31 @@ export class CloseoutComponent implements OnInit {
   finalPricingPayloadModel: FinalPricingPayloadModel;
   alive = true;
   paramObj = {};
+  currency$ = this.estimatesFacade.currency$;
+  currencySymbol$: Observable<string>;
+  updatedEquipmentPayload: EquipmentPayloadModel;
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
 
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private route: ActivatedRoute) { }
+  constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute,private estimatesFacade: EstimatesFacade ) { }
 
   ngOnInit() {
-
+    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.updatedEquipmentPayload = _.cloneDeep(x);
+    });
     this.selectedPanel = 'labor';
     this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
     //to navigate to rental equipment on RentalEquipment click
     //vs..when we're in a button click of the page, we want to
     //stay on the labor page via LaborLandingShow(true)
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.closeoutFacade.loadFinalPricing();
+
+    this.currencySymbol$ = this.currency$.pipe(
+      take(1),
+      map( data => {
+        return getCurrencySymbol(data.toString(),"narrow");
+      }
+    ));
 
     this.closeoutFacade.finalPricing$.pipe(
       takeWhile( () => this.alive)
@@ -254,4 +265,7 @@ export class CloseoutComponent implements OnInit {
     inputEl.selectionEnd = inputEl.value.length;
   }
 
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }

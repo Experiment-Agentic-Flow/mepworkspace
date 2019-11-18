@@ -48,6 +48,12 @@ export class RestEstimateService {
   getUOMList() {
     return uomListOfValues;
   }
+
+  saveConfigureMaterialsandItemsSeed() {
+    return this.httpClient.get(this.env.estimateURI + '/system/setupTenantSystems').pipe(
+      //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
+      );
+  }
 }
 
 export class UOMLookups {

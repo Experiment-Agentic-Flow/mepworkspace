@@ -54,7 +54,7 @@ export class GetSessionError implements Action {
 
 export class AuthenticateMcaaToken implements Action {
   readonly type = AuthActionTypes.AuthenticateMcaaToken;
-  constructor(public mcaaAuthDetails: McaaAuthDetails, public isAuthenticationCheck: boolean, public existingMcaaAuthDetails: McaaAuthDetails) {}
+  constructor(public mcaaAuthDetails: McaaAuthDetails, public isAtLogonCheck: boolean, public existingMcaaAuthDetails: McaaAuthDetails) {}
 }
 
 export class SaveMcaaDetails implements Action {
@@ -69,7 +69,7 @@ export class ExpireMcaaToken implements Action {
 
 export class FailedMcaaAuthentication implements Action {
   readonly type = AuthActionTypes.FailedMcaaAuthentication;
-  constructor(public mcaaAuthDetails: McaaAuthDetails) {}
+  constructor() {}
 }
 
 export type AuthActionsUnion =

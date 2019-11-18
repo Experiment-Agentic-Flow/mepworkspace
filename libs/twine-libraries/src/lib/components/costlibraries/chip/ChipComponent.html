@@ -1,4 +1,4 @@
-<div *ngIf="!isEditing" [id]="id" class="chip centerVertical d-flex flex-row bd-highlight" [ngClass]="useBsDropdown? 'dropdown':''" tabindex="0"
+<div *ngIf="!isEditing" [id]="id" class="chip centerVertical d-flex flex-row bd-highlight noSelect" [ngClass]="useBsDropdown? 'dropdown':''" tabindex="0"
      [style.background-color]="bgColor" [title]="item.text"
      (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()" (focus)="onFocus()" (focusout)="onFocusOut()"
      (dblclick)="edit()" (click)="chipClicked($event)" (keydown)="onKeyDown($event)">

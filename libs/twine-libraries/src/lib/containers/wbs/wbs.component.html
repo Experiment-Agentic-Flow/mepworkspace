@@ -18,15 +18,16 @@
               <!-- font buttons -->
               <icon-button id="wbs-settings" fontIcon="true" shouldShowCircle="false" icon="settings"
                 class="library-icon" i18n-title="Settings@@Settings" title="Settings" style="margin-right: 15px"
-                (onButton)="openSettings()">
+                (onButton)="openSettings()" [disabled]="showSettings">
               </icon-button>
               <!-- Action buttons -->
-              <primary-button class="section-action" [id]="'wbs-level-add'" [ngClass]="hasWbsError?'disableClickEvent':'enableClickEvent'"
-                charIcon="+" [rightIcon]="false" text="ADD LEVEL 1" height="2.5em"
-                i18n-buttonText="ADD ITEM@@WbsComponent_Lables_AddLevel" id="add-level" (onButton)="addLevel()">
+              <primary-button class="section-action" [id]="'wbs-level-add'"
+                [ngClass]="hasWbsError?'disableClickEvent':'enableClickEvent'" charIcon="+" [rightIcon]="false"
+                text="ADD LEVEL 1" height="2.5em" i18n-buttonText="ADD ITEM@@WbsComponent_Lables_AddLevel"
+                id="add-level" (onButton)="addLevel()" [disabled]="showSettings">
               </primary-button>
             </section-header>
-            <div class="hierarchy-levels-label">
+            <div class="hierarchy-levels-label pl-1">
               Hierarchy Levels Applied<span class="levels-applied">: {{ wbsHierarchies?.length }}</span>
             </div>
           </div>
@@ -60,14 +61,32 @@
     <div class="contanier scroll-bar-wrap" style="margin: 0px 12px 0px 15px; height: calc(100vh - 290px);">
       <div class="scroll-box" (scroll)="onScroll($event)">
         <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="wbsHierarchies" [wbs]="wbs"
-          [parentWbses]="wbses" [allWbses]="allWbses"></wbs-items-container>
+          [parentWbses]="wbses" [allWbses]="allWbses" [showSettingsPanel]="showSettings"></wbs-items-container>
       </div>
       <!-- For TypeScript strings -->
-      <ng-container>
-        <span hidden id="Generic_Wbses" i18n="@@Generic_Wbses">WORK BREAKDOWN STRUCTURES</span>
-      </ng-container>
     </div>
     <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" (close)="onCloseSettings()">
       <hcworkspace-wbssettings *ngIf="showSettings" [wbsSettingsData]="wbsSettings"></hcworkspace-wbssettings>
     </side-panel>
   </div>
+
+  <ng-container>
+    <span hidden id="Generic_Wbses" i18n="@@Generic_Wbses">WORK BREAKDOWN STRUCTURES</span>
+    <span hidden id="WbsComponent_WbsItemsDeleteConfirmModal_Title"
+      i18n="WbsComponent@@WbsItemsDeleteConfirmModal@@Title">Confirm Delete WBS Hierarchy</span>
+    <span hidden id="WbsComponent_WbsItemsDeleteConfirmModal_Paragraph"
+      i18n="WbsComponent@@WbsItemsDeleteConfirmModal@@Paragraph">Deleting the selected WBS hierarchy will also result in
+      the deletion of any child hierarchy levels.This
+      operation cannot be undone.</span>
+    <span hidden id="WbsComponent_WbsItemsDeleteConfirmModal_ConfirmText"
+      i18n="WbsComponent@@WbsItemsDeleteConfirmModal@@ConfirmText">Delete</span>
+    <span hidden id="WbsComponent_WbsItemsDeleteConfirmModal_ConfirmTextIndicator"
+      i18n="WbsComponent@@WbsItemsDeleteConfirmModal@@ConfirmTextIndicator">Type "delete" to confirm</span>
+    <span hidden id="WbsComponent_WbsItemsCantDeleteModal_Title" i18n="WbsComponent@@WbsItemsCantDeleteModal@@Title">WBS
+      Hierarchy Cannnot be Deleted</span>
+    <span hidden id="WbsComponent_WbsItemsCantDeleteModal_Paragraph"
+      i18n="WbsComponent@@WbsItemsCantDeleteModal@@Paragraph">The selected WBS hierarchy (and/or it's child hierarchy
+      levels) are currently being referenced by a Cost Library and cannot be deleted.</span>
+    <span hidden id="WbsComponent_DeleteError" i18n="WbsComponent@@DeleteError">Error occured while deleting wbs
+      item.</span>
+  </ng-container>

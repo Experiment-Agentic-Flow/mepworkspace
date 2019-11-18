@@ -1,3 +1,4 @@
+import { switchMap } from 'rxjs/operators';
 import { SystemSetupPayload, SystemSetupViewModel, PickListSetupViewModel } from './../../+state/picklist/picklists.reducer';
 import { ManufacturerViewModel } from './../models/manufacturer.model';
 import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
@@ -84,12 +85,9 @@ export class ItemService {
   fittingAdded(fitting: FittingDetail) {
     this.fittingAddedToCatalog.next(fitting);
   }
-  discriminator: Discriminator;
 
 
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade, private licenseFacade: LicenseFacade) {
-    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(flag =>
-      this.discriminator =  flag ? Discriminator.UK : Discriminator.US);
    }
 
   systemsSentToUpdate(systems: SystemViewModel[]) {
@@ -203,27 +201,50 @@ export class ItemService {
   }
 
   getEstimateSystemSetup(): Observable<SystemSetupViewModel[]> {
-    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/'+ this.discriminator + '?api-version=2.0').pipe(
-      catchError(this.handleError('get estimate system setup, context is tenant', null)
-    ));
+    return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      switchMap( isUKLicense => {
+        const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
+        return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/'+ discriminator + '?api-version=2.0').pipe(
+          catchError(this.handleError('get estimate system setup, context is tenant', null)
+        ));
+      })
+    );
   }
 
   getEstimateSystemSetupForEstimate(id: string): Observable<SystemSetupViewModel[]> {
-    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id + '/' + this.discriminator + '?api-version=2.0').pipe(
-      catchError(this.handleError('get estimate system setup, context is estimate', null)
-      ));
+    return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      switchMap(isUKLicense => {
+        const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
+        return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0').pipe(
+          catchError(this.handleError('get estimate system setup, context is estimate', null)
+        ));
+      })
+    );
   }
 
   getEstimateTenantSetup(id: string): Observable<PickListSetupViewModel[]> {
-    return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id + '/' + this.discriminator + '?api-version=2.0').pipe(
-      catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
-      ));
+    return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      switchMap(isUKLicense => {
+        const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
+        return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0').pipe(
+          catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
+        ));
+      })
+    );
   }
 
   saveEstimateSystemSetup(systems: SystemSetupPayload): Observable<SystemSetupViewModel[]> {
-    systems.discriminator = this.discriminator;
-    return this.httpClient.post<SystemSetupPayload>(this.config.estimateURI + '/system/systemsetup', systems).pipe(
-      catchError(this.handleError('save estimate systems setup', null))
+    return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      switchMap(isUKLicense => {
+        systems.discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
+        return this.httpClient.post<SystemSetupPayload>(this.config.estimateURI + '/system/systemsetup', systems).pipe(
+          catchError(this.handleError('save estimate systems setup', null))
+        );
+      })
     );
   }
 

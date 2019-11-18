@@ -9,9 +9,9 @@
   </div>
 
     <div class="equipment-grid-holder">
-      <dx-data-grid id="gridContainerEquipment" [dataSource]="dataSource$ | async" showRowLines="true"
-        [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)"
-        (onContentReady)="onContentReady($event)" data-test="dxDataGrid">
+      <dx-data-grid id="gridContainerEquipment" [dataSource]="updatedEquipmentPayload.equipmentList" showRowLines="true"
+        [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)"
+        data-test="dxDataGrid" (onRowUpdating)="onRowUpdating($event)">
 
         <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
         </dxo-filter-row>
@@ -110,9 +110,9 @@
         </div>
         <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">Quantity</div>
         <div *dxTemplate="let cell of 'initialTotalHeader'" [attr.data-test-header]="cell.column.dataField">Sub-Total
-          ({{currencyCode}})</div>
+          ({{currencySymbol$ | async}})</div>
         <div *dxTemplate="let cell of 'adjustedTotalHeader'" [attr.data-test-header]="cell.column.dataField">Total
-          ({{currencyCode}})</div>
+          ({{currencySymbol$ | async}})</div>
         <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">Tax (%)</div>
         <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">Overhead (%)</div>
         <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">Markup (%)</div>
@@ -138,11 +138,11 @@
 <div class="closeout-footer">
   <div class="closeout-footer-equipcost">
     <div class="closeout-footer-title"> Equipment Initial Cost</div>
-    <div class="closeout-footer-value"> {{(equipmentAsync | async)?.equipmentInitialCost | currency}}</div>
+    <div class="closeout-footer-value"> {{(equipmentAsync | async)?.equipmentInitialCost | currency: (currencySymbol$ | async)}}</div>
   </div>
 
   <div class="closeout-footer-totalcost">
     <div class="closeout-footer-title">Total Equipment Cost</div>
-    <div class="closeout-footer-value"> {{(equipmentAsync | async)?.equipmentTotalCost | currency}}</div>
+    <div class="closeout-footer-value"> {{(equipmentAsync | async)?.equipmentTotalCost | currency: (currencySymbol$ | async)}}</div>
   </div>
 </div>

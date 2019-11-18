@@ -16,7 +16,7 @@ import {
   initialStateCust,
   customerReducer
 } from './customer.reducer';
-import { RestLicenseService } from '../../license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/meplicense';
 
 interface TestSchema {
   customer: CustomerState;

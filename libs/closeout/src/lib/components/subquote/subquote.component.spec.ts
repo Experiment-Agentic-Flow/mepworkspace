@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { SubquoteComponent } from './subquote.component';
 import { ShareModule } from '@hcworkspace/share'
 import { SubContractor } from '@hcworkspace/persist';
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DxNumberBoxModule } from 'devextreme-angular';
 describe('SubquoteComponent', () => {
   let component: SubquoteComponent;
   let fixture: ComponentFixture<SubquoteComponent>;
@@ -21,8 +21,8 @@ describe('SubquoteComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ShareModule, DevextremeTestDoublesModule, FormsModule],
- 
+      imports: [ShareModule, FormsModule, DxNumberBoxModule],
+
       declarations: [SubquoteComponent]
     })
       .compileComponents();

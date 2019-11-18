@@ -40,6 +40,8 @@ import { UnitsComponent } from './containers/units/units.component';
 import { UnitsRowContainerComponent } from './components/units/units-row-container/units-row-container.component';
 import { UnitsRowExpandedComponent } from './components/units/units-row-expanded/units-row-expanded.component';
 
+import { NonDeletedPipe } from 'apps/twineui/src/app/viewModel/unit';
+
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'cost', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -91,7 +93,8 @@ export const librariesRoutes: Route[] = [
     WbsSettingsLevelComponent,
     UnitsComponent,
     UnitsRowContainerComponent,
-    UnitsRowExpandedComponent
+    UnitsRowExpandedComponent,
+    NonDeletedPipe
   ],
   providers: [CreateComponent]
 })

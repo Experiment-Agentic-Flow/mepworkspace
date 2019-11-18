@@ -22,6 +22,7 @@ export class SettingsMenuComponent  {
   mcaaLinkDate$: BehaviorSubject<Date>;
   mcaaExpired$: BehaviorSubject<boolean>;  
   mcaaAuthDetailsSub: Subscription;
+  isTrimbleAdmin$ = this.authFacade.isTrimbleAdmin$
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
@@ -47,7 +48,7 @@ export class SettingsMenuComponent  {
     const relativePath = 'mcaaauthentication';
     if (window.location.href.includes(relativePath)) {
       this.router.navigateByUrl('/mcaareload', {skipLocationChange: true}).then(()=>
-this.router.navigate([relativePath]));
+      this.router.navigate([relativePath]));
     }
     else {
       this.router.navigate(['/' + relativePath]);

@@ -1,0 +1,14 @@
+import { async, TestBed } from '@angular/core/testing';
+import { MepfeatureModule } from './mepfeature.module';
+
+describe('MepfeatureModule', () => {
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [MepfeatureModule]
+    }).compileComponents();
+  }));
+
+  it('should create', () => {
+    expect(MepfeatureModule).toBeDefined();
+  });
+});

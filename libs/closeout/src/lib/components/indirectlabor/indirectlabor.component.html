@@ -87,14 +87,14 @@
       {{cell.column.caption}}
     </div>
     <div *dxTemplate="let cell of 'costHeader'" [attr.data-test-header]="cell.column.dataField">Cost
-      ({{currencyCode}})</div>
+      ({{currencySymbol$ | async}})</div>
     <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">Fringe
-      ({{currencyCode}})</div>
+      ({{currencySymbol$ | async}})</div>
     <div *dxTemplate="let cell of 'hourlyCostHeader'" [attr.data-test-header]="cell.column.dataField">Hourly Cost
-      ({{currencyCode}})</div>
+      ({{currencySymbol$ | async}})</div>
     <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">Burden (%)</div>
     <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">Total
-      ({{currencyCode}})</div>
+      ({{currencySymbol$ | async}})</div>
 
     <!-- Cell Templates-->
     <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"

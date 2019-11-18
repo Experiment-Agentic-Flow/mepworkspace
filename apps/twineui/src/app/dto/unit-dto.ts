@@ -17,14 +17,18 @@ export class UnitDto {
 
   id: string;
   unit: string;
-  aliases: string;
   name: string;
   unitTypeId: string;
   unitSystemId: string;
-  isDeleted?: boolean;
+  isDefault: boolean;
+  abbreviations: string;
+  sourceValue: number;
+  targetValue: number;
+  defaultConversionUnitID: string;
+  targetUnitID: string;
+  isDeleted: boolean;
+  isBaseUnit: boolean;
 
-  constructor(id: string, name: string) {
-    this.id = id;
-    this.name = name;
+  constructor() {
   }
 }

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 import { BehaviorSubject } from 'rxjs';
 
@@ -25,6 +25,10 @@ export class EstimatesFacade {
   isSelectedEstimateImperial$ = this.store.pipe(select(estimatesQuery.getIsSelectedEstimateImperial));
 
   selectedEstimatePhysicalDrawings$ = this.store.select(estimatesQuery.getSelectedEstimatePhysicalDrawings);
+
+  selectedPhysicalDrawing$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawing);
+
+  selectedPhysicalDrawingId$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawingId);
 
   estimateLaborChangeSaving$ = this.store.select(estimatesQuery.getEstimateLaborChangeSaving);
 
@@ -50,6 +54,10 @@ export class EstimatesFacade {
 
   selectEstimate(id: string) {
     this.store.dispatch(new EstimateSelected(id));
+  }
+
+  selectPhysicalDrawing(drawingId: string) {
+    this.store.dispatch(new SelectPhysicalDrawing(drawingId));
   }
 
   deleteEstimate(id: string) {

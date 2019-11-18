@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, Currency } from './models/estimate';
 
@@ -24,47 +24,59 @@ describe('Estimates Reducer', () => {
         priceUpdateAvailable: null,
         datePriceUpdateAvailable: new Date(),
         physicalDrawings: [],
-        currency: Currency.USD
+        currency: Currency.USD,
+        mcaaLaborChosen: false
       });
   });
 
-  describe('valid Estimates actions ', () => {
-    it('should return set the list of known Estimates', () => {
-      const estimates = [
-        createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
-        createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date())
-      ];
-      const action = new EstimatesLoaded(estimates);
-      const result: EstimatesState = estimatesReducer(initialStateEst, action);
-      const selId: string = getEstimatesId(result.estimateList[1]);
+    describe('valid Estimates actions ', () => {
+      it('should return set the list of known Estimates', () => {
+        const estimates = [
+          createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date())
+        ];
+        const action = new EstimatesLoaded(estimates);
+        const result: EstimatesState = estimatesReducer(initialStateEst, action);
+        const selId: string = getEstimatesId(result.estimateList[1]);
 
-      expect(result.loaded).toBe(true);
-      expect(result.estimateList.length).toBe(2);
-      expect(selId).toBe('PRODUCT-BBB');
+        expect(result.loaded).toBe(true);
+        expect(result.estimateList.length).toBe(2);
+        expect(selId).toBe('PRODUCT-BBB');
+      });
     });
-  });
 
-  describe('EstimateFirstDrawingLoaded', () => {
-    it('should set the firstDrawingThumbUri on the correct estimate', () => {
-      const state: EstimatesState = <any>{
-        estimateList: [
+    describe('SelectPhysicalDrawing', () => {
+      it('SelectDrawing - should set the selectedId', () => {
+        const state = <any>{ selectedPhysicalDrawingId: null};
+        const result = estimatesReducer(<any>state, new SelectPhysicalDrawing('drawing-id'));
+      
+        expect(result).toEqual(<any>{ 
+          selectedPhysicalDrawingId: "drawing-id"
+        });
+      });
+    });
+
+    describe('EstimateFirstDrawingLoaded', () => {
+      it('should set the firstDrawingThumbUri on the correct estimate', () => {
+        const state: EstimatesState = <any>{
+          estimateList: [
+            { id: 'estimate-1' },
+            { id: 'estimate-2' },
+            { id: 'estimate-3' },
+            { id: 'estimate-4' }
+          ]
+        };
+  
+        const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: 'http://www.example.com/image.jpg', rotation: 0 }))
+  
+        expect(result.estimateList.length).toBe(4);
+        expect(result.estimateList).toEqual(jasmine.arrayContaining(<any[]>[
           { id: 'estimate-1' },
-          { id: 'estimate-2' },
+          { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg', firstDrawingRotation: 0 },
           { id: 'estimate-3' },
           { id: 'estimate-4' }
-        ]
-      };
-
-      const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: 'http://www.example.com/image.jpg', rotation: 0 }))
-
-      expect(result.estimateList.length).toBe(4);
-      expect(result.estimateList).toEqual(jasmine.arrayContaining(<any[]>[
-        { id: 'estimate-1' },
-        { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg', firstDrawingRotation: 0 },
-        { id: 'estimate-3' },
-        { id: 'estimate-4' }
-      ]));
-    });
+        ]));
+      });
 
     it('should set the firstDrawingThumbUri to null if payload has thumbnailPath == null', () => {
       const state: EstimatesState = <any>{

@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { LicenseState, FeatureToggleData } from './license.reducer';
-
+import { LicenseState } from './license.reducer';
+import { initialFeatureData } from '@hcworkspace/mepfeature';
 // Lookup the 'License' feature state managed by NgRx
 const getLicenseState = createFeatureSelector<LicenseState>('license');
 
@@ -86,15 +86,9 @@ const featureFlagData = createSelector(
   getLicenseState,
   featureFlagsAcquired,
   (state: LicenseState, acquired) => {
-    const data = new FeatureToggleData();
-    if (acquired) {
-      state.featureFlags.forEach(function (item) {
-        data[item] = true;
-      })
-    }
-    return data;
+    return acquired ? state.featureData: initialFeatureData;
   }
-)
+);
 
 export const licenseQuery = {
   getLoaded,

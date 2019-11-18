@@ -4,9 +4,10 @@ import {
   initialTakeoffState,
   takeoffReducer
 } from './takeoff.reducer';
-import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from './models/canvasCommand';
-import { CANVAS_OBJECT_GROUP_TYPE, CanvasObject, AuditTrailRecord, CANVAS_OBJECT_TYPE } from './interfaces/canvasObjects';
+
+import { AuditTrailRecord } from './interfaces/takeoffObjects';
 import { TakeoffView, TakeoffDataModel } from './models/takeoff-model';
+import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/canvas';
 
 describe('Takeoff Reducer', () => {
   const getTakeoffId = it => it['id'];
@@ -146,7 +147,7 @@ secondaryPayload1.priceTotal = 0;
 secondaryPayload1.laborTotal=  0;
 
   class CanvasObjectModel implements CanvasObject {
-    type: import("./interfaces/canvasObjects").CANVAS_OBJECT_TYPE;
+    type: CANVAS_OBJECT_TYPE;
     version?: number;
     originX?: string;
     originY?: string;
@@ -187,7 +188,7 @@ secondaryPayload1.laborTotal=  0;
     userId?: string;
     userName?: string;
     groupId?: string;
-    groupType?: import("./interfaces/canvasObjects").CANVAS_OBJECT_GROUP_TYPE;
+    groupType?: CANVAS_OBJECT_GROUP_TYPE;
     takeoffId?: string;
     workspaceId?: string;
     ordinal?: number;

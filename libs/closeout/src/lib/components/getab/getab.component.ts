@@ -11,7 +11,7 @@ import { map, takeWhile, take } from 'rxjs/operators';
   styleUrls: ['./getab.component.scss']
 })
 export class GetabComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
 
   currentDate = Date.now();
@@ -57,12 +57,13 @@ export class GetabComponent implements OnInit, OnDestroy {
       this.updatedGeneralExpensePayload = {...x};
     });
   }
+
   deleteRow(data) {
-    this.dataSourceDeleting(data.row.rowIndex);
+    this.dataSourceDeleting(data.row.key);
   }
 
-  dataSourceDeleting(index: number) {
-    this.updatedGeneralExpensePayload.generalExpenseList[index].delete = true;
+  dataSourceDeleting(key: string) {
+    this.updatedGeneralExpensePayload.generalExpenseList.find(ep => ep.id === key).delete = true;
     this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
   }
 

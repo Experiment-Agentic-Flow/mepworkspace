@@ -1,17 +1,17 @@
-import { Component, OnInit, ViewChild, OnDestroy, AfterViewInit } from "@angular/core";
-import { formatNumber, formatDate } from "@angular/common";
+import { Component, ViewChild, OnDestroy } from "@angular/core";
+import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
 import { map, distinctUntilChanged, take, skip, takeWhile } from "rxjs/operators";
-import { Observable, combineLatest, BehaviorSubject, Subscription, of } from "rxjs";
+import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
-import { LocaleService } from "@hcworkspace/share";
 import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
+import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 
@@ -45,7 +45,7 @@ export class PricedItemsComponent implements OnDestroy {
     { name: 'Manufacturer', dataField: 'manufacturer' },
     { name: 'Vendor', dataField: 'vendor' }
   ];
- 
+
   vendors$ = this.summaryFacade.vendors$;
   vendorList: VendorView[];
   alive = true;
@@ -63,8 +63,12 @@ export class PricedItemsComponent implements OnDestroy {
 
   private readonly keyFieldName = 'id';
 
+  currency$ = this.estimatesFacade.currency$;
+  currencySymbol$: Observable<string>;
+  countryCode: string;
+
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
-   
+
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
@@ -81,9 +85,10 @@ export class PricedItemsComponent implements OnDestroy {
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
-    private localeService: LocaleService,
-    private itemTypeOrderService: PricedItemsOrderService) {
-    
+    private itemTypeOrderService: PricedItemsOrderService,
+    private estimatesFacade: EstimatesFacade,
+    private licenseFacade: LicenseFacade) {
+
      this.summaryFacade.summary$.pipe( takeWhile(() => this.alive),
       skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
 
@@ -95,7 +100,7 @@ export class PricedItemsComponent implements OnDestroy {
 
     this.stateService.userId$.pipe(takeWhile(() => this.alive),
       map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
-      
+
     this.pickedGroups$.pipe(takeWhile(() => this.alive)).subscribe(columns => {
       if(!this.dataGrid || !this.dataGrid.instance) { return; }
 
@@ -131,16 +136,30 @@ export class PricedItemsComponent implements OnDestroy {
       this.summaryFacade.vendors$.pipe(
         watch('vendors', 500),
         takeWhile(() => this.alive)).subscribe(v => {
-          if(v){ 
+          if(v){
         this.vendorList = v;}
         else{
           this.vendorList = new Array<VendorModel>();
         }
       });
-  
+
   }
 
   ngOnInit() {
+    this.currencySymbol$ = this.currency$.pipe(
+      take(1),
+      map( data => {
+        return getCurrencySymbol(data.toString(),"narrow");
+      }
+    ));
+
+    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(isUKLicense => {
+      if (isUKLicense) {
+        this.countryCode = "en-GB";
+      } else {
+        this.countryCode = "en-US";
+      }
+    });
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
@@ -217,12 +236,13 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   formatPriceSummaryTotal = (e) => {
-    return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.2-2');
+    return formatNumber(parseFloat(e.value),this.countryCode, '1.2-2');
   }
 
   formatLaborSummaryTotal = (e) => {
-    return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.3-3');
+    return formatNumber(parseFloat(e.value), this.countryCode, '1.3-3');
   }
+
 
   isManuallyChanged(cell) {
     if (cell.column.allowEditing) {

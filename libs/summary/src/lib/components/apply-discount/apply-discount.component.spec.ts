@@ -5,6 +5,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { SummaryFacade } from '../../+state/summary.facade';
 import { cold } from 'jasmine-marbles';
 import { Directive, Input, HostListener } from '@angular/core';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 
 @Directive({
@@ -17,7 +19,7 @@ class RouterLinkTestDoubleDirective {
 // tslint:disable-next-line: no-input-rename
   @Input('routerLink') linkParams: any;
   navigatedTo: any = null;
-  
+
   @HostListener('click')
   onClick() {
     this.navigatedTo = this.linkParams;
@@ -35,7 +37,7 @@ describe('ApplyDiscountComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [ApplyDiscountComponent, RouterLinkTestDoubleDirective],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
         ApplyDiscountComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
@@ -51,7 +53,7 @@ describe('ApplyDiscountComponent', () => {
     expect(subject).toBeTruthy();
 
   });
- 
+
   it('selectedItemsCount$ should return the number of selected items from state', () => {
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
@@ -72,7 +74,7 @@ describe('ApplyDiscountComponent', () => {
   });
 
   describe('formatValue', () => {
-    
+
     it('should return empty string if value is NaN', () => {
 
       const subject = TestBed.get(ApplyDiscountComponent);
@@ -85,7 +87,7 @@ describe('ApplyDiscountComponent', () => {
       expect(subject.formatValue(1.234567)).toEqual('1.235');
 
     });
-    
+
   });
 
   describe('parseValue', () => {
@@ -102,7 +104,7 @@ describe('ApplyDiscountComponent', () => {
     });
 
   });
-  
+
   describe('applyDiscount', () => {
 
     it('should not call the facade to apply discount multiplier if the validation returns false', () => {
@@ -127,7 +129,7 @@ describe('ApplyDiscountComponent', () => {
       subject.discountValue = 0.5;
       subject.discountValidator = {
         instance: {
-          // tslint:disable-next-line: no-unused-expression          
+          // tslint:disable-next-line: no-unused-expression
           validate: () => ({ isValid: false })
         }
       };
@@ -167,7 +169,7 @@ describe('ApplyDiscountComponent', () => {
       expect(subject.showDialog).toBe(false);
 
     });
-    
+
     it('should call the facade to apply a discount multiplier', () => {
 
       const subject = TestBed.get(ApplyDiscountComponent);
@@ -181,7 +183,7 @@ describe('ApplyDiscountComponent', () => {
       const summaryFacadeSpy = spyOn(summaryFacade, 'bulkUpdatePricedItemDiscountMultiplier').and.callFake(discount => { });
       subject.applyDiscount({});
       expect(summaryFacadeSpy).toHaveBeenCalledWith(0.5);
-      
+
     });
 
   });
@@ -191,7 +193,7 @@ describe('ApplyDiscountComponent', () => {
     const subject: ApplyDiscountComponent = TestBed.get(ApplyDiscountComponent);
     subject.cancelDialog();
     expect(subject.showDialog).toBe(false);
-    
+
   });
 
   it('deselectAllSelectedItems should call the facde to unselect all rows', () => {

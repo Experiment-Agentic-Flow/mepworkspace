@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
-import { License, TrimbleLicense } from './license.reducer';
+import { License, TrimbleLicense } from '@hcworkspace/meplicense';
+import { FeatureToggleData } from '@hcworkspace/mepfeature';
 
 export enum LicenseActionTypes {
   LoadSingleLicense = '[License] Load Single License',
@@ -131,7 +132,7 @@ export class RequestFeatureFlags implements Action {
 
 export class FeatureFlagSuccess implements Action {
   readonly type = LicenseActionTypes.FeatureFlagSuccess;
-  constructor(public payload: string[]) {}
+  constructor(public payload: FeatureToggleData) {}
 }
 export class FeatureFlagError implements Action {
   readonly type = LicenseActionTypes.FeatureFlagError;

@@ -56,7 +56,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
         {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
         {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
-        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
+        {fieldName: ItemFieldNames.takeOffUnit, fieldDisplayName: "Unit", width: "12%"},//150
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
         {fieldName: ItemFieldNames.costTypes, fieldDisplayName: "Cost Category", width: "19%"},//250
     ];
@@ -85,7 +85,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // TODO: remove this mock data a some point
         if ( ! this.library.formulas || this.library.formulas.length === 0) {
             this.library.formulas = [];
-            this.library.formulas.push({id: "1", name: "This feature is coming soon..."});
+            this.library.formulas.push({id: "1", name: "Coming Soon..."});
             //this.library.formulas.push({id: "1", name: "Slab Area"});
             //this.library.formulas.push({id: "2", name: "Slab Volume"});
         }

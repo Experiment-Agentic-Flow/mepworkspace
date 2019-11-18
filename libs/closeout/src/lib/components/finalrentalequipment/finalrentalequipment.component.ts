@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { RentalEquipmentPricingModel } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-finalrentalequipment',
@@ -9,6 +10,7 @@ import { Router } from '@angular/router';
 })
 export class FinalrentalequipmentComponent implements OnInit {
   @Input() rentalEquipmentPricingModel: RentalEquipmentPricingModel;
+  @Input() currencySymbol$: Observable<string>;
   @Output() rentalEquipmentChanged: EventEmitter<RentalEquipmentPricingModel> = new EventEmitter();
 
   constructor(private router: Router) { }

@@ -2,11 +2,11 @@
 <div class="row">
   <div class="col-xl-6 col-lg-12">
     <div class="grey-border calc-section-holder">
-      <mep-finalmaterial [materialPricingModel]="materialPricingModel" (materialChanged)="onMaterialChanged($event)">
+      <mep-finalmaterial [materialPricingModel]="materialPricingModel" (materialChanged)="onMaterialChanged($event)" [currencySymbol$]="currencySymbol$">
       </mep-finalmaterial>
     </div>
     <div class="grey-border calc-section-holder">
-      <mep-finallabor [laborPricingModel]="laborPricingModel" (laborChanged)="onLaborChanged($event)">
+      <mep-finallabor [laborPricingModel]="laborPricingModel" (laborChanged)="onLaborChanged($event)" [currencySymbol$]="currencySymbol$">
       </mep-finallabor>
     </div>
   </div>
@@ -18,21 +18,21 @@
         <div class="grey-border">
 
           <mep-finalrentalequipment [rentalEquipmentPricingModel]="rentalEquipmentPricingModel"
-            (rentalEquipmentChanged)="onRentalEquipmentChanged($event)">
+            (rentalEquipmentChanged)="onRentalEquipmentChanged($event)" [currencySymbol$]="currencySymbol$">
           </mep-finalrentalequipment>
         </div>
       </div>
       <div class="small-section-holder">
         <div class="grey-border">
           <mep-finalgeneralexpense [generalExpensePricingModel]="generalExpensePricingModel"
-            (generalExpenseChanged)="onGeneralExpenseChanged($event)">
+            (generalExpenseChanged)="onGeneralExpenseChanged($event)" [currencySymbol$]="currencySymbol$">
           </mep-finalgeneralexpense>
         </div>
       </div>
       <div class="small-section-holder">
         <div class="grey-border">
           <mep-finalsubcontractor [subContractorsPricingModel]="subContractorsPricingModel"
-            (subContractorsChanged)="onSubContractorsChanged($event)"></mep-finalsubcontractor>
+            (subContractorsChanged)="onSubContractorsChanged($event)" [currencySymbol$]="currencySymbol$"></mep-finalsubcontractor>
         </div>
       </div>
     </div>

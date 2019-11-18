@@ -1,5 +1,5 @@
 <div class="breakmaster-container" *ngIf="breakMasterVisible">
-  <mep-breakmaster [currencyCode]="currencyCode"></mep-breakmaster>
+  <mep-breakmaster></mep-breakmaster>
 </div>
 
 <div class="row">
@@ -23,7 +23,7 @@
                 </div>
                 <div class="col-2">
                   <h5>Total Cost</h5>
-                  <strong>{{(laborAsync | async)?.directLaborCostTotal | currency}}</strong>
+                  <strong>{{(laborAsync | async)?.directLaborCostTotal |  currency: (currencySymbol$ | async)}}</strong>
                 </div>
                 <div class="col-2 center-content">
                   <button class="t-button secondary-color --small" (click)="setVisibility('mep-crewrate')"
@@ -54,7 +54,7 @@
                 </div>
                 <div class="col-2">
                   <h5>Total Cost</h5>
-                  <strong>{{  ( (laborAsync | async)?.crewCostPerHour  *  this.roundTo( ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ), 3  )  )   | currency}}</strong>
+                  <strong>{{  ( (laborAsync | async)?.crewCostPerHour  *  this.roundTo( ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ), 3  )  )   |  currency: (currencySymbol$ | async)}}</strong>
                 </div>
                 <div class="col-2 center-content">
                   <button class="t-button secondary-color --small" (click)="setVisibility('mep-breakmaster')"
@@ -86,7 +86,7 @@
                 </div>
                 <div class="col-2">
                   <h5>Total Cost</h5>
-                  <strong>{{(laborAsync | async)?.indirectLaborCostTotal | currency}}</strong>
+                  <strong>{{(laborAsync | async)?.indirectLaborCostTotal |  currency: (currencySymbol$ | async)}}</strong>
                 </div>
                 <div class="col-2 center-content">
                   <button class="t-button secondary-color --small" id="btnIndirectLaborStart"
@@ -102,7 +102,7 @@
       </div>
     </div>
     <div *ngIf="crewRateVisible" class="row">
-      <mep-directlabor [currencyCode]="currencyCode" (saveLabor)="onSaveLabor($event)">
+      <mep-directlabor [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)">
 
       </mep-directlabor>
       <!-- <div class="col-12">
@@ -115,7 +115,7 @@
 
     <div *ngIf="indirectLaborVisible" class="row">
       <div class="col-12 center-content">
-        <mep-indirectlabor [currencyCode]="currencyCode" (saveLabor)="onSaveLabor($event)"></mep-indirectlabor>
+        <mep-indirectlabor [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)"></mep-indirectlabor>
       </div>
     </div>
 
@@ -133,7 +133,7 @@
 
   <div class="closeout-footer-hours">
     <div class="closeout-footer-title">Average rate per man hour</div>
-    <div class="closeout-footer-value"> {{(laborAsync | async)?.crewCostPerHour | currency}}
+    <div class="closeout-footer-value"> {{(laborAsync | async)?.crewCostPerHour | currency: (currencySymbol$ | async)}}
     </div>
   </div>
   <div class="closeout-footer-labor">
@@ -142,7 +142,7 @@
   </div>
   <div class="closeout-footer-labor">
     <div class="closeout-footer-title">Total Labor Cost</div>
-    <div class="closeout-footer-value"> {{ ( laborAsync | async )?.directLaborCostTotal | currency }} </div>
+    <div class="closeout-footer-value"> {{ ( laborAsync | async )?.directLaborCostTotal |  currency: (currencySymbol$ | async) }} </div>
   </div>
 
 </div>
@@ -160,7 +160,7 @@
     <div class="closeout-footer-value">
       {{ ( (laborAsync | async)?.directLaborCostTotal + ( (laborAsync | async)?.crewCostPerHour  *
         ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ) )
-        + (laborAsync | async)?.indirectLaborCostTotal | currency ) }}
+        + (laborAsync | async)?.indirectLaborCostTotal |  currency: (currencySymbol$ | async) ) }}
     </div>
   </div>
 </div>
@@ -173,7 +173,7 @@
   </div>
   <div class="closeout-footer-labor">
     <div class="closeout-footer-title">Total Indirect Labor Cost</div>
-    <div class="closeout-footer-value">{{(laborAsync | async)?.indirectLaborCostTotal | currency}}</div>
+    <div class="closeout-footer-value">{{(laborAsync | async)?.indirectLaborCostTotal |  currency: (currencySymbol$ | async)}}</div>
   </div>
 
 </div>

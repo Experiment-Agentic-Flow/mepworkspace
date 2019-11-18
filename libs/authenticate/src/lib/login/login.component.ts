@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import { takeWhile } from 'rxjs/operators';
 import { CredentialService, AuthState, SetToken, AuthFacade } from '@hcworkspace/persist';
 import { CookieService } from 'ngx-cookie-service';
+import { McaaAuthDetails } from '@hcworkspace/mepauthenticate';
 
 @Component({
   selector: 'mep-login',
@@ -18,7 +19,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     private router: Router,
     private store: Store<{auth: AuthState}>,
     private route: ActivatedRoute,
-    private cookieService: CookieService,private authFacade: AuthFacade) {  }
+    private cookieService: CookieService,
+    private authFacade: AuthFacade) {  }
 
   isUserAuthenticated(): boolean {
     let isAuthenticated = false;
@@ -30,11 +32,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     });  
 
     const authToken = authData.accessToken;
-    this.credentialService.isSessionValid(authToken).subscribe(sessionToken => {
+    this.credentialService.isSessionValid(authToken).pipe(takeWhile(() => this.alive)).subscribe(sessionToken => {
       if (sessionToken != null) {
         this.store.dispatch(new SetToken(sessionToken));
-        isAuthenticated = true;
-        this.checkMcaaAuthDetails();
+        isAuthenticated = true;     
         this.router.navigate(['']);
       }
     })
@@ -57,10 +58,9 @@ export class LoginComponent implements OnInit, OnDestroy {
       }
       else {
 
-        this.credentialService.loginAuthViaTpass(code, productId).subscribe(tpaasdata => {
+        this.credentialService.loginAuthViaTpass(code, productId).pipe(takeWhile(()=>this.alive)).subscribe(tpaasdata => {
           if (tpaasdata) {
             this.store.dispatch(new SetToken(tpaasdata));
-            this.checkMcaaAuthDetails();
             this.router.navigate(['']);
           }
         })
@@ -71,16 +71,5 @@ export class LoginComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-
-  checkMcaaAuthDetails() {
-    const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
-
-    if (mcaaAuthDetailsAsCookieString) {
-      const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
-
-      if (mcaaAuthDetails) {
-        this.authFacade.authenticateMcaaToken(mcaaAuthDetails, true);
-      }
-    }
-  }
+  
 }

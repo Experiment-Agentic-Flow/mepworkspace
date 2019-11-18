@@ -10,7 +10,7 @@
   <div class="col-2">
     <div class="final-pricing-subtotal">
       <div>Sub-Total</div>
-      <p> {{ rentalEquipmentPricingModel.subtotal | currency }} </p>
+      <p> {{ rentalEquipmentPricingModel.subtotal | currency: (currencySymbol$ | async) }} </p>
     </div>
   </div>
 
@@ -18,15 +18,15 @@
     <div class="final-pricing-adjustment">
       <div>Adjustment</div>
       <dx-number-box id="adjustment" [(value)]="rentalEquipmentPricingModel.adjustment" format="#0.##%"
-        (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+        (onValueChanged)="onDataChange($event)" valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
       </dx-number-box>
     </div>
   </div>
-  
+
   <div class="col-3">
     <div class="final-pricing-total">
       <div>Total</div>
-      <p> {{ rentalEquipmentPricingModel.total | currency }} </p>
+      <p> {{ rentalEquipmentPricingModel.total | currency: (currencySymbol$ | async) }} </p>
     </div>
   </div>
 </div>

@@ -34,6 +34,17 @@ export class WBSLandingPage {
   descError = element(by.css("div[id='wbs-descError']"));
   codeError = element(by.css("div[id='wbs-codeError']"));
   moreButton = element.all(by.id("Wbs-more-menuButton"));
+  moreMenu = element.all(by.id("Wbs-more-menuList"));
+  // moreMenuIems = element.all(by.id("Wbs-more-menuList")).all(by.css("li a"));
+  moreMenuItems = element.all(by.css("ul[id='Wbs-more-menuList'] li a"));
+  modal = element.all(by.id("dialog-box"));
+  confirmDeleteModalHeader = element.all(by.id("confirm-delete"));
+  confirmDeleteModalDescription = element.all(by.id("confirm-permanently-delete"));
+  typedeleteLabel = element.all(by.id("type-delete"));
+  deleteTextInputField = element.all(by.id("delete-text"));
+  cancelButton = element.all(by.css("primary-button[text='CANCEL']"));
+  deleteButton = element.all(by.css("primary-button[text='DELETE'] button"));
+  deleteSnackbar = element(by.css("tr td[class='snacktext']"));
 
   //Method to retrieve level row count before addition/deletion of cost center
   async retrieveLevelRowCountBeforeAdditionDeletion(): Promise<number> {
@@ -63,7 +74,6 @@ export class WBSLandingPage {
   verifyTheUXOfColumnHeaders(): void {
     expect(this.codeColumnHeader.getText()).toBe(jsonWBSLandingPageData.columnHeaders.code);
     expect(this.descriptionColumnHeader.getText()).toBe(jsonWBSLandingPageData.columnHeaders.description);
-    expect(this.unitColumnHeader.getText()).toBe(jsonWBSLandingPageData.columnHeaders.unit);
   };
 
   //Method to verify the UX of add level button
@@ -92,10 +102,74 @@ export class WBSLandingPage {
   };
 
   //Method to add a child under a parent level
-  addAChildUnderAParent(addLevelNButton, newlyAddedlevelRowIndexNumber, expectedLevelName): void {
+  addAChildUnderAParent(addLevelNButton, newlyAddedlevelRowIndexNumber: number, expectedLevelName, textInputField, inputText): void {
     addLevelNButton.click();
     this.verifyUXOfNewlyAddedLevelRow(newlyAddedlevelRowIndexNumber, expectedLevelName);
-    browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar(), protractor.Key.TAB, protractor.Key.TAB);
+    textInputField.sendKeys(inputText, protractor.Key.TAB, protractor.Key.TAB).then(() => {
+      browser.sleep(2000);
+      textInputField.getAttribute('id').then((value) => {
+        if (value === 'wbs-code') {
+          textInputField.getAttribute('title').then((retrievedText) => {
+            MyGlobals.wbsItemCode = retrievedText;
+            return MyGlobals.wbsItemCode;
+          });
+        } else {
+          textInputField.getAttribute('title').then((retrievedText) => {
+            MyGlobals.wbsItemDescription = retrievedText;
+            return MyGlobals.wbsItemDescription;
+          });
+        }
+      });
+    });
+  };
+
+  // //Method to add multiple child under a parent level
+  // addMultipleChildUnderAParentLevel(addLevelButtonIndexNumber:number, noOfChildsToBeAdded: number): void {
+  //   for (let i = 1; i <= noOfChildsToBeAdded; i++) {
+  //     this.addLevelbutton.get(addLevelButtonIndexNumber).click();
+  //     this.verifyUXOfNewlyAddedLevelRow(newlyAddedlevelRowIndexNumber, expectedLevelName);
+  //     textInputField.sendKeys(inputText, protractor.Key.TAB, protractor.Key.TAB).then(() => {
+  //       browser.sleep(2000);
+  //       textInputField.getAttribute('id').then((value) => {
+  //         if (value === 'wbs-code') {
+  //           textInputField.getAttribute('title').then((retrievedText) => {
+  //             MyGlobals.wbsItemCode = retrievedText;
+  //             return MyGlobals.wbsItemCode;
+  //           });
+  //         } else {
+  //           textInputField.getAttribute('title').then((retrievedText) => {
+  //             MyGlobals.wbsItemDescription = retrievedText;
+  //             return MyGlobals.wbsItemDescription;
+  //           });
+  //         }
+  //       });
+  //     });
+  //   }
+  // }
+
+  //Method to edit an item code or description
+  editAnItemCodeOrDescription(textInputField, rowInEditStateIndexNumber: number, textInputFieldInEditStateBorderBottom, inputText): void {
+    textInputField.click();
+    common.retrieveColor(this.levelRows.get(rowInEditStateIndexNumber), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowEditState, jsonWBSLandingPageData.colourCodeRgba.levelRowEditState);
+    common.borderBottomBlue(textInputFieldInEditStateBorderBottom);
+    textInputField.clear();
+    common.borderBottomBlue(textInputFieldInEditStateBorderBottom);
+    textInputField.sendKeys(inputText, protractor.Key.TAB, protractor.Key.TAB).then(() => {
+      browser.sleep(2000);
+      textInputField.getAttribute('id').then((value) => {
+        if (value === 'wbs-code') {
+          textInputField.getAttribute('title').then((retrievedText) => {
+            MyGlobals.wbsItemCode = retrievedText;
+            return MyGlobals.wbsItemCode;
+          });
+        } else {
+          textInputField.getAttribute('title').then((retrievedText) => {
+            MyGlobals.wbsItemDescription = retrievedText;
+            return MyGlobals.wbsItemDescription;
+          });
+        }
+      });
+    });
   };
 
   //Method to expand/collpase a parent level by pressing enter/spacebar key when the respective expand/collapse icon has the tab focus
@@ -124,23 +198,54 @@ export class WBSLandingPage {
 
   //Method to make sure that the existing parent in the expanded state gets collapsed upon adding a new sibling of the same level
   existingParentShouldGetCollapsedOnAddingANewSiblingOfTheSameLevel(): void {
-    this.addAChildUnderAParent(this.addLevelbutton.first(), 3, MyGlobals.existingLevelNamesList[1]);
+    this.addAChildUnderAParent(this.addLevelbutton.first(), 3, MyGlobals.existingLevelNamesList[1], this.inputCode.get(3), common.fnRandomChar());
     expect(this.levelRows.get(2).isDisplayed()).toBeFalsy();
     common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(1), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
     common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.expand);
     this.verifyTheUXOfAddLevelButton(2, jsonWBSLandingPageData.buttonText.addLevel3);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.addLevelbutton.get(2), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.addLevelButtonEnable);
     common.retrieveColor(this.levelRows.get(3), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
   };
 
   //Method to make sure that the existing root node in the expanded state gets collapsed upon adding a new sibling of the same level
   existingRootNodeShouldGetCollapsedOnAddingANewSiblingOfTheSameLevel(): void {
-    this.addAChildUnderAParent(this.addLevel1Btn, 4, MyGlobals.existingLevelNamesList[0]);
+    this.addAChildUnderAParent(this.addLevel1Btn, 4, MyGlobals.existingLevelNamesList[0], this.inputCode.get(4), common.fnRandomChar());
     expect(this.levelRows.get(1).isDisplayed()).toBeFalsy();
     expect(this.levelRows.get(2).isDisplayed()).toBeFalsy();
     expect(this.levelRows.get(3).isDisplayed()).toBeFalsy();
     common.retrieveElementAttributeValueAndCompareItWithExpected(this.fontIconChevron.get(0), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.collapse);
     this.verifyTheUXOfAddLevelButton(3, jsonWBSLandingPageData.buttonText.addLevel2);
+    common.retrieveElementAttributeValueAndCompareItWithExpected(this.addLevelbutton.get(3), "ng-reflect-ng-class", jsonWBSLandingPageData.elementAttributeValue.addLevelButtonEnable);
     common.retrieveColor(this.levelRows.get(4), 'background-color', jsonWBSLandingPageData.colourCodeRgb.levelRowDefaultState, jsonWBSLandingPageData.colourCodeRgba.levelRowDefaultState);
   };
+
+  //Method to make sure that the user is not allowed to add any new level when there is an error message in the page
+  addLevelButtonShouldNotBeAccessibleWhenThereIsAnError(addLevelButton): void {
+    this.retrieveLevelRowCountBeforeAdditionDeletion();
+    this.descError.isPresent().then(isDescError => {
+      if (isDescError === true) {
+        browser.driver.actions().mouseMove(addLevelButton).click().perform()
+        this.retrieveLevelRowCountAfterAdditionDeletion().then(() => {
+          expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion);
+        });
+      }
+      else {
+        this.codeError.isPresent().then(isCodeError => {
+          if (isCodeError === true) {
+            browser.driver.actions().mouseMove(addLevelButton).click().perform()
+            this.retrieveLevelRowCountAfterAdditionDeletion().then(() => {
+              expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion);
+            });
+          }
+          else {
+            browser.driver.actions().mouseMove(addLevelButton).click().perform()
+            this.retrieveLevelRowCountAfterAdditionDeletion().then(() => {
+              expect(MyGlobals.levelRowCountAfterAdditionDeletion).toEqual(MyGlobals.levelRowCountBeforeAdditionDeletion + 1);
+            });
+          }
+        });
+      }
+    });
+  }
 
 };

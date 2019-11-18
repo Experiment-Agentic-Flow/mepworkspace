@@ -305,13 +305,13 @@ export class Common {
 
     //Method to clear text using keyboard action
     clearTextUsingBackspace(ele, charCount): void {
+        // ele.click();
         for (let i = charCount; i > 0; i--) {
-            // browser.sleep(2000);
             ele.sendKeys(protractor.Key.BACK_SPACE);
         }
     }
 
-    //Method to verify the text field's border bottom colour in default state
+    //Method to verify the text field's border bottom colour in edit state
     borderBottomBlue(ele): any {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.blueBorderBottom, jsonCommonData.borderBottomRgba.blueBorderBottom);
     }
@@ -321,9 +321,14 @@ export class Common {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.redBorderBottom, jsonCommonData.borderBottomRgba.redBorderBottom);
     }
 
-    //Method to verify the text field's border bottom colour in error state
+    //Method to verify the text field's border bottom colour in default state
     borderBottomWhite(ele): any {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.whiteBorderBottom, jsonCommonData.borderBottomRgba.whiteBorderBottom);
+    }
+
+     //Method to verify the text field's border bottom colour in default state(Grey)
+     borderBottomGrey(ele): any {
+        this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.greyBorderBottom, jsonCommonData.borderBottomRgba.greyBorderBottom);
     }
 
     //Method to make sure that the text field allows supported special characters     //textFieldShouldAcceptSupportedCharacters
@@ -359,6 +364,7 @@ export class Common {
 
     // Method to clear the field and sends input
     clearTextFieldAndInputText(ele, textInput): any {
+        ele.click();
         ele.clear();
         ele.sendKeys(textInput);
     }
@@ -473,12 +479,23 @@ export class Common {
         expect(cancelButton.isEnabled()).toBeTruthy();
     }
 
-    //Method to verify that the delete button(confirmation dialog box) is enabled upon entering the valid text
+    //Method to verify that the delete button(confirmation dialog box) is enabled only upon entering the valid text
     verifyDeleteIsEnabledOnlyUponEnteringValidText(moreButton, moreMenuItem, deleteButton, cancelButton,inputText, booleanValue): void {
         moreButton.click();
         moreMenuItem.click();
         browser.driver.switchTo().activeElement().sendKeys(inputText);
         expect(deleteButton.isEnabled()).toBe(booleanValue);
         cancelButton.click();
+    }
+
+    //Method to delete a cost library, WBS item
+    deleteAWBSItemOrACostLibrary(moreButton, moreMenu, moreMenuItem, deleteButton, snackbar, expectedSnackbarContent): void {
+        moreButton.click();
+        expect(moreMenu.isDisplayed()).toBeTruthy();
+        moreMenuItem.click();
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.modalInputText.deleteLowercase);
+        deleteButton.click();
+        expect(snackbar.isDisplayed()).toBeTruthy();
+        expect(snackbar.getText()).toBe(expectedSnackbarContent);
     }
 }

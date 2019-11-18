@@ -131,7 +131,12 @@
     padding-right: 10px;
     padding-top: 4px;
     padding-bottom: 4px;
+    cursor: pointer;
 }
+
+    .wbs-droplist-item:hover {
+        background-color: #F0F0F2
+    }
 
 .wbsicon {
     font-size: 14px;

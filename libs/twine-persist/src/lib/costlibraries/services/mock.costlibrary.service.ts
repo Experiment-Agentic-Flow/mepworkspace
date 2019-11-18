@@ -1,8 +1,6 @@
-import { Injectable, Inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { MockCrudService } from '../../mock.crud.service';
-import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
+import { Observable } from 'rxjs';
 
 /*
 @Injectable({
@@ -14,5 +12,9 @@ export class MockCostLibraryItemService extends MockCrudService {
 
   constructor() {
     super();
+  }
+
+  checkWbsIsInUse(wbsIds: string[]): Observable<boolean> {
+    return this.postRequest<boolean>('CheckWbsIsInUse', wbsIds);
   }
 }

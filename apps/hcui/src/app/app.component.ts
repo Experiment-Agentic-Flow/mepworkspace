@@ -29,7 +29,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
-    navigationService: NavigationService,
+    public navigationService: NavigationService
   ) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
@@ -52,9 +52,9 @@ export class AppComponent implements OnInit, OnDestroy {
       if (lr) {
         this.userName = x.name;
         this.userEmail = x.email;
-  
+
         LogRocket.init('nrtgow/truest');
-  
+
         LogRocket.identify(
           this.userName,
           { name: this.userName, email: this.userEmail }
@@ -94,5 +94,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+    this.navigationService.unsubscribe();
   }
 }

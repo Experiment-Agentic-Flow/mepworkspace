@@ -20,7 +20,8 @@ export interface EstimatesState {
   loaded: boolean; // has the Estimates list been loaded?
   selectedEstimateLoaded: boolean; // has the selected estimate been loaded?
   error?: any; // last none error (if any)
-  estimateLaborChangeSaving: boolean //provices the busy spinner when user change labor units in editing estimate
+  estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
+  selectedPhysicalDrawingId?: string;
 }
 
 export const initialStateEst: EstimatesState = {
@@ -28,7 +29,8 @@ export const initialStateEst: EstimatesState = {
   loaded: false,
   selectedId: null,
   selectedEstimateLoaded: false,
-  estimateLaborChangeSaving: false
+  estimateLaborChangeSaving: false,
+  selectedPhysicalDrawingId: null
 };
 
 export function estimatesReducer(
@@ -112,6 +114,14 @@ export function estimatesReducer(
       break;
     };
 
+    case EstimatesActionTypes.SelectPhysicalDrawing: {
+      state = {
+        ...state,
+        selectedPhysicalDrawingId: action.drawingId
+      };
+      break;
+    };
+    
     case EstimatesActionTypes.EstimateEdited: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];

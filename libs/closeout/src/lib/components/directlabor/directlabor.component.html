@@ -6,12 +6,12 @@
 
     <div class="direct-labor-content">
 
-      
+
       <div class="direct-labor-text">
           <span *ngIf="laborModel.rateType == 1">Use this table to enter your average crew rate per man hour plus additional burden and fringe if applicable.</span>
           <span *ngIf="laborModel.rateType == 0">Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew.  Then, enter their cost plus burden and fringe if applicable.  TruEst will calculate your average rate per man hour based on this crew mix.</span>
       </div>
-      
+
       <div class="rate-type-toggle">
         <div class="rate-select-label">Rate table</div>
 
@@ -35,13 +35,11 @@
         </ng-select>
       </div>
 
-      
-    <mep-blendedrate *ngIf="laborModel.rateType == 1" [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
-      (saveLabor)="onSaveLabor($event)"></mep-blendedrate>
 
-    <mep-crewrate *ngIf="laborModel.rateType == 0" [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
-      (saveLabor)="onSaveLabor($event)"></mep-crewrate>
-      
+      <mep-blendedrate *ngIf="laborModel.rateType == 1" [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)"></mep-blendedrate>
+
+    <mep-crewrate *ngIf="laborModel.rateType == 0" [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)"></mep-crewrate>
+
     </div>
 
   </div>

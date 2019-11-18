@@ -30,7 +30,8 @@ export enum EstimatesActionTypes {
   LoadEstimateSuccess = '[Estimates] Load Estimate Success',
   LoadEstimateError = '[Estimates] Load Estimate Error',
   EstimateLaborUpdated = '[Estimates] Estimate Labor Updated',
-  CreateEstimateLaborUpdated = "CreateEstimateLaborUpdated"
+  CreateEstimateLaborUpdated = "CreateEstimateLaborUpdated",
+  SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -158,6 +159,11 @@ export class LoadEstimateError implements Action {
   constructor(public payload: any) { }
 }
 
+export class SelectPhysicalDrawing implements Action {
+  readonly type = EstimatesActionTypes.SelectPhysicalDrawing;
+  constructor(public drawingId: string) {}
+}
+
 export type EstimatesAction =
   ApiErrorEstimates
   | LoadEstimates
@@ -183,6 +189,7 @@ export type EstimatesAction =
   | EstimateDuplicated
   | LoadEstimateSuccess
   | EstimateLaborUpdated
+  | SelectPhysicalDrawing
   ;
 
 export const fromEstimatesActions = {

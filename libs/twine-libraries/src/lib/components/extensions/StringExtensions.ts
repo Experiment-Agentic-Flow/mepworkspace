@@ -111,7 +111,7 @@ String.prototype.isAlphaNumericWithSpace = function(): boolean {
 
 String.prototype.isAlphaNumericWithSpace1= function(): boolean {
     const me = <string>this;
-    return me.match(/[ +-/^*,;<>(){}]+/i) !== null;
+    return me.match(/[+\-/^*,;<>(){}\[\]]+/i) !== null;
   };
 
 String.prototype.isControlCharacterFree = function(): boolean {

@@ -84,15 +84,16 @@ describe('WbsCreateComponent', () => {
       const subject = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      expect(subject.wbsTypes).toBeTruthy();
+      expect(subject.allWbsHierarchyNames).toBeTruthy();
     });
   });
 
   it('should go to steps 1', () => {
-    if (component.firstStep != component.lastStep) {
+    if (component.firstStep < component.lastStep) {
+      let initialStep = component.step;
       component.next();
       component.previous();
-      expect(component.step).toBe(component.firstStep);
+      expect(component.step).toBe(initialStep);
     } else {
       // dummy test, otherwise get complaint
       expect(component.step).toBe(component.firstStep);
@@ -100,7 +101,7 @@ describe('WbsCreateComponent', () => {
   });
 
   it('should go to steps 2', () => {
-    if (component.firstStep != component.lastStep) {
+    if (component.firstStep < component.lastStep) {
       component.next();
       expect(component.step).toBe(component.firstStep+1);
     } else {
@@ -116,7 +117,7 @@ describe('WbsCreateComponent', () => {
       while (--minLength)
         minText += "A";
 
-      component.next();
+      component.setStep(2); // move to the step that has the wbs hierachy name textinput
       component.name.value = minText;
       component.validateNameBlur();
       expect(component.name.errorCode).toBeTruthy();
@@ -134,26 +135,40 @@ describe('WbsCreateComponent', () => {
       maxText += digit;
     }
 
-    component.next();
+    component.setStep(2); // move to the step that has the wbs hierachy name textinput
     component.name.value = maxText;
     component.validateNameKey();
     expect(component.name.errorCode).toBeTruthy();
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
   });
   it('should not create wbs library w/o name', () => {
-    component.next();
-    component.name.value = '';
-    component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
+    if (component.createHierarchyOfWbsTypes) {
+      component.setStep(2); // move to the step that has the wbs hierachy name textinput
+      component.name.value = '';
+      component.validateNameBlur();
+      expect(component.name.errorCode).toBeTruthy();
+    } else {
+      // dummy test, otherwise get complaint
+      expect(component.step).toBe(component.firstStep);
+    }
+
   });
   it('should disabled create button', () => {
-    component.createButtonDisabled;
-    fixture.detectChanges();
-    expect(component.name.hasError).toBeFalsy();
+    // rewrote this test to set the hierachy name to blank or the wbs table name to be blank, and then check create button state
+    if (component.createHierarchyOfWbsTypes) {
+      component.name.value = "";
+      component.validateNameBlur();    
+    } else if (component.hierarchyLevels.length > 0) {
+      component.hierarchyLevels[0].name.value = "";
+      component.validateHierarchyLevel(0, false);    
+    }
+    expect(component.createButtonDisabled).toBeTruthy();
   });
   it('should have default values', () => {
     expect(component.step).toBe(component.firstStep);
-    expect(component.enableOrDisableButtons).toBeFalsy();
+    
+    // Removing this test, enableOrDisableButtons is always false, it is never changed. 
+    //expect(component.enableOrDisableButtons).toBeFalsy();
   });
 
 /* Removing this test, it does not make sense

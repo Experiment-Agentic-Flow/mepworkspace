@@ -22,8 +22,9 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { of } from 'rxjs';
 import { TakeoffDataModel } from './models/takeoff-model';
 import { TakeoffService } from './services/takeoff.service';
-import { AuditTrailRecord, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from './interfaces/canvasObjects';
+import { AuditTrailRecord } from './interfaces/takeoffObjects';
 import { LogsFacade } from '@hcworkspace/logger';
+import { CANVAS_OBJECT_TYPE, CanvasObject, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/canvas';
 
 
 
@@ -238,7 +239,7 @@ secondaryPayload1.priceTotal = 0;
 secondaryPayload1.laborTotal=  0;
 
   class CanvasObjectModel implements CanvasObject {
-    type: import("./interfaces/canvasObjects").CANVAS_OBJECT_TYPE;
+    type: CANVAS_OBJECT_TYPE;
     version?: number;
     originX?: string;
     originY?: string;
@@ -279,7 +280,7 @@ secondaryPayload1.laborTotal=  0;
     userId?: string;
     userName?: string;
     groupId?: string;
-    groupType?: import("./interfaces/canvasObjects").CANVAS_OBJECT_GROUP_TYPE;
+    groupType?: CANVAS_OBJECT_GROUP_TYPE;
     takeoffId?: string;
     workspaceId?: string;
     ordinal?: number;

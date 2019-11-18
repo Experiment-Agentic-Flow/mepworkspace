@@ -8,13 +8,10 @@ const getLoaded = createSelector(
   getUnitsState,
   (state: UnitsState) => state.loaded
 );
-const getError = createSelector(
+const getUnitsError = createSelector(
   getUnitsState,
   (state: UnitsState) => state.error
 );
-
-const getCreatedId = createSelector(getUnitsState,(State: UnitsState) => State.createdId);
-
 const getAllUnits = createSelector(
   getUnitsState,
   getLoaded,
@@ -22,26 +19,23 @@ const getAllUnits = createSelector(
     return isLoaded ? state.list : [];
   }
 );
-const getSelectedId = createSelector(
+const getDeletedUnit = createSelector(
   getUnitsState,
-  (state: UnitsState) => state.selectedId
+  (state: UnitsState) => {
+    return state.deletedUnitId;
+  }
 );
-const getSelectedUnits = createSelector(
-  getAllUnits,
-  getSelectedId,
-  (units, id) => {
-    const result = units.find(it => it['id'] === id);
-    return result ? Object.assign({}, result) : undefined;
+const getRestoredUnit = createSelector(
+  getUnitsState,
+  (state: UnitsState) => {
+    return state.restoredUnitId;
   }
 );
 
-const getCreated = createSelector(getUnitsState, (state: UnitsState) => state.created);
-
 export const unitsQuery = {
   getLoaded,
-  getError,
+  getUnitsError,
   getAllUnits,
-  getSelectedUnits,
-  getCreatedId,
-  getCreated
+  getDeletedUnit,
+  getRestoredUnit
 };
