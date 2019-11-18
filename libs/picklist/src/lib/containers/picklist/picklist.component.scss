@@ -1,17 +1,90 @@
 #txtSelectSystem{
-    font-size: 22px;
-    font-weight: 600;
-    text-align: center;
-    padding-top: 8px;
-    margin:0;
+    height: 27px;
+    width: 706px;
+    margin: 0px 0px 9px 0px;
 }
 
+.card-body-header{
+    padding-top: 14px;  
+    background: white;
+}
+
+.page-module-titles{
+    color: #3E3D4C;	
+    font-family: "Open Sans";	
+    font-size: 20px;	
+    font-weight: 600;	
+    line-height: 27px;	
+    text-align: center;
+ }
+
+ .card-body-main{
+    background-color: #F9F9FB;
+    min-height:440px;
+ }
+
 #txtSystemPicklists{
-    font-size: 14px;
+    width: 542px;	
+    color: #363545;	
+    font-family: "Open Sans";	
+    font-size: 14px;	
+    line-height: 24px;
+    margin:auto;
 }
 
 #btnAddSystem{
-    margin-bottom: 16px;
+    margin: 14px 0px 16px 16px;
+    height: 40px;	
+    width: 157px;	
+    color: #363545;	
+    font-family: "Open Sans";	
+    font-size: 14px;	
+    font-weight: 600;	
+    line-height: 19px;	
+    text-align: center;
+}
+
+#estimateSetupNavigation{
+   padding-top: 4px;
+    border-bottom: 1px solid #E2E2E7;
+}
+
+.card-inner-body{
+	background-color: #F9F9FB;
+}
+
+.card-outer-body{
+    padding: 24px;
+    min-height:682px;
+}
+::ng-deep .card-body{
+    border: 1px solid #E2E2E7;
+    height:100%;  
+    padding: 0px;
+}
+
+.menu-item{
+    float: left;
+    width: 127px;
+}
+
+#innerNavDiv{
+    margin: auto;
+    width: 381px;
+    height:44px;   
+}
+
+.card-large {
+    min-height: 682px;
+    width: 754px;
+    max-width:754px;    
+    display: inline-block;
+    margin-bottom: 85px;
+  }
+
+.systems-page{
+    width: 754px;
+    margin: auto;
 }
 
 ::ng-deep dx-text-box.dx-textbox.dx-widget{
