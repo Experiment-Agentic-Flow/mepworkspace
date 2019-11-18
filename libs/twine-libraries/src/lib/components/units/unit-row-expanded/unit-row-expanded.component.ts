@@ -18,26 +18,19 @@ export class UnitRowExpandedComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
-    if (!this.unit.sourceValueLogic.value) {
-      this.unit.sourceValueLogic.value = '1';
-    }
-    if (!this.unit.targetValueLogic.value) {
-      this.unit.targetValueLogic.value = '1';
-    }
-
     this.unit.sourceValueLogic.validateBlur = () => this.validateSourceValueBlur();
     this.unit.targetValueLogic.validateBlur = () => this.validateTargetValueBlur();
   }
 
   validateSourceValueBlur(): boolean {
     if (!this.unit.sourceValueLogic.hasValue) {
-      this.unit.sourceValueLogic.setValueDirect('1');
+      this.unit.sourceValueLogic.setValueDirect(1);
     }
 
     let sourceValueWithParseFloat = this.unit.sourceValueLogic.floatingPointValue;
 
     if (this.unit.sourceValueLogic.hasValue && sourceValueWithParseFloat === 0) {
-      this.unit.sourceValueLogic.setValueDirect('1');
+      this.unit.sourceValueLogic.setValueDirect(1);
     }
 
     return true;
@@ -45,13 +38,13 @@ export class UnitRowExpandedComponent implements OnInit {
 
   validateTargetValueBlur(): boolean {
     if (!this.unit.targetValueLogic.hasValue) {
-      this.unit.targetValueLogic.setValueDirect('1');
+      this.unit.targetValueLogic.setValueDirect(1);
     }
 
     let targetValueWithParseFloat = this.unit.targetValueLogic.floatingPointValue;
 
     if (this.unit.targetValueLogic.hasValue && targetValueWithParseFloat === 0) {
-      this.unit.targetValueLogic.setValueDirect('1');
+      this.unit.targetValueLogic.setValueDirect(1);
     }
 
     return true;
