@@ -13,6 +13,10 @@ describe('PsProductSelectorShellModule', () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('should create', () => {
     expect(PsProductSelectorShellModule).toBeDefined();
   });
