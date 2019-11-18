@@ -5,12 +5,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductListComponent } from './product-list.component';
 import { DxDataGridModule } from 'devextreme-angular';
-import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EffectsModule } from '@ngrx/effects';
-import { TranslateModule } from '@ngx-translate/core';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import {
   valvesCategories,
@@ -18,7 +15,29 @@ import {
 } from '@contentselectorworkspacenew/ps/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
+import { provideMockStore } from '@ngrx/store/testing';
+import { TranslateModule } from '@ngx-translate/core';
 import { PropertyPipe } from '../product-details/product-property.pipe';
+
+const initialState = {
+  Filters: {
+    categories: [],
+    manufacturers: [],
+    diameters: [],
+
+    selectedCategory: null,
+    selectedManufacturers: null,
+    selectedDiameter: null,
+
+    error: null
+  },
+  Products: {
+    products: [],
+    selectedProduct: null,
+
+    error: null
+  }
+};
 
 describe('ProductListComponent', () => {
   let component: ProductListComponent;
@@ -30,15 +49,14 @@ describe('ProductListComponent', () => {
       imports: [
         DxDataGridModule,
         HttpClientTestingModule,
-        EffectsModule.forRoot([]),
-        StoreModule.forRoot({}),
         TranslateModule.forRoot({})
       ],
       providers: [
         {
           provide: 'msdsApiUrl',
           useValue: ''
-        }
+        },
+        provideMockStore({ initialState })
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(ProductListComponent);
@@ -132,7 +150,7 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: component.selectedRowItem
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
 
     component.selectItem(event);
 
@@ -148,9 +166,9 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: { classList: list }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => { });
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => { });
 
     component.selectItem(event);
 
@@ -167,7 +185,7 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
 
     component.selectItem(event);
 

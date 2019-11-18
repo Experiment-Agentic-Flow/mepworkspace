@@ -6,22 +6,19 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DxTabPanelModule } from 'devextreme-angular';
-import { of } from 'rxjs/internal/observable/of';
-import { Store, StoreModule } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
 import { ControlType } from '@contentselectorworkspacenew/ps/util';
 import { using } from 'jasmine-test-cases';
 import { PropertyPipe } from './product-property.pipe';
+import { provideMockStore } from '@ngrx/store/testing';
 
-const storeMock = {
-  pipe() {
-    return of({
-      products: [],
-      selectedProduct: null,
-      error: null
-    });
-  },
-  dispatch() {}
+const initialState = {
+  Products: {
+    products: [],
+    selectedProduct: null,
+
+    error: null
+  }
 };
 
 describe('ProductDetailsComponent', () => {
@@ -35,14 +32,8 @@ describe('ProductDetailsComponent', () => {
         HttpClientTestingModule,
         DxTabPanelModule,
         TranslateModule.forRoot({}),
-        StoreModule.forRoot({})
       ],
-      providers: [
-        {
-          provide: Store,
-          useValue: storeMock
-        }
-      ]
+      providers: [provideMockStore({ initialState })]
     }).compileComponents();
     fixture = TestBed.createComponent(ProductDetailsComponent);
     component = fixture.componentInstance;
