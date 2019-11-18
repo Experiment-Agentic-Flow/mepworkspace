@@ -11,7 +11,7 @@
           bind-placeHolder="'Specify Unit...'"
           i18n-bind-placeHolder="Placeholder for Unit@@UnitRowContainerComponent_UnitPlaceholder" [isCssMedium]="true"
           (editingComplete)="saveChanges()" [title]="toolTipUnitName" [maxLength]="consts.maxLengths.unit + 1"
-          [disabled]="isDisabled || unit?.unit.isDefault" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+          [disabled]="isDisabled || unit?.unit.isBaseUnit || unit?.isAssociatedWithOtherUnit" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
       <div class="col-4 pl-2">
@@ -34,7 +34,7 @@
         <bs-combo-box #comboBoxUnitType [id]="'unit-type' + unit?.unit?.id" [fontSize]="'14px'" fontIcon="true"
           [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%" [itemFontIcon]="true"
           [items]="localUnitTypes" [selectedValue]="localUnitTypes?.length > 0 ? unit?.unitTypeId : undefined"
-          [textPath]="'typeName'" [keyPath]="'id'" [disabled]="isDisabled || unit?.unit?.isDefault"
+          [textPath]="'typeName'" [keyPath]="'id'" [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.isAssociatedWithOtherUnit"
           [cssBorderBottom]="borderBottom" (onItem)="onChangeType($event)">
         </bs-combo-box>
       </div>
@@ -42,7 +42,7 @@
         <bs-combo-box #comboBoxUnitSystem [id]="'unit-system' + unit?.unit?.id" [fontSize]="'14px'" fontIcon="true"
           [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
           [items]="localUnitSystems" [selectedValue]="localUnitSystems?.length > 0 ? unit?.unitSystemId : undefined"
-          [disabled]="isDisabled || unit?.unit?.isDefault || unit?.unitSystemId === noneUnitSystemId"
+          [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.unitSystemId === noneUnitSystemId || unit?.isAssociatedWithOtherUnit"
           [cssBorderBottom]="borderBottom" (onItem)="onChangeSystem($event)">
         </bs-combo-box>
       </div>
