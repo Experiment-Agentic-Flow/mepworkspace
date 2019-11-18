@@ -119,6 +119,24 @@ describe('Element Selector Advanced', async () => {
     ).toContain('fa-exclamation-triangle');
   });
 
+  it('Check error messages', async () => {
+    const inputs = page.getInputs();
+    await page.getFittingsFilter().click();
+    await browser.driver.sleep(defaultTime);
+    await page.selectItem(1);
+    await browser.driver.sleep(defaultTime);
+    await page.selectManufacturer(0);
+    await browser.driver.sleep(defaultTime);
+    await page.selectManufacturer(2);
+    await browser.driver.sleep(defaultTime);
+    expect(page.getErrorMessage().getText()).toEqual('The selected content isn’t available. Please try a different selection');
+    const emptyMessages = page.getEmptyMessages();
+    for (let i = 0; i < await emptyMessages.count(); i++) {
+      expect(await emptyMessages.get(i).getText()).toEqual('No data to display');
+    }
+  });
+
+
   // DROPDOWNS
   it('Test initial state of dropdowns', async () => {
     expect(

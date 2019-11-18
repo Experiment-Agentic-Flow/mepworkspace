@@ -13,6 +13,47 @@ export class AppPage {
     return element(by.className('filter-list'));
   }
 
+  //LABELS
+  getDisciplineLabel() {
+    return element(by.className('dx-field-label text-disabled')).getText();
+  }
+
+  getFittingsLabel() {
+    return element.all(by.className('dx-field-label')).get(1).getText();
+  }
+
+  getProductLineLabel() {
+    return element(by.id('productLineLabel')).getText();
+  }
+
+  getTypeLabel() {
+    return element(by.id('property0')).getText();
+  }
+
+  getIncomingLabel() {
+    return element(by.id('property1')).getText();
+  }
+  getOutgoingLabel() {
+    return element(by.id('property2')).getText();
+  }
+
+  getPlaceholders() {
+    return element.all(by.className('dx-placeholder'));
+  }
+
+  getEmptyMessages() {
+    return element.all(by.className('dx-empty-message'));
+  }
+
+  getErrorMessage() {
+    return element(by.className('alert alert-dismissible warning')).element(by.tagName('span'));
+  }
+
+  getInputs() {
+    return element.all(by.className('dx-texteditor-input'));
+  }
+
+
   // FILTERS
   getDisciplineFilter() {
     return element(by.id('disciplineClearButton'));
