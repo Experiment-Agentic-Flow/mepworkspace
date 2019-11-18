@@ -191,7 +191,9 @@
                   }"
                 >
                   {{
-                    entity.pressureStage | productproperty: 'bar' | translate
+                    entity.pressureStage
+                      | productproperty: 'PN ':true
+                      | translate
                   }}
                 </div>
               </div>
@@ -385,7 +387,7 @@
         </div>
         <div *ngIf="!entity" class="no-selection-container">
           <span class="no-select-text">{{
-            (isPumpSelector ? 'selectPumpTo Preview' : 'selectValveToPreview')
+            (isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
               | translate
           }}</span>
         </div>
