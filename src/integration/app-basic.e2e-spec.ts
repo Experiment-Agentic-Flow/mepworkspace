@@ -45,7 +45,7 @@ describe('Product Selector', () => {
     expect(await element(by.className('no-selection-container')).isDisplayed()).toBe(true);
   });
 
-  fit('Correct translates', async () => {
+  it('Correct translates', async () => {
     const labelList = page.getFiltersLabel();
 
     expect(await labelList.get(0).getText()).toBe('Search valves');
