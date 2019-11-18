@@ -25,7 +25,8 @@ describe('EstimatesEffects', () => {
       createEstimate(estimate: Estimate) { },
       getEstimate() { },
       getEstimates() { },
-      getFirstDrawingForEstimate() { }
+      getFirstDrawingForEstimate() { },
+      get loadEstimates$() {return;},
     }
 
     TestBed.configureTestingModule({

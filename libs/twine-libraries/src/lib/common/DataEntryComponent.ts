@@ -2,13 +2,15 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChange
 //import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
 import { DataEntryLogic } from "./DataEntryLogic";
 import { DataEntryMode } from "./DataEntryLogic";
+import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
+import { nameof } from "../utils/nameof"; 
 //import { AutoCompleteComponent } from "common/components/AutoCompleteComponent";
 
 //import { DataType } from 'wijmo/wijmo';
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 //import { FieldValueRec } from 'app/estimating/spreadsheet/view/ViewUtils'
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-
+3
 @Component({
     selector: "data-entry",
     templateUrl: "./DataEntryComponent.html",
@@ -95,6 +97,10 @@ export class DataEntryComponent implements OnInit, OnChanges {
     }
 
     get disabled(): boolean {
+        // TODO: Remove when ready
+        if (this.logic.dataEntryInfo.fieldName == nameof<Item>("formulaId")) {
+            return true;
+        }
         if (this.logic.isNewItem === true && ! this.isTextInput) {
             return this.logic.required !== true;
         }
@@ -105,6 +111,4 @@ export class DataEntryComponent implements OnInit, OnChanges {
     onItemClicked(event: MouseEvent) {
         event.stopPropagation();
     }*/
-    // TODO: Remove when ready
-    useBs4 = true;
 }

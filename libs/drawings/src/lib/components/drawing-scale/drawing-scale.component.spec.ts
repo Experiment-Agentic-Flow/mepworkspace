@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { of } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
-import { ToolsService, PersistConfigService, EstimatesFacade } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -30,7 +30,7 @@ describe('DrawingScaleComponent', () => {
   }
 
   const estimateFacadeStub = {
-    isSelectedEstimateImperial$: of(),   
+    isSelectedEstimateImperial$: of(),
   };
 
   const activeDrawing = {
@@ -78,8 +78,8 @@ describe('DrawingScaleComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub},
         { provide: DrawingsConfig, useValue: {}},
         { provide: PersistConfigService, useValue: {} },
-        { provide: LogsFacade, useFactory: () => logsFacade},
-        ToolsService
+        { provide: LogsFacade, useFactory: () => logsFacade}
+
       ]
     })
     .compileComponents();

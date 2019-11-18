@@ -13,7 +13,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
   styleUrls: ['./blendedrate.component.scss']
 })
 export class BlendedrateComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborModel: LaborPayloadModel;
   percentSymbol = '%';

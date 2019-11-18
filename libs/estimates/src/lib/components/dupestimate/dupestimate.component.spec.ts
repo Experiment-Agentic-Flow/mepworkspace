@@ -6,6 +6,7 @@ import { of, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { hot } from 'jasmine-marbles';
 import { Router } from '@angular/router';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -36,7 +37,7 @@ describe('DupestimateComponent', () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [DupestimateComponent],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
@@ -96,7 +97,8 @@ describe('DupestimateComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborChosen: true
     };
 
     const allEstimates = [est];
@@ -131,7 +133,8 @@ describe('DupestimateComponent', () => {
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-      currency: Currency.USD
+      currency: Currency.USD,
+      mcaaLaborChosen: true
     };
 
     const allEstimates = [est];

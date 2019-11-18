@@ -1,4 +1,4 @@
-
+import { RestEstimateService } from './../estimates/estimatesservices/rest-estimate.service';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -23,10 +23,10 @@ import {
   FeatureFlagError,
 } from './license.actions';
 import { map, switchMap, catchError, mergeMap } from 'rxjs/operators';
-import { RestLicenseService } from '../../license/services/rest-license.service';
-import { RestConfigureService } from '../../config/services/rest-configure.service';
 import { of } from 'rxjs';
 import { RemoveCustomerClaim } from './customer.actions';
+import { RestLicenseService } from '@hcworkspace/meplicense';
+import { FeatureToggleData, RestFeatureService } from '@hcworkspace/mepfeature'
 
 @Injectable()
 export class LicenseEffects {
@@ -46,7 +46,7 @@ export class LicenseEffects {
   @Effect()
   loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseCheckedOut, {
     run: (action: LicenseCheckedOut, state: LicenseState) => {
-      return this.restConfigureService.saveConfigureMaterialsandItemsSeed().pipe(map(data => {
+      return this.restestimateService.saveConfigureMaterialsandItemsSeed().pipe(map(data => {
         return new MaterialsAndItemsSeededTenant;
       }));
     },
@@ -105,20 +105,23 @@ export class LicenseEffects {
   requestFeaturFlags$ = this.actions$.pipe(
     ofType(LicenseActionTypes.RequestFeatureFlags),
     map( (action: RequestFeatureFlags) => action  ),
-    switchMap( (action) => this.restlicenseService.requestFeatureFlags().pipe(
+    switchMap( (action) => this.restfeatureService.requestFeatureFlags().pipe(
       map( data => {
-        return new FeatureFlagSuccess(data);
+        const featureData = new FeatureToggleData();
+        data.forEach( function(item) {
+          featureData[item] = true;
+        } );
+        return new FeatureFlagSuccess(featureData);
       }),
       catchError(  () => of (new FeatureFlagError()))
     ) )
   )
-
-
-
+  
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<LicenseState>,
     private restlicenseService: RestLicenseService,
-    private restConfigureService: RestConfigureService
+    private restestimateService: RestEstimateService,
+    private restfeatureService: RestFeatureService 
   ) { }
 }

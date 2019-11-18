@@ -1,55 +1,44 @@
 <div class="container-fluid w-100s m-0 p-0">
   <!--Title-->
   <div id="libraries-title" class="row w-100 m-0">
-    <combo-title
-      title="Cost Libraries and System-Level Tables"
+    <combo-title title="Cost Libraries and System-Level Tables"
       i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
-      isVisibleSearchIcon="true"
-      style="width: 100%"
-    >
+      isVisibleSearchIcon="true" style="width: 100%">
     </combo-title>
   </div>
   <div id="div-units-table" class="box-system" style="background-color:white;">
-    <div class=" d-flex flex-row justify-content-between w-100 m-4">
-      <div id="units-tables-title-bar" class="title-bar d-flex align-items-center">
-        <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
-      </div>
-      <div class="d-flex align-items-center" style="margin-top: 15px;">
-        <span id="units-add-button" class="mr-5 new-library-text">
-          <primary-button charIcon="+" text="ADD" [rightIcon]="false" height="2.5em" (onButton)="addUnit()">
+    <div class="row p-3" style="margin-left: 15px; margin-right: 15px; margin-top: 23px; background-color: white">
+      <div class="col">
+        <section-header>
+          <!-- Title -->
+          <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
+          <!-- Action buttons -->
+          <primary-button class="section-action"
+            charIcon="+" [rightIcon]="false" text="ADD" height="2.5em" [disabled]="snackBarIsOpen || hasUnitError"
+            i18n-buttonText="ADD ITEM@@UnitsComponent_Lables_AddItem" id="add-item" (onButton)="addUnit()">
           </primary-button>
-        </span>
+        </section-header>
       </div>
     </div>
     <div class="row align-items-center w-100 header-row pl-2 pr-2">
       <div class="col-auto" style="width:80px;"></div>
-      <div class="col">
+      <div class="col-auto" style="width:calc(100% - 170px);">
         <div class="row">
           <div id="Units-label" class="col-2 units-header" data-toggle="tooltip" data-placement="top" title="Units">
             Unit
           </div>
-          <div
-            id="Aliases-label"
-            class="col-4 pl-2 units-header"
-            data-toggle="tooltip"
-            data-placement="top"
-            title="Aliases"
-          >
+          <div id="Aliases-label" class="col-4 pl-2 units-header" data-toggle="tooltip" data-placement="top"
+            title="Aliases">
             Aliases
           </div>
-          <div id="Name-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Name">
-            Name
+          <div id="Description-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Description">
+            Description
           </div>
           <div id="Type-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Type">
             Type
           </div>
-          <div
-            id="System-label"
-            class="col-2 pl-2 units-header"
-            data-toggle="tooltip"
-            data-placement="top"
-            title="System"
-          >
+          <div id="System-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top"
+            title="System">
             System
           </div>
         </div>
@@ -57,30 +46,47 @@
       <div class="col-auto" style="width:80px;"></div>
     </div>
     <div class="contanier" style="height: calc(100vh - 280px); overflow-y:auto;">
-      <div class="row align-items-center w-100 unit-rows m-0" *ngFor="let units of allUnits">
+      <div class="row align-items-center w-100 unit-rows m-0" *ngFor="let unit of allUnits | nonDeleted" #divUnitRow>
         <div class="col">
-          <hcworkspace-units-row-container
-            [units]="units"
-            [allUnits]="allUnits"
-            [unitTypes]="unitTypes"
-            [unitSystems]="unitSystems"
-            [moreMenuItems]="moreMenuItems"
-            (onNewRow)="unitAdded($event)"
-          >
+          <hcworkspace-units-row-container [units]="unit" [allUnits]="allUnits" [unitTypes]="unitTypes"
+            [unitSystems]="unitSystems" [divUnitRow]="divUnitRow" (onNewRowDelete)="onNewRowDelete($event)">
           </hcworkspace-units-row-container>
         </div>
       </div>
     </div>
   </div>
 </div>
-<!--
-<bs-simple-modal #truncateMaximumAliasChar [id]="'truncateMaximumAliasChar'" (okClicked) = "confirmOk()">
-</bs-simple-modal> -->
+
+<bs-simple-modal #unitCantDeleteModal [id]="'unitCantDeleteModal'"></bs-simple-modal>
+
 <ng-container>
   <span hidden id="Generic_Add" i18n="@@Generic_Add">ADD</span>
   <span hidden id="Generic_Units" i18n="@@Generic_Units">UNITS</span>
-  <span hidden id="UnitsComponent_TruncateMessage_Title"
-  i18n="UnitsComponen@@TruncateMessage@@Title">Information</span>
-<span hidden id="UnitsComponent_TruncateMessage_Paragraph"
-  i18n="UnitsComponent@@TruncateMessage@@Paragraph">"@@OriginalValue@@" is more than 15 characters. So it's truncated to "@@TruncatedValue@@"</span>
+  <span hidden id="UnitsComponent_Information_Title"
+    i18n="UnitsComponen@@TruncateInformationMessage@@Title">Information</span>
+  <span hidden id="UnitsComponent_MaxLengthAliases_Paragraph"
+    i18n="UnitsComponent@@MaxLengthAliases@@Paragraph">"@@OriginalValue@@" is more than @@MaxLength@@ characters. So
+    it's truncated
+    to "@@TruncatedValue@@"</span>
+  <span hidden id="UnitsComponent_DuplicateAliases_Paragraph" i18n="UnitsComponent@@DuplicateAliases@@Paragraph">The
+    following
+    aliases are duplicating with other unit's aliases: "@@value@@". Those aliases are removed.</span>
+  <span hidden id="UnitsComponent_DeleteConfirmModal_Title" i18n="UnitsComponent@@DeleteConfirmModal@@Title">Confirm
+    Delete Unit</span>
+  <span hidden id="UnitsComponent_DeleteConfirmModal_Paragraph"
+    i18n="UnitsComponent@@DeleteConfirmModal@@Paragraph">Deleting the selected Unit will permanently delete
+    all of the items and assemblies (and
+    associated data). This operation cannot be undone.</span>
+  <span hidden id="UnitsComponent_DeleteConfirmModal_ConfirmText"
+    i18n="UnitsComponent@@DeleteConfirmModal@@ConfirmText">Delete</span>
+  <span hidden id="UnitsComponent_DeleteConfirmModal_ConfirmTextIndicator"
+    i18n="UnitsComponent@@DeleteConfirmModal@@ConfirmTextIndicator">Type "delete" to confirm</span>
+  <span hidden id="UnitsRowComponent_UnitDeleted"
+    i18n="Snackbar message for cost type deletion@@CosttypeTableComponent_CostTypeDeleted">Unit successfully
+    deleted</span>
+  <span hidden id="UnitsComponent_Error" i18n="UnitsComponent@@Error">Error occured. Something went wrong.</span>
+  <span hidden id="UnitsComponent_CantDeleteUnit" i18n="UnitsComponent@@CantDeleteUnit">Cannot Delete Unit</span>
+  <span hidden id="UnitsComponent_CantDeleteUnit_Paragraph" i18n="UnitsComponent@@CantDeleteUnit@@Paragraph">The
+    selected unit is currently being used by other units and cannot be
+    deleted.</span>
 </ng-container>

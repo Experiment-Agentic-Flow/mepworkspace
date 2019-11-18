@@ -1,4 +1,3 @@
-import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
@@ -57,7 +56,6 @@ const env = browserWindow['__environment'] || {}
     MatIconModule,
     PersistModule.forRoot(persistConfig),
     LoggerModule.forRoot(loggerConfig),
-    LicenseModule,
     TwineLibrariesModule,
     TwineEstimatingModule,
     TwinePersistModule.forRoot(persistConfig),

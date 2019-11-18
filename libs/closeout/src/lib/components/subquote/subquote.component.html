@@ -21,7 +21,7 @@
 
   <div class="lump-sum-label">Lump Sum</div>
   <div class="subquote-lumpsum-using">
-    <dx-number-box id="lumpSum" [(value)]="subContractor.lumpSum" format= "$#,##0.00"
+    <dx-number-box id="lumpSum" [(value)]="subContractor.lumpSum" format= "{{(currencySymbol$ | async)}}#,##0.00"
       [step]="0" type="fixedPoint" class="numberAlign" (onValueChanged)="updateQuoteValue(subContractor)"
     precision="2" dataType="number" (onFocusIn)="onFocusInAction($event)">
   </dx-number-box>

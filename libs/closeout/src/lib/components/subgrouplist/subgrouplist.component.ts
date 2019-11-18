@@ -1,7 +1,8 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, OnInit, Input, HostListener } from '@angular/core';
 import { ContractPayloadModel, CloseoutFacade, SubContractorGroup, NewSubContractorGroupModel } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 
 
@@ -12,17 +13,17 @@ import { ContractPayloadModel, CloseoutFacade, SubContractorGroup, NewSubContrac
 })
 export class SubgrouplistComponent implements OnInit{
 
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   currentlyEditingSubContractorGroup: SubContractorGroup;
   originalSubContractorGroupName: string;
   subContractorGroupsModels: SubContractorGroup[] = [];
   subContractorGroupDataSource: DataSource;
   contractPayloadModel: ContractPayloadModel;
-  
+
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit(): void {
-  
+
   }
 
   @Input()
@@ -62,14 +63,14 @@ isEditing(subContractorGroup: SubContractorGroup) {
 
     if (!this.currentlyEditingSubContractorGroup) { return; }
     this.currentlyEditingSubContractorGroup = null;
-   
-     this.closeoutFacade.updateSub(subContractorGroup); 
+
+     this.closeoutFacade.updateSub(subContractorGroup);
   }
 
   deleteSubGroup(e, index, item: SubContractorGroup){
-   
-    item.deleted = true; 
-    this.closeoutFacade.updateSub(item); 
+
+    item.deleted = true;
+    this.closeoutFacade.updateSub(item);
   }
 
   cancelEdit(subContractorGroup: SubContractorGroup) {
@@ -77,7 +78,7 @@ isEditing(subContractorGroup: SubContractorGroup) {
 
     this.currentlyEditingSubContractorGroup = null;
     subContractorGroup.name = this.originalSubContractorGroupName;
- 
+
   }
 
   @HostListener('document:keyup', ['$event.key'])
@@ -89,8 +90,8 @@ isEditing(subContractorGroup: SubContractorGroup) {
         }
         this.acceptEdit(this.currentlyEditingSubContractorGroup);
         break;
-       
-        
+
+
       case 'Escape':
         this.cancelEdit(this.currentlyEditingSubContractorGroup);
         break;
@@ -110,11 +111,11 @@ isEditing(subContractorGroup: SubContractorGroup) {
     }
     return true;
   }
-  
+
   private isSubContractorGroupEditValid() {
-    return this.currentlyEditingSubContractorGroup 
+    return this.currentlyEditingSubContractorGroup
     && this.currentlyEditingSubContractorGroup.name.trim() !== '';
- 
+
   }
- 
+
 }

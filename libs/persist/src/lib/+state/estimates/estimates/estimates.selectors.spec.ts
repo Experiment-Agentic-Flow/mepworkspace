@@ -26,20 +26,26 @@ describe('Estimates Selectors', () => {
           priceUpdateAvailable: null,
           datePriceUpdateAvailable: null,
           physicalDrawings: physicalDrawings,
-          currency: Currency.USD
+          currency: Currency.USD,
+          mcaaLaborChosen: false
         });
 
     storeState = {
       estimates: {
         estimateList: [
           createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), <any>['drawing1', 'drawing2']),
+          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), 
+          <any>[
+            {id: 'drawing1', name: 'name-drawing1'}, 
+            {id: 'drawing2', name: 'name-drawing2' }
+          ]),
           createEstimates('PRODUCT-CCC', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true,
-        selectedEstimateLoaded: true
+        selectedEstimateLoaded: true,
+        selectedPhysicalDrawingId: 'drawing2'
       }
     };
   });
@@ -53,6 +59,18 @@ describe('Estimates Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
+    it('getSelectedPhysicalDrawing() should return the selected physical drawing', () => {
+      storeState.estimates.selectedId = "PRODUCT-BBB";
+      storeState.selectedPhysicalDrawingId = "drawing2";
+      const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
+      expect(result).toEqual(<any>{id: 'drawing2', name: 'name-drawing2'});
+    });
+
+    it('getSelectedPhysicalDrawingId() should return the selected physical drawing id', () => {
+      const result = estimatesQuery.getSelectedPhysicalDrawingId(storeState);
+      expect(result).toEqual('drawing2');
+    });
+
     it('getSelectedEstimate() should return the selected estimate', () => {
       const result = estimatesQuery.getSelectedEstimate(storeState);
       const selId = getEstimatesId(result);
@@ -62,7 +80,10 @@ describe('Estimates Selectors', () => {
 
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
-      expect(result).toEqual(<any>['drawing1', 'drawing2']);
+      expect(result).toEqual(<any>[
+        {id: 'drawing1', name: 'name-drawing1'}, 
+        {id: 'drawing2', name: 'name-drawing2' }
+      ]);
     });
 
     it('getSelectedEstimatePhysicalDrawings should return empty array if no physical drawings', () => {

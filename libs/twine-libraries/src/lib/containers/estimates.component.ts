@@ -30,7 +30,7 @@ export class EstimatesComponent {
   readonly loadingEstimates: WaitingTextLogic;
 
   consts = {
-    name: {minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength}
+    name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength }
   };
 
   name: TextInputLogic = new TextInputLogic();
@@ -40,8 +40,8 @@ export class EstimatesComponent {
   constructor(private readonly router: Router,
     private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
-    public readonly dateTimeFormats: DateTimeFormats){
-    
+    public readonly dateTimeFormats: DateTimeFormats) {
+
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
     this.size.validatorKey = () => this.validateProjectSizeKey();
@@ -58,10 +58,11 @@ export class EstimatesComponent {
     this.estimates = //this.estimateService.get();
       this.estimateService.estimates;
 
-    this.units = [
-      new UnitDto("1", "Square Feet (GSF)")
-      //,new UnitDto("2", "Square Meeter (SM)")
-    ];
+    this.units = []
+    let unit = new UnitDto()
+    unit.id = "1";
+    unit.name = "Square Feet (GSF)"
+    this.units.push(unit);
     this.unitId = this.units[0].id;
     //this.loadingEstimates.stop();
 
@@ -75,13 +76,12 @@ export class EstimatesComponent {
 
   private untitled: string;
 
-  showPopup(){
+  showPopup() {
     // Find untitled name
     let temp: string;
     for (let i = 1; ; i++) {
       temp = `${this.untitled} ${i}`;
-      if (!this.estimates.any(est => est.name === temp))
-      {
+      if (!this.estimates.any(est => est.name === temp)) {
         break;
       }
     }
@@ -111,7 +111,7 @@ export class EstimatesComponent {
     return !this.name.hasValue || this.name.hasError;
   }
 
-  navigateToEstimate(id: string){
+  navigateToEstimate(id: string) {
     this.router.navigate([`/estimates/${id}`]);
   }
 
@@ -125,7 +125,7 @@ export class EstimatesComponent {
   }
 
   get toolTipEstimateName() {
-    return this.name.hasValue? this.name.value : "";
+    return this.name.hasValue ? this.name.value : "";
   }
 
   // Snackbar stuff
@@ -138,7 +138,7 @@ export class EstimatesComponent {
     this.onEstimateRestored(data.item);
   }
 
-  private onEstimateRestored(estimate: EstimateDto){
+  private onEstimateRestored(estimate: EstimateDto) {
     estimate.isDeleted = undefined;
   }
 
@@ -147,8 +147,8 @@ export class EstimatesComponent {
       this.name.errorCode = "FieldDataError_FieldMustBeSpecial";
       return false;
     }
-    if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength) || 
-        !TextInputValidator.validateMinLength(this.name, this.consts.name.minLength)) {
+    if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength) ||
+      !TextInputValidator.validateMinLength(this.name, this.consts.name.minLength)) {
       return false;
     }
     return TextInputValidator.clearErrorCode(this.name);
@@ -176,10 +176,10 @@ export class EstimatesComponent {
       this.size.errorCode = "FieldDataError_FieldMustBeNumeric";
       return false;
     }
-    if (this.size.value.length > this.size.maxNumberLength){
-        this.size.errorCode = "FieldDataError_FieldMustBeFewerChars";
-        this.size.errorArgs = { maxLength: this.size.maxNumberLength };
-        return false;
+    if (this.size.value.length > this.size.maxNumberLength) {
+      this.size.errorCode = "FieldDataError_FieldMustBeFewerChars";
+      this.size.errorArgs = { maxLength: this.size.maxNumberLength };
+      return false;
     }
     return TextInputValidator.clearErrorCode(this.size);
   }

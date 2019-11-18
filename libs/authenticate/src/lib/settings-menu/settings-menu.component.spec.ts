@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsMenuComponent } from './settings-menu.component';
 import { of, BehaviorSubject } from 'rxjs';
-import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade, LicenseFacade, AuthState, SessionToken } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Routes, Router } from '@angular/router';
@@ -11,6 +11,8 @@ import { LogsComponent } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selectors';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -26,6 +28,9 @@ class MCAAAuthenticationStubComponent {
 describe('SettingsMenuComponent', () => {
   let component: SettingsMenuComponent;
   let fixture: ComponentFixture<SettingsMenuComponent>;
+  let storeState: {
+    auth: AuthState
+  };
 
   beforeEach(() => {
     const routes: Routes = [
@@ -41,21 +46,31 @@ describe('SettingsMenuComponent', () => {
       get userName$() { return of(null); },
       logout() { }
     };
- 
+
     const customerFacadeStub = {
       get selectedCustomer$() { return of(null); }
     };
+
+    storeState = {
+      auth: <any>{
+        accessToken: '',
+        authenticated: false,
+        token: undefined,
+        mcaaAuthDetails: undefined
+        }
+      }
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule,
         HttpClientTestingModule,
         FeatureToggleModule,
-        RouterTestingModule.withRoutes(routes)
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule
       ],
-      declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent),MCAAAuthenticationStubComponent],
+      declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent), MCAAAuthenticationStubComponent],
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },       
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
         {
           provide: LicenseFacade, useValue: {
             featureFlagData$: of({ TruEst_MCAA_Labor: true })
@@ -111,41 +126,43 @@ describe('SettingsMenuComponent', () => {
       fixture.detectChanges();
 
       component.addMcaaToken();
-      
+
       expect(routerSpy).toHaveBeenCalledWith(['/mcaaauthentication'])
     });
 
     it('should set is popupvisible to false when  "addMcaaToken()" is called', () => {
+
+      const routerStub = TestBed.get(Router);
+      spyOn(routerStub, 'navigate');
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
       component.popupVisible = true;
- 
-      fixture.detectChanges();
 
+      fixture.detectChanges();
       component.addMcaaToken();
-      
+
       expect(component.popupVisible).toEqual(false);
     });
 
     it('should display "Add MCAA Token" when no MCAA token is set', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
-      component = fixture.componentInstance;
+        component = fixture.componentInstance;
 
       component.mcaaToken$ = new BehaviorSubject<string>(undefined);
-      fixture.detectChanges();
+        fixture.detectChanges();
 
-      const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
+        const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
       expect(mcaaTokenButton.innerHTML).toContain('Add MCAA Token');
     });
 
     it('should display "Update MCAA Token" when an MCAA token is set', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
-      component = fixture.componentInstance;
+        component = fixture.componentInstance;
 
       component.mcaaToken$ = new BehaviorSubject<string>("test-token");
-      fixture.detectChanges();
+        fixture.detectChanges();
 
-      const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
+        const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
       expect(mcaaTokenButton.innerHTML).toContain('Update MCAA Token');
     });
 
@@ -174,5 +191,14 @@ describe('SettingsMenuComponent', () => {
       const mcaaLinkDateLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-link-date']");
       expect(mcaaLinkDateLabel.innerHTML).toContain('Key expired');
     });
-  })
+
+    it('should return the Trimble Admin ', () => {
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: ['theron-admin'], jwt:  null }
+
+      const result = authQuery.isTrimbleAdmin(storeState);
+      expect(result).toBeTruthy();
+    });
+  });
 });
+
+

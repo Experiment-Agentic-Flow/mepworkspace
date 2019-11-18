@@ -1,11 +1,11 @@
 <div class="sub-contractor-holder">
   <mep-subaddgroup [subContractorGroupsModels]="subContractorGroupsModels"></mep-subaddgroup>
 
-  
+
   <dx-list [dataSource]="subContractorGroupDataSource" itemTemplate="item" labelLocation="top" selectionMode="single"
     noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (visible)="(subContractorGroupDataSource.totalCount() > 0)">
     <div *dxTemplate="let item of 'item'; let i = index" class="subgrouplist-holder">
-        
+
       <div class="subgroup-content" style="width:calc(100% - 32px); display:inline-block;">
         <!-- sub contractor group i.e.L Painters, Plumbers, Electricians-->
         <mep-subgroup [subGroup]=item [index]="i" [isEditing]="isEditing(item)" (beginEdit)="beginEdit($event)"
@@ -17,14 +17,14 @@
           <div class="col-2" style="padding-right: 0px;">
             <!--  this is a  Dashed box, rounded corners for adding a subcontractor -->
               <mep-subaddquote [subContractorGroupModel]="item"></mep-subaddquote>
-            </div> 
+            </div>
           <div class="col-10" style="padding-left: 8px;">
             <!-- this is a the subcontractor personnel: Joe Smity, Jane Doe, lump sum, use quote -->
-            <mep-subquotelist [subContractors]=item.subContractors [currencyCode]="currencyCode"></mep-subquotelist>
-            
+            <mep-subquotelist [subContractors]=item.subContractors [currencySymbol$]="currencySymbol$"></mep-subquotelist>
+
           </div>
           <!-- this is a the financial footer per each subcontractyor group; i.e. Paitners, Plumbers, Electricians  -->
-          <mep-subgroupfooter [subContractorGroup]=item (dataChanged)="footerDataChange($event)"></mep-subgroupfooter>
+          <mep-subgroupfooter [subContractorGroup]=item (dataChanged)="footerDataChange($event)" [currencySymbol$]="currencySymbol$"></mep-subgroupfooter>
         </div>
       </div>
 

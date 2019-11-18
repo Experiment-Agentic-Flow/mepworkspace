@@ -1,5 +1,4 @@
 export * from './lib/persist.module';
-export * from './lib/config/services/rest-configure.service'
 
 export * from './lib/+state/estimates/estimates/estimates.facade';
 export * from './lib/+state/estimates/estimates/estimates.actions';
@@ -11,18 +10,14 @@ export * from './lib/+state/estimates/estimates/models/estimate';
 
 export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
 export * from './lib/config/models/PersistConfig';
-export * from './lib/+state/takeoff/services/tools.service';
-export * from './lib/+state/takeoff/models/canvasCommand';
-export * from './lib/+state/takeoff/models/canvasHelpMessage';
+
 export * from './lib/+state/takeoff/takeoff.actions';
 export * from './lib/+state/takeoff/takeoff.reducer';
 export * from './lib/+state/takeoff/takeoff.effects';
 export * from './lib/+state/takeoff/takeoff.facade';
 
-export * from './lib/+state/takeoff/interfaces/canvasObjects';
+export * from './lib/+state/takeoff/interfaces/takeoffObjects';
 export * from './lib/+state/takeoff/services/takeoff.service';
-export * from './lib/+state/takeoff/services/tools.service';
-export * from './lib/+state/takeoff/interfaces/canvasObjects';
 export * from './lib/+state/takeoff/models/takeoff-model';
 export * from './lib/config/services/persist-config.service';
 
@@ -36,7 +31,6 @@ export * from './lib/material/models/configureitem.model';
 export * from './lib/material/models/materialinstall.model';
 export * from './lib/ticksheet/services/ticksheet.service';
 export * from './lib/ticksheet/models/flatConfigMaterial.model';
-export * from './lib/+state/takeoff/interfaces/canvasObjects';
 export * from './lib/config/services/persist-config.service'
 export * from './lib/config/services/persist-config.service';
 
@@ -55,8 +49,6 @@ export * from './lib/+state/authenticate/auth.facade';
 export * from './lib/authenticate/services/httpintercept.service';
 export * from './lib/ticksheet/models/takeoffPart.model';
 export * from './lib/ticksheet/models/newitem-model';
-
-export * from './lib/license/services/rest-license.service';
 
 export * from './lib/+state/license/customer.actions';
 export * from './lib/+state/license/customer.effects';
@@ -77,7 +69,6 @@ export * from './lib/+state/closeout/closeout.selectors';
 export * from './lib/+state/closeout/closeout.reducer';
 export * from './lib/+state/closeout/models/equipment';
 export * from './lib/+state/closeout/models/generalExpense';
-export * from './lib/license/models/entitlement-model';
 export * from './lib/+state/closeout/models/labor';
 export * from './lib/+state/closeout/models/subContractors';
 export * from './lib/+state/closeout/models/finalPricing';
@@ -96,4 +87,5 @@ export * from './lib/ticksheet/models/flatSystem.model';
 
 export * from './lib/authenticate/services/credential.service';
 export * from './lib/authenticate/model/sessionToken.model';
+//export * from './lib/license/models/featureToggle-model';
 

@@ -76,11 +76,28 @@ const getEstimateLaborChangeSaving = createSelector(
 );
 
 const getCurrency = createSelector(
-  getAllEstimates,
-  getSelectedId,
-  (estimates: Estimate[], id: string) => {
-    const selectedEstimate = estimates.find(est => est['id'] === id);
-    return selectedEstimate.currency;
+  getSelectedEstimate,
+  getLoaded,
+  (estimate: Estimate, isLoaded) => {
+    const selectedEstimateCurrency = isLoaded ? estimate.currency : undefined;
+    return selectedEstimateCurrency;
+  }
+);
+
+const getSelectedPhysicalDrawingId = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => state.selectedPhysicalDrawingId
+);
+
+const getSelectedPhysicalDrawing = createSelector(
+  getSelectedEstimatePhysicalDrawings, 
+  getSelectedPhysicalDrawingId, (physicalDrawings, selectedPhysicalDrawingId) => {
+  if (physicalDrawings){
+    //No drawing not saved as in the future takeoff will be against the estimate when no drawing selected
+    const result = physicalDrawings.find(it => it['id'] === selectedPhysicalDrawingId);
+    return result ? result : undefined;
+  }
+    return null;
   }
 );
 
@@ -95,5 +112,7 @@ export const estimatesQuery = {
   getSelectedEstimateMeasurementSystem,
   getIsSelectedEstimateImperial,
   getEstimateLaborChangeSaving,
-  getCurrency
+  getCurrency,
+  getSelectedPhysicalDrawingId,
+  getSelectedPhysicalDrawing
 };

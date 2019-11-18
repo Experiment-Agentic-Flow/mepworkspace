@@ -41,7 +41,7 @@ const isTrimbleAdmin = createSelector(
 
 const isLogRocketEnabled = createSelector(
     getSessionToken,
-    (token: SessionToken) => token  && token.roles.findIndex( x => x === 'rocketeer') !== -1 ? true : false
+    (token: SessionToken) => token  && token.roles.findIndex( x => x === 'BannedFromLogRocket') !== -1 ? false : true
 )
 
 const expiration = createSelector(

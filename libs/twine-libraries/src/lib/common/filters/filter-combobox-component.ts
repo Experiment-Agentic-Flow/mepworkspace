@@ -122,6 +122,12 @@ export class FilterComboBoxComponent {
     }
 
     // Select all in foundItems
+    onKeyDownSelectAll(event: KeyboardEvent) {
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.selectAll();
+        }
+    }
+
     selectAll(){
         this.filterSource.foundItems.forEach(filter => {
             filter.checked = true;
@@ -132,6 +138,12 @@ export class FilterComboBoxComponent {
     }
 
     // It just clears all checked in foundItems (and doesn't search)
+    onKeyDownClear(event: KeyboardEvent) {
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.clearFilterOption();
+        }
+    }
+
     clearFilterOption() {
         this.filterSource.foundItems.forEach(i => {
             if (i.checked)

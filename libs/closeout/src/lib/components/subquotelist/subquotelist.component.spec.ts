@@ -1,9 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutFacade, SubContractor } from '@hcworkspace/persist';
 import { SubquotelistComponent } from './subquotelist.component';
-import { MockComponent } from 'ng-mocks';
-import { SubquoteComponent } from '../subquote/subquote.component';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
+import { Component, Input } from '@angular/core';
 
 class SubContractorMock implements SubContractor{
   id: string;     name: string;
@@ -20,6 +19,14 @@ class SubContractorMock implements SubContractor{
   active: boolean;
 }
 
+@Component({ template: '', selector: 'mep-subquote' })
+  class SubquoteMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+    @Input() subContractor: SubContractor;
+    @Input() isEditing: boolean;
+    @Input() index: number;
+  }
+
 describe('SubquotelistComponent', () => {
   let component: SubquotelistComponent;
   let fixture: ComponentFixture<SubquotelistComponent>;
@@ -31,10 +38,10 @@ describe('SubquotelistComponent', () => {
     updateSub() {},
     updateQuote() {}
   }
-  
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SubquotelistComponent, MockComponent(SubquoteComponent) ],
+      declarations: [ SubquotelistComponent, SubquoteMockComponent ],
       providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ]
@@ -99,7 +106,7 @@ describe('SubquotelistComponent', () => {
     expect(component.isEditing(subModel)).toBeTruthy();
   });
 
-  it('should handle Enter/Escape keyup events', () => { 
+  it('should handle Enter/Escape keyup events', () => {
     // set up for private method
     const subContractorGroupModel = new SubContractorMock();
     subContractorGroupModel.name = 'test';

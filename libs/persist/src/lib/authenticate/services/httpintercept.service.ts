@@ -8,7 +8,7 @@ import { Observable, throwError } from 'rxjs';
 import { LicenseFacade } from '../../+state/license/license.facade';
 import { AuthFacade } from '../../+state/authenticate/auth.facade';
 import { watch } from 'rxjs-watcher';
-import { TrimbleLicense } from '../../+state/license/license.reducer';
+import { TrimbleLicense } from '@hcworkspace/meplicense';
 
 @Injectable({
     providedIn: 'root'

@@ -72,9 +72,13 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <div style="text-align: left">
-                                        <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoCost1">No Cost Information Available</div>
-                                        <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoCost2">Try adding a cost category for this item.</div>
+                                    <div *ngIf=" ! allCostsCentersAreUnselected" style="text-align: left">
+                                        <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoCost1">No Cost Fields</div>
+                                        <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoCost2">Try adding a cost category for this item by selecting from the Cost Types list above.</div>
+                                    </div>
+                                    <div *ngIf="allCostsCentersAreUnselected" style="text-align: left">
+                                        <div class="nocost-text" style="font-size: 20px" i18n="Field 1 FilteredOut@@ItemRowContainer_NoCost1_FilteredOut">No Cost Information Available</div>
+                                        <div class="nocost-text" style="font-size: 14px" i18n="Field 2 FilteredOut@@ItemRowContainer_NoCost2_FilteredOut">Try enabling a cost center filter to view information.</div>
                                     </div>
                                 </td>
                             </tr>
@@ -85,13 +89,52 @@
                     [disabled]="itemRow.item.isNewRow">
                     <!-- Ditto -->
                     <!-- [style.height]="tabContentHeight(id + '-tab2content')"-->
-                    <div id="{{id}}-tab2content" class="tab-div" (click)="collapseWbsLists()">
+                    <div *ngIf="(selectedHierWbsTypes && selectedHierWbsTypes.length) || (selectedFlatWbsTypes && selectedFlatWbsTypes.length); else noWbs" id="{{id}}-tab2content" class="tab-div" (click)="collapseWbsLists()">
                         <div style="padding-bottom: 8px; margin-left: 16px">
-                            <ng-container *ngFor="let wbsType of selectedChipWbsTypes">
+                            <ng-container *ngFor="let wbsType of selectedHierWbsTypes">
+                                <wbs-row *ngIf="!wbsType.isJobCostCategory" [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
+                            </ng-container>
+                        </div>
+                        <div style="padding-bottom: 8px; margin-left: 16px">
+                            <ng-container *ngFor="let wbsType of selectedFlatWbsTypes">
                                 <wbs-row *ngIf="!wbsType.isJobCostCategory" [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
                             </ng-container>
                         </div>
                     </div>
+                    <ng-template #noWbs>
+                        <table *ngIf="wbsTypes && wbsTypes.length; else noWbsTypes" id="{{id}}-nowbs" class="nocost-table">
+                            <tr>
+                                <td>
+                                    <div style="margin-right: 5px; width: 120px; height: 100px">
+                                        <mat-icon svgIcon="common:emptystateitem" inline="true"></mat-icon>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="text-align: left">
+                                        <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoWbs1">No WBS Information Available</div>
+                                        <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoWbs2">Try enabling a WBS filter to view information.</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                        <ng-template #noWbsTypes>
+                            <table id="{{id}}-nowbstypes" class="nocost-table">
+                                <tr>
+                                    <td>
+                                        <div style="margin-right: 5px; width: 120px; height: 100px">
+                                            <mat-icon svgIcon="common:emptystateitem" inline="true"></mat-icon>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div style="text-align: left">
+                                            <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoWbsTypes1">No WBS Information Available</div>
+                                            <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoWbsTypes2">Try adding one or more WBS for this cost library.</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </ng-template>
+                    </ng-template>
                 </twn-tab>
             </twn-tabs>
         </div>

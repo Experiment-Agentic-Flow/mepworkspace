@@ -40,19 +40,11 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
     });
 
     it("Verify whether cost center displayed in items page match with the one the user added during creation", () => {
-        //browserWaitHelper.waitForTextToBePresentInElement(itemsAssemblies.costCenterLabel, jsonItemsPage.expectedText.costCenterLabel);
         expect(itemsAssemblies.costCenterChips.first().getAttribute("title")).toBe(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
     });
 
     it('Verify the presence of add icon in cost centers section', () => {
         expect(itemsAssemblies.costCenterAddIcon.isDisplayed()).toBeTruthy();
-    });
-
-    it('Make sure that clicking on the deselected cost center chip changes to display its selected state along with a checkmark', () => {
-        itemsAssemblies.retrieveCostCenterChipCountAfterAdditionDeletion();
-        itemsAssemblies.costCenterChips.get(0).click();
-        common.retrieveColor(itemsAssemblies.costCenterChips.get(0), "background-color", jsonCostLibraryCreationWizard.colorCodeRgb.selectedChipOnHoverColor, jsonCostLibraryCreationWizard.colorCodeRgba.selectedChipOnHoverColor);
-        expect(itemsAssemblies.costCenterChipIcon.get(0).isDisplayed()).toBeTruthy();
     });
 
     it('Upon hovering over cost center chip should display tooltip', () => {
@@ -62,7 +54,7 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
 
     it('Verify that Add cost center button has on-hover state ', () => {
         common.mouseMove(itemsAssemblies.costCenterAddIcon);
-        expect(itemsAssemblies.costCenterAddIcon.getCssValue("background-color")).toBe(jsonItemsPage.colorCodeRgba.listItemColorOnHover);
+        common.retrieveColor(itemsAssemblies.costCenterAddIcon, "background-color", jsonItemsPage.colorCodeRgb.listItemColorOnHover, jsonItemsPage.colorCodeRgba.listItemColorOnHover);
     });
 
     it("User should not be able to add new new cost center when there is an error message in cost center text field", () => {
@@ -76,9 +68,12 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
         expect(MyGlobals.costCenterChipCountAfterAdditionDeletion).toEqual(MyGlobals.costCenterChipCountAfterAdditionDeletion);
     });
 
-    // User should be allowed to access other components in the page when there is an error message in cost center field
+    it("User should be allowed to access other components in the page when there is an error message in cost center field", () => {
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB, protractor.Key.TAB, protractor.Key.TAB);
+    });
 
-    // User should not be allowed to collapse cost centers when there is an error message in any one of the cost centers         ((((BUG))))
+
+    // // User should not be allowed to collapse cost centers when there is an error message in any one of the cost centers         ((((BUG))))
 
     it('User should be able to see a textbox with cursor focus upon clicking "+ Add cost center" icon', () => {
         itemsAssemblies.costCenterAddIcon.click();
@@ -107,6 +102,13 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
         common.retrieveColor(itemsAssemblies.costCenterChips.get(1), "background-color", jsonCostLibraryCreationWizard.colorCodeRgb.deselectedChipBgColor, jsonCostLibraryCreationWizard.colorCodeRgba.deselectedChipBgColor);
     });
 
+    it('Make sure that clicking on the deselected cost center chip changes to display its selected state along with a checkmark', () => {
+        itemsAssemblies.retrieveCostCenterChipCountAfterAdditionDeletion();
+        itemsAssemblies.costCenterChips.get(1).click();
+        common.retrieveColor(itemsAssemblies.costCenterChips.get(1), "background-color", jsonCostLibraryCreationWizard.colorCodeRgb.selectedChipOnHoverColor, jsonCostLibraryCreationWizard.colorCodeRgba.selectedChipOnHoverColor);
+        expect(itemsAssemblies.costCenterChipIcon.get(1).isDisplayed()).toBeTruthy();
+    });
+
     it('User should be able to add a new cost center by hitting TAB after he/she completes typing text', () => {
         itemsAssemblies.costCenterAddIcon.click();
         itemsAssemblies.costCenterTextBox.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput3);
@@ -127,7 +129,7 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
         browserWaitHelper.waitForTextToBePresentInElement(itemsAssemblies.costCenterChips.get(3), jsonCostLibraryCreationWizard.textInput.ccValidInput4);
     });
 
-    it('Make sure that the deselected chip has On-hover', () => {
+    it('Make sure that the deselected chip has On-hover state', () => {
         common.mouseMove(itemsAssemblies.costCenterChips.get(2));
         common.retrieveColor(itemsAssemblies.costCenterChips.get(2), "background-color", jsonCostLibraryCreationWizard.colorCodeRgb.deselectedChipBgColor, jsonCostLibraryCreationWizard.colorCodeRgba.deselectedChipBgColor);
         common.retrieveColor(itemsAssemblies.costCenterChips.get(2), "border", jsonCostLibraryCreationWizard.colorCodeRgb.deselectedChipOnHoverColor, jsonCostLibraryCreationWizard.colorCodeRgba.deselectedChipOnHoverColor);
@@ -181,14 +183,13 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
 
     it("Make sure that the cost center chip field accepts special characters", () => {
         common.clearTextUsingBackspace(itemsAssemblies.costCenterTextBox, 30);
-        itemsAssemblies.costCenterTextBox.sendKeys(jsonCommon.textBoxInput.specialCharacters);
-        common.borderBottomBlue(itemsAssemblies.borderBottomCCChip);
+        itemsAssemblies.costCenterTextBox.sendKeys(jsonCommon.textBoxInput.specialCharacters).then(() => {
+            common.borderBottomBlue(itemsAssemblies.borderBottomCCChip);
+        })
+        common.clearTextUsingBackspace(itemsAssemblies.costCenterTextBox, 30);
+        itemsAssemblies.costCenterTextBox.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput6);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     });
-
-
-    //------------------------------------------------------- COST TYPE CHECKBOXES ------------------------------------------------------------------------//
-
 
     it("Verify that the user is able to add new item row by clicking on the add item button", () => {
         itemsAssemblies.addButton.click().then(() => {
@@ -217,39 +218,45 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
                 MyGlobals.newItemCode = itemCode
             })
         })
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB)
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         browser.sleep(3000);
     });
 
-    // it("Cost type tab should update when the user selects a cost category from the dropdown list", () => {
-    //     itemsAssemblies.verifyTheUpdationOfCostTypeTab(itemsAssemblies.costCategoryDropdown, itemsAssemblies.cCDropdownListItem3, itemsAssemblies.costTypeRowLabel.get(0));
-    // });
+    it("User should be able to select a cost category from the dropdown list", () => {
+        itemsAssemblies.costCategoryDropdown.get(0).click().then(() => {
+            itemsAssemblies.cCDropdownListItem.first().click();
+        })
+    });
 
-    // it("Cost type tab should update when the user adds a new cost center", () => {
-    //     itemsAssemblies.costCenterAddIcon.click();
-    //     itemsAssemblies.costCenterTextBox.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput5);
-    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    //     browser.sleep(3000);
-    //     itemsAssemblies.costCenterChips.get(4).click();
-    //     itemsAssemblies.costTabLayout.click();
-    //     common.mouseMove(itemsAssemblies.costTypeRowLabel.get(2));
-    //     //itemsAssemblies.retrievePartialString(itemsAssemblies.costTypeRowLabel.get(2), itemsAssemblies.costCenterChips.get(4));
-    // });
+    it("Verify whether cost type tab gets updated with the cost category/cost center combination", () => {
+        itemsAssemblies.cCDropdownListItem.first().getText().then((costLabel) => {
+            MyGlobals.costRowFieldLabel = costLabel;
+            common.mouseMove(itemsAssemblies.costTypeRowLabel.get(0));
+            expect(itemsAssemblies.costTypeRowLabel.get(0).getText()).toContain(MyGlobals.costRowFieldLabel);
+        })
+    });
 
-    // it("Unselected cost center chips should not be displayed in the cost tab", () => {
-    //     itemsAssemblies.costCenterChips.get(1).click();
-    //     common.retrieveColor(itemsAssemblies.costCenterChips.get(1), "background-color", jsonCostLibraryCreationWizard.colorCodeRgb.deselectedChipBgColor, jsonCostLibraryCreationWizard.colorCodeRgba.deselectedChipBgColor);
-    //     expect(itemsAssemblies.costTypeRowLabel.get(1).getText()).not.toContain(itemsAssemblies.costCenterChips.get(1).getText());
-    // });
+    it("Cost type tab should update when the user adds a new cost center", () => {
+        itemsAssemblies.costCenterAddIcon.click();
+        itemsAssemblies.costCenterTextBox.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput5);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+        browser.sleep(3000);
+        itemsAssemblies.costTabLayout.click();
+        common.mouseMove(itemsAssemblies.costTypeRowLabel.get(1));
+        expect(itemsAssemblies.costTypeRowLabel.get(5).getText()).toContain(jsonCostLibraryCreationWizard.textInput.ccValidInput5);
+    });
 
-    // it("Cost type tab should update when the user selects multiple cost categories from the dropdown list", () => {
-    //     itemsAssemblies.verifyTheUpdationOfCostTypeTab(itemsAssemblies.costCategoryDropdown, itemsAssemblies.cCDropdownListItem2, itemsAssemblies.costTypeRowLabel.get(0));
-    //     itemsAssemblies.verifyTheUpdationOfCostTypeTab(itemsAssemblies.costCategoryDropdown, itemsAssemblies.cCDropdownListItem1, itemsAssemblies.costTypeRowLabel.get(0));
-    // });
+    it("Unselected cost center chips should not be displayed in the cost tab", () => {
+        itemsAssemblies.costCenterChips.get(0).click();
+        common.retrieveColor(itemsAssemblies.costCenterChips.get(0), "background-color", jsonCostLibraryCreationWizard.colorCodeRgb.deselectedChipBgColor, jsonCostLibraryCreationWizard.colorCodeRgba.deselectedChipBgColor);
+        expect(itemsAssemblies.costTypeRowLabel.get(1).getText()).not.toContain(itemsAssemblies.costCenterChips.get(1).getText());
+    });
 
-    // it('Verify that scroll bar appears when the user hovers on cost type tab when UI exceeds layout ', () => {
-    //     common.mouseMove(itemsAssemblies.costTabLayout);
-    //     itemsAssemblies.costTypeTab.click();
-    //     expect(itemsAssemblies.costTabLayout.getCssValue("overflow")).toBe(jsonItemsPage.expectedText.onHoverScrollBar);
-    // });
+    it("Cost type tab should update when the user selects multiple cost categories from the dropdown list", () => {
+        itemsAssemblies.verifyUpdationOfCostCategoryInItemRow();
+    });
+
+    it('Verify that scroll bar appears when the user hovers on cost type tab when UI exceeds layout ', () => {
+        expect(itemsAssemblies.costTabLayout.getCssValue("overflow")).toBe(jsonItemsPage.expectedText.onHoverScrollBar);
+    });
 });

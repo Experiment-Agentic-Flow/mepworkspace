@@ -1,6 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from '@hcworkspace/persist';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 
 
 @Component({
@@ -9,7 +10,8 @@ import { takeWhile } from 'rxjs/operators';
   styleUrls: ['./finalmaster.component.scss']
 })
 export class FinalmasterComponent implements OnInit, OnDestroy {
- 
+
+  @Input() currencySymbol$: Observable<string>;
 
   constructor(private closeoutFacade: CloseoutFacade) { }
   alive= true;
@@ -18,7 +20,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   rentalEquipmentPricingModel: RentalEquipmentPricingModel;
   generalExpensePricingModel: GeneralExpensePricingModel;
   subContractorsPricingModel: SubContractorsPricingModel;
-  
+
 
   ngOnInit() {
     this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x=>{

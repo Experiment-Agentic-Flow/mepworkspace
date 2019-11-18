@@ -77,7 +77,7 @@ describe(ItemFormItemRowComponent.name, () => {
     const itemRow = new ItemRow(item, collections, wbsTypes);
 
     item.description = descriptionText;
-    item.takeoffUnit = "each";
+    item.takeOffUnit = "each";
     item.code = "abc123";
     item.costs = {};
 
@@ -122,21 +122,20 @@ describe(ItemFormItemRowComponent.name, () => {
   it("should publish changes to parent", () => {
     const helper = new TestHelper(fixture.debugElement);
     const nameof = <T>(name: keyof T) => name;
+    const fieldName = nameof<Item>("description");
+
+    // logic.dataChanged will try to save the data
+    component.itemService =  new MockCostLibraryItemService() as CostLibraryItemService;
 
     component.fieldChanged.subscribe((fg: {itemRow: ItemRow, item: Item, values: Object }) => {
-        Object.keys(fg.values).forEach(key => {
-            const expected = fg.values[key];
-            const actual = fg.item[key];
-
-            expect(expected).toEqual(actual);
-        });
+        expect(fg.values["fieldName"]).toEqual(fieldName);
     });
 
     fixture.detectChanges();
     
     component.dataEntryLogics.forEach(logic => {
-        if (logic.dataEntryInfo.fieldName ==   nameof<Item>("description")) {
-            const id = ItemFormItemRowComponent.generateElementId(component.itemRow, nameof<Item>("description"));
+        if (logic.dataEntryInfo.fieldName == fieldName) {
+            const id = ItemFormItemRowComponent.generateElementId(component.itemRow, fieldName);
             const newValue = logic.textInputLogic.value + "1"; // change the existing value  
             logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, newValue);
         }

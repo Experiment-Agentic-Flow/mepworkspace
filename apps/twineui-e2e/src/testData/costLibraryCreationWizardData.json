@@ -21,8 +21,7 @@
         "deselected": "wizard:radiounchecked"
     },
     "titles": {
-        "page1Title": "CREATE NEW COST LIBRARY",
-        "page2Title": "WORKING WITH ADDING COST LIBRARY ITEMS",
+        "pageTitle": "CREATE NEW COST LIBRARY",
         "multiPricing": "Enable multi-dimensional pricing for items"
     },
     "hintText": {
@@ -43,6 +42,7 @@
         "ccValidInput3": "North",
         "ccValidInput4": "Central",
         "ccValidInput5": "South",
+        "ccValidInput6": "Chennai",
         "caseSensitiveInput": "CENTRAL",
         "editedCC": "NorthC",
         "caseSensitiveInputEdit": "a",

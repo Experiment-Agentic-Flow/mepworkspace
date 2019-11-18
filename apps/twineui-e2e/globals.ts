@@ -21,6 +21,7 @@ export class MyGlobals {
     static itemCode = ""
     static duplicateCLName = ""
     static duplicateWBSName = ""
+    static wbsChipName = ""
     static newlyAddedEstimatetName = "";
     static estimatesList = new Array();
     static projectsList = new Array();
@@ -32,6 +33,8 @@ export class MyGlobals {
     static retrievedSystemTime = "";
     static subtractedSysTime = "";
     static addedSysTime = "";
+    static wbsItemCode = "";
+    static wbsItemDescription = "";
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
     static costCategoryListItems = new Array();

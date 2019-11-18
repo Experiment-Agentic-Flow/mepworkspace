@@ -20,22 +20,25 @@
                 (onFocusEvent)="onFocusEvent.next()">
     </text-input>
 </div>
-<!-- TODO: restore autocomplete
 <div *ngIf="isAutoComplete" [style.width]="logic.widthInPx" class="data-ctrl">
-    <auto-complete id="{{id}}"
-                   [textInput]="logic.textInputLogic"
-                   [includeMagicLabel]="logic.includeMagicLabel"
-                   placeHolder=""
-                   [alwaysShowLabel]="logic.alwaysShowLabel"
-                   [label]="logic.label"
-                   [maxLength]="logic.maxLength + 1"
-                   [overrideCss]="true"
-                   [searchProvider]="logic.autoCompleteProvider"
-                   (suggestionSelected)="logic.onSuggestionSelected($event, id)"
-                   (suggestionEntered)="logic.onSuggestionEntered($event, id)">
-    </auto-complete>
+    <div [ngClass]="'combo-box-no-border'">
+        <auto-complete id="{{id}}"
+            [textInput]="logic.textInputLogic"
+            [disabled]="disabled"
+            [includeMagicLabel]="logic.includeMagicLabel"
+            [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
+            [alwaysShowLabel]="logic.alwaysShowLabel"
+            [label]="logic.label"
+            [maxLength]="logic.maxLength + 1"
+            overrideCss="true" [isCssNoBorder]="logic.noBorder"
+            height="37px" width="100%" menuWidth="100%" inputDivHeight="34px"
+            rightIcon="arrow_drop_down" rightIconIsMaterial="true" iconSize="24px"
+            [searchProvider]="logic.autoCompleteProvider"
+            (suggestionSelected)="logic.onSuggestionSelected($event)"
+            (suggestionEntered)="logic.onSuggestionEntered($event)">
+        </auto-complete>
+    </div>
 </div>
--->
 <div *ngIf="isComboBox" [style.width]="logic.width" class="data-ctrl">
     <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.comboBoxSelectedId}">{{logic.comboBoxText}}</span>
     <ng-container *ngIf="!useOptimize || active">
@@ -73,27 +76,7 @@
     
     <div [ngClass]="'combo-box-no-border'" *ngIf="!useOptimize || active">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
-        <check-box-combo-box id="{{id}}" *ngIf="!useBs4"
-                   [fontSize]="'14px'"
-                   magicLabelHack="{{id}}-Label"
-                   [includeMagicLabel]="logic.includeMagicLabel"
-                   [alwaysShowLabel]="logic.alwaysShowLabel"
-                   [disabled]="disabled"
-                   [isCssNoBorder]="logic.noBorder"
-                   [label]="logic.label"
-                   fontIcon="true"
-                   [icon]="'arrow_drop_down'"
-                   [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
-                   [textAlign]="left"
-                   [includeOkCancel]="false"
-                   [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
-                   [source]="logic.comboBoxSource"
-                   [required]="logic.dataEntryInfo.isRequired"
-                   (onClosed)="logic.onCheckboxComboClosed($event)"
-                   (onChecked)="logic.onCheckboxComboChanged($event)">
-        </check-box-combo-box>
-        <!-- TODO: Switch when ready -->
-        <bs-check-box-combo-box id="{{id}}" *ngIf="useBs4"
+        <bs-check-box-combo-box id="{{id}}"
                    fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" [fontSize]="'14px'"
                    height="36px" width="100%" menuWidth="100%"
                    [disabled]="disabled" [isCssNoBorder]="logic.noBorder"

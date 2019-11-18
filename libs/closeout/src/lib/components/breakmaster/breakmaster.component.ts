@@ -1,6 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Breakdown, CloseoutFacade, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/persist';
-import { takeWhile, take } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 @Component({
   selector: 'mep-breakmaster',
@@ -8,7 +8,6 @@ import * as _ from 'lodash';
   styleUrls: ['./breakmaster.component.scss']
 })
 export class BreakmasterComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string;
   @Output() systemBreakdownsChanged: EventEmitter<Breakdown> = new EventEmitter();
   breakdownAsync = this.closeoutFacade.breakdown$;
   showSystemBreakdown: boolean;
@@ -80,7 +79,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     if (existingselectedBreakdown !== null) {
       this.switchBreakdDownPopupVisible = true;
     }
-    else {  //devnote: must be that this is first time setting selectedBreakdown -or- they removed selectedBreakdown via trashcan  
+    else {  //devnote: must be that this is first time setting selectedBreakdown -or- they removed selectedBreakdown via trashcan
       //so no reason to interrupt with popup
       this.changeBreakDown();
     }

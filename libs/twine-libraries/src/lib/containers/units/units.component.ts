@@ -1,55 +1,43 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
-import { DropdownItem } from '../../common/BaseDropdown';
-import { MoreKeys } from '../../common/MoreMenuComponent';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
-
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { TwineCommon } from '../../utils/common/common';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
+import { SnackbarService } from '../../common/snackbar/SnackbarService';
+import { BaseModalData } from '../../common/modals/bs-base-modal';
 @Component({
   selector: 'hcworkspace-units',
   templateUrl: './units.component.html',
   styleUrls: ['./units.component.scss']
 })
-export class UnitsComponent implements OnInit {
-
-  @ViewChild('truncateMaximumAliasChar', { static: true }) truncateMaximumAliasChar: BsSimpleModalComponent;
+export class UnitsComponent implements OnInit, OnDestroy {
+  @ViewChild('unitCantDeleteModal', { static: true }) unitCantDeleteModal: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
-  moreMenuItems: DropdownItem[] = [];
   allUnits: EditingUnitRow[] = [];
   public unitTypes: UnitTypeVM[] = [];
   public unitSystems: UnitSystemVM[] = [];
+  private unitsLoading: boolean = false;
 
   constructor(
     public unitsFacade: UnitsFacade,
     private unitTypesFacade: UnittypesFacade,
-    private unitSystemsFacade: UnitsystemsFacade
-  ) {}
+    private unitSystemsFacade: UnitsystemsFacade,
+    private readonly _snackbarService: SnackbarService
+  ) { }
 
   ngOnInit() {
     this.unitsFacade.allUnits$.subscribe(results => {
-      this.allUnits = [];
-      results.forEach(result => {
-        let unitVM = new UnitVM();
-        unitVM.loadFromDto(result);
-        let unitRow = EditingUnitRow.fromUnitVM(unitVM);
-        this.allUnits.push(unitRow);
-      });
+      this.setUpUnits([...results]);
+      this.allUnits = [...this.allUnits];
+      this.unitsLoading = false;
     });
 
-    this.unitsFacade.loadAllUnits();
-
-    // this.unitsFacade.createdId$.subscribe(createdId => {
-    //   if (createdId) {
-    //     this.allUnits.map(au => (au.unit.id = createdId.toString()));
-    //   }
-    // });
     this.setBreadcrumbs('UNITS TABLE');
-    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
-    moreMenuItems.key = MoreKeys.Delete;
-    this.moreMenuItems.push(moreMenuItems);
 
     this.unitTypesFacade.allUnittypes$.subscribe(allTypes => {
       if (allTypes) {
@@ -72,39 +60,252 @@ export class UnitsComponent implements OnInit {
       }
     });
 
+    this.unitsFacade.deletedUnit$.subscribe((id: string) => {
+      if (id) {
+        let unit = this.allUnits.find(unit => unit.unit.id === id);
+
+        if (unit) {
+          unit.pendingDelete = false;
+
+          this.showSnackbar('UnitsRowComponent_UnitDeleted', [],
+            SnackbarEntryMessageType.Success,
+            SnackbarEntryActionType.Undo,
+            unit,
+            this.onUndoDelete.bind(this));
+        }
+
+        this.unitsFacade.clearDeletedUnit();
+      }
+    });
+
+    this.unitsFacade.unitsError$.subscribe((error: { id: string, message: string, type: string }) => {
+      if (error) {
+        if (error.id && error.message) {
+          let unit = this.allUnits.find(unit => unit.unit.id === error.id);
+
+          if (unit) {
+            let messages = error.message.split('-');
+            if (messages && messages.length > 0 && messages[0] === '424') {
+              if (error.type === 'delete') {
+                unit.pendingDelete = false;
+                this.showCantDeleteModal();
+              }
+            }
+            else {
+              if (error.type === 'delete') {
+                unit.pendingDelete = false;
+              }
+              else if (error.type === 'restore') {
+                unit.unit.isDeleted = true;
+                unit.pendingRestore = false;
+              }
+            }
+          }
+        }
+        else {
+          this.showSnackbar('UnitsComponent_Error', [],
+            SnackbarEntryMessageType.Error,
+            SnackbarEntryActionType.None)
+        }
+
+        this.unitsFacade.clearUnitsError();
+      }
+    });
+
+    this.unitsFacade.restoredUnit$.subscribe((id: string) => {
+      if (id) {
+        let unit = this.allUnits.find(unit => unit.unit.id === id);
+
+        if (unit && !unit.unit.isDeleted) {
+          unit.pendingRestore = false;
+          unit.applyVMChanges();
+        }
+
+        this.unitsFacade.clearRestoredUnit();
+      }
+    });
+
+    this.setBreadcrumbs('UNITS TABLE');
+
+    this.unitsFacade.loadAllUnits();
+    this.unitsLoading = true;
     this.unitTypesFacade.loadAllUnitTypes();
     this.unitSystemsFacade.loadAllUnitSystems();
   }
 
+  ngOnDestroy() {
+    this.unitsFacade.clearUnits();
+  }
+
   get hasUnitError(): boolean {
-    return this.allUnits.any(unit => unit.isNewUnit || unit.unitHasError);
+    return this.allUnits.any(unit => !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore));
   }
 
   addUnit() {
-    if (!this.hasUnitError) {
+    if (!this.hasUnitError && !this.unitsLoading) {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
-      unit.unitTypeId = this.unitTypes.find(ut => ut.typeName == "Count").id;
-      unit.unitSystemId = this.unitSystems.find(us => us.systemName == "US Customary").id;
+      unit.unit = '';
+      unit.unitTypeId = this.unitTypes.find(ut => ut.typeName == 'Count').id;
+      unit.unitSystemId = this.unitSystems.find(us => us.systemName == 'None').id;
       let unitRow = EditingUnitRow.fromUnitVM(unit);
       unitRow.isExpanded = true;
-      this.allUnits.push(unitRow);
+      unitRow.showCantDeleteModal = this.showCantDeleteModal.bind(this);
+      this.allUnits = [...this.allUnits, unitRow];
 
       setTimeout(() => {
         if (unitRow.unitInput) {
           unitRow.unitInput.input.nativeElement.focus();
         }
-      });
-    }
-  }
 
-  unitAdded(id: string) {
-    // TODO: Snack Bar.
+        let divUnitRow = unitRow.divUnitRow
+        if (divUnitRow) {
+          divUnitRow.scrollIntoView();
+        }
+      }, 0);
+    }
   }
 
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Units'), '/libraries/units']);
     this.breadcrumbItems.push([libName, '']);
+  }
+
+  setUpUnits(units: UnitDto[]) {
+    if (units && units.length > 0) {
+      if (this.allUnits != null && this.allUnits.length > 0) {
+        let deletedUnits: EditingUnitRow[] = [];
+        this.allUnits
+          .filter(eu => !eu.isNewUnit)
+          .forEach(eu => {
+            let unit = units.find(u => u.id === eu.unit.id);
+
+            if (unit) {
+              eu.unit.loadFromDto(unit);
+              if (!eu.unitHasError && !eu.unitHasChanges) {
+                eu.applyVMChanges();
+              }
+              units.remove(unit);
+            }
+            else {
+              deletedUnits.push(eu);
+            }
+          });
+
+        if (units.length > 0) {
+          units.forEach(u => {
+            let unit = this.allUnits.find(eu => eu.unitText === u.unit && eu.isNewUnit && eu.unit.isDeleted !== true);
+            if (unit) {
+              unit.isCreateSave = false;
+              setTimeout(() => {
+                if (unit.lastFocusElement) {
+                  unit.lastFocusElement.focus();
+                }
+                else {
+                  unit.unitInput.input.nativeElement.focus();
+                }
+              }, 0);
+              unit.unit.loadFromDto(u);
+              if (!unit.unitHasError && !unit.unitHasChanges) {
+                unit.applyVMChanges();
+              }
+            }
+            else {
+              let unitVM = new UnitVM();
+              unitVM.loadFromDto(u);
+              this.allUnits.push(EditingUnitRow.fromUnitVM(unitVM));
+            }
+          });
+        }
+
+        if (deletedUnits.length > 0) {
+          deletedUnits.forEach(unit => {
+            this.allUnits.remove(unit);
+          });
+        }
+      } else {
+        this.allUnits = units.sort((a, b) => {
+          if (a.isBaseUnit && !b.isBaseUnit) {
+            return -1;
+          }
+
+          if (!a.isBaseUnit && b.isBaseUnit) {
+            return 1;
+          }
+
+          if (a.isDefault && !b.isDefault) {
+            return -1;
+          }
+
+          if (!a.isDefault && b.isDefault) {
+            return 1;
+          }
+
+          return 0;
+        }).map(result => {
+          let unitVM = new UnitVM();
+          unitVM.loadFromDto(result);
+          let eu = EditingUnitRow.fromUnitVM(unitVM);
+          eu.showCantDeleteModal = this.showCantDeleteModal.bind(this);
+          return eu;
+        });
+      }
+    } else {
+      this.allUnits = [];
+    }
+  }
+
+  onUnitsScroll(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+    TwineCommon.hideDropdownOnScroll();
+  }
+
+  onUndoDelete(data: EditingUnitRow) {
+    if (data) {
+      let unit = this.allUnits.find(unit => unit.unit.id === data.unit.id);
+      unit.unit.isDeleted = false;
+      unit.pendingRestore = true;
+      this.unitsFacade.restoreUnit(unit.unit.id);
+    }
+  }
+
+  showSnackbar(message: string, messageArgs: string[], messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data?: any, action?: any) {
+    let localizationMessage = LocalizationManager.getElementText(message, messageArgs);
+
+    if (data && actionType !== SnackbarEntryActionType.None) {
+      this._snackbarService.show("units", messageType, localizationMessage, actionType, data => action(data), data);
+    }
+    else {
+      this._snackbarService.show("units", messageType, localizationMessage, actionType);
+    }
+  }
+
+  showCantDeleteModal() {
+    if (this.unitCantDeleteModal) {
+      const data = new BaseModalData();
+      data.modalClass = "modal-lg";
+      data.width = "560px";
+
+      data.title = LocalizationManager.getElementText('UnitsComponent_CantDeleteUnit');
+      data.paragraphs = [
+        LocalizationManager.getElementText('UnitsComponent_CantDeleteUnit_Paragraph')
+      ];
+
+      data.okText = LocalizationManager.getElementText('Generic_OK');
+
+      this.unitCantDeleteModal.init(data);
+      this.unitCantDeleteModal.show();
+    }
+  }
+
+  onNewRowDelete(unit: EditingUnitRow) {
+    this.allUnits.remove(unit);
+    this.allUnits = [...this.allUnits];
+  }
+
+  get snackBarIsOpen(): boolean {
+    return this._snackbarService.entry != undefined;
   }
 }

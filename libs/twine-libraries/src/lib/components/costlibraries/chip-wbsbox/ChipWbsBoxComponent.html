@@ -1,20 +1,20 @@
-<span id="{{id}}-title" class="chip-wbsbox-title" style="margin-left: 5px">{{wbsBoxTitle}}</span>
+<span id="{{id}}-title" class="chip-wbsbox-title" style="margin-left: 0px">{{wbsBoxTitle}}</span>
 <div *ngIf="isReadOnly" [id]="id" class="chip-wbsbox">
     <div *ngIf="items.length > 0" id="{{id}}-list" class="chips-list">
         <ng-container *ngFor="let item of items">
             <chip [item]="item" (onSave)="updateChipItem($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event, item)"></chip>
         </ng-container>
     </div>
-    <div *ngIf="items.length < 1" id="wbs-not-available">
+    <div *ngIf="items.length < 1" id="wbs-not-available" style="padding-top:8px;">
       <span class="wbs-not-available">No Work Breakdown Structures (WBS) currently available</span>
     </div>
 </div>
-<div *ngIf="isVisible && !isReadOnly">
+<div *ngIf="isVisible && !isReadOnly" [style.height]="'120px'">
     <label for="{{id}}" *ngIf="includeMagicLabel" id="{{id}}-label" class="chip-wbsbox-title">{{showMagicLabel ? label : "&nbsp;"}}</label>
     <!-- These bottom margins may not needed: [style.margin-bottom]="cssMarginBottom"-->
     <div id="{{id}}" class="chip-costCenter w-100 text-input-div" [style.border-bottom]="cssBorderBottom" [style.backgroundColor]="backgroundColor" (click)="onInputDivFocus()">
         <div class="text-input-div-border w-100 main-scrollbar" style="display: flex; flex-wrap: wrap; background-color: white; max-width: 100%; max-height: 275px; width: 100% !important; align-items: center;">
-            <chip *ngFor="let item of items" [item]="item" (onSave)="updateChipItem($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)"
+            <chip *ngFor="let item of items" [items]= "items" [item]="item" (onSave)="updateChipItem($event)" (onAllowEditingWhileAdding)="disableEditWhileAdding($event.onResult)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)"
                 (onRemoveWhileEditing)="removeEditingChip($event)" (onErrorWhileEditing)="errorEditingChip($event)"></chip>
             <input id="{{id}}-input" #inputElem [(ngModel)]="textInput.value" class="text-input" data-role="tagsinput" autocomplete="off"
                    [placeholder]="placeHolder" [maxLength]="maxLength + 1" (focus)="onFocus()" (focusout)="onFocusOut()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" />
