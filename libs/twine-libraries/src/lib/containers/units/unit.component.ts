@@ -70,7 +70,9 @@ export class UnitComponent implements OnInit, OnDestroy {
         if (unit) {
           unit.pendingDelete = false;
 
-          this.showSnackbar('UnitsRowComponent_UnitDeleted', [],
+          this.showSnackbar(
+            'UnitsRowComponent_UnitDeleted',
+            [],
             SnackbarEntryMessageType.Success,
             SnackbarEntryActionType.Undo,
             unit,
@@ -94,12 +96,10 @@ export class UnitComponent implements OnInit, OnDestroy {
                 unit.pendingDelete = false;
                 this.showCantDeleteModal();
               }
-            }
-            else {
+            } else {
               if (error.type === 'delete') {
                 unit.pendingDelete = false;
-              }
-              else if (error.type === 'restore') {
+              } else if (error.type === 'restore') {
                 unit.unit.isDeleted = true;
                 unit.pendingRestore = false;
               }
@@ -115,13 +115,11 @@ export class UnitComponent implements OnInit, OnDestroy {
       if (id) {
         let unit = this.allUnits.find(unit => unit.unit.id === id);
 
-          if (unit && !unit.unit.isDeleted) {
-              unit.pendingRestore = false;
+        if (unit && !unit.unit.isDeleted) {
+          unit.pendingRestore = false;
           unit.applyVMChanges(this.allUnitsDto);
-         
-        } 
-          this.unitsFacade.clearRestoredUnit();
-        
+        }
+        this.unitsFacade.clearRestoredUnit();
       }
     });
 
@@ -138,7 +136,9 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   get hasUnitError(): boolean {
-    return this.allUnits.any(unit => !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore));
+    return this.allUnits.any(
+      unit => !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore)
+    );
   }
 
   addUnit() {
@@ -187,7 +187,7 @@ export class UnitComponent implements OnInit, OnDestroy {
 
             if (unit) {
               eu.unit.loadFromDto(unit);
-              if (!eu.unitHasError && !eu.unitHasChanges) {
+              if (!eu.unitHasError) {
                 eu.applyVMChanges(units);
               }
               units.remove(unit);
@@ -204,13 +204,12 @@ export class UnitComponent implements OnInit, OnDestroy {
               setTimeout(() => {
                 if (unit.lastFocusElement) {
                   unit.lastFocusElement.focus();
-                }
-                else {
+                } else {
                   unit.unitInput.input.nativeElement.focus();
                 }
               }, 0);
               unit.unit.loadFromDto(u);
-              if (!unit.unitHasError && !unit.unitHasChanges) {
+              if (!unit.unitHasError) {
                 unit.applyVMChanges(units);
               }
             } else {
