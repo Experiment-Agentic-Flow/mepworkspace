@@ -55,11 +55,6 @@ const appRoutes: Routes = [
         resolve: { TakeoffResolverService }
     },
 
-    // {
-    //     path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
-    //     canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
-    //     resolve: { TakeoffResolverService }
-    // },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
 
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard], resolve: [DrawingsResolverService] },
