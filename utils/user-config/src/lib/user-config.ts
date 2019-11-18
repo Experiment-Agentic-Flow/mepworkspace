@@ -29,6 +29,12 @@ export class UserConfig {
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
       : UserConfig.stringEmpty;
+    this.category = params.searchParams.get(categoryWPF)
+      ? params.searchParams
+          .get(categoryWPF)
+          .toString()
+          .toLowerCase()
+      : undefined;
     if (window[this.inputObjectName]) {
       this.accessToken = window[this.inputObjectName][accessTokenWPF]
         ? window[this.inputObjectName][accessTokenWPF]
@@ -58,7 +64,6 @@ export class UserConfig {
       this.resultBoundObjectName = undefined;
       this.language = undefined;
       this.trimbleId = undefined;
-      this.category = undefined;
     }
     return this.resultBoundObjectName;
   }
