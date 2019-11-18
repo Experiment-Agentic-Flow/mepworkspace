@@ -119,3 +119,42 @@
     font-size: 14px;
     font-weight: 600;
 }
+
+.estimate-setup-container{
+    width: 754px;
+    margin: auto;
+}
+
+.card-large {
+    height: 684px;
+    width: 754px;
+    max-width:754px;    
+    display: inline-block;
+  }
+
+  #estimateSetupNavigation{
+    padding-top: 4px;
+     border-bottom: 1px solid #E2E2E7;
+ 
+     
+ }
+  
+ .menu-item{
+     float: left;
+     width: 127px;
+ }
+ 
+ #innerNavDiv{
+     margin: auto;
+     width: 381px;
+     height:44px;   
+ }
+
+ .page-module-titles{
+    color: #3E3D4C;	
+    font-family: "Open Sans";	
+    font-size: 20px;	
+    font-weight: 600;	
+    line-height: 27px;	
+    text-align: center;
+ }
