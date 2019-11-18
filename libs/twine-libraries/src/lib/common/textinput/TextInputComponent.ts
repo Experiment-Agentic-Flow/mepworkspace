@@ -57,7 +57,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     if (this._divHeight !== undefined) {
       return this._divHeight;
     }
-    return this.isCssMedium ? '37px' : '45px';
+    return this.isCssMedium ? '37px' : '48px';
   }
   @Input() set divHeight(height: string) {
     this._divHeight = height;
