@@ -1,9 +1,7 @@
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDestroy, ViewChild } from '@angular/core';
-import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, NewGeneralExpenseViewModel, UpdatablePropertyNamesGeneralExpense, LicenseFacade } from '@hcworkspace/persist';
+import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { map, takeWhile, take } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-getab',
@@ -12,28 +10,15 @@ import { map, takeWhile, take } from 'rxjs/operators';
 })
 export class GetabComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
+  @Input() updatedGeneralExpensePayload: GeneralExpensePayloadModel;
   @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
 
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
-  updatedGeneralExpensePayload: GeneralExpensePayloadModel
   generalExpenseAsync = this.closeoutFacade.generalExpense$;
   alive = true;
-  dataSourceLength = 0;
-  newGeneralExpense: GeneralExpenseViewModel = {
-    id: null,
-    generalExpense: '[Add General Expense]',
-    quantity: 0,
-    cost: 0,
-    initialTotal: 0,
-    tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
-    overhead: 0,
-    markup: 0,
-    adjustedTotal: 0,
-    delete: false
-  };
-  public dataSource$: Observable<DataSource>;
-  private readonly keyFieldName = 'id';
+
+  
   @ViewChild('gridContainerGeneralExpense', { static: true }) generalExpenseDataGrid;
   added = false;
   gridRowLength: number;
@@ -41,25 +26,28 @@ export class GetabComponent implements OnInit, OnDestroy {
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade) { }
 
   ngOnInit() {
+  }
 
-    this.dataSource$ = this.closeoutFacade.generalExpense$.pipe(
-      map(data => new DataSource({
-        store: new ArrayStore({
+  onRowUpdating(event) {
+    if (event.oldData && event.newData) {
+      const newRecord = this.consolidateChanges(event.oldData, event.newData);
+      const equipmentUpdatedRecIndex = this.updatedGeneralExpensePayload.generalExpenseList.findIndex(x=>x.id === newRecord.id);
+      this.updatedGeneralExpensePayload.generalExpenseList[equipmentUpdatedRecIndex] = newRecord;
+      this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
+    }  
+  }
 
-          data: data.generalExpenseList.map(generalExpenseItem => new NewGeneralExpenseViewModel(generalExpenseItem)),
-          key: this.keyFieldName,
-          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-        })
-      }))
-    );
-
-    this.closeoutFacade.generalExpense$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.updatedGeneralExpensePayload = {...x};
-    });
+  consolidateChanges(oldData, newData) {
+    for (const property in oldData) {
+      if (!newData.hasOwnProperty(property)) {
+        newData[property] = oldData[property];
+      }
+    }
+    return newData;
   }
 
   deleteRow(data) {
-    this.dataSourceDeleting(data.row.key);
+    this.dataSourceDeleting(data.row.key.id);
   }
 
   dataSourceDeleting(key: string) {
@@ -67,47 +55,21 @@ export class GetabComponent implements OnInit, OnDestroy {
     this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
   }
 
-  dataSourceUpdating(key: string, update: Partial<Pick<GeneralExpenseViewModel, UpdatablePropertyNamesGeneralExpense>>) {
-    const generalExpenseListIndex = this.updatedGeneralExpensePayload.generalExpenseList.findIndex(x => x.id === key);
-
-    switch (Object.keys(update)[0]) {
-      case 'generalExpense':
-        {
-          this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].generalExpense = update.generalExpense;
-          break;
-        }
-      case 'quantity':
-        {
-          this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].quantity = update.quantity;
-          break;
-        }
-      case 'cost':
-        {
-          this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].cost = update.cost;
-          break;
-        }
-      case 'tax':
-        {
-          this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].tax = update.tax
-          break;
-        }
-      case 'overhead':
-        {
-          this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].overhead = update.overhead;
-          break;
-        }
-      case 'markup':
-        {
-          this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].markup = update.markup;
-          break;
-        }
-
-    }
-    this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
-  }
-
   addGeneralExpense() {
-    this.updatedGeneralExpensePayload.generalExpenseList.push(this.newGeneralExpense);
+
+    const newGeneralExpense: GeneralExpenseViewModel = {
+      id: null,
+      generalExpense: '[Add General Expense]',
+      quantity: 0,
+      cost: 0,
+      initialTotal: 0,
+      tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+      overhead: 0,
+      markup: 0,
+      adjustedTotal: 0,
+      delete: false
+    };
+    this.updatedGeneralExpensePayload.generalExpenseList.push(newGeneralExpense);
     this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
     this.added = true;
   }
@@ -147,10 +109,6 @@ export class GetabComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnDestroy() {
-    this.alive = false;
-  }
-
   ngAfterViewInit() {
     this.licenseFacade.isUkLicenseFlag$.pipe(
       take(1))
@@ -160,5 +118,9 @@ export class GetabComponent implements OnInit, OnDestroy {
           this.generalExpenseDataGrid.instance.columnOption("overhead", "visible", false);
         }
     });
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
