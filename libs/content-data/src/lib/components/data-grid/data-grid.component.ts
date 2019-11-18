@@ -125,6 +125,9 @@ export class DataGridComponent implements OnInit {
   onOptionChanged(event) {
     if(this.isUkLicense){
       if (event.fullName === "paging.pageIndex") {
+        //cancel previous request
+        this.contentDataFacade.cancelLoadPaging();
+
         //skip and take handle the number of items per page
         let skip = this.pageSize*event.value;
         const take = this.pageSize;
@@ -143,9 +146,6 @@ export class DataGridComponent implements OnInit {
         this.showRowAndColumnLines = false;
         this.contentDataService.showGridSpinner(true);
         this.contentDataService.setIsSearchingStatus(true);
-
-        //cancel previous request
-        this.contentDataFacade.cancelLoadPaging();
 
         //load next page
         this.contentDataFacade.loadDataSourceItems(itemsOnPage);
