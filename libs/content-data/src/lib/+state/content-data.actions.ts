@@ -66,7 +66,7 @@ export class ItemDetailsLoaded implements Action {
 
 export class LoadDataSourceItems implements Action {
   readonly type = ContentDataActionTypes.LoadDataSourceItems;
-  constructor(public payload: LuckinsSearchResultsViewModel[], public params: any) {}
+  constructor(public payload: LuckinsSearchResultsViewModel[]) {}
 }
 
 export class DataSourceItemsLoaded implements Action {

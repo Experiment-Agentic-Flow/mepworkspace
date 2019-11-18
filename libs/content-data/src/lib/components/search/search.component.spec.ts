@@ -59,7 +59,9 @@ describe('SearchComponent', () => {
     selectRowItem(item) {},
     onAddNewBDItem(item) {},
     clearContentData() {},
-    clearSelectedId() {}
+    clearSelectedId() {},
+    loadDataSourceItems() {},
+    cancelLoadPaging() {}
   };
 
   const licenseFacadeStub = {

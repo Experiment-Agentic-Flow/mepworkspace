@@ -14,15 +14,15 @@
     [columnAutoWidth]="true"
     [columns]="gridColumns$ | async"
     (onOptionChanged)="onOptionChanged($event)"
-    [showRowLines]="showRowAndColumLines"
-    [showColumnLines]="showRowAndColumLines"
+    [showRowLines]="showRowAndColumnLines"
+    [showColumnLines]="showRowAndColumnLines"
   >
   <dxo-load-panel [enabled]="false"></dxo-load-panel>
 
     <dxo-selection mode="single"></dxo-selection>
     <dxo-header-filter [visible]="true" [allowSearch]="true"> </dxo-header-filter>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
-    <dxo-paging [pageSize]="5" [pageIndex]="0"> </dxo-paging>
+    <dxo-paging [pageSize]="pageSize" [pageIndex]="0"> </dxo-paging>
     <dxo-pager [showNavigationButtons]="false" [showInfo]="false" infoText="Page #{0} of Total Pages: {1} ({2} items)">
     </dxo-pager>
      <div style="height:38px" *dxTemplate="let data of 'cellTemplate'">

@@ -27,7 +27,9 @@ describe('SearchButtonsComponent', () => {
     selectRowItem(item) {},
     onAddNewBDItem(item) {},
     clearContentData() {},
-    clearSelectedId() {}
+    clearSelectedId() {},
+    loadDataSourceItems() {},
+    cancelLoadPaging() {}
   };
 
   contentDataServiceStub = <any>{
