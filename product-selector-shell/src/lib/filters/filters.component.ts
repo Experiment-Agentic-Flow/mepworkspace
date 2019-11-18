@@ -171,10 +171,13 @@ export class FiltersComponent implements OnInit {
     diameters.forEach(element => {
       if (element.value && element.value.toUpperCase().includes('DN')) {
         element.type = 'DN';
+        element.value = element.value.replace(/[^0-9](?=[0-9])/g, '$& ');
       } else if (element.value && element.value.includes('\'\'')) {
         element.type = 'Inches';
+        element.value = element.value.replace('\'\'', ' in');
       } else {
         element.type = 'Milimeters';
+        element.value += ' mm';
       }
     });
 
@@ -271,6 +274,17 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
+   * Opens list
+   */
+  openList(event: any, filterComponent: any) {
+    if (event.event.keyCode === keyCodes.Tab) {
+      if (!filterComponent.opened) {
+        filterComponent.instance.open();
+      }
+    }
+  }
+
+  /**
    * Remove all margins from dropdown
    */
   private removeMarginDropdown(
@@ -293,17 +307,6 @@ export class FiltersComponent implements OnInit {
     if (currentEvent) {
       currentEvent.add(util.redMarginDropdown);
       dropdownContent.add(util.redMarginDropdown, util.noTopMarginDropdown);
-    }
-  }
-
-  /**
-   * Opens list
-   */
-  openList(event: any, filterComponent: any) {
-    if (event.event.keyCode === keyCodes.Tab) {
-      if (!filterComponent.opened) {
-        filterComponent.instance.open();
-      }
     }
   }
 }
