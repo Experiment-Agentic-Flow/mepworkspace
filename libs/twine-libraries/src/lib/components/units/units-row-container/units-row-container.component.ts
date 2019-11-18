@@ -330,7 +330,7 @@ export class UnitsRowContainerComponent implements OnInit {
     }
 
     if (this.units.aliasesLogic.hasValue) {
-      if (this.units.aliasesLogic.hasChanges) {
+      //if (this.units.aliasesLogic.hasChanges) {
         let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.units.aliases).filter(e => e.trim()))];
 
         if (!this.units.aliasesLogic.hasError) {
@@ -361,7 +361,7 @@ export class UnitsRowContainerComponent implements OnInit {
           this.units.aliasesLogic.setValueDirect(aliases);
         }
       }
-    } else {
+     else {
       if (this.units.aliasesLogic.value !== this.units.aliases) {
         this.units.aliasesLogic.setValueDirect(this.units.aliases);
       }
