@@ -35,9 +35,6 @@ export class UnitRowContainerComponent implements OnInit {
   @Input('unit') set setUnits(value: EditingUnitRow) {
     if (value) {
       this.unit = value;
-      this.unit.saveChanges = this.saveChanges.bind(this);
-      this.unit.validateUnitBlur = this.validateUnitBlur.bind(this);
-      this.unit.validateAliasesBlur = this.validateAliasesBlur.bind(this);
       this.loadLocalUnitSystems();
       this.loadDefaultTargetUnits();
     }
@@ -114,8 +111,7 @@ export class UnitRowContainerComponent implements OnInit {
   defaultConversionUnits: UnitVM[];
   targetUnits: UnitVM[];
 
-  constructor(private unitsFacade: UnitsFacade,
-    private readonly _snackbarService: SnackbarService) { }
+  constructor(private unitsFacade: UnitsFacade, private readonly _snackbarService: SnackbarService) {}
 
   ngOnInit() {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -208,7 +204,7 @@ export class UnitRowContainerComponent implements OnInit {
     let definition = utf.toDefinition();
 
     if (definition !== unit.unit.definition) {
-      patch.replace('definition', this.unit.unit.definition = definition);
+      patch.replace('definition', (this.unit.unit.definition = definition));
     }
 
     if (patch.items.length > 0) {
@@ -284,7 +280,9 @@ export class UnitRowContainerComponent implements OnInit {
       return false;
     }
 
-    let units = this.allUnits.find(i => i.unit.id !== this.unit.unit.id && EditingUnitRow.splitAlias(i.aliases).indexOf(this.unit.unitText) > -1);
+    let units = this.allUnits.find(
+      i => i.unit.id !== this.unit.unit.id && EditingUnitRow.splitAlias(i.aliases).indexOf(this.unit.unitText) > -1
+    );
     if (units) {
       this.unit.unitLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExistsinUnit';
       this.unit.unitLogic.errorArgs = {
@@ -337,37 +335,36 @@ export class UnitRowContainerComponent implements OnInit {
 
     if (this.unit.aliasesLogic.hasValue) {
       //if (this.units.aliasesLogic.hasChanges) {
-        let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.unit.aliases).filter(e => e.trim()))];
+      let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.unit.aliases).filter(e => e.trim()))];
 
-        if (!this.unit.aliasesLogic.hasError) {
-          aliasesList = aliasesList.map(alias => {
-            if (alias.length > this.consts.maxLengths.aliases) {
-              this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasMaxCharacter';
-            }
+      if (!this.unit.aliasesLogic.hasError) {
+        aliasesList = aliasesList.map(alias => {
+          if (alias.length > this.consts.maxLengths.aliases) {
+            this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasMaxCharacter';
+          }
 
-            if (
-              this.allUnits.any(
-                unit =>
-                  !unit.unit.isDeleted &&
-                  unit.unit.id !== this.unit.unit.id &&
-                  unit.aliasesLogic.hasValue &&
-                  unit.aliases.split(',').indexOf(alias) > -1
-              )
-            ) {
-              this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
-            }
+          if (
+            this.allUnits.any(
+              unit =>
+                !unit.unit.isDeleted &&
+                unit.unit.id !== this.unit.unit.id &&
+                unit.aliasesLogic.hasValue &&
+                unit.aliases.split(',').indexOf(alias) > -1
+            )
+          ) {
+            this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
+          }
 
-            return alias;
-          });
-        }
-
-        let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
-
-        if (this.unit.aliasesLogic.value !== aliases) {
-          this.unit.aliasesLogic.setValueDirect(aliases);
-        }
+          return alias;
+        });
       }
-     else {
+
+      let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
+
+      if (this.unit.aliasesLogic.value !== aliases) {
+        this.unit.aliasesLogic.setValueDirect(aliases);
+      }
+    } else {
       if (this.unit.aliasesLogic.value !== this.unit.aliases) {
         this.unit.aliasesLogic.setValueDirect(this.unit.aliases);
       }
@@ -419,7 +416,10 @@ export class UnitRowContainerComponent implements OnInit {
     }
 
     return this.allUnits.any(
-      unit => !unit.unit.isDeleted && unit.unit.id !== this.unit.unit.id && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore)
+      unit =>
+        !unit.unit.isDeleted &&
+        unit.unit.id !== this.unit.unit.id &&
+        (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore)
     );
   }
 
@@ -535,7 +535,7 @@ export class UnitRowContainerComponent implements OnInit {
 
   onUnitsRowFocusOut(event: FocusEvent) {
     if (this.unit.isNewUnit && this.unit.isCreateSave) {
-      this.unit.lastFocusElement = (event.relatedTarget as HTMLElement);
+      this.unit.lastFocusElement = event.relatedTarget as HTMLElement;
     }
   }
 }
