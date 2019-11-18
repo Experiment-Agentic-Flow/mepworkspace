@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable, Subject, of } from 'rxjs';
+import { Observable, Subject, of, EMPTY } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
 import {
@@ -26,7 +26,7 @@ export class FiltersService {
 
   loadCategories(): Observable<any> {
     let fittingsMap = new Map<string, Property[]>();
-    let defaultFitting = null;
+    let defaultFitting: string = null;
     if (
       !UserConfig.category ||
       UserConfig.category !== UserConfig.pipesCategory
@@ -46,7 +46,7 @@ export class FiltersService {
   translateCategories(rawCategories: Array<string>): Observable<any> {
     let categoriesList = new Array<FilterItem>();
     if (!rawCategories || rawCategories.length === 0) {
-      return;
+      return EMPTY;
     }
     const subject = new Subject<any>();
 
