@@ -74,9 +74,6 @@ export class EditingUnitRow {
   lastFocusElement: HTMLElement;
   pendingDelete: boolean = false;
   pendingRestore: boolean = false;
-  saveChanges: () => void;
-  validateUnitBlur: () => boolean;
-  validateAliasesBlur: () => boolean;
   showCantDeleteModal: () => void;
 
   get unitText(): string {
@@ -128,10 +125,7 @@ export class EditingUnitRow {
     );
   }
 
-  static fromUnitVM(
-    unit: UnitVM,
-    allUnits: { id: string; unit: string }[]
-  ): EditingUnitRow {
+  static fromUnitVM(unit: UnitVM, allUnits: { id: string; unit: string }[]): EditingUnitRow {
     let editingUnitRow: EditingUnitRow;
     editingUnitRow = new EditingUnitRow();
     editingUnitRow.unit = unit;
@@ -193,32 +187,6 @@ export class EditingUnitRow {
     }
 
     return '';
-  }
-
-  get unitHasChanges() {
-    return (
-      this.unitText !== this.unit.unit ||
-      this.name !== this.unit.name ||
-      this.unitTypeId !== this.unit.unitTypeId ||
-      this.unitSystemId !== this.unit.unitSystemId ||
-      this.defaultConversionUnitID !== this.unit.defaultConversionUnitID
-    );
-  }
-
-  checkSave() {
-    if (this.validateUnitBlur) {
-      this.unitLogic.dirty = true;
-      this.validateUnitBlur();
-    }
-
-    if (this.validateAliasesBlur) {
-      this.aliasesLogic.dirty = true;
-      this.validateAliasesBlur();
-    }
-
-    if (!this.unitHasError && this.unitHasChanges) {
-      this.saveChanges();
-    }
   }
 }
 
