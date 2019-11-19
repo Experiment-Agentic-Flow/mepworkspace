@@ -26,11 +26,6 @@ import { debounceTime } from 'rxjs/operators';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  constructor(
-    private readonly filtersStore: Store<fromPSState.FiltersState>,
-    private readonly filterService: FiltersService
-  ) { }
-
   isPumpSelector = false;
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
@@ -44,11 +39,23 @@ export class FiltersComponent implements OnInit {
   currentManufacturers = new Array<string>();
   suggestionsList = new Array<string>();
   searchInput: any;
+  searchButton: any;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
   searchTimeoutOption = 200;
   minSearchLengthOption = 0;
+
+  constructor(
+    private readonly filtersStore: Store<fromPSState.FiltersState>,
+    private readonly filterService: FiltersService
+  ) {
+    this.searchButton = {
+      icon: 'search',
+      disabled: true,
+      stylingMode: 'text'
+    };
+  }
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === util.pumpCategory;
@@ -136,7 +143,8 @@ export class FiltersComponent implements OnInit {
     if (event.previousValue === undefined && event.value === null) {
       return;
     }
-    if (!!event.previousValue &&
+    if (
+      !!event.previousValue &&
       !!event.value &&
       event.value.value === event.previousValue.value
     ) {
