@@ -183,6 +183,12 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         }
     }
 
+    onRightIconClick() {
+        this.visible = !this.visible;
+        if (this.visible)
+            document.getElementById(this.id).focus();
+    }
+
     onTabSelectItem(event: KeyboardEvent, item: ISearchType) {
         if (event.keyCode === Key.Space || event.keyCode === Key.Enter) {
             this.selectSuggestion(item);
@@ -191,7 +197,9 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private hideDropdown() {
-        let dropdownListElements = document.getElementsByClassName('dropdown-list show');
+        // Can't open again once closed
+        // TODO: Fix it
+        let dropdownListElements = document.getElementsByClassName('dropdown-menu dropdown-list show');
         let dropdownElements = document.getElementsByClassName('dropdown show');
         if (dropdownListElements && dropdownListElements.length > 0) {
           let dropdownElement = dropdownElements.item(0) as HTMLElement;
