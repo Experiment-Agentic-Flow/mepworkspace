@@ -9,11 +9,33 @@
   .dx-field {
     .filter-label {
       height: 16px;
-      width: 71px;
+      width: auto;
       color: $col_trimble_gray;
       font-size: 12px;
       line-height: 16px;
       margin-bottom: 4px;
+    }
+
+    ::ng-deep .search-container {
+      .dx-texteditor-buttons-container {
+        cursor: text;
+        .dx-button {
+          margin: 0;
+          padding: 0;
+          border: none;
+          opacity: 1;
+          height: 22px;
+          width: 22px;
+          .dx-button-content {
+            padding: 0;
+            .dx-icon {
+              font-size: 12px;
+              opacity: 1;
+              color: $col_trimble_gray;
+            }
+          }
+        }
+      }
     }
 
     ::ng-deep .dx-selectbox,
@@ -33,6 +55,10 @@
 
       &.dx-state-hover:not(.dx-dropdowneditor-active) {
         border: 1px solid $col_trimble_blue_light;
+      }
+
+      &.dx-state-active:not(.dx-dropdowneditor-active) {
+        border: 1px solid $col_trimble_blue_mid;
       }
 
       &.dx-state-focused:not(.dx-dropdowneditor-active) {

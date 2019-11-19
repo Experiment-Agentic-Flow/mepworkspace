@@ -34,4 +34,17 @@ describe('PropertyPipe', () => {
 
       expect(resultValue).toBe(expectedValue);
     });
+
+  using
+    .cases(
+      ['Value', 'bar Value', 'bar '],
+      [NaN, 'unknown', ' bar'],
+      ['-', 'unknown', ' bar'],
+      [10, 'bar 10', 'bar ']
+    )
+    .it('transform front value', (value, expectedValue, additionalValue) => {
+      const resultValue = pipe.transform(value, additionalValue, true);
+
+      expect(resultValue).toBe(expectedValue);
+    });
 });

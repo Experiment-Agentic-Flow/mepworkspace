@@ -3,17 +3,16 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { FiltersService } from './filters.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs/internal/observable/of';
 import { using } from 'jasmine-test-cases';
 
+import { FiltersService } from './filters.service';
 import {
   valvesCategories,
   pumpsCategories
 } from '@contentselectorworkspacenew/ps/util';
-
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 describe('FiltersService', () => {
   let service: FiltersService;
