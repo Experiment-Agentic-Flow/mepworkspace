@@ -15,14 +15,6 @@ import {
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import * as util from '@contentselectorworkspacenew/ps/util';
-
-import {
-  readD1Description,
-  readD1,
-  pumpCategory,
-  keyCodes
-} from '@contentselectorworkspacenew/ps/util';
-
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
@@ -59,7 +51,7 @@ export class FiltersComponent implements OnInit {
   minSearchLengthOption = 0;
 
   ngOnInit() {
-    this.isPumpSelector = UserConfig.category === pumpCategory;
+    this.isPumpSelector = UserConfig.category === util.pumpCategory;
     this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
 
     this.filtersStore
@@ -82,8 +74,8 @@ export class FiltersComponent implements OnInit {
       }
 
       data.forEach(diam => {
-        const d1SortingValue = diam[readD1];
-        const d1Value = diam[readD1Description];
+        const d1SortingValue = diam[util.readD1];
+        const d1Value = diam[util.readD1Description];
 
         if (d1SortingValue && d1Value) {
           const value = {
@@ -250,7 +242,7 @@ export class FiltersComponent implements OnInit {
    * Opens list
    */
   openList(event: any, filterComponent: any) {
-    if (event.event.keyCode === keyCodes.Tab) {
+    if (event.event.keyCode === util.keyCodes.Tab) {
       if (!filterComponent.opened) {
         filterComponent.instance.open();
       }
