@@ -89,6 +89,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private enterSuggestion() {
+        // TODO: Error handling
         this.suggestionEntered.emit(this.id);
     }
 
@@ -186,7 +187,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     onRightIconClick() {
         this.visible = !this.visible;
         if (this.visible)
-            document.getElementById(this.id).focus();
+            document.getElementById(`${this.id}Input`).focus();
     }
 
     onTabSelectItem(event: KeyboardEvent, item: ISearchType) {
