@@ -127,7 +127,7 @@
     "selectSystems": "Next: Select systems",
     "continueWithoutDrawings": "Continue without drawings"
   },
-  "settingsMenu":{
+  "settingsMenu": {
     "picklistManagement": "Picklist Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out"

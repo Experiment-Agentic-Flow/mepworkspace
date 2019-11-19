@@ -1,122 +1,121 @@
-#txtSelectSystem{
-    height: 27px;
-    width: 706px;
-    margin: 0px 0px 9px 0px;
+#txtSelectSystem {
+  height: 27px;
+  width: 706px;
+  margin: 0 0 9px 0;
 }
 
-.card-body-header{
-    padding-top: 14px;  
-    background: white;
+.card-body-header {
+  padding-top: 14px;
+  background: white;
 }
 
-.page-module-titles{
-    color: #3E3D4C;	
-    font-family: "Open Sans";	
-    font-size: 20px;	
-    font-weight: 600;	
-    line-height: 27px;	
-    text-align: center;
- }
-
- .card-body-main{
-    background-color: #F9F9FB;
-    min-height:440px;
- }
-
-#txtSystemPicklists{
-    width: 542px;	
-    color: #363545;	
-    font-family: "Open Sans";	
-    font-size: 14px;	
-    line-height: 24px;
-    margin:auto;
+.page-module-titles {
+  color: #3e3d4c;
+  font-family: 'Open Sans';
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 27px;
+  text-align: center;
 }
 
-#btnAddSystem{
-    margin: 14px 0px 16px 16px;
-    height: 40px;	
-    width: 157px;	
-    color: #363545;	
-    font-family: "Open Sans";	
-    font-size: 14px;	
-    font-weight: 600;	
-    line-height: 19px;	
-    text-align: center;
+.card-body-main {
+  background-color: #f9f9fb;
+  min-height: 440px;
 }
 
-#estimateSetupNavigation{
-   padding-top: 4px;
-    border-bottom: 1px solid #E2E2E7;
+#txtSystemPicklists {
+  width: 542px;
+  color: #363545;
+  font-family: 'Open Sans';
+  font-size: 14px;
+  line-height: 24px;
+  margin: auto;
 }
 
-.card-inner-body{
-	background-color: #F9F9FB;
+#btnAddSystem {
+  margin: 14px 0 16px 16px;
+  height: 40px;
+  width: 157px;
+  color: #363545;
+  font-family: 'Open Sans';
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: center;
 }
 
-.card-outer-body{
-    padding: 24px;
-    min-height:682px;
-}
-::ng-deep .card-body{
-    border: 1px solid #E2E2E7;
-    height:100%;  
-    padding: 0px;
+#estimateSetupNavigation {
+  padding-top: 4px;
+  border-bottom: 1px solid #e2e2e7;
 }
 
-.menu-item{
-    float: left;
-    width: 127px;
+.card-inner-body {
+  background-color: #f9f9fb;
 }
 
-#innerNavDiv{
-    margin: auto;
-    width: 381px;
-    height:44px;   
+.card-outer-body {
+  padding: 24px;
+  min-height: 682px;
+}
+
+::ng-deep .card-body {
+  border: 1px solid #e2e2e7;
+  height: 100%;
+  padding: 0;
+}
+
+.menu-item {
+  float: left;
+  width: 127px;
+}
+
+#innerNavDiv {
+  margin: auto;
+  width: 381px;
+  height: 44px;
 }
 
 .card-large {
-    min-height: 682px;
-    width: 754px;
-    max-width:754px;    
-    display: inline-block;
-    margin-bottom: 85px;
-  }
-
-.systems-page{
-    width: 754px;
-    margin: auto;
+  min-height: 682px;
+  width: 754px;
+  max-width: 754px;
+  display: inline-block;
+  margin-bottom: 85px;
 }
 
-::ng-deep dx-text-box.dx-textbox.dx-widget{
-    height:32px;
-    border: none;
-    border-radius: 0px;
+.systems-page {
+  width: 754px;
+  margin: auto;
+}
 
-    & .dx-texteditor-container{
-        height:32px;
+::ng-deep dx-text-box.dx-textbox.dx-widget {
+  height: 32px;
+  border: none;
+  border-radius: 0;
 
-        & input.dx-texteditor-input{
-            height:32px;
-            min-height: 32px;
+  & .dx-texteditor-container {
+    height: 32px;
 
-            border: 1px solid #E2E2E7;
-            border-radius: 0px;
+    & input.dx-texteditor-input {
+      height: 32px;
+      min-height: 32px;
 
-            &:focus{
-                border-bottom: 2px solid #197CB6;
-            }
-        }
+      border: 1px solid #e2e2e7;
+      border-radius: 0;
+
+      &:focus {
+        border-bottom: 2px solid #197cb6;
+      }
     }
+  }
 }
 
 ::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {
+  height: 32px;
+
+  & .ng-select-container {
+    border-radius: 0;
     height: 32px;
-
-    & .ng-select-container {
-        border-radius: 0px;
-        height: 32px;
-        min-height: 32px;
-
-
-    }
+    min-height: 32px;
+  }
 }
