@@ -1,15 +1,9 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, OnDestroy } from "@angular/core"
 import { Observable, Subscription } from "rxjs";
-import { TextInputLogic, TextInputLogicMode } from "../../../common/textinput/TextInputLogic"
-//import { AutoCompleteComponent } from "common/components/AutoCompleteComponent"
-//import { ComboBoxComponent } from "common/components/ComboBoxComponent"
-//import { TextInputComponent } from "../common/TextInputComponent"
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
-//import { ItemRowService } from '../../../utils/row-helper/row-helper';
 import { ItemRow } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { ItemDto, ItemFieldNames } from "apps/twineui/src/app/dto/item";
@@ -216,8 +210,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                         logic.textInputRestoreFocusOnError = false;
                     } else if (entry.fieldName === this.nameof<Item>("formulaId")) {
                         this.setupFormulaLogic(logic);
-                    } else {
-
+                    } else if (entry.fieldName === this.nameof<Item>("takeOffUnit")) {
+                        logic.setupUints(this.itemRow.collections.units);
                     }
                 }
 
@@ -400,11 +394,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     // Also send others to CL for last modified
                     this.emitFieldChanged(fieldName);
                 }
-               this.itemRow.itemUpdated(fieldName);                
+                this.itemRow.itemUpdated(fieldName);
             },
             error => {
                 // TODO: show error state
-                console.log("itemService patch failed: " + error);
+                console.log("itemService patch failed: ", error);
                 console.log("     Patch data: " + JSON.stringify(patch));
             });
         }

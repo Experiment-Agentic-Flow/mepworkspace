@@ -1,5 +1,4 @@
-import { Component, Input, Output, AfterContentChecked, EventEmitter, HostListener } from "@angular/core"
-import { Key } from "wijmo/wijmo"
+import { Component, Input, AfterContentChecked, HostListener } from "@angular/core"
 
 // Base class for combo box like components
 @Component({
