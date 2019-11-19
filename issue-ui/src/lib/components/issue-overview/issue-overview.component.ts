@@ -54,6 +54,10 @@ export class IssueOverviewComponent implements OnInit {
     this.issueController.issuesChanged.subscribe(() => {
       this.storeIssues.dispatch(LoadIssueDefinitions());
       this.storeIssues.dispatch(LoadIssues());
+
+      if (this.dataGrid != null && this.dataGrid.instance != null) {
+        this.dataGrid.instance.deselectRows(this.dataGrid.instance.getSelectedRowKeys());
+      }
     });
 
     // Do the initial load
