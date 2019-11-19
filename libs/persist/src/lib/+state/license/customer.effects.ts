@@ -12,6 +12,7 @@ import {
   CustomerActionTypes,
   CustomerSelected,
   SelectCurrentCustomer,
+  SaveCustomerRegion,
 
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
@@ -53,7 +54,19 @@ export class CustomerEffects {
     ))
   );
 
-
+  
+  /*
+   //TODO
+  @Effect({ dispatch: false })
+  customerRegion$ = this.actions$
+    .pipe ( 
+      ofType(CustomerActionTypes.SaveCustomerRegion), 
+      map((action: SaveCustomerRegion) => action.payload),
+      switchMap(payload => {
+        this.companySettingsService.addCustomerRegion(payload);     
+      })
+    )
+  */
 
   constructor(
     private actions$: Actions,

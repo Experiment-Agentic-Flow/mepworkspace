@@ -19,6 +19,7 @@ export interface CustomerState {
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
   deletedUserIndex: -1;
+  region: string;
   customer: Customer;
 }
 
@@ -27,7 +28,8 @@ export const initialStateCust: CustomerState = {
   loaded: false,
   deletedUserIndex: -1,
   selectedId: null,
-  customer: null
+  customer: null,
+  region: null
 };
 
 export function customerReducer(
@@ -68,6 +70,14 @@ export function customerReducer(
       state = {
         ...state,
         loaded: false,
+      };
+      break;
+    }
+
+    case CustomerActionTypes.SaveCustomerRegion: {
+      state = {
+        ...state,
+        region: action.payload
       };
       break;
     }

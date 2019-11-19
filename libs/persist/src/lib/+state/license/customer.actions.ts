@@ -17,7 +17,8 @@ export enum CustomerActionTypes {
   CustomerSavedError = '[Customer] Customer Saved Error',
   SelectCurrentCustomer = "[Customer] Select Current Customer",
   RemoveCustomerClaim = "[Customer] Remove Customer Claim",
-  PromptForTrial = "[Customer] PromptForTrial"
+  PromptForTrial = "[Customer] PromptForTrial",
+  SaveCustomerRegion = '[Customer] Save Customer Region'
 }
 
 export class PromptForTrial implements Action {
@@ -58,6 +59,11 @@ export class SaveCustomer implements Action {
   constructor(public payload: Customer, public customerId: string) {}
 }
 
+export class SaveCustomerRegion implements Action {
+  readonly type = CustomerActionTypes.SaveCustomerRegion;
+  constructor(public payload: string) {}
+}
+
 export class SaveCustomerError implements Action {
   readonly type = CustomerActionTypes.SaveCustomerError;
   constructor(public payload: any) {}
@@ -79,7 +85,7 @@ export class RemoveCustomerClaim implements Action {
 export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError 
 | CustomerSelected | CustomerSelectedError | 
   PromptForTrial |
-  SaveCustomer | SaveCustomerError | CustomerSaved | CustomerSavedError | SelectCurrentCustomer | RemoveCustomerClaim;
+  SaveCustomer | SaveCustomerRegion | SaveCustomerError | CustomerSaved | CustomerSavedError | SelectCurrentCustomer | RemoveCustomerClaim;
 
 export const fromCustomerActions = {
   LoadCustomer,
@@ -88,6 +94,7 @@ export const fromCustomerActions = {
   CustomerSelected,
   CustomerSelectedError,
   SaveCustomer,
+  SaveCustomerRegion,
   SaveCustomerError,
   CustomerSaved,
   CustomerSavedError,
