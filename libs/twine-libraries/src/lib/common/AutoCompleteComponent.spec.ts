@@ -47,7 +47,7 @@ describe(AutoCompleteComponent.name, () => {
       provider.reloadSuggestions();
 
       component.textInput = new TextInputLogic();
-      component.placeHolder = "Unit";
+      component.placeHolder = "Select a unit...";
       component.overrideCss = true;
       component.isCssNoBorder = true;
       component.height="37px";
