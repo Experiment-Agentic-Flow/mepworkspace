@@ -44,8 +44,7 @@ export class FiltersService {
         };
         categories.push(category);
       });
-
-      categories = Query(categories).sortBy(nameof<FilterItem>(c => c.name)).toArray();
+      categories = Query(categories).sortBy('name').toArray();
     });
 
     return categories;
