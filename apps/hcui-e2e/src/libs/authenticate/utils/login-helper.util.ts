@@ -22,7 +22,7 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
     catch {
         await browser.driver.manage().window().maximize().catch(() => { });
         await browser.driver.get(browser.baseUrl);
-
+        browser.manage().timeouts().implicitlyWait(5000);
         const logInEmailFormPage = new LogInEmailFormPage();
         
         await logInEmailFormPage.enterEmail(browser.params.login.username);
