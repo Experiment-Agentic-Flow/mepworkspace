@@ -157,151 +157,86 @@ describe('ManageDrawingComponent', () => {
     expect(cancelSpy).toHaveBeenCalled();
   });
 
-  it('should pass row validation when editing a row that remains unique', async () => {
-    // Arrange
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.physicalDrawings$ = of([
-      { id: 'id-1', name: 'name-1', code: 'code-1' },
-      { id: 'id-2', name: 'name-2', code: 'code' },
-      { id: 'id-3', name: 'name-3', code: 'code' }
-    ]);
-    stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.selectedEstimateLoaded$ = of(false);
-    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+  describe('Row Validation', ()=> {
 
-    const fixture = TestBed.createComponent(ManageDrawingsComponent);
-    const subject = fixture.componentInstance;
-    const event = {
-      isValid: true,
-      oldData: { id: 'id-2', name: 'name-2', code: 'code-2' },
-      newData: { name: 'edited-name' },
-      key: 'id-2',
-      element: {
-        querySelector: () => { }
+    it('should pass row validation when editing a row that remains unique', async () => {
+      // Arrange
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.physicalDrawings$ = of([
+        { id: 'id-1', name: 'name-1', code: 'code-1' },
+        { id: 'id-2', name: 'name-2', code: 'code' },
+        { id: 'id-3', name: 'name-3', code: 'code' }
+      ]);
+      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimateLoaded$ = of(false);
+      stateService.loadEstimate = () => {}
+  
+      const fixture = TestBed.createComponent(ManageDrawingsComponent);
+      const subject = fixture.componentInstance;
+
+      const event = {
+          data: { id: 'id-2', name: 'edited-name', code: 'code' },
       }
-    }
+  
+      // Act
+      const result = subject.validateUniqueRow(event);
+  
+      // Assert
+      expect(result).toEqual(true);
+    });
+  
+    it('should fail row validation when editing a row that is no longer unique after editing the name including whitespaces', async () => {
+      // Arrange
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.physicalDrawings$ = of([
+        { id: 'id-1', name: 'name-1', code: 'code' },
+        { id: 'id-2', name: 'name-2', code: 'code' },
+      ]);
+      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimateLoaded$ = of(false);
+      stateService.loadEstimate = ()=>{}
+  
+      const fixture = TestBed.createComponent(ManageDrawingsComponent);
+      const subject = fixture.componentInstance;
 
-    // Act
-    subject.onRowValidating(event);
-
-    // Assert
-    expect(event.isValid).toEqual(true);
-  });
-
-  it('should fail row validation when editing a row that is no longer unique', async () => {
-    // Arrange
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.physicalDrawings$ = of([
-      { id: 'id-1', name: 'name-1', code: 'code-1' },
-      { id: 'id-2', name: 'name-2', code: 'code' },
-      { id: 'id-3', name: 'name-3', code: 'code' }
-    ]);
-    stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.selectedEstimateLoaded$ = of(false);
-    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
-
-    const fixture = TestBed.createComponent(ManageDrawingsComponent);
-    const subject = fixture.componentInstance;
-    const event = {
-      isValid: true,
-      oldData: { id: 'id-2', name: 'name-2', code: 'code' },
-      newData: { name: 'name-3' },
-      key: 'id-2',
-      element: {
-        querySelector: () => { }
+      const event = {
+        data: { id: 'id-2', name: ' name-1 ', code: 'code' },
       }
-    }
+  
+      // Act
+      const result = subject.validateUniqueRow(event);
+  
+      // Assert
+      expect(result).toEqual(false);
+    });
 
-    // Act
-    subject.onRowValidating(event);
+    it('should fail row validation when editing a row that is no longer unique after editing the code including whitespaces', async () => {
+      // Arrange
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.physicalDrawings$ = of([
+        { id: 'id-1', name: 'name-X', code: 'code-1' },
+        { id: 'id-2', name: 'name-X', code: 'code-2' },
+      ]);
+      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimateLoaded$ = of(false);
+      stateService.loadEstimate = ()=>{}
+  
+      const fixture = TestBed.createComponent(ManageDrawingsComponent);
+      const subject = fixture.componentInstance;
 
-    // Assert
-    expect(event.isValid).toEqual(false);
-  });
-
-  it('should fail row validation if a new drawing name is empty', () => {
-    // Arrange
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.physicalDrawings$ = of([]);
-    stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.selectedEstimateLoaded$ = of(false);
-    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
-
-    const fixture = TestBed.createComponent(ManageDrawingsComponent);
-    const subject = fixture.componentInstance;
-    const event = {
-      isValid: true,
-      oldData: null,
-      newData: { name: '' },
-      key: 'id-1',
-      element: {
-        querySelector: () => { }
+      const event = {
+        data: { id: 'id-2', name: 'name-X', code: ' code-1 ' },
       }
-    }
-
-    // Act
-    subject.onRowValidating(event);
-
-    // Asssert
-    expect(event.isValid).toEqual(false);
+  
+      // Act
+      const result = subject.validateUniqueRow(event);
+  
+      // Assert
+      expect(result).toEqual(false);
+    });
   });
-
-  it('should fail row validation if a new drawing name consists only of white space', () => {
-    // Arrange
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.physicalDrawings$ = of([]);
-    stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.selectedEstimateLoaded$ = of(false);
-    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
-
-    const fixture = TestBed.createComponent(ManageDrawingsComponent);
-    const subject = fixture.componentInstance;
-    const event = {
-      isValid: true,
-      oldData: null,
-      newData: { name: '    ' },
-      key: 'id-1',
-      element: {
-        querySelector: () => { }
-      }
-    }
-
-    // Act
-    subject.onRowValidating(event);
-
-    // Asssert
-    expect(event.isValid).toEqual(false);
-  });
-
-  it('should fail row validation if a drawing name of an existing drawing is change to only white space', () => {
-
-    // Arrange
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.physicalDrawings$ = of([]);
-    stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.selectedEstimateLoaded$ = of(false);
-    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
-
-    const fixture = TestBed.createComponent(ManageDrawingsComponent);
-    const subject = fixture.componentInstance;
-    const event = {
-      isValid: true,
-      oldData: { id: 'id-2', name: 'name-2', code: 'code' },
-      newData: { name: '    ' },
-      key: 'id-1',
-      element: {
-        querySelector: () => { }
-      }
-    }
-
-    // Act
-    subject.onRowValidating(event);
-
-    // Asssert
-    expect(event.isValid).toEqual(false);
-  });
-
-  it('should trim white space from front and end of value on row updating', () => {
+  
+  it('should trim white space from front and end of name value on row updating', () => {
     // Arrange
     const stateService: StateService = TestBed.get(StateService);
     stateService.physicalDrawings$ = of([]);
@@ -326,6 +261,33 @@ describe('ManageDrawingComponent', () => {
 
     // Asssert
     expect(event.newData.name).toEqual('test');
+  });
+
+  it('should trim white space from front and end of code value on row updating', () => {
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const subject = fixture.componentInstance;
+    const event = {
+      isValid: true,
+      oldData: null,
+      newData: { code: '    code     ' },
+      key: 'id-1',
+      element: {
+        querySelector: () => { }
+      }
+    }
+
+    // Act
+    subject.onRowUpdating(event);
+
+    // Asssert
+    expect(event.newData.code).toEqual('code');
   });
 
   it('should create a unique drawing name when Add button is clicked', async () => {

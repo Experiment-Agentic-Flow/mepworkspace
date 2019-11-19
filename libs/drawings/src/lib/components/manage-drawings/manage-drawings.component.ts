@@ -51,6 +51,12 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  validateUniqueRow = (e: { data: { code: string, id: string, name: string } }) => {
+    
+    const isUnique = this.localPhysicalDrawings$.value.filter(d => (d.id != e.data.id) && d.name === e.data.name.trim() && d.code === e.data.code.trim()).length === 0;
+    return isUnique
+  }
+
   ngOnInit(): void {
   }
 
@@ -77,50 +83,13 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     e.editorOptions.onFocusIn = args => args.element.querySelector('.dx-texteditor-input').select();
   }
 
-  onRowValidating(e) {
-    this.isValid = true;
-    const allDrawings: PhysicalDrawing[] = this.localPhysicalDrawings$.value;
-    let thisDrawing: PhysicalDrawing;
-    let otherDrawings: PhysicalDrawing[];
-    if (e.oldData !== null) {
-      otherDrawings = allDrawings.filter(d => d.id !== e.oldData.id);
-      thisDrawing = { id: e.key, name: e.oldData.name, code: e.oldData.code };
-    }
-    else {
-      thisDrawing = { id: e.key, name: undefined, code: undefined };
-    }
-
-    // Editing an existing row (e.newData will only contain the newly edited cell)
-    if (e.newData.name !== undefined) {
-      thisDrawing.name = e.newData.name;
-    }
-
-    if (e.newData.code !== undefined) {
-      thisDrawing.code = e.newData.code;
-    }
-
-    if (thisDrawing.name.trim() === '') {
-      e.isValid = false;
-      e.newData.name = '';
-    } else {
-      e.isValid = !otherDrawings.find(d => d.name === thisDrawing.name && d.code === thisDrawing.code);
-      if (!e.isValid) {
-        e.errorText = 'This Drawing Name & Code have already been used';
-      }
-    }
-
-    if (!e.isValid) {
-      this.isValid = false;
-      // Workaround because sometimes the datagrid sometimes does not display the error message if it is on the last row of the grid
-      let erRow = e.element.querySelector(".dx-invalid-message");
-      if (erRow) {
-        e.component.getScrollable().scrollToElement(erRow);
-      }
-    }
-  }
-
   onRowUpdating(e) {
-    e.newData.name = e.newData.name.toString().trim();
+    if(e.newData.name) {
+      e.newData.name = e.newData.name.trim();
+    }
+    if(e.newData.code) {
+      e.newData.code = e.newData.code.trim();
+    }
   }
 
   addDrawing() {
