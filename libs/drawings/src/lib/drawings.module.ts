@@ -41,7 +41,6 @@ import { ManageDrawingsComponent } from './components/manage-drawings/manage-dra
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
-import { DxiValidationRuleModule } from 'devextreme-angular/ui/nested/validation-rule-dxi';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
