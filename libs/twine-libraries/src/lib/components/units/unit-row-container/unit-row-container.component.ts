@@ -281,7 +281,10 @@ export class UnitRowContainerComponent implements OnInit {
     }
 
     let units = this.allUnits.find(
-      i => i.unit.id !== this.unit.unit.id && EditingUnitRow.splitAlias(i.aliases).indexOf(this.unit.unitText) > -1
+      i =>
+        !i.unit.isDeleted &&
+        i.unit.id !== this.unit.unit.id &&
+        EditingUnitRow.splitAlias(i.aliases).indexOf(this.unit.unitText) > -1
     );
     if (units) {
       this.unit.unitLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExistsinUnit';
@@ -323,7 +326,10 @@ export class UnitRowContainerComponent implements OnInit {
     }
 
     let units = this.allUnits.filter(
-      i => i.unit.id !== this.unit.unit.id && EditingUnitRow.splitAlias(this.unit.aliases).indexOf(i.unitText) > -1
+      i =>
+        !i.unit.isDeleted &&
+        i.unit.id !== this.unit.unit.id &&
+        EditingUnitRow.splitAlias(this.unit.aliases).indexOf(i.unitText) > -1
     );
     if (units && units.length > 0) {
       this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
