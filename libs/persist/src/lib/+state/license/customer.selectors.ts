@@ -71,6 +71,12 @@ const getCustomer = createSelector(
   (state: CustomerState) => state.customer
 );
 
+const getCustomerRegion = createSelector(
+  customerSelected,
+  getCustomerState,
+  (isCustomerSelected:boolean, state: CustomerState) => isCustomerSelected ? state.region: undefined
+)
+
 export const customerQuery = {
   getLoaded,
   getError,
@@ -80,5 +86,6 @@ export const customerQuery = {
   getSingleCustomer,
   customerSelected,
   selectedOrSingle,
-  getCustomer
+  getCustomer,
+  getCustomerRegion
 };

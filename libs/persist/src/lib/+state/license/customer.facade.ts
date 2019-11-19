@@ -13,7 +13,8 @@ import { LoadCustomer, CustomerSelected,
   //AdminCustomerCreatedError, CreateAdminCustomer, UserCustomerDelete, 
   SaveCustomer, 
   SelectCurrentCustomer,
-  CustomerSelectedError} from './customer.actions';
+  CustomerSelectedError,
+  SaveCustomerRegion} from './customer.actions';
 
   @Injectable({
     providedIn: 'root'
@@ -27,6 +28,7 @@ export class CustomerFacade {
   customerSelected$ = this.store.select(customerQuery.customerSelected);
   selectedOrSingle$ = this.store.select(customerQuery.selectedOrSingle);
   customer$ = this.store.select(customerQuery.getCustomer);
+  region$ = this.store.select(customerQuery.getCustomerRegion);
 
    
   constructor(private store: Store<{ customer: CustomerState }>) {}
@@ -39,7 +41,10 @@ export class CustomerFacade {
     this.store.dispatch(new SaveCustomer(customer, customerId));
   }
 
- 
+  saveCustomerRegion(region:string) {
+    this.store.dispatch(new SaveCustomerRegion(region));
+  }
+
   selectCustomer(customer: Customer) {
     this.store.dispatch(new CustomerSelected(customer));
   }

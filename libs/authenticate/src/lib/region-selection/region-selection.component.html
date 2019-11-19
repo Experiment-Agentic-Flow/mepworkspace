@@ -1,0 +1,29 @@
+<div id="region" class="container">
+  <div class="row py-2">
+    <div class="col-2"></div>
+    <div class="col-8">
+      <div class="card text-center">
+        <div class="card-body">
+          <h1>Please select where you're localized</h1>
+          <h3>This impacts the way that you will be using TruEst.</h3>  
+          <div class="row pb-5 pt-3">
+              <div class="col-2"></div>        
+              <div class="col-8">
+                <form (submit)="submitRegion($event)">
+                    <dx-form [formData]="regionViewModel" [showValidationSummary]="true" validationGroup="regionData">                
+                        <dxi-item #regionSelectBox dataField="region" cssClass="form-row" editorType="dxSelectBox" [editorOptions]="{ items: regions }">
+                          <dxo-label [visible]="false"></dxo-label> 
+                        </dxi-item>
+                      </dx-form>  
+                    <dx-button itemType="button" text="Continue" [useSubmitBehavior]="true" class="btn btn-primary">
+                    </dx-button>                   
+                </form>                      
+              </div>  
+              <div class="col-2"></div>
+           </div>          
+        </div>
+      </div>
+    </div>
+    <div class="col-2"></div>
+  </div>
+</div>

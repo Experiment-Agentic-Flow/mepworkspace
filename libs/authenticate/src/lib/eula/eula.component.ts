@@ -38,7 +38,7 @@ export class EulaComponent implements OnInit, AfterContentInit {
     this.cookieService.set('MEPEula', 'yes', 1000);
     this.eulaAccepted = 'yes';
     this.displayEula = false;
-    this.router.navigate(['']);
+    this.router.navigate(['region']);
   }
 
   decline() {
