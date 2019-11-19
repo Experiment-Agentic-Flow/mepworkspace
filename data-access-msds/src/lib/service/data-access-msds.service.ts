@@ -274,7 +274,6 @@ export class DataAccessMsdsService {
     let searchTerm = this.stringEmpty;
     if (searchedWord && searchedWord.length > 2) {
       const array = searchedWord.split(' ');
-      searchTerm += `&SearchTerm=`;
       array.forEach(word => {
         if (word) {
           searchTerm += word + ',';
@@ -282,6 +281,7 @@ export class DataAccessMsdsService {
       });
       // trim the last ',' from searchTerm
       searchTerm = searchTerm.substring(0, searchTerm.length - 1);
+      searchTerm = `&SearchTerm=${encodeURIComponent(searchTerm)}`;
     }
     currentPage = this.currentPage;
     if (filters) {
@@ -318,7 +318,7 @@ export class DataAccessMsdsService {
       pageNumber: this.currentPage
     }).pipe(
       map(batch => ({
-        data: (batch && batch.data) ? batch.data : []
+        data: batch && batch.data ? batch.data : []
       })),
       catchError(() => {
         return EMPTY;
@@ -367,7 +367,11 @@ export class DataAccessMsdsService {
    */
   getSuggestionsList(searchedWord: string): Observable<any> {
     if (searchedWord && searchedWord.length > 0) {
-      const url = `${this.baseUrl}ComponentCollections/suggestions?phrase=${searchedWord}`;
+      const url = `${
+        this.baseUrl
+      }ComponentCollections/suggestions?phrase=${encodeURIComponent(
+        searchedWord
+      )}`;
       return this.httpClient.get(url);
     }
     return EMPTY;
