@@ -181,6 +181,9 @@ describe('FiltersComponent', () => {
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
           expectedNumberOfCalls
         );
+        expect(component.currentCategory).toBeNull();
+        expect(component.currentManufacturers).toBeNull();
+        expect(component.currentDiameter).toBeNull();
       }
     );
 
