@@ -3,6 +3,7 @@ import { Key } from "wijmo/wijmo"
 import { TextInputLogic } from "./textinput/TextInputLogic"
 import { BaseComboComponent } from "./combobox/BaseComboComponent"
 import { ISearchType, SuggestionSelection, SearchProvider } from "./autoComplete/SearchProviders"
+import * as $ from "jquery";
 
 // AutoCompleteComponent auto-completes a user's input for places or names, by providing suggestions for the user to choose one from.
 // A place could be the location of a project or the address of a customer's client, and it gets suggestions from provides like Google Places DB or equivalent.
@@ -14,19 +15,19 @@ import { ISearchType, SuggestionSelection, SearchProvider } from "./autoComplete
 @Component({
     selector: "auto-complete",
     templateUrl: "./AutoCompleteComponent.html",
-    styleUrls: ['./BaseDropdown.css', './BsComboBoxComponent.css']
+    styleUrls: ['./BaseDropdown.css', './BsComboBoxComponent.css', './textinput/TextInputComponent.css']
 })
 export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {
     // TODO: Clean up unneeded code
+    @Input() searchProvider: SearchProvider;
     @Input() textInput: TextInputLogic;
     @Input() maxLength: number;
-    @Input() searchProvider: SearchProvider;
     @Input() overrideCss: boolean = false;
+    @Input() isCssNoBorder: boolean = false;
     @Input() includeMagicLabel: boolean;
     @Input() label: string;
     @Input() alwaysShowLabel: boolean = false;
-    @Input() isCssNoBorder: boolean = false;
-
+    
     @Input() inputDivHeight: string;
     // Width of dropdown; use 100% to match width of the box
     @Input() menuWidth: string;
@@ -37,6 +38,18 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     // Size
     @Input() width: string;
     @Input() height = '2.5em';
+
+    get divHeight(): string {
+        if (this._divHeight !== undefined) {
+        return this._divHeight;
+        }
+        return this.overrideCss ? '37px' : '48px';
+    }
+    @Input() set divHeight(height: string) {
+        this._divHeight = height;
+    }
+    private _divHeight: string;
+
     @Input() iconSize: string;
     // Custom class for the box
     @Input() comboClass = 'combo-outer';
@@ -65,12 +78,10 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     protected itemToString(item: ISearchType) { return item.toString(); }
 
     ngAfterViewInit() {
-        this.getDivs();
-
         this.searchProvider.suggested.subscribe(
-            data => {
+            (acId: string) => {
                 // Latter is when user types quickly and tabs out, ignore suggestions from server
-                if (data === this.id && !this.tabPressed)
+                if (acId === this.id && !this.tabPressed)
                     this.gotSuggestions();
             });
     }
@@ -80,7 +91,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private enterSuggestion() {
-        this.visible = false;
         this.suggestionEntered.emit(this.id);
     }
 
@@ -89,25 +99,15 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         const sel = new SuggestionSelection();
         sel.suggestion = suggestion;
         sel.sender = this.id;
-
         this.suggestionSelected.emit(sel);
-        this.visible = false;
-        this.hoverRow = "";
-
-        this.clearScroll();
     }
 
     private visByRightIcon = false;
 
-    onRightIcon() {
-        this.visible = !this.visible;
-        if (this.visible)
-            Object.throwIfUndefined(document.getElementById(this.id)).focus();
-    }
-
-    onFocusOut(event) {
+    onFocusOut() {
         //console.log(`ac(${this.id}).onFocusOut`);
-        if (this.textInput.hasError) {
+        this.textInput.focused = false;
+        /*if (this.textInput.hasError) {
             this.visible = false;
             return;
         }
@@ -128,11 +128,14 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 this.clearScroll();
             }
             // Don't close suggestions since the user may be about to click a row
-        }
+        }*/
         // Don't send suggestion as entered since the user may click right button and then back
     }
 
-    onFocus(event) {
+    onFocus() {
+        //this.setReadOnlyOnFocusIEFix(true);
+        this.textInput.focused = true;
+        //this.focus.emit(this);
         if (this.OnFocusEventAutoComplete) {
             this.OnFocusEventAutoComplete.emit();
         }
@@ -156,12 +159,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             this.tabPressed = false;
 
         switch (event.keyCode) {
-            case Key.Down:
-                this.onDownKey();
-                break;
-            case Key.Up:
-                this.onUpKey();
-                break;
             case Key.Enter:
                 if (this.keyIndex > -1)
                     this.selectSuggestion(this.suggestions[this.keyIndex]);
@@ -170,7 +167,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     onKeyUp(event: KeyboardEvent) {
-        console.log(`ac.onKeyUp: ${event.keyCode}, ${this.id}`);
+        //console.log(`ac.onKeyUp: ${event.keyCode}, ${this.id}`);
         if(this.textInput.hasError) {
             this.visible = false;
             return;
@@ -183,13 +180,12 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             // Get and show suggestions if any
             if (this.searchProvider.suggest(this.textInput.value, this.id) > -1) {
                 this.gotSuggestions();
-                console.log("suggestions", this.suggestions)
             }
         }
     }
 
     onTabSelectItem(event: KeyboardEvent, item: ISearchType) {
-        if (event.keyCode === Key.Space) {
+        if (event.keyCode === Key.Space || event.keyCode === Key.Enter) {
             this.selectSuggestion(item);
             // TODO: Refactor
             let dropdownListElements = document.getElementsByClassName('dropdown-list show');
@@ -210,14 +206,9 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private gotSuggestions() {
-        this.visible = this.searchProvider.suggestions.length > 0;
-        this.clearScroll();
-
         // Reload suggestions when user clears input
         if (this.textInput.value !== undefined && this.textInput.value.length === 0) {
             this.searchProvider.reloadSuggestions();
-            // But don't show them
-            this.visible = false;
         }
     }
 }
