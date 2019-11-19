@@ -11,6 +11,7 @@ describe('Product Selector', () => {
   const localhost = 'http://localhost:4200/';
   const sleepTime = 500;
   const dataPlaceholder = 'data-dx_placeholder';
+  const ariaLabel = 'aria-label';
 
   beforeAll(() => {
     page = new AppPage();
@@ -41,8 +42,8 @@ describe('Product Selector', () => {
     for (let i = 0; i < await dropDowns.count(); i++) {
       expect(await dropDowns.get(i).isDisplayed()).toBe(true);
     }
-    expect(await element(by.id('gridContainer')).isDisplayed()).toBe(true);
-    expect(await element(by.className('no-selection-container')).isDisplayed()).toBe(true);
+    expect(await page.getGridContainer().isDisplayed()).toBe(true);
+    expect(await page.getNoSelectionContainer().isDisplayed()).toBe(true);
   });
 
   it('Correct translates', async () => {
@@ -63,8 +64,8 @@ describe('Product Selector', () => {
     expect(await page.getSelectedLabel()).toEqual('Selected valve');
     expect(await page.getTabTitle()).toEqual('Image');
 
-    expect(await page.getPlaceButton().getAttribute('aria-label')).toEqual('Place');
-    expect(await page.getCancelButton().getAttribute('aria-label')).toEqual('Cancel');
+    expect(await page.getOkButton().getAttribute(ariaLabel)).toEqual('Place');
+    expect(await page.getCancelButton().getAttribute(ariaLabel)).toEqual('Cancel');
 
     expect(await page.getNoSelectText()).toEqual('Select a valve to preview');
 
