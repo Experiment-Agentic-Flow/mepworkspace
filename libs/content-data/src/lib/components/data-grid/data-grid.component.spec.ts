@@ -335,7 +335,7 @@ describe('DataGridComponent', () => {
     expect(component.showRowAndColumnLines).toBe(false);
   });
 
-  it('onOptionChanged should not call cancelLoadPaging and loadDataSourceItems for paging.pageIndex event when a page was already loaded', () => {
+  it('onOptionChanged should call cancelLoadPaging and should not call loadDataSourceItems for paging.pageIndex event when a page was already loaded', () => {
     const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
     const cancelLoadPagingSpy = spyOn(contentDataFacade, 'cancelLoadPaging');
     const loadDataSourceItemsSpy = spyOn(contentDataFacade, 'loadDataSourceItems');
@@ -357,7 +357,7 @@ describe('DataGridComponent', () => {
 
     component.onOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
 
-    expect(cancelLoadPagingSpy).toHaveBeenCalledTimes(0);
+    expect(cancelLoadPagingSpy).toHaveBeenCalledTimes(1);
     expect(loadDataSourceItemsSpy).toHaveBeenCalledTimes(0);
   });
 });
