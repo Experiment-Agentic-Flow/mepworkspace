@@ -81,7 +81,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
         this.divDropDown.style.top = (this.divBar.offsetTop + this.divBar.offsetHeight) + "px";
     }
 
-    @HostListener("document:click", ["$event"])
+    /*@HostListener("document:click", ["$event"])
     private onDocClick(event: MouseEvent) {
         if (this.visible) {
             const r0 = this.divBar.getBoundingClientRect();
@@ -98,7 +98,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
                 }
             }
         }
-    }
+    }*/
 
     // Keyboard scrolling
     private readonly maxScrollHeight = 5;
