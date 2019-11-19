@@ -817,8 +817,8 @@ endRun() {
       let value;
       if (event.value) {
         value = event.value;
-      } else {
-        value = event;
+      } else { // if no event.value they didn't select a valid size, reject
+        return;
       }
       setValueMethod(value);
       this.picklistFacade.selectItemSize(value, ekp.row.rowIndex);
