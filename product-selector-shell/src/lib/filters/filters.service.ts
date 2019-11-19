@@ -10,9 +10,8 @@ import {
   pumpsCategories,
   pumpCategory,
   valvesCategories
-} from 'libs/ps/util/src/lib/util-data';
+} from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { nameof } from 'ts-simple-nameof';
 import Query from 'devextreme/data/query';
 
 @Injectable({
