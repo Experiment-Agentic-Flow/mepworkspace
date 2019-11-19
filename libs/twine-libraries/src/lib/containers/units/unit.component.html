@@ -13,8 +13,8 @@
           <!-- Title -->
           <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
           <!-- Action buttons -->
-          <primary-button class="section-action" [ngClass]="hasUnitError?'disableClickEvent':'enableClickEvent'"
-            charIcon="+" [rightIcon]="false" text="ADD" height="2.5em"
+          <primary-button class="section-action"
+            charIcon="+" [rightIcon]="false" text="ADD" height="2.5em" [disabled]="snackBarIsOpen || hasUnitError"
             i18n-buttonText="ADD ITEM@@UnitsComponent_Lables_AddItem" id="add-item" (onButton)="addUnit()">
           </primary-button>
         </section-header>
@@ -31,8 +31,8 @@
             title="Aliases">
             Aliases
           </div>
-          <div id="Name-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Name">
-            Name
+          <div id="Description-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Description">
+            Description
           </div>
           <div id="Type-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Type">
             Type
@@ -48,9 +48,9 @@
     <div class="contanier" style="height: calc(100vh - 280px); overflow-y:auto;">
       <div class="row align-items-center w-100 unit-rows m-0" *ngFor="let unit of allUnits | nonDeleted" #divUnitRow>
         <div class="col">
-          <hcworkspace-units-row-container [units]="unit" [allUnits]="allUnits" [unitTypes]="unitTypes"
+          <hcworkspace-unit-row-container [unit]="unit" [allUnits]="allUnits" [unitTypes]="unitTypes"
             [unitSystems]="unitSystems" [divUnitRow]="divUnitRow" (onNewRowDelete)="onNewRowDelete($event)">
-          </hcworkspace-units-row-container>
+          </hcworkspace-unit-row-container>
         </div>
       </div>
     </div>

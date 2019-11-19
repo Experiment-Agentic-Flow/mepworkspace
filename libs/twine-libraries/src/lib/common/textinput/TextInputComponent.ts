@@ -43,6 +43,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() iconIsMaterial: boolean;
   @Input() rightIcon: string;
   @Input() rightIconIsMaterial: boolean;
+  @Input() iconSize: string;
   @Input() isSvgIcon: boolean = false;
   @Input() isSvgAlign: boolean = false;
 
@@ -56,7 +57,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     if (this._divHeight !== undefined) {
       return this._divHeight;
     }
-    return this.isCssMedium ? '37px' : '45px';
+    return this.isCssMedium ? '37px' : '48px';
   }
   @Input() set divHeight(height: string) {
     this._divHeight = height;
@@ -130,7 +131,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   clickRightIcon() {
-    this.rightIconClick.emit(null);
+    if (!this.disabled)
+      this.rightIconClick.emit(null);
   }
 
   editCompleted() {
