@@ -35,7 +35,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   currency$ = this.estimatesFacade.currency$;
   currencySymbol$: Observable<string>;
   updatedEquipmentPayload: EquipmentPayloadModel;
-
+  updatedGeneralExpensePayload: GeneralExpensePayloadModel;
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
 
   constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute,private estimatesFacade: EstimatesFacade ) { }
@@ -43,6 +43,9 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       this.updatedEquipmentPayload = _.cloneDeep(x);
+    });
+    this.closeoutFacade.generalExpense$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.updatedGeneralExpensePayload = _.cloneDeep(x);
     });
     this.selectedPanel = 'labor';
     this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
