@@ -319,7 +319,7 @@ export class UnitsRowContainerComponent implements OnInit {
     }
 
     let units = this.allUnits.filter(
-      i => i.unit.id !== this.units.unit.id && EditingUnitRow.splitAlias(this.units.aliases).indexOf(i.unitText) > -1
+      i => !i.unit.isDeleted && i.unit.id !== this.units.unit.id && EditingUnitRow.splitAlias(this.units.aliases).indexOf(i.unitText) > -1
     );
     if (units && units.length > 0) {
       this.units.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
