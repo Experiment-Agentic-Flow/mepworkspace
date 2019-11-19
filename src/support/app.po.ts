@@ -13,7 +13,7 @@ export class AppPage {
     return element(by.className('filter-list'));
   }
 
-  //LABELS
+  // LABELS
   getDisciplineLabel() {
     return element(by.className('dx-field-label text-disabled')).getText();
   }

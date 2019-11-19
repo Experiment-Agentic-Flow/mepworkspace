@@ -256,12 +256,14 @@ describe('Element Selector Basic', async () => {
     expect(await page.getOutgoingLabel()).toEqual('Outgoing Ø');
 
     const placeholderList = page.getPlaceholders();
-    for (let i = 0; i < await placeholderList.count(); i++)
+    for (let i = 0; i < await placeholderList.count(); i++) {
       expect(await placeholderList.get(i).getAttribute(dataPlaceholder)).toEqual('Search/select');
+    }
 
     const emptyMessages = page.getEmptyMessages();
-    for (let i = 0; i < await emptyMessages.count(); i++)
+    for (let i = 0; i < await emptyMessages.count(); i++) {
       expect(await emptyMessages.get(i).getText()).toEqual('No product line selected');
+    }
 
     expect(await page.getPlaceButton().getAttribute('aria-label')).toEqual('Place');
     expect(await page.getCancelButton().getAttribute('aria-label')).toEqual('Cancel');
