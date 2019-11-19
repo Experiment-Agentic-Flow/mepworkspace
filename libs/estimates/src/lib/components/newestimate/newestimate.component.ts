@@ -52,7 +52,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   dateFormatter = {
     formatter: (date) => {
-      const options = {hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute : "2-digit"};
+      const options = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" };
       const value = new Intl.DateTimeFormat(this.localizationLanguage, options).format(date);
       return value;
     },
@@ -118,7 +118,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         }).map((unit) => {
           return unit === LaborUnits.MCAALabor && disableMcaaLabor ? { text: unit, disabled: true } : unit; // makes McaaLabor disabled in list
         })
-    }));
+      }));
 
     this.localizationLanguage = translocoService.getActiveLang();
   }
@@ -153,11 +153,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   validateCallBackEstimateIdNotTaken(e) {
     e.isValid = true;
-    const selectedJobIndex = this.estimates.findIndex(
-      p => p.estimateid === e.value.trim() && p.id !== this.estimateViewModel.id
-    );
-    if (selectedJobIndex !== -1 && e.value !== null) {
-      e.isValid = false;
+    if (e.value) {
+      const selectedJobIndex = this.estimates.findIndex(
+        p => p.estimateid === e.value.trim() && p.id !== this.estimateViewModel.id
+      );
+      if (selectedJobIndex !== -1 && e.value !== null) { e.isValid = false; }
     }
     return e.isValid;
   }

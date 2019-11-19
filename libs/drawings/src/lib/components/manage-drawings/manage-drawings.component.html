@@ -10,10 +10,12 @@
   <div class="drawing-list-grid-holder" [mepBusy]="showBusy$ | async" mepBusySize="large">
     <dx-data-grid id="physicalDrawingsGrid" #physicalDrawingsGrid [dataSource]="dataSource$ | async"
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" keyExpr="id"
+      [columnMinWidth]="40"
       noDataText="No Drawings"
       (onContentReady)="onContentReady($event)"
       (onEditorPreparing)="onEditorPreparing($event)"
-      (onRowValidating)="onRowValidating($event)">
+      (onRowValidating)="onRowValidating($event)"
+      (onRowUpdating)="onRowUpdating($event)">
 
       <dxo-scrolling mode="virtual"></dxo-scrolling>
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
@@ -22,13 +24,12 @@
 
       <!-- Column Definitions -->
       <dxi-column dataField="name" headerCellTemplate="drawingNameHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="300">
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="400">
         <dxi-validation-rule type="required" message="Drawing Name is required"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="code" headerCellTemplate="drawingCodeHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right">
-        <dxi-validation-rule type="pattern" pattern="^[a-zA-Z0-9]*$" message="Code should be alphanumeric"></dxi-validation-rule>
+        [allowEditing]="true" [cssClass]="'editable-cell'">
       </dxi-column>
 
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
@@ -41,7 +42,7 @@
           </div>
         </div>
       </dxi-column>
-
+      
       <!-- Column Header Templates -->
       <div *dxTemplate="let cell of 'drawingNameHeader'" [attr.data-test-header]="cell.column.dataField"><b>Drawing Name</b></div>
       <div *dxTemplate="let cell of 'drawingCodeHeader'" [attr.data-test-header]="cell.column.dataField"><b>Code</b></div>
@@ -55,6 +56,6 @@
 </div>
 
 <div class="manage-drawings-buttons">
-  <dx-button class="btn btn-secondary --small" data-test="cancel-changes" itemType="button" text="Cancel" (onClick)="cancel()"></dx-button>
+  <dx-button class="btn btn-secondary --small" data-test="cancel-changes" itemType="button" text="Cancel" (onClick)="cancel()" id="cancelButton"></dx-button>
   <dx-button class="btn btn-primary --small" data-test="save-changes" itemType="button" text="Save" (onClick)="save()"></dx-button>
 </div>

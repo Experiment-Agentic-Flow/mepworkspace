@@ -177,7 +177,7 @@ export class WbsComponent implements OnInit {
   }
 
   onScroll(event: MouseEvent) {
-    TwineCommon.hideDropdownOnScroll();
-    event.stopPropagation();
+    // TwineCommon.hideDropdownOnScroll();
+    // event.stopPropagation();
   }
 }

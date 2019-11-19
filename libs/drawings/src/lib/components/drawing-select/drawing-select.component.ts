@@ -16,7 +16,7 @@ import { watch } from 'rxjs-watcher';
 export class DrawingSelectComponent implements OnInit, OnDestroy {
   drawingIdSelected: string;
   popupVisible: boolean;
-  alive = true;  
+  alive = true;
   sortedDrawings$: Observable<any[]>;
   hasPhysicalDrawings$: Observable<boolean>;
   physicalDrawings$: Observable<any[]>;
@@ -28,24 +28,33 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   showUploadDrawing$: Observable<boolean>;
 
   @Input() manageDrawings: boolean;
-
   @Input() isDisabled: boolean;
-
   @Input() showUploadDrawing;
 
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) {
-    
+
     this.selectedId$ = combineLatest([
-      this.drawingsFacade.selectedId$, this.stateService.selectedPhysicalDrawingId$, this.drawingsFacade.allDrawings$,this.stateService.selectedEstimateId$
+      this.drawingsFacade.selectedId$, this.stateService.selectedPhysicalDrawingId$, this.drawingsFacade.allDrawings$, this.stateService.selectedEstimateId$, this.stateService.physicalDrawings$
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([selectedDrawingId, selectedPhysicalDrawingId, allDrawings, estimateId]) => {
-        if (allDrawings.length > 1){
+      map(([selectedDrawingId, selectedPhysicalDrawingId, allDrawings, estimateId, physicalDrawings]) => {
+        if (allDrawings.length > 1) {
           return selectedDrawingId;
         }
-        return selectedPhysicalDrawingId || estimateId;
+
+        if (selectedPhysicalDrawingId) {
+          if (physicalDrawings.find(item => item.id === selectedPhysicalDrawingId)) {
+            return selectedPhysicalDrawingId;
+          }
+        }
+
+        if (physicalDrawings.length > 0) {
+          return physicalDrawings[0].id
+        }
+
+        return estimateId;
       }));
   }
 
@@ -61,34 +70,35 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   ngOnInit() {
-
     this.hasPhysicalDrawings$ = this.stateService.physicalDrawings$.pipe(
       map((physicalDrawings) => {
         return physicalDrawings && physicalDrawings.length > 0;
       }));
-    
-    this.physicalDrawings$ = combineLatest([this.stateService.physicalDrawings$, this.stateService.selectedPhysicalDrawing$, this.stateService.selectedEstimateId$]).pipe(       
-      map(([physicalDrawings, selectedPhysicalDrawing, estimateId]) => {
 
-        let updatedDrawings = [...physicalDrawings];
+    this.physicalDrawings$ = combineLatest([this.stateService.physicalDrawings$, this.stateService.selectedPhysicalDrawingId$, this.stateService.selectedEstimateId$]).pipe(
+      map(([[...physicalDrawings], selectedPhysicalDrawingId, estimateId]) => {
         if (physicalDrawings && physicalDrawings.length > 0) {
-          if (!physicalDrawings.find(item => item.id === estimateId)){
-            //add the no drawing which will be the estimate id, but dont save in the physical drawing list
-            updatedDrawings.unshift({
+          const noDrawingItemIndex = physicalDrawings.findIndex(item => item.id === estimateId);
+
+          if (noDrawingItemIndex < 0) {
+            // Add the no drawing which will be the estimate id, but don't save in the physical drawing list
+            physicalDrawings.push({
               id: estimateId,
-              name: "No Drawing"
+              name: "No drawing"
             });
           }
-
-          if (!selectedPhysicalDrawing) { 
-            this.stateService.selectPhysicalDrawing(updatedDrawings[0].id); 
+          else {
+            physicalDrawings.push(physicalDrawings.splice(noDrawingItemIndex, 1)[0]);
           }
 
+          if (!selectedPhysicalDrawingId) {
+            this.stateService.selectPhysicalDrawing(physicalDrawings[0].id);
+          }
         }
-        else{
-          updatedDrawings=[];
+        else {
+          physicalDrawings = [];
         }
-        return updatedDrawings;
+        return physicalDrawings;
       }));
 
     this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
@@ -103,14 +113,14 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
         return allDrawings;
       }));
 
-    this.sortedDigitalDrawings$ = this.sortedDrawings$.pipe(map((drawings) => drawings.filter(drawing=>drawing.isDigitalDrawing)));
+    this.sortedDigitalDrawings$ = this.sortedDrawings$.pipe(map((drawings) => drawings.filter(drawing => drawing.isDigitalDrawing)));
 
     this.drawingsFacade.convertingDrawings$.pipe(
       takeWhile(() => this.alive)).subscribe(list => {
         if (!list || list.length === 0 && this.popupVisible) {
-        this.popupVisible = false;
-      }
-    });
+          this.popupVisible = false;
+        }
+      });
 
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(
       takeWhile(() => this.alive),
@@ -123,7 +133,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
     this.featureFlags$ = this.stateService.featureFlags$;
 
-    this.showUploadDrawing$ =  combineLatest([this.drawingsFacade.allDrawings$, this.featureFlags$]).pipe(
+    this.showUploadDrawing$ = combineLatest([this.drawingsFacade.allDrawings$, this.featureFlags$]).pipe(
       map(([drawings, flags]) => !flags['TruEst_Drawings_PhysicalDrawingList'] ? this.showUploadDrawing : this.showUploadDrawing && drawings.some(d => d.isDigitalDrawing)));
 
   }
