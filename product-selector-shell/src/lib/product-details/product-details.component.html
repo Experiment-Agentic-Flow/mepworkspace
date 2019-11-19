@@ -272,7 +272,9 @@
                   }"
                 >
                   {{
-                    entity.pressureStage | productproperty: ' bar' | translate
+                    entity.pressureStage
+                      | productproperty: 'PN ':true
+                      | translate
                   }}
                 </div>
               </div>

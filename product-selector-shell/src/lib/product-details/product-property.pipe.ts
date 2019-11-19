@@ -9,7 +9,11 @@ export class PropertyPipe implements PipeTransform {
   private readonly noPropValue = '-';
   private readonly unknown = 'unknown';
 
-  transform(value: any, additionalString?: string): any {
+  transform(
+    value: any,
+    additionalString?: string,
+    additionalStringPositionFront: boolean = false
+  ): any {
     const returnValue =
       value === null || value === undefined
         ? this.unknown
@@ -19,7 +23,9 @@ export class PropertyPipe implements PipeTransform {
         ? this.unknown
         : value.toString();
     return additionalString && returnValue !== this.unknown
-      ? returnValue + additionalString
+      ? additionalStringPositionFront
+        ? additionalString + returnValue
+        : returnValue + additionalString
       : returnValue;
   }
 }
