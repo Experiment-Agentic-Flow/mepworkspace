@@ -36,7 +36,9 @@ describe(AutoCompleteComponent.name, () => {
       unit.id = "1";
       unit.name = "Feet";
       unit.unit = "ft";
+      unit.abbreviations = "FT";
       units.push(unit);
+      
       unit = new UnitDto();
       unit.id = "2";
       unit.name = "Meters";
