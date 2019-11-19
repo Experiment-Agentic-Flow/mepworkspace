@@ -37,7 +37,7 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly filterService: FiltersService
-  ) {}
+  ) { }
 
   isPumpSelector = false;
   categories = new Array<FilterItem>();
@@ -194,6 +194,9 @@ export class FiltersComponent implements OnInit {
   onSearch(event: any) {
     if (event.value !== event.previousValue) {
       this.searchInput = event.value;
+      this.currentCategory = null;
+      this.currentManufacturers = null;
+      this.currentDiameter = null;
       this.filtersStore.dispatch(
         fromPSShellAction.changeTextSearch({
           newSearchedWord: event.value
