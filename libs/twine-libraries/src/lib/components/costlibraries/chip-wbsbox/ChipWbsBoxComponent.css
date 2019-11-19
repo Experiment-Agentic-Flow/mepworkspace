@@ -1,15 +1,16 @@
 .chip-wbsbox-title {
-    height: 24px;
-    color: #363545;
+    height: 16px;
+    color: #8E8D98;
     font-family: "Open Sans";
-    font-size: 16px;
+    font-size: 12px;
     line-height: 24px;
+    font-weight: 400;
 }
 
 .chip-wbsbox {
     display: flex;
     align-items: flex-start;
-    margin-top: 1.000em;
+    margin-top: 0.500em;
     background-color: white;
     padding: 0.500em;
 }
@@ -25,6 +26,7 @@
     flex-wrap: wrap;
     display: flex;
     overflow-y: hidden;
+    padding-top: 2px;
     /* 8 rows + padding */
     max-height: 21.5em;
 }

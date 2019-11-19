@@ -61,14 +61,14 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   }
 
   deleteRow(data) {
-    this.dataSourceDeleting(data.row.rowIndex);
+    this.dataSourceDeleting(data.row.key);
   }
 
-
-  dataSourceDeleting(index: number) {
-    this.updatedLaborPayload.indirectLaborCrewItemList[index].delete = true;
+  dataSourceDeleting(key: string) {
+    this.updatedLaborPayload.indirectLaborCrewItemList.find(il => il.id === key).delete = true;
     this.saveLabor.emit(this.updatedLaborPayload);
   }
+
   dataSourceUpdating(key: string, update: Partial<Pick<IndirectLaborCrewItemModel, UpdatablePropertyNamesLabor>>) {
     const indirectLaborListIndex = this.updatedLaborPayload.indirectLaborCrewItemList.findIndex(x => x.id === key);
 

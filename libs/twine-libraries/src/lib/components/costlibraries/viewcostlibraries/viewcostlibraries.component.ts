@@ -151,6 +151,11 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
       data.okText = LocalizationManager.getElementText('ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmText');
 
+      data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      }
+
       this.costLibraryDeleteConfirmModal.init(data);
       this.costLibraryDeleteConfirmModal.show();
     }
