@@ -180,33 +180,33 @@ export class UnitRowContainerComponent implements OnInit {
     if (unit.nameLogic.hasChanges) {
       patch.replace('name', unit.name);
     }
+    if (!unit.unit.isBaseUnit || !unit.isAssociatedWithOtherUnit) {
+      if (unit.aliasesLogic.hasChanges) {
+        patch.replace('abbreviations', unit.aliases);
+      }
 
-    if (unit.aliasesLogic.hasChanges) {
-      patch.replace('abbreviations', unit.aliases);
+      if (unit.unitTypeId !== unit.unit.unitTypeId) {
+        patch.replace('unitTypeId', unit.unitTypeId);
+      }
+
+      if (unit.unitSystemId !== unit.unit.unitSystemId) {
+        patch.replace('unitSystemId', unit.unitSystemId);
+      }
+
+      if (unit.defaultConversionUnitID !== unit.unit.defaultConversionUnitID) {
+        patch.replace('defaultConversionUnitID', unit.defaultConversionUnitID);
+      }
+
+      let utf = new UnitOfMeasureToFrom();
+      utf.fromFactor = unit.sourceValueLogic.floatingPointValue;
+      utf.toFactor = unit.targetValueLogic.floatingPointValue;
+      utf.toCode = this.allUnits.find(u => u.unit.id == unit.targetUnitID).unit.unit;
+      let definition = utf.toDefinition();
+
+      if (definition !== unit.unit.definition) {
+        patch.replace('definition', (this.unit.unit.definition = definition));
+      }
     }
-
-    if (unit.unitTypeId !== unit.unit.unitTypeId) {
-      patch.replace('unitTypeId', unit.unitTypeId);
-    }
-
-    if (unit.unitSystemId !== unit.unit.unitSystemId) {
-      patch.replace('unitSystemId', unit.unitSystemId);
-    }
-
-    if (unit.defaultConversionUnitID !== unit.unit.defaultConversionUnitID) {
-      patch.replace('defaultConversionUnitID', unit.defaultConversionUnitID);
-    }
-
-    let utf = new UnitOfMeasureToFrom();
-    utf.fromFactor = unit.sourceValueLogic.floatingPointValue;
-    utf.toFactor = unit.targetValueLogic.floatingPointValue;
-    utf.toCode = this.allUnits.find(u => u.unit.id == unit.targetUnitID).unit.unit;
-    let definition = utf.toDefinition();
-
-    if (definition !== unit.unit.definition) {
-      patch.replace('definition', (this.unit.unit.definition = definition));
-    }
-
     if (patch.items.length > 0) {
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
     }

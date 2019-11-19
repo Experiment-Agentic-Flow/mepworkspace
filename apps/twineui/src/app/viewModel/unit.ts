@@ -75,6 +75,7 @@ export class EditingUnitRow {
   pendingDelete: boolean = false;
   pendingRestore: boolean = false;
   showCantDeleteModal: () => void;
+  isAssociatedWithOtherUnit: boolean = false;
 
   get unitText(): string {
     if (this.unitLogic.hasValue) {
@@ -125,7 +126,10 @@ export class EditingUnitRow {
     );
   }
 
-  static fromUnitVM(unit: UnitVM, allUnits: { id: string; unit: string }[]): EditingUnitRow {
+  static fromUnitVM(
+    unit: UnitVM,
+    allUnits: { id: string; unit: string; definition: string; defaultConversionUnitID: string }[]
+  ): EditingUnitRow {
     let editingUnitRow: EditingUnitRow;
     editingUnitRow = new EditingUnitRow();
     editingUnitRow.unit = unit;
@@ -147,7 +151,7 @@ export class EditingUnitRow {
     return unit;
   }
 
-  applyVMChanges(units: { id: string; unit: string }[]) {
+  applyVMChanges(units: { id: string; unit: string; definition: string; defaultConversionUnitID: string }[]) {
     if (this.unit) {
       this.unitLogic.setInitialValue(this.unit.unit);
       this.sourceUnitLogic.setInitialValue(this.unit.unit);
@@ -168,6 +172,14 @@ export class EditingUnitRow {
       this.defaultConversionUnitID = this.unit.defaultConversionUnitID;
       let found = units.find(u => u.unit == utf.toCode);
       if (found) this.targetUnitID = found.id;
+
+      if (!this.isNewUnit) {
+        this.isAssociatedWithOtherUnit = units.any(unit => {
+          let utf = new UnitOfMeasureToFrom();
+          utf.fromDefinition(unit.definition, undefined);
+          return unit.defaultConversionUnitID === this.unit.id || utf.toCode === this.unit.unit;
+        });
+      }
     }
   }
 
