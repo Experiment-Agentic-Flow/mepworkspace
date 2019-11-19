@@ -28,8 +28,8 @@ export class PlaceSearchType implements ISearchType {
     private readonly name: string;
 }
 
-// TName must have name prop
-export class NameSearchType<T extends { id?: number, name?: string }> implements ISearchType {
+// TName must have name and id props
+export class NameSearchType<T> implements ISearchType {
     constructor(namedValue: T) {
         this.namedValue = namedValue;
     }
@@ -107,10 +107,10 @@ export class PlaceSearchProvider extends SearchProvider {
 
 // It's sync
 // Type can be: T extends {id, name}
-export class NameSearchProvider<EstimatingEntity> extends SearchProvider {
+export class NameSearchProvider<T> extends SearchProvider {
     get hasItems() { return this.items.length > 0; }
 
-    setItems(value: Array<EstimatingEntity>) {
+    setItems(value: Array<T>) {
         this.items.clear();
         this.suggestions.clear();
 
@@ -122,13 +122,17 @@ export class NameSearchProvider<EstimatingEntity> extends SearchProvider {
         this.sortSuggestions();
     }
 
-    addItem(entry: EstimatingEntity) {
+    addItem(entry: T) {
         this.items.push(new NameSearchType(entry));
     }
 
-    findItem(name: string): NameSearchType<EstimatingEntity> {
+    findItem(name: string): NameSearchType<T> {
         const lower = name.toLowerCase();
         return this.items.firstOrDefault(i => i.toString().toLowerCase() === lower);
+    }
+
+    findItemById(id: string): NameSearchType<T> {
+        return this.items.firstOrDefault(i => i.getValue()['id'] === id);
     }
 
     // Reload suggestions for showing them all
@@ -166,7 +170,7 @@ export class NameSearchProvider<EstimatingEntity> extends SearchProvider {
         this.suggestions.sort((a, b) => a.toString().localeCompare(b.toString()));
     }
 
-    private items = new Array<NameSearchType<EstimatingEntity>>();
+    private items = new Array<NameSearchType<T>>();
 }
 
 export class SuggestionSelection {
