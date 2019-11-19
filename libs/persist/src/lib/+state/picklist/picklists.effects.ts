@@ -132,6 +132,7 @@ export class PicklistsEffects {
           size: action.payload.size,
           shortDescription: action.payload.shortDescription,
           fittingEntryId: action.payload.fittingEntryId,
+          calculatedPriceUnit: action.payload.calculatedPriceUnit
         };
 
         return this.tickSheetService.addCustomItem(payload).pipe(
