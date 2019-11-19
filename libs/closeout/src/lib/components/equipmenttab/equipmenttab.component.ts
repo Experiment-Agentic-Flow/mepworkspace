@@ -1,4 +1,3 @@
-import DataSource from 'devextreme/data/data_source';
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, ViewChild } from '@angular/core';
 import { LicenseFacade, CloseoutFacade } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
@@ -114,10 +113,6 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnDestroy() {
-    this.alive = false;
-  }
-
   ngAfterViewInit() {
     this.licenseFacade.isUkLicenseFlag$.pipe(
       take(1))
@@ -127,5 +122,9 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
           this.dataGrid.instance.columnOption("overhead", "visible", false);
         }
       });
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
