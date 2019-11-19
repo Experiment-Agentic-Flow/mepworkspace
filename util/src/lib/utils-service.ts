@@ -13,7 +13,6 @@ import { MeasureUnit } from './measure-unit';
 import { categories, pipeCategories } from './util-data';
 import {
   Property,
-  FilterItem,
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 
@@ -31,54 +30,6 @@ export class UtilsService {
   ]);
 
   constructor(private readonly service: DataAccessMsdsService) {}
-
-  /**
-   * Adds fittings categories
-   * @returns fittings categories
-   */
-  addFittingsCategories(): FilterItem[] {
-    const categoriesList: FilterItem[] = [];
-    const categoriesKeys = Array.from(categories.keys());
-
-    categoriesKeys.forEach(key => {
-      const category: FilterItem = {
-        id: key,
-        name: key
-      };
-      categoriesList.push(category);
-    });
-
-    if (categoriesList.length > 1) {
-      categoriesList.sort((x, y) => {
-        return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-          ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : 0;
-      });
-    }
-
-    return categoriesList;
-  }
-
-  /**
-   * Adds fittings categories
-   * @returns fittings categories
-   */
-  addPipesCategories(): FilterItem[] {
-    const categoriesList: FilterItem[] = [];
-    const categoriesKeys = Array.from(pipeCategories.keys());
-
-    categoriesKeys.forEach(key => {
-      const category: FilterItem = {
-        id: key,
-        name: key
-      };
-      categoriesList.push(category);
-    });
-
-    return categoriesList;
-  }
 
   /**
    * Gets selectable properties
