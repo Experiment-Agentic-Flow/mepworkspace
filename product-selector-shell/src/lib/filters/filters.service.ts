@@ -30,7 +30,7 @@ export class FiltersService {
   }
 
   translateCategories(rawCategories: Array<string>): Array<FilterItem> {
-    let categories = new Array<FilterItem>();
+    const categories = new Array<FilterItem>();
     if (!rawCategories || rawCategories.length === 0) {
       return;
     }
@@ -43,7 +43,13 @@ export class FiltersService {
         };
         categories.push(category);
       });
-      categories = Query(categories).sortBy('name').toArray();
+      categories.sort((x, y) => {
+        return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+          ? 1
+          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+            ? -1
+            : 0;
+      });
     });
 
     return categories;
