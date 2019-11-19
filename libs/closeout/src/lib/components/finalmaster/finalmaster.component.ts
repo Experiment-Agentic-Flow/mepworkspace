@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from '@hcworkspace/persist';
+import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 

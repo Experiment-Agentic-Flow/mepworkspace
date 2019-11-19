@@ -3,7 +3,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileUploadComponent } from './file-upload.component';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { take, tap } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-file-uploader', template: '' })
@@ -12,7 +13,9 @@ class DevExtremeFileUploaderStubComponent {
   @Input() uploadUrl: string;
   @Input() uploadHeaders: { [name: string]: string };
   @Input() allowedFileExtensions: string[];
-  
+  @Input() labelText;
+  @Input() selectButtonText;
+
   // tslint:disable-next-line:no-output-on-prefix
   @Output() onUploadStarted = new EventEmitter<Event>();
   // tslint:disable-next-line:no-output-on-prefix
@@ -31,6 +34,7 @@ describe('UploadComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [FileUploadComponent, DevExtremeFileUploaderStubComponent]
     })
       .compileComponents();
@@ -67,7 +71,7 @@ describe('UploadComponent', () => {
   });
 
   it('should set the max upload file limit', () => {
-    
+
     expect(dxUploadStub.maxFileSize).toEqual('524288000');
   });
 
@@ -78,26 +82,26 @@ describe('UploadComponent', () => {
 
   it('should hide the correct uploaded file from the succesfully uploaded files list after 1 second', (done) => {
     const uploadStartedEventArgs =  { file: { id: undefined} };
-    
+
     // Upload started should set an id on the file object so we can uniquely identify the upload once it finishes.
     subject.onUploadStarted(uploadStartedEventArgs);
     expect(uploadStartedEventArgs.file.id).toBeTruthy();
 
     // Create two upload file args, one that is in progress and one that is completed
-    const uploadInProgressFile = { 
+    const uploadInProgressFile = {
         value: { id: 'file-id-to-keep' },
-        $file: [{ parentNode: { hidden: false } }] 
+        $file: [{ parentNode: { hidden: false } }]
     };
 
-    const uploadCompletedFile = { 
-      value: { id: uploadStartedEventArgs.file.id }, 
-      $file: [{ parentNode: { hidden: false } }] 
+    const uploadCompletedFile = {
+      value: { id: uploadStartedEventArgs.file.id },
+      $file: [{ parentNode: { hidden: false } }]
     };
 
-    const uploadedEventArgs = { 
+    const uploadedEventArgs = {
       file: { id:uploadStartedEventArgs.file.id },
-      component: {  
-        _files: [uploadCompletedFile, uploadInProgressFile] 
+      component: {
+        _files: [uploadCompletedFile, uploadInProgressFile]
       }
     };
 
@@ -146,7 +150,7 @@ describe('UploadComponent', () => {
     });
 
     it('should emit an uploaded error event with object containing response and http status', () => {
-      
+
       const subscribeCheck = [];
 
       subject.uploadError.pipe(take(1)).subscribe(
@@ -169,7 +173,7 @@ describe('UploadComponent', () => {
       expect(subscribeCheck).toEqual(['subscribe']);
 
     });
-    
+
     it('should emit an uploaded aborted event when upload is aborted', () => {
 
       const subscribeCheck = [];

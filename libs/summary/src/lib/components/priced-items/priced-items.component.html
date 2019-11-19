@@ -93,14 +93,14 @@
         <dxi-column dataField="manufacturer" caption ="{{ t('manufacturer') }}" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="140" width="140" [allowEditing]="false">
         </dxi-column>
-
-        <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" groupCellTemplate="groupedHeaderCell"
-          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async"
+  
+        <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" groupCellTemplate="groupedHeaderCell"   
+          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" 
           [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCellNoBold">
           <dxo-lookup [dataSource]="vendorList" displayExpr="vendor" valueExpr="vendor">
           </dxo-lookup>
         </dxi-column>
-
+   
         <dxi-column dataField="quantity" caption ="{{ t('quantity') }}" cellTemplate="quantityCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100" [allowEditing]="false"
           [allowGrouping]="false" alignment="right">
