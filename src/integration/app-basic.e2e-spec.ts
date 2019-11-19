@@ -122,7 +122,7 @@ describe('Element Selector Basic', async () => {
     await page.sendKeyEvent(protractor.Key.TAB);
     await browser.driver.sleep(sleepTime);
 
-    expect(await page.getPlaceButton().getAttribute(classAttribute)).toContain(
+    expect(await page.getOkButton().getAttribute(classAttribute)).toContain(
       dxStateFocused
     );
 
@@ -169,7 +169,7 @@ describe('Element Selector Basic', async () => {
 
   // OK CANCEL BUTTONS
   it('Should check if the button Place is disabled on start and Cancel is enabled', async () => {
-    expect(await page.getPlaceButton().getAttribute(disabledAttribute)).toBe(
+    expect(await page.getOkButton().getAttribute(disabledAttribute)).toBe(
       'true'
     );
     expect(await page.getCancelButton().getAttribute(disabledAttribute)).toBe(
@@ -181,7 +181,7 @@ describe('Element Selector Basic', async () => {
     await page.selectFirstItemOfEveryPickbox();
     await browser.driver.sleep(sleepTime);
 
-    expect(await page.getPlaceButton().getAttribute(disabledAttribute)).toBe(
+    expect(await page.getOkButton().getAttribute(disabledAttribute)).toBe(
       'false'
     );
   });
@@ -265,7 +265,7 @@ describe('Element Selector Basic', async () => {
       expect(await emptyMessages.get(i).getText()).toEqual('No product line selected');
     }
 
-    expect(await page.getPlaceButton().getAttribute('aria-label')).toEqual('Place');
+    expect(await page.getOkButton().getAttribute('aria-label')).toEqual('Place');
     expect(await page.getCancelButton().getAttribute('aria-label')).toEqual('Cancel');
   });
 
