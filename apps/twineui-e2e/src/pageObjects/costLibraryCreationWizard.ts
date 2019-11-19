@@ -4,11 +4,15 @@ import { Common } from "../utils/common.util";
 import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 import { Libraries } from "./librariesPage";
 import { SystemLevelTables } from "./systemLevelTable";
+import { WBSCreationWizard } from "./wbsCreationWizardPage";
+import { NavigationHelper } from "../utils/navigationHelper.util";
 
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const libraries = new Libraries();
 const systemLevelTables = new SystemLevelTables();
+const wbsCreationWizard = new WBSCreationWizard();
+const navigationHelper = new NavigationHelper();
 
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCommon = require('../testData/commonData.json')
@@ -274,20 +278,21 @@ export class CostLibraryCreationWizard {
 
     // Method to name multiple cost libraries with dynamic names during creation
     async enterDynamicValueIntoCostLibraryNameTextBox(): Promise<any> {
-        common.clearTextFieldAndInputText(this.clNameInputText, newCLName1);
+        common.clearTextUsingBackspace(this.clNameInputText, 20);
+        browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar());
         await this.clNameInputText.getAttribute("ng-reflect-model").then((retrievedCLName) => {
             if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[1] === undefined) {
-                common.clearTextFieldAndInputText(this.clNameInputText, newCLName2);
+                common.clearTextFieldAndInputText(this.clNameInputText, common.fnRandomChar());
                 MyGlobals.costLibrariesList.push(retrievedCLName)
             }
             else if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[2] === undefined) {
-                common.clearTextFieldAndInputText(this.clNameInputText, newCLName3);
+                common.clearTextFieldAndInputText(this.clNameInputText, common.fnRandomChar());
                 this.clNameInputText.getAttribute("ng-reflect-model").then((changedName) => {
                     MyGlobals.costLibrariesList.push(changedName);
                 })
             }
             else if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[3] === undefined) {
-                common.clearTextFieldAndInputText(this.clNameInputText, newCLName4);
+                common.clearTextFieldAndInputText(this.clNameInputText, common.fnRandomChar());
                 this.clNameInputText.getAttribute("ng-reflect-model").then((changedName) => {
                     MyGlobals.costLibrariesList.push(changedName);
                 })
@@ -304,21 +309,27 @@ export class CostLibraryCreationWizard {
         // libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER);
         libraries.addCostLibraryButton.click();
         browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
-        this.nextButton.click().then(() => {
-            this.enterDynamicValueIntoCostLibraryNameTextBox();
-        }).then(() => {
-            this.createButton.click();
-        })
+        // this.nextButton.click().then(() => {
+        this.enterDynamicValueIntoCostLibraryNameTextBox();
+        // }).then(() => {
+        this.createButton.click();
+        // })
     }
 
     //Method to create new cost library with WBS and cost centers
     createNewCostLibraryWithWBSandCCChips(): void {
-            libraries.addCostLibraryButton.click().then(()=>{
+        // libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER).then(() => {
+        libraries.addCostLibraryButton.click().then(() => {
             browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
             this.enterDynamicValueIntoCostLibraryNameTextBox();
             common.clickOnElement(this.wbschips.get(0));
             common.clickOnElement(this.toggleButton);
             this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+            // common.mouseMove(this.nextButton);
+            // browserWaitHelper.waitForElementToBeClickable(this.nextButton);
+            // this.nextButton.click();
+            // browserWaitHelper.waitForTextToBePresentInElement(this.clNameFieldLabel, jsonCostLibraryCreationWizard.fieldLabels.clName);
+            // this.enterDynamicValueIntoCostLibraryNameTextBox();
             this.createButton.click();
         })
     }
@@ -376,5 +387,18 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
         browser.driver.switchTo().activeElement().sendKeys(inputText, protractor.Key.ENTER);
         expect(this.costCenterChipTexts.first().getText()).toBe(inputText);
+    }
+
+    // Prerequisite to test cost library creation wizard
+    prerequisite(): void {
+        libraries.deleteExistingCostLibraries();
+        common.pageScrollBottom();
+        systemLevelTables.expandCollapseIcon.get(1).click().then(() => {
+            systemLevelTables.deleteExistingWbs();
+            wbsCreationWizard.createMultipleWBSTables();
+            navigationHelper.navigateToCostLibrariesPage();
+            common.pageScrollBottom();
+            systemLevelTables.turnOnMultipleWBSTables();
+        })
     }
 }

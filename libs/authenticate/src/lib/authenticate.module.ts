@@ -15,6 +15,7 @@ import { LoginComponent } from './login/login.component';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
+import { TranslocoModule } from '@ngneat/transloco';
 
 export const authenticateRoutes: Route[] = [
   { path: 'eula', component: EulaComponent }
@@ -31,8 +32,8 @@ export const authenticateRoutes: Route[] = [
     LoggerModule,
     FeatureToggleModule,
     StoreModule.forFeature('auth', authreducer),
-    EffectsModule.forFeature([AuthEffects])
-
+    EffectsModule.forFeature([AuthEffects]),
+    TranslocoModule
   ],
   declarations: [SettingsMenuComponent, EulaComponent, McaaAuthenticationComponent, LoginComponent],
   exports: [SettingsMenuComponent, EulaComponent, LoginComponent]

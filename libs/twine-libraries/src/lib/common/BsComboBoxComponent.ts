@@ -39,8 +39,6 @@ export class BsComboBoxComponent extends BaseDropdown {
   @Input() inheritBackground: boolean = false;
   @Input() disabled: boolean = false;
   @Input() isCssNoBorder: boolean = false;
-  @Input() itemIcon: string[];
-  @Input() itemFontIcon = false;
 
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
@@ -54,12 +52,12 @@ export class BsComboBoxComponent extends BaseDropdown {
     if (value && this.items && this.items.length > 0) this.findSelected(value);
   }
 
-    get selectedValue() {
-        return this._selectedValue;
-    }
-    @Input() set selectedValue(value: string) {
-        this.findSelectedValue(value);
-    }
+  get selectedValue() {
+      return this._selectedValue;
+  }
+  @Input() set selectedValue(value: string) {
+      this.findSelectedValue(value);
+  }
 
   // Copied from combo-box
   focused = false;

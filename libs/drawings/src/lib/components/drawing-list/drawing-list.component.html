@@ -5,11 +5,11 @@
       <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''"
       (load)="imageLoaded()" [ngStyle]="{ 'transform' : 'rotate(' + currentlyPreviewingDrawing.rotation + 'deg)' }"
       [ngClass]="{ 'rotated-image' : currentlyPreviewingDrawing.rotation % 180 != 0 }" />
-      
+
     </div>
   </div>
-  
-  <div [mepBusy]="showBusy$ | async" mepBusySize="large" >
+
+  <div [mepBusy]="showBusy$ | async" mepBusySize="large" *transloco="let t; read: 'drawings'">
     <dx-list
       *ngIf="drawingModels.length > 0"
       id="drawing-list"
@@ -22,10 +22,10 @@
       [noDataText]=""
       [searchEnabled]="true"
       class="full-row-reorder"
-      searchExpr="name"> 
+      searchExpr="name">
 
-      <dxo-search-editor-options 
-        placeholder="Search by drawing name"
+      <dxo-search-editor-options
+        placeholder=" {{ t('searchByDrawingName') }} "
         [elementAttr]="{ class: 'drawings-search'}">
       </dxo-search-editor-options>
 

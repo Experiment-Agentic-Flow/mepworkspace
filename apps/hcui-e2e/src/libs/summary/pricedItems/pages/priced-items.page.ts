@@ -233,12 +233,11 @@ export class PricedItemsPage {
         })
     }
 
-    isGroupExpanded(requiredHeaderRowText) {
-        browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRow(requiredHeaderRowText));
-        return this.getGroupHeaderRow(requiredHeaderRowText)
-            .getAttribute('aria-expanded').then((groupIsExpanded) => {
-                return (groupIsExpanded === 'true');
-            });
+    async isGroupExpanded(requiredHeaderRowText) {
+        await browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRow(requiredHeaderRowText));
+        return await this.getGroupHeaderRow(requiredHeaderRowText).getAttribute('aria-expanded').then((groupIsExpanded) => {
+            return (groupIsExpanded === 'true');
+        });
     }
 
     async getCellValuesForGroupHeaderRow(requiredHeaderRowText) {
@@ -261,12 +260,11 @@ export class PricedItemsPage {
         return noOfRows;
     }
 
-    collapseGroup(requiredHeaderRowText): void {
-        this.isGroupExpanded(requiredHeaderRowText).then((groupExpanded) => {
-            if (groupExpanded === true) {
-                this.getGroupToggleArrow(requiredHeaderRowText).click();
-            }
-        });
+    async collapseGroup(requiredHeaderRowText) {
+        const groupExpanded = await this.isGroupExpanded(requiredHeaderRowText);
+        if (groupExpanded === true) {
+            await this.getGroupToggleArrow(requiredHeaderRowText).click();
+        }
     }
 
     async expandAllGroups(...columns) {
@@ -290,12 +288,11 @@ export class PricedItemsPage {
         }
     }
 
-    expandGroup(requiredHeaderRowText): void {
-        this.isGroupExpanded(requiredHeaderRowText).then((groupExpanded) => {
-            if (groupExpanded === false) {
-                this.getGroupToggleArrow(requiredHeaderRowText).click();
-            }
-        });
+    async expandGroup(requiredHeaderRowText) {
+        const groupExpanded = await this.isGroupExpanded(requiredHeaderRowText);
+        if (groupExpanded === false) {
+            await this.getGroupToggleArrow(requiredHeaderRowText).click();
+        }
     }
 
     async getNumberOfGroupHeaderRowsGroupedByColumn(column: PricedItemsGridColumns) {

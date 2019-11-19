@@ -13,7 +13,9 @@ export class UnittypesEffects {
     run: (action: LoadUnittypes, state: UnittypesPartialState) => {
       return this.unitTypeService.getUnitTypes().pipe(
         map(data => {
-          return new UnittypesLoaded(data);
+          // TODO: Remove custom unit type when not necessary in future.
+          let customTypeString = 'custom';
+          return new UnittypesLoaded(data.filter(d => d.typeName.toLocaleLowerCase() !== customTypeString.toLocaleLowerCase()));
         })
       );
     },

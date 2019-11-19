@@ -1,0 +1,58 @@
+<div class="row align-items-center pl-2 pr-2 text-center" style="padding-bottom: 6px; padding-top: 9px;"
+  [style.border-left]="unit?.isExpanded ? '5px solid #009AD9' : '5px solid transparent'" (focusout)="onUnitsRowFocusOut($event)">
+  <div (click)="toggleExpandUnit()" class="col-auto" style="width:80px;">
+    <i [ngClass]="unit?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+      (keyup)="onKeyupExpandOrCollapse($event)" tabindex="0" style="cursor: pointer; font-size: 24px;"></i>
+  </div>
+  <div class="col">
+    <div class="row">
+      <div class="col-2">
+        <text-input #textUnit [id]="'unit-' + unit?.unit?.id" [textInput]="unit?.unitLogic"
+          bind-placeHolder="'Specify Unit...'"
+          i18n-bind-placeHolder="Placeholder for Unit@@UnitRowContainerComponent_UnitPlaceholder" [isCssMedium]="true"
+          (editingComplete)="saveChanges()" [title]="toolTipUnitName" [maxLength]="consts.maxLengths.unit + 1"
+          [disabled]="isDisabled || unit?.unit.isBaseUnit || unit?.isAssociatedWithOtherUnit" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+        </text-input>
+      </div>
+      <div class="col-4 pl-2">
+        <text-input #textAliases [id]="'unit-aliases-' + unit?.unit?.id" [textInput]="unit?.aliasesLogic"
+          bind-placeHolder="'Separate Multiple aliases with commas...'"
+          i18n-bind-placeHolder="Placeholder for aliases@@UnitRowContainerComponent_AliasesPlaceholder"
+          [isCssMedium]="true" [title]="toolTipAliasName" [disabled]="isDisabled" (editingComplete)="saveChanges()"
+          [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+        </text-input>
+      </div>
+      <div class="col-2 pl-2">
+        <text-input #textName [id]="'unit-name-' + unit?.unit?.id" [textInput]="unit?.nameLogic"
+          bind-placeHolder="'Specify name...'"
+          i18n-bind-placeHolder="Placeholder for name@@UnitRowContainerComponent_NamePlaceholder" [isCssMedium]="true"
+          [title]="toolTipName" (editingComplete)="saveChanges()" [maxLength]="consts.maxLengths.name + 1"
+          [disabled]="isDisabled" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+        </text-input>
+      </div>
+      <div class="col-2 pl-2">
+        <bs-combo-box #comboBoxUnitType [id]="'unit-type' + unit?.unit?.id" [fontSize]="'14px'" fontIcon="true"
+          [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%" [itemFontIcon]="true"
+          [items]="localUnitTypes" [selectedValue]="localUnitTypes?.length > 0 ? unit?.unitTypeId : undefined"
+          [textPath]="'typeName'" [keyPath]="'id'" [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.isAssociatedWithOtherUnit"
+          [cssBorderBottom]="borderBottom" (onItem)="onChangeType($event)">
+        </bs-combo-box>
+      </div>
+      <div class="col-2 pl-2">
+        <bs-combo-box #comboBoxUnitSystem [id]="'unit-system' + unit?.unit?.id" [fontSize]="'14px'" fontIcon="true"
+          [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
+          [items]="localUnitSystems" [selectedValue]="localUnitSystems?.length > 0 ? unit?.unitSystemId : undefined"
+          [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.unitSystemId === noneUnitSystemId || unit?.isAssociatedWithOtherUnit"
+          [cssBorderBottom]="borderBottom" (onItem)="onChangeSystem($event)">
+        </bs-combo-box>
+      </div>
+    </div>
+  </div>
+  <div class="col-auto pr-1 pl-0 text-right" style="width:80px; cursor: pointer;">
+    <more-menu *ngIf="!unit?.unit?.isBaseUnit" [id]="'unit-more-menu' + unit?.unit?.id" [items]="moreItems" [disabled]="isDisabled"
+      (onItem)="onMoreMenuItem($event, unit)"></more-menu>
+  </div>
+</div>
+<hcworkspace-unit-row-expanded *ngIf="unit?.isExpanded" (onFieldChanges)="saveChanges()" [unit]="unit"
+  [isDisabled]="isDisabled" [defaultConversionUnits]="defaultConversionUnits" [targetUnits]="targetUnits" [noneUnitSystemId]="noneUnitSystemId">
+</hcworkspace-unit-row-expanded>

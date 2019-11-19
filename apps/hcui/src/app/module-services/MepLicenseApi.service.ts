@@ -13,7 +13,7 @@ loaded$: Observable<boolean>;
 validAuthentication$: Observable<boolean>;
 customer$:  Observable<Customer>;
 customerSelected$: Observable<boolean>;
-featureFlagsAcquired$: Observable<boolean>;
+//featureFlagsAcquired$: Observable<boolean>;
 sessionAcquired$: Observable<boolean>; 
 licenseCheckedOut$: Observable<boolean>; 
 validationComplete$: Observable<boolean>; 
@@ -30,7 +30,7 @@ licenseLoaded$: Observable<boolean>;
     this.validAuthentication$ = authFacade.validAuthentication$;
     this.customer$ = customerFacade.customer$;
     this.customerSelected$ = customerFacade.customerSelected$;
-    this.featureFlagsAcquired$ = licenseFacade.featureFlagsAcquired$;
+    //this.featureFlagsAcquired$ = licenseFacade.featureFlagsAcquired$;
     this.sessionAcquired$ = authFacade.sessionAcquired$;
     this.licenseCheckedOut$ = licenseFacade.licenseCheckedOut$;
     this.validationComplete$= licenseFacade.validationComplete$;
@@ -57,9 +57,9 @@ licenseLoaded$: Observable<boolean>;
     this.customerFacade.loadAll();
   }
 
-  fetchFeatureFlags(){
-    this.licenseFacade.fetchFeatureFlags();
-  }
+  // fetchFeatureFlags(){
+  //   this.licenseFacade.fetchFeatureFlags();
+  // }
 
   getSession(){
     this.authFacade.getSession();

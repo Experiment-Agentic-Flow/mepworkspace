@@ -49,9 +49,17 @@ import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule } from '@hcworkspace/mepauthenticate';
 import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
+import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepLicenseApi, MeplicenseModule } from '@hcworkspace/meplicense';
 import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
+import { IpaddressModule } from '@hcworkspace/ipaddress';
+import { ipaddressConfig } from './module-configs/ipaddressConfig';
+import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
+import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
+import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
@@ -62,10 +70,16 @@ import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
+    { provide: MepFeatureApi, useExisting: MepFeatureApiService},
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
-    }
+    },
+    {
+      provide: TRANSLOCO_CONFIG,
+      useValue: defaultsTranslocoConfig as TranslocoConfig
+    },
+    translocoLoader
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),
@@ -89,7 +103,8 @@ import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
     PersistModule.forRoot(persistConfig),
     AuthenticateModule.forRoot(authConfig),
     ContentDataModule,
-    StoreModule.forRoot (reducers, {metaReducers} ),
+    IpaddressModule.forRoot(ipaddressConfig),
+    StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('customer', customerReducer, {initialState: initialStateCust}),
     EffectsModule.forFeature([CustomerEffects]),
@@ -97,11 +112,14 @@ import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
     EffectsModule.forFeature([LicenseEffects]),
     MepauthenticateModule.forRoot(mepAuthConfig),
     MeplicenseModule.forRoot(mepLicenseConfig),
+    MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
-    AppRoutingModule
+    AppRoutingModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   bootstrap: [AppComponent]
 })

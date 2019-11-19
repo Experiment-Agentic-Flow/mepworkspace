@@ -30,13 +30,15 @@
     <div class="col-1"></div>
   </div>
 
-  <div class="scroll-bar-wrap">
+  <div>
     <div #scroll class="scroll-box" tabindex="-1">
       <div class="align-items-center" *ngFor="let x of libraryTypes">
         <div class="row d-flex align-items-center ml-0 mr-0 system-table-type-row" [id]="'name + x.type'"
-          (click)="status(x)" (keyup)="onKeyUpStatus($event, x)" (keypress)="onKeyPress($event)">
+          (click)="status(x, expandCollapseIcon)" (keyup)="onKeyUpStatus($event, x, expandCollapseIcon)"
+          (keypress)="onKeyPress($event)">
           <span class="centerVertical" style="padding: 10px; float: right">
-            <i id="grid-icon-button" [ngClass]="x.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'"
+            <i #expandCollapseIcon id="grid-icon-button"
+              [ngClass]="x.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'"
               style="position: relative; font-size: 24px" tabindex="0">
             </i>
           </span>
@@ -49,8 +51,9 @@
 
         <div *ngIf="!x.status">
           <div *ngFor="let y of x.elements" class="row system-table-row" [ngClass]="{ 'focused' : y.focused }">
-            <div class="col"  id="{{x.type + y.id}}" (click)="navigateToTable(y, x.type)" (focus)="y.focused = true" (focusout)="y.focused = false" (keyup)="onTabKey($event, y, x.type)"
-              (keypress)="onKeyPress($event)" tabindex="0">
+            <div class="col" id="{{x.type + y.id}}" (click)="navigateToTable(y, x.type)" (focus)="y.focused = true"
+              (focusout)="y.focused = false" (keyup)="onTabKey($event, y, x.type)" (keypress)="onKeyPress($event)"
+              tabindex="0">
               <div class="row">
                 <div class="col-4 name" [id]="'table-name-' + x.type + y.id" style="margin-left:10px;">{{ y.name }}
                 </div>

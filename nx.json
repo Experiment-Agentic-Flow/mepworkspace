@@ -88,14 +88,20 @@
     },
     "content-data": {
       "tags": []
-    },
+    },  
     "mepauthenticate": {
-      "tags": []
-    },
+      "tags":[]
+    },    
     "canvas": {
       "tags": ["scope:shared", "type:feature"]
     },
     "meplicense": {
+      "tags": []
+    },
+    "mepfeature": {
+      "tags": []
+    },
+    "ipaddress": {
       "tags": []
     }
   }

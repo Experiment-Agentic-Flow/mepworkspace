@@ -2,7 +2,7 @@ import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Location } from '@angular/common';
 import { filter } from 'node_modules/rxjs/operators';
-import { AuthFacade } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 @Component({
   selector: 'mep-parentnav',
   templateUrl: './parentnav.component.html',
@@ -10,11 +10,11 @@ import { AuthFacade } from '@hcworkspace/persist';
 })
 export class ParentnavComponent implements OnInit {
   hideEstimates = false;
-  @Input() menuData: any[];
+  @Input() menuData$: Observable<{ text: string, link: string, dataTest: string }[]>;
   @Input() showTopNav: boolean;
   @Output() currentRouteChanged = new EventEmitter<string>();
 
-  constructor(private router: Router, 
+  constructor(private router: Router,
     private location: Location)
     {
     this.router.events
