@@ -33304,7 +33304,7 @@ var MEPCanvas = (function(self) {
 
       }
 
-      if (self.contextOpen) {
+      if (self.contextOpen && !event.e.ctrlKey) {
         self.callback({ name: self.CALLBACK.closeContextMenuCallBack, type: "notify", data: {} });
         self.contextOpen = false;
         if (self.activeSelectionGroupId) self.utils.deselectObjectsByGroup(self.activeSelectionGroupId);
