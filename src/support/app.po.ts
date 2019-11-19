@@ -34,10 +34,10 @@ export class AppPage {
   }
 
   getTabTitle() {
-    return element(by.className('tab-title dx-template-wrapper dx-item-content dx-tab-content')).element(by.tagName('span')).getText();
+    return element(by.className('tab-title')).element(by.tagName('span')).getText();
   }
 
-  getPlaceButton() {
+  getOkButton() {
     return element(by.className('ok_button'));
   }
   getCancelButton() {
@@ -48,4 +48,23 @@ export class AppPage {
     return element(by.className('no-select-text')).getText();
   }
 
+  getTexteditorInputs() {
+    return element.all(by.className('dx-texteditor-input'));
+  }
+
+  getEmptyMessages() {
+    return element.all(by.className('dx-empty-message'));
+  }
+
+  getGridContainer() {
+    return element(by.id('gridContainer'));
+  }
+
+  getNoSelectionContainer() {
+    return element(by.className('no-selection-container'));
+  }
+
+  getDatagridNodata() {
+    return element(by.className('dx-datagrid-nodata'));
+  }
 }

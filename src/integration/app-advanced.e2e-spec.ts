@@ -3,13 +3,18 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, protractor, by, element } from 'protractor';
+import { browser, protractor } from 'protractor';
 
 describe('Product Selector Advanced', async () => {
   let page: AppPage;
   let index = 0;
   const defaultTime = 1000;
-  const dxTexteditorInput = 'dx-texteditor-input';
+  const ariaExpanded = 'aria-expanded';
+  const noValvesFound = 'No valves found';
+  const noResults = 'No results';
+  const noResultStr = 'test';
+  const value = 'value';
+
 
   beforeAll(async () => {
     page = new AppPage();
@@ -22,29 +27,26 @@ describe('Product Selector Advanced', async () => {
   });
 
   it('Test if tab working', async () => {
-    const texteditorInputList = element.all(by.className(dxTexteditorInput));
-    index = await texteditorInputList.count();
+    index = await page.getTexteditorInputs().count();
     await browser.driver.sleep(defaultTime);
-    await texteditorInputList.get(0).click();
+    await page.getTexteditorInputs().get(0).click();
     await browser.driver.sleep(defaultTime);
     for (let i = 1; i < index; i++) {
       await page.sendKeyEvent(protractor.Key.TAB);
       await browser.driver.sleep(defaultTime);
-      expect(await texteditorInputList.get(i).getAttribute('aria-expanded')).toEqual('true');
+      expect(await page.getTexteditorInputs().get(i).getAttribute(ariaExpanded)).toEqual('true');
     }
   });
 
   it('Test if search display No result if try to search non-existent item', async () => {
-    const texteditorInputList = element.all(by.className(dxTexteditorInput));
-    const emptyMessageList = element.all(by.className('dx-empty-message'));
-    index = await texteditorInputList.count();
-    await texteditorInputList.get(0).sendKeys('asdfghj');
-    expect(await texteditorInputList.get(0).getAttribute('value')).toEqual('asdfghj');
-    expect(await element(by.className('dx-datagrid-nodata')).getText()).toEqual('No valves found');
+    index = await page.getTexteditorInputs().count();
+    await page.getTexteditorInputs().get(0).sendKeys(noResultStr);
+    expect(await page.getTexteditorInputs().get(0).getAttribute(value)).toEqual(noResultStr);
+    expect(await page.getDatagridNodata().getText()).toEqual(noValvesFound);
     for (let i = 1; i < index; i++) {
-      await texteditorInputList.get(i).sendKeys('asdfghj');
-      expect(await texteditorInputList.get(i).getAttribute('value')).toEqual('asdfghj');
-      expect(await emptyMessageList.get(i - 1).getText()).toEqual('No results');
+      await page.getTexteditorInputs().get(i).sendKeys(noResultStr);
+      expect(await page.getTexteditorInputs().get(i).getAttribute(value)).toEqual(noResultStr);
+      expect(await page.getEmptyMessages().get(i - 1).getText()).toEqual(noResults);
     }
   });
 });
