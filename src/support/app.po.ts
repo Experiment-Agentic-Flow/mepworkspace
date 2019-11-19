@@ -107,7 +107,7 @@ export class AppPage {
   getOkCancelButtons() {
     return element(by.tagName('app-ok-cancel-buttons'));
   }
-  getPlaceButton() {
+  getOkButton() {
     return element(by.className('ok_button'));
   }
   getCancelButton() {

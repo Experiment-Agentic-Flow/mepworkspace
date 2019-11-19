@@ -67,7 +67,7 @@ describe('Element Selector Advanced', async () => {
     await page.selectItemFromPropiesTableList(dxListItem, 1, 0);
     await browser.driver.sleep(defaultTime);
 
-    expect(await page.getPlaceButton().getAttribute(disabledAttribute)).toBe(
+    expect(await page.getOkButton().getAttribute(disabledAttribute)).toBe(
       'false'
     );
   });
@@ -91,7 +91,7 @@ describe('Element Selector Advanced', async () => {
     await page.sendKeyEvent(protractor.Key.TAB);
     await browser.driver.sleep(defaultTime);
 
-    expect(await page.getPlaceButton().getAttribute(classAttribute)).toContain(
+    expect(await page.getOkButton().getAttribute(classAttribute)).toContain(
       stateFocused
     );
   });
