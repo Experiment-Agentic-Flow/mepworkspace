@@ -3,7 +3,6 @@ import { Key } from "wijmo/wijmo"
 import { TextInputLogic } from "./textinput/TextInputLogic"
 import { BaseComboComponent } from "./combobox/BaseComboComponent"
 import { ISearchType, SuggestionSelection, SearchProvider } from "./autoComplete/SearchProviders"
-import * as $ from "jquery";
 
 // AutoCompleteComponent auto-completes a user's input for places or names, by providing suggestions for the user to choose one from.
 // A place could be the location of a project or the address of a customer's client, and it gets suggestions from provides like Google Places DB or equivalent.
@@ -18,7 +17,6 @@ import * as $ from "jquery";
     styleUrls: ['./BaseDropdown.css', './BsComboBoxComponent.css', './textinput/TextInputComponent.css']
 })
 export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {
-    // TODO: Clean up unneeded code
     @Input() searchProvider: SearchProvider;
     @Input() textInput: TextInputLogic;
     @Input() maxLength: number;
@@ -175,6 +173,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
         if (event.keyCode === Key.Enter) {
             this.enterSuggestion();
+            this.hideDropdown();
         } else if (event.keyCode !== Key.Tab && event.keyCode !== Key.Down && event.keyCode !== Key.Up) {
             // Ignore Tab since it can be fired from previous element!
             // Get and show suggestions if any
@@ -187,22 +186,25 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     onTabSelectItem(event: KeyboardEvent, item: ISearchType) {
         if (event.keyCode === Key.Space || event.keyCode === Key.Enter) {
             this.selectSuggestion(item);
-            // TODO: Refactor
-            let dropdownListElements = document.getElementsByClassName('dropdown-list show');
-            let dropdownElements = document.getElementsByClassName('dropdown show');
-            if (dropdownListElements && dropdownListElements.length > 0) {
-              let dropdownElement = dropdownElements.item(0) as HTMLElement;
-              let dropdownListElement = dropdownListElements.item(0) as HTMLElement;
-      
-              if (dropdownElement && dropdownListElement) {
-                dropdownListElement.classList.remove('show');
-                dropdownElement.classList.remove('show');
-              }
-            }
-            // TODO: This is for pressing Esc again on button after closing menu, to focus out
-            // Close dropdown
-            //$('.show').removeClass('show');
+            this.hideDropdown();
         }
+    }
+
+    private hideDropdown() {
+        let dropdownListElements = document.getElementsByClassName('dropdown-list show');
+        let dropdownElements = document.getElementsByClassName('dropdown show');
+        if (dropdownListElements && dropdownListElements.length > 0) {
+          let dropdownElement = dropdownElements.item(0) as HTMLElement;
+          let dropdownListElement = dropdownListElements.item(0) as HTMLElement;
+  
+          if (dropdownElement && dropdownListElement) {
+            dropdownListElement.classList.remove('show');
+            dropdownElement.classList.remove('show');
+          }
+        }
+        // TODO: This is for pressing Esc again on button after closing menu, to focus out
+        // Close dropdown
+        //$('.show').removeClass('show');
     }
 
     private gotSuggestions() {
