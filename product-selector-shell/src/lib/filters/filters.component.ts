@@ -51,7 +51,7 @@ export class FiltersComponent implements OnInit {
   currentDiameter: Value;
   currentManufacturers = new Array<string>();
   suggestionsList = new Array<string>();
-  searchInput;
+  searchInput: any;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -164,33 +164,6 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
-   * Groups diameters
-   * @param diameters from state
-   */
-  private groupDiameters(diameters: Array<Value>): DataSource {
-    diameters.forEach(element => {
-      if (element.value && element.value.toUpperCase().includes('DN')) {
-        element.type = 'DN';
-        element.value = element.value.replace(/[^0-9](?=[0-9])/g, '$& ');
-      } else if (element.value && element.value.includes('\'\'')) {
-        element.type = 'Inches';
-        element.value = element.value.replace('\'\'', ' in');
-      } else {
-        element.type = 'Milimeters';
-        element.value += ' mm';
-      }
-    });
-
-    return new DataSource({
-      store: new ArrayStore({
-        data: diameters,
-        key: 'value'
-      }),
-      group: [{ getter: 'type', desc: true }]
-    });
-  }
-
-  /**
    * Search event
    */
   onSearch(event: any) {
@@ -282,6 +255,33 @@ export class FiltersComponent implements OnInit {
         filterComponent.instance.open();
       }
     }
+  }
+
+  /**
+   * Groups diameters
+   * @param diameters from state
+   */
+  private groupDiameters(diameters: Array<Value>): DataSource {
+    diameters.forEach(element => {
+      if (element.value && element.value.toUpperCase().includes('DN')) {
+        element.type = 'DN';
+        element.value = element.value.replace(/[^0-9](?=[0-9])/g, '$& ');
+      } else if (element.value && element.value.includes('\'\'')) {
+        element.type = 'Inches';
+        element.value = element.value.replace('\'\'', ' in');
+      } else {
+        element.type = 'Milimeters';
+        element.value += ' mm';
+      }
+    });
+
+    return new DataSource({
+      store: new ArrayStore({
+        data: diameters,
+        key: 'value'
+      }),
+      group: [{ getter: 'type', desc: true }]
+    });
   }
 
   /**
