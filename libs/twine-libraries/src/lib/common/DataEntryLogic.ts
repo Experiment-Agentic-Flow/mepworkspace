@@ -96,7 +96,8 @@ export class DataEntryLogic {
             if (dataEntryMode === DataEntryMode.AutoComplete) {
                 valueStringOrNumber = this.getUnitNameByUnit(valueStringOrNumber as string);
             }
-            this.textInputLogic.setValueDirect(valueStringOrNumber);
+            if (valueStringOrNumber)
+                this.textInputLogic.setValueDirect(valueStringOrNumber);
         } else if (dataEntryMode === DataEntryMode.ComboBox) {
             if (value === null || value === undefined) 
                 this.comboBoxSelectedId = undefined;
@@ -234,13 +235,21 @@ export class DataEntryLogic {
     }
 
     onSuggestionEntered(acId: string) {
-        if (this.textInputLogic.hasValue) {
-            if (this.dataEntryInfo.dataType == DataType.Number) {
-                //this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.floatingPointValue);
+        if (this.dataEntryInfo.dataType == DataType.Number) {
+            if (this.textInputLogic.hasValue) {
+                //this.dataChanged(acId, this.dataEntryInfo.fieldName, this.textInputLogic.floatingPointValue);
             }
-            else {
-                //console.log("onSuggestionEntered", this.textInputLogic.value, acId)
-                //this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.value);
+        }
+        else {
+            if (this.textInputLogic.hasValue) {
+                const provider = this.autoCompleteProvider as NameSearchProvider<UnitDto>;
+                // TODO: Special logic for unit: Name and unit?
+                const found = provider.findItemByProperty(nameof<UnitDto>("unit"), this.textInputLogic.value);
+                if (found) {
+                    this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, found.getValue().unit);
+                }
+            } else {
+                this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, '');
             }
         }
     }
