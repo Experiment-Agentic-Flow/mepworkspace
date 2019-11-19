@@ -26,6 +26,7 @@ import { DataEntryMode } from "../../../common/DataEntryLogic";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
@@ -67,17 +68,20 @@ describe(ItemFormItemRowComponent.name, () => {
     const wbsTypes = [];
     const costCenters = [];
     const formulas = [];
+    const units = [];
+
     const collections: {
         wbsTypes: WbsType[];
         costCenters: CostCenter[];
         systemCostTypes: CostType[];
         formulas: {id: string, name: string}[];
-    } = {wbsTypes: wbsTypes, costCenters: costCenters, systemCostTypes: systemCostTypes, formulas: formulas};
+        units: UnitDto[];
+    } = {wbsTypes: wbsTypes, costCenters: costCenters, systemCostTypes: systemCostTypes, formulas: formulas, units: units};
     
     const itemRow = new ItemRow(item, collections, wbsTypes);
 
     item.description = descriptionText;
-    item.takeoffUnit = "each";
+    item.takeOffUnit = "each";
     item.code = "abc123";
     item.costs = {};
 

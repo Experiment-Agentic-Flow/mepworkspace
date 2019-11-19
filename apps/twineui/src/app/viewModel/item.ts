@@ -14,7 +14,7 @@ export class ItemVM {
     library: LibraryDataVM;
     code: string;
     description: string;
-    takeoffUnit: string;
+    takeOffUnit: string;
     partNumber: string;
     priceCode: string;
     note: string;
@@ -48,7 +48,7 @@ export class ItemVM {
         vm.note = dto.note;
         vm.partNumber = dto.partNumber;
         vm.priceCode = dto.priceCode;
-        vm.takeoffUnit = dto.takeoffUnit;
+        vm.takeOffUnit = dto.takeOffUnit;
 
         vm.costs = {};
         if (dto.costs) {
