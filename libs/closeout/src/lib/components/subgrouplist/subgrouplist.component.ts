@@ -63,65 +63,11 @@ isEditing(subContractorGroup: SubContractorGroup) {
 
   footerDataChange(data: SubContractorGroup) {
 
-    try {
-      this.handleDataChange(data);
-    }
-    catch(e) {
-      console.error("sub group error " + e);
-    }
+    this.aptrinsicHandleDataChange(data);
+
     this.closeoutFacade.updateSub(data);
   }
 
-  iterate(obj) {
-    if (obj) {
-      Object.keys(obj).forEach(key => {
-
-        const parse = Number(key);
-
-        if( !isNaN(parse)) {
-          this.index = parse;
-        }
-        if (typeof obj[key] === 'object') {
-          this.iterate(obj[key])
-        }
-        else {
-          this.key = key;
-          this.value = obj[key];
-        }
-      })
-    }
-  }
-
-
-  handleDataChange(data: SubContractorGroup) {
-    var ekp = diff(this.subGroupState, data);
-    this.iterate(ekp);
-    if (this.key !== "deleted") {
-      if(this.key === "tax") {
-        let changed = true;
-        if(this.subGroupState[this.index].tax === 0) {
-          changed = false;
-        }
-        this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
-      }
-      if(this.key === "overhead") {
-        let changed = true;
-        if(this.subGroupState[this.index].overhead === 0) {
-          changed = false;
-        }
-        this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
-      }
-      if(this.key === "markup") {
-        let changed = true;
-        if(this.subGroupState[this.index].markup === 0) {
-          changed = false;
-        }
-        this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
-      }
-
-    }
-
-  }
 
   acceptEdit(subContractorGroup: SubContractorGroup) {
 
@@ -182,4 +128,58 @@ isEditing(subContractorGroup: SubContractorGroup) {
 
   }
 
+
+  //  ** begin aptrinsic
+  iterate(obj) {
+    if (obj) {
+      Object.keys(obj).forEach(key => {
+
+        const parse = Number(key);
+
+        if( !isNaN(parse)) {
+          this.index = parse;
+        }
+        if (typeof obj[key] === 'object') {
+          this.iterate(obj[key])
+        }
+        else {
+          this.key = key;
+          this.value = obj[key];
+        }
+      })
+    }
+  }
+
+  aptrinsicHandleDataChange(data: SubContractorGroup) {
+    try {
+      var ekp = diff(this.subGroupState, data);
+      this.iterate(ekp);
+      if (this.key !== "deleted") {
+        if(this.key === "tax") {
+          let changed = true;
+          if(this.subGroupState[this.index].tax === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
+        }
+        if(this.key === "overhead") {
+          let changed = true;
+          if(this.subGroupState[this.index].overhead === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
+        }
+        if(this.key === "markup") {
+          let changed = true;
+          if(this.subGroupState[this.index].markup === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
+        }
+      }
+    }
+    catch(e) {
+      console.error(e);
+    }
+  }
 }

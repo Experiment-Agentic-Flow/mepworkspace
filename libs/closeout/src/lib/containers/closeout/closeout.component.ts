@@ -112,170 +112,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   }
 
   onSaveLabor(e: LaborPayloadModel) {
-    this.handleLaborChange(e);
+    this.aptrinsicHandleLaborChange(e);
     this.closeoutFacade.saveLabor(e);
-  }
-
-  iterate(obj) {
-    if (obj) {
-      Object.keys(obj).forEach(key => {
-
-        const parse = Number(key);
-
-        if( !isNaN(parse)) {
-          this.index = parse;
-        }
-        if (typeof obj[key] === 'object') {
-          this.iterate(obj[key])
-        }
-        else {
-          this.key = key;
-          this.value = obj[key];
-        }
-      })
-    }
-  }
-
-  handleLaborChange(labor: LaborPayloadModel) {
-    try {
-      this.value = null;
-      this.key = null;
-      this.index = -1;
-      // what's different
-      var ekp = diff(this.laborState, labor);
-      this.iterate(ekp);
-
-      let bothPopulated = false;
-      let tableType = "Average";
-      if (labor.rateType === LaborRateType.Crew) {
-        tableType = "Calculated";
-      }
-
-      if (this.key !== "delete" ) {
-        if (this.key === "burden") {
-          let changed = true;
-          if (labor.rateType === LaborRateType.Blended) {
-            if (this.laborState.blended.burden === 0) {
-              changed = false;
-            }
-            bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
-          }
-          else {
-            if (this.laborState.crewItemList[this.index].burden === 0) {
-              changed = false;
-            }
-            bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
-          }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeBurden, { [this.aptrinsic.TableType]: tableType, [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value, [this.aptrinsic.AreBothPopulated]:  bothPopulated  });
-        }
-
-        if (this.key === "fringe") {
-          let changed = true;
-          if (labor.rateType === LaborRateType.Blended) {
-            if (this.laborState.blended.fringe === 0) {
-              changed = false;
-            }
-            bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
-          }
-          else {
-            if (this.laborState.crewItemList[this.index].burden === 0) {
-              changed = false;
-            }
-            bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
-          }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeFringe, { [this.aptrinsic.TableType]: tableType, [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value, [this.aptrinsic.AreBothPopulated]:  bothPopulated  });
-        }
-
-        if (this.key === "description") {
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeCalcLaborName, { [this.aptrinsic.RowNum]: this.index, [this.aptrinsic.NewName]: this.value });
-        }
-      }
-
-  
-    }
-    catch(e) {
-      console.error("handle labor failure " + e);
-    }
-  }
-
-  handleExpenseChange(expense: GeneralExpensePayloadModel) {
-    try {
-      this.value = null;
-      this.key = null;
-      this.index = -1;
-      // what's different
-      var ekp = diff(this.expenseState, expense);
-      this.iterate(ekp);
-
-      if (this.key !== "delete" ) {
-        if (this.key === "tax") {
-          let changed = true;
-          if( this.expenseState.generalExpenseList[this.index].tax === 0) {
-            changed = false;
-          }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
-        }
-
-        if (this.key === "overhead") {
-          let changed = true;
-          if( this.expenseState.generalExpenseList[this.index].overhead === 0) {
-            changed = false;
-          }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
-        }
-
-        if (this.key === "markup") {
-          let changed = true;
-          if( this.expenseState.generalExpenseList[this.index].markup === 0) {
-            changed = false;
-          }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
-        }
-      }
-    }
-    catch(e) {
-      console.error("handle expense failure " + e);
-    }
-  }
-
-  handleEquipmentChange(equipment: EquipmentPayloadModel) {
-    try {
-      this.value = null;
-      this.key = null;
-      this.index = -1;
-      // what's different
-      var ekp = diff(this.equipmentState, equipment);
-      this.iterate(ekp);
-  
-      if (this.key !== "delete" ) {
-        if (this.key === "tax") {
-          let changed = true;
-          if( this.equipmentState.equipmentList[this.index].tax === 0) {
-            changed = false;
-          }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
-        }
-
-        if (this.key === "overhead") {
-          let changed = true;
-          if( this.equipmentState.equipmentList[this.index].overhead === 0) {
-            changed = false;
-          }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
-        }
-
-        if (this.key === "markup") {
-          let changed = true;
-          if( this.equipmentState.equipmentList[this.index].markup === 0) {
-            changed = false;
-          }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
-        }
-      }
-    }
-    catch(e) {
-      console.error("handle equipment failure " + e);
-    }
   }
 
 
@@ -443,6 +281,19 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   }
 
   onDataChange(e) {
+    this.aptriniscHandleDataChange(e);
+    this.closeoutFacade.saveFinalPricing(this.finalPricingPayloadModel);
+  }
+
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
+  }
+
+
+  //  ** begin aptrinsic
+  aptriniscHandleDataChange(e) {
     let changed = true;
     if (e.previousValue === 0) {
       changed = false;
@@ -462,16 +313,174 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     if (keys[0] === "footerMarkup") {
       this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Final Pricing", [this.aptrinsic.Level]: "Estimate", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.value });
     }
-
-
-    this.closeoutFacade.saveFinalPricing(this.finalPricingPayloadModel);
   }
 
-  onFocusInAction(e: any) {
-    const inputEl = e.element.querySelector(".dx-texteditor-input");
-    inputEl.selectionStart = 0;
-    inputEl.selectionEnd = inputEl.value.length;
+  handleEquipmentChange(equipment: EquipmentPayloadModel) {
+    try {
+      this.value = null;
+      this.key = null;
+      this.index = -1;
+      // what's different
+      var ekp = diff(this.equipmentState, equipment);
+      this.iterate(ekp);
+  
+      if (this.key !== "delete" ) {
+        if (this.key === "tax") {
+          let changed = true;
+          if( this.equipmentState.equipmentList[this.index].tax === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+
+        if (this.key === "overhead") {
+          let changed = true;
+          if( this.equipmentState.equipmentList[this.index].overhead === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+
+        if (this.key === "markup") {
+          let changed = true;
+          if( this.equipmentState.equipmentList[this.index].markup === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+      }
+    }
+    catch(e) {
+      console.error("handle equipment failure " + e);
+    }
   }
+
+  handleExpenseChange(expense: GeneralExpensePayloadModel) {
+    try {
+      this.value = null;
+      this.key = null;
+      this.index = -1;
+      // what's different
+      var ekp = diff(this.expenseState, expense);
+      this.iterate(ekp);
+
+      if (this.key !== "delete" ) {
+        if (this.key === "tax") {
+          let changed = true;
+          if( this.expenseState.generalExpenseList[this.index].tax === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+
+        if (this.key === "overhead") {
+          let changed = true;
+          if( this.expenseState.generalExpenseList[this.index].overhead === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+
+        if (this.key === "markup") {
+          let changed = true;
+          if( this.expenseState.generalExpenseList[this.index].markup === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+      }
+    }
+    catch(e) {
+      console.error("handle expense failure " + e);
+    }
+  }
+
+  iterate(obj) {
+    if (obj) {
+      Object.keys(obj).forEach(key => {
+
+        const parse = Number(key);
+
+        if( !isNaN(parse)) {
+          this.index = parse;
+        }
+        if (typeof obj[key] === 'object') {
+          this.iterate(obj[key])
+        }
+        else {
+          this.key = key;
+          this.value = obj[key];
+        }
+      })
+    }
+  }
+
+  aptrinsicHandleLaborChange(labor: LaborPayloadModel) {
+    try {
+      this.value = null;
+      this.key = null;
+      this.index = -1;
+      // what's different
+      var ekp = diff(this.laborState, labor);
+      this.iterate(ekp);
+
+      let bothPopulated = false;
+      let tableType = "Average";
+      if (labor.rateType === LaborRateType.Crew) {
+        tableType = "Calculated";
+      }
+
+      if (this.key !== "delete" ) {
+        if (this.key === "burden") {
+          let changed = true;
+          if (labor.rateType === LaborRateType.Blended) {
+            if (this.laborState.blended.burden === 0) {
+              changed = false;
+            }
+            bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
+          }
+          else {
+            if (this.laborState.crewItemList[this.index].burden === 0) {
+              changed = false;
+            }
+            bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeBurden, { [this.aptrinsic.TableType]: tableType, [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value, [this.aptrinsic.AreBothPopulated]:  bothPopulated  });
+        }
+
+        if (this.key === "fringe") {
+          let changed = true;
+          if (labor.rateType === LaborRateType.Blended) {
+            if (this.laborState.blended.fringe === 0) {
+              changed = false;
+            }
+            bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
+          }
+          else {
+            if (this.laborState.crewItemList[this.index].burden === 0) {
+              changed = false;
+            }
+            bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeFringe, { [this.aptrinsic.TableType]: tableType, [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value, [this.aptrinsic.AreBothPopulated]:  bothPopulated  });
+        }
+
+        if (this.key === "description") {
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeCalcLaborName, { [this.aptrinsic.RowNum]: this.index, [this.aptrinsic.NewName]: this.value });
+        }
+      }
+
+  
+    }
+    catch(e) {
+      console.error("handle labor failure " + e);
+    }
+  }
+
+
+
+
+
 
   ngOnDestroy() {
     this.alive = false;
