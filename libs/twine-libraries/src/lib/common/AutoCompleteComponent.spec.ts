@@ -8,7 +8,7 @@ import { TextInputErrorComponent } from "./textinput/TextInputErrorComponent"
 import { InputLabelComponent } from "./inputlabel/InputLabelComponent";
 import { ErrorMessagesComponent } from "./errormessages/ErrorMessagesComponent";
 import { TextInputLogic } from "./textinput/TextInputLogic";
-import { NameSearchProvider } from "./autoComplete/SearchProviders"
+import { UnitSearchProvider } from "./autoComplete/SearchProviders"
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { TestHelper } from "../../test/TestHelper"
 
@@ -28,7 +28,7 @@ describe(AutoCompleteComponent.name, () => {
       component = fixture.componentInstance;
       component.id = "ac";
 
-      const provider = new NameSearchProvider<UnitDto>();
+      const provider = new UnitSearchProvider();
       component.searchProvider = provider;
 
       const units: UnitDto[] = [];
@@ -67,7 +67,14 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   it('should have required elements', () => {
+    expect(component.textInput).toBeDefined();
+    expect(component.searchProvider).toBeDefined();
+    expect((component.searchProvider as UnitSearchProvider).hasItems).toBeTruthy();
+
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`]);
+
+    let input = helper.getById<HTMLInputElement>(`${component.id}Input`);
+    expect(input.placeholder).toBe(component.placeHolder);
   });
 });
