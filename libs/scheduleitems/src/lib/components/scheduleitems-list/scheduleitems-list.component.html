@@ -1,3 +1,65 @@
-<div [mepBusy]="showBusy$ | async" mepBusySize="large">
-  Schedule Items List placeholder
+<div class="scheduleitems-list" data-test="scheduleitems-list">
+  <div class="scheduleitems-list-grid-holder" [mepBusy]="showBusy$ | async" mepBusySize="large">
+    <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid [dataSource]="dataSource$ | async"
+      [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" keyExpr="id"
+      [columnMinWidth]="40"
+      (onEditorPreparing)="onEditorPreparing($event)"
+      >
+
+      <dxo-scrolling mode="virtual"></dxo-scrolling>
+      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+        <dxo-texts confirmDeleteMessage=""></dxo-texts>
+      </dxo-editing>
+
+      <!-- Column Definitions -->
+      <dxi-column dataField="symbol" headerCellTemplate="symbolHeader" cellTemplate="defaultCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="150">
+        <dxi-validation-rule type="required" message="{{ 'scheduleitems.symbolRequired' | transloco }}"></dxi-validation-rule>
+      </dxi-column>
+
+      <dxi-column dataField="description" headerCellTemplate="descHeader" cellTemplate="defaultCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="300">
+      </dxi-column>
+
+      <dxi-column dataField="itemType" headerCellTemplate="itemTypeHeader" cellTemplate="defaultCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="150">
+      </dxi-column>
+
+      <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="defaultCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="100">
+      </dxi-column>
+
+      <dxi-column dataField="price" datatype headerCellTemplate="priceHeader" cellTemplate="defaultCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="100">
+      </dxi-column>
+
+      <dxi-column dataField="measureType" headerCellTemplate="quantityIsHeader" cellTemplate="defaultCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'">
+      </dxi-column>
+
+      <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
+        [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="30">
+        <div *dxTemplate="let data of 'trashTemplate'">
+          <div class="grid-icons">
+            <i class="ticons ticons-trash_outline" id="delete-item-{{data.rowIndex}}"
+              title="{{ 'scheduleitems.deleteItem' | transloco }}" (click)="deleteRow(data, $event)">
+            </i>
+          </div>
+        </div>
+      </dxi-column>
+      
+      <!-- Column Header Templates -->
+      <div *dxTemplate="let cell of 'symbolHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.symbol' | transloco }}</b></div>
+      <div *dxTemplate="let cell of 'descHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.description' | transloco }}</b></div>
+      <div *dxTemplate="let cell of 'itemTypeHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.itemType' | transloco }}</b></div>
+      <div *dxTemplate="let cell of 'laborHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.labor' | transloco }}</b></div>
+      <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.price' | transloco }}</b></div>
+      <div *dxTemplate="let cell of 'quantityIsHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.quantityIs' | transloco }}</b></div>
+
+      <!-- Cell Templates -->
+      <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+        {{cell.text}}
+      </div>
+    </dx-data-grid>
+  </div>
 </div>

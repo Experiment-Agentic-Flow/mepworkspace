@@ -6,6 +6,7 @@ import { ScheduleItemsComponent } from './containers/scheduleitems/scheduleitems
 import { TranslocoModule } from '@ngneat/transloco';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ScheduleItemsListComponent } from './components/scheduleitems-list/scheduleitems-list.component';
+import { DxDataGridModule } from 'devextreme-angular';
 
 export const scheduleItemsRoutes: Route[] = [
   { path: '', component: ScheduleItemsComponent, canActivate: [MepAuthGuard] }
@@ -15,7 +16,8 @@ export const scheduleItemsRoutes: Route[] = [
   imports: [
     CommonModule,
     TranslocoModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    DxDataGridModule
   ],
   declarations: [
     ScheduleItemsComponent,

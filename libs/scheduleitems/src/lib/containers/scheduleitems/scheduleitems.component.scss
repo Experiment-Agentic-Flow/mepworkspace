@@ -1,6 +1,10 @@
-.card-body {
+.card {
   width: 1000px;
-  align-items: center;
+  max-width: 1000px;
+}
+
+.card-body {
+  padding: 24px;
 }
 
 .title {
@@ -9,8 +13,12 @@
   padding-bottom: 8px;
 }
 
-.description {
+.subtitle {
   padding-bottom: 4px;
-  margin-left: 200px;
-  margin-right: 200px;
+  margin-left: 50px;
+  margin-right: 50px;
+}
+
+.subtitles {
+  margin-bottom: 24px;
 }

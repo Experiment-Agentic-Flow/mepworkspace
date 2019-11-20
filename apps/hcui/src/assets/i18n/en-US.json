@@ -156,7 +156,14 @@
   },
   "scheduleitems": {
     "title": "Add items from schedules",
-    "description1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
-    "description2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures.\" You'll be able to assign these item types to systems for takeoff later on."
+    "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
+    "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
+    "symbol": "Symbol",
+    "description": "Description",
+    "itemType": "Item Type",
+    "labor": "Labour",
+    "price": "Price",
+    "quantityIs": "Quantity is",
+    "deleteItem": "Delete Item"
   }
 }
