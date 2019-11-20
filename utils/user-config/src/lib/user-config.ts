@@ -3,7 +3,6 @@
  */
 
 import { Injectable } from '@angular/core';
-import { pumpCategory } from 'libs/ps/util/src/lib/util-data';
 
 @Injectable()
 export class UserConfig {
