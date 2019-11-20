@@ -10,8 +10,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'sharan_venkatesh@trimble.com',
+        password: 'Welcome@789',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -28,12 +28,15 @@ exports.config = {
         
         // './src/**/CostTypesTableSpec.ts',
         //  './src/**/SystemLevelTableSpec.ts'
-        './src/**/CostLibraryCreationWizardSpec.ts',        
+        //'./src/**/CostLibraryCreationWizardSpec.ts',        
         // './src/**/CostLibrarySectionSpec.ts',
         // './src/**/WBSCreationWizardSpec.ts',
-        // './src/**/WBSLandingPageSpec.ts'
+        //'./src/**/WBSLandingPageSpec.ts',
+        //'./src/**/ItemsCostTypesSpec.ts',
+        './src/**/ItemsSettingsPanelSpec.ts'
 
-/***************** Yet To Be Converted To Mono Repo *******************/
+
+/*****************Yet To Be Converted To Mono Repo*******************/
 
         // './src/**/DashboardSpec.ts',
         // './src/**/ProjectInventorySpec.ts'
