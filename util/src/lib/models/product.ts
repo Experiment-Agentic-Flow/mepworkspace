@@ -3,6 +3,7 @@
  */
 import { Entity } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { ControlType } from './controlType';
+import { ConnectionType } from './connectionType';
 
 export interface Product extends Entity {
   manufacturerName: string;
@@ -25,7 +26,7 @@ export interface Product extends Entity {
   controlType: ControlType;
   etim: string;
   nominalVolumeFlowRate: number;
-  connectionType: string;
+  connectionType: ConnectionType;
   motorPower: number;
   dischargeHead: number;
 }
