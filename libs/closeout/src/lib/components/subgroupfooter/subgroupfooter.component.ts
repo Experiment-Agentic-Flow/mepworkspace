@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { SubContractorGroup, CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { SubContractorGroup, LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 
 @Component({
