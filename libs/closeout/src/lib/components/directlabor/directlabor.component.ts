@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 @Component({
   selector: 'mep-directlabor',
@@ -19,7 +20,7 @@ export class DirectlaborComponent implements OnInit {
     {name: 'Calculated crew rate', value: 0}
   ];
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private aptrinsicService: AptrinsicService) { }
 
   ngOnInit() {
     this.closeoutFacade.labor$.subscribe(data => {
@@ -28,10 +29,54 @@ export class DirectlaborComponent implements OnInit {
   }
 
   switchLaborRate(e) {
+    let newType = "Calculated";
+    if (e.value === 1) {
+      newType = "Average";
+    }
+
+    let oldFilledIn = false;
+    let newFilledIn = false;
+    
+    // if the new type is Calculated then the old type is average and vice-versa
+    if (newType === "Calculated") {
+      oldFilledIn = this.isBlendedFilledIn();
+      newFilledIn = this.isCalculatedFilledIn();
+    }
+    else {
+      newFilledIn = this.isBlendedFilledIn();
+      oldFilledIn = this.isCalculatedFilledIn();
+    }
+
+    this.aptrinsicService.aptrinsicTrack( this.aptrinsicService.CL_ChangeDirectLaborType, 
+      {
+         [this.aptrinsicService.NewType] : newType, 
+         [this.aptrinsicService.WasOldFilledIn]: oldFilledIn, 
+         [this.aptrinsicService.IsNewFilledIn]: newFilledIn
+      } );
     this.saveLabor.emit(this.laborModel);
   }
 
   onSaveLabor(e) {
     this.saveLabor.emit(e);
   }
+
+  isBlendedFilledIn(): boolean {
+    if (this.laborModel.blended.burden === 0 && this.laborModel.blended.cost === 0 && this.laborModel.blended.fringe === 0 && this.laborModel.blended.total === 0) {
+      return false;
+    }
+    else {
+      return true;
+    }
+  }
+
+  isCalculatedFilledIn() : boolean {
+    let filledIn = false;
+    this.laborModel.crewItemList.forEach(x => {
+      if (x.burden !== 0 || x.cost !== 0 || x.fringe !== 0 || x.quantity !== 0 || x.total !== 0) {
+        filledIn = true;
+      }
+    });
+    return filledIn;
+  }
+
 }
