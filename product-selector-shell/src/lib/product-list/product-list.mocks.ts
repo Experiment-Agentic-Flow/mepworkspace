@@ -140,7 +140,7 @@ export class ProductListMocks {
       articleNumber: '124002A12',
       trimbimUrl: undefined,
       nominalVolumeFlowRate: NaN,
-      connectionType:NaN,
+      connectionType: NaN,
       motorPower: NaN,
       dischargeHead: NaN
 
