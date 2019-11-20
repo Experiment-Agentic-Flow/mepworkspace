@@ -499,6 +499,7 @@ describe('PSShell reducer', () => {
 
     it('getSuggestions()', () => {
       const results = PsShellReducer.getSuggestions(StateMocks.storeState);
+      
       expect(results).toEqual(StateMocks.storeState.Filters.suggestions);
     });
     it('getProducts()', () => {

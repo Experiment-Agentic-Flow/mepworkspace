@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ControlType, Product } from '@contentselectorworkspacenew/ps/util';
+import { ControlType, Product, ConnectionType } from '@contentselectorworkspacenew/ps/util';
 
 export class StateMocks {
   static get product() {
@@ -32,7 +32,7 @@ export class StateMocks {
       articleNumber: '124002A12',
       trimbimUrl: undefined,
       nominalVolumeFlowRate: 0,
-      connectionType: 'Flange',
+      connectionType: ConnectionType.Flange,
       motorPower: 1.1,
       dischargeHead: 150
     };
