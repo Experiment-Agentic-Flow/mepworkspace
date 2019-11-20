@@ -9,8 +9,8 @@ import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../application-services/state.service';
-import { of, BehaviorSubject, ReplaySubject } from 'rxjs';
-import { hot } from 'jasmine-marbles';
+import { of, ReplaySubject } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('DrawingListComponent', () => {
 
@@ -63,7 +63,7 @@ describe('DrawingListComponent', () => {
         };
 
         TestBed.configureTestingModule({
-            imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule],
+            imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule, TranslocoTestingModule],
             declarations: [
                 DrawingListComponent,
                 DrawingListItemStubDirective,

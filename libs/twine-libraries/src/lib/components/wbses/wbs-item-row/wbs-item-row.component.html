@@ -34,7 +34,7 @@
             [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true"
             [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [title]="this.wbs.code" [isCssNoBorder]="true"
             [escapeKeyReverts]="true" (focus)="onFocus()" [restoreFocusOnError]="false" [inheritBackground]="true"
-            data-role="tagsinput">
+            data-role="tagsinput" [simulateNextInputControlOnEnter]="false">
           </text-input>
         </div>
       </div>
@@ -46,7 +46,7 @@
             [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true"
             [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [title]="this.wbs.name" [isCssNoBorder]="true"
             [escapeKeyReverts]="true" (focus)="onFocus()" [restoreFocusOnError]="false" [inheritBackground]="true"
-            data-role="tagsinput">
+            data-role="tagsinput" [simulateNextInputControlOnEnter]="false">
           </text-input>
         </div>
       </div>
@@ -64,7 +64,7 @@
   <div class="col-auto wbs-row-level-button pl-2" style="width: 85px;">
     <div class="row align-items-center" [ngClass]="wbs?.isNewParentWbs ? 'disableAddLevel':'enableAddLevel'"
       *ngIf="wbs?.levelNo < wbsHierarchies?.length" (keyup)="onTabAddChildLevel($event)" (click)="addChildLevels()"
-      tabindex="0" id="wbs-child-level-add">
+      [tabindex]="showSettingsPanel ? '-1' : '0'" id="wbs-child-level-add" >
       <div class="col-auto" style="padding-top:6px;">
         <i class="ticons ticons-add_circle"></i>
       </div>
@@ -75,7 +75,7 @@
     </div>
   </div>
   <div class="col-auto pl-2">
-    <more-menu id="Wbs-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)" [disabled]="showSettingsPanel"></more-menu>
+    <more-menu id="Wbs-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)" [disabled]="isDisabled || showSettingsPanel"></more-menu>
   </div>
 </div>
 

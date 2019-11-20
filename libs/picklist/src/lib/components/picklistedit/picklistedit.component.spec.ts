@@ -3,6 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklisteditComponent } from './picklistsedit.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { PickListSetupViewModel } from '@hcworkspace/persist';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('PicklisteditComponent', () => {
   let component: PicklisteditComponent;
@@ -10,7 +11,7 @@ describe('PicklisteditComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule],
+      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
       declarations: [ PicklisteditComponent ]
     })
     .compileComponents();

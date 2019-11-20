@@ -40,7 +40,7 @@ contentTemplate="applyDiscountTemplate"
     </dx-validation-group>
     </div>
     <div class="mt-auto p-2 bd-highlight">
-      <button class="btn btn-secondary" id="btnCancelDiscount" data-test="cancel-apply-discount" (click)="cancelDialog($event)">{{ ts('cancel') }}</button>&nbsp;
+      <button class="btn btn-secondary" id="btnCancelDiscount" data-test="cancel-apply-discount" (click)="cancelDialog($event)">{{ 'cancel' | transloco }}</button>&nbsp;
       <button class="btn btn-secondary" id="btnApplyDiscount" data-test="change-multiplier" (click)="applyDiscount($event)">{{ ts('changeMultiplier') }}</button>
     </div>
   </div>
