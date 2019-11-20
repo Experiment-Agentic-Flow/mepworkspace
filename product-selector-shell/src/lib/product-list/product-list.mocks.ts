@@ -3,7 +3,7 @@
  */
 
 import { Product } from 'libs/ps/util/src/lib/models/product';
-import { ControlType } from '@contentselectorworkspacenew/ps/util';
+import { ControlType, ConnectionType } from '@contentselectorworkspacenew/ps/util';
 
 export class ProductListMocks {
   static get componentResults() {
@@ -123,6 +123,8 @@ export class ProductListMocks {
       name: '',
       diameter1Description: '12',
       diameter1: 12,
+      diameter2Description: '-',
+      diameter2: NaN,
       valveAngle: NaN,
       portToPortLength: NaN,
       type: 'Pressure regulator, Inside thread 20-80 kPa',
@@ -136,7 +138,12 @@ export class ProductListMocks {
       maximumMediumTemperature: NaN,
       gtin: '4021343326127',
       articleNumber: '124002A12',
-      trimbimUrl: undefined
+      trimbimUrl: undefined,
+      nominalVolumeFlowRate: NaN,
+      connectionType:NaN,
+      motorPower: NaN,
+      dischargeHead: NaN
+
     });
   }
 
@@ -246,6 +253,8 @@ export class ProductListMocks {
         name: '',
         diameter1Description: '3/4\'\'',
         diameter1: 26.9,
+        diameter2Description: '-',
+        diameter2: NaN,
         valveAngle: 45,
         type: 'Thermostatic regulating valve',
         etim: 'EC011490',
@@ -261,7 +270,11 @@ export class ProductListMocks {
         gtin: '7318793784001',
         articleNumber: '52 720-820',
         trimbimUrl:
-          'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim'
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
+        nominalVolumeFlowRate: NaN,
+        connectionType: NaN,
+        motorPower: NaN,
+        dischargeHead: NaN
       },
       {
         category: 'BALANCINGVALVE',
@@ -272,6 +285,8 @@ export class ProductListMocks {
         name: '',
         diameter1Description: '1 1/2\'\'',
         diameter1: 48.3,
+        diameter2Description: '-',
+        diameter2: NaN,
         valveAngle: NaN,
         type: 'Pressure regulator, Inside thread 20-80 kPa',
         etim: 'EC01190',
@@ -286,7 +301,11 @@ export class ProductListMocks {
         gtin: '7318793623904',
         articleNumber: '52 265-040',
         trimbimUrl:
-          'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim'
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim',
+        nominalVolumeFlowRate: NaN,
+        connectionType: NaN,
+        motorPower: NaN,
+        dischargeHead: NaN
       }
     );
   }
