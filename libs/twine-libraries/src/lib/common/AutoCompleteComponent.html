@@ -1,32 +1,24 @@
-<div class="dropdown" [style.backgroundColor]="backgroundColor">
-    <!-- Requires data-toggle besides 4 dropdown classes -->
-    <button id="{{id}}Button" class="dropdown-toggle bs-combo" data-toggle="dropdown"
-        [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
-        [style.width]="width" [style.height]="height" [style.background-color]="backgroundColor" [style.color]="color" [disabled]="disabled">
-        <text-input [id]="id" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight"
+<input-label *ngIf="includeMagicLabel" [inputId]="id" [hasValue]="textInput.hasValue" [label]="label" [isCssMedium]="overrideCss" [alwaysShowLabel]="alwaysShowLabel"></input-label>
+<div id="{{id}}Bar" class="dropdown"
+    [ngClass]="[overrideCss?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-flat-border']"
+    [style.width]="width" [style.height]="height" [style.backgroundColor]="backgroundColor" [style.color]="color">
+    <!-- data-toggle is required -->
+    <div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']" attr.data-toggle="{{disabled? '' : 'dropdown'}}">
+        <text-input id="{{id}}Input" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight"
             [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder" [title]="title" 
             [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon" [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize"
             [includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel"
-            (rightIconClick)="onRightIcon()" (keyup)="onKeyUp($event)">
+            (rightIconClick)="onRightIconClick()" (keyup)="onKeyUp($event)">
         </text-input>
-    </button>
+    </div>
+    
     <ul id="{{id}}DropDown" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
         [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
-        <li *ngFor="let suggestion of suggestions" class="dropdown-Row" tabindex="-1">
-            <a class="dropdown-item useEllipses centerVertical" style="height: 100% !important"
-                href="javascript:void(0)" tabindex="-1" [title]="suggestion.toString()"
-                [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize"
-                (click)="selectSuggestion(suggestion)" (keyup)="onTabSelectItem($event, suggestion)">
-                {{suggestion.toString()}}
-            </a>
+        <li *ngFor="let suggestion of suggestions" tabindex="0"
+            class="dropdown-item dropdown-Row useEllipses" style="height: 100% !important; color: #363545;"
+            [title]="suggestion.toString()" [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize"
+            (click)="selectSuggestion(suggestion)" (keyup)="onTabSelectItem($event, suggestion)">
+                <span [style.font-weight]="suggestion.fontWeight">{{suggestion.toString()}}</span>
         </li>
     </ul>
-    <!-- TODO: Delete when done 
-        Component sets width. Default hidden to avoid popping up on other auto-completes 
-    <div id="{{id}}DropDown" class="dropdown-list" [hidden]="!visible || textInput.hasError">
-        <div *ngFor="let suggestion of suggestions" (click)="selectSuggestion(suggestion)" (mouseenter)="onRowEnter(suggestion)" (mouseleave)="onRowLeave(suggestion)"
-             [ngClass]="(overrideCss)?'dropdown-row-medium':'dropdown-row'" [style.background-color]="rowBgColor(suggestion)" [title]="suggestion.toString()">
-            {{suggestion.toString()}}
-        </div>
-    </div>-->
 </div>
