@@ -139,6 +139,9 @@ export class DataGridComponent implements OnInit {
         this.contentDataFacade.cancelLoadItemDetails();
         this.contentDataService.showDetailsSpinner(false);
 
+        //disable use selected item button
+        this.contentDataFacade.clearSelectedId();
+
         //skip and take handle the number of items per page
         let skip = this.pageSize*event.value;
         const take = this.pageSize;
