@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { of } from 'rxjs';
+import { Component, Input } from '@angular/core';
+import { of, Observable } from 'rxjs';
+import { NavigationService } from '../services/navigation.service';
 
 @Component({
   selector: 'mep-estimate-setup',
@@ -7,12 +8,10 @@ import { of } from 'rxjs';
   styleUrls: ['./estimate-setup.component.scss']
 })
 export class EstimateSetupComponent {
-    //this will be overwritten when navigation is completed for estimate setup
-    menuEstimateSetupData$ = of([
-      {text:"Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link'  },
-      {text:"Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' }, 
-      { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
-    ]);
-  constructor() {
+  menuEstimateSetupDataItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
+   
+  constructor(public navigationService: NavigationService) {
+    this.menuEstimateSetupDataItems$ = navigationService.menuEstimateSetupItems$;
   }
+
 }
