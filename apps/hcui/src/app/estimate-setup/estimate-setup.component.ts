@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 })
 export class EstimateSetupComponent {
     //this will be overwritten when navigation is completed for estimate setup
-    menuEstimateSetupData$ = of([{text:"Drawings"},{text:"Schedule items"}, { text: "Systems", link: '/picklist', dataTest: 'systems-link' }])
+    menuEstimateSetupData$ = of([{text:"Drawings", link: 'estimate-setup/drawings'},{text:"Schedule items"}, { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }])
   constructor() {
   }
 }
