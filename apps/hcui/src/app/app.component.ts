@@ -78,7 +78,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onCurrentRouteChanged(route) {
     this.hideMenu = !(route === '/takeoff' || route === '/ticksheet');
-    this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' || route.startsWith('/closeout') || route === '/estimate-setup');
+    this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' || route.startsWith('/closeout') || route.startsWith('/estimate-setup'));
   }
 
   @HostListener("document:click", ["$event"])

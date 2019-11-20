@@ -40,7 +40,19 @@ const appRoutes: Routes = [
 
     { path: 'estimates', children: [...estimatesRoutes] },
 
-    { path: 'estimate-setup', component: EstimateSetupComponent, canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
+    { path: 'estimate-setup', component: EstimateSetupComponent,
+        children:[
+            {
+                path: 'systems', children: [...picklistRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
+                resolve: {
+                    systemsetupestimate: SystemsetupestimateResolveService,
+                    systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
+                },
+                data: { context: 'TENANT' }
+            },
+            { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard], resolve: [DrawingsResolverService] },
+
+        ], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
 
     { path: 'scheduleitems', children: [...scheduleItemsRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
 
