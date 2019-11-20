@@ -3,7 +3,7 @@
  */
 
 import { Product } from 'libs/ps/util/src/lib/models/product';
-import { ControlType } from '@contentselectorworkspacenew/ps/util';
+import { ControlType, ConnectionType } from '@contentselectorworkspacenew/ps/util';
 
 export class ProductListMocks {
   static get componentResults() {
@@ -140,7 +140,7 @@ export class ProductListMocks {
       articleNumber: '124002A12',
       trimbimUrl: undefined,
       nominalVolumeFlowRate: NaN,
-      connectionType: '-',
+      connectionType:NaN,
       motorPower: NaN,
       dischargeHead: NaN
 
@@ -272,7 +272,7 @@ export class ProductListMocks {
         trimbimUrl:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
         nominalVolumeFlowRate: NaN,
-        connectionType: '-',
+        connectionType: NaN,
         motorPower: NaN,
         dischargeHead: NaN
       },
@@ -303,7 +303,7 @@ export class ProductListMocks {
         trimbimUrl:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim',
         nominalVolumeFlowRate: NaN,
-        connectionType: '-',
+        connectionType: NaN,
         motorPower: NaN,
         dischargeHead: NaN
       }

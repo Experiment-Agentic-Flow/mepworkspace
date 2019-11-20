@@ -130,7 +130,7 @@ export class ProductListHelper {
             element, util.readNominalVolumeFlowRate, EType.Number),
         connectionType:
           dataService.getJsonProperty(
-            element, util.readConnectionType, EType.String),
+            element, util.readConnectionType, EType.Number),
         motorPower:
           dataService.getJsonProperty(
             element, util.readMotorPower, EType.Number
