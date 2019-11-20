@@ -10,7 +10,8 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 import {
   pumpCategory,
   Product,
-  ControlType
+  ControlType,
+  ConnectionType
 } from '@contentselectorworkspacenew/ps/util';
 
 // import { Matrix4, Vector3 } from 'three';
@@ -25,6 +26,7 @@ export class ProductDetailsComponent implements OnInit {
   entity: Product;
   isPumpSelector = false;
   controlTypeEnum: typeof ControlType = ControlType;
+  connectionTypeEnum: typeof ConnectionType = ConnectionType;
 
   ngOnInit(): void {
     this.isPumpSelector = UserConfig.category === pumpCategory;
@@ -58,5 +60,12 @@ export class ProductDetailsComponent implements OnInit {
    */
   getControlType(controlType: ControlType): string {
     return this.controlTypeEnum[controlType];
+  }
+
+  /**
+   * Get Connection Type
+   */
+  getConnectionType(connectionType: ConnectionType): string {
+    return this.connectionTypeEnum[connectionType];
   }
 }
