@@ -41,7 +41,7 @@
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/mepfeature": ["libs/mepfeature/src/index.ts"],
       "@hcworkspace/ipaddress": ["libs/ipaddress/src/index.ts"],
-      "@hcworkspace/estimate-setup": ["libs/estimate-setup/src/index.ts"]
+      "@hcworkspace/scheduleitems": ["libs/scheduleitems/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
