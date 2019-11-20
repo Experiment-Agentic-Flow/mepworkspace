@@ -15,14 +15,6 @@ import {
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import * as util from '@contentselectorworkspacenew/ps/util';
-
-import {
-  readD1Description,
-  readD1,
-  pumpCategory,
-  keyCodes
-} from '@contentselectorworkspacenew/ps/util';
-
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
@@ -34,11 +26,6 @@ import { debounceTime } from 'rxjs/operators';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  constructor(
-    private readonly filtersStore: Store<fromPSState.FiltersState>,
-    private readonly filterService: FiltersService
-  ) { }
-
   isPumpSelector = false;
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
@@ -51,15 +38,27 @@ export class FiltersComponent implements OnInit {
   currentDiameter: Value;
   currentManufacturers = new Array<string>();
   suggestionsList = new Array<string>();
-  searchInput;
+  searchInput: any;
+  searchButton: any;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
   searchTimeoutOption = 200;
   minSearchLengthOption = 0;
 
+  constructor(
+    private readonly filtersStore: Store<fromPSState.FiltersState>,
+    private readonly filterService: FiltersService
+  ) {
+    this.searchButton = {
+      icon: 'search',
+      disabled: true,
+      stylingMode: 'text'
+    };
+  }
+
   ngOnInit() {
-    this.isPumpSelector = UserConfig.category === pumpCategory;
+    this.isPumpSelector = UserConfig.category === util.pumpCategory;
     this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
 
     this.filtersStore
@@ -82,8 +81,8 @@ export class FiltersComponent implements OnInit {
       }
 
       data.forEach(diam => {
-        const d1SortingValue = diam[readD1];
-        const d1Value = diam[readD1Description];
+        const d1SortingValue = diam[util.readD1];
+        const d1Value = diam[util.readD1Description];
 
         if (d1SortingValue && d1Value) {
           const value = {
@@ -144,7 +143,8 @@ export class FiltersComponent implements OnInit {
     if (event.previousValue === undefined && event.value === null) {
       return;
     }
-    if (!!event.previousValue &&
+    if (
+      !!event.previousValue &&
       !!event.value &&
       event.value.value === event.previousValue.value
     ) {
@@ -161,30 +161,6 @@ export class FiltersComponent implements OnInit {
         newDiameter
       })
     );
-  }
-
-  /**
-   * Groups diameters
-   * @param diameters from state
-   */
-  private groupDiameters(diameters: Array<Value>): DataSource {
-    diameters.forEach(element => {
-      if (element.value && element.value.toUpperCase().includes('DN')) {
-        element.type = 'DN';
-      } else if (element.value && element.value.includes('\'\'')) {
-        element.type = 'Inches';
-      } else {
-        element.type = 'Milimeters';
-      }
-    });
-
-    return new DataSource({
-      store: new ArrayStore({
-        data: diameters,
-        key: 'value'
-      }),
-      group: [{ getter: 'type', desc: true }]
-    });
   }
 
   /**
@@ -271,6 +247,44 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
+   * Opens list
+   */
+  openList(event: any, filterComponent: any) {
+    if (event.event.keyCode === util.keyCodes.Tab) {
+      if (!filterComponent.opened) {
+        filterComponent.instance.open();
+      }
+    }
+  }
+
+  /**
+   * Groups diameters
+   * @param diameters from state
+   */
+  private groupDiameters(diameters: Array<Value>): DataSource {
+    diameters.forEach(element => {
+      if (element.value && element.value.toUpperCase().includes('DN')) {
+        element.type = 'DN';
+        element.value = element.value.replace(/[^0-9](?=[0-9])/g, '$& ');
+      } else if (element.value && element.value.includes('\'\'')) {
+        element.type = 'Inches';
+        element.value = element.value.replace('\'\'', ' in');
+      } else {
+        element.type = 'Milimeters';
+        element.value += ' mm';
+      }
+    });
+
+    return new DataSource({
+      store: new ArrayStore({
+        data: diameters,
+        key: 'value'
+      }),
+      group: [{ getter: 'type', desc: true }]
+    });
+  }
+
+  /**
    * Remove all margins from dropdown
    */
   private removeMarginDropdown(
@@ -293,17 +307,6 @@ export class FiltersComponent implements OnInit {
     if (currentEvent) {
       currentEvent.add(util.redMarginDropdown);
       dropdownContent.add(util.redMarginDropdown, util.noTopMarginDropdown);
-    }
-  }
-
-  /**
-   * Opens list
-   */
-  openList(event: any, filterComponent: any) {
-    if (event.event.keyCode === keyCodes.Tab) {
-      if (!filterComponent.opened) {
-        filterComponent.instance.open();
-      }
     }
   }
 }
