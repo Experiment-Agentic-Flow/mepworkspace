@@ -62,15 +62,15 @@ describe('WbsItemsFacade', () => {
         ],
         providers: [
           WbsItemsFacade,
-          { provide: TwinePersistConfigService, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
+          { provide: TwinePersistConfigService, useValue: { wbsURI: 'http://localhost:60888/workbreakdowns' } }
         ]
       })
-      class CustomFeatureModule {}
+      class CustomFeatureModule { }
 
       @NgModule({
         imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
-      class RootModule {}
+      class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
