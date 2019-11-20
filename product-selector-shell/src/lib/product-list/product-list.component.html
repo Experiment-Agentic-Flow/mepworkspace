@@ -36,9 +36,9 @@
         <td>{{ isPumpSelector ? 'Type' : 'Category' }}</td>
         <td>
           {{
-            isPumpSelector
-              ? product.data.type
-              : (product.data.category | productproperty | translate)
+            (isPumpSelector ? product.data.type : product.data.category)
+              | productproperty
+              | translate
           }}
         </td>
       </tr>
