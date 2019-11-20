@@ -8,7 +8,7 @@ import { IssueOverviewComponent } from './../issue-overview/issue-overview.compo
 import { FooterComponent } from './../footer/footer.component';
 import { HeaderComponent } from './../header/header.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule, DevExtremeModule } from 'devextreme-angular';
 import { TranslateModule, TranslateLoader, TranslateFakeLoader, TranslateService } from '@ngx-translate/core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { IssueController } from '../../controllers/issue-controller';
@@ -28,7 +28,7 @@ describe('IssueUiComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ IssueUiComponent, HeaderComponent, FooterComponent, IssueOverviewComponent],
-      imports: [ DxButtonModule, DxDataGridModule,
+      imports: [ DevExtremeModule,
         TranslateModule.forRoot({
           loader: { provide: TranslateLoader, useClass: TranslateFakeLoader }
         })],
