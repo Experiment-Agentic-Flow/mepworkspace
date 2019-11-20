@@ -53,6 +53,7 @@ export class SearchButtonsComponent implements OnInit {
 
   resetData() {
     this.facade.clearContentData();
+    this.facade.cancelLoadItemDetails();
     this.facade.cancelLoadPaging();
     this.contentDataService.setSearchItemStatus(false);
     this.contentDataService.setIsSearchingStatus(false);

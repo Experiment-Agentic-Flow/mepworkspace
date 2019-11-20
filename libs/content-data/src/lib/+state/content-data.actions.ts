@@ -16,7 +16,8 @@ export enum ContentDataActionTypes {
   ItemDetailsLoaded = '[ContentData] Item Details Loaded',
   LoadDataSourceItems = '[ContentData] Load Data Source Items',
   DataSourceItemsLoaded = '[ContentData] Data Source Items Loaded',
-  CancelLoadPaging = '[ContentData] Cancel Load Paging'
+  CancelLoadPaging = '[ContentData] Cancel Load Paging',
+  CancelLoadItemDetails = '[ContentData] Cancel Load ItemDetails'
 }
 
 export class LoadContentData implements Action {
@@ -79,6 +80,11 @@ export class CancelLoadPaging implements Action {
   constructor() {}
 }
 
+export class CancelLoadItemDetails implements Action {
+  readonly type = ContentDataActionTypes.CancelLoadItemDetails;
+  constructor() {}
+}
+
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
@@ -91,7 +97,8 @@ export type ContentDataAction =
   | ItemDetailsLoaded
   | LoadDataSourceItems
   | DataSourceItemsLoaded
-  | CancelLoadPaging;
+  | CancelLoadPaging
+  | CancelLoadItemDetails;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -105,5 +112,6 @@ export const fromContentDataActions = {
   ItemDetailsLoaded,
   LoadDataSourceItems,
   DataSourceItemsLoaded,
-  CancelLoadPaging
+  CancelLoadPaging,
+  CancelLoadItemDetails
 };
