@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { DrawingsFacade } from "@hcworkspace/drawings";
-import { Observable, combineLatest, Subscription } from "rxjs";
+import { Observable, combineLatest, Subscription, of } from "rxjs";
 import { map } from "rxjs/operators";
 import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { TranslocoService } from "@ngneat/transloco";
@@ -9,6 +9,7 @@ import { TranslocoService } from "@ngneat/transloco";
 export class NavigationService {
   private translationSubscription: Subscription = Subscription.EMPTY;
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
+  menuEstimateSetupItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
 
   constructor(private estimateFacade: EstimatesFacade, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private translocoService: TranslocoService) {
     let menu;
@@ -57,6 +58,12 @@ export class NavigationService {
             }
           }
         }));
+
+        this.menuEstimateSetupItems$ = of([
+          {text:"Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link'  },
+          {text:"Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' }, 
+          { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
+        ]);
   }
 
   unsubscribe() {
