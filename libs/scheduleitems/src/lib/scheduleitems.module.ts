@@ -5,6 +5,7 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { ScheduleItemsComponent } from './containers/scheduleitems/scheduleitems.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { ScheduleItemsListComponent } from './components/scheduleitems-list/scheduleitems-list.component';
 
 export const scheduleItemsRoutes: Route[] = [
   { path: '', component: ScheduleItemsComponent, canActivate: [MepAuthGuard] }
@@ -17,7 +18,8 @@ export const scheduleItemsRoutes: Route[] = [
     UtilsCommonModule
   ],
   declarations: [
-    ScheduleItemsComponent
+    ScheduleItemsComponent,
+    ScheduleItemsListComponent
   ]  
 })
 export class ScheduleItemsModule {

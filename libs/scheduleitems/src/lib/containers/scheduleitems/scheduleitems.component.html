@@ -1,1 +1,21 @@
-<p>scheduleitems placeholder</p>
+<div class="scheduleitems-container">
+  <div class="card">
+    <div class="card-body">
+      <div class="row">
+        <div class="col text-center title">
+          {{ 'scheduleitems.title' | transloco }}
+        </div>
+      </div>
+      <div class="row">
+        <div class="row">
+          <div class="col text-center description">{{ 'scheduleitems.description1' | transloco }}</div>
+        </div>
+        <div class="row">
+          <div class="col text-center description">{{ 'scheduleitems.description2' | transloco }}</div>
+        </div>
+      </div>
+    </div>
+
+    <mep-scheduleitems-list></mep-scheduleitems-list>
+  </div>
+</div>
