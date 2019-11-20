@@ -20,7 +20,8 @@ export class ProductListHelper {
   static parseEntities(
     data: any,
     manufacturersList: Array<Manufacturer>,
-    dataService: DataAccessMsdsService
+    dataService: DataAccessMsdsService,
+    isPumpSelector: boolean
   ): Array<Product> {
     const entities: Array<Product> = new Array<Product>();
 
@@ -121,13 +122,21 @@ export class ProductListHelper {
       entities.push(entity);
     });
 
-    return this.sortEntities(entities);
+    return this.sortEntities(entities, isPumpSelector);
   }
 
   /**
    * Sort entities by manufacturer and category
    */
-  private static sortEntities(entities: Array<Product>) {
+  private static sortEntities(
+    entities: Array<Product>,
+    isPumpSelector: boolean
+  ) {
+    if (isPumpSelector) {
+      return Query(entities)
+        .sortBy(nameof<Product>(p => p.specification))
+        .toArray();
+    }
     return Query(entities)
       .sortBy(nameof<Product>(p => p.manufacturerName))
       .thenBy(nameof<Product>(p => p.category))
