@@ -13,6 +13,7 @@ import {
   CustomerSelected,
   SelectCurrentCustomer,
   SaveCustomerRegion,
+  LoadCustomerRegion,
 
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
@@ -54,19 +55,18 @@ export class CustomerEffects {
     ))
   );
 
-  
-  /*
-   //TODO
-  @Effect({ dispatch: false })
-  customerRegion$ = this.actions$
-    .pipe ( 
-      ofType(CustomerActionTypes.SaveCustomerRegion), 
-      map((action: SaveCustomerRegion) => action.payload),
-      switchMap(payload => {
-        this.companySettingsService.addCustomerRegion(payload);     
-      })
-    )
-  */
+  @Effect()
+  loadRegion$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomerRegion, {
+    run: (action: LoadCustomerRegion, state: CustomerState) => {
+      return this.restlicenseService.getCustomerRegion().pipe(map(region => {
+        return new SaveCustomerRegion(region);
+      }));
+    },
+    onError: (action: LoadCustomerRegion, error) => {
+      console.error('Error', error);
+      return new CustomerLoadError(error);
+    }
+  });
 
   constructor(
     private actions$: Actions,
