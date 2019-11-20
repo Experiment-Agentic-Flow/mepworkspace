@@ -174,15 +174,18 @@ describe('ManageDrawingComponent', () => {
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
-      const event = {
-          data: { id: 'id-2', name: 'edited-name', code: 'code' },
-      }
+      const eventData = {
+          isValid: false,
+          key: 'id-2',
+          newData: { name: 'edited-name' },
+          oldData: { name: 'name-2', code: 'code' },
+      };
   
       // Act
-      const result = subject.validateUniqueRow(event);
+      subject.onRowValidating(eventData);
   
       // Assert
-      expect(result).toEqual(true);
+      expect(eventData.isValid).toEqual(true);
     });
   
     it('should fail row validation when editing a row that is no longer unique after editing the name including whitespaces', async () => {
@@ -199,15 +202,18 @@ describe('ManageDrawingComponent', () => {
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
-      const event = {
-        data: { id: 'id-2', name: ' name-1 ', code: 'code' },
+      const eventData = {
+        isValid: true,
+        key: 'id-2',
+        newData: { name: ' name-1 ' },
+        oldData: { name: 'name-1', code: 'code' },
       }
   
       // Act
-      const result = subject.validateUniqueRow(event);
+      subject.onRowValidating(eventData);
   
       // Assert
-      expect(result).toEqual(false);
+      expect(eventData.isValid).toEqual(false);
     });
 
     it('should fail row validation when editing a row that is no longer unique after editing the code including whitespaces', async () => {
@@ -224,15 +230,18 @@ describe('ManageDrawingComponent', () => {
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
-      const event = {
-        data: { id: 'id-2', name: 'name-X', code: ' code-1 ' },
+      const eventData = {
+        isValid: true,
+        key: 'id-2',
+        newData: { code: ' code-1 ' },
+        oldData: { name: 'name-X', code: 'code-1' },
       }
   
       // Act
-      const result = subject.validateUniqueRow(event);
+      subject.onRowValidating(eventData);
   
       // Assert
-      expect(result).toEqual(false);
+      expect(eventData.isValid).toEqual(false);
     });
   });
   

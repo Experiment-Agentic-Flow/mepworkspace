@@ -51,10 +51,20 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  validateUniqueRow = (e: { data: { code: string, id: string, name: string } }) => {
+  onRowValidating(e) {
     
-    const isUnique = this.localPhysicalDrawings$.value.filter(d => (d.id != e.data.id) && d.name === e.data.name.trim() && d.code === e.data.code.trim()).length === 0;
-    return isUnique
+    e.isValid = true;
+    e.errorText = "";
+
+    const matched = this.localPhysicalDrawings$.value.filter(d => d.id != e.key
+                      && d.name === (e.newData.name || e.oldData.name).trim() 
+                      && d.code === (e.newData.code || e.oldData.code).trim()
+                    );
+
+    if(matched.length > 0) {
+      e.isValid = false;
+      e.errorText = "This drawing Name & Code have already been used";
+    }
   }
 
   ngOnInit(): void {
