@@ -1,11 +1,11 @@
 .drawings-list {
-  padding: 12px 24px 24px 24px;
+  padding: 24px;
   background-color: #f9f9fb;
   border: 1px solid #dedee0;
 }
 
 #physicalDrawingsGrid {
-  height: 158px;
+  height: 250px;
   width: 100%;
 }
 
@@ -17,6 +17,11 @@
 
   & .dx-button {
     width: 172px;
+  }
+
+  & #cancelButton {
+    margin-left: 262px;
+    margin-right: 16px;
   }
 }
 
@@ -67,4 +72,26 @@
   & div.dx-datagrid-text-content {
     height: 32px;
   }
+}
+
+::ng-deep .dx-popup-title.dx-toolbar {
+  padding: 0px 20px;
+}
+
+::ng-deep .dx-popup-content {
+  padding: 10px 24px 0px 24px;
+}
+
+::ng-deep .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title .dx-toolbar-before {
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+}
+
+::ng-deep .dx-popup-normal {
+  padding: 24px 0;
+}
+
+::ng-deep #physicalDrawingsGrid .dx-datagrid-rowsview .dx-row > td {
+  white-space: pre;
 }

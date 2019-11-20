@@ -105,9 +105,7 @@ describe('IndirectlaborComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
  xit('should populate the datasource for indirect labor grid on init', () => {
-
     const closeoutFacade = TestBed.get(CloseoutFacade);
     const indirectLaborCrewItemListVar = [{ id: 'indirectLaborCrewItemList 1' }];
     const indirectLabor = { id: 'indirectLaborCrewItemListVar 1', indirectLaborCrewItemList: indirectLaborCrewItemListVar };
@@ -123,13 +121,11 @@ describe('IndirectlaborComponent', () => {
   it('should call deleteRow when deleteRow is clicked', () => {
     const subject: IndirectlaborComponent = TestBed.get(IndirectlaborComponent);
     const spy = spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
-    const data = { row: { rowIndex: 1 } };
+    const data = { row: { rowIndex: 1, key: 'id-1' } };
     subject.deleteRow(data);
     expect(subject.dataSourceDeleting).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(1);
+    expect(spy).toHaveBeenCalledWith('id-1');
   });
-
-
 
   it('should emit save of equipment payload when the description value is changed in the grid', () => {
     const foo = new LaborMock();

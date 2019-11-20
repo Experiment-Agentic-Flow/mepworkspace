@@ -32,6 +32,7 @@ import { CostVM } from 'apps/twineui/src/app/viewModel/cost';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostDto } from 'apps/twineui/src/app/dto/cost';
+import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -49,7 +50,7 @@ describe(CostLibraryComponent.name, () => {
         CostLibrarySettingsComponent
       ],
       providers: [
-        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}
+        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries", unitURI: 'http://localhost:49791/units'}}
       ]
     })
     .compileComponents();
@@ -139,8 +140,18 @@ describe(CostLibraryComponent.name, () => {
 
     item.costs["code1"] = cost;
 
+    const units: UnitDto[] = [];
+    let n = 1;
+    ["Feet", "Yards", "Miles", "Meters", "Kilometers"].forEach(name => {
+      let unit = new UnitDto();
+      unit.name = name;
+      unit.id = "" + n;
+      units.push(unit);
+      n++;
+    });
+
     var mock = LibraryMock.createMockLibrary("test");
-    component.library = LibraryDataVM.fromDto(dto, mock.systemWbsTypes, mock.systemWbses, mock.systemCostTypes);
+    component.library = LibraryDataVM.fromDto(dto, mock.systemWbsTypes, mock.systemWbses, mock.systemCostTypes, units);
     component.setBreadcrumbs(dto.name);
     fixture.detectChanges();
 

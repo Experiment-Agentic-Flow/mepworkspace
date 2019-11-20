@@ -1,5 +1,4 @@
-import { Component, Input, Output, AfterContentChecked, EventEmitter, HostListener } from "@angular/core"
-import { Key } from "wijmo/wijmo"
+import { Component, Input, AfterContentChecked, HostListener } from "@angular/core"
 
 // Base class for combo box like components
 @Component({
@@ -82,7 +81,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
         this.divDropDown.style.top = (this.divBar.offsetTop + this.divBar.offsetHeight) + "px";
     }
 
-    @HostListener("document:click", ["$event"])
+    /*@HostListener("document:click", ["$event"])
     private onDocClick(event: MouseEvent) {
         if (this.visible) {
             const r0 = this.divBar.getBoundingClientRect();
@@ -99,7 +98,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
                 }
             }
         }
-    }
+    }*/
 
     // Keyboard scrolling
     private readonly maxScrollHeight = 5;

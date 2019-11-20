@@ -9,6 +9,7 @@ import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcwork
 import { hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { DateutilsService } from '@hcworkspace/utils-common';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('NewestimateComponent', () => {
   beforeEach(async(() => {
@@ -39,8 +40,19 @@ describe('NewestimateComponent', () => {
       compareDate: () => 0,
     }
 
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() { return <any>{createEstimateButton: "Create estimate", saveEstimateButton: "Save estimate"} },
+      getActiveLang() {return ""},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false
+      },
+      langChanges$: of()
+    }
+
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule],
+      imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule, TranslocoTestingModule],
       declarations: [NewestimateComponent],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
@@ -48,7 +60,8 @@ describe('NewestimateComponent', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: PersistConfigService, useValue: {} },
-        { provide: LogsFacade, useValue: logsFacade }
+        { provide: LogsFacade, useValue: logsFacade },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     }).compileComponents();
   }));

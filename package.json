@@ -138,7 +138,6 @@
     "svg-inline-loader": "0.8.0",
     "ts-node": "~8.3.0",
     "tsickle": ">=0.33.1",
-    "tslib": "^1.9.0",
     "tslint": "~5.18.0",
     "typescript": "3.5.3"
   }

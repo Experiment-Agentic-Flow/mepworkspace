@@ -1,4 +1,4 @@
-import { browser, by, Key, protractor } from 'protractor';
+import { browser, by, Key, protractor, ElementArrayFinder } from 'protractor';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { PricedItemsPage } from '../../summary/pricedItems/pages/priced-items.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
@@ -7,7 +7,8 @@ import { ManageDrawingListPage } from './manageDrawingList.page';
 export class TicksheetPage {
   menuButton = browser.element(by.id('verticalMenuOpen'));
 
-  drawingSelectBox = browser.element(by.id('physicalDrawingSelect'));
+  drawingSelectBox = browser.element(by.id('drawingSelect'));
+  drawingSelectInputBox = this.drawingSelectBox.element(by.css('div[class^="ng-select-container"]')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-value"]'));
   drawingDropDown = browser.element(by.className('ng-arrow-wrapper'));
   manageDrawingsListOptionWhenNoDrawings = browser.element(by.css('[data-test="manage-drawings-option"]'));
   manageDrawingsListOptionWhenDrawingsListNotEmpty = browser.element(by.css('[data-test="manage-physical-drawings-option"]'));
@@ -43,11 +44,19 @@ export class TicksheetPage {
   deleteTakeoffItemImage = this.allColumnsInADataRow.get(8).element(by.id('deleteTakeoffImage'));
   checkButtonToAcceptTakeoffItem = this.allColumnsInADataRow.get(8).element(by.css('i[class^="fas fa-check"]'));
 
-  async getAllColumnsInADataRow() {
-    return await this.firstItemRowInTable.all(by.tagName("td"));
+  getAllColumnsInADataRow(): ElementArrayFinder { return this.firstItemRowInTable.all(by.tagName("td"))  }
+
+  async getTextInDrawingSelectComboBox(): Promise<string> {
+    const defaultDrawing = await this.drawingSelectInputBox.getText();
+    return defaultDrawing;
   }
 
-  async getAllValuesForATakeoffItem() {
+  async deleteTakeoffItem(): Promise<void> {
+    await this.deleteTakeoffItemImage.click();
+    await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
+  }
+
+  async getAllValuesForATakeoffItem(): Promise<string[]> {
     const allColumnValues: string[] = [];
     const allColumns = await this.getAllColumnsInADataRow();
     for (let columnIndex = 0; columnIndex <= allColumns.length - 2; columnIndex++) {
@@ -142,11 +151,11 @@ export class TicksheetPage {
     await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
   }
 
-  async clickDrawingDropDown() {
+  async clickDrawingDropDown(): Promise<void>  {
     await this.drawingDropDown.click();
   }
 
-  async isManageDrawingsListOptionDisplayed() {
+  async isManageDrawingsListOptionDisplayed(): Promise<boolean>  {
     return await this.manageDrawingsListOptionWhenNoDrawings.isDisplayed().then(()=>{
       return true;
     },()=>{
@@ -154,7 +163,7 @@ export class TicksheetPage {
     })
   }
 
-  async clickManageDrawingsListOption() {
+  async clickManageDrawingsListOption(): Promise<void>  {
     const manageDrawingsListPage = new ManageDrawingListPage();
 
     const manageDrawingsListOptionDisplayed = await this.isManageDrawingsListOptionDisplayed();
@@ -174,6 +183,17 @@ export class TicksheetPage {
       return drawingNameInList === drawingName;
     }).first();
     await requiredDrawing.click();
+  }
+
+  async getAllPhysicalDrawingsInDropDownList(): Promise<string[]> {
+    const physicalDrawings: string[] = [];
+    await this.clickDrawingDropDown();
+    const noOfDrawings = await this.allDrawingsInDropDownList.count();
+    for(let i=0; i<=noOfDrawings-1; i++){
+      const drawingName = await this.allDrawingsInDropDownList.get(i).getText();
+      physicalDrawings.push(drawingName);
+    }
+    return physicalDrawings;
   }
 }
 

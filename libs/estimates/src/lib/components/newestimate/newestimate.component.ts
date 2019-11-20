@@ -1,3 +1,4 @@
+import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
@@ -8,6 +9,8 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import { McaaAuthDetails } from '@hcworkspace/mepauthenticate';
+import moment = require('moment');
+
 @Component({
   selector: 'mep-newestimate',
   templateUrl: './newestimate.component.html',
@@ -39,12 +42,28 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   buttonText: string;
   isUkLicense: boolean;
 
+  translationEstimates: any;
+  localizationLanguage = "en-US";
+
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
 
+
+  dateFormatter = {
+    formatter: (date) => {
+      const options = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" };
+      const value = new Intl.DateTimeFormat(this.localizationLanguage, options).format(date);
+      return value;
+    },
+    parser: (value) => {
+      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
+    }
+  }
+
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
-    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService) {
+    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService, private translocoService: TranslocoService) {
+    this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
@@ -100,12 +119,14 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           return unit === LaborUnits.MCAALabor && disableMcaaLabor ? { text: unit, disabled: true } : unit; // makes McaaLabor disabled in list
         })
       }));
+
+    this.localizationLanguage = translocoService.getActiveLang();
   }
 
   ngOnInit() {
     this.estimateViewModelClone = { ...this.estimateViewModel };
     this.isExistingEstimate = this.estimateViewModelClone.id !== undefined;
-    this.isExistingEstimate ? this.buttonText = 'Save estimate' : this.buttonText = 'Create estimate';
+    this.isExistingEstimate ? this.buttonText = this.translationEstimates.saveEstimateButton : this.buttonText = this.translationEstimates.createEstimateButton;
 
     this.estimateFacade.allEstimates$.pipe(
       takeWhile(() => this.alive)
@@ -132,11 +153,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   validateCallBackEstimateIdNotTaken(e) {
     e.isValid = true;
-    const selectedJobIndex = this.estimates.findIndex(
-      p => p.estimateid === e.value.trim() && p.id !== this.estimateViewModel.id
-    );
-    if (selectedJobIndex !== -1 && e.value !== null) {
-      e.isValid = false;
+    if (e.value) {
+      const selectedJobIndex = this.estimates.findIndex(
+        p => p.estimateid === e.value.trim() && p.id !== this.estimateViewModel.id
+      );
+      if (selectedJobIndex !== -1 && e.value !== null) { e.isValid = false; }
     }
     return e.isValid;
   }
@@ -158,12 +179,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     mindate.setHours(0, 0, 0, 0); // last midnight
 
     let maxdate = this.addDays(mindate, 365);
-    const dateTooLittle = "Bid date must be the estimate create date or later."
+    const dateTooLittle = this.translationEstimates.invalidDateTooLittle;
     if (e.value) {
       //verify biddate not greater than maxDate
       if (this.dateUtilsService.compareDate(e.value, maxdate) === 1) {
-        e.isValid = false
-        this.dateInvalidMessage = "Bid date must be within 1 year of today."
+        e.isValid = false;
+        this.dateInvalidMessage = this.translationEstimates.invalidDateMessage;
       }
       //verify biddate not less than bid createDate if editing an estimate, can be equal
       else if (this.estimateViewModel.id)//means we're editing an existing estimate

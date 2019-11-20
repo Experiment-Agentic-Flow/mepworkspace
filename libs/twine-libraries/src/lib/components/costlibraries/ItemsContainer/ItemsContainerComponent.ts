@@ -56,7 +56,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
         {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
         {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
-        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
+        {fieldName: ItemFieldNames.takeOffUnit, fieldDisplayName: "Unit", width: "12%"},//150
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
         {fieldName: ItemFieldNames.costTypes, fieldDisplayName: "Cost Category", width: "19%"},//250
     ];
@@ -100,11 +100,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.contentWrapper = elems[0] as HTMLDivElement;
 
         const holders: {[key: string]: string} = {};
-        holders['code'] = LocalizationManager.getElementText('IFIR_Code');
+        holders[ItemFieldNames.code] = LocalizationManager.getElementText('IFIR_Code');
         holders['description'] = LocalizationManager.getElementText('IFIR_Description');
         holders['formulaId'] = LocalizationManager.getElementText('IFIR_Formula');
-        holders['takeoffUnit'] = LocalizationManager.getElementText('IFIR_Unit');
-        holders['costTypes'] = LocalizationManager.getElementText('IFIR_CostTypes');
+        holders[ItemFieldNames.takeOffUnit] = LocalizationManager.getElementText('IFIR_Unit');
+        holders[ItemFieldNames.costTypes] = LocalizationManager.getElementText('IFIR_CostTypes');
         ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
     }
 
