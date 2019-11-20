@@ -55,37 +55,48 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   }
 
   onRentalEquipmentChanged(e: RentalEquipmentPricingModel){
+    this.aptrinsicHandleRentalEquipmentChange(e);
+    this.closeoutFacade.updateRentalEquipment(e);
+  }
 
+
+  onGeneralExpenseChanged(e){
+    this.aptriniscHandleGeneralExpenseChange(e);
+    this.closeoutFacade.updateGeneralExpense(e);
+  }
+
+
+  onSubContractorsChanged(e){
+    this.aptrinsicHandleContractorChange(e);
+    this.closeoutFacade.updateSubContractors(e);
+  }
+
+  //  ** begin aptrinsic
+  aptrinsicHandleRentalEquipmentChange(e) {
     let changed = true;
     if (this.reModelState.adjustment === 0) {
       changed = false;
     };
-
     this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });
-    this.closeoutFacade.updateRentalEquipment(e);
   }
 
-  onGeneralExpenseChanged(e){
-
+  aptriniscHandleGeneralExpenseChange(e) {
     let changed = true;
     if (this.geModelState.adjustment === 0) {
       changed = false;
     };
-
     this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });    
-    this.closeoutFacade.updateGeneralExpense(e);
   }
 
-  onSubContractorsChanged(e){
+  aptrinsicHandleContractorChange(e) {
     let changed = true;
     if (this.subModelState.adjustment === 0) {
       changed = false;
     };
-
     this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });    
-
-    this.closeoutFacade.updateSubContractors(e);
   }
+  //  ** end aptrinsic
+  
   ngOnDestroy(){
     this.alive = false;
   }

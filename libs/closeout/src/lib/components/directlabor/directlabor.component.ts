@@ -29,6 +29,18 @@ export class DirectlaborComponent implements OnInit {
   }
 
   switchLaborRate(e) {
+    this.aptrinsicSwitchLabor(e);
+
+    this.saveLabor.emit(this.laborModel);
+  }
+
+  onSaveLabor(e) {
+    this.saveLabor.emit(e);
+  }
+
+  //  ** begin aptrinsic
+
+  aptrinsicSwitchLabor(e) {
     let newType = "Calculated";
     if (e.value === 1) {
       newType = "Average";
@@ -53,11 +65,6 @@ export class DirectlaborComponent implements OnInit {
          [this.aptrinsicService.WasOldFilledIn]: oldFilledIn, 
          [this.aptrinsicService.IsNewFilledIn]: newFilledIn
       } );
-    this.saveLabor.emit(this.laborModel);
-  }
-
-  onSaveLabor(e) {
-    this.saveLabor.emit(e);
   }
 
   isBlendedFilledIn(): boolean {
