@@ -9,7 +9,9 @@ import { map } from 'rxjs/operators';
 })
 
 export class RegionSelectionService implements CanActivate {
-  constructor(private customerFacade: CustomerFacade, private router: Router) {}
+  constructor(private customerFacade: CustomerFacade, private router: Router) {
+    this.customerFacade.loadCustomerRegion();
+  }
 
   canActivate(): Observable<boolean> {
     let isRegionNeeded: boolean = false;
