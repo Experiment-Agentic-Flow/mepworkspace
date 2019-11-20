@@ -3,7 +3,7 @@
  */
 
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { NgModule, ErrorHandler } from '@angular/core';
 import { NsNodeSolverShellModule} from '@contentselectorworkspacenew/ns/node-solver-shell';
 import { RouterModule } from '@angular/router';
 
@@ -14,12 +14,17 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 import { AppComponent } from './app.component';
 import { environment } from '../environments/environment';
+import {
+  SharedErrorModule,
+  ErrorHandlerService
+} from '@contentselectorworkspacenew/shared/error';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
     NsNodeSolverShellModule,
+    SharedErrorModule,
     RouterModule.forRoot([]),
     EffectsModule.forRoot([]),
     StoreModule.forRoot({}),
@@ -27,6 +32,8 @@ import { environment } from '../environments/environment';
   ],
   providers:
   [
+    ErrorHandlerService,
+    { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
     { provide: 'nsApiUrl', useValue: environment.nsApiUrl }
   ],
