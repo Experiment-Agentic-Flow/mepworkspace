@@ -774,7 +774,7 @@ endRun() {
   }
 
   takeoffItemChanged(event, ekp, setValueMethod) {
-    if (event.fittingEntryId) {
+    if (event && event.fittingEntryId) {
       this.cancelRun();
       const itemType = event.type;
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
