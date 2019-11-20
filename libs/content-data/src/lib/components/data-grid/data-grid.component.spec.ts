@@ -54,7 +54,8 @@ describe('DataGridComponent', () => {
     loadItemDetails() {},
     loadDataSourceItems() {},
     cancelLoadPaging() {},
-    cancelLoadItemDetails() {}
+    cancelLoadItemDetails() {},
+    clearSelectedId() {}
   };
 
   const licenseFacadeStub = {
@@ -310,6 +311,7 @@ describe('DataGridComponent', () => {
     const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
     const cancelLoadPagingSpy = spyOn(contentDataFacade, 'cancelLoadPaging');
     const cancelLoadItemDetailsSpy = spyOn(contentDataFacade, 'cancelLoadItemDetails');
+    const clearSelectedIdSpy = spyOn(contentDataFacade, 'clearSelectedId');
     const loadDataSourceItemsSpy = spyOn(contentDataFacade, 'loadDataSourceItems');
 
     const firstPage = [
@@ -331,6 +333,7 @@ describe('DataGridComponent', () => {
 
     expect(cancelLoadPagingSpy).toHaveBeenCalled();
     expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
+    expect(clearSelectedIdSpy).toHaveBeenCalled();
     expect(loadDataSourceItemsSpy).toHaveBeenCalledWith(secondPage);
     expect(isSearchingStatusSpy).toHaveBeenCalledWith(true);
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
@@ -342,6 +345,7 @@ describe('DataGridComponent', () => {
     const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
     const cancelLoadPagingSpy = spyOn(contentDataFacade, 'cancelLoadPaging');
     const cancelLoadItemDetailsSpy = spyOn(contentDataFacade, 'cancelLoadItemDetails');
+    const clearSelectedIdSpy = spyOn(contentDataFacade, 'clearSelectedId');
     const loadDataSourceItemsSpy = spyOn(contentDataFacade, 'loadDataSourceItems');
 
     const service = TestBed.get(ContentDataService);
@@ -366,6 +370,7 @@ describe('DataGridComponent', () => {
 
     expect(cancelLoadPagingSpy).toHaveBeenCalledTimes(1);
     expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
+    expect(clearSelectedIdSpy).toHaveBeenCalled();
     expect(loadDataSourceItemsSpy).toHaveBeenCalledTimes(0);
     expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
   });
