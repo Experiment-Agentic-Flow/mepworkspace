@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 
 @Component({
@@ -13,13 +14,18 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
 
   @Input() currencySymbol$: Observable<string>;
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private aptrinsic: AptrinsicService) { }
   alive= true;
   materialPricingModel: MaterialPricingModel;
   laborPricingModel: LaborPricingModel
   rentalEquipmentPricingModel: RentalEquipmentPricingModel;
+  reModelState: RentalEquipmentPricingModel;
+
   generalExpensePricingModel: GeneralExpensePricingModel;
+  geModelState: GeneralExpensePricingModel;
+
   subContractorsPricingModel: SubContractorsPricingModel;
+  subModelState: SubContractorsPricingModel;
 
 
   ngOnInit() {
@@ -32,6 +38,10 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
          this.rentalEquipmentPricingModel = {...x.rentalEquipmentPricing};
          this.generalExpensePricingModel = {... x.generalExpensePricing};
          this.subContractorsPricingModel =  {...x.subContractorsPricing};
+
+         this.geModelState = {...x.generalExpensePricing};
+         this.reModelState = {...x.rentalEquipmentPricing};
+         this.subModelState = {...x.subContractorsPricing};
         }
     });
    }
@@ -44,15 +54,36 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
     this.closeoutFacade.updateLabor(e);
   }
 
-  onRentalEquipmentChanged(e){
+  onRentalEquipmentChanged(e: RentalEquipmentPricingModel){
+
+    let changed = true;
+    if (this.reModelState.adjustment === 0) {
+      changed = false;
+    };
+
+    this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });
     this.closeoutFacade.updateRentalEquipment(e);
   }
 
   onGeneralExpenseChanged(e){
+
+    let changed = true;
+    if (this.geModelState.adjustment === 0) {
+      changed = false;
+    };
+
+    this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });    
     this.closeoutFacade.updateGeneralExpense(e);
   }
 
   onSubContractorsChanged(e){
+    let changed = true;
+    if (this.subModelState.adjustment === 0) {
+      changed = false;
+    };
+
+    this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });    
+
     this.closeoutFacade.updateSubContractors(e);
   }
   ngOnDestroy(){
