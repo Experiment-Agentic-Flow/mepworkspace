@@ -4,20 +4,21 @@
 
 import { Injectable } from '@angular/core';
 import { of, Observable } from 'rxjs';
-import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TranslateService } from '@ngx-translate/core';
+
+import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import {
   pumpsCategories,
   pumpCategory,
   valvesCategories
-} from 'libs/ps/util/src/lib/util-data';
+} from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) {}
+  constructor(private readonly translateService: TranslateService) { }
 
   loadCategories(): Observable<Array<string>> {
     const categories =
@@ -42,13 +43,12 @@ export class FiltersService {
         };
         categories.push(category);
       });
-
       categories.sort((x, y) => {
         return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
           ? 1
           : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : 0;
+            ? -1
+            : 0;
       });
     });
 
