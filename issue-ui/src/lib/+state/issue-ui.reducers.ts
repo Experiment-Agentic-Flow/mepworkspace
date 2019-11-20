@@ -13,10 +13,10 @@ export const loadIssuesReducer = createReducer(
   initialIssueUIState,
   on(LoadIssueDefinitionsSuccess, (state, {issueDefinitions}) => ({ ...state, issueDefinitions})),
   on(LoadIssuesSuccess, (state, { issueMap }) => {
-    let issueId: number = Math.max(...state.issues.map(e => e.uniqueId), 0);
+    let issueId = 0;
 
-    const uniqueIssues: UniqueIssue[] = [...state.issues];
-    const entityDisplayNames: EntityDisplayName[] = [...state.entityDisplayNames];
+    const uniqueIssues: UniqueIssue[] = [];
+    const entityDisplayNames: EntityDisplayName[] = [];
 
     issueMap.forEach(issue => {
       issueId++;

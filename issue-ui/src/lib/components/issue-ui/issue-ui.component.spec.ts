@@ -11,6 +11,9 @@ import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { DxDataGridModule } from 'devextreme-angular';
 import { TranslateModule, TranslateLoader, TranslateFakeLoader, TranslateService } from '@ngx-translate/core';
 import { provideMockStore } from '@ngrx/store/testing';
+import { IssueController } from '../../controllers/issue-controller';
+import { Issue } from '../../models/issue';
+import { IssueDefinition } from '../../models/issue-definition';
 
 describe('IssueUiComponent', () => {
   let component: IssueUiComponent;
@@ -29,7 +32,10 @@ describe('IssueUiComponent', () => {
         TranslateModule.forRoot({
           loader: { provide: TranslateLoader, useClass: TranslateFakeLoader }
         })],
-      providers: [provideMockStore({ initialState })]
+      providers: [
+        { provide: IssueController, useClass: IssueControllerMock },
+        provideMockStore({ initialState })
+      ]
     })
     .compileComponents();
   }));
@@ -56,3 +62,21 @@ describe('IssueUiComponent', () => {
     expect(translationSpy).toHaveBeenCalledWith('en');
   });
 });
+
+class IssueControllerMock extends IssueController {
+  getIssues(page: number): Issue[] {
+      return null;
+  }
+  getIssueDefinitions(page: number): IssueDefinition[] {
+      return null;
+  }
+  getAffectedEntityDisplayName(issue: Issue): string {
+      return '';
+  }
+  onClick(issue: Issue): void {
+
+  }
+  onDoubleClick(issue: Issue): void {
+
+  }
+}
