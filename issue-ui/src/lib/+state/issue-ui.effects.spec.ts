@@ -38,7 +38,6 @@ const initialState = {
     }
 };
 
-
 describe('EffectsTests', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -55,7 +54,6 @@ describe('EffectsTests', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
         expect(effects).toBeTruthy();
     });
-
 
     it('loadIssues should load issues from IssueController', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
@@ -218,7 +216,6 @@ export let expectedIssues: Issue[];
 export let expectedIssueDefinition: IssueDefinition;
 
 class IssueControllerMock extends IssueController {
-
     getIssues(page: number): Issue[] {
         return page === 0 ? expectedIssues : null;
     }

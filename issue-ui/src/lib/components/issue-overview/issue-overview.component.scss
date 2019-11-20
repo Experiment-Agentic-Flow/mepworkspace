@@ -1,7 +1,6 @@
-@import '../../styles/common-styles.scss';
 @import 'icons.scss';
 
-:host {
+mep-issue-overview {
   flex: 1 1 auto;
 }
 
@@ -12,7 +11,7 @@
   flex-direction: column;
 }
 
-::ng-deep dx-data-grid {
+dx-data-grid {
   flex: 1 1 auto;
 
   &.dx-widget{
@@ -236,7 +235,7 @@
 }
 
 // Filter popup
-::ng-deep .dx-popup-wrapper > .dx-overlay-content {
+.dx-popup-wrapper > .dx-overlay-content {
   border-radius:0px;
   min-width: 206px;
 
@@ -336,7 +335,7 @@
   }
 }
 
-::ng-deep .dx-datagrid-drag-header {
+.dx-datagrid-drag-header {
   height: 16px !important;
   width: 150px !important;
 }

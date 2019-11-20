@@ -54,7 +54,8 @@ describe('SharedIssueUiModule', () => {
   class IssueControllerMock extends IssueController {
     getIssues(page: number): import('..').Issue[] {
       throw new Error('Method not implemented.');
-    } getIssueDefinitions(page: number): import('..').IssueDefinition[] {
+    }
+    getIssueDefinitions(page: number): import('..').IssueDefinition[] {
       throw new Error('Method not implemented.');
     }
     getAffectedEntityDisplayName(issue: import('..').Issue): string {
@@ -66,8 +67,6 @@ describe('SharedIssueUiModule', () => {
     onDoubleClick(issue: import('..').Issue): void {
       throw new Error('Method not implemented.');
     }
-
-
   }
 });
 
