@@ -51,6 +51,7 @@ const appRoutes: Routes = [
                 data: { context: 'TENANT' }
             },
             { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard], resolve: [DrawingsResolverService] },
+            { path: 'scheduleitems', children: [...scheduleItemsRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] }
 
         ], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
 
