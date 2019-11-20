@@ -56,7 +56,7 @@ export class UnitsEffects {
       return this.unitService
         .update<UnitDto>(action.payload.id, action.patch)
         .pipe(mergeMap(data => {
-          return [new UnitEdited(action.payload)];
+          return [new UnitEdited(data)];
         }));
     },
     onError: (action: UnitEdit, error) => {
@@ -90,7 +90,7 @@ export class UnitsEffects {
       return new UnitsError({ id: action.payload, message: error.error, type: 'restore' });
     }
   });
-  
+
   constructor(
     private actions$: Actions,
     private unitService: UnitService,
