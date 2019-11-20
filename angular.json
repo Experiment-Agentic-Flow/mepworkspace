@@ -1180,6 +1180,34 @@
         }
       },
       "schematics": {}
+    },
+    "estimate-setup": {
+      "projectType": "library",
+      "root": "libs/estimate-setup",
+      "sourceRoot": "libs/estimate-setup/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/estimate-setup/tsconfig.lib.json", "libs/estimate-setup/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/estimate-setup/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/estimate-setup/src/test.ts",
+            "tsConfig": "libs/estimate-setup/tsconfig.spec.json",
+            "karmaConfig": "libs/estimate-setup/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {
