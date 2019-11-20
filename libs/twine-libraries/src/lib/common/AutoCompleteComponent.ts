@@ -39,7 +39,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
     get divHeight(): string {
         if (this._divHeight !== undefined) {
-        return this._divHeight;
+            return this._divHeight;
         }
         return this.overrideCss ? '37px' : '48px';
     }
