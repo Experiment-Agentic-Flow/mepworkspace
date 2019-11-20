@@ -1,14 +1,14 @@
 import { async, TestBed } from '@angular/core/testing';
-import { ScheduleitemsModule } from './scheduleitems.module';
+import { ScheduleItemsModule } from './scheduleitems.module';
 
-describe('ScheduleitemsModule', () => {
+describe('ScheduleItemsModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ScheduleitemsModule]
+      imports: [ScheduleItemsModule]
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(ScheduleitemsModule).toBeDefined();
+    expect(ScheduleItemsModule).toBeDefined();
   });
 });
