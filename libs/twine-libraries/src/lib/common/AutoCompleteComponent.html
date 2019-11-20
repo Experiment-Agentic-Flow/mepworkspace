@@ -4,21 +4,21 @@
     [style.width]="width" [style.height]="height" [style.backgroundColor]="backgroundColor" [style.color]="color">
     <!-- data-toggle is required -->
     <div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']" attr.data-toggle="{{disabled? '' : 'dropdown'}}">
-        <text-input [id]="id" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight"
+        <text-input id="{{id}}Input" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight"
             [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder" [title]="title" 
             [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon" [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize"
             [includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel"
-            (keyup)="onKeyUp($event)">
+            (rightIconClick)="onRightIconClick()" (keyup)="onKeyUp($event)">
         </text-input>
     </div>
     
     <ul id="{{id}}DropDown" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
         [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
         <li *ngFor="let suggestion of suggestions" tabindex="0"
-            class="dropdown-item dropdown-Row useEllipses" style="height: 100% !important"
+            class="dropdown-item dropdown-Row useEllipses" style="height: 100% !important; color: #363545;"
             [title]="suggestion.toString()" [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize"
             (click)="selectSuggestion(suggestion)" (keyup)="onTabSelectItem($event, suggestion)">
-                {{suggestion.toString()}}
+                <span [style.font-weight]="suggestion.fontWeight">{{suggestion.toString()}}</span>
         </li>
     </ul>
 </div>
