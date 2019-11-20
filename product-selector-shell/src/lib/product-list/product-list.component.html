@@ -33,40 +33,39 @@
         </td>
       </tr>
       <tr>
-        <td>{{ isPumpSelector ? 'Type' : 'Category' }}</td>
+        <td>{{ (isPumpSelector ? 'type' : 'category') | translate }}</td>
         <td>
           {{
-            (isPumpSelector ? product.data.type : product.data.category)
-              | productproperty
-              | translate
+            (isPumpSelector
+              ? product.data.type
+              : (product.data.category | translate)) | productproperty
           }}
         </td>
       </tr>
       <tr>
-        <td>Manufacturer</td>
+        <td>{{ 'manufacturer' | translate }}</td>
         <td>
-          {{ product.data.manufacturerName | productproperty | translate }}
+          {{ product.data.manufacturerName | productproperty }}
         </td>
       </tr>
       <tr>
-        <td>{{ isPumpSelector ? 'Specification' : 'Article number' }}</td>
+        <td>
+          {{ (isPumpSelector ? 'specification' : 'articleNumber') | translate }}
+        </td>
         <td>
           {{
             (isPumpSelector
               ? product.data.specification
-              : product.data.articleNumber)
-              | productproperty
-              | translate
+              : product.data.articleNumber) | productproperty
           }}
         </td>
       </tr>
       <tr>
-        <td>{{ isPumpSelector ? 'Article number' : 'GTIN' }}</td>
+        <td>{{ (isPumpSelector ? 'articleNumber' : 'gtin') | translate }}</td>
         <td>
           {{
             (isPumpSelector ? product.data.articleNumber : product.data.gtin)
               | productproperty
-              | translate
           }}
         </td>
       </tr>
