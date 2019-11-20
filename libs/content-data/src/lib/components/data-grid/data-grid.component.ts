@@ -28,6 +28,8 @@ export class DataGridComponent implements OnInit {
   searchResult: any[];
   isUkLicense = false;
   showRowAndColumnLines: boolean;
+  enableHeaderFilterAndSearch = true;
+  sortingMode = 'single';
   readonly pageSize: number = 5;
 
   constructor(
@@ -37,13 +39,18 @@ export class DataGridComponent implements OnInit {
     private licenseFacade: LicenseFacade
   ) {}
 
-
   ngOnInit() {
     this.noDataGridText$ = this.contentDataService.noDataGridText$;
     this.showGridSpinner$ = this.contentDataService.showGridSpinner$;
     this.searchingGrid$ = this.contentDataService.isSearchingStatus$;
 
-    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => this.isUkLicense = result);
+    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => {
+      this.isUkLicense = result;
+      if(this.isUkLicense){
+        this.sortingMode = 'none';
+        this.enableHeaderFilterAndSearch = false;
+      }
+    });
 
     this.searchResults$
       .pipe(
@@ -127,6 +134,10 @@ export class DataGridComponent implements OnInit {
       if (event.fullName === "paging.pageIndex") {
         //cancel previous request
         this.contentDataFacade.cancelLoadPaging();
+
+        //in case the item details are still loading, stop the request
+        this.contentDataFacade.cancelLoadItemDetails();
+        this.contentDataService.showDetailsSpinner(false);
 
         //skip and take handle the number of items per page
         let skip = this.pageSize*event.value;

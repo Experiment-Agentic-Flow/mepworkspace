@@ -29,7 +29,8 @@ describe('SearchButtonsComponent', () => {
     clearContentData() {},
     clearSelectedId() {},
     loadDataSourceItems() {},
-    cancelLoadPaging() {}
+    cancelLoadPaging() {},
+    cancelLoadItemDetails() {}
   };
 
   contentDataServiceStub = <any>{
@@ -185,6 +186,8 @@ describe('SearchButtonsComponent', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
 
     const clearContentDataSpy = spyOn(facade, 'clearContentData');
+    const cancelLoadPagingSpy = spyOn(facade, 'cancelLoadPaging');
+    const cancelLoadItemDetailsSpy = spyOn(facade, 'cancelLoadItemDetails');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const setSearchItemStatusSpy = spyOn(service, 'setSearchItemStatus');
@@ -194,6 +197,8 @@ describe('SearchButtonsComponent', () => {
     component.resetData();
 
     expect(clearContentDataSpy).toHaveBeenCalled();
+    expect(cancelLoadPagingSpy).toHaveBeenCalled();
+    expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
     expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
     expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
     expect(setSearchItemStatusSpy).toHaveBeenCalledWith(false);

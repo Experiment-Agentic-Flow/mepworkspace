@@ -159,10 +159,14 @@ export class ContentDataService {
   getDataSourceItems(items: LuckinsSearchResultsViewModel[]): Observable<LuckinsSearchResultsViewModel[]> {
     return this.contentDataStateService.isUkLicense$.pipe(
       switchMap(isUkLicense => {
-      if (isUkLicense) {
-        return this.luckinsSearchService.getMore(items);
-      }
-    }));
+        if (isUkLicense) {
+          return this.luckinsSearchService.getMore(items);
+        } else {
+          return EMPTY;
+        }
+      }),
+      catchError(error => this.handleError('get DataSourceItems', error))
+    );
   }
 
   private handleError(operation, error): Observable<any> {

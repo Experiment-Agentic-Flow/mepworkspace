@@ -48,9 +48,7 @@ export class SearchComponent implements OnInit {
   }
 
   onSearch() {
-    this.facade.cancelLoadPaging();
-    this.facade.clearContentData();
-    this.facade.clearSelectedId();
+    this.cancelRequests();
     this.contentDataService.setIsSearchingStatus(true);
     this.contentDataService.setNoDataGridText('');
     this.contentDataService.showGridSpinner(true);
@@ -66,13 +64,18 @@ export class SearchComponent implements OnInit {
   }
 
   resetForm() {
-    this.facade.cancelLoadPaging();
-    this.facade.clearContentData();
+    this.cancelRequests();
     this.contentDataService.showItemDetails(false);
     this.contentDataService.showDetailsSpinner(false);
     this.searchForm.instance.resetValues();
     this.contentDataService.setIsSearchingStatus(false);
     this.contentDataService.showGridSpinner(false);
+  }
+
+  cancelRequests() {
+    this.facade.cancelLoadPaging();
+    this.facade.cancelLoadItemDetails();
+    this.facade.clearContentData();
     this.facade.clearSelectedId();
   }
 

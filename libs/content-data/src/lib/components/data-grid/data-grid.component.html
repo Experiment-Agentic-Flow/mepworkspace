@@ -17,10 +17,10 @@
     [showRowLines]="showRowAndColumnLines"
     [showColumnLines]="showRowAndColumnLines"
   >
-  <dxo-load-panel [enabled]="false"></dxo-load-panel>
-
+    <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-selection mode="single"></dxo-selection>
-    <dxo-header-filter [visible]="true" [allowSearch]="true"> </dxo-header-filter>
+    <dxo-header-filter [visible]="enableHeaderFilterAndSearch" [allowSearch]="enableHeaderFilterAndSearch"> </dxo-header-filter>
+    <dxo-sorting [mode] = "sortingMode"></dxo-sorting>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="pageSize" [pageIndex]="0"> </dxo-paging>
     <dxo-pager [showNavigationButtons]="false" [showInfo]="false" infoText="Page #{0} of Total Pages: {1} ({2} items)">

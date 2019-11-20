@@ -53,13 +53,12 @@ describe('DataGridComponent', () => {
     clearContentData() {},
     loadItemDetails() {},
     loadDataSourceItems() {},
-    cancelLoadPaging() {}
+    cancelLoadPaging() {},
+    cancelLoadItemDetails() {}
   };
 
   const licenseFacadeStub = {
-    get isUkLicenseFlag$() {
-      return of(true);
-    }
+    isUkLicenseFlag$: of(true)
   };
 
   beforeEach(async(() => {
@@ -306,9 +305,11 @@ describe('DataGridComponent', () => {
     const service = TestBed.get(ContentDataService);
     const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+    const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
 
     const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
     const cancelLoadPagingSpy = spyOn(contentDataFacade, 'cancelLoadPaging');
+    const cancelLoadItemDetailsSpy = spyOn(contentDataFacade, 'cancelLoadItemDetails');
     const loadDataSourceItemsSpy = spyOn(contentDataFacade, 'loadDataSourceItems');
 
     const firstPage = [
@@ -329,16 +330,22 @@ describe('DataGridComponent', () => {
     component.onOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
 
     expect(cancelLoadPagingSpy).toHaveBeenCalled();
+    expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
     expect(loadDataSourceItemsSpy).toHaveBeenCalledWith(secondPage);
     expect(isSearchingStatusSpy).toHaveBeenCalledWith(true);
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
     expect(component.showRowAndColumnLines).toBe(false);
   });
 
   it('onOptionChanged should call cancelLoadPaging and should not call loadDataSourceItems for paging.pageIndex event when a page was already loaded', () => {
     const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
     const cancelLoadPagingSpy = spyOn(contentDataFacade, 'cancelLoadPaging');
+    const cancelLoadItemDetailsSpy = spyOn(contentDataFacade, 'cancelLoadItemDetails');
     const loadDataSourceItemsSpy = spyOn(contentDataFacade, 'loadDataSourceItems');
+
+    const service = TestBed.get(ContentDataService);
+    const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
 
     const firstPage = [
       <any>{ tsiItemCode: '11', catalogueNumber: 'a1' },
@@ -358,6 +365,13 @@ describe('DataGridComponent', () => {
     component.onOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
 
     expect(cancelLoadPagingSpy).toHaveBeenCalledTimes(1);
+    expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
     expect(loadDataSourceItemsSpy).toHaveBeenCalledTimes(0);
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should disable filter, search and sorting on datagrid when there is a UK license', () => {
+    expect(component.enableHeaderFilterAndSearch).toEqual(false);
+    expect(component.sortingMode).toEqual('none');
   });
 });

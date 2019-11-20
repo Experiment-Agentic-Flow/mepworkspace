@@ -36,7 +36,7 @@ describe('SearchComponent', () => {
     showDetailsSpinner() {
       return;
     },
-    setIsSearchingStatus() {},
+    setIsSearchingStatus() {}
   };
 
   const contentDataFacade: ContentDataFacade = <any>{
@@ -61,7 +61,8 @@ describe('SearchComponent', () => {
     clearContentData() {},
     clearSelectedId() {},
     loadDataSourceItems() {},
-    cancelLoadPaging() {}
+    cancelLoadPaging() {},
+    cancelLoadItemDetails() {}
   };
 
   const licenseFacadeStub = {
@@ -116,6 +117,8 @@ describe('SearchComponent', () => {
     const spy = spyOn(component.searchForm.instance, 'resetValues');
     const clearContentDataSpy = spyOn(facade, 'clearContentData');
     const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
+    const cancelLoadPagingSpy = spyOn(facade, 'cancelLoadPaging');
+    const cancelLoadItemDetailsSpy = spyOn(facade, 'cancelLoadItemDetails');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
@@ -125,6 +128,8 @@ describe('SearchComponent', () => {
 
     expect(clearSelectedIdSpy).toHaveBeenCalled();
     expect(clearContentDataSpy).toHaveBeenCalled();
+    expect(cancelLoadPagingSpy).toHaveBeenCalled();
+    expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
     expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
     expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
     expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
@@ -194,5 +199,21 @@ describe('SearchComponent', () => {
     component.onSearch();
 
     expect(clearSelectedIdSpy).toHaveBeenCalled();
+  });
+
+  it('should call cancelLoadPaging, clearContentData, clearSelectedId and cancelLoadItemDetails when onSearch is called', () => {
+    const facade = TestBed.get(ContentDataFacade);
+
+    const clearContentDataSpy = spyOn(facade, 'clearContentData');
+    const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
+    const cancelLoadPagingSpy = spyOn(facade, 'cancelLoadPaging');
+    const cancelLoadItemDetailsSpy = spyOn(facade, 'cancelLoadItemDetails');
+
+    component.onSearch();
+
+    expect(clearSelectedIdSpy).toHaveBeenCalled();
+    expect(clearContentDataSpy).toHaveBeenCalled();
+    expect(cancelLoadPagingSpy).toHaveBeenCalled();
+    expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
   });
 });

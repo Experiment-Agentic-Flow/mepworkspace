@@ -12,7 +12,8 @@ import {
   ClearSelectedId,
   LoadItemDetails,
   LoadDataSourceItems,
-  CancelLoadPaging
+  CancelLoadPaging,
+  CancelLoadItemDetails
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
@@ -62,5 +63,9 @@ export class ContentDataFacade {
 
   cancelLoadPaging() {
     this.store.dispatch(new CancelLoadPaging());
+  }
+
+  cancelLoadItemDetails() {
+    this.store.dispatch(new CancelLoadItemDetails());
   }
 }

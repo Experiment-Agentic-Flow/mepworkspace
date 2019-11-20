@@ -393,16 +393,57 @@ describe('ContentDataService', () => {
     expect(emits[0]).toEqual([<any>{ tsiItemCode: '1234' }]);
   });
 
+  it('getDataSourceItems() should return EMPTY when using a US license ', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.isUkLicense$ = of(false);
+    const luckinsServiceSpy = spyOn(luckinsService, 'getMore');
+
+    const emits = [];
+    service.getDataSourceItems([<any>{ fittingEntryID: '1234' }]).subscribe(item => {
+      emits.push(item);
+    });
+
+    expect(emits.length).toBe(0);
+    expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('should catchError when trying to getDataSourceItems() from LuckinsSearchService', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+    const logsFacade = TestBed.get(LogsFacade);
+    const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
+
+    const errorMessage = { message: 'Server error' };
+    const luckinsServiceSpy = spyOn(luckinsService, 'getMore').and.returnValue(throwError(errorMessage));
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const errors = [];
+    service.getDataSourceItems([<any>{ tsiItemCode: '1234' }]).subscribe({
+      error: value => {
+        errors.push(true);
+      }
+    });
+
+    expect(errors).toEqual([true]);
+    expect(luckinsServiceSpy).toHaveBeenCalled();
+    expect(handleErrorSpy).toHaveBeenCalledWith(`get DataSourceItems failed: ${errorMessage.message}`, 'error');
+  });
+
   it('should set value to isSearchingStatus$ when setIsSearchingStatus is called', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
-    const ITEM = true;
 
-    service.setIsSearchingStatus(ITEM);
+    service.setIsSearchingStatus(true);
 
     const emits = [];
     service.isSearchingStatus$.subscribe(message => {
       emits.push(message);
     });
-    expect(emits[0]).toEqual(ITEM);
+    expect(emits[0]).toEqual(true);
   });
 });
