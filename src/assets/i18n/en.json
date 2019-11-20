@@ -24,8 +24,6 @@
   "branchDiameter": "Branch",
   "secondBranchDiameter": "Second branch",
   "pressureStage": "Pressure stage",
-  "connectionType": "Connection type",
-  "articleNumber": "Article number",
   "diameter": "Diameter",
   "serverError": {
     "title": "Server error",
