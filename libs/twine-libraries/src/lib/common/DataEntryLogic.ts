@@ -3,8 +3,7 @@ import { TextInputLogic } from "./textinput/TextInputLogic";
 import { DataType } from 'wijmo/wijmo';
 import { TextInputRules, TextInputRulesCharacterTest } from "../utils/textinputrules/textinputrules"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { NameSearchType, SearchProvider, NameSearchProvider, SuggestionSelection } from "./autoComplete/SearchProviders"
-// TODO: Find right place
+import { SearchProvider, UnitSearchProvider, SuggestionSelection } from "./autoComplete/SearchProviders"
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 //TODO: restore this at some point
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
@@ -82,27 +81,6 @@ export class DataEntryLogic {
         }
     }
 
-    private getUnitNameById(unitId: string): string {
-        const provider = this.autoCompleteProvider as NameSearchProvider<UnitDto>;
-        const found = provider.findItemById(unitId);
-        return found? found.getValue().name : undefined;
-    }
-
-    setupUints(units: UnitDto[]) {
-        const provider = new NameSearchProvider<UnitDto>();
-        this.autoCompleteProvider = provider;
-
-        if (units) {
-            provider.setItems(units);
-            provider.reloadSuggestions();
-    
-            const found = provider.findItemById(this.textInputLogic.value)
-            if (found) {
-                this.textInputLogic.setInitialValue(found.getValue().name);
-            }
-        }
-    }
-
     update(value: string | number | boolean | Date | undefined) {
         const dataEntryMode = this.dataEntryInfo.dataEntryMode;
         if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete) {
@@ -113,9 +91,6 @@ export class DataEntryLogic {
                 valueStringOrNumber = typeof value === "string" ? value : (value ? value.toString() : "");
             }
 
-            if (dataEntryMode === DataEntryMode.AutoComplete) {
-                valueStringOrNumber = this.getUnitNameById(valueStringOrNumber as string);
-            }
             this.textInputLogic.setValueDirect(valueStringOrNumber);
         } else if (dataEntryMode === DataEntryMode.ComboBox) {
             if (value === null || value === undefined) 
@@ -224,21 +199,36 @@ export class DataEntryLogic {
         return errorCode === "";
     }
 
+    setupUints(units: UnitDto[]) {
+        const provider = new UnitSearchProvider();
+        this.autoCompleteProvider = provider;
+
+        if (units) {
+            provider.setItems(units);
+            provider.reloadSuggestions();
+        }
+    }
+
     onSuggestionSelected(selected: SuggestionSelection) {
-        let entry = (selected.suggestion as NameSearchType<{ id: string, name: string }>).getValue();
-        this.textInputLogic.value = Object.throwIfUndefined(entry.name);
-        // TODO: Uom.id is longer than 15, so either change the max or store sth else
-        //this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, entry.id);
+        const value = this.autoCompleteProvider.getSelectedValue(selected);
+        this.textInputLogic.value = value;
+        this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, value);
     }
 
     onSuggestionEntered(acId: string) {
-        if (this.textInputLogic.hasValue) {
-            if (this.dataEntryInfo.dataType == DataType.Number) {
-                //this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.floatingPointValue);
+        if (this.dataEntryInfo.dataType == DataType.Number) {
+            if (this.textInputLogic.hasValue) {
+                //this.dataChanged(acId, this.dataEntryInfo.fieldName, this.textInputLogic.floatingPointValue);
             }
-            else {
-                //console.log("onSuggestionEntered", this.textInputLogic.value, acId)
-                //this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.value);
+        }
+        else {
+            if (this.textInputLogic.hasValue) {
+                const value = this.autoCompleteProvider.getEnteredValue(this.textInputLogic.value);
+                if (value) {
+                    this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, value);
+                }
+            } else {
+                this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, '');
             }
         }
     }

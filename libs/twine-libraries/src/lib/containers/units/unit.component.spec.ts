@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { UnitsComponent } from './units.component';
+import { UnitComponent } from './unit.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,9 +9,9 @@ import { StoreModule, Store } from '@ngrx/store';
 import { UnitsFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 
-xdescribe('UnitsComponent', () => {
-  let component: UnitsComponent;
-  let fixture: ComponentFixture<UnitsComponent>;
+xdescribe('UnitComponent', () => {
+  let component: UnitComponent;
+  let fixture: ComponentFixture<UnitComponent>;
 
   beforeEach(async(() => {
     const unitsFacadeStub = <any>{
@@ -29,13 +29,13 @@ xdescribe('UnitsComponent', () => {
         TwineCommonModule,
         StoreModule.forRoot({})
       ],
-      declarations: [UnitsComponent],
+      declarations: [UnitComponent],
       providers: [{ provide: Store }, { provide: UnitsFacade, useFactory: () => unitsFacadeStub }]
     }).compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(UnitsComponent);
+    fixture = TestBed.createComponent(UnitComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
