@@ -402,7 +402,7 @@ export class WBSCreationWizard {
 
     //Method to name the WBS
     nameTheWBS(): any {
-        browser.sleep(1000);
+        browser.sleep(3000);
         this.wbsNameInputText.click();
         common.borderBottomBlue(this.wbsNameBorderBottom);
         common.clearTextFieldAndInputText(this.wbsNameInputText, common.fnRandomChar());
