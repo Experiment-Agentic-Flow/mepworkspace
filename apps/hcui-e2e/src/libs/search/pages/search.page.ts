@@ -23,13 +23,13 @@ async isImperialItemDisplayed() {
   })
 }
 
-async openSearchWindowBeforePicklist(){
+async openSearchWindowBeforeSelectingPicklist(){
   const ticksheetPage = new TicksheetPage();
   await ticksheetPage.itemDescriptionEnterItem.click();
   await ticksheetPage.itemDescriptionSearchAndCreateItem.click();
 }
 
-async openSearchWindowAfterPicklist(picklistItemName: string){
+async openSearchWindowAfterSelectingPicklist(picklistItemName: string){
   const ticksheetPage = new TicksheetPage();
   await ticksheetPage.selectPicklistItem(picklistItemName);
   await ticksheetPage.itemDescriptionEnterItem.click();

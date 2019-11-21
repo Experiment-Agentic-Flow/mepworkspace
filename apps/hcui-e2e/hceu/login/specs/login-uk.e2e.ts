@@ -41,7 +41,7 @@ describe('Verify UK Login E2E', () => {
     await systemsPage.clickBeginTakeoffButton();
     await takeoffPage.hasPageLoaded();
     await ticksheetPage.clickStartTakeoffButton();
-    await searchPage.openSearchWindowBeforePicklist();
+    await searchPage.openSearchWindowBeforeSelectingPicklist();
     await searchPage.hasPageLoaded();
     expect(await searchPage.isImperialItemDisplayed()).toBe(false);
     await searchPage.cancelButton.click();
