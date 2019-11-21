@@ -23,6 +23,20 @@
 
   }
 
+  &.outlined {
+    background-color: $col_blue_pale_2;
+    color: $col_blue_dark;
+    border: 1px solid $col_blue_dark; 
+
+    &:hover{
+      background-color: #CFE1EE;
+    }
+
+    &:focus{
+      background-color: #CFE1EE;
+    }
+  }
+
   &:disabled {
     opacity: 0.5;
   }
