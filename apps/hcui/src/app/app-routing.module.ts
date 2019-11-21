@@ -28,26 +28,21 @@ const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: Es
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
 const estimateSetupRoutes: Route[] =  [{ path: '', component: EstimateSetupComponent,
-children:[
+    children:[
         { 
             path: '', 
             children: [...drawingRoutes, estimateNameRoute], 
-            canActivate: [
-                MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard
-            ], 
+            canActivate: [PhysicalDrawingsGuard], 
             resolve: [DrawingsResolverService] 
         },
-
         { 
             path: 'drawings', 
             children: [...drawingRoutes, estimateNameRoute], 
-            canActivate: [
-                MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard
-            ], 
+            canActivate: [PhysicalDrawingsGuard], 
             resolve: [DrawingsResolverService] 
         },
         {
-            path: 'systems', children: [...picklistRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
+            path: 'systems', children: [...picklistRoutes, estimateNameRoute],
             resolve: {
                 systemsetupestimate: SystemsetupestimateResolveService,
                 systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
@@ -57,10 +52,9 @@ children:[
         { 
             path: 'scheduleitems', 
             children: [...scheduleItemsRoutes, estimateNameRoute], 
-            canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] 
         }
 
-], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] }]
+    ], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] }]
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
