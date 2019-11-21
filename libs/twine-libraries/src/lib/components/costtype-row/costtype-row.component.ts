@@ -166,7 +166,6 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
 
   validateDataBlur(event: KeyboardEvent, bsComboBoxComponent: any) {
     var bsComboComponent = bsComboBoxComponent as BsComboBoxComponent;
-debugger;
     if (event.keyCode != Key.Tab) {
       if (!(this.name.hasError && bsComboComponent.hasError)) {
         bsComboComponent.isError = false;
