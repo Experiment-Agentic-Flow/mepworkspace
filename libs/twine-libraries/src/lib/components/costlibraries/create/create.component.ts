@@ -226,8 +226,10 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       return false;
     }
 
+    let sampleCostLibraryString = "sample cost library"
+
     if (this.costLibrary && this.name.dirty) {
-      if (this.costLibrary.any(p => p.name.trim().toLowerCase() === value.toLowerCase())) {
+      if (this.costLibrary.any(p => (p.name.trim().toLowerCase() || sampleCostLibraryString.trim().toLowerCase()) === value.toLowerCase())) {
         this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists';
         return false;
       }
