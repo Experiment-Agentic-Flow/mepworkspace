@@ -153,7 +153,7 @@ export class ProductListHelper {
   }
 
   /**
-   * Sort entities by manufacturer and category
+   * Sort entities by manufacturerName and specification
    */
   private static sortEntities(entities: Array<Product>) {
     return Query(entities)
