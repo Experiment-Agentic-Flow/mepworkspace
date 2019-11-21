@@ -338,7 +338,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
 
     if (itemName && itemName.length > 0) {
-      this.contentDataFacade.setIsSearchingStatus(true);
+      this.contentDataService.setIsSearchingStatus(true);
       this.contentDataService.showGridSpinner(true);
       // Set off search
       const catalogBody: DataFilter = {
@@ -348,7 +348,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       };
       this.contentDataFacade.loadAll(catalogBody);
     } else {
-      this.contentDataFacade.setIsSearchingStatus(false);
+      this.contentDataService.setIsSearchingStatus(false);
       this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
     }
   }
