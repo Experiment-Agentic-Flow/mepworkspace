@@ -86,6 +86,11 @@ describe('EquipmenttabComponent', () => {
       columnOption: jasmine.createSpy('columnOption')
       }
     };
+
+    
+
+  
+   
     fixture.detectChanges();
   });
 
@@ -197,7 +202,7 @@ describe('EquipmenttabComponent', () => {
     }
   
     class EqplistMock implements EquipmentViewModel {
-      id: string;
+      id: '123';
       equipment: string;
       quantity: number;
       rentalLength: number;

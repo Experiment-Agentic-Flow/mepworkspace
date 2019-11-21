@@ -28,11 +28,10 @@ export class SearchButtonsComponent implements OnInit {
   }
 
   onCancel() {
-    this.contentDataService.setSearchItemStatus(false);
-    this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
+    this.facade.cancelLoadPaging();
     this.resetData();
+    this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
     this.facade.clearSelectedId();
-    this.facade.setIsSearchingStatus(false);
   }
 
   onSelectItem() {
@@ -40,16 +39,13 @@ export class SearchButtonsComponent implements OnInit {
     this.facade.selectedContentId$.pipe(take(1)).subscribe((selectedId: string) => {
       this.contentDataService.setItemEntryId(selectedId);
     });
-    this.contentDataService.setSearchItemStatus(false);
   }
 
   onCreateJobItem() {
     this.resetData();
     this.facade.clearSelectedId();
-    this.facade.setIsSearchingStatus(false);
 
     this.contentDataService.setJobItemStatus(true);
-    this.contentDataService.setSearchItemStatus(false);
 
     this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
     this.contentDataService.jobItemStatus$.pipe(take(1)).subscribe(data => (this.isJobItemVisible = data));
@@ -57,6 +53,11 @@ export class SearchButtonsComponent implements OnInit {
 
   resetData() {
     this.facade.clearContentData();
+    this.facade.cancelLoadItemDetails();
+    this.facade.cancelLoadPaging();
+    this.contentDataService.setSearchItemStatus(false);
+    this.contentDataService.setIsSearchingStatus(false);
+    this.contentDataService.showGridSpinner(false);
     this.contentDataService.showItemDetails(false);
     this.contentDataService.showDetailsSpinner(false);
     this.btnSelectItem.disabled = true;

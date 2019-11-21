@@ -4,7 +4,6 @@ import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map, catchError, take, switchMapTo } from "rxjs/operators";
 import { DataPersistence } from '@nrwl/nx';
 import { AuthState, AUTH_FEATURE_KEY } from '../reducers/auth.reducer';
-import { GainsightUser, GainsightAccount } from '../models/gainsight-models';
 import { LICENSE_FEATURE_KEY } from '../../license/license.reducer';
 import { CUSTOMER_FEATURE_KEY } from '../../license/customer.reducer';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
@@ -13,6 +12,7 @@ import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { LicenseActionTypes } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
+import { GainsightUser, GainsightAccount } from '@hcworkspace/gainsight';
 
 
 @Injectable({
