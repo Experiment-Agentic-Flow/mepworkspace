@@ -67,6 +67,7 @@
     "chalk": "^2.4.2",
     "core-js": "2.6.5",
     "dateformat": "^3.0.3",
+    "deep-object-diff": "^1.1.0",
     "devextreme": "^19.1.5",
     "devextreme-angular": "^19.1.5",
     "exceljs": "^1.9.1",
@@ -139,7 +140,6 @@
     "svg-inline-loader": "0.8.0",
     "ts-node": "~8.3.0",
     "tsickle": ">=0.33.1",
-    "tslib": "^1.9.0",
     "tslint": "~5.18.0",
     "typescript": "3.5.3"
   }

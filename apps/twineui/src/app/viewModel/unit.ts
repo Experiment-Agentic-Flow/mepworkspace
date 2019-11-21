@@ -59,8 +59,8 @@ export class EditingUnitRow {
   unitLogic: TextInputLogic = new TextInputLogic();
   nameLogic: TextInputLogic = new TextInputLogic();
   aliasesLogic: TextInputLogic = new TextInputLogic();
-  sourceValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-  targetValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  sourceValueLogic: TextInputLogic = new TextInputLogic();
+  targetValueLogic: TextInputLogic = new TextInputLogic();
   unitTypeId: string;
   unitSystemId: string;
   defaultConversionUnitID: string;
@@ -128,7 +128,7 @@ export class EditingUnitRow {
 
   static fromUnitVM(
     unit: UnitVM,
-    allUnits: { id: string; unit: string; definition: string; defaultConversionUnitID: string }[]
+    allUnits: UnitDto[]
   ): EditingUnitRow {
     let editingUnitRow: EditingUnitRow;
     editingUnitRow = new EditingUnitRow();
@@ -151,7 +151,7 @@ export class EditingUnitRow {
     return unit;
   }
 
-  applyVMChanges(units: { id: string; unit: string; definition: string; defaultConversionUnitID: string }[]) {
+  applyVMChanges(units: UnitDto[]) {
     if (this.unit) {
       this.unitLogic.setInitialValue(this.unit.unit);
       this.sourceUnitLogic.setInitialValue(this.unit.unit);
@@ -177,7 +177,7 @@ export class EditingUnitRow {
         this.isAssociatedWithOtherUnit = units.any(unit => {
           let utf = new UnitOfMeasureToFrom();
           utf.fromDefinition(unit.definition, undefined);
-          return unit.defaultConversionUnitID === this.unit.id || utf.toCode === this.unit.unit;
+          return !unit.isDeleted && (unit.defaultConversionUnitID === this.unit.id || utf.toCode === this.unit.unit);
         });
       }
     }

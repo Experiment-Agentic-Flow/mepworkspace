@@ -108,8 +108,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
             const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
-            // May use a subset of length units
             instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes, units);
+            this.itemsContainerComponent.libraryLoaded(instance.library);
             this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(instance.library.name);
           }),

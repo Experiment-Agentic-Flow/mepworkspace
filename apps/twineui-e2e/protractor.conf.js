@@ -38,13 +38,14 @@ exports.config = {
         
         // './src/**/CostTypesTableSpec.ts',
         //  './src/**/SystemLevelTableSpec.ts'
-        './src/**/CostLibraryCreationWizardSpec.ts',        
+        //'./src/**/CostLibraryCreationWizardSpec.ts',        
         // './src/**/CostLibrarySectionSpec.ts',
         // './src/**/WBSCreationWizardSpec.ts',        
         //'./src/**/WBSLandingPageSpec.ts',
         './sampleScripts/**/spec1-create-cost-library-test.e2e-spec.ts'
 
-/***************** Yet To Be Converted To Mono Repo *******************/
+
+/*****************Yet To Be Converted To Mono Repo*******************/
 
         // './src/**/DashboardSpec.ts',
         // './src/**/ProjectInventorySpec.ts'

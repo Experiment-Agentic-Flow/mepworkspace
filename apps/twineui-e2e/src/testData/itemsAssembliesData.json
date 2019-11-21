@@ -7,8 +7,10 @@
         "costCategoryColumn": "Cost Category",
         "deleteText": "Delete",
         "duplicateText": "Duplicate",
-        "costFieldPlaceholder1" : "No Cost Information Available",
-        "costFieldPlaceholder2" : "Try adding a cost category for this item.",
+        "costFieldPlaceholder1Unassigned" : "No Cost Fields",
+        "costFieldPlaceholder2Unassigned" : "Try adding a cost category for this item by selecting from the Cost Types list above.",
+        "costFieldPlaceholder1Assigned" : "No Cost Information Available",
+        "costFieldPlaceholder2Assigned" : "Try enabling a cost center filter to view information.",
         "onHoverScrollBar": "auto"
     },
     "filter": {
@@ -73,13 +75,15 @@
         "itemsTabBorderBottomColor": "3px solid rgb(54, 53, 69)",
         "listItemColorOnHover": "rgb(226, 226, 231)",
         "confirmationBoxRemoveOkButtonDefault" : "rgb(23, 125, 182)",
-        "confirmationBoxRemoveOkButtonEnabled" : "rgb(0, 67, 123)"
+        "confirmationBoxRemoveOkButtonEnabled" : "rgb(0, 67, 123)",
+        "chipOnHoverState" : "1px solid rgb(0, 154, 217)"
     },
     "colorCodeRgba": {
         "itemsTabBorderBottomColor": "3px solid rgba(54, 53, 69, 1)",
         "listItemColorOnHover": "rgba(226, 226, 231, 1)",
         "confirmationBoxRemoveOkButtonDefault" : "rgb(23, 125, 182, 1)",
-        "confirmationBoxRemoveOkButtonEnabled" : "rgb(0, 67, 123, 1)"
+        "confirmationBoxRemoveOkButtonEnabled" : "rgb(0, 67, 123, 1)",
+        "chipOnHoverState" : "1px solid rgba(0, 154, 217, 1)"
     },
     "snackBar": {
         "snackBarDuplicateItem": "Item successfully duplicated",
