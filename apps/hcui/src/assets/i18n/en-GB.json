@@ -128,14 +128,14 @@
     "selectSystems": "Next: Select systems",
     "continueWithoutDrawings": "Continue without drawings"
   },
-  "settingsMenu":{
+  "settingsMenu": {
     "picklistManagement": "Picklist Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out"
   },
   "systems": {
     "title": "Define your systems",
-    "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be color-coded by the system of the material you've selected.",
+    "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be colour-coded by the system of the material you've selected.",
     "addSystem": "Add system",
     "addNewSystem": "Add new system",
     "nextTakeOff": "Next: Begin Takeoff",
