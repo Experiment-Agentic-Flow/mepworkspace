@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { of, Observable } from 'rxjs';
+import { Component } from '@angular/core';
+import { Observable } from 'rxjs';
 import { NavigationService } from '../services/navigation.service';
 
 @Component({
