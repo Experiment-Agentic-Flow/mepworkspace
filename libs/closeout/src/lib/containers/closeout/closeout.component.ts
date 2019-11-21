@@ -1,4 +1,4 @@
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade, EstimatesFacade } from '@hcworkspace/persist';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, EstimatesFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getCurrencySymbol } from '@angular/common';
@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-closeout',
@@ -22,7 +23,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   showSubContractors = false;
   showFinal = false;
   selectedPanel: string;
-  nextButtonText = 'Rental Equipment';
+  nextButtonText: string;
   subAsync = this.closeoutFacade.subGroups$;
   callingComponetRef: string;
   navToLaborLanding: boolean;
@@ -37,8 +38,9 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   updatedEquipmentPayload: EquipmentPayloadModel;
   updatedGeneralExpensePayload: GeneralExpensePayloadModel;
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
+  nextButtonTranslation: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute,private estimatesFacade: EstimatesFacade ) { }
+  constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute, private estimatesFacade: EstimatesFacade, private translocoService: TranslocoService ) {}
 
   ngOnInit() {
     this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
@@ -78,6 +80,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         }
       });
     }
+
+    this.nextButtonText = this.nextButtonTranslation = this.translocoService.translate('closeout.header.rentalEquipment');
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
@@ -183,7 +187,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       case 'labor':
       default:
         this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
-        this.nextButtonText = 'Rental Equipment';
+        this.nextButtonText = this.nextButtonTranslation;
         this.showLabor = true;
         this.showEquipment = false;
         this.showGE = false;
@@ -238,7 +242,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         if (this.navToLaborLanding)//infers we're showing/hiding page content via button clicks vs original navigation to page
         {
           this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
-          this.nextButtonText = 'Rental Equipment';
+          this.nextButtonText = this.nextButtonTranslation;
           this.showLabor = true;
           this.showEquipment = false;
         }
