@@ -174,17 +174,17 @@ export class FiltersComponent implements OnInit {
   onSearch(event: any) {
     if (event.value !== event.previousValue) {
       this.searchInput = event.value;
+      this.currentCategory = null;
+      this.currentManufacturers = null;
+      this.currentDiameter = null;
       this.filtersStore.dispatch(
         fromPSShellAction.changeTextSearch({
           newSearchedWord: event.value
         })
       );
-      this.filtersStore
-        .select(fromPSState.getSuggestions)
-        .pipe(debounceTime(300))
-        .subscribe(data => {
-          this.suggestionsList = data;
-        });
+      this.filtersStore.select(fromPSState.getSuggestions).subscribe(data => {
+        this.suggestionsList = data;
+      });
     }
   }
 
