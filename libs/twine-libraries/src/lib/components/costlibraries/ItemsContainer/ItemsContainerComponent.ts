@@ -94,6 +94,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.padContentWrapper();
     }
 
+    public libraryLoaded(library: LibraryDataVM) {
+        this.currentCostCentersSelected = [...library.costCenters];
+    }
+
     ngOnInit() {
         //this.initializeForNewLibrary();
         const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
