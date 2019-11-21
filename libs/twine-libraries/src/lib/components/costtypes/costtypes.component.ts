@@ -102,7 +102,6 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     debugger;
     if (!this.adding) {
       var costType = new CostType();
-      costType.isInEditState = true;
       this.costTypeData.push(costType);
       this.scrollToBottom();
       this.focusHelper.requestFocusOnId("costcategory-name-" + costType.id);
