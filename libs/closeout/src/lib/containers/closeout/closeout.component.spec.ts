@@ -8,6 +8,8 @@ import { Router } from '@angular/router';
 import { Directive, Input, Component } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import * as helper from '@angular/common';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -84,11 +86,22 @@ describe('CloseoutComponent', () => {
     }
   }
 
+  const translocoServiceStub: TranslocoService = <any> {
+    translate() { },
+    getActiveLang() {return ""},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
+
   beforeEach(async(() => {
     const activatedRoute: ActivatedRoute = <any>{};
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         CloseoutComponent,
         LaborMockComponent,
@@ -104,6 +117,7 @@ describe('CloseoutComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useFactory: () => router },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     })
       .compileComponents();
@@ -117,6 +131,16 @@ describe('CloseoutComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call translate from transloco service on init', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const spy = spyOn(translocoService, 'translate');
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should save equipment', () => {
