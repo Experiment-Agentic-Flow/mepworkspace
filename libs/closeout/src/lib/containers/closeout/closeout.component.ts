@@ -171,7 +171,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     this.nextButtonVisible = true;
     switch (panel) {
       case 'equipment':
-        this.nextButtonText = 'General Expenses';
+        this.nextButtonText = this.translocoService.translate('closeout.header.generalExpenses');
         this.showLabor = false;
         this.showEquipment = true;
         this.showGE = false;
@@ -271,7 +271,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         }
         else //infers original navigation to this page where this.navToLaborLanding = false
         {
-          this.nextButtonText = 'General Expenses';
+          this.nextButtonText = this.translocoService.translate('closeout.header.generalExpenses');
           this.showLabor = false;
           this.showEquipment = true;
           this.selectedPanel = 'equipment';
