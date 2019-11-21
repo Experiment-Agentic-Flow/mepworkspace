@@ -33,40 +33,57 @@
         </td>
       </tr>
       <tr>
-        <td>{{ (isPumpSelector ? 'type' : 'category') | translate }}</td>
-        <td>
-          {{
-            (isPumpSelector
-              ? product.data.type
-              : (product.data.category | translate)) | productproperty
-          }}
+        <td>{{ 'type' | translate }}</td>
+        <td
+          [ngStyle]="{
+            'font-style':
+              (product.data.type | productproperty) === 'unknown'
+                ? 'italic'
+                : 'normal'
+          }"
+        >
+          {{ product.data.type | productproperty }}
         </td>
       </tr>
       <tr>
         <td>{{ 'manufacturer' | translate }}</td>
-        <td>
+        <td
+          [ngStyle]="{
+            'font-style':
+              (product.data.manufacturerName | productproperty) === 'unknown'
+                ? 'italic'
+                : 'normal'
+          }"
+        >
           {{ product.data.manufacturerName | productproperty }}
         </td>
       </tr>
       <tr>
         <td>
-          {{ (isPumpSelector ? 'specification' : 'articleNumber') | translate }}
+          {{ 'specification' | translate }}
         </td>
-        <td>
-          {{
-            (isPumpSelector
-              ? product.data.specification
-              : product.data.articleNumber) | productproperty
-          }}
+        <td
+          [ngStyle]="{
+            'font-style':
+              (product.data.specification | productproperty) === 'unknown'
+                ? 'italic'
+                : 'normal'
+          }"
+        >
+          {{ product.data.specification | productproperty }}
         </td>
       </tr>
       <tr>
-        <td>{{ (isPumpSelector ? 'articleNumber' : 'gtin') | translate }}</td>
-        <td>
-          {{
-            (isPumpSelector ? product.data.articleNumber : product.data.gtin)
-              | productproperty
-          }}
+        <td>{{ 'articleNumber' | translate }}</td>
+        <td
+          [ngStyle]="{
+            'font-style':
+              (product.data.articleNumber | productproperty) === 'unknown'
+                ? 'italic'
+                : 'normal'
+          }"
+        >
+          {{ product.data.articleNumber | productproperty }}
         </td>
       </tr>
     </tbody>

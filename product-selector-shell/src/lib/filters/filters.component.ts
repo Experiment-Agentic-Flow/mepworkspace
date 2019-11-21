@@ -19,8 +19,6 @@ import * as util from '@contentselectorworkspacenew/ps/util';
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { debounceTime } from 'rxjs/operators';
-
 @Component({
   selector: 'app-filters',
   templateUrl: './filters.component.html',
@@ -271,9 +269,9 @@ export class FiltersComponent implements OnInit {
       if (element.value && element.value.toUpperCase().includes('DN')) {
         element.type = 'DN';
         element.value = element.value.replace(/[^0-9](?=[0-9])/g, '$& ');
-      } else if (element.value && element.value.includes('\'\'')) {
+      } else if (element.value && element.value.includes("''")) {
         element.type = 'Inches';
-        element.value = element.value.replace('\'\'', ' in');
+        element.value = element.value.replace("''", ' in');
       } else {
         element.type = 'Milimeters';
         element.value += ' mm';
