@@ -92,6 +92,5 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
-    this.navigationService.unsubscribe();
   }
 }
