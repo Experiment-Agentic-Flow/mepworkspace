@@ -30,7 +30,7 @@ exports.config = {
         //  './src/**/SystemLevelTableSpec.ts'
         './src/**/CostLibraryCreationWizardSpec.ts',        
         // './src/**/CostLibrarySectionSpec.ts',
-        './src/**/WBSCreationWizardSpec.ts',
+        // './src/**/WBSCreationWizardSpec.ts',
         // './src/**/WBSLandingPageSpec.ts'
 
 /***************** Yet To Be Converted To Mono Repo *******************/

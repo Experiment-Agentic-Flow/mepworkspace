@@ -60,6 +60,8 @@ import { ipaddressConfig } from './module-configs/ipaddressConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
+import { GainsightModule } from '@hcworkspace/gainsight';
+import { gainsightConfig } from './gainsight/gainsightConfig';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
@@ -111,6 +113,7 @@ import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     EffectsModule.forFeature([LicenseEffects]),
     MepauthenticateModule.forRoot(mepAuthConfig),
+    GainsightModule.forRoot(gainsightConfig),
     MeplicenseModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
