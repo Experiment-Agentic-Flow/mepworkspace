@@ -14,15 +14,15 @@ import {
   FilterItem,
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 import Query from 'devextreme/data/query';
-import { nameof } from 'ts-simple-nameof';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) { }
+  constructor(private readonly translateService: TranslateService) {}
 
   loadCategories(): Observable<any> {
     let fittingsMap = new Map<string, Property[]>();
@@ -59,7 +59,9 @@ export class FiltersService {
         categoriesList.push(category);
       });
 
-      categoriesList = Query(categoriesList).sortBy(nameof<FilterItem>(c => c.name)).toArray();
+      categoriesList = Query(categoriesList)
+        .sortBy(nameof<FilterItem>('name'))
+        .toArray();
       subject.next(categoriesList);
     });
     return subject.asObservable();
