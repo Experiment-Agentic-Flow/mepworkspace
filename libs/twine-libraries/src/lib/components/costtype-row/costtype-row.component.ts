@@ -93,7 +93,6 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
-    moreMenuItems.visible = !this.isNewRow;
     this.moreItems.push(moreMenuItems);
 
     let moreMenuClicked = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
