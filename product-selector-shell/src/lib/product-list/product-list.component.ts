@@ -90,7 +90,6 @@ export class ProductListComponent implements OnInit {
         store.selectedDiameter,
         store.searchedWord,
         this.manufacturersList,
-        this.isPumpSelector,
         true
       );
       if (this.dataGrid && this.dataGrid.instance) {
@@ -108,7 +107,6 @@ export class ProductListComponent implements OnInit {
     selectedDiameter: number,
     searchedWord: string,
     manufacturersList: Manufacturer[],
-    isPumpSelector: boolean,
     resetPage: boolean = false
   ) {
     this.customStore = new CustomStore({
@@ -133,8 +131,7 @@ export class ProductListComponent implements OnInit {
               entities = ProductListHelper.parseEntities(
                 productsQueryResults.data,
                 manufacturersList,
-                dataService,
-                isPumpSelector
+                dataService
               );
             }
 

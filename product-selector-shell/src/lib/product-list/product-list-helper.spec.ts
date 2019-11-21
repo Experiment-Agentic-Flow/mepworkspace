@@ -32,8 +32,7 @@ describe('ProductListHelper', () => {
     const result = ProductListHelper.parseEntities(
       [ProductListMocks.componentResults],
       undefined,
-      dataService,
-      false
+      dataService
     );
     expect(result).toEqual(
       ProductListMocks.expectedResultForComponentResultsWithData
@@ -55,8 +54,7 @@ describe('ProductListHelper', () => {
           productLineList: []
         }
       ],
-      dataService,
-      true
+      dataService
     );
     expect(result).toEqual(
       ProductListMocks.expectedResultForManufacturerQueryResult

@@ -19,8 +19,7 @@ export class ProductListHelper {
   static parseEntities(
     data: any,
     manufacturersList: Array<Manufacturer>,
-    dataService: DataAccessMsdsService,
-    isPumpSelector: boolean
+    dataService: DataAccessMsdsService
   ): Array<Product> {
     const entities: Array<Product> = new Array<Product>();
 
@@ -150,26 +149,16 @@ export class ProductListHelper {
       entities.push(entity);
     });
 
-    return this.sortEntities(entities, isPumpSelector);
+    return this.sortEntities(entities);
   }
 
   /**
    * Sort entities by manufacturer and category
    */
-  private static sortEntities(
-    entities: Array<Product>,
-    isPumpSelector: boolean
-  ) {
-    const sortedEntities = Query(entities)
+  private static sortEntities(entities: Array<Product>) {
+    return Query(entities)
       .sortBy('manufacturerName')
-      .toArray();
-    if (isPumpSelector) {
-      return Query(sortedEntities)
-        .sortBy('specification')
-        .toArray();
-    }
-    return Query(sortedEntities)
-      .sortBy('category')
+      .thenBy('specification')
       .toArray();
   }
 }
