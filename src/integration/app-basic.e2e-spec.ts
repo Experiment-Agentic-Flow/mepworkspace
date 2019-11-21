@@ -3,7 +3,7 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, protractor, element } from 'protractor';
+import { browser, protractor } from 'protractor';
 
 describe('Element Selector Basic', async () => {
   let page: AppPage;
@@ -16,7 +16,7 @@ describe('Element Selector Basic', async () => {
   const dxStateFocused = 'dx-state-focused';
   const sleepTime = 500;
   const dataPlaceholder = 'data-dx_placeholder';
-  const texteditorInput = 'dx-texteditor-input';
+  const ariaLabel = 'aria-label';
 
   beforeAll(async () => {
     page = new AppPage();
@@ -265,8 +265,8 @@ describe('Element Selector Basic', async () => {
       expect(await emptyMessages.get(i).getText()).toEqual('No product line selected');
     }
 
-    expect(await page.getOkButton().getAttribute('aria-label')).toEqual('Place');
-    expect(await page.getCancelButton().getAttribute('aria-label')).toEqual('Cancel');
+    expect(await page.getOkButton().getAttribute(ariaLabel)).toEqual('Place');
+    expect(await page.getCancelButton().getAttribute(ariaLabel)).toEqual('Cancel');
   });
 
 });
