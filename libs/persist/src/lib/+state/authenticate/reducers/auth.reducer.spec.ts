@@ -21,6 +21,7 @@ describe('auth reducer', () => {
         authenticated: boolean;
         sessionAcquired: boolean;
         mcaaAuthDetails: null;
+        accessTokenExpiration: null;
     }
 
     beforeEach(() => {
