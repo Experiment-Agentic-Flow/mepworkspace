@@ -105,19 +105,16 @@ export class ScheduleItemsListComponent implements OnInit {
       thisItem.itemType = e.newData.itemType;
     }
 
-    if (thisItem.symbol.trim() === '') {
+    if (!thisItem.symbol || thisItem.symbol.trim() === '') {
       e.isValid = false;
-      e.newData.symbol = '';
     }
 
-    if (thisItem.description.trim() === '') {
+    if (!thisItem.description || thisItem.description.trim() === '') {
       e.isValid = false;
-      e.newData.description = '';
     }
 
-    if (thisItem.itemType.trim() === '') {
+    if (!thisItem.itemType || thisItem.itemType.trim() === '') {
       e.isValid = false;
-      e.newData.itemType = '';
     }
 
     if (!e.isValid) {
@@ -146,7 +143,7 @@ export class ScheduleItemsListComponent implements OnInit {
     this.dataSource$.next([...si]);
   }
 
-  async deleteRow(data, event) {
+  deleteRow(data, event) {
     event.stopPropagation();
 
     console.log("Delete not yet implemented");
