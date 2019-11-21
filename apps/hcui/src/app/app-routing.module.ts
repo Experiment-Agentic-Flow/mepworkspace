@@ -27,6 +27,41 @@ import { scheduleItemsRoutes } from 'libs/scheduleitems/src/lib/scheduleitems.mo
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
+const estimateSetupRoutes: Route[] =  [{ path: '', component: EstimateSetupComponent,
+children:[
+        { 
+            path: '', 
+            children: [...drawingRoutes, estimateNameRoute], 
+            canActivate: [
+                MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard
+            ], 
+            resolve: [DrawingsResolverService] 
+        },
+
+        { 
+            path: 'drawings', 
+            children: [...drawingRoutes, estimateNameRoute], 
+            canActivate: [
+                MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard
+            ], 
+            resolve: [DrawingsResolverService] 
+        },
+        {
+            path: 'systems', children: [...picklistRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
+            resolve: {
+                systemsetupestimate: SystemsetupestimateResolveService,
+                systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
+            },
+            data: { context: 'TENANT' }
+        },
+        { 
+            path: 'scheduleitems', 
+            children: [...scheduleItemsRoutes, estimateNameRoute], 
+            canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] 
+        }
+
+], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] }]
+
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
     { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
@@ -40,22 +75,7 @@ const appRoutes: Routes = [
 
     { path: 'estimates', children: [...estimatesRoutes] },
 
-    { path: 'estimate-setup', component: EstimateSetupComponent,
-        children:[
-            {
-                path: 'systems', children: [...picklistRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
-                resolve: {
-                    systemsetupestimate: SystemsetupestimateResolveService,
-                    systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
-                },
-                data: { context: 'TENANT' }
-            },
-            { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard], resolve: [DrawingsResolverService] },
-            { path: 'scheduleitems', children: [...scheduleItemsRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] }
-
-        ], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
-
-    { path: 'scheduleitems', children: [...scheduleItemsRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
+    { path: 'estimate-setup',  children: [...estimateSetupRoutes, estimateNameRoute],canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
 
     {
         path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
