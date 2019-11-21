@@ -5,7 +5,6 @@
 import * as util from '@contentselectorworkspacenew/ps/util';
 import { Product } from '@contentselectorworkspacenew/ps/util';
 import Query from 'devextreme/data/query';
-import { nameof } from 'ts-simple-nameof';
 import {
   DataAccessMsdsService,
   Manufacturer,
@@ -126,20 +125,26 @@ export class ProductListHelper {
             util.readExternalLength2,
             EType.Number
           ),
-        nominalVolumeFlowRate:
-          dataService.getJsonProperty(
-            element, util.readNominalVolumeFlowRate, EType.Number),
-        connectionType:
-          dataService.getJsonProperty(
-            element, util.readConnectionType, EType.Number),
-        motorPower:
-          dataService.getJsonProperty(
-            element, util.readMotorPower, EType.Number
-          ),
-        dischargeHead:
-          dataService.getJsonProperty(
-            element, util.readDischargeHead, EType.Number
-          )
+        nominalVolumeFlowRate: dataService.getJsonProperty(
+          element,
+          util.readNominalVolumeFlowRate,
+          EType.Number
+        ),
+        connectionType: dataService.getJsonProperty(
+          element,
+          util.readConnectionType,
+          EType.Number
+        ),
+        motorPower: dataService.getJsonProperty(
+          element,
+          util.readMotorPower,
+          EType.Number
+        ),
+        dischargeHead: dataService.getJsonProperty(
+          element,
+          util.readDischargeHead,
+          EType.Number
+        )
       };
 
       entities.push(entity);
@@ -155,14 +160,16 @@ export class ProductListHelper {
     entities: Array<Product>,
     isPumpSelector: boolean
   ) {
+    const sortedEntities = Query(entities)
+      .sortBy('manufacturerName')
+      .toArray();
     if (isPumpSelector) {
-      return Query(entities)
-        .sortBy(nameof<Product>(p => p.specification))
+      return Query(sortedEntities)
+        .sortBy('specification')
         .toArray();
     }
-    return Query(entities)
-      .sortBy(nameof<Product>(p => p.manufacturerName))
-      .thenBy(nameof<Product>(p => p.category))
+    return Query(sortedEntities)
+      .sortBy('category')
       .toArray();
   }
 }

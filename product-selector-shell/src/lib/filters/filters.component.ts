@@ -20,7 +20,6 @@ import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { debounceTime } from 'rxjs/operators';
-import { nameof } from 'ts-simple-nameof';
 
 @Component({
   selector: 'app-filters',
@@ -74,7 +73,7 @@ export class FiltersComponent implements OnInit {
       .subscribe(data => {
         if (data) {
           this.manufacturers = Query(data)
-            .sortBy(nameof<Manufacturer>(m => m.name))
+            .sortBy('name')
             .toArray();
         }
       });

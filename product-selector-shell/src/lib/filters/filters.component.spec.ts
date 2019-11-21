@@ -100,6 +100,7 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
+      [undefined, undefined, undefined, undefined],
       [[], [], [], []],
       [
         FiltersComponentDataMocks.categoriesFromStore,
