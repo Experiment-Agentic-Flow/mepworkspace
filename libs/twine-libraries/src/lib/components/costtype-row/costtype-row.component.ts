@@ -240,7 +240,6 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
       */
 
       this.costTypesFacade.createCostType(costTypeDto);
-      this.costType.isInEditState = true;
 
       // we need more than just the id that was created, server may have made other changes
       /*
@@ -282,7 +281,6 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
       return;
 
     if (costField == trim && this.costTypeTemplate === CostTypeTemplates.matchTemplate(this.costType)) {
-      // this.costType.isInEditState = false;
       return;
     }
 
@@ -318,7 +316,6 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
     // if (update)
     //    Object.assign(this.costType, update);
     //);
-    // this.costType.isInEditState = true;
     this.onUpdatedRow.emit(this.costType);
   }
 
