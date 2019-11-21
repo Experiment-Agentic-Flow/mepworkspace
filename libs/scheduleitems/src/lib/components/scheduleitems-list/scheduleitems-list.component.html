@@ -44,7 +44,7 @@
           message="{{ 'scheduleitems.priceRangeValidation' | transloco }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" cellTemplate="defaultCell"
+      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" cellTemplate="quantityTypeTemplate"
         [cssClass]="'editable-cell'">
         <dxo-lookup [dataSource]="quantityTypes"></dxo-lookup>
         <dxi-validation-rule type="required" message="{{ 'scheduleitems.quantityTypeRequiredValidation' | transloco }}"></dxi-validation-rule>
@@ -72,6 +72,10 @@
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
+      </div>
+
+      <div *dxTemplate="let cell of 'quantityTypeTemplate'" [attr.data-test-field]="cell.column.dataField">
+        {{'scheduleitems.' + cell.data.quantityType | transloco}}
       </div>
     </dx-data-grid>
   </div>
