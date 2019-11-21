@@ -49,7 +49,7 @@ export class ItemsAssemblies {
     itemCodeBorderBottom = element.all(by.css("div[id*='codeBar']"));
     itemCodeInputText = element.all(by.css("input[id*=':code']"));
     costCategoryDropdown = element.all(by.css("button[id*=':costTypesButton']"));
-    cCDropdownListItem = element.all(by.css("a[class='dropdown-item dropdown-item-padding useEllipses centerVertical'] span[title]"));
+    cCDropdownListItem = element.all(by.css("a[class='dropdown-item dropdown-item-padding centerVertical'] span[title]"));
     cCDropdownListItem1Dropbox = element.all(by.css("custom-checkbox[ng-reflect-id='item--costTypesSuggestions-che']")).get(0);
     costFieldPlaceholder1 = element.all(by.css("div[class='nocost-text']")).get(0);
     costFieldPlaceholder2 = element.all(by.css("div[class='nocost-text']")).get(1);
@@ -204,8 +204,8 @@ export class ItemsAssemblies {
                 browser.sleep(2000);
                 expect(this.costLibraryName.getText()).toBe(editedCLName);
                 this.costLibrariesBreadcrumb.click().then(() => {
-                    browser.sleep(2000);
                     browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
+                    browser.sleep(2000);
                     expect(libraries.newlyCreatedCostLibraryName.getText()).toBe(editedCLName);
                 })
             })
@@ -215,18 +215,18 @@ export class ItemsAssemblies {
 
     //Method to verify the UI components of Setting panel
     verifyTheUIComponentsOfSettingsPanel(): void {
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelLastModifiedText, jsonItemsPage.settingsPanel.lastModifiedText);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelLastModifiedByText, jsonItemsPage.settingsPanel.lastModifiedByText);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelCreatedOnText, jsonItemsPage.settingsPanel.createdOnText);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelCLSharingHeader, jsonItemsPage.settingsPanel.costLibrarySharingHeader);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelCLSharingHintText, jsonItemsPage.settingsPanel.costLibrarySharingHintText);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelManageWBSHeader, jsonItemsPage.settingsPanel.manageWBSHeader);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelManageWBSHintText, jsonItemsPage.settingsPanel.manageWBSHintText);
+        common.retrieveString(this.settingsPanelLastModifiedText, jsonItemsPage.settingsPanel.lastModifiedText);
+        common.retrieveString(this.settingsPanelLastModifiedByText, jsonItemsPage.settingsPanel.lastModifiedByText);
+        common.retrieveString(this.settingsPanelCreatedOnText, jsonItemsPage.settingsPanel.createdOnText);
+        common.retrieveString(this.settingsPanelCLSharingHeader, jsonItemsPage.settingsPanel.costLibrarySharingHeader);
+        common.retrieveString(this.settingsPanelCLSharingHintText, jsonItemsPage.settingsPanel.costLibrarySharingHintText);
+        common.retrieveString(this.settingsPanelManageWBSHeader, jsonItemsPage.settingsPanel.manageWBSHeader);
+        common.retrieveString(this.settingsPanelManageWBSHintText, jsonItemsPage.settingsPanel.manageWBSHintText);
         common.mouseMove(this.settingsPanelManageCostCenterHintText);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelMultiPricingHeader, jsonItemsPage.settingsPanel.multiDimesionalPricingHeader);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelMultiPricingHintText, jsonItemsPage.settingsPanel.multiDimesionalPricingHintText);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelManageCostCenterHeader, jsonItemsPage.settingsPanel.manageCCHeader);
-        common.retrieveStringAndCompareItWithExpected(this.settingsPanelManageCostCenterHintText, jsonItemsPage.settingsPanel.manageCCHintText);
+        common.retrieveString(this.settingsPanelMultiPricingHeader, jsonItemsPage.settingsPanel.multiDimesionalPricingHeader);
+        common.retrieveString(this.settingsPanelMultiPricingHintText, jsonItemsPage.settingsPanel.multiDimesionalPricingHintText);
+        common.retrieveString(this.settingsPanelManageCostCenterHeader, jsonItemsPage.settingsPanel.manageCCHeader);
+        common.retrieveString(this.settingsPanelManageCostCenterHintText, jsonItemsPage.settingsPanel.manageCCHintText);
     }
 
     //Method to verify the UI components of settings panel confirmation box
@@ -249,7 +249,7 @@ export class ItemsAssemblies {
         browserWaitHelper.waitForTextToBePresentInElement(this.settingsPanelcostCenterChip.get(2), jsonCostLibraryCreationWizard.textInput.ccValidInput3);
         browserWaitHelper.waitForTextToBePresentInElement(this.settingsPanelcostCenterChip.get(3), jsonCostLibraryCreationWizard.textInput.ccValidInput4);
         browserWaitHelper.waitForTextToBePresentInElement(this.settingsPanelcostCenterChip.get(4), jsonCostLibraryCreationWizard.textInput.ccValidInput5);
-        browser.sleep(2000);
+        // browser.sleep(2000);
         common.mouseMove(this.settingsPanelCloseIcon);
         this.settingsPanelCloseIcon.click();
     }
