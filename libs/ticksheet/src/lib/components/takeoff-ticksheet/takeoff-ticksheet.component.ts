@@ -705,18 +705,20 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onRowUpdating(event) {
-    //don't count it as a bonafinde change if it's changing value during a new row create
-    //which is handled in parent by evaluating event.sortDate != to our dummy 5/1/1970
-    if (event.oldData && event.newData) {
-      this.userQuantityEdit = true; ///this is a hijack to assign to secondaryPayload userQuantityEdit
-      //attribute but will tell takeoff and ticksheet component
-      //to call the facade for save takeoff, renaming this attribute to dirtyFlag would be better
-      const newRecord = this.consolidateChanges(event.oldData, event.newData);
-      this.updateRecord(newRecord); //update
-      //console.log('record was Updated');
-    } else {
-      this.updateRecord(event.data); //insert
-      //console.log('record Inserted');
+    if (event) {
+      //don't count it as a bonafinde change if it's changing value during a new row create
+      //which is handled in parent by evaluating event.sortDate != to our dummy 5/1/1970
+      if (event.oldData && event.newData) {
+        this.userQuantityEdit = true; ///this is a hijack to assign to secondaryPayload userQuantityEdit
+        //attribute but will tell takeoff and ticksheet component
+        //to call the facade for save takeoff, renaming this attribute to dirtyFlag would be better
+        const newRecord = this.consolidateChanges(event.oldData, event.newData);
+        this.updateRecord(newRecord); //update
+        //console.log('record was Updated');
+      } else {
+        this.updateRecord(event.data); //insert
+        //console.log('record Inserted');
+      }
     }
   }
 
@@ -727,30 +729,33 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   saveRecord(newRecord) {
-    // if (newRecord.id) {
-    const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
+    if (newRecord) {
+      const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
 
-    const selectedFitting: TakeoffPartView = this.items.find(item => item.fittingEntryId === newRecord.fittingEntryId);
-    newRecord.materialName = selectedFitting.materialName;
-    newRecord.itemType = selectedFitting.product;
-    newRecord.manufacturerName = selectedFitting.manufacturerName;
+      const selectedFitting: TakeoffPartView = this.items.find(
+        item => item.fittingEntryId === newRecord.fittingEntryId
+      );
+      newRecord.materialName = selectedFitting.materialName;
+      newRecord.itemType = selectedFitting.product;
+      newRecord.manufacturerName = selectedFitting.manufacturerName;
 
-    newRecord.userQuantityEdit = this.userQuantityEdit;
+      newRecord.userQuantityEdit = this.userQuantityEdit;
 
-    const index = this.activeAuditTrail.indexOf(updateItem);
-    if (index > 0) this.activeAuditTrail[index] = newRecord;
+      const index = this.activeAuditTrail.indexOf(updateItem);
+      if (index > 0) this.activeAuditTrail[index] = newRecord;
 
-    this.takeoffTicksheetDataEvent.emit(newRecord);
+      this.takeoffTicksheetDataEvent.emit(newRecord);
 
-    this.userQuantityEdit = false;
-    this.isEditing = false;
-    this.editIndex = -1;
-    //devnote: endrun is a canvas command instruction
-    //so this does not prevent the ticksheet quantity manual
-    //entry of a 0 or negative value
-    if (newRecord.quantity > 0) {
-      // this is here for when the grid submits the record via checkbox click or delete
-      this.endRunSkipSave();
+      this.userQuantityEdit = false;
+      this.isEditing = false;
+      this.editIndex = -1;
+      //devnote: endrun is a canvas command instruction
+      //so this does not prevent the ticksheet quantity manual
+      //entry of a 0 or negative value
+      if (newRecord.quantity > 0) {
+        // this is here for when the grid submits the record via checkbox click or delete
+        this.endRunSkipSave();
+      }
     }
   }
 
