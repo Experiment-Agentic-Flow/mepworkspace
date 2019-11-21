@@ -337,7 +337,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
 
-    if(itemName && itemName.length > 0) {
+    if (itemName && itemName.length > 0) {
       this.contentDataService.setIsSearchingStatus(true);
       this.contentDataService.showGridSpinner(true);
       // Set off search
