@@ -99,7 +99,6 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   addCostType() {
-    debugger;
     if (!this.adding) {
       var costType = new CostType();
       this.costTypeData.push(costType);
@@ -162,7 +161,6 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     let data = this.costTypeData.any(i => i.id === costType.id);
     console.log("success duplicating: " + costType.name);
     if (data) {
-      debugger;
       costType.pendingDuplicate = false;
       this.costtypefacade.duplicateCostType(costType);
       this.scrollToBottom();
