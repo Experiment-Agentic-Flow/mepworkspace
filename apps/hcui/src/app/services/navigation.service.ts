@@ -7,26 +7,20 @@ import { TranslocoService } from "@ngneat/transloco";
 
 @Injectable({ providedIn: 'root' })
 export class NavigationService {
-  private translationSubscription: Subscription = Subscription.EMPTY;
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
   menuEstimateSetupItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
 
-  constructor(private estimateFacade: EstimatesFacade, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private translocoService: TranslocoService) {
-    let menu;
-    this.translationSubscription = this.translocoService.selectTranslateObject('menu').subscribe(result => menu = result);
+  constructor(estimateFacade: EstimatesFacade, drawingsFacade: DrawingsFacade, licenseFacade: LicenseFacade, translocoService: TranslocoService) {
 
-    this.menuItems$ = combineLatest(estimateFacade.selectedEstimates$, drawingsFacade.allDrawings$, licenseFacade.featurePhysicalDrawings$,
-      licenseFacade.featureScheduleItems$).pipe(
-        map(([estimate, drawings, physicalDrawingsFeature, scheduleItemsFeature]) => {
-          let showTicksheet;
-          let drawingMenuItem;
-          let otherMenuItems;
+    this.menuItems$ = combineLatest(translocoService.selectTranslateObject('menu'), estimateFacade.selectedEstimates$, drawingsFacade.allDrawings$, 
+      licenseFacade.featurePhysicalDrawings$, licenseFacade.featureScheduleItems$ ).pipe(
+        map(([menu, estimate, drawings, physicalDrawingsFeature, scheduleItemsFeature]) => {
 
           if (!scheduleItemsFeature) {
             // User does NOT have TruEst_Schedule_Items feature flag
-            showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
-            drawingMenuItem = [{ text: menu.drawings, link: '/drawings', dataTest: 'drawings-link' }];
-            otherMenuItems = [
+            const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
+            
+            const otherMenuItems = [
               { text: menu.systems, link: '/picklist', dataTest: 'systems-link' },
               { text: menu.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' },
               { text: menu.summary, link: '/summary', dataTest: 'summary-link' },
@@ -37,25 +31,22 @@ export class NavigationService {
               return otherMenuItems;
             }
             else {
+              const drawingMenuItem = [{ text: menu.drawings, link: '/drawings', dataTest: 'drawings-link' }];
               return drawingMenuItem.concat(otherMenuItems);
             }
           }
           else {
             // User has TruEst_Schedule_Items feature flag
-            showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
-            otherMenuItems = [
+            const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
+            
+            const otherMenuItems = [
               { text: menu.estimateSetup, link: '/estimate-setup', dataTest: 'estimate-setup-link' },
               { text: menu.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' },
               { text: menu.summary, link: '/summary', dataTest: 'summary-link' },
               { text: menu.closeout, link: '/closeout', dataTest: 'closeout-link' }
             ]
-
-            if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0 && physicalDrawingsFeature === true) {
-              return otherMenuItems;
-            }
-            else {
-              return otherMenuItems;
-            }
+            
+            return otherMenuItems;
           }
         }));
 
@@ -64,9 +55,5 @@ export class NavigationService {
           {text:"Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' }, 
           { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
         ]);
-  }
-
-  unsubscribe() {
-    this.translationSubscription.unsubscribe();
   }
 }
