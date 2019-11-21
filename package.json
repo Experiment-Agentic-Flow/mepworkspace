@@ -66,6 +66,7 @@
     "chalk": "^2.4.2",
     "core-js": "2.6.5",
     "dateformat": "^3.0.3",
+    "deep-object-diff": "^1.1.0",
     "devextreme": "^19.1.5",
     "devextreme-angular": "^19.1.5",
     "exceljs": "^1.9.1",
