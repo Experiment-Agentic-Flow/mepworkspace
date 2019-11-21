@@ -13,7 +13,7 @@ export class WbsTypeService extends CrudService {
   constructor(http: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
     // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     // wbstypes is from the prefix of controller name, WbsTypesController
-    super(env.costLibraryURI, 'wbstypes', http);
+    super(env.wbsURI, 'wbstypes', http);
   }
 
   // Somehow, SystemwbsesEffects doesn't like get<T>
