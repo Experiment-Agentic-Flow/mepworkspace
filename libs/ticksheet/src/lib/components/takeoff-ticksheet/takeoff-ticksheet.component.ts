@@ -347,8 +347,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         manufacturerID: null
       };
       this.contentDataFacade.loadAll(catalogBody);
-    }
-    else {
+    } else {
       this.contentDataService.setIsSearchingStatus(false);
       this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
     }
