@@ -10,7 +10,8 @@ import {
   Manufacturer,
   EType
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { ControlType } from 'libs/ps/util/src/lib/models/controlType';
+
+import { ControlType } from '@contentselectorworkspacenew/ps/util';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 export class ProductListHelper {
