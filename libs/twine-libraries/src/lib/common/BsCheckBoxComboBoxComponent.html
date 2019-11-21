@@ -28,7 +28,7 @@
         [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
         <li *ngFor="let item of visibleItems" class="dropdown-Row" tabindex="-1">
             <ng-container>
-                <a class="dropdown-item dropdown-item-padding useEllipses centerVertical" href="javascript:void(0)" style="height: 100% !important"
+                <a class="dropdown-item dropdown-item-padding centerVertical" href="javascript:void(0)" style="height: 100% !important"
                     (keydown)="onKeyDown($event, item)" (click)="$event.stopPropagation()">
                     <custom-checkbox 
                         id="{{id}}Suggestions-checkbox-input-{{item.key}}"
@@ -36,7 +36,8 @@
                         [checked]="isChecked(item.key)"
                         (onCheckbox)="checkBoxClicked(item.key)">
                     </custom-checkbox>
-                    <span id="{{id}}Suggestions-checkbox-label-{{item.key}}" [style.font-size]="itemFontSize" [title]="item.text" (click)="checkBoxClicked(item.key)">
+                    <span id="{{id}}Suggestions-checkbox-label-{{item.key}}" [style.font-size]="itemFontSize" [title]="item.text" class="useEllipses"
+                        (click)="checkBoxClicked(item.key)">
                         {{item.text}}
                     </span>
                 </a>
