@@ -3,7 +3,9 @@
     <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid [dataSource]="dataSource$ | async"
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" keyExpr="id"
       [columnMinWidth]="40"
+      (onContentReady)="onContentReady($event)"
       (onEditorPreparing)="onEditorPreparing($event)"
+      (onRowValidating)="onRowValidating($event)"
       >
 
       <dxo-scrolling mode="virtual"></dxo-scrolling>
@@ -13,28 +15,39 @@
 
       <!-- Column Definitions -->
       <dxi-column dataField="symbol" headerCellTemplate="symbolHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="150">
-        <dxi-validation-rule type="required" message="{{ 'scheduleitems.symbolRequired' | transloco }}"></dxi-validation-rule>
+        [cssClass]="'editable-cell'" [width]="150">
+        <dxi-validation-rule type="required" message="{{ 'scheduleitems.symbolRequiredValidation' | transloco }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="description" headerCellTemplate="descHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="300">
+        [cssClass]="'editable-cell'" [width]="300">
+        <dxi-validation-rule type="required" message="{{ 'scheduleitems.descriptionRequiredValidation' | transloco }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="itemType" headerCellTemplate="itemTypeHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="150">
+        [cssClass]="'editable-cell'" [width]="150" [allowEditing]="true">
+        <dxo-lookup [dataSource]="itemTypes"></dxo-lookup>
+        <dxi-validation-rule type="required" message="{{ 'scheduleitems.itemTypeRequiredValidation' | transloco }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="100">
+        [cssClass]="'editable-cell'" [width]="100" [editorOptions]="{format: '#0.000', step:0 }">
+        <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
+        <dxi-validation-rule type="range" min="0.000" max="1000000000.000" ignoreEmptyValue="false"
+          message="{{ 'scheduleitems.laborRangeValidation' | transloco }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="price" datatype headerCellTemplate="priceHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="100">
+      <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="defaultCell"
+        [cssClass]="'editable-cell'" [width]="100" [editorOptions]="{format: '#0.00', step:0 }">
+        <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+        <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
+          message="{{ 'scheduleitems.priceRangeValidation' | transloco }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="measureType" headerCellTemplate="quantityIsHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'">
+      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" cellTemplate="defaultCell"
+        [cssClass]="'editable-cell'">
+        <dxo-lookup [dataSource]="quantityTypes"></dxo-lookup>
+        <dxi-validation-rule type="required" message="{{ 'scheduleitems.quantityTypeRequiredValidation' | transloco }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
