@@ -11,7 +11,7 @@ import {
   EType
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { ControlType } from 'libs/ps/util/src/lib/models/controlType';
-import { nameof } from 'libs/shared/utils/nameof/src/lib/nameof';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 export class ProductListHelper {
   private static readonly stringEmpty = '';
