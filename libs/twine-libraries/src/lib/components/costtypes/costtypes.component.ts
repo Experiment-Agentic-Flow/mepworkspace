@@ -95,7 +95,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   get adding() {
-    return this.costTypeData && this.costTypeData.any(r => r.id == undefined || r.id == null);
+    return this.costTypeData && this.costTypeData.any(r => r.isInEditState);
   }
 
   addCostType() {
