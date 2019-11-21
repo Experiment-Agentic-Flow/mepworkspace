@@ -104,6 +104,9 @@
     "ipaddress": {
       "tags": []
     },
+    "gainsight": {
+      "tags": []
+    },
     "scheduleitems": {
       "tags": []
     }
