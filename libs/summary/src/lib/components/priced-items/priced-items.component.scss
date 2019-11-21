@@ -36,34 +36,9 @@
     }
 }
 
-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background-color: white;
-    border-top: 1px solid #dddddd;
-
-    .btn-link { 
-      padding-top: 10px;
-      &:hover {
-        border: none;
-      }
-    }
-
-    .control-panel {
-        background-color: whitesmoke;
-        border-left: 1px solid #dddddd;
-
-        .separator {
-            height: 75%;
-            border-left: 1px solid #dddddd; 
-        }
-
-        .value {
-            font-size: 28px;
-        }
-    }
+.footer {
+    align-items: center;
+    padding-left:16px;
 }
 
 .edited-cell-value {
@@ -76,6 +51,7 @@ footer {
 
 ::ng-deep #priced-items-grid-export-button {
     height: 36px;
+    width: 230px;
 }
 
 ::ng-deep select.form-control {

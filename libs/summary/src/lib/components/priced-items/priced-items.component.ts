@@ -363,10 +363,7 @@ export class PricedItemsComponent implements OnDestroy {
     items.unshift({
       location: 'before',
       template: 'groupPicker'
-    })
-
-    const exportButton = items.find(i => i.name === 'exportButton');
-    exportButton.template = 'exportButton';
+    });
   }
 
   exportToExcel() {
