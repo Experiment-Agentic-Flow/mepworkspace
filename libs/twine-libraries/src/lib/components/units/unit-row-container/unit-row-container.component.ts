@@ -111,7 +111,7 @@ export class UnitRowContainerComponent implements OnInit {
   defaultConversionUnits: UnitVM[];
   targetUnits: UnitVM[];
 
-  constructor(private unitsFacade: UnitsFacade, private readonly _snackbarService: SnackbarService) {}
+  constructor(private unitsFacade: UnitsFacade, private readonly _snackbarService: SnackbarService) { }
 
   ngOnInit() {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -173,16 +173,18 @@ export class UnitRowContainerComponent implements OnInit {
   applyChanges(unit: EditingUnitRow) {
     let patch = new JsonPatch();
 
-    if (unit.unitLogic.hasChanges) {
-      patch.replace('unit', unit.unitText);
+    if (unit.aliasesLogic.hasChanges) {
+      patch.replace('abbreviations', unit.aliases);
     }
 
     if (unit.nameLogic.hasChanges) {
       patch.replace('name', unit.name);
     }
-    if (!unit.unit.isBaseUnit || !unit.isAssociatedWithOtherUnit) {
-      if (unit.aliasesLogic.hasChanges) {
-        patch.replace('abbreviations', unit.aliases);
+
+    if (!unit.unit.isBaseUnit && !unit.isAssociatedWithOtherUnit) {
+
+      if (unit.unitLogic.hasChanges) {
+        patch.replace('unit', unit.unitText);
       }
 
       if (unit.unitTypeId !== unit.unit.unitTypeId) {
@@ -198,8 +200,8 @@ export class UnitRowContainerComponent implements OnInit {
       }
 
       let utf = new UnitOfMeasureToFrom();
-      utf.fromFactor = unit.sourceValueLogic.floatingPointValue;
-      utf.toFactor = unit.targetValueLogic.floatingPointValue;
+      utf.fromFactor = +unit.sourceValueLogic.value;
+      utf.toFactor = +unit.targetValueLogic.value;
       utf.toCode = this.allUnits.find(u => u.unit.id == unit.targetUnitID).unit.unit;
       let definition = utf.toDefinition();
 
@@ -450,7 +452,7 @@ export class UnitRowContainerComponent implements OnInit {
       this.loadDefaultTargetUnits();
 
       setTimeout(() => {
-        this.unit.defaultConversionUnitID = this.defaultConversionUnits[0].id;
+        if (this.defaultConversionUnits.length > 0) { this.unit.defaultConversionUnitID = this.defaultConversionUnits[0].id; }
         this.unit.targetUnitID = this.targetUnits[0].id;
         this.saveChanges();
       }, 0);
