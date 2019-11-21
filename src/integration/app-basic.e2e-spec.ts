@@ -2,9 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, element, by } from 'protractor';
+import { browser } from 'protractor';
 import { AppPage } from '../support/app.po';
-import { async } from 'q';
 
 describe('Product Selector', () => {
   let page: AppPage;

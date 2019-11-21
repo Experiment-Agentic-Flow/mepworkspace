@@ -15,8 +15,6 @@ export class AppPage {
       .perform();
   }
 
-
-
   getFiltersLabel() {
     return element.all(by.className('filter-label'));
   }
