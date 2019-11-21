@@ -50,10 +50,10 @@ export class NavigationService {
           }
         }));
 
-        this.menuEstimateSetupItems$ = of([
-          {text:"Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link'  },
-          {text:"Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' }, 
-          { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
-        ]);
+    this.menuEstimateSetupItems$ = of([
+      { text:"Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link'  },
+      { text:"Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' }, 
+      { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
+    ]);
   }
 }
