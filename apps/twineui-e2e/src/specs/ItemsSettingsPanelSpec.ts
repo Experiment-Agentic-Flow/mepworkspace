@@ -78,6 +78,7 @@ describe("Items page - Settings panel", () => {
   });
 
   it('Multi-dimensional pricing toggle should be in enabled state when there is at least one cost center added during CL creation process', () => {
+    expect(itemsAssemblies.settingsPanelcostCenterChip.get(0).isDisplayed()).toBeTruthy();
     common.mouseMove(itemsAssemblies.settingsPanelMultiPricingToggleFieldLabel);
     expect(itemsAssemblies.settingsPanelMultiPricingToggleFieldLabel.getText()).toBe(jsonItemsPage.settingsPanel.multiDimesionalPricingToggleEnable);
   });
@@ -162,13 +163,13 @@ describe("Items page - Settings panel", () => {
     browserWaitHelper.waitForTextToBePresentInElement(itemsAssemblies.settingsPanelCLNameError, jsonCommon.errorString.maxLength100char);
   });
 
-  it("Verify that on clearing a 101st character, Error message displayed for max length under cost library name field should disappear", () => {
+  it("Verify that on clearing the 101st character, Error message displayed for max length under cost library name field should disappear", () => {
     common.clearTextUsingBackspace(itemsAssemblies.settingsPanelCLNameField, 1);
     common.borderBottomBlue(itemsAssemblies.settingsPanelCLNameFieldBorderBottom);
   });
 
   it("Verify that cost library name field should accept both alphanumeric and special characters", () => {
-    common.clearTextUsingBackspace(itemsAssemblies.settingsPanelCLNameField, 101);
+    common.deleteText(itemsAssemblies.settingsPanelCLNameField);
     browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.alphaNumericSpecialChar, protractor.Key.ENTER);
     common.borderBottomBlue(itemsAssemblies.settingsPanelCLNameFieldBorderBottom);
   });
@@ -246,7 +247,7 @@ describe("Items page - Settings panel", () => {
     itemsAssemblies.verifyChangeinCostLibraryStatusisReflectedinItemsPage(jsonCostLibrarySectionData.expectedText.clDisableIcon, jsonCostLibrarySectionData.colorCodeRgb.costLibraryTileStatusIndicatorDisable);
   });
 
-  it('Verify whether user is able to add new cost centers form items page', () => {
+  it('Verify whether user is able to add new cost centers from items page', () => {
     itemsAssemblies.verifyUserIsAbleToAddNewCostCentersFromItemsPage();
   });
 
@@ -264,7 +265,7 @@ describe("Items page - Settings panel", () => {
   it('Select a cost category and verify whether the cost center / cost category combination is reflected in item row', () => {
     itemsAssemblies.costCategoryDropdown.first().click().then(() => {
       itemsAssemblies.cCDropdownListItem.first().click();
-      browser.sleep(4000);
+      browser.sleep(3000);
       expect(itemsAssemblies.costTypeRowLabel.get(0).getText()).toContain(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
     })
   });
@@ -319,12 +320,12 @@ describe("Items page - Settings panel", () => {
     expect(itemsAssemblies.confirmationBox.isDisplayed()).toBeFalsy();
   });
 
-  it("Verify whether the remove button is in disabled state by default", () => {
+  it("Verify whether the OK button is in disabled state by default", () => {
     itemsAssemblies.chipRemoveIcon.get(1).click();
     common.retrieveColor(itemsAssemblies.confirmationBoxRemoveOkButton, "background-color", jsonItemsPage.colorCodeRgb.confirmationBoxRemoveOkButtonDefault, jsonItemsPage.colorCodeRgba.confirmationBoxRemoveOkButtonDefault);
   });
 
-  it("Remove button should not be enabled until the user enters remove", () => {
+  it("OK button should not be enabled until the user enters remove", () => {
     browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar()).then(() => {
       common.retrieveColor(itemsAssemblies.confirmationBoxRemoveOkButton, "background-color", jsonItemsPage.colorCodeRgb.confirmationBoxRemoveOkButtonDefault, jsonItemsPage.colorCodeRgba.confirmationBoxRemoveOkButtonDefault);
     });

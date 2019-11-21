@@ -48,7 +48,7 @@ export class CostLibraryCreationWizard {
     ccEditBar = element(by.css("div[class='text-input-div-medium text-input-div-flat-border'][id*='editorBar']"));
     ccEditBarErrMsg = element(by.css("div[class='field-error-message'][id*='editorError']"));
     clNameFieldLabel = element(by.id("nameLabel"));
-    clNameInputText = element(by.id("name"));
+    clNameInputText = element(by.css("input[id='name']"));
     formViewRadioButton = element(by.css("div[id='form-view-radio-button'] span mat-icon"));
     gridViewRadioButton = element(by.css("div[id='grid-view-radio-button'] span mat-icon"));
     previousButton = element(by.id("previousButton"));
@@ -283,8 +283,10 @@ export class CostLibraryCreationWizard {
 
     // Method to name multiple cost libraries with dynamic names during creation
     async enterDynamicValueIntoCostLibraryNameTextBox(): Promise<any> {
-        common.clearTextUsingBackspace(this.clNameInputText, 20);
-        browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar());
+        // this.clNameInputText.click();
+        // common.clearTextUsingBackspace(this.clNameInputText, 20);
+        // browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar());
+        common.clearTextFieldAndInputText(this.clNameInputText, common.fnRandomChar());
         await this.clNameInputText.getAttribute("ng-reflect-model").then((retrievedCLName) => {
             if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[1] === undefined) {
                 common.clearTextFieldAndInputText(this.clNameInputText, common.fnRandomChar());
@@ -324,7 +326,7 @@ export class CostLibraryCreationWizard {
     //Method to create new cost library with WBS and cost centers
     createNewCostLibraryWithWBSandCCChips(): void {
         libraries.addCostLibraryButton.click();
-        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.pageTitle);
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
         this.enterDynamicValueIntoCostLibraryNameTextBox();
         common.clickOnElement(this.wbschips.get(0));
         this.wbschips.get(0).getText().then((wbsName) => {
