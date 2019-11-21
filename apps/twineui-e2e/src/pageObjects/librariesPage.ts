@@ -16,7 +16,7 @@ export class Libraries {
     startFromScratchOption = element(by.linkText("Start from Scratch"));
     costLibrarySectionHeader = element(by.css("div[class='section-title']"));
     defaultCostLibraryName = element(by.id("default-cost-library-card-name"));
-    newlyCreatedCostLibraryName = element.all(by.id("cost-library-card-name")).get(0);
+    newlyCreatedCostLibraryName = element.all(by.id("cost-library-card-name")).last();
     defaultCLOwnerName = element(by.id("cost-libraries-card-owner-info"));
     defaultCostLibraryCard = element(by.id("default-cost-library-tile-view-card"));
     newlyCreatedCostLibraryCard = element.all(by.id("cost-library-tile-view-card")).get(0);
