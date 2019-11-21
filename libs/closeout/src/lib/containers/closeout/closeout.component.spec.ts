@@ -506,13 +506,17 @@ describe('CloseoutComponent', () => {
 
   it('should showPanel when equipment passed', () => {
 
-    const panel = 'equipment'
+    const panel = 'equipment';
     //const spyshowLabor = spyOn(component, 'showLabor')
+    const translocoService = TestBed.get(TranslocoService);
+    const translateSpy = spyOn(translocoService, 'translate');
 
     component.showPanel(panel);
     component.selectedPanel = panel;
     fixture.detectChanges();
+
     expect(component.showEquipment).toBeTruthy();
+    expect(translateSpy).toHaveBeenCalled();
 
   });
 
@@ -646,8 +650,13 @@ describe('CloseoutComponent', () => {
     component.callingComponetRef = callingComponentMock;
   //  const spyshowLabor = spyOn(component, 'showLabor')
 
+    const translocoService = TestBed.get(TranslocoService);
+    const translateSpy = spyOn(translocoService, 'translate');
+
     component.showNextPanel();
+
     expect(component.showLabor).toBeFalsy();
+    expect(translateSpy).toHaveBeenCalled();
 
   });
 
