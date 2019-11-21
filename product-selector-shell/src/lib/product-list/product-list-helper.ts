@@ -11,6 +11,7 @@ import {
   EType
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { ControlType } from 'libs/ps/util/src/lib/models/controlType';
+import { nameof } from 'libs/shared/utils/nameof/src/lib/nameof';
 
 export class ProductListHelper {
   private static readonly stringEmpty = '';
@@ -157,8 +158,8 @@ export class ProductListHelper {
    */
   private static sortEntities(entities: Array<Product>) {
     return Query(entities)
-      .sortBy('manufacturerName')
-      .thenBy('specification')
+      .sortBy(nameof<Product>('manufacturerName'))
+      .thenBy(nameof<Product>('specification'))
       .toArray();
   }
 }
