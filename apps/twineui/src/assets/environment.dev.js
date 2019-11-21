@@ -25,5 +25,5 @@
     window.__environment.loggerURI = "";
     window.__environment.costLibraryURI = "https://dev-services.trimbleplatform.ninja/costlibraries";
     window.__environment.unitURI = "https://dev-services.trimbleplatform.ninja/units";
-
+    window.__environment.wbsURI = "https://dev-services.trimbleplatform.ninja/workbreakdowns";
 }(this));
