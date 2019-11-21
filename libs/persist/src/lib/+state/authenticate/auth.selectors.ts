@@ -58,6 +58,7 @@ const validAuthentication = createSelector(
         }
         const now = new Date();
         if (expires < now) {
+            console.log('token has expired per: expires date: '+ expires + '< now date ' + now);    // remove
             return false;
         }
         else {
