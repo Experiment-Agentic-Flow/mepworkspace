@@ -128,15 +128,16 @@
     "selectSystems": "Next: Select systems",
     "continueWithoutDrawings": "Continue without drawings"
   },
-  "settingsMenu":{
+  "settingsMenu": {
     "picklistManagement": "Picklist Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out"
   },
   "systems": {
-    "title": "Select your system, materials and colors",
-    "description": "Systems are categories of materials, like 'Chilled Water' and 'Domestic Hot Water'. During estimation items will be color coded by system.",
-    "addSystem": "Add System",
+    "title": "Define your systems",
+    "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be color-coded by the system of the material you've selected.",
+    "addSystem": "Add system",
+    "addNewSystem": "Add new system",
     "nextTakeOff": "Next: Begin Takeoff",
     "selectSystem": "Select or type a system",
     "removeSystem": "Remove this system",
@@ -146,10 +147,10 @@
     "addCategory": "+ Add category",
     "picklist": "Picklist",
     "category": "Category",
-    "systemInUseValidation": "This System is in use.  Select a unique System.",
-    "picklistInUseValidation": "This Picklist is in use.  Enter a unique Picklist.", 
+    "systemInUseValidation": "This System is in use. Select a unique System.",
+    "picklistInUseValidation": "This Picklist is in use. Enter a unique Picklist.", 
     "systemRequired": "System is required",
-    "picklistRequired": " Picklist is required",
+    "picklistRequired": "Picklist is required",
     "systemNameRequired": "System name is required",
     "removeSystemTitle": "Remove System",     
     "removeSystemQuestion": "Are you sure you want to remove this system?"   
