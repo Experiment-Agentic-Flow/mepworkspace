@@ -402,14 +402,14 @@ debugger;
       if (this.name.value.length < this.costTypeNameMinLength) {
         this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
         this.name.errorArgs = { minLength: this.costTypeNameMinLength };
-        // this.costType.isInEditState = true;
+        this.costType.isInEditState = true;
         return false;
       }
 
       if (this.name.value.length > this.costTypeNameMaxLength) {
         this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
         this.name.errorArgs = { maxLength: this.costTypeNameMaxLength };
-        // this.costType.isInEditState = true;
+        this.costType.isInEditState = true;
         return false;
       }
 
@@ -420,7 +420,7 @@ debugger;
           this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         }
         if (this.name.hasError) {
-          // this.costType.isInEditState = true;
+          this.costType.isInEditState = true;
           return false;
         }
       }
