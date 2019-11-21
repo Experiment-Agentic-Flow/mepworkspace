@@ -10,7 +10,6 @@ export interface CreateJobItemModel
     size: string;
     shortDescription: string;
     fittingEntryId?: string;
-    calculatedPriceUnit?: string;
 }
 
 export class NewJobItemViewModel implements CreateJobItemModel {
