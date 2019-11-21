@@ -13,7 +13,11 @@ export enum ContentDataActionTypes {
   ClearContentData = '[ContentData] Clear Content Data',
   ClearSelectedId = '[ContentData] Clear Selected Id',
   LoadItemDetails = '[ContentData] Load Item Details',
-  ItemDetailsLoaded = '[ContentData] Item Details Loaded'
+  ItemDetailsLoaded = '[ContentData] Item Details Loaded',
+  LoadDataSourceItems = '[ContentData] Load Data Source Items',
+  DataSourceItemsLoaded = '[ContentData] Data Source Items Loaded',
+  CancelLoadPaging = '[ContentData] Cancel Load Paging',
+  CancelLoadItemDetails = '[ContentData] Cancel Load ItemDetails'
 }
 
 export class LoadContentData implements Action {
@@ -61,6 +65,26 @@ export class ItemDetailsLoaded implements Action {
   constructor(public payload: LuckinsFittingViewModel) {}
 }
 
+export class LoadDataSourceItems implements Action {
+  readonly type = ContentDataActionTypes.LoadDataSourceItems;
+  constructor(public payload: LuckinsSearchResultsViewModel[]) {}
+}
+
+export class DataSourceItemsLoaded implements Action {
+  readonly type = ContentDataActionTypes.DataSourceItemsLoaded;
+  constructor(public payload: any) {}
+}
+
+export class CancelLoadPaging implements Action {
+  readonly type = ContentDataActionTypes.CancelLoadPaging;
+  constructor() {}
+}
+
+export class CancelLoadItemDetails implements Action {
+  readonly type = ContentDataActionTypes.CancelLoadItemDetails;
+  constructor() {}
+}
+
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
@@ -70,7 +94,11 @@ export type ContentDataAction =
   | ClearContentData
   | ClearSelectedId
   | LoadItemDetails
-  | ItemDetailsLoaded;
+  | ItemDetailsLoaded
+  | LoadDataSourceItems
+  | DataSourceItemsLoaded
+  | CancelLoadPaging
+  | CancelLoadItemDetails;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -81,5 +109,9 @@ export const fromContentDataActions = {
   ClearContentData,
   ClearSelectedId,
   LoadItemDetails,
-  ItemDetailsLoaded
+  ItemDetailsLoaded,
+  LoadDataSourceItems,
+  DataSourceItemsLoaded,
+  CancelLoadPaging,
+  CancelLoadItemDetails
 };
