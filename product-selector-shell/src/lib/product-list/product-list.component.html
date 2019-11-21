@@ -36,10 +36,10 @@
         <td>{{ 'type' | translate }}</td>
         <td
           [ngStyle]="{
-            'font-style':
+            color:
               (product.data.type | productproperty) === 'unknown'
-                ? 'italic'
-                : 'normal'
+                ? 'grey'
+                : 'black'
           }"
         >
           {{ product.data.type | productproperty }}
@@ -49,10 +49,10 @@
         <td>{{ 'manufacturer' | translate }}</td>
         <td
           [ngStyle]="{
-            'font-style':
+            color:
               (product.data.manufacturerName | productproperty) === 'unknown'
-                ? 'italic'
-                : 'normal'
+                ? 'grey'
+                : 'black'
           }"
         >
           {{ product.data.manufacturerName | productproperty }}
@@ -64,10 +64,10 @@
         </td>
         <td
           [ngStyle]="{
-            'font-style':
+            color:
               (product.data.specification | productproperty) === 'unknown'
-                ? 'italic'
-                : 'normal'
+                ? 'grey'
+                : 'black'
           }"
         >
           {{ product.data.specification | productproperty }}
@@ -77,10 +77,10 @@
         <td>{{ 'articleNumber' | translate }}</td>
         <td
           [ngStyle]="{
-            'font-style':
+            color:
               (product.data.articleNumber | productproperty) === 'unknown'
-                ? 'italic'
-                : 'normal'
+                ? 'grey'
+                : 'black'
           }"
         >
           {{ product.data.articleNumber | productproperty }}
