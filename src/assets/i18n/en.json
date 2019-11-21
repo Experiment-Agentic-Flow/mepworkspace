@@ -1,30 +1,12 @@
 {
-  "draw": "Draw",
-  "place": "Place",
-  "edit": "Edit",
+  "connect": "Connect",
+  "modify": "Modify",
   "cancel": "Cancel",
-  "filters": {
-    "discipline": "Discipline",
-    "fittings": "Fittings",
-    "productline": "Product line",
-    "class": "Class"
-  },
-  "bend": "Bend",
-  "connection": "Connection piece",
-  "coupling": "Coupling",
-  "doubleTee": "Double tee",
-  "endPiece": "End piece",
-  "reducer": "Reducer",
-  "saddleRoundRound": "Saddle",
-  "tee": "Tee",
-  "flowpath": "Pipe",
-  "type": "Type",
-  "incomingDiameter": "Incoming",
-  "outgoingDiameter": "Outgoing",
-  "branchDiameter": "Branch",
-  "secondBranchDiameter": "Second branch",
-  "pressureStage": "Pressure stage",
-  "diameter": "Diameter",
+  "selectSolution": "Select solution to preview.",
+  "selectedSolution": "Selected solution",
+  "loading": "Loading ...",
+  "availableSolutions": "Available solutions",
+  "noDataToDisplay": "No data to display",
   "serverError": {
     "title": "Server error",
     "message": "There seems to be a problem connecting to the server.",
@@ -50,8 +32,5 @@
     "message": "The selected content isn’t available. Please try a different selection",
     "linkMessage": ""
   },
-  "noProductLinesAvailable": "No product lines available",
-  "noProductLineSelected": "No product line selected",
-  "noResults": "No results",
-  "noDataToDisplay": "No data to display"
+  "noResults": "No results"
 }
