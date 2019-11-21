@@ -291,6 +291,14 @@ export class Common {
         })
     }
 
+    //Method to retrieve string using gettext
+    retrieveString(ele, expectedString): any {
+        ele.getText().then((text) => {
+            const retrievedText = text;
+            expect(retrievedText).toContain(expectedString);
+        })
+    }
+
     //Method to verify that the primary button has both default state and selected state
     verifyPrimaryButtonUXInDefaultAndSelectedState(primaryButton, cssAttribute, defaultStateRgb, defaultStateRgba, selectedStateRgb, selectedStateRgba): void {
         this.retrieveColor(primaryButton, cssAttribute, defaultStateRgb, defaultStateRgba);
@@ -305,7 +313,7 @@ export class Common {
 
     //Method to clear text using keyboard action
     clearTextUsingBackspace(ele, charCount): void {
-        // ele.click();
+        ele.click();
         for (let i = charCount; i > 0; i--) {
             ele.sendKeys(protractor.Key.BACK_SPACE);
         }
@@ -326,8 +334,8 @@ export class Common {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.whiteBorderBottom, jsonCommonData.borderBottomRgba.whiteBorderBottom);
     }
 
-     //Method to verify the text field's border bottom colour in default state(Grey)
-     borderBottomGrey(ele): any {
+    //Method to verify the text field's border bottom colour in default state(Grey)
+    borderBottomGrey(ele): any {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.greyBorderBottom, jsonCommonData.borderBottomRgba.greyBorderBottom);
     }
 
@@ -480,7 +488,7 @@ export class Common {
     }
 
     //Method to verify that the delete button(confirmation dialog box) is enabled only upon entering the valid text
-    verifyDeleteIsEnabledOnlyUponEnteringValidText(moreButton, moreMenuItem, deleteButton, cancelButton,inputText, booleanValue): void {
+    verifyDeleteIsEnabledOnlyUponEnteringValidText(moreButton, moreMenuItem, deleteButton, cancelButton, inputText, booleanValue): void {
         moreButton.click();
         moreMenuItem.click();
         browser.driver.switchTo().activeElement().sendKeys(inputText);
