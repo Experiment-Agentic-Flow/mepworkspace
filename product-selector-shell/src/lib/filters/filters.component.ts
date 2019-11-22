@@ -59,7 +59,7 @@ export class FiltersComponent implements OnInit {
     private readonly filterService: FiltersService
   ) {
     this.searchButton = {
-      icon: 'search',
+      icon: 'assets/search.svg',
       disabled: true,
       stylingMode: 'text'
     };
@@ -179,7 +179,7 @@ export class FiltersComponent implements OnInit {
     diameters.forEach(element => {
       if (element.value && element.value.toUpperCase().includes('DN')) {
         element.type = 'DN';
-      } else if (element.value && element.value.includes('\'\'')) {
+      } else if (element.value && element.value.includes("''")) {
         element.type = 'Inches';
       } else {
         element.type = 'Milimeters';
