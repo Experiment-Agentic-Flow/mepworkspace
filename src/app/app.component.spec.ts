@@ -19,7 +19,14 @@ describe('AppComponent', () => {
         BrowserModule,
         RouterModule.forRoot([]),
         EffectsModule.forRoot([]),
-        StoreModule.forRoot({}),
+        StoreModule.forRoot({}, {
+          runtimeChecks: {
+            strictStateImmutability: true,
+            strictActionImmutability: true,
+            strictStateSerializability: true,
+            strictActionSerializability: true,
+          }
+        }),
         SharedErrorModule,
         PsProductSelectorShellModule
       ],

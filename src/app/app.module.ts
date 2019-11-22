@@ -15,6 +15,8 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { PsProductSelectorShellModule } from '@contentselectorworkspacenew/ps/product-selector-shell';
 import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
 import { environment } from '../environments/environment';
+import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
+import { httpLoader } from './transloco.loader';
 
 @NgModule({
   declarations: [AppComponent],
@@ -22,12 +24,29 @@ import { environment } from '../environments/environment';
     BrowserModule,
     RouterModule.forRoot([]),
     EffectsModule.forRoot([]),
-    StoreModule.forRoot({}),
+    StoreModule.forRoot({}, {
+      runtimeChecks: {
+        strictStateImmutability: true,
+        strictActionImmutability: true,
+        strictStateSerializability: true,
+        strictActionSerializability: true,
+      }
+    }),
     StoreDevtoolsModule.instrument({ name: 'Product Selector', maxAge: 50 }),
     SharedErrorModule,
-    PsProductSelectorShellModule
+    PsProductSelectorShellModule,
+    TranslocoModule
   ],
-  providers: [{ provide: 'msdsApiUrl', useValue: environment.apiUrl }],
+  providers: [{ provide: 'msdsApiUrl', useValue: environment.apiUrl }, httpLoader,
+  {
+    provide: TRANSLOCO_CONFIG,
+    useValue: {
+      availableLangs: ['en'],
+      reRenderOnLangChange: true,
+      fallbackLang: 'en',
+      defaultLang: 'en'
+    } as TranslocoConfig
+  }],
   bootstrap: [AppComponent]
 })
-export class AppModule {}
+export class AppModule { }
