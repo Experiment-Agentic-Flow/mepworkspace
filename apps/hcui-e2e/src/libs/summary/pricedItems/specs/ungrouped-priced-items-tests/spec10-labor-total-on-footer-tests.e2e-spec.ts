@@ -1,14 +1,12 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { calculateLaborTotalOnFooter } from "../../utils/calculations-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Labor total Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -16,7 +14,6 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     let totalLaborForRow1, totalLaborForRow2, totalLaborForRow3, expectedLaborTotal, newTotalLaborForRow1 ='';
     let rolledUpQuantityForRow1 = 0;
     const localisation = 'en-US';
@@ -85,12 +82,7 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
 
         rolledUpQuantityForRow1 = dataArray[0].quantity + dataArray[1].quantity;
         totalLaborForRow1 = formatNumber(rolledUpQuantityForRow1 * dataArray[0].unitLabor, ''+localisation, '1.3-3');
@@ -103,10 +95,7 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
         expectedLaborTotal = formatNumber(laborTotal, ''+localisation, '1.3-3');
 
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -115,25 +104,28 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
         done();
     })
 
-    it('Test01 - ensure that default value of labor total is correct', async () => {
+    it('Test01 ensure that default value of labor total is correct', async () => {
         const displayedLaborTotal = await calculateLaborTotalOnFooter();
         expect(displayedLaborTotal).toEqual(expectedLaborTotal);
     })
 
-    it('Test02 - ensure that displayed default labor total is correct', () => {
-        expect(pricedItemsPage.getLaborTotal()).toEqual(expectedLaborTotal+' hrs');
+    it('Test02 ensure that displayed default labor total is correct', async () => {
+        const laborTotalDisplayedInGrid = await pricedItemsPage.getLaborTotal();
+        expect(laborTotalDisplayedInGrid).toEqual(expectedLaborTotal+' hrs');
     })
 
-    it('Test03 - ensure that displayed labor total calculation is correct when labor value is changed for item with qty=0', async () => {
+    it('Test03 ensure that displayed labor total calculation is correct when labor value is changed for item with qty=0', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '78.000');
-        expect(calculateLaborTotalOnFooter()).toEqual(expectedLaborTotal);
+        const calculatedLaborTotal = await calculateLaborTotalOnFooter();
+        expect(calculatedLaborTotal).toEqual(expectedLaborTotal);
     })
 
-    it('Test04 - ensure that displayed labor total is correct when labor value is changed for item with qty=0', () => {
-        expect(pricedItemsPage.getLaborTotal()).toEqual(expectedLaborTotal+' hrs');
+    it('Test04 ensure that displayed labor total is correct when labor value is changed for item with qty=0', async () => {
+        const displayedLaborTotal = await pricedItemsPage.getLaborTotal();
+        expect(displayedLaborTotal).toEqual(expectedLaborTotal+' hrs');
     })
 
-    it('Test05 - ensure that displayed labor total calculation is correct when labor value is changed for row 2', async () => {
+    it('Test05 ensure that displayed labor total calculation is correct when labor value is changed for row 2', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '24.750');
 
         newTotalLaborForRow1 = formatNumber(rolledUpQuantityForRow1 * 24.750, ''+localisation, '1.3-3');
@@ -141,16 +133,17 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
         const newLaborTotal = parseFloat(totalLaborForRow2.replace(/,/g, '')) + parseFloat(newTotalLaborForRow1.replace(/,/g, '')) + parseFloat(totalLaborForRow3.replace(/,/g, ''));
         expectedLaborTotal = formatNumber(newLaborTotal, ''+localisation, '1.3-3');
 
-        const displayedMaterialTotal = calculateLaborTotalOnFooter();
+        const displayedMaterialTotal = await calculateLaborTotalOnFooter();
 
         expect(displayedMaterialTotal).toEqual(expectedLaborTotal);
     })
 
-    it('Test06 - ensure that displayed labor total is correct when labor value is changed', () => {
-        expect(pricedItemsPage.getLaborTotal()).toEqual(expectedLaborTotal+' hrs');
+    it('Test06 ensure that displayed labor total is correct when labor value is changed', async () => {
+        const displayedLaborTotal = await pricedItemsPage.getLaborTotal();
+        expect(displayedLaborTotal).toEqual(expectedLaborTotal+' hrs');
     })
 
-    it('Test07- ensure that labor total is correct when labor value is changed from 0 value', async () => {
+    it('Test07 ensure that labor total is correct when labor value is changed from 0 value', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.777');
 
         const newTotalLaborForRow3 = formatNumber(dataArray[3].quantity * 24.777, ''+localisation, '1.3-3');
@@ -158,12 +151,13 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
         const laborTotal = parseFloat(totalLaborForRow2.replace(/,/g, '')) + parseFloat(newTotalLaborForRow1.replace(/,/g, '')) + parseFloat(newTotalLaborForRow3.replace(/,/g, ''));
         expectedLaborTotal = formatNumber(laborTotal, ''+localisation, '1.3-3');
 
-        const displayedLaborTotal = calculateLaborTotalOnFooter();
+        const displayedLaborTotal = await calculateLaborTotalOnFooter();
 
         expect(displayedLaborTotal).toEqual(expectedLaborTotal);
     })
 
-    it('Test08 - ensure that displayed labor total is correct when labor value is changed when itmes are ungrouped', () => {
-        expect(pricedItemsPage.getLaborTotal()).toEqual(expectedLaborTotal+' hrs');
+    it('Test08 ensure that displayed labor total is correct when labor value is changed when itmes are ungrouped', async () => {
+        const totalLaborDisplayedOnFooter = await pricedItemsPage.getLaborTotal();
+        expect(totalLaborDisplayedOnFooter).toEqual(expectedLaborTotal+' hrs');
     })
 })

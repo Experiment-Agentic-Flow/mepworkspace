@@ -1,14 +1,12 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Multi level grouping and total price summary Tests', () => {
@@ -18,7 +16,6 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
     const seeder = new SeedDataUtils();
     const fileName1 = 'E1.1 - Trimble WCO';
     const fileName2 = 'E2.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     let expectedTotalPriceSummaryForGroup1, expectedTotalPriceSummaryForGroup2 = '';
     const localisation = 'en-US';
@@ -91,26 +88,9 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-
-        await seeder.login();
-        
-        const estimate = await seeder.createEstimate(estimateName, '0000001');
-        
-        await seeder.seedDataForEstimate(
-            estimate,
-            fileName1,
-            dataArray.slice(0, 3));
-
-        await seeder.seedDataForEstimate(
-            estimate,
-            fileName2,
-            dataArray.slice(3, 4));
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName1, fileName2], [dataArray.slice(0, 3),dataArray.slice(3, 4)]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 1);
         done();
@@ -121,7 +101,7 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
         done();
     })
 
-    it('Test01 - ensure that total price summary is correct for group - group 1', async () => {
+    it('Test01 ensure that total price summary is correct for group - group 1', async () => {
         const netPriceForSubGroup1Row1 = formatNumber(dataArray[0].unitPrice * dataArray[0].discountMultiplier, '' + localisation, '1.2-2');
         const totalPriceForSubGroup1Row1 = formatNumber(dataArray[0].quantity * parseFloat(netPriceForSubGroup1Row1.replace(/,/g, '')), '' + localisation, '1.2-2');
 
@@ -144,7 +124,7 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
         expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup1);
     })
 
-    it('Test02 - ensure that total price summary is correct for group - group 2', async () => {
+    it('Test02 ensure that total price summary is correct for group - group 2', async () => {
         const netPriceForSubGroup1Row1 = formatNumber(dataArray[3].unitPrice * dataArray[3].discountMultiplier, '' + localisation, '1.2-2');
         const totalPriceForSubGroup1 = formatNumber(parseFloat(netPriceForSubGroup1Row1.replace(/,/g, '')) * dataArray[3].quantity, '' + localisation, '1.2-2');
         expectedTotalPriceSummaryForGroup2 = totalPriceForSubGroup1;
@@ -154,7 +134,7 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
         expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup2);
     })
 
-    it('Test03 - ensure that project total is correct', async () => {
+    it('Test03 ensure that project total is correct', async () => {
         const projectTotal = parseFloat(expectedTotalPriceSummaryForGroup1.replace(/,/g, '')) + parseFloat(expectedTotalPriceSummaryForGroup2.replace(/,/g, ''));
         const expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 

@@ -17,16 +17,16 @@ export class GroupingDropDownList {
     }
 
     async groupByColumn(column: PricedItemsGridColumns, groupLevel: number) {
-        
-        await this.getAllGroupByColumnElementsInDropDownList(groupLevel).filter((group) => {
-            return group.getText().then((groupValue) => {
-                if(column === PricedItemsGridColumns.Drawing){
-                    return groupValue.replace(' ', '').toLowerCase() === 'drawing';
-                }else{
-                    return groupValue.replace(' ', '').toLowerCase() === column.toLowerCase();
-                }                
-            })
-        }).first().click();
+
+        const requiredColumn = await this.getAllGroupByColumnElementsInDropDownList(groupLevel).filter(async (group) => {
+            const groupValue = await group.getText();
+            if (column === PricedItemsGridColumns.Drawing) {
+                return groupValue.replace(' ', '').toLowerCase() === 'drawing';
+            } else {
+                return groupValue.replace(' ', '').toLowerCase() === column.toLowerCase();
+            }
+        }).first();
+        await requiredColumn.click();
     }
 
     async ungroupByColumn(column: PricedItemsGridColumns, groupLevel: number) {

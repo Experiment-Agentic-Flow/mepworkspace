@@ -1,22 +1,20 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
-import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
+import { PricedItemsPage } from "../../pages/priced-items.page";
 import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
-import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
-import { formatNumber } from "@angular/common";
+import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
-describe('Ungrouped Priced Items - Changing Net Price Tests', () => {
+describe('Ungrouped Priced Items - Apply discount multiplier button Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
+    const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierButtonTests');
     const seeder = new SeedDataUtils();
-    const estimatesPage = new EstimatesPage();
     const fileName = 'E1.1 - Trimble WCO';
-    const estimateName = generateUniqueName('pricedItemsChangingNetPriceTests');
-    const localisation = 'en-US';
+    const estimatesPage = new EstimatesPage();
     const dataArray = [
         {
             id: '0',
@@ -141,18 +139,9 @@ describe('Ungrouped Priced Items - Changing Net Price Tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -161,45 +150,37 @@ describe('Ungrouped Priced Items - Changing Net Price Tests', () => {
         done();
     })
 
-    it('Test01 - ensure that discount multiplier is calculated correctly when net price is changed', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '99.99');
-        const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier);
-        expect(displayedDiscountMultiplier).toEqual(formatNumber(99.99 / dataArray[2].unitPrice, '' + localisation, '1.3-3'));
+    it('Test01 ensure that apply discount multiplier button is not displayed by default', async () => {
+        expect(await pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
     })
 
-    it('Test02 - ensure that total price is correct after net price is changed - rolledUpQuantity test', async () => {
-        const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
-        const expectedTotalPrice = formatNumber(99.99 * rolledUpQuantity, '' + localisation, '1.2-2');
-        const displayedTotalPrice = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.TotalPrice);
-        expect(displayedTotalPrice).toEqual(expectedTotalPrice)
+    it('Test02 ensure that apply discount multiplier button is displayed when a row is selected', async() => {
+        await pricedItemsPage.selectRows(0);
+        expect(await pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeTruthy();
     })
 
-    it('Test03 - ensure that discount multiplier is rounded up to nearest value when net price is changed', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.NetPrice, '16000.00');
-        const expectedDiscountMultiplier = formatNumber(16000.00 / dataArray[5].unitPrice, '' + localisation, '1.3-3');
-        const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.DiscountMultiplier);
-        expect(displayedDiscountMultiplier).toEqual(expectedDiscountMultiplier);
+    it('Test03 ensure that apply discount multiplier button text is correct when a row is selected', async () => {
+        expect(await pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 1 item(s)');
     })
 
-    it('Test04 - ensure that discount multiplier is 0 when net price is 0', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '0');
-        const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier);
-        expect(displayedDiscountMultiplier).toEqual('0.000');
+    it('Test04 ensure that apply discount multiplier button is not displayed when no row is selected', async () => {
+        await pricedItemsPage.unselectRows(0);
+        expect(await pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
     })
 
-    it('Test05 - ensure that total Price is 0 when net price is 0', async () => {
-        const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
-        const expectedTotalPrice = formatNumber(0.00 * rolledUpQuantity, '' + localisation, '1.2-2');
-        const displayedTotalPrice = await  pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.TotalPrice);
-        expect(displayedTotalPrice).toEqual(expectedTotalPrice);
+    it('Test05 ensure that apply discount multiplier button text is correct when all rows are selected', async () => {
+        await pricedItemsPage.selectAllRows();
+        expect(await pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 5 item(s)');
     })
 
-    it('Test06 - ensure that net price can be changed and total price is correct when discount multiplier is blank', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(4, PricedItemsGridColumns.NetPrice, '99.99');
-        const rolledUpQuantity = dataArray[6].quantity + dataArray[7].quantity;
-        const expectedTotalPrice = formatNumber(99.99 * rolledUpQuantity, '' + localisation, '1.2-2');
-        const displayedTotalPrice = await  pricedItemsPage.getRequiredCellValue(4, PricedItemsGridColumns.TotalPrice);
-        expect(displayedTotalPrice).toEqual(expectedTotalPrice);
+    it('Test06 ensure that apply discount multiplier button text is correct when a row is unselected', async () => {
+        await pricedItemsPage.unselectRows(3);
+        expect(await pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 4 item(s)');
     })
 
+    it('Test07 ensure that apply discount multiplier button is not displayed when all rows are unselected', async () => {
+        await pricedItemsPage.selectAllRows();
+        await pricedItemsPage.unselectAllRows();
+        expect(await pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
+    })
 })

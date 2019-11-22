@@ -65,18 +65,9 @@ describe('Ungrouped Priced Items - Apply discount multiplier pop up UI Tests', (
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -85,23 +76,22 @@ describe('Ungrouped Priced Items - Apply discount multiplier pop up UI Tests', (
         done();
     })
 
-    it('Test01 - ensure that a dialogue is displayed when clicked on Apply Discount Multiplier button', async () => {
+    it('Test01 ensure that a dialogue is displayed when clicked on Apply Discount Multiplier button', async () => {
         await pricedItemsPage.selectRows(1);
-        await pricedItemsPage.applyDiscountMultiplierButton.click();
-        const isDispalyed = await pricedItemsPage.changeDiscountMultiplierPopUpTitle.isDisplayed()
-        await expect(isDispalyed).toBeTruthy();
+        await pricedItemsPage.clickApplyDiscountMultiplierButton();
+        await expect(await pricedItemsPage.isChangeDiscountMultiplierPopUpDisplayed()).toBeTruthy();
         await pricedItemsPage.cancelChangesToDiscountMultiplier();
     })
 
-    it('Test02 - ensure that title of pop up dialogue is correct', async () => {
-        await pricedItemsPage.applyDiscountMultiplierButton.click();
+    it('Test02 ensure that title of pop up dialogue is correct', async () => {
+        await pricedItemsPage.clickApplyDiscountMultiplierButton();
 
-        expect(pricedItemsPage.changeDiscountMultiplierPopUpTitle.getText()).toEqual('Change discount multiplier');
+        expect(await pricedItemsPage.getChangeDiscountMultiplierPopTitle()).toEqual('Change discount multiplier');
         await pricedItemsPage.cancelChangesToDiscountMultiplier();
     })
 
-    it('Test03 - ensure that default value of discount multiplier is 1.0', async () => {
-        await pricedItemsPage.applyDiscountMultiplierButton.click();
-        expect(pricedItemsPage.getTextDisplayedInDiscountMultiplierInputBox()).toEqual('1.000');
+    it('Test03 ensure that default value of discount multiplier is 1.0', async () => {
+        await pricedItemsPage.clickApplyDiscountMultiplierButton();
+        expect(await pricedItemsPage.getTextDisplayedInDiscountMultiplierInputBox()).toEqual('1.000');
     })
 })

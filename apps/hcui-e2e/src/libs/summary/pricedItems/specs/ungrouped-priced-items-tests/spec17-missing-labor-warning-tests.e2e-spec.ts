@@ -19,9 +19,9 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
     const estimatesPage = new EstimatesPage();
     const dataArray = [
         {
-            id: '0',   
-            fittingEntryId: "14", 
-            manufacturerName: 'Generic Pipes',    
+            id: '0',
+            fittingEntryId: "14",
+            manufacturerName: 'Generic Pipes',
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
             materialName: 'Carbon Steel',
@@ -35,9 +35,9 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
             netPrice: 0.00,
         },
         {
-            id: '1',  
-            fittingEntryId: "13",    
-            manufacturerName: 'Anvil',  
+            id: '1',
+            fittingEntryId: "13",
+            manufacturerName: 'Anvil',
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
             materialName: 'Black Malleable Iron',
@@ -64,7 +64,7 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
             quantity: 231,
             unitPrice: 0.00,
             netPrice: 0.00,
-            unitLabor: 0.13,  
+            unitLabor: 0.13,
         },
         {
             id: '3',
@@ -86,20 +86,9 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-
-        await seeder.login();
-
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -108,60 +97,59 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
         done();
     })
 
-    it('Test01 - ensure that warning message is displayed for missing labor items', async () => {
-        await warningsPage.showDetailsLink.click();
-        const laborWarningDisplayed = await warningsPage.isLaborWarningDisplayed();
-        await expect(laborWarningDisplayed).toBeTruthy();
+    it('Test01 ensure that warning message is displayed for missing labor items', async () => {
+        await warningsPage.clickShowDetailsLink();
+        expect(await warningsPage.isLaborWarningDisplayed()).toBeTruthy();
     })
 
-    it('Test02 - ensure that grid cells with missing labor are highlighted', async () => {    
-        await expect(warningsPage.isGridCellHighlighted(0, PricedItemsGridColumns.Labor)).toBeTruthy(); 
-        await expect(warningsPage.isGridCellHighlighted(1, PricedItemsGridColumns.Labor)).toBeFalsy();
-        await expect(warningsPage.isGridCellHighlighted(2, PricedItemsGridColumns.Labor)).toBeFalsy(); 
-        await expect(warningsPage.isGridCellHighlighted(3, PricedItemsGridColumns.Labor)).toBeTruthy();
+    it('Test02 ensure that grid cells with missing labor are highlighted', async () => {
+        expect(await warningsPage.isGridCellHighlighted(0, PricedItemsGridColumns.Labor)).toBeTruthy();
+        expect(await warningsPage.isGridCellHighlighted(1, PricedItemsGridColumns.Labor)).toBeFalsy();
+        expect(await warningsPage.isGridCellHighlighted(2, PricedItemsGridColumns.Labor)).toBeFalsy();
+        expect(await warningsPage.isGridCellHighlighted(3, PricedItemsGridColumns.Labor)).toBeTruthy();
     })
 
-    it('Test03 - ensure that warning message is correct for missing labor items', async () => {
-        await expect(warningsPage.laborPluralWarning.getText()).toEqual('2 of your Priced Items are missing labor.');
+    it('Test03 ensure that warning message is correct for missing labor items', async () => {
+        expect(await warningsPage.getLaborPluralWarning()).toEqual('2 of your Priced Items are missing labor.');
     })
 
-    it('Test04 - ensure that warning message is updated when labor is entered for one of the items with missing labor', async () => {
+    it('Test04 ensure that warning message is updated when labor is entered for one of the items with missing labor', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '24.000');
-        await expect(warningsPage.laborSingularWarning.getText()).toEqual('1 of your Priced Items is missing labor.');
+        await expect(warningsPage.getLaborSingularWarning()).toEqual('1 of your Priced Items is missing labor.');
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000');
     })
 
-    it('Test05 - ensure that show items link text is correct', async () => {
-        await expect(warningsPage.showItemsLink.getText()).toEqual('View these items');
+    it('Test05 ensure that show items link text is correct', async () => {
+        await expect(await warningsPage.getShowItemsLinkText()).toEqual('View these items');
     })
 
-    it('Test06 - ensure that number of rows displayed is correct when "Show these items" link is clicked', async () => {
-        await warningsPage.showTheseItemsLink.click();
-        await expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
+    it('Test06 ensure that number of rows displayed is correct when "Show these items" link is clicked', async () => {
+        await warningsPage.clickShowTheseItemsLink();
+        await expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
     })
 
-    it('Test07 - ensure that show items link text is correct', async () => {
-        await expect(warningsPage.showItemsLink.getText()).toEqual('Back to all items');
+    it('Test07 ensure that show items link text is correct', async () => {
+        await expect(await warningsPage.getShowItemsLinkText()).toEqual('Back to all items');
     })
 
-    it('Test08 - ensure that number of rows displayed is correct when "Show all items" link is clicked', async () => {
-        await warningsPage.showAllItemsLink.click();
-        await expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(4);
+    it('Test08 ensure that number of rows displayed is correct when "Show all items" link is clicked', async () => {
+        await warningsPage.clickShowAllItemsLink();
+        await expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(4);
     })
 
-    it('Test09 - ensure that labor can be entered while list is filtered and list is updated as expected', async () => {
-        await warningsPage.showTheseItemsLink.click();
+    it('Test09 ensure that labor can be entered while list is filtered and list is updated as expected', async () => {
+        await warningsPage.clickShowTheseItemsLink();
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '0.250');
-        await expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
+        await expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
     })
 
-    it('Test10 - ensure that show items link is correct after missing labor is entered for one of the items', async () => {
-        await expect(warningsPage.showItemsLink.getText()).toEqual('Back to all items');
+    it('Test10 ensure that show items link is correct after missing labor is entered for one of the items', async () => {
+        await expect(await warningsPage.getShowItemsLinkText()).toEqual('Back to all items');
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '0.250');
     })
 
-    it('Test11 - ensure that labor warning message is not displayed when labor is entered for all the items with missing labor', async () => {
+    it('Test11 ensure that labor warning message is not displayed when labor is entered for all the items with missing labor', async () => {
         await warningsPage.enterLaborForAllRowsWithMissingLabor();
-        await expect(warningsPage.isLaborWarningDisplayed()).toBeFalsy();
+        await expect(await warningsPage.isLaborWarningDisplayed()).toBeFalsy();
     })
 })

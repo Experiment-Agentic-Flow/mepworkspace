@@ -5,13 +5,13 @@ import { DrawingsPage } from "../../pages/drawings.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { selectPhysicalDrawingInGrid, renamePhysicalDrawingTo, openManageDrawingsDialogue, addPhysicalDrawings } from "../../utils/physical-drawing-helper.util";
-import { addChilledWaterSupplySystem } from "../../../systems/utils/add-system-helper.util";
 import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
-import { uploadTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
+import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { EstimatesPage } from "../../../estimates/pages/estimates.page";
 import { SummaryPage } from "../../../summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../summary/pricedItems/pages/grouping-drop-down-list.page";
 import { PricedItemsGridColumns, PricedItemsPage } from "../../../summary/pricedItems/pages/priced-items.page";
+import { addSystems } from "../../../systems/utils/add-system-helper.util";
 
 describe('Summary and physical drawings tests', () => {
   const estimateName = generateUniqueName('SummaryAndPhysicalDrawingTests');
@@ -23,19 +23,18 @@ describe('Summary and physical drawings tests', () => {
   const groupingDropDownList = new GroupingDropDownList();
 
   beforeAll(async (done) => {
-    await browser.waitForAngularEnabled();
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewEstimate(estimateName);
     await drawingsPage.clickContinueWithoutDrawingLink();
-    await addChilledWaterSupplySystem();
+    await addSystems(['Chilled Water (Supply)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1', 'TestDrawing2');
-    await ticksheetPage.selectPhysicalDrawing('TestDrawing1');
-    await uploadTakeoffItem('Carbon Steel, Std Wt, Groove', 'VIC 10 90 Elbow', '3/4', 78);
-    await ticksheetPage.selectPhysicalDrawing('TestDrawing2');
-    await uploadTakeoffItem('Copper, Type L, 95/5 Solder', 'Type L Hard Copper Tube PE', '1', 45);
-    await ticksheetPage.selectPhysicalDrawing('No Drawing');
-    await uploadTakeoffItem('Copper, Type L, 95/5 Solder', 'Type L Hard Copper Tube PE', '1-1/4', 145);
+    await ticksheetPage.selectDrawing('TestDrawing1');
+    await addTakeoffItem('Carbon Steel, Std Wt, Groove-Chilled Water (Supply)', 'VIC 10 90 Elbow', '3/4', 78);
+    await ticksheetPage.selectDrawing('TestDrawing2');
+    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
+    await ticksheetPage.selectDrawing('No Drawing');
+    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
     await ticksheetPage.clickNextSummaryButton();
     await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
     done();

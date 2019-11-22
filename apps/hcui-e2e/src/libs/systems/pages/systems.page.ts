@@ -1,4 +1,4 @@
-import { browser, by } from "protractor";
+import { browser, by, ElementFinder } from "protractor";
 import { browserIsElementVisible, browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
 
 export class SystemsPage {
@@ -10,6 +10,14 @@ export class SystemsPage {
     savedChilledWaterSupplySystem = browser.element(by.cssContainingText('.static-estimate-name', ' Chilled Water (Supply)'));
     beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
 
+    getRequiredSystem(systemName): ElementFinder {
+        return browser.element(by.cssContainingText('.system-select-name', '' + systemName))
+    }
+
+    getRequiredSavedSystem(systemName): ElementFinder {
+        return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName));
+    }
+
     async clickBeginTakeoffButton(): Promise<void> {
         await this.beginTakeoffButton.click();
         const ec = browser.ExpectedConditions;
@@ -18,22 +26,24 @@ export class SystemsPage {
             ec.urlIs(browser.baseUrl + '/takeoff')), 120000);
     }
 
-    async clickAddSystemButton(): Promise<void> {
+    async clickAddSystemButton(systemName): Promise<void> {
         await this.addSystemButton.click();
-        await browserWaitUntilElementIsClickable(this.chilledWaterSupplySystem, 120000);
+        await browserWaitUntilElementIsClickable(this.getRequiredSystem(systemName), 120000);
     }
 
-    async selectChilledWaterSupplySystem(): Promise<void> {
-        await this.chilledWaterSupplySystem.click();
+    async selectSystem(systemName: string): Promise<void> {
+        await browser.executeScript("arguments[0].scrollIntoView()", this.getRequiredSystem(systemName));
+        await this.getRequiredSystem(systemName).click();
         await browserWaitUntilElementIsClickable(this.saveSystemButton, 120000);
-    };
-
-    async saveSelectedSystem(): Promise<void> {
+    }
+    
+    async saveSelectedSystem(systemName): Promise<void> {
+        await browser.executeScript("arguments[0].scrollIntoView()", this.saveSystemButton);
         await this.saveSystemButton.click();
-        await browserWaitUntilVisibilityOf(this.savedChilledWaterSupplySystem, 120000);
+        await browserWaitUntilVisibilityOf(this.getRequiredSavedSystem(systemName), 120000);
     }
 
-    async isUSDefaultSystemsDisplayed() {
+    async isUSDefaultSystemsDisplayed(): Promise<boolean> {
         return await this.defaultUSSysyems.isDisplayed().then(() => {
             return true;
         }, () => {

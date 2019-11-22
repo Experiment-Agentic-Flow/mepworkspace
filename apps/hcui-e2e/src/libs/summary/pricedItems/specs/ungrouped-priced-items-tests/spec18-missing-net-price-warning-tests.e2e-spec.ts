@@ -87,20 +87,9 @@ describe('Ungrouped Priced Items - missing net price warning tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-
-        await seeder.login();
-
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -109,59 +98,58 @@ describe('Ungrouped Priced Items - missing net price warning tests', () => {
         done();
     })
 
-    it('Test01 - ensure that warning message is displayed for missing net price items', async () => {
-        await warningsPage.showDetailsLink.click();
-        const netPricewarningDisplayed = await warningsPage.isNetPriceWarningDisplayed();
-        expect(netPricewarningDisplayed).toBeTruthy();
+    it('Test01 ensure that warning message is displayed for missing net price items', async () => {
+        await warningsPage.clickShowDetailsLink();
+        expect(await warningsPage.isNetPriceWarningDisplayed()).toBeTruthy();
     })
 
-    it('Test02 - ensure that grid cells with missing net price are highlighted', async () => {
-        await expect(warningsPage.isGridCellHighlighted(0, PricedItemsGridColumns.NetPrice)).toBeTruthy();
-        await expect(warningsPage.isGridCellHighlighted(3, PricedItemsGridColumns.NetPrice)).toBeTruthy();
-        await expect(warningsPage.isGridCellHighlighted(1, PricedItemsGridColumns.NetPrice)).toBeFalsy();
-        await expect(warningsPage.isGridCellHighlighted(2, PricedItemsGridColumns.NetPrice)).toBeFalsy();
+    it('Test02 ensure that grid cells with missing net price are highlighted', async () => {
+        expect(await warningsPage.isGridCellHighlighted(0, PricedItemsGridColumns.NetPrice)).toBeTruthy();
+        expect(await warningsPage.isGridCellHighlighted(3, PricedItemsGridColumns.NetPrice)).toBeTruthy();
+        expect(await warningsPage.isGridCellHighlighted(1, PricedItemsGridColumns.NetPrice)).toBeFalsy();
+        expect(await warningsPage.isGridCellHighlighted(2, PricedItemsGridColumns.NetPrice)).toBeFalsy();
     })
 
-    it('Test03 - ensure that warning message is correct for missing net price items', async () => {
-        await expect(warningsPage.netPriceWarningPluralWarning.getText()).toEqual('2 of your Priced Items are missing material prices.');
+    it('Test03 ensure that warning message is correct for missing net price items', async () => {
+        expect(await warningsPage.getNetPricePluralWarning()).toEqual('2 of your Priced Items are missing material prices.');
     })
 
-    it('Test04 - ensure that warning message is updated when net price is entered for one of the items with missing net price', async () => {
+    it('Test04 ensure that warning message is updated when net price is entered for one of the items with missing net price', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '9.00');
-        await expect(warningsPage.netPriceSingularWarning.getText()).toEqual('1 of your Priced Items is missing a material price.');
+        expect(await warningsPage.getNetPriceSingularWarning()).toEqual('1 of your Priced Items is missing a material price.');
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '0.00');
     })
 
-    it('Test05 - ensure that show items link text is correct', async () => {
-        await expect(warningsPage.showItemsLink.getText()).toEqual('View these items');
+    it('Test05 ensure that show items link text is correct', async () => {
+        expect(await warningsPage.getShowItemsLinkText()).toEqual('View these items');
     })
 
-    it('Test06 - ensure that number of rows displayed is correct when "Show these items" link is clicked', async () => {
-        await warningsPage.showTheseItemsLink.click();
-        await expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
+    it('Test06 ensure that number of rows displayed is correct when "Show these items" link is clicked', async () => {
+        await warningsPage.clickShowTheseItemsLink();
+        expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
     })
 
-    it('Test07 - ensure that show items link text is correct', async () => {
-        await expect(warningsPage.showItemsLink.getText()).toEqual('Back to all items');
+    it('Test07 ensure that show items link text is correct', async () => {
+        expect(await warningsPage.getShowItemsLinkText()).toEqual('Back to all items');
     })
 
-    it('Test08 - ensure that number of rows displayed is correct when "Show all items" link is clicked', async () => {
-        await warningsPage.showAllItemsLink.click();
-        await expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(4);
+    it('Test08 ensure that number of rows displayed is correct when "Show all items" link is clicked', async () => {
+        await warningsPage.clickShowAllItemsLink();
+        expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(4);
     })
 
-    it('Test09 - ensure that net price can be entered while list is filtered and list is updated as expected', async () => {
-        await warningsPage.showTheseItemsLink.click();
+    it('Test09 ensure that net price can be entered while list is filtered and list is updated as expected', async () => {
+        await warningsPage.clickShowTheseItemsLink();
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '9.00');
-        await expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
+        expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
     })
 
-    it('Test10 - ensure that show items link is correct after missing net price is entered for one of the items', async () => {
-        await expect(warningsPage.showItemsLink.getText()).toEqual('Back to all items');
+    it('Test10 ensure that show items link is correct after missing net price is entered for one of the items', async () => {
+        expect(await warningsPage.getShowItemsLinkText()).toEqual('Back to all items');
     })
 
-    it('Test11 - ensure that net price warning message is not displayed when net price is entered for all the items with missing net price', async () => {
+    it('Test11 ensure that net price warning message is not displayed when net price is entered for all the items with missing net price', async () => {
         await warningsPage.enterNetPriceForAllRowsWithMissingNetPrice();
-        await expect(warningsPage.isNetPriceWarningDisplayed()).toBeFalsy();
+        expect(await warningsPage.isNetPriceWarningDisplayed()).toBeFalsy();
     })
 })

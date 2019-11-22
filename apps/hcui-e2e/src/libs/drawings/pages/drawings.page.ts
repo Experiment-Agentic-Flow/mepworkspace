@@ -123,7 +123,8 @@ export class DrawingsPage {
     async renameDrawing(rowNumber, newDrawingName) {
         await this.getEditDrawingButtonElement(rowNumber).click().then(() => {
             this.editDrawingInput.sendKeys(newDrawingName + protractor.Key.ENTER)
-        })
+        });
+        await browserWaitUntilInvisibilityOf(this.editDrawingInput, 120000);
     }
 
     async clearDrawingNameInEditDrawingBox(rowNumber) {

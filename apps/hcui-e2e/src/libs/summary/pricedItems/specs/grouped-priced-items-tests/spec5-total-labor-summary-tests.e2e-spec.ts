@@ -1,14 +1,12 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Total labor summary Tests', () => {
@@ -17,7 +15,6 @@ describe('Grouped Priced Items - Total labor summary Tests', () => {
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     const localisation = 'en-US';
     let expectedTotalLaborSummaryForGroupRow1, expectedTotalLaborSummaryForGroupRow2 = '';
@@ -86,19 +83,9 @@ describe('Grouped Priced Items - Total labor summary Tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 0);
         done();
     })
@@ -108,7 +95,7 @@ describe('Grouped Priced Items - Total labor summary Tests', () => {
         done();
     })
 
-    it('Test 1 - ensure that total labor summary is correct for first group - "Chilled water (Return)"', async () => {
+    it('Test 1 ensure that total labor summary is correct for first group - "Chilled water (Return)"', async () => {
         const rolledUpQuantityForRow0 = formatNumber(dataArray[2].quantity + dataArray[3].quantity,''+localisation, '1.3-3');
         const totalLaborForRow0 = formatNumber(dataArray[2].unitLabor * parseFloat(rolledUpQuantityForRow0.replace(/,/g,'')), '' + localisation, '1.3-3');
 
@@ -123,7 +110,7 @@ describe('Grouped Priced Items - Total labor summary Tests', () => {
         expect(displayedTotalLaborSummary[3]).toEqual(expectedTotalLaborSummaryForGroupRow1);
     })
 
-    it('Test 2 - ensure that total labor summary is correct for second group - "Heating Hot Water (Return)"', async () => {
+    it('Test 2 ensure that total labor summary is correct for second group - "Heating Hot Water (Return)"', async () => {
         const totalLaborForRow0 = formatNumber(dataArray[1].unitLabor * dataArray[1].quantity, '' + localisation, '1.3-3');
 
         expectedTotalLaborSummaryForGroupRow2 = totalLaborForRow0;
@@ -132,7 +119,7 @@ describe('Grouped Priced Items - Total labor summary Tests', () => {
         expect(displayedTotalLaborSummary[3]).toEqual(expectedTotalLaborSummaryForGroupRow2);
     })
 
-    it('Test 3 - ensure that labor total is correct when items are grouped', async () => {
+    it('Test 3 ensure that labor total is correct when items are grouped', async () => {
         const laborTotal = parseFloat(expectedTotalLaborSummaryForGroupRow1.replace(/,/g, '')) + parseFloat(expectedTotalLaborSummaryForGroupRow2.replace(/,/g, ''));
         const expectedLaborTotal = formatNumber(laborTotal, '' + localisation, '1.3-3');
 

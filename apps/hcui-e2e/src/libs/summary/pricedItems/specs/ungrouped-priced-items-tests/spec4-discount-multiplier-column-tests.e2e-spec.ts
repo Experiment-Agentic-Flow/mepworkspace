@@ -80,18 +80,9 @@ describe('Ungrouped Priced Items - Discount Multiplier Column Tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -106,37 +97,37 @@ describe('Ungrouped Priced Items - Discount Multiplier Column Tests', () => {
         expect(displayedDiscountMultiplier).toEqual('9.000');
     })
 
-    it('Test02 - ensure that an error message is displayed when "Discount Multiplier" is set to -1', async () => {
+    it('Test02 ensure that an error message is displayed when "Discount Multiplier" is set to -1', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '-1.000');
         await pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })
     })
 
-    it('Test03 - ensure that correct error message is displayed when "Discount Multiplier" is set to -1', async () => {
+    it('Test03 ensure that correct error message is displayed when "Discount Multiplier" is set to -1', async () => {
         const errorMessageText = await pricedItemsPage.getErrorMessageText();
         expect(errorMessageText).toEqual('Discount multiplier must be a number greater than or equal to 0');
     })
 
-    it('Test04 - ensure that "Discount Multiplier" edit can be cancelled when set to -1', async () => {
-        pricedItemsPage.clickCancelChangesIcon();
+    it('Test04 ensure that "Discount Multiplier" edit can be cancelled when set to -1', async () => {
+        await pricedItemsPage.cancelChangesUsingEscapeKey(0, PricedItemsGridColumns.DiscountMultiplier);
         const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier);
         expect(displayedDiscountMultiplier).toEqual('1.000');
     })
 
-    it('Test05 - ensure that "Discount Multiplier" is blank when list price is 0', async () => {
+    it('Test05 ensure that "Discount Multiplier" is blank when list price is 0', async () => {
         const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.DiscountMultiplier);
         expect(displayedDiscountMultiplier).toEqual('');
     })
 
-    it('Test06 - ensure that "Discount Multiplier" grid cell is not editable when list price is 0', async () => {
-        pricedItemsPage.isGridCellEditable(2, PricedItemsGridColumns.DiscountMultiplier).then((gridCellIsEditable) => {
-            expect(gridCellIsEditable).toBe(false);
-        })
+    it('Test06 ensure that "Discount Multiplier" grid cell is not editable when list price is 0', async () => {
+        const gridCellIsEditable = await pricedItemsPage.isGridCellEditable(2, PricedItemsGridColumns.DiscountMultiplier);
+        expect(gridCellIsEditable).toBe(false);
     })
 
-    it('Test07 - ensure that discount multiplier grid cell is highlighted when discount multiplier is changed', async () => {
+    it('Test07 ensure that discount multiplier grid cell is highlighted when discount multiplier is changed', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '9.99');
-        expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(1, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
+        const isGridCellHighlighted = await pricedItemsPage.isCorrectTextColorDisplayedForCellValue(1, PricedItemsGridColumns.DiscountMultiplier);
+        expect(isGridCellHighlighted).toBeTruthy();
     })
 });

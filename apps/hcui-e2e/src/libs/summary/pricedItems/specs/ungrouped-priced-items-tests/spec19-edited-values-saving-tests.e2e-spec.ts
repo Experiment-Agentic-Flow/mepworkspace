@@ -116,19 +116,9 @@ describe('Priced Items - Edited values saving Tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -142,9 +132,9 @@ describe('Priced Items - Edited values saving Tests', () => {
         secondaryNavigationPage.clickSummaryLink();
     }
 
-    it('Test01 - ensure that edited value of net price and recalculated discount multiplier values have been saved after reloading the summary page', async () => {
+    it('Test01 ensure that edited value of net price and recalculated discount multiplier values have been saved after reloading the summary page', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '99.99');
-        reloadSummary();
+        //reloadSummary();
 
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.NetPrice);
         const expectedDiscountMultiplier = formatNumber(99.99 / dataArray[0].unitPrice, '' + localisation, '1.3-3');
@@ -154,9 +144,9 @@ describe('Priced Items - Edited values saving Tests', () => {
         expect(displayedDiscountMultiplier).toEqual(expectedDiscountMultiplier);
     });
 
-    it('Test02 - ensure that edited value of discount multiplier and updated net price have been saved after reloading the summary page', async () => {
+    it('Test02 ensure that edited value of discount multiplier and updated net price have been saved after reloading the summary page', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '9.999');
-        reloadSummary();
+        //reloadSummary();
 
         const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier);
         const expectedNetPrice = formatNumber(9.999 * dataArray[2].unitPrice, ''+localisation, '1.2-2');
@@ -166,20 +156,20 @@ describe('Priced Items - Edited values saving Tests', () => {
         expect(displayedNetPrice).toEqual(expectedNetPrice);
     })
 
-    it('Test03 - ensure that edited value of labor is saved after reloading the summary page', async () => {
+    it('Test03 ensure that edited value of labor is saved after reloading the summary page', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.333');
-        reloadSummary();
+        //reloadSummary();
 
         const displayedLabor = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.Labor);
         expect(displayedLabor).toEqual('24.333');
     })
 
-    it('Test04 - ensure that discount multiplier applied by bulk is saved after reloading the summary page', async () => { 
+    it('Test04 ensure that discount multiplier applied by bulk is saved after reloading the summary page', async () => { 
         await pricedItemsPage.selectRows(3,4);
-        await pricedItemsPage.applyDiscountMultiplierButton.click();
+        await pricedItemsPage.clickApplyDiscountMultiplierButton();
         await pricedItemsPage.enterNewDiscountMultiplier('2.333');
-        await pricedItemsPage.changeMultiplierButton.click();
-        reloadSummary();
+        await pricedItemsPage.clickChangeDiscountMultiplierButton();
+        //reloadSummary();
         
         const displayedDiscountMultiplierRow3 = await pricedItemsPage.getRequiredCellValue(3, PricedItemsGridColumns.DiscountMultiplier);
         const displayedDiscountMultiplierRow4 = await pricedItemsPage.getRequiredCellValue(4, PricedItemsGridColumns.DiscountMultiplier);

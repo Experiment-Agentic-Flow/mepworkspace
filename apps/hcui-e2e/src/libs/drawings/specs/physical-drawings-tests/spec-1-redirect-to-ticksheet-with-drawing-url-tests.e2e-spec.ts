@@ -5,7 +5,7 @@ import { DrawingsPage } from "../../pages/drawings.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { addPhysicalDrawings } from "../../utils/physical-drawing-helper.util"
-import { addChilledWaterSupplySystem } from "../../../systems/utils/add-system-helper.util";
+import { addSystems } from "../../../systems/utils/add-system-helper.util";
 
 describe('Redirect to ticksheet page from drawing page test', () => {
   const estimateName = generateUniqueName('RedirectToTicksheetTest');
@@ -13,7 +13,6 @@ describe('Redirect to ticksheet page from drawing page test', () => {
   const systemsPage = new SystemsPage();
 
   beforeAll(async (done) => {
-    await browser.waitForAngularEnabled();
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewEstimate(estimateName);
     done();
@@ -26,7 +25,7 @@ describe('Redirect to ticksheet page from drawing page test', () => {
 
   it('Test01 - ensure that user is redirected to ticksheet page from drawing page', async () => {
     await drawingsPage.clickContinueWithoutDrawingLink();
-    await addChilledWaterSupplySystem();
+    await addSystems(['Chilled Water (Supply)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1');
     await browser.get(browser.baseUrl + '/drawings');

@@ -1,14 +1,12 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { calculateProjectTotal } from "../../utils/calculations-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Project total when Discount multiplier changed Tests ', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -16,7 +14,6 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     let expectedProjectTotal, totalPriceForRow1, totalPriceForRow2, totalPriceForRow3 = '';
     let rolledUpQuantityForRow1, rolledUpQuantityForRow3 = 0;
     const localisation = 'en-US';
@@ -101,12 +98,7 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
 
         rolledUpQuantityForRow1 = dataArray[0].quantity + dataArray[1].quantity;
         totalPriceForRow1 = formatNumber(rolledUpQuantityForRow1 * dataArray[0].netPrice, '' + localisation, '1.2-2');
@@ -121,10 +113,7 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
         expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -133,7 +122,7 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
         done();
     })
 
-    it('Test01 - ensure that project total is correct when discount multiplier is changed when items are ungrouped', async () => {
+    it('Test01 ensure that project total is correct when discount multiplier is changed when items are ungrouped', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '99.333');
 
         const newNetPriceForRow2 = formatNumber(dataArray[2].unitPrice * 99.333, '' + localisation, '1.2-2');
@@ -142,13 +131,14 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
         const projectTotal = parseFloat(newTotalPriceForRow2.replace(/,/g, '')) + parseFloat(totalPriceForRow1.replace(/,/g, '')) + parseFloat(totalPriceForRow3.replace(/,/g, ''));
         expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
-        const displayedProjectTotal = calculateProjectTotal();
+        const calculatedProjectTotal = await calculateProjectTotal();
 
-        expect(displayedProjectTotal).toEqual(expectedProjectTotal);
+        expect(calculatedProjectTotal).toEqual(expectedProjectTotal);
     })
 
-    it('Test02 - ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', () => {
-        expect(pricedItemsPage.getProjectTotal()).toEqual('$' + expectedProjectTotal);
+    it('Test02 ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', async () => {
+        const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
+        expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
 })
 
