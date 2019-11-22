@@ -243,6 +243,54 @@ describe('ManageDrawingComponent', () => {
       // Assert
       expect(eventData.isValid).toEqual(false);
     });
+
+    it('should fail row validation when the name is empty', async () => {
+      // Arrange
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.physicalDrawings$ = of([{ id: 'id-1', name: 'name-X', code: 'code-1' },]);
+      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimateLoaded$ = of(false);
+      stateService.loadEstimate = ()=>{}
+  
+      const fixture = TestBed.createComponent(ManageDrawingsComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        isValid: true,
+        key: 'id-1',
+        newData: { name: '', code: '' },
+      }
+  
+      // Act
+      subject.onRowValidating(eventData);
+  
+      // Assert
+      expect(eventData.isValid).toEqual(false);
+    });
+
+    it('should fail row validation when the name is only whitespace', async () => {
+      // Arrange
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.physicalDrawings$ = of([{ id: 'id-1', name: 'name-X', code: 'code-1' },]);
+      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimateLoaded$ = of(false);
+      stateService.loadEstimate = ()=>{}
+  
+      const fixture = TestBed.createComponent(ManageDrawingsComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        isValid: true,
+        key: 'id-1',
+        newData: { name: '  ', code: '' },
+      }
+  
+      // Act
+      subject.onRowValidating(eventData);
+  
+      // Assert
+      expect(eventData.isValid).toEqual(false);
+    });
   });
   
   it('should trim white space from front and end of name value on row updating', () => {
