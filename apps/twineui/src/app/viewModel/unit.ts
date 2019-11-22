@@ -59,8 +59,8 @@ export class EditingUnitRow {
   unitLogic: TextInputLogic = new TextInputLogic();
   nameLogic: TextInputLogic = new TextInputLogic();
   aliasesLogic: TextInputLogic = new TextInputLogic();
-  sourceValueLogic: TextInputLogic = new TextInputLogic();
-  targetValueLogic: TextInputLogic = new TextInputLogic();
+  sourceValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  targetValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
   unitTypeId: string;
   unitSystemId: string;
   defaultConversionUnitID: string;

@@ -27,7 +27,7 @@ export class UnitRowExpandedComponent implements OnInit {
       this.unit.sourceValueLogic.setValueDirect(1);
     }
 
-    let sourceValueWithParseFloat = parseFloat(this.unit.sourceValueLogic.value);
+    let sourceValueWithParseFloat = this.unit.sourceValueLogic.floatingPointValue;
 
     if (this.unit.sourceValueLogic.hasValue && sourceValueWithParseFloat === 0) {
       this.unit.sourceValueLogic.setValueDirect(1);
@@ -41,7 +41,7 @@ export class UnitRowExpandedComponent implements OnInit {
       this.unit.targetValueLogic.setValueDirect(1);
     }
 
-    let targetValueWithParseFloat = parseFloat(this.unit.targetValueLogic.value);
+    let targetValueWithParseFloat = this.unit.targetValueLogic.floatingPointValue;
 
     if (this.unit.targetValueLogic.hasValue && targetValueWithParseFloat === 0) {
       this.unit.targetValueLogic.setValueDirect(1);
