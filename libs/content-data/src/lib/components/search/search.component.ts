@@ -19,7 +19,6 @@ export class SearchComponent implements OnInit {
   isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
   private alive = true;
   searchItemStatus: boolean;
-  hasSearched: boolean = false;
 
   constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade, private licenseFacade: LicenseFacade) {
   }
@@ -27,13 +26,6 @@ export class SearchComponent implements OnInit {
   ngOnInit() {
     this.initSearchTerm();
     this.spySearchPopupVisible();
-    this.hasSearched = false;
-
-    this.facade.loaded$.subscribe(x => {
-      if(this.hasSearched){
-        this.facade.setIsSearchingStatus(!x);
-      }
-    });
   }
 
   spySearchPopupVisible() {
@@ -56,10 +48,8 @@ export class SearchComponent implements OnInit {
   }
 
   onSearch() {
-    this.facade.clearContentData();
-    this.facade.clearSelectedId();
-    this.facade.setIsSearchingStatus(true);
-    this.hasSearched = true;
+    this.cancelRequests();
+    this.contentDataService.setIsSearchingStatus(true);
     this.contentDataService.setNoDataGridText('');
     this.contentDataService.showGridSpinner(true);
     this.contentDataService.showItemDetails(false);
@@ -74,11 +64,18 @@ export class SearchComponent implements OnInit {
   }
 
   resetForm() {
-    this.facade.clearContentData();
+    this.cancelRequests();
     this.contentDataService.showItemDetails(false);
     this.contentDataService.showDetailsSpinner(false);
     this.searchForm.instance.resetValues();
-    this.facade.setIsSearchingStatus(false);
+    this.contentDataService.setIsSearchingStatus(false);
+    this.contentDataService.showGridSpinner(false);
+  }
+
+  cancelRequests() {
+    this.facade.cancelLoadPaging();
+    this.facade.cancelLoadItemDetails();
+    this.facade.clearContentData();
     this.facade.clearSelectedId();
   }
 

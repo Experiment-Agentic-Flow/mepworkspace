@@ -128,7 +128,7 @@ export class EditingUnitRow {
 
   static fromUnitVM(
     unit: UnitVM,
-    allUnits: { id: string; unit: string; definition: string; defaultConversionUnitID: string }[]
+    allUnits: UnitDto[]
   ): EditingUnitRow {
     let editingUnitRow: EditingUnitRow;
     editingUnitRow = new EditingUnitRow();
@@ -151,22 +151,27 @@ export class EditingUnitRow {
     return unit;
   }
 
-  applyVMChanges(units: { id: string; unit: string; definition: string; defaultConversionUnitID: string }[]) {
+  applyVMChanges(units: UnitDto[]) {
     if (this.unit) {
       this.unitLogic.setInitialValue(this.unit.unit);
+      this.unitLogic.errorCode = '';
       this.sourceUnitLogic.setInitialValue(this.unit.unit);
       this.nameLogic.setInitialValue(this.unit.name);
+      this.nameLogic.errorCode = '';
 
       if (this.unit.abbreviations) {
         this.aliasesLogic.setInitialValue(
           EditingUnitRow.joinAlias(EditingUnitRow.splitAlias(this.unit.abbreviations), ', ')
         );
       }
+      this.aliasesLogic.errorCode = '';
 
       let utf = new UnitOfMeasureToFrom();
       utf.fromDefinition(this.unit.definition, undefined);
       this.sourceValueLogic.setInitialValue(utf.fromFactor);
+      this.sourceValueLogic.errorCode = '';
       this.targetValueLogic.setInitialValue(utf.toFactor);
+      this.targetValueLogic.errorCode = '';
       this.unitTypeId = this.unit.unitTypeId;
       this.unitSystemId = this.unit.unitSystemId;
       this.defaultConversionUnitID = this.unit.defaultConversionUnitID;
@@ -177,7 +182,7 @@ export class EditingUnitRow {
         this.isAssociatedWithOtherUnit = units.any(unit => {
           let utf = new UnitOfMeasureToFrom();
           utf.fromDefinition(unit.definition, undefined);
-          return unit.defaultConversionUnitID === this.unit.id || utf.toCode === this.unit.unit;
+          return !unit.isDeleted && (unit.defaultConversionUnitID === this.unit.id || utf.toCode === this.unit.unit);
         });
       }
     }

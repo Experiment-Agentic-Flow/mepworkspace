@@ -28,7 +28,9 @@ export class MyGlobals {
     static moreDropDownListSLT = new Array();
     static costLibrariesList = new Array();
     static cCenterChipList = new Array();
+    static wbsChipList = new Array();
     static panelcCenterChipList = new Array();
+    static panelWbsChipList = new Array();
     static editedCLName = "";
     static retrievedSystemTime = "";
     static subtractedSysTime = "";
