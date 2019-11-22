@@ -81,7 +81,7 @@ describe('EquipmenttabComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EquipmenttabComponent);
     component = fixture.componentInstance;  
-    component.updatedEquipmentPayload = foo;  
+    component.equipmentPayloadModel = foo;  
     component.dataGrid = <any>{ instance: { 
       columnOption: jasmine.createSpy('columnOption')
       }
@@ -115,10 +115,10 @@ describe('EquipmenttabComponent', () => {
 
   it('should populate the datasource for equipmenet grid on init', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    subject.updatedEquipmentPayload = foo;    
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;   
+    subject.equipmentPayloadModel = foo;    
+    subject.equipmentPayloadModel.equipmentList = foo.equipmentList;   
     subject.ngOnInit();
-    expect(subject.updatedEquipmentPayload.equipmentList).toBeTruthy();
+    expect(subject.equipmentPayloadModel.equipmentList).toBeTruthy();
   });
 
   it('should call deleteRow when deleteRow is clicked', () => {
@@ -134,8 +134,8 @@ describe('EquipmenttabComponent', () => {
 
     const spy = spyOn(component.saveEquipment, 'emit');
   
-    component.updatedEquipmentPayload.equipmentList = foo.equipmentList
-    component.updatedEquipmentPayload.equipmentList.push({
+    component.equipmentPayloadModel.equipmentList = foo.equipmentList
+    component.equipmentPayloadModel.equipmentList.push({
       id: '123',
       equipment: '123',
       quantity: 1,
@@ -181,8 +181,8 @@ describe('EquipmenttabComponent', () => {
     }
     foo.equipmentList = new Array<EqplistMock>();
     const spy = spyOn(subject.saveEquipment, 'emit');
-    subject.updatedEquipmentPayload = new EquipMock();
-    subject.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
+    subject.equipmentPayloadModel = new EquipMock();
+    subject.equipmentPayloadModel.equipmentList = new Array<EqplistMock>();
 
     subject.addEquipment();
 
@@ -235,8 +235,8 @@ describe('EquipmenttabComponent', () => {
       adjustedTotal: 2,
       delete: true
     });
-    subject.updatedEquipmentPayload = foo;
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
+    subject.equipmentPayloadModel = foo;
+    subject.equipmentPayloadModel.equipmentList = foo.equipmentList;
     const update = { quantity: 2 };
     const eventData = {
       oldData: { quantity: 1
@@ -251,12 +251,12 @@ describe('EquipmenttabComponent', () => {
     
     const key = '123';
 
-    const equipmentListIndex = subject.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-    subject.updatedEquipmentPayload.equipmentList[equipmentListIndex].quantity = update.quantity;
+    const equipmentListIndex = subject.equipmentPayloadModel.equipmentList.findIndex(x => x.id === key);
+    subject.equipmentPayloadModel.equipmentList[equipmentListIndex].quantity = update.quantity;
     subject.onRowUpdating(eventData);
     subject.consolidateChanges(eventData.oldData, eventData.newData);
 
-    expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
+    expect(spy).toHaveBeenCalledWith(subject.equipmentPayloadModel);
     expect(spyOnRowUpdating).toHaveBeenCalled();
     expect(spyconsolidateChanges).toHaveBeenCalled();
 
@@ -306,8 +306,8 @@ describe('EquipmenttabComponent', () => {
     const fixture = TestBed.createComponent(EquipmenttabComponent);
     const e = { event: {} };
     component = fixture.componentInstance;
-    component.updatedEquipmentPayload = foo;    
-    component.updatedEquipmentPayload.equipmentList = foo.equipmentList;   
+    component.equipmentPayloadModel = foo;    
+    component.equipmentPayloadModel.equipmentList = foo.equipmentList;   
     component.gridRowLength = 4;
     component.added = true;
 
@@ -341,8 +341,8 @@ describe('EquipmenttabComponent', () => {
       fixture = TestBed.createComponent(EquipmenttabComponent);
       component = fixture.componentInstance;       
       
-      component.updatedEquipmentPayload = foo;    
-      component.updatedEquipmentPayload.equipmentList = foo.equipmentList;         
+      component.equipmentPayloadModel = foo;    
+      component.equipmentPayloadModel.equipmentList = foo.equipmentList;         
       component.dataGrid = <any>{ instance: { 
           columnOption: jasmine.createSpy('columnOption'),
         } 
