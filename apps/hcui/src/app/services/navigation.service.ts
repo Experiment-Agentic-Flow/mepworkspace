@@ -13,7 +13,7 @@ export class NavigationService {
   constructor(estimateFacade: EstimatesFacade, drawingsFacade: DrawingsFacade, licenseFacade: LicenseFacade, translocoService: TranslocoService) {
 
     this.menuItems$ = combineLatest(translocoService.selectTranslateObject('menu'), estimateFacade.selectedEstimates$, drawingsFacade.allDrawings$, 
-      licenseFacade.featurePhysicalDrawings$, licenseFacade.featureScheduleItems$ ).pipe(
+      licenseFacade.featurePhysicalDrawings$, licenseFacade.featureScheduleItems$).pipe(
         map(([menu, estimate, drawings, physicalDrawingsFeature, scheduleItemsFeature]) => {
 
           if (!scheduleItemsFeature) {
