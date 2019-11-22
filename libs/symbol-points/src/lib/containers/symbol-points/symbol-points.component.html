@@ -1,0 +1,9 @@
+<p>symbol-points works!</p>
+
+
+      <!-- Canvas -->
+      <mep-canvas [canvasCommand]="activeCommand" [userSettings]="activeUserSettings" [appSettings]="appSettings"
+        [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing" [rotationChange]="currentRotation"
+        (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
+        (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)">
+      </mep-canvas>

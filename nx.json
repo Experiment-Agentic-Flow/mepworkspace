@@ -106,6 +106,9 @@
     },
     "gainsight": {
       "tags": []
+    },
+    "symbol-points": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
