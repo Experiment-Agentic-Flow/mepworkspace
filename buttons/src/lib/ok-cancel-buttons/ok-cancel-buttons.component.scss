@@ -10,10 +10,14 @@
     border-radius: 0%;
     border: 0;
     margin-right: 6px;
+    text-align: center;
+
+    .dx-button-content {
+      display: flex;
+      justify-content: center;
 
     ::ng-deep .dx-button-text {
       height: 16px;
-      width: 28px;
       color: $col_white;
       font-family: 'Segoe UI', 'Open Sans', sans-serif;
       font-size: 12px;
@@ -32,6 +36,7 @@
       &.dx-state-active {
         background-color: $col_trimble_blue;
       }
+    }
     }
   }
 
