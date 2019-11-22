@@ -36,7 +36,7 @@ export class TextInputLogic extends BaseInputLogic {
     private _floatingPointFormat: string;
 
     public logicMode: TextInputLogicMode;
-    public isFloatingPointThrowError: boolean;
+    public isFloatingPointThrowError: boolean = true;
     public dirty = false;
     public focused = false;
     // Indicate if input is ending during tab key down/up
