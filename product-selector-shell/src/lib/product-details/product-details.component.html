@@ -68,7 +68,7 @@
                   {{ 'category' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
                     'font-style':
@@ -87,7 +87,7 @@
                   {{ 'manufacturer' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
                     'font-style':
@@ -106,7 +106,7 @@
                   {{ 'specification' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
                     'font-style':
@@ -125,7 +125,7 @@
                   {{ 'type' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
                     'font-style':
@@ -141,10 +141,13 @@
                 <div
                   class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
                 >
-                  {{ (isPumpSelector ? 'incomingDiameter' : 'diameter') | translate }}
+                  {{
+                    (isPumpSelector ? 'incomingDiameter' : 'diameter')
+                      | translate
+                  }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
                     'font-style':
@@ -157,11 +160,16 @@
                 </div>
               </div>
               <div *ngIf="isPumpSelector" class="row">
-                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
-                  {{ 'outgoingDiameter'| translate}}
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'outgoingDiameter' | translate }}
                 </div>
-                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                  {{ entity.diameter2 | productproperty: ' mm' | translate}}
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
+                  placement="left"
+                >
+                  {{ entity.diameter2 | productproperty: ' mm' | translate }}
                 </div>
               </div>
               <div class="row">
@@ -171,7 +179,7 @@
                   {{ 'port to port' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom "
                   placement="left"
                   [ngStyle]="{
                     'font-style':
@@ -185,14 +193,21 @@
                   }}
                 </div>
               </div>
-              <div  class="row">
-                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
+              <div class="row">
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
                   {{ 'connectionType' | translate }}
                 </div>
-                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                  {{ this.getConnectionType(entity.connectionType) 
-                    | productproperty 
-                    | translate }}
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom "
+                  placement="left"
+                >
+                  {{
+                    this.getConnectionType(entity.connectionType)
+                      | productproperty
+                      | translate
+                  }}
                 </div>
               </div>
               <div *ngIf="!isPumpSelector" class="row">
@@ -202,7 +217,7 @@
                   {{ 'control type' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
                     'font-style':
@@ -219,14 +234,14 @@
                   }}
                 </div>
               </div>
-              <div  class="row">
+              <div class="row">
                 <div
                   class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
                 >
                   {{ 'articleNumber' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
                     'font-style':
@@ -236,7 +251,7 @@
                   }"
                 >
                   {{ entity.articleNumber | productproperty | translate }}
-                </div>             
+                </div>
               </div>
               <div class="row">
                 <div
@@ -245,7 +260,7 @@
                   {{ 'gtin' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
                     'font-style':
@@ -257,14 +272,14 @@
                   {{ entity.gtin | productproperty | translate }}
                 </div>
               </div>
-              <div  class="row">
+              <div class="row">
                 <div
                   class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
                 >
                   {{ 'etim' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
                     'font-style':
@@ -281,7 +296,7 @@
                   {{ 'pressureStage' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 property-line-height"
+                  class="col-sm-12 col-md-6 property-line-height align-to-bottom"
                   [ngStyle]="{
                     'font-style':
                       (entity.pressureStage | productproperty) === 'unknown'
@@ -297,22 +312,38 @@
                 </div>
               </div>
               <div *ngIf="isPumpSelector">
-                  <div class="row">
-                      <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
-                        {{ 'nominalVolumeFlowRate' | translate}}
-                      </div>
-                      <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                        {{ entity.nominalVolumeFlowRate | productproperty: ' m&#179;/h' | translate }}
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
-                        {{ 'dischargeHeadAtNominalFlowRate' | translate }}
-                      </div>
-                      <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
-                        {{ entity.dischargeHead | productproperty: ' m' | translate}}
-                      </div>
-                    </div>
+                <div class="row">
+                  <div
+                    class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                  >
+                    {{ 'nominalVolumeFlowRate' | translate }}
+                  </div>
+                  <div
+                    class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
+                    placement="left"
+                  >
+                    {{
+                      entity.nominalVolumeFlowRate
+                        | productproperty: ' m&#179;/h'
+                        | translate
+                    }}
+                  </div>
+                </div>
+                <div class="row">
+                  <div
+                    class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                  >
+                    {{ 'dischargeHeadAtNominalFlowRate' | translate }}
+                  </div>
+                  <div
+                    class="col-sm-12 col-md-6 text-overflow property-line-heigh align-to-bottom"
+                    placement="left"
+                  >
+                    {{
+                      entity.dischargeHead | productproperty: ' m' | translate
+                    }}
+                  </div>
+                </div>
               </div>
               <div class="row">
                 <div
@@ -321,7 +352,7 @@
                   {{ 'temperatureRange' | translate }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 property-line-height"
+                  class="col-sm-12 col-md-6 property-line-height align-to-bottom"
                   [ngStyle]="{
                     'font-style':
                       (entity.minimumMediumTemperature | productproperty) ===
@@ -350,7 +381,7 @@
                   {{ 'mdpAt' | translate | productproperty: ' 20&#8451;' }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 property-line-height"
+                  class="col-sm-12 col-md-6 property-line-height align-to-bottom"
                   [ngStyle]="{
                     'font-style':
                       (entity.maximumPressureDifference | productproperty) ===
@@ -367,10 +398,15 @@
                 </div>
               </div>
               <div *ngIf="isPumpSelector" class="row">
-                <div class="col-sm-12 col-md-6 no-padding-right label-text property-line-height">
-                  {{  'motorPower' | translate }}
+                <div
+                  class="col-sm-12 col-md-6 no-padding-right label-text property-line-height"
+                >
+                  {{ 'motorPower' | translate }}
                 </div>
-                <div class="col-sm-12 col-md-6 text-overflow property-line-height" placement="left">
+                <div
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
+                  placement="left"
+                >
                   {{ entity.motorPower | productproperty: ' watt' | translate }}
                 </div>
               </div>

@@ -98,10 +98,10 @@
           }
         }
         .properties-div {
+          margin-top: 10px;
           font-size: 12px;
           .text-overflow {
-            white-space: nowrap;
-            overflow: hidden;
+            overflow: visible;
             text-overflow: ellipsis;
           }
           .label-text {
@@ -110,6 +110,13 @@
           .property-line-height {
             line-height: 20px;
           }
+
+          .align-to-bottom {
+            justify-content: flex-end;
+            flex-direction: column;
+            display: flex;
+          }
+
           .no-padding-right {
             padding-right: 0;
           }
