@@ -2,24 +2,21 @@
  * Copyright (c) Trimble Inc. All rights reserved.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
 import { MessageAlertComponent } from './message-alert.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
-import { By } from '@angular/platform-browser';
 import * as util from '@contentselectorworkspacenew/shared/utils/error-config';
 
 describe('ErrorHandlerComponent', () => {
   let component: MessageAlertComponent;
   let fixture: ComponentFixture<MessageAlertComponent>;
-  let translateService: TranslateService;
+  let translateService: TranslocoService;
   let errorService: ErrorHandlerService;
-  let spyUse: jasmine.Spy;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), HttpClientTestingModule],
+      imports: [TranslocoModule, HttpClientTestingModule],
       declarations: [MessageAlertComponent],
       providers: [ErrorHandlerService]
     }).compileComponents();
@@ -29,9 +26,8 @@ describe('ErrorHandlerComponent', () => {
     fixture = TestBed.createComponent(MessageAlertComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    translateService = TestBed.get(TranslateService);
+    translateService = TestBed.get(TranslocoService);
     errorService = TestBed.get(ErrorHandlerService);
-    spyUse = spyOn(translateService, 'use').and.callThrough();
   });
 
   afterEach(() => {
@@ -97,11 +93,5 @@ describe('ErrorHandlerComponent', () => {
 
     expect(component.subError).toBeNull();
     expect(component.subWarning).toBeNull();
-  });
-
-  it('should use default language', () => {
-    spyOn(translateService, 'getBrowserLang').and.returnValue('fr');
-    component = new MessageAlertComponent(translateService, errorService);
-    expect(spyUse).toHaveBeenCalledWith(translateService.getDefaultLang());
   });
 });

@@ -1,6 +1,6 @@
 // Copyright (c) Trimble Inc. All rights reserved.
 import { Component, OnDestroy } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@ngneat/transloco';
 import { Subscription } from 'rxjs';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
 
@@ -22,16 +22,13 @@ export class MessageAlertComponent implements OnDestroy {
   keyWarning: any;
 
   constructor(
-    public translate: TranslateService,
+    public translateService: TranslocoService,
     private service: ErrorHandlerService
   ) {
     this.toRedirectUrl = window.location.href;
-    translate.addLangs(['en']);
-    translate.setDefaultLang('en');
-    const browserLang = translate.getBrowserLang();
-    translate.use(
-      browserLang.match(/en/) ? browserLang : translate.getDefaultLang()
-    );
+    this.translateService.setActiveLang('en');
+    this.translateService.setDefaultLang('en');
+
     this.subWarning = this.service.currentKeyWarning.subscribe(warning => {
       this.keyWarning = warning;
       this.warningName = warning ? warning.name : this.emptyString;
