@@ -35,11 +35,8 @@
       <tr>
         <td>{{ 'type' | translate }}</td>
         <td
-          [ngStyle]="{
-            color:
-              (product.data.type | productproperty) === 'unknown'
-                ? 'grey'
-                : 'black'
+          [ngClass]="{
+            grayColor: (product.data.type | productproperty) === 'unknown'
           }"
         >
           {{ product.data.type | productproperty }}
@@ -48,11 +45,9 @@
       <tr>
         <td>{{ 'manufacturer' | translate }}</td>
         <td
-          [ngStyle]="{
-            color:
+          [ngClass]="{
+            grayColor:
               (product.data.manufacturerName | productproperty) === 'unknown'
-                ? 'grey'
-                : 'black'
           }"
         >
           {{ product.data.manufacturerName | productproperty }}
@@ -63,11 +58,9 @@
           {{ 'specification' | translate }}
         </td>
         <td
-          [ngStyle]="{
-            color:
+          [ngClass]="{
+            grayColor:
               (product.data.specification | productproperty) === 'unknown'
-                ? 'grey'
-                : 'black'
           }"
         >
           {{ product.data.specification | productproperty }}
@@ -76,11 +69,9 @@
       <tr>
         <td>{{ 'articleNumber' | translate }}</td>
         <td
-          [ngStyle]="{
-            color:
+          [ngClass]="{
+            grayColor:
               (product.data.articleNumber | productproperty) === 'unknown'
-                ? 'grey'
-                : 'black'
           }"
         >
           {{ product.data.articleNumber | productproperty }}
