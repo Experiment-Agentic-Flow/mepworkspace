@@ -5,5 +5,10 @@
       <mep-canvas [canvasCommand]="activeCommand" [userSettings]="activeUserSettings" [appSettings]="appSettings"
         [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing" [rotationChange]="currentRotation"
         (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
-        (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)">
+        (notificationEvent)="onNotifyUser($event)" >
       </mep-canvas>
+
+
+      <mep-context-menu [tools]="tools" [display]="displayContext" [position]="contextPosition" [selection]="contextInfo"
+  (contextMenuEvent)="onContextMenuEvent($event)">
+</mep-context-menu>
