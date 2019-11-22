@@ -52,6 +52,10 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() alwaysShowLabel: boolean = false;
   @Input() includeMagicLabel: boolean;
 
+  @Input('isFloatingPointThrowError') set setIsFloatingPointThrowError(value: boolean){
+    this.textInput.isFloatingPointThrowError = value;
+  };
+
   // Size
   get divHeight(): string {
     if (this._divHeight !== undefined) {

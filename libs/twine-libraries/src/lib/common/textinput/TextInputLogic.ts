@@ -36,6 +36,7 @@ export class TextInputLogic extends BaseInputLogic {
     private _floatingPointFormat: string;
 
     public logicMode: TextInputLogicMode;
+    public isFloatingPointThrowError: boolean;
     public dirty = false;
     public focused = false;
     // Indicate if input is ending during tab key down/up
@@ -156,7 +157,7 @@ export class TextInputLogic extends BaseInputLogic {
                 }
             }
             
-            if (Number.isNaN(result)) {
+            if (Number.isNaN(result) && this.isFloatingPointThrowError) {
                 this.errorCode = "FieldDataError_FieldMustBeNumeric";
             } else {
                 this.errorCode = "";
