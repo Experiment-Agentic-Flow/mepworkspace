@@ -15,8 +15,8 @@ export class GetabComponent implements OnInit, OnDestroy {
   private _generalExpensePayloadModel: GeneralExpensePayloadModel;
 
   @Input() set generalExpensePayloadModel(value: GeneralExpensePayloadModel) {
-    //devnote: if we don't if/else logic here, the else condition will run continually
-    //clicking anywhere in the page will cause the for loop to get hit w/o the if/else
+    //devnote: if we don't do if/else logic here, the else condition would run continually
+    //as proven by clicking anywhere in the page will cause the for loop to get hit w/o the if/else
     //because of the required if block/we handle the add with a push and a delete with a splice
     //per if block won't be hit on add/delete row
     if (!this._generalExpensePayloadModel || this._generalExpensePayloadModel == undefined) {
