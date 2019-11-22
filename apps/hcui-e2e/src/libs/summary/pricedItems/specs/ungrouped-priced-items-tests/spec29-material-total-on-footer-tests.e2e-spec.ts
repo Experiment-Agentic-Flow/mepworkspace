@@ -1,14 +1,11 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
-import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { calculateLaborTotalOnFooter } from "../../utils/calculations-helper.util";
+import { PricedItemsPage } from "../../pages/priced-items.page";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 import { calculateProjectTotal } from "../../utils/calculations-helper.util";
 
 describe('Ungrouped Priced Items - Material total Tests', () => {
@@ -17,7 +14,6 @@ describe('Ungrouped Priced Items - Material total Tests', () => {
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     let materialTotalForRow1, materialTotalForRow2, materialTotalForRow3, expectedMaterialTotal ='';
     let rolledUpQuantityForRow1 = 0;
     const localisation = 'en-US';
@@ -86,12 +82,9 @@ describe('Ungrouped Priced Items - Material total Tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
+        await browser.refresh();
+        await takeoffPage.navigateToSummaryPage();
 
         rolledUpQuantityForRow1 = dataArray[0].quantity + dataArray[1].quantity;
         materialTotalForRow1 = formatNumber(rolledUpQuantityForRow1 * dataArray[0].netPrice, ''+localisation, '1.2-2');
@@ -103,11 +96,6 @@ describe('Ungrouped Priced Items - Material total Tests', () => {
         const materialTotal = parseFloat(materialTotalForRow1.replace(/,/g, '')) + parseFloat(materialTotalForRow2.replace(/,/g, '')) + parseFloat(materialTotalForRow3.replace(/,/g, ''));
         expectedMaterialTotal = formatNumber(materialTotal, ''+localisation, '1.2-2');
 
-        await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
         done();
     })
 
@@ -116,13 +104,13 @@ describe('Ungrouped Priced Items - Material total Tests', () => {
         done();
     })
 
-    it('Test01 - ensure that default value of labor total is correct', async () => {
+    it('Test01 ensure that default value of labor total is correct', async () => {
         const displayedMaterialTotal = await calculateProjectTotal();
         expect(displayedMaterialTotal).toEqual(expectedMaterialTotal);
-        expect(pricedItemsPage.getProjectTotal()).toEqual('$'+displayedMaterialTotal);
+        expect(await pricedItemsPage.getProjectTotal()).toEqual('$'+displayedMaterialTotal);
     })
 
-    it('Test02 - ensure that displayed default labor total is correct', () => {
-        expect(pricedItemsPage.getProjectTotal()).toEqual('$'+expectedMaterialTotal);
+    it('Test02 ensure that displayed default labor total is correct', async () => {
+        expect(await pricedItemsPage.getProjectTotal()).toEqual('$'+expectedMaterialTotal);
     })
 })

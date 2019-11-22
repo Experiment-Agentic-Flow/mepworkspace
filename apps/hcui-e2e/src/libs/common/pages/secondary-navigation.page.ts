@@ -41,6 +41,5 @@ export class SecondaryNavigationPage {
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
         await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 120000);
-        
     }
 }

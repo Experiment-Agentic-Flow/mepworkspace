@@ -13,8 +13,7 @@ describe('Ungrouped Priced Items - Export button Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const drawingFileName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
+    const fileName = 'E1.1 - Trimble WCO';
     const dataArray = [
         {
             id: '0',
@@ -80,19 +79,9 @@ describe('Ungrouped Priced Items - Export button Tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            drawingFileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -101,22 +90,22 @@ describe('Ungrouped Priced Items - Export button Tests', () => {
         done();
     })
 
-    it('Test01 - ensure that export button text is correct by default', () => {
-        expect(pricedItemsPage.exportButton.getText()).toEqual('Export all items');
+    it('Test01 ensure that export button text is correct by default', async () => {
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Export all items');
     })
 
-    it('Test02 - ensure that export button text is correct when at least one row is selected', async () => {
+    it('Test02 ensure that export button text is correct when at least one row is selected', async () => {
         await pricedItemsPage.selectRows(0);
-        expect(pricedItemsPage.exportButton.getText()).toEqual('Export selected items');
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Export selected items');
     })
 
-    it('Test03 - ensure that export button text is correct when no rows are selected', () => {
-        pricedItemsPage.unselectRows(0);
-        expect(pricedItemsPage.exportButton.getText()).toEqual('Export all items');
+    it('Test03 ensure that export button text is correct when no rows are selected', async () => {
+        await pricedItemsPage.unselectRows(0);
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Export all items');
     })
 
-    it('Test04 - ensure that export button text is correct when all rows are selected', () => {
-        pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.exportButton.getText()).toEqual('Export selected items');
+    it('Test04 ensure that export button text is correct when all rows are selected', async () => {
+        await pricedItemsPage.selectAllRows();
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Export selected items');
     })
 });

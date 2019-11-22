@@ -9,14 +9,13 @@ import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
-describe('Ungrouped Priced Items - Labor change total labor calculation Tests', () => {
-    const estimateName = generateUniqueName('PricedItemsLaborTests');
+describe('Ungrouped Priced Items - Labor column Tests', () => {
+    const estimateName = generateUniqueName('PricedItemsLaborColumnTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
-    const localisation = 'en-US';
     const dataArray = [
         {
             id: '0',
@@ -77,7 +76,8 @@ describe('Ungrouped Priced Items - Labor change total labor calculation Tests', 
             unitLabor: 0.059,
             discountMultiplier: 1.000,
             netPrice: 9.34,
-        }, {
+        },
+        {
             id: '4',
             fittingEntryId: "22",
             systemName: 'Chilled Water (Return)',
@@ -91,23 +91,13 @@ describe('Ungrouped Priced Items - Labor change total labor calculation Tests', 
             unitLabor: 0.078,
             discountMultiplier: 1.000,
             netPrice: 3.22,
-        },]
+        }]
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -116,25 +106,32 @@ describe('Ungrouped Priced Items - Labor change total labor calculation Tests', 
         done();
     })
 
-    it('Test01 - ensure that "Total Labor (hrs)" is calculated correctly when Labor is changed', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '8.750');
-
-        const rolledUpQuantity = dataArray[1].quantity + dataArray[2].quantity;
-        const expectedTotalLabor = formatNumber(rolledUpQuantity * 8.750, '' + localisation, '1.3-3');
-
-        const displayedTotalLabor = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.TotalLabor);
-        expect(displayedTotalLabor).toEqual(expectedTotalLabor);
-
+    it('Test01 ensure that "Labor (hrs)" grid cell is editable', async () => {
+        const gridCellIsEditable = await pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.Labor);
+        expect(gridCellIsEditable).toBe(true);
     })
 
-    it('Test02 - ensure that total labor is 0 when labor is 0', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000');
-        const displayedTotalLabor = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalLabor);
-        expect(displayedTotalLabor).toEqual('0.000');
+    it('Test02 ensure that "Labor (hrs)" can be 0', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.Labor, '0.000')
+        const displayedLabor = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.Labor);
+        expect(displayedLabor).toEqual('0.000');
     })
 
-    it('Test03 - ensure that total labor is 0 when quantity is 0', async () => {
-        const displayedTotalLabor = await pricedItemsPage.getRequiredCellValue(3, PricedItemsGridColumns.TotalLabor);
-        expect(displayedTotalLabor).toEqual('0.000');
+    it('Test03 ensure that invalid error message is displayed when "Labor (hrs)" is set to -1', async() => {
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '-1.00')
+        const invalidValueErrorMessageDisplayed = await pricedItemsPage.isInvalidValueErrorMessageDisplayed()
+        expect(invalidValueErrorMessageDisplayed).toBeTruthy();
+    })
+
+    it('Test04 ensure that invalid error message text is correct when "Labor (hrs)" is set to -1', async () => {
+        const errorMessage = await pricedItemsPage.getErrorMessageText();
+        expect(errorMessage).toEqual('Labor must be a value of 0.0 or greater');
+        await pricedItemsPage.cancelChangesUsingEscapeKey(2, PricedItemsGridColumns.Labor);
+    })
+
+    it('Test05 ensure that labor grid cell is highlighted when edited', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.750');
+        const correctTextColourIsDisplayed = await pricedItemsPage.isCorrectTextColorDisplayedForCellValue(0, PricedItemsGridColumns.Labor)
+        expect(correctTextColourIsDisplayed).toBeTruthy();
     })
 });

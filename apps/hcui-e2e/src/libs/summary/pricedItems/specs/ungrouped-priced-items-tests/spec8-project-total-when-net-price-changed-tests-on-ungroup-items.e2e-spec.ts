@@ -100,14 +100,8 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
 
     beforeAll(async (done) => {        
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
+        
         rolledUpQuantityForRow1 = dataArray[0].quantity + dataArray[1].quantity;
         totalPriceForRow1 = formatNumber(rolledUpQuantityForRow1 * dataArray[0].netPrice, '' + localisation, '1.2-2');
 
@@ -121,10 +115,8 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
         expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
+
         done();
     })
 
@@ -133,16 +125,16 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
         done();
     })
 
-    it('Test01 - ensure that default value of project total is correct', async () => {
+    it('Test01 ensure that default value of project total is correct', async () => {
         const displayedProjectTotal = await calculateProjectTotal();
         expect(displayedProjectTotal).toEqual(expectedProjectTotal);
     })
 
-    it('Test02 - ensure that correct project total is displayed', () => {
+    it('Test02 ensure that correct project total is displayed', () => {
         expect(pricedItemsPage.getProjectTotal()).toEqual('$' + expectedProjectTotal);
     })
 
-    it('Test03 - ensure that displayed project total is correct when net price is changed for row 3', async () => {
+    it('Test03ensure that displayed project total is correct when net price is changed for row 3', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.NetPrice, '99.99');
 
         const displayedProjectTotal = await calculateProjectTotal();
@@ -155,7 +147,8 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
         expect(displayedProjectTotal).toEqual(newExpectedProjectTotal);
     })
 
-    it('Test04 - ensure that correct project total is displayed when net price is changed for row 3', () => {
-        expect(pricedItemsPage.getProjectTotal()).toEqual('$' + newExpectedProjectTotal);
+    it('Test04 ensure that correct project total is displayed when net price is changed for row 3', async () => {
+        const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
+        expect(displayedProjectTotal).toEqual('$' + newExpectedProjectTotal);
     })
 })

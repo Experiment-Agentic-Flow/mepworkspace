@@ -1,19 +1,17 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
-import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { browser, protractor } from "protractor";
 
 describe('Ungrouped Priced Items - Net Price Column Tests', () => {
     const estimateName = generateUniqueName('PricedItemsNetPriceColumnTests');
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const localisation = 'en-US';
@@ -82,18 +80,9 @@ describe('Ungrouped Priced Items - Net Price Column Tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -102,61 +91,61 @@ describe('Ungrouped Priced Items - Net Price Column Tests', () => {
         done();
     })
 
-   it('Test01 - ensure that error message text is correct when  a value greater than 99,999.0 is entered in "Net Price ($)" grid cell', async () => {
+   it('Test01 ensure that error message text is correct when  a value greater than 99,999.0 is entered in "Net Price ($)" grid cell', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '100000');
         const errorMessageText = await pricedItemsPage.getErrorMessageText();
         expect(errorMessageText).toEqual('Net price must be between 0.00 and 99999.00');
     })
 
-    it('Test02 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', async () => {
-        await pricedItemsPage.clickCancelChangesIcon();
+    it('Test02 ensure that "Net Price ($)" grid cell edit can be cancelled using ESC key on error', async () => {
+        await pricedItemsPage.cancelChangesUsingEscapeKey(0, PricedItemsGridColumns.NetPrice);
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.NetPrice);
         expect(displayedNetPrice).toEqual(formatNumber(dataArray[2].netPrice, '' + localisation, '1.2-2'));
     })
 
-    it('Test03 - ensure that new value can be entered for "Net Price ($)" when quantity is 0', async () => {
+    it('Test03 ensure that new value can be entered for "Net Price ($)" when quantity is 0', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '100.00');
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.NetPrice);
         expect(displayedNetPrice).toEqual('100.00');
     })
 
-    it('Test04 - ensure that new value can be entered for "Net Price ($)" when default net price is 0', async () => {
+    it('Test04 ensure that new value can be entered for "Net Price ($)" when default net price is 0', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.NetPrice, '100.00');
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.NetPrice);
         expect(displayedNetPrice).toEqual('100.00');
     })
 
-    it('Test05 - ensure that new value can be entered for "Net Price ($)" when unit price is 0', async () => {
+    it('Test05 ensure that new value can be entered for "Net Price ($)" when unit price is 0', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.NetPrice, '5,432.00');
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.NetPrice);
         expect(displayedNetPrice).toEqual('5,432.00');
     })      
 
-    it('Test06 - ensure that "Net Price ($)" grid cell throws an error when negative value is entered', async () => {
+    it('Test06 ensure that "Net Price ($)" grid cell throws an error when negative value is entered', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '-1.00');
         const invalidValueErrorMessage = await pricedItemsPage.isInvalidValueErrorMessageDisplayed();
         expect(invalidValueErrorMessage).toBe(true);
     })
 
-    it('Test07 - ensure that error message text is correct when  -1 is entered in "Net Price ($)" grid cell', async () => {
+    it('Test07 ensure that error message text is correct when  -1 is entered in "Net Price ($)" grid cell', async () => {
         const errorMessageText = await pricedItemsPage.getErrorMessageText();
         expect(errorMessageText).toEqual('Net price must be between 0.00 and 99999.00');
-        await pricedItemsPage.clickCancelChangesIcon();
+        await pricedItemsPage.cancelChangesUsingEscapeKey(0, PricedItemsGridColumns.NetPrice);
     })
 
-    it('Test08 - ensure that "Net Price ($)" grid cell edit can be cancelled on error - negative value', async () => {
+    it('Test08 ensure that "Net Price ($)" grid cell edit can be cancelled on error - negative value', async () => {
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice);
         expect(displayedNetPrice).toEqual(formatNumber(dataArray[1].netPrice,''+localisation,'1.2-2'));
     })
 
-    it('Test09 - ensure that net price grid cell is highlighted when edited', async () => {
+    it('Test09 ensure that net price grid cell is highlighted when edited', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '9.99');
-        expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(1, PricedItemsGridColumns.NetPrice)).toBeTruthy();
+        expect(await pricedItemsPage.isCorrectTextColorDisplayedForCellValue(1, PricedItemsGridColumns.NetPrice)).toBeTruthy();
     })
 
-    it('Test10 - ensure that "Net Price ($)" grid cell does not throw an error when blanked out', async () => {
-        pricedItemsPage.clearGridUsingBackspace(1, PricedItemsGridColumns.NetPrice);
-        expect(pricedItemsPage.isInvalidValueErrorMessageDisplayed()).toBe(false);
+    it('Test10 ensure that "Net Price ($)" grid cell does not throw an error when blanked out', async () => {
+        await pricedItemsPage.clearGridUsingBackspace(1, PricedItemsGridColumns.NetPrice);
+        expect(await pricedItemsPage.isInvalidValueErrorMessageDisplayed()).toBe(false);
         await pricedItemsPage.clickOutsideOfGridCell();
     })
 });

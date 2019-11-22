@@ -1,13 +1,11 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Ungrouping Tests', () => {
@@ -17,7 +15,6 @@ describe('Grouped Priced Items - Ungrouping Tests', () => {
     const seeder = new SeedDataUtils();
     const fileName1 = 'E1.1 - Trimble WCO';
     const fileName2 = 'E2.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     const dataArray = [
         {
@@ -88,26 +85,9 @@ describe('Grouped Priced Items - Ungrouping Tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-
-        await seeder.login();
-
-        const estimate = await seeder.createEstimate(estimateName, '0000001');
-
-        await seeder.seedDataForEstimate(
-            estimate,
-            fileName1,
-            dataArray.slice(0, 3));
-
-        await seeder.seedDataForEstimate(
-            estimate,
-            fileName2,
-            dataArray.slice(3, 6));
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName1, fileName2], [dataArray.slice(0, 3),dataArray.slice(3, 4)]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 1);
         done();
@@ -118,26 +98,26 @@ describe('Grouped Priced Items - Ungrouping Tests', () => {
         done();
     })
 
-    it('Test01 - ensure that correct number of group rows are displayed when ungrouped by drawing column', async () => {
+    it('Test01 ensure that correct number of group rows are displayed when ungrouped by drawing column', async () => {
         await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.Drawing, 0);
         expect(pricedItemsPage.getNumberOfAllGroupHeaderRows()).toEqual(2);
     })
 
-    it('Test02 - ensure that correct number of data rows are displayed when ungrouped by drawing column - group 1', async () => {
+    it('Test02 ensure that correct number of data rows are displayed when ungrouped by drawing column - group 1', async () => {
         await pricedItemsPage.expandGroup('Chilled Water (Return)');
         expect(pricedItemsPage.getNumberOfAllGroupHeaderRows()).toEqual(2);
         await pricedItemsPage.collapseGroup('Chilled Water (Return)');
     })
 
-    it('Test03 - ensure that correct number of data rows are displayed when ungrouped by drawing column - group 2', async () => {
+    it('Test03 ensure that correct number of data rows are displayed when ungrouped by drawing column - group 2', async () => {
         await pricedItemsPage.expandGroup('Heating Hot Water (Return)');
         expect(pricedItemsPage.getNumberOfAllGroupHeaderRows()).toEqual(2);
         await pricedItemsPage.collapseGroup('Heating Hot Water (Return)');
     })
 
-    it('Test04 - ensure that correct number of rows are displayed when items are ungrouped', async () => {
+    it('Test04 ensure that correct number of rows are displayed when items are ungrouped', async () => {
         await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.System, 0);
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(3);
+        expect(await pricedItemsPage.getNumberOfAllDataRows()).toEqual(3);
     })
 
     const myReporter = {

@@ -1,13 +1,12 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
-import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
+import { PricedItemsPage} from "../../pages/priced-items.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
-import { browser, ExpectedConditions } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { browser } from "protractor";
 
 describe('Ungrouped Priced Items - Roll up same items tests', () => {
     const estimateName = generateUniqueName('PricedItemsRollUpSameItemsTests');
@@ -15,7 +14,6 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
     const dataArray = [
         {
@@ -24,6 +22,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
+            vendor : '',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -39,6 +38,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
+            vendor : '',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -54,6 +54,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
+            vendor : '',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -69,6 +70,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
+            vendor : '',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -84,6 +86,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
+            vendor : '',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '4',
@@ -99,6 +102,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
+            vendor : '',
             itemType: 'Elbow',
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
@@ -114,6 +118,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
+            vendor : '',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -129,6 +134,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
+            vendor : '',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -142,18 +148,9 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         done();
     })
 
@@ -162,11 +159,12 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
         done();
     })
 
-    it('Test01 - ensure that correct number of rows are displayed', () => {
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(5);
+    it('Test01 ensure that correct number of rows are displayed', async () => {
+        const totalNoOfRows = await pricedItemsPage.getNumberOfAllDataRows();
+        expect(totalNoOfRows).toEqual(5);
     })
 
-    it('Test02 - ensure that grid values are correct for row 0', async () => {
+    it('Test02 ensure that grid values are correct for row 0', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
 
         const rolledUpQuantity = dataArray[0].quantity + dataArray[1].quantity;
@@ -178,6 +176,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray[0].itemName,
             dataArray[0].sizeId,
             dataArray[0].manufacturerName,
+            dataArray[0].vendor,
             formatNumber(rolledUpQuantity, '' + localisation, '1.2-2') + ' ',
             formatNumber(dataArray[0].unitPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[0].discountMultiplier, '' + localisation, '1.3-3'),
@@ -187,9 +186,8 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             totalLabor]);
     })
 
-    it('Test03 - ensure that grid values are correct for row 1', async () => {
+    it('Test03 ensure that grid values are correct for row 1', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(1);
-
 
         const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
         const totalPrice = formatNumber(rolledUpQuantity * dataArray[2].netPrice, '' + localisation, '1.2-2');
@@ -209,7 +207,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             totalLabor]);
     })
 
-    it('Test04 - ensure that grid values are correct for row 2', async () => {
+    it('Test04 ensure that grid values are correct for row 2', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(2);
 
         const totalPrice = formatNumber(dataArray[5].quantity * dataArray[5].netPrice, '' + localisation, '1.2-2');
@@ -229,7 +227,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             totalLabor]);
     })
 
-    it('Test05 - ensure that grid values are correct for row 3', async () => {
+    it('Test05 ensure that grid values are correct for row 3', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(3);
 
         const totalPrice = formatNumber(dataArray[4].quantity * dataArray[4].netPrice, '' + localisation, '1.2-2');
@@ -249,7 +247,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             totalLabor]);
     })
 
-    it('Test06 - ensure that grid values are correct for row 4', async () => {
+    it('Test06 ensure that grid values are correct for row 4', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(4);
 
         const rolledUpQuantity = dataArray[6].quantity + dataArray[7].quantity;
