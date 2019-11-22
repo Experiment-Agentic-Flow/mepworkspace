@@ -105,15 +105,15 @@ export class ScheduleItemsListComponent implements OnInit {
       thisItem.itemType = e.newData.itemType;
     }
 
-    if (!thisItem.symbol || thisItem.symbol.trim() === '') {
+    if (thisItem.symbol && thisItem.symbol.trim() === '') {
       e.isValid = false;
     }
 
-    if (!thisItem.description || thisItem.description.trim() === '') {
+    if (thisItem.description && thisItem.description.trim() === '') {
       e.isValid = false;
     }
 
-    if (!thisItem.itemType || thisItem.itemType.trim() === '') {
+    if (thisItem.itemType && thisItem.itemType.trim() === '') {
       e.isValid = false;
     }
 
