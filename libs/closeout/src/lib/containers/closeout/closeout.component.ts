@@ -56,7 +56,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
-  @Input() set finalPricingPayloadModel(value: FinalPricingPayloadModel){
+  set finalPricingPayloadModel(value: FinalPricingPayloadModel){
     if(!this._finalPricingPayloadModel || this._finalPricingPayloadModel == undefined) {
       this._finalPricingPayloadModel = value;
     }
