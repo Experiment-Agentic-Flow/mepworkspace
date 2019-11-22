@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AutoFocusDirective } from './directives/auto-focus.directive';
 import { ColorSelectorService } from './services/colorselector.service';
+import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 
 @NgModule({
   imports: [
@@ -14,8 +15,8 @@ import { ColorSelectorService } from './services/colorselector.service';
     DxButtonModule,
     DxPopupModule,
     FormsModule],
-  exports: [ColorselectorComponent, AutoFocusDirective],
-  declarations: [ColorselectorComponent, AutoFocusDirective],
+  exports: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent],
+  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent]
   providers: [ColorSelectorService]
 
 })
