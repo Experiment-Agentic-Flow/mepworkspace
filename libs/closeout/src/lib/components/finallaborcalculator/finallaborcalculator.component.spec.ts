@@ -96,4 +96,27 @@ describe('FinallaborcalculatorComponent', () => {
     expect(overheadBox).toBeDefined();
     expect(overheadBox).not.toBe(null);
   });
+
+  it('should not update tax/overhead/markup from input change if already defined', () =>{
+    var temp: LaborPricingModel = {
+      subtotal: 0,
+      tax: 1,
+      overhead: 0,
+      markup: 0,
+      total: 0,
+      directLaborTotalCost: 0,
+      breakdownFactoringTotalCost: 0,
+      indirectLaborTotalCost: 0
+    };
+    component.laborPricingModel = temp;
+    expect(component.laborPricingModel.tax).toBe(0);
+
+    temp.overhead = .5;
+    component.laborPricingModel = temp;
+    expect(component.laborPricingModel.overhead).toBe(0);
+
+    temp.markup = .25;
+    component.laborPricingModel = temp;
+    expect(component.laborPricingModel.markup).toBe(0);
+  });
 });
