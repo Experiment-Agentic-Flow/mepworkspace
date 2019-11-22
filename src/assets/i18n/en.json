@@ -53,5 +53,6 @@
   "noProductLinesAvailable": "No product lines available",
   "noProductLineSelected": "No product line selected",
   "noResults": "No results",
-  "noDataToDisplay": "No data to display"
+  "noDataToDisplay": "No data to display",
+  "search/select": "Search/select"
 }

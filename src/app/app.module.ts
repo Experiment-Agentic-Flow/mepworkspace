@@ -15,6 +15,8 @@ import {
   ErrorHandlerService
 } from '@contentselectorworkspacenew/shared/error';
 import { environment } from '../environments/environment';
+import { httpLoader } from './transloco.loader';
+import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
   declarations: [AppComponent],
@@ -22,15 +24,33 @@ import { environment } from '../environments/environment';
     BrowserModule,
     EffectsModule.forRoot([]),
     RouterModule.forRoot([]),
-    StoreModule.forRoot({}),
+    StoreModule.forRoot({}, {
+      runtimeChecks: {
+        strictStateImmutability: true,
+        strictActionImmutability: true,
+        strictStateSerializability: true,
+        strictActionSerializability: true,
+      }
+    }),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
     EsElementSelectorShellModule,
-    SharedErrorModule
+    SharedErrorModule,
+    TranslocoModule
   ],
   providers: [
     ErrorHandlerService,
     { provide: ErrorHandler, useClass: ErrorHandlerService },
-    { provide: 'msdsApiUrl', useValue: environment.apiUrl }
+    { provide: 'msdsApiUrl', useValue: environment.apiUrl },
+    httpLoader,
+    {
+      provide: TRANSLOCO_CONFIG,
+      useValue: {
+        availableLangs: ['en'],
+        reRenderOnLangChange: true,
+        fallbackLang: 'en',
+        defaultLang: 'en'
+      } as TranslocoConfig
+    }
   ],
   bootstrap: [AppComponent]
 })
