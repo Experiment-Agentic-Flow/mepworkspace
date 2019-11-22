@@ -18,6 +18,7 @@ export class UnitRowExpandedComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
+    this.unit.sourceValueLogic.isFloatingPointThrowError = false;
     this.unit.sourceValueLogic.validateBlur = () => this.validateSourceValueBlur();
     this.unit.targetValueLogic.validateBlur = () => this.validateTargetValueBlur();
   }
