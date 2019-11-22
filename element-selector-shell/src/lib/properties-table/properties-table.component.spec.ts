@@ -7,7 +7,7 @@ import { PropertiesTableComponent } from './properties-table.component';
 import { of } from 'rxjs';
 import * as fromESActions from '../+state/es-shell.actions';
 import { Store } from '@ngrx/store';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import {
   DxListModule,
   DxTextBoxModule,
@@ -15,7 +15,6 @@ import {
   DxListComponent
 } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { TranslateService } from '@ngx-translate/core';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { SharedLoadingScreenModule } from 'libs/shared/loading-screen/src/lib/shared-loading-screen.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -35,7 +34,7 @@ import { PropertiesTableComponentMocks } from './properties-tabel.component.mock
 describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
   let fixture: ComponentFixture<PropertiesTableComponent>;
-  let translate: TranslateService;
+  let translate: TranslocoService;
   let errorService: ErrorHandlerService;
 
   const mockGetManufacturersAndProductLines = jasmine.createSpyObj(
@@ -50,7 +49,7 @@ describe('PropertiesTableComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        TranslateModule.forRoot(),
+        TranslocoModule,
         DxListModule,
         DxTextBoxModule,
         DxTooltipModule,
@@ -78,7 +77,7 @@ describe('PropertiesTableComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     component.properties = PropertiesTableComponentMocks.propertiesMock;
-    translate = TestBed.get(TranslateService);
+    translate = TestBed.get(TranslocoService);
     errorService = TestBed.get(ErrorHandlerService);
   });
 
@@ -118,7 +117,7 @@ describe('PropertiesTableComponent', () => {
           (component as any).storeSelectableProperties,
           'pipe'
         ).and.returnValue(of(state));
-        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => { });
         component.selectedProductLineId = selectedProductLineId;
         const spyWarning = spyOn(errorService, 'noDataError');
         const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
@@ -417,7 +416,7 @@ describe('PropertiesTableComponent', () => {
           }
         },
         {
-          getElementsByClassName(name: string) {}
+          getElementsByClassName(name: string) { }
         },
         1,
         document.createElement('div')
@@ -450,7 +449,7 @@ describe('PropertiesTableComponent', () => {
         if (elementsReturned) {
           spyOn(elementsReturned, 'item').and.returnValue(element);
           if (element) {
-            spyOn(element.classList, 'remove').and.callFake(() => {});
+            spyOn(element.classList, 'remove').and.callFake(() => { });
           }
         }
 

@@ -19,7 +19,7 @@ import { FiltersComponent } from './filters.component';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { stateDisabled } from '@contentselectorworkspacenew/es/util';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -54,7 +54,7 @@ describe('FiltersComponent', () => {
       imports: [
         DxSelectBoxModule,
         HttpClientTestingModule,
-        TranslateModule.forRoot()
+        TranslocoModule
       ],
       declarations: [FiltersComponent],
       providers: [

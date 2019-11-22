@@ -3,7 +3,7 @@
     class="dx-field-label"
     [ngClass]="{ 'text-disabled': disciplines.length === 1 }"
   >
-    {{ disciplineLabel | translate }}
+    {{ disciplineLabel | transloco }}
   </div>
   <div class="dx-field-value">
     <dx-select-box
@@ -23,7 +23,7 @@
       [searchEnabled]="true"
       (onItemClick)="selectDiscipline($event)"
       (onInput)="inputValueChangeforDisciplines($event)"
-      noDataText="(noResults | translate)"
+      noDataText="(noResults | transloco)"
       showClearButton="true"
       (onClosed)="resetSearchTextOnCloseDropdownDiscipline()"
       (onFocusIn)="openList(discipline)"
@@ -35,7 +35,7 @@
     class="dx-field-label"
     [ngClass]="{ 'text-disabled': categories.length === 1 }"
   >
-    {{ fittings | translate }}
+    {{ fittings | transloco }}
   </div>
   <div class="dx-field-value">
     <dx-select-box

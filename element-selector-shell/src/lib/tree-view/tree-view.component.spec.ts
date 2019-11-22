@@ -8,31 +8,32 @@ import {
   fakeAsync,
   tick
 } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
-import { TreeViewComponent } from './tree-view.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
 import {
   DxTreeViewModule,
   DxTooltipModule,
   DxTextBoxModule
 } from 'devextreme-angular';
-import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Store } from '@ngrx/store';
-import { UtilsService } from 'libs/es/util/src/lib/utils-service';
-import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { of } from 'rxjs';
-import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
-import { keyEvent } from '@contentselectorworkspacenew/es/util';
+
+import { TreeViewComponent } from './tree-view.component';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
+import { UtilsService } from 'libs/es/util/src/lib/utils-service';
+
+import { keyEvent } from '@contentselectorworkspacenew/es/util';
+
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
   let service: ErrorHandlerService;
-  let spyUse: jasmine.Spy;
-  let translate: TranslateService;
+  let translate: TranslocoService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -43,7 +44,7 @@ describe('TreeViewComponent', () => {
         HttpClientTestingModule,
         DxTooltipModule,
         DxTextBoxModule,
-        TranslateModule.forRoot()
+        TranslocoModule
       ],
       providers: [
         { provide: Store, useValue: TreeViewComponentMocks.store },
@@ -58,8 +59,7 @@ describe('TreeViewComponent', () => {
     component = fixture.componentInstance;
     service = TestBed.get(ErrorHandlerService);
     fixture.detectChanges();
-    translate = TestBed.get(TranslateService);
-    spyUse = spyOn(translate, 'use');
+    translate = TestBed.get(TranslocoService);
   });
 
   afterEach(() => {
@@ -131,7 +131,6 @@ describe('TreeViewComponent', () => {
         TreeViewComponentMocks.searchValueOneResult,
         TreeViewComponentMocks.searchValueOneResultExpected
       ],
-
       // try to select with no matching productLines
       [
         TreeViewComponentMocks.searchValueNoMatch,

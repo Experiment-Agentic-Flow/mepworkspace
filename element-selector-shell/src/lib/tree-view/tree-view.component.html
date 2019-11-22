@@ -1,6 +1,6 @@
 <div class="form tree-view">
   <label id="productLineLabel" class="property-label">{{
-    productline | translate
+    productline | transloco
   }}</label>
   <dx-text-box
     id="treeview-text-box"
@@ -41,7 +41,7 @@
     [searchExpr]="['name', 'tags']"
     (onItemClick)="selectItem($event)"
     [noDataText]="
-      showLoadingScreenOnTreeView ? ' ' : (noProductLinesAvailable | translate)
+      showLoadingScreenOnTreeView ? ' ' : (noProductLinesAvailable | transloco)
     "
     (itemsChange)="resetList()"
     [focusStateEnabled]="!noProductLinesDisplayed()"

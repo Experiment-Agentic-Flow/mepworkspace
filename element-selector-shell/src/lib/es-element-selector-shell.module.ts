@@ -3,12 +3,11 @@
  */
 
 import { NgModule, ErrorHandler } from '@angular/core';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 import {
   DxListModule,
   DxSelectBoxModule,
@@ -38,13 +37,6 @@ import {
 
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
-/**
- * Https loader factory
- */
-export function HttpLoaderFactory(httpClient: HttpClient) {
-  return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
-}
-
 @NgModule({
   imports: [
     CommonModule,
@@ -65,13 +57,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     EffectsModule.forRoot([ESEffects]),
     SharedDataAccessMsdsModule,
     HttpClientModule,
-    TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: HttpLoaderFactory,
-        deps: [HttpClient]
-      }
-    })
+    TranslocoModule
   ],
   declarations: [
     ElementSelectorShellComponent,
@@ -86,4 +72,4 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   ],
   exports: [ElementSelectorShellComponent]
 })
-export class EsElementSelectorShellModule {}
+export class EsElementSelectorShellModule { }
