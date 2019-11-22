@@ -57,9 +57,9 @@ exports.config = {
         // './src/**/UsersSpec.ts',
     ],
 
-    //suites: {
-        //testSuiteTwineUI: './sampleScripts/**/spec1-create-cost-library-test.e2e-spec.ts',
-    //},
+    suites: {
+        testSuiteTwineUI: './sampleScripts/**/spec1-create-cost-library-test.e2e-spec.ts',
+    },
 
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000
