@@ -18,6 +18,7 @@ export class UnitRowExpandedComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
+    this.unit.sourceValueLogic.isFloatingPointThrowError = false;
     this.unit.sourceValueLogic.validateBlur = () => this.validateSourceValueBlur();
     this.unit.targetValueLogic.validateBlur = () => this.validateTargetValueBlur();
   }
@@ -67,8 +68,11 @@ export class UnitRowExpandedComponent implements OnInit {
   }
 
   numericWithDecimalOnly(event): boolean {
-    let patt = /^([0-9.])$/;
-    let result = patt.test(event.key);
-    return result;
+    var charCode = (event.which) ? event.which : event.keyCode;
+    if (charCode != 46 && charCode > 31 
+      && (charCode < 48 || charCode > 57))
+       return false;
+
+    return true;
   }
 }
