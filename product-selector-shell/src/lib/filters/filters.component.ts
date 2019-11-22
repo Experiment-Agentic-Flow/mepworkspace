@@ -52,7 +52,7 @@ export class FiltersComponent implements OnInit {
     private readonly filterService: FiltersService
   ) {
     this.searchButton = {
-      icon: 'assets/search.svg',
+      icon: 'assets/search-icon.svg',
       disabled: true,
       stylingMode: 'text'
     };
@@ -271,9 +271,9 @@ export class FiltersComponent implements OnInit {
       if (element.value && element.value.toUpperCase().includes('DN')) {
         element.type = 'DN';
         element.value = element.value.replace(/[^0-9](?=[0-9])/g, '$& ');
-      } else if (element.value && element.value.includes("''")) {
+      } else if (element.value && element.value.includes('\'\'')) {
         element.type = 'Inches';
-        element.value = element.value.replace("''", ' in');
+        element.value = element.value.replace('\'\'', ' in');
       } else {
         element.type = 'Milimeters';
         element.value += ' mm';
