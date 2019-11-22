@@ -35,6 +35,8 @@ export class TicksheetPage {
   itemDescriptionDropDownList = browser.element(by.id('ticksheetGridView')).element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ticksheetItemSelect ng-select-bottom"]')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1);
   itemDescriptionOptions = this.itemDescriptionDropDownList.all(by.css('div[class^="ng-options"]'));
   itemDescriptionComboBox = this.allColumnsInADataRow.get(1).element(by.tagName('input'));
+  itemDescriptionEnterItem = browser.element(by.css('[placeholder="Enter Item"][bindlabel="itemName"]'));
+  itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDiv'));
 
   sizeDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).element(by.css('[class="dx-scrollview-content"]'));
   sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
