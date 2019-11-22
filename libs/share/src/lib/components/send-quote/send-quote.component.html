@@ -1,66 +1,62 @@
 <div id="send-quote-content" [ngClass]="{ 'not-shown' : !showSendQuotePanel}">
   <div class="send-quote-header">
-     <!-- Vendor Quote 1 -->
-  {{sendQuoteModel.subject}}
+    Vendor Quote 1
+
     <i class="ticons ticons-edit"></i>
   </div>
 
-  <div class="send-quote-scrollable">
-    
-    <div class="estimator-info">
-      <div class="field-label">Estimator Name</div>
-      <input id="estimator-name" type="text" class="field-input" [(value)]="sendQuoteModel.fromName" />
+  <div class="estimator-info">
+    <div class="field-label">Estimator Name</div>
+    <input id="estimator-name" type="text" class="field-input" />
 
-      <div class="field-label">Estimator Email</div>
-      <input id="estimator-email" type="text" class="field-input" [(value)]="sendQuoteModel.fromAddress" />
+    <div class="field-label">Estimator Email</div>
+    <input id="estimator-email" type="text" class="field-input" />
+  </div>
+
+  <div class="vendor-info">
+    <div *ngFor="let vendor of sendQuoteModel.vendors; let i = index" class="single-vendor">
+      <div class="field-label">Company</div>
+      <input id="estimator-name-{{i}}" type="text" class="field-input" />
+  
+      <div class="field-label">Vendor Email</div>
+      <input id="estimator-email-{{i}}" type="text" class="field-input" />
     </div>
 
-    <div class="vendor-info">
-      <div *ngFor="let vendor of sendQuoteModel.vendors; let i = index" class="single-vendor">
-        <div class="field-label">Vendor {{i + 1}} Company</div>
-        <input id="estimator-name-{{i}}" type="text" class="field-input" />
-    
-        <div class="field-label">Vendor {{i + 1}} Email</div>
-        <input id="estimator-email-{{i}}" type="text" class="field-input" />
-      </div>
+    <div class="add-vendor">
+      <i class="ticons ticons-add_circle_outline"></i>
+      Add another vendor
+    </div>
+  </div>
 
-      <div class="add-vendor" (click)="addVendor()">
-        <i class="ticons ticons-add_circle_outline"></i>
-        Add another vendor
-      </div>
+  <div class="send-options">
+    <div class="field-label">Send</div>
+
+    <div class="selected-items-count">
+      <div class="num-items">2 items</div>
+      <div class="num-items-wording">selected for quote</div>
     </div>
 
-    <div class="send-options">
-      <div class="field-label">Send</div>
+    <div class="file-type-options">
+      <input type="radio" name="document-type" value="excel" id="document-type-excel"
+        (change)="onDocTypeChange('excel')"> Excel Document
+      <input type="radio" name="document-type" value="pdf" id="document-type-excel"
+        (change)="onDocTypeChange('pdf')"> PDF
 
-      <div class="selected-items-count">
-        <div class="num-items">{{numSelected == 1 ? "1 item" : numSelected + " items"}}</div>
-        <div class="num-items-wording">selected for quote</div>
-      </div>
-
-      <div class="file-type-options">
-        <input type="radio" name="document-type" value="excel" id="document-type-excel"
-          (change)="onDocTypeChange('excel')"> Excel Document
-        <input type="radio" name="document-type" value="pdf" id="document-type-excel"
-          (change)="onDocTypeChange('pdf')"> PDF
-
-      </div>
     </div>
+  </div>
 
-    <div class="message-holder">
-      <div class="field-label">Message</div>
-      <textarea placeholder="Type your message here" id="send-quote-message"></textarea>
-    </div>
+  <div class="message-holder">
+    <div class="field-label">Message</div>
+    <textarea placeholder="Type your message here" id="send-quote-message"></textarea>
+  </div>
 
-    <div class="additional-attachments">
-      <i class="ticons ticons-attach_file"></i> Additional Attachments
-    </div>
-
+  <div class="additional-attachments">
+    <i class="ticons ticons-attach_file"></i> Additional Attachments
   </div>
 
   <div class="send-quote-buttons">
     <button type="button" id="cancel-send-quote-button" class="t-button secondary-color --small"
       (click)="cancelSendQuote()">Cancel</button>
-    <button type="button" id="confirm-send-quote-button" class="t-button --small" (click)="sendQuote()">Send Quote</button>
+    <button type="button" id="confirm-send-quote-button" class="t-button --small">Send Quote</button>
   </div>
 </div>
