@@ -4,6 +4,8 @@
   "name": "Name",
   "edit": "Edit",
   "remove": "Remove",
+  "labor": "Labor",
+  "start": "Start",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -174,5 +176,27 @@
     "quantityTypeRequiredValidation": "Quantity type is required",
     "laborRangeValidation": "Labor must be a number between 0.00 and 1,000,000,000.00",
     "priceRangeValidation": "Price must be a number between 0.00 and 1,000,000,000.00"
- }
+  },
+  "closeout": {
+    "totalHours": "Total Hours",
+    "header": {
+      "rentalEquipment": "Rental Equipment",
+      "generalExpenses": "General Expenses",
+      "subContractors": "Sub-contractors",
+      "finalPricing": "Final Pricing"
+    },
+    "laborTab": {
+      "directLabor": "Direct Labor",
+      "breakdownFactoring": "Breakdown Factoring",
+      "indirectLabor": "Indirect Labor",
+      "factoredHours": "Factored Hours",
+      "totalCost": "Total Cost",
+      "review": "Review"
+    },
+    "footer": {
+      "totalLaborCost": "Total Labor Cost",
+      "totalLaborHours": "Total Labor Hours",
+      "projectTotal": "Project Total"
+    }
+  }
 }

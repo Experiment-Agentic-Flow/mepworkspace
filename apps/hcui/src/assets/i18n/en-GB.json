@@ -4,6 +4,8 @@
   "name": "Name",
   "edit": "Edit",
   "remove": "Remove",
+  "labor": "Labour",
+  "start": "Start",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -20,7 +22,7 @@
     "whatToCopy": "What to copy",
     "systems": "Systems",
     "closeoutInfo": "Closeout information",
-    "laborUnits": "Labour Units",    
+    "laborUnits": "Labour Units",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -59,7 +61,7 @@
   },
   "summary": {
     "hrs": "hrs",
-    "multiplier": "Multiplier",   
+    "multiplier": "Multiplier",
     "changeMultiplier": "Change multiplier",
     "changeDiscountMultiplier": "Change discount multiplier",
     "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
@@ -148,7 +150,7 @@
     "picklist": "Picklist",
     "category": "Category",
     "systemInUseValidation": "This System is in use. Select a unique System.",
-    "picklistInUseValidation": "This Picklist is in use. Enter a unique Picklist.", 
+    "picklistInUseValidation": "This Picklist is in use. Enter a unique Picklist.",
     "systemRequired": "System is required",
     "picklistRequired": "Picklist is required",
     "systemNameRequired": "System name is required",
@@ -174,5 +176,27 @@
     "quantityTypeRequiredValidation": "Quantity type is required",
     "laborRangeValidation": "Labour must be a number between 0.00 and 1,000,000,000.00",
     "priceRangeValidation": "Price must be a number between 0.00 and 1,000,000,000.00"
+  },
+  "closeout": {
+    "totalHours": "Total Hours",
+    "header": {
+      "rentalEquipment": "Prelims",
+      "generalExpenses": "Overheads",
+      "subContractors": "Sub-contractors",
+      "finalPricing": "Final Pricing"
+    },
+    "laborTab": {
+      "directLabor": "Direct Labour",
+      "breakdownFactoring": "Breakdown Factoring",
+      "indirectLabor": "Indirect Labour",
+      "factoredHours": "Factored Hours",
+      "totalCost": "Total Cost",
+      "review": "Review"
+    },
+    "footer": {
+      "totalLaborCost": "Total Labour Cost",
+      "totalLaborHours": "Total Labour Hours",
+      "projectTotal": "Estimate Total"
+    }
   }
 }
