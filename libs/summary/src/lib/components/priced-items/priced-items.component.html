@@ -226,7 +226,7 @@
 
     <div class="footer" *transloco="let t; read:'summary.footer'">
       <button id="priced-items-grid-export-button" type="button" (click)="exportToExcel()" class="t-button outlined --small">
-        {{ (selectedPricedItems$ | async).length > 0 ? "Download Selected Items" : "Download BOM" }}
+        {{ (selectedPricedItems$ | async)?.length > 0 ? "Download Selected Items" : "Download BOM" }}
       </button>
 
       <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center"></mep-apply-discount>

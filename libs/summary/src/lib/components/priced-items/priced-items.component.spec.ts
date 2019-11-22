@@ -385,14 +385,6 @@ describe('Priced items component', () => {
       subject.onToolbarPreparing(args)
       expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'groupPicker' });
     });
-
-    it('should change the export button template', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const args = { toolbarOptions: { items: [{ name: 'exportButton' }] } };
-      subject.onToolbarPreparing(args)
-      expect(args.toolbarOptions.items).toEqual([
-        <any>{ location: 'before', template: 'groupPicker' }, { name: 'exportButton', template: 'exportButton' }])
-    });
   });
 
   it('formatPriceSummaryTotal, should format the price summary totals to two decimal places when the value is a whole number', () => {
