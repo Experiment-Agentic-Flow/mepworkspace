@@ -52,7 +52,6 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   onRowValidating(e) {
-    
     e.isValid = true;
     e.errorText = "";
 
@@ -64,6 +63,9 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     if(matched.length > 0) {
       e.isValid = false;
       e.errorText = "This drawing Name & Code have already been used";
+    }
+    else if(e.newData.name === '' || (e.newData.name && e.newData.name.trim() === '')) {
+      e.isValid = false;
     }
   }
 
