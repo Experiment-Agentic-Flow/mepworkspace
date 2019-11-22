@@ -100,6 +100,7 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
+      [undefined, undefined, undefined, undefined],
       [[], [], [], []],
       [
         FiltersComponentDataMocks.categoriesFromStore,
@@ -163,10 +164,20 @@ describe('FiltersComponent', () => {
   });
 
   using
-    .cases(['Danfoss', 'Danfos', 1], ['Dan', 'Dan', 0])
+    .cases(
+      ['Danfoss', 'Danfos', 1, null, null, null],
+      ['Dan', 'Dan', 0, undefined, [], undefined]
+    )
     .it(
       'test TextBox value changed event',
-      (value, previousValue, expectedNumberOfCalls) => {
+      (
+        value,
+        previousValue,
+        expectedNumberOfCalls,
+        expectedCurrentCategory,
+        expectedCurrentManufacturers,
+        expectedCurrentDiameter
+      ) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
           () => {}
         );
@@ -181,9 +192,11 @@ describe('FiltersComponent', () => {
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
           expectedNumberOfCalls
         );
-        expect(component.currentCategory).toBeNull();
-        expect(component.currentManufacturers).toBeNull();
-        expect(component.currentDiameter).toBeNull();
+        expect(component.currentCategory).toEqual(expectedCurrentCategory);
+        expect(component.currentManufacturers).toEqual(
+          expectedCurrentManufacturers
+        );
+        expect(component.currentDiameter).toEqual(expectedCurrentDiameter);
       }
     );
 
