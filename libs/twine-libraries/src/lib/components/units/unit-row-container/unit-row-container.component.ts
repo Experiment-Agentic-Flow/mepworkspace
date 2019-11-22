@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ElementRef } from '@angular/core';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DropdownItem, BsBaseItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
@@ -11,8 +11,6 @@ import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/
 import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
 import { Key } from 'wijmo/wijmo';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
-import { BsComboBoxComponent } from '../../../common/BsComboBoxComponent';
-import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -87,6 +85,7 @@ export class UnitRowContainerComponent implements OnInit {
       this.unit.divUnitRow = value;
     }
   }
+  @Output() onNewRowDelete: EventEmitter<EditingUnitRow> = new EventEmitter();
 
   @ViewChild('textUnit', { static: false })
   set setTextCode(value: TextInputComponent) {
@@ -94,9 +93,9 @@ export class UnitRowContainerComponent implements OnInit {
       this.unit.unitInput = value;
     }
   }
-
   @ViewChild('unitDeleteConfirmModal', { static: true }) unitDeleteConfirmModal: BsConfirmModalComponent;
-  @Output() onNewRowDelete: EventEmitter<EditingUnitRow> = new EventEmitter();
+  @ViewChild('unitRowContainer', { static: true }) unitRowContainer: ElementRef;
+  @ViewChild('unitRowExpandCollapse', { static: true }) unitRowExpandCollapse: ElementRef;
 
   unit: EditingUnitRow;
   allUnits: EditingUnitRow[];
@@ -110,6 +109,8 @@ export class UnitRowContainerComponent implements OnInit {
   localUnitTypes: BsBaseItem[] = [];
   defaultConversionUnits: UnitVM[];
   targetUnits: UnitVM[];
+  unitRowPageX: number;
+  unitRowPageY: number;
 
   constructor(private unitsFacade: UnitsFacade, private readonly _snackbarService: SnackbarService) { }
 
@@ -132,6 +133,10 @@ export class UnitRowContainerComponent implements OnInit {
     this.unit.isExpanded = !this.unit.isExpanded;
 
     if (this.unit.isExpanded) {
+      this.allUnits.forEach(unit => {
+        unit.isExpanded = (unit.unit.id === this.unit.unit.id);
+      })
+
       setTimeout(() => {
         let divUnitRow = this.unit.divUnitRow;
         if (divUnitRow) {
@@ -156,6 +161,13 @@ export class UnitRowContainerComponent implements OnInit {
   onKeyupExpandOrCollapse(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.toggleExpandUnit();
+    }
+  }
+
+  onKeypressExpandOrCollapse(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.stopPropagation();
+      event.preventDefault();
     }
   }
 
@@ -310,10 +322,8 @@ export class UnitRowContainerComponent implements OnInit {
         return false;
       }
 
-      const res = alias.isAlphaNumericWithSpace1();
-      if (res) {
+      if (alias.isAlphaNumericWithSpace1()) {
         this.unit.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecialAlias';
-
         return false;
       }
     }
@@ -452,7 +462,7 @@ export class UnitRowContainerComponent implements OnInit {
       this.loadDefaultTargetUnits();
 
       setTimeout(() => {
-        if (this.defaultConversionUnits.length > 0) { this.unit.defaultConversionUnitID = this.defaultConversionUnits[0].id; }
+        this.unit.defaultConversionUnitID = ((this.defaultConversionUnits && this.defaultConversionUnits.length > 0) ? this.defaultConversionUnits[0].id : undefined);
         this.unit.targetUnitID = this.targetUnits[0].id;
         this.saveChanges();
       }, 0);
@@ -464,10 +474,12 @@ export class UnitRowContainerComponent implements OnInit {
     this.unit.defaultConversionUnitID = undefined;
 
     if (saveChanges) {
+      this.unit.isRowSelected = true;
       setTimeout(() => {
         this.loadDefaultConversionUnits();
+
         setTimeout(() => {
-          this.unit.defaultConversionUnitID = this.defaultConversionUnits[0].id;
+          this.unit.defaultConversionUnitID = ((this.defaultConversionUnits && this.defaultConversionUnits.length > 0) ? this.defaultConversionUnits[0].id : undefined);
           this.saveChanges();
         }, 0);
       }, 0);
@@ -541,9 +553,58 @@ export class UnitRowContainerComponent implements OnInit {
     }
   }
 
-  onUnitsRowFocusOut(event: FocusEvent) {
+  onUnitRowFocus(event: FocusEvent, focusNeeded: boolean = false) {
+    this.unit.isRowSelected = true;
+
+    if (this.unitRowPageX && this.unitRowPageX && focusNeeded) {
+      setTimeout(() => {
+        let element = (document.elementFromPoint(this.unitRowPageX, this.unitRowPageY) as HTMLElement);
+        element.click();
+        element.focus();
+        this.unitRowPageX = undefined;
+        this.unitRowPageY = undefined;
+      }, 0)
+    }
+  }
+
+  onUnitRowFocusOut(event: FocusEvent) {
     if (this.unit.isNewUnit && this.unit.isCreateSave) {
       this.unit.lastFocusElement = event.relatedTarget as HTMLElement;
     }
+
+    if (!this.unit.unitHasError && (event.relatedTarget == null || !this.unitRowContainer.nativeElement.contains(event.relatedTarget as HTMLElement))) {
+      this.unit.isRowSelected = false;
+    }
+  }
+
+  onUnitRowMouseDown(event: MouseEvent) {
+    this.unitRowPageX = event.pageX;
+    this.unitRowPageY = event.pageY;
+  }
+
+  get unitType(): UnitTypeVM {
+    if (this.unit && this.unit.unit && this.unit.unit.unitTypeId) {
+      let unitType = this.unitTypes.find(ut => ut.id === this.unit.unit.unitTypeId);
+      if (unitType) {
+        return unitType;
+      }
+    }
+
+    return undefined;
+  }
+
+  get unitSystemName(): string {
+    if (this.unit && this.unit.unit && this.unit.unit.unitSystemId) {
+      let unitSystem = this.unitSystems.find(us => us.id === this.unit.unit.unitSystemId);
+      if (unitSystem) {
+        return unitSystem.systemName;
+      }
+    }
+
+    return '';
+  }
+
+  get isEditable(): boolean {
+    return this.unit.isExpanded || this.unit.isRowSelected;
   }
 }
