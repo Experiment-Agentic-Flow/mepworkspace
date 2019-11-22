@@ -3,12 +3,13 @@
  */
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@ngneat/transloco';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
+
 import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -17,33 +18,27 @@ import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 })
 export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   primaryButtonTextName: string;
-  secondaryButtonTextName = 'Cancel';
   enablePrimaryButton = true;
   foundTrimbleId = '';
   serializedOutput = '';
   boundObjectName: string;
-  boundMethodNamePrimaryButton = 'getSelectionResult';
-  boundMethodNameSecondaryButton = 'closeWindow';
   trimbleIdSub: Subscription;
   selPropsSub: Subscription;
   numberOfColumns: number;
   currentError: string;
   parsedValue: string;
+
   readonly totalColumnsNumberRef = 4;
+  readonly boundMethodNamePrimaryButton = 'getSelectionResult';
+  readonly boundMethodNameSecondaryButton = 'closeWindow';
+  readonly secondaryButtonTextName = 'Cancel';
 
   constructor(
-    private readonly translateService: TranslateService,
     private readonly handlerService: ErrorHandlerService,
     private readonly storeError: Store<fromESState.ErrorState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>
   ) {
-    translateService.addLangs(['en']);
-    translateService.setDefaultLang('en');
-    const browserLang = translateService.getBrowserLang();
-    translateService.use(
-      browserLang.match(/en/) ? browserLang : translateService.getDefaultLang()
-    );
   }
 
   /**

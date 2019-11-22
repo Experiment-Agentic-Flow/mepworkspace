@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { FiltersService } from './filters.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 
 import {
@@ -20,7 +20,7 @@ describe('FiltersService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()]
+            imports: [TranslocoModule]
         });
 
         service = TestBed.get(FiltersService);

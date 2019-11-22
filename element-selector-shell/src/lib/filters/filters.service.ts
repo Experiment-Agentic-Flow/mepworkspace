@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { Observable, Subject, of, EMPTY } from 'rxjs';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@ngneat/transloco';
 
 import {
   categories,
@@ -14,7 +14,7 @@ import {
   FilterItem,
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import Query from 'devextreme/data/query';
 import { nameof } from 'ts-simple-nameof';
 
@@ -22,7 +22,7 @@ import { nameof } from 'ts-simple-nameof';
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) { }
+  constructor(private readonly translateService: TranslocoService) { }
 
   loadCategories(): Observable<any> {
     let fittingsMap = new Map<string, Property[]>();
@@ -50,7 +50,7 @@ export class FiltersService {
     }
     const subject = new Subject<any>();
 
-    this.translateService.get(rawCategories).subscribe(translatedCategories => {
+    this.translateService.selectTranslate(rawCategories).subscribe(translatedCategories => {
       rawCategories.map(categoryKey => {
         const category: FilterItem = {
           id: categoryKey,

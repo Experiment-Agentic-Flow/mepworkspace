@@ -4,12 +4,12 @@
 
 import { Component, OnInit, ViewChildren, QueryList } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-import * as fromESState from '../+state/es-shell.reducer';
-import * as fromESActions from '../+state/es-shell.actions';
 import { Subscription } from 'rxjs';
 import { DxListComponent } from 'devextreme-angular';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@ngneat/transloco';
 
+import * as fromESState from '../+state/es-shell.reducer';
+import * as fromESActions from '../+state/es-shell.actions';
 import * as util from '@contentselectorworkspacenew/es/util';
 import {
   Property,
@@ -24,6 +24,7 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 })
 export class PropertiesTableComponent implements OnInit {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
+
   showLoadingScreenOnSelectableProperties = false;
   url: string;
   selectableProperties: util.SelectableProperties = {};
@@ -39,11 +40,12 @@ export class PropertiesTableComponent implements OnInit {
   isDeselection: boolean;
   selectedProductLineId: string;
   searchValuesMap: { [property: string]: string } = {};
-  noResultMessage = 'No results';
   trySelectTimeout: any;
+
   readonly totalColumnsNumberRef = 3;
   readonly diameterSign = 'Ø';
   readonly diameter = 'Diameter';
+  readonly noResultMessage = 'No results';
 
   constructor(
     private storeSelectableProperties: Store<
@@ -53,7 +55,7 @@ export class PropertiesTableComponent implements OnInit {
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly service: DataAccessMsdsService,
-    private readonly translate: TranslateService
+    private readonly translate: TranslocoService
   ) { }
 
   ngOnInit() {
@@ -592,7 +594,7 @@ export class PropertiesTableComponent implements OnInit {
     return !!(
       searchResult &&
       searchResult.items.length === 0 &&
-      searchResult.noDataText === this.translate.instant(util.noResults)
+      searchResult.noDataText === this.translate.translate(util.noResults)
     );
   }
 

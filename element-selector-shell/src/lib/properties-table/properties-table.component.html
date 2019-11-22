@@ -11,7 +11,7 @@
     *ngFor="let prop of properties; let i = index"
   >
     <label id="property{{ i }}" class="property-label"
-      >{{ prop.translationKey | translate
+      >{{ prop.translationKey | transloco
       }}<span
         *ngIf="prop.translationKey.includes(diameter)"
         id="diameterSign{{ i }}"
@@ -33,7 +33,7 @@
       [(value)]="searchValuesMap[prop.propertyName]"
       (onFocusOut)="trySelectOnTextBox(prop.propertyName, i)"
       (onKeyDown)="keyDownEvent($event)"
-      placeholder="Search/select"
+      [placeholder]="'search/select' | transloco"
       [focusStateEnabled]="!noPropertiesContent(prop.propertyName)"
       [disabled]="noPropertiesContent(prop.propertyName)"
     ></dx-text-box>
@@ -55,7 +55,7 @@
       [searchValue]="searchValuesMap[prop.propertyName]"
       displayExpr="displayValue"
       [searchExpr]="['value', 'displayValue']"
-      [noDataText]="setPlaceholder() | translate"
+      [noDataText]="setPlaceholder() | transloco"
       pageLoadMode="scrollBottom"
       (onItemClick)="selectDeselectEvent($event, prop, i)"
       showScrollbar="always"
@@ -77,7 +77,7 @@
       hideEvent="dxhoverend"
     >
       <div class="tooltip-style">
-        {{ diameter | translate }}
+        {{ diameter | transloco }}
       </div>
     </dx-tooltip>
     <contentselectorworkspacenew-loading-screen

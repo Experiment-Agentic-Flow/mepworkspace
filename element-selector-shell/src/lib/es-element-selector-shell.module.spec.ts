@@ -1,10 +1,8 @@
 /*
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import * as shellModule from './es-element-selector-shell.module';
-import { HttpClient } from '@angular/common/http';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 
 describe('EsElementSelectorShellModule', () => {
   beforeEach(() => {
@@ -19,18 +17,5 @@ describe('EsElementSelectorShellModule', () => {
 
   it('should create', () => {
     expect(shellModule.EsElementSelectorShellModule).toBeDefined();
-  });
-
-  it('test HTTPLoadFactory method', () => {
-    const httpClient: HttpClient = new HttpClient(null);
-    const expectedResult = new TranslateHttpLoader(
-      httpClient,
-      './assets/i18n/',
-      '.json'
-    );
-
-    const spy = shellModule.HttpLoaderFactory(httpClient);
-
-    expect(spy).toEqual(expectedResult);
   });
 });
