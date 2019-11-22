@@ -709,11 +709,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       //don't count it as a bonafinde change if it's changing value during a new row create
       //which is handled in parent by evaluating event.sortDate != to our dummy 5/1/1970
       if (event.oldData && event.newData) {
+        if(!event.oldData.fittingEntryId && event.oldData.itemId){
+          event.oldData.fittingEntryId = event.oldData.itemId; //fix for edge case if item desc is cleared out
+        }
         this.userQuantityEdit = true; ///this is a hijack to assign to secondaryPayload userQuantityEdit
         //attribute but will tell takeoff and ticksheet component
         //to call the facade for save takeoff, renaming this attribute to dirtyFlag would be better
         const newRecord = this.consolidateChanges(event.oldData, event.newData);
-        this.updateRecord(newRecord); //update
+        if (this.isValidRecord(newRecord)) {
+          this.updateRecord(newRecord); //update
+        }
+
         //console.log('record was Updated');
       } else {
         this.updateRecord(event.data); //insert
@@ -775,7 +781,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   isValidRecord(record) {
     if (record) {
       let isValid = true;
-      if (!record.systemId || !record.picklistId || !record.itemId || (!record.sizeId && !record.jobItem))
+      if (!record.fittingEntryId || !record.systemId || !record.picklistId || !record.itemId || (!record.sizeId && !record.jobItem))
         isValid = false;
 
       return isValid;
