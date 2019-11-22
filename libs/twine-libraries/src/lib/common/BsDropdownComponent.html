@@ -4,7 +4,7 @@
     <!-- Button size is independent from its class -->
     <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown"
         [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height" data-placement="top"
-        [title]="toolTipTextForButton">
+        [title]="toolTipTextForButton" (focus)="onFocus($event)">
         <div class="centerVertical">
             <span *ngIf="charIcon" class="char-icon mr-2" id="{{id}}CharIcon">{{charIcon}}</span>
             <span *ngIf="text" class="flex-grow-1" style="margin-right: 8px" id="{{id}}Text">{{text}}</span>
