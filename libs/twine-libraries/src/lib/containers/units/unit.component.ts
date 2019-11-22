@@ -30,7 +30,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     private unitTypesFacade: UnittypesFacade,
     private unitSystemsFacade: UnitsystemsFacade,
     private readonly _snackbarService: SnackbarService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.unitsFacade.allUnits$.subscribe(results => {
@@ -117,7 +117,7 @@ export class UnitComponent implements OnInit, OnDestroy {
 
         if (unit && !unit.unit.isDeleted) {
           unit.pendingRestore = false;
-          unit.applyVMChanges(this.allUnitsDto);
+          unit.applyVMChanges(this.allUnitsDto, true);
         }
         this.unitsFacade.clearRestoredUnit();
       }
@@ -154,6 +154,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       unit.unitSystemId = this.unitSystems.find(us => us.systemName == 'None').id;
       let unitRow = EditingUnitRow.fromUnitVM(unit, this.allUnits.map(e => e.unit));
       unitRow.isExpanded = true;
+      unitRow.isRowSelected = true;
       unitRow.showCantDeleteModal = this.showCantDeleteModal.bind(this);
       this.allUnits = [...this.allUnits, unitRow];
 

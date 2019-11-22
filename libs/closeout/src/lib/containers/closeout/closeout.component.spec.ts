@@ -8,6 +8,8 @@ import { Router } from '@angular/router';
 import { Directive, Input, Component } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import * as helper from '@angular/common';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 
 @Directive({
@@ -86,6 +88,16 @@ describe('CloseoutComponent', () => {
     }
   }
 
+  const translocoServiceStub: TranslocoService = <any> {
+    translate() { },
+    getActiveLang() {return ""},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
   const aptrinsicStub = <any> {
     aptrinsicTrack(e, o) {},
 
@@ -93,22 +105,22 @@ describe('CloseoutComponent', () => {
     NewType: "NewType",
     WasOldFilledIn: "Was Old Filled In",
     IsNewFilledIn: "Is New Filled In",
-  
+
     CL_ChangeTax: "Closeout - Change Tax",
     CL_ChangeOverhead: "Closeout - Change Overhead",
     CL_ChangeMarkup: "Closeout - Change Markup",
-    CL_ChangeAdjustment:"Closeout - Change Adjustment", 
-  
+    CL_ChangeAdjustment:"Closeout - Change Adjustment",
+
     Activity: "Activity",
     Level: "Level",
     IsChange: "Is Change",
     Value: "Value",
-  
+
     CL_ChangeBurden: "Closeout - Change Burden",
     CL_ChangeFringe: "Closeout - Change Fringe",
     TableType: "Table Type",
     AreBothPopulated: "Are Both Populated",
-  
+
     CL_ChangeCalcLaborName: "Closeout - Change Calculated Labor Name",
     RowNum: "Row #",
     NewName: "New Name"
@@ -118,7 +130,7 @@ describe('CloseoutComponent', () => {
     const activatedRoute: ActivatedRoute = <any>{};
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         CloseoutComponent,
         LaborMockComponent,
@@ -134,6 +146,7 @@ describe('CloseoutComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useFactory: () => router },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub}
       ]
     })
@@ -148,6 +161,16 @@ describe('CloseoutComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call translate from transloco service on init', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const spy = spyOn(translocoService, 'translate');
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should save equipment', () => {
@@ -205,7 +228,7 @@ describe('CloseoutComponent', () => {
     mock.rateType = LaborRateType.Blended;
     mock.blended = {
       cost: 0,
-      burden: 0, 
+      burden: 0,
       fringe: 0,
       total: 0
     };
@@ -215,7 +238,7 @@ describe('CloseoutComponent', () => {
     laborPayloadModel.rateType = LaborRateType.Blended;
     laborPayloadModel.blended = {
       cost: 0,
-      burden: 1, 
+      burden: 1,
       fringe: 0,
       total: 0
     };
@@ -251,7 +274,7 @@ describe('CloseoutComponent', () => {
     mock.rateType = LaborRateType.Blended;
     mock.blended = {
       cost: 0,
-      burden: 0, 
+      burden: 0,
       fringe: 0,
       total: 0
     };
@@ -261,11 +284,11 @@ describe('CloseoutComponent', () => {
     laborPayloadModel.rateType = LaborRateType.Blended;
     laborPayloadModel.blended = {
       cost: 0,
-      burden: 0, 
+      burden: 0,
       fringe: 1,
       total: 0
     };
-    
+
     spyOn(closeoutFacade, 'saveLabor');
     component.onSaveLabor(laborPayloadModel);
     expect(closeoutFacade.saveLabor).toHaveBeenCalled();
@@ -320,7 +343,7 @@ describe('CloseoutComponent', () => {
       total: 0,
       delete: false
     }];
-    
+
     spyOn(closeoutFacade, 'saveLabor');
     component.onSaveLabor(laborPayloadModel);
     expect(closeoutFacade.saveLabor).toHaveBeenCalled();
@@ -375,7 +398,7 @@ describe('CloseoutComponent', () => {
       total: 0,
       delete: false
     }];
-    
+
     spyOn(closeoutFacade, 'saveLabor');
     component.onSaveLabor(laborPayloadModel);
     expect(closeoutFacade.saveLabor).toHaveBeenCalled();
@@ -431,7 +454,7 @@ describe('CloseoutComponent', () => {
       total: 0,
       delete: false
     }  ];
-    
+
     spyOn(closeoutFacade, 'saveLabor');
     component.onSaveLabor(laborPayloadModel);
     expect(closeoutFacade.saveLabor).toHaveBeenCalled();
@@ -483,13 +506,17 @@ describe('CloseoutComponent', () => {
 
   it('should showPanel when equipment passed', () => {
 
-    const panel = 'equipment'
+    const panel = 'equipment';
     //const spyshowLabor = spyOn(component, 'showLabor')
+    const translocoService = TestBed.get(TranslocoService);
+    const translateSpy = spyOn(translocoService, 'translate');
 
     component.showPanel(panel);
     component.selectedPanel = panel;
     fixture.detectChanges();
+
     expect(component.showEquipment).toBeTruthy();
+    expect(translateSpy).toHaveBeenCalled();
 
   });
 
@@ -623,8 +650,13 @@ describe('CloseoutComponent', () => {
     component.callingComponetRef = callingComponentMock;
   //  const spyshowLabor = spyOn(component, 'showLabor')
 
+    const translocoService = TestBed.get(TranslocoService);
+    const translateSpy = spyOn(translocoService, 'translate');
+
     component.showNextPanel();
+
     expect(component.showLabor).toBeFalsy();
+    expect(translateSpy).toHaveBeenCalled();
 
   });
 
