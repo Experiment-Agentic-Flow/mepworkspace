@@ -3,6 +3,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { Location } from '@angular/common';
 import { filter } from 'node_modules/rxjs/operators';
 import { Observable } from 'rxjs';
+
 @Component({
   selector: 'mep-parentnav',
   templateUrl: './parentnav.component.html',
@@ -15,12 +16,11 @@ export class ParentnavComponent implements OnInit {
   @Output() currentRouteChanged = new EventEmitter<string>();
 
   constructor(private router: Router,
-    private location: Location)
-    {
+    private location: Location) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe(( ) => {
-        var curRoute : string = this.router.url;
+      .subscribe(() => {
+        var curRoute: string = this.router.url;
         this.currentRouteChanged.emit(curRoute);
         this.hideEstimates = (curRoute === '/estimates' || curRoute === '/estimates/view');
       });
@@ -31,5 +31,4 @@ export class ParentnavComponent implements OnInit {
   goBack() {
     this.location.back();
   }
-
 }

@@ -48,7 +48,8 @@ describe('LicenseFacade', () => {
     breakdownFactor: true,
     truEst_UKLicense: true,
     truEst_Drawings_PhysicalDrawingList: true,
-    truEst_MCAA_Labor: true }));
+    truEst_MCAA_Labor: true,
+    truEst_Schedule_Items: true }));
 
   beforeEach(() => {
 
@@ -147,6 +148,25 @@ describe('LicenseFacade', () => {
 
       expect(emits).toEqual([true]);      
     });
+
+    it('featureScheduleItems$ should return whether the current user has the TruEst_Schedule_Items feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector=> {
+        if (selector === licenseQuery.featureFlagsAcquired){
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData><unknown>{ TruEst_Schedule_Items: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureScheduleItems$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);      
+    });
+
     /**
      * The initially generated facade::loadAll() returns empty array
      */

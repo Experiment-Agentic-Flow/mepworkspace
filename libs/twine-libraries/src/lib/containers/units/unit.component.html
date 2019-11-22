@@ -7,22 +7,22 @@
     </combo-title>
   </div>
   <div id="div-units-table" class="box-system" style="background-color:white;">
-    <div class="row p-3" style="margin-left: 15px; margin-right: 15px; margin-top: 23px; background-color: white">
+    <div class="row p-3" style="background-color: white">
       <div class="col">
         <section-header>
           <!-- Title -->
           <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
           <!-- Action buttons -->
-          <primary-button class="section-action" [ngClass]="hasUnitError?'disableClickEvent':'enableClickEvent'"
-            charIcon="+" [rightIcon]="false" text="ADD" height="2.5em"
+          <primary-button class="section-action"
+            charIcon="+" [rightIcon]="false" text="ADD" height="2.5em" [disabled]="snackBarIsOpen || hasUnitError"
             i18n-buttonText="ADD ITEM@@UnitsComponent_Lables_AddItem" id="add-item" (onButton)="addUnit()">
           </primary-button>
         </section-header>
       </div>
     </div>
     <div class="row align-items-center w-100 header-row pl-2 pr-2">
-      <div class="col-auto" style="width:80px;"></div>
-      <div class="col-auto" style="width:calc(100% - 170px);">
+      <div class="col-auto" style="width:40px;"></div>
+      <div class="col-auto" style="width:calc(100% - 100px);">
         <div class="row">
           <div id="Units-label" class="col-2 units-header" data-toggle="tooltip" data-placement="top" title="Units">
             Unit
@@ -31,8 +31,8 @@
             title="Aliases">
             Aliases
           </div>
-          <div id="Name-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Name">
-            Name
+          <div id="Description-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Description">
+            Description
           </div>
           <div id="Type-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Type">
             Type
@@ -43,14 +43,14 @@
           </div>
         </div>
       </div>
-      <div class="col-auto" style="width:80px;"></div>
+      <div class="col-auto" style="width:40px;"></div>
     </div>
-    <div class="contanier" style="height: calc(100vh - 280px); overflow-y:auto;">
+    <div class="contanier" style="height: calc(100vh - 270px); overflow-y:auto;">
       <div class="row align-items-center w-100 unit-rows m-0" *ngFor="let unit of allUnits | nonDeleted" #divUnitRow>
         <div class="col">
-          <hcworkspace-units-row-container [units]="unit" [allUnits]="allUnits" [unitTypes]="unitTypes"
+          <hcworkspace-unit-row-container [unit]="unit" [allUnits]="allUnits" [unitTypes]="unitTypes"
             [unitSystems]="unitSystems" [divUnitRow]="divUnitRow" (onNewRowDelete)="onNewRowDelete($event)">
-          </hcworkspace-units-row-container>
+          </hcworkspace-unit-row-container>
         </div>
       </div>
     </div>

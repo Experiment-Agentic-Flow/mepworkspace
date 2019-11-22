@@ -1,8 +1,8 @@
-import { Component, Input, Output, AfterViewInit, EventEmitter, HostListener } from "@angular/core"
+import { Component, Input, Output, AfterViewInit, EventEmitter } from "@angular/core"
 import { Key } from "wijmo/wijmo"
-import { TextInputLogic } from "./TextInputLogic"
-import { BaseComboComponent } from "./BaseComboComponent"
-import { ISearchType, SuggestionSelection, SearchProvider } from "../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
+import { TextInputLogic } from "./textinput/TextInputLogic"
+import { BaseComboComponent } from "./combobox/BaseComboComponent"
+import { ISearchType, SuggestionSelection, SearchProvider } from "./autoComplete/SearchProviders"
 
 // AutoCompleteComponent auto-completes a user's input for places or names, by providing suggestions for the user to choose one from.
 // A place could be the location of a project or the address of a customer's client, and it gets suggestions from provides like Google Places DB or equivalent.
@@ -14,36 +14,72 @@ import { ISearchType, SuggestionSelection, SearchProvider } from "../../../../..
 @Component({
     selector: "auto-complete",
     templateUrl: "./AutoCompleteComponent.html",
-    styleUrls: [
-        "./DropDownList.css",
-    ]
+    styleUrls: ['./BaseDropdown.css', './BsComboBoxComponent.css', './textinput/TextInputComponent.css']
 })
 export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {
+    @Input() searchProvider: SearchProvider;
     @Input() textInput: TextInputLogic;
     @Input() maxLength: number;
-    //@Input() minLength: number;
-    @Input() searchProvider: SearchProvider;
     @Input() overrideCss: boolean = false;
+    @Input() isCssNoBorder: boolean = false;
     @Input() includeMagicLabel: boolean;
     @Input() label: string;
     @Input() alwaysShowLabel: boolean = false;
+    
+    @Input() inputDivHeight: string;
+    // Width of dropdown; use 100% to match width of the box
+    @Input() menuWidth: string;
+    @Input() menuHeight: string;
+    @Input() alignMenuRight = true;
+    @Input() itemTextAlign: string;
+    @Input() itemFontSize = '14px';
+    // Size
+    @Input() width: string;
+    @Input() height = '2.5em';
+
+    get divHeight(): string {
+        if (this._divHeight !== undefined) {
+            return this._divHeight;
+        }
+        return this.overrideCss ? '37px' : '48px';
+    }
+    @Input() set divHeight(height: string) {
+        this._divHeight = height;
+    }
+    private _divHeight: string;
+
+    @Input() iconSize: string;
+    // Custom class for the box
+    @Input() comboClass = 'combo-outer';
+    @Input() inheritBackground: boolean = false;
 
     @Output() suggestionSelected = new EventEmitter<SuggestionSelection>();
     @Output() suggestionEntered = new EventEmitter<string>();
     @Output() OnFocusEventAutoComplete = new EventEmitter();
+
+    get backgroundColor() {
+        if (this.inheritBackground) {
+          return 'inherit';
+        } else if (this.disabled) {
+          return '#F9F9FB';
+        }
+    
+        return 'white';
+    }
+    
+    get color() {
+        return this.disabled? '#9D9DA6' : '#363545';
+    }
 
     // TItem overrides
     protected get itemsSource(): Array<ISearchType> { return this.suggestions; }
     protected itemToString(item: ISearchType) { return item.toString(); }
 
     ngAfterViewInit() {
-        this.getDivs();
-        this.positionDropDown();
-
         this.searchProvider.suggested.subscribe(
-            data => {
+            (acId: string) => {
                 // Latter is when user types quickly and tabs out, ignore suggestions from server
-                if (data === this.id && !this.tabPressed)
+                if (acId === this.id && !this.tabPressed)
                     this.gotSuggestions();
             });
     }
@@ -53,35 +89,24 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private enterSuggestion() {
-        this.visible = false;
+        // TODO: Error handling
         this.suggestionEntered.emit(this.id);
     }
 
     selectSuggestion(suggestion: ISearchType) {
-        //console.log(`AutoComplete selectSuggestion: ${this.id}, ${suggestion.toString()}`);
+        //console.log(`ac.selectSuggestion: ${this.id}, ${suggestion.toString()}`);
         const sel = new SuggestionSelection();
         sel.suggestion = suggestion;
         sel.sender = this.id;
-
         this.suggestionSelected.emit(sel);
-        this.visible = false;
-        this.hoverRow = "";
-
-        this.clearScroll();
     }
 
     private visByRightIcon = false;
 
-    onRightIcon() {
-        this.visible = !this.visible;
-        this.visByRightIcon = !this.visByRightIcon;
-        if (this.visible)
-            Object.throwIfUndefined(document.getElementById(this.id)).focus();
-    }
-
-    onFocusOut(event) {
+    onFocusOut() {
         //console.log(`ac(${this.id}).onFocusOut`);
-        if (this.textInput.hasError) {
+        this.textInput.focused = false;
+        /*if (this.textInput.hasError) {
             this.visible = false;
             return;
         }
@@ -102,11 +127,14 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 this.clearScroll();
             }
             // Don't close suggestions since the user may be about to click a row
-        }
+        }*/
         // Don't send suggestion as entered since the user may click right button and then back
     }
 
-    onFocus(event) {
+    onFocus() {
+        //this.setReadOnlyOnFocusIEFix(true);
+        this.textInput.focused = true;
+        //this.focus.emit(this);
         if (this.OnFocusEventAutoComplete) {
             this.OnFocusEventAutoComplete.emit();
         }
@@ -130,12 +158,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             this.tabPressed = false;
 
         switch (event.keyCode) {
-            case Key.Down:
-                this.onDownKey();
-                break;
-            case Key.Up:
-                this.onUpKey();
-                break;
             case Key.Enter:
                 if (this.keyIndex > -1)
                     this.selectSuggestion(this.suggestions[this.keyIndex]);
@@ -144,7 +166,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     onKeyUp(event: KeyboardEvent) {
-        //console.log(`ac(${this.id}).onKeyUp: ${event.keyCode}`);
+        //console.log(`ac.onKeyUp: ${event.keyCode}, ${this.id}`);
         if(this.textInput.hasError) {
             this.visible = false;
             return;
@@ -152,23 +174,52 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
         if (event.keyCode === Key.Enter) {
             this.enterSuggestion();
+            this.hideDropdown();
         } else if (event.keyCode !== Key.Tab && event.keyCode !== Key.Down && event.keyCode !== Key.Up) {
             // Ignore Tab since it can be fired from previous element!
             // Get and show suggestions if any
-            if (this.searchProvider.suggest(this.textInput.value, this.id) > -1)
+            if (this.searchProvider.suggest(this.textInput.value, this.id) > -1) {
                 this.gotSuggestions();
+            }
         }
     }
 
-    private gotSuggestions() {
-        this.visible = this.searchProvider.suggestions.length > 0;
-        this.clearScroll();
+    onRightIconClick() {
+        this.visible = !this.visible;
+        if (this.visible)
+            document.getElementById(`${this.id}Input`).focus();
+    }
 
+    onTabSelectItem(event: KeyboardEvent, item: ISearchType) {
+        if (event.keyCode === Key.Space || event.keyCode === Key.Enter) {
+            this.selectSuggestion(item);
+            this.hideDropdown();
+        }
+    }
+
+    private hideDropdown() {
+        // Can't open again once closed
+        // TODO: Fix it
+        let dropdownListElements = document.getElementsByClassName('dropdown-menu dropdown-list show');
+        let dropdownElements = document.getElementsByClassName('dropdown show');
+        if (dropdownListElements && dropdownListElements.length > 0) {
+          let dropdownElement = dropdownElements.item(0) as HTMLElement;
+          let dropdownListElement = dropdownListElements.item(0) as HTMLElement;
+  
+          if (dropdownElement && dropdownListElement) {
+            dropdownListElement.classList.remove('show');
+            dropdownElement.classList.remove('show');
+          }
+        }
+        // TODO: This is for pressing Esc again on button after closing menu, to focus out
+        // Close dropdown
+        //$('.show').removeClass('show');
+    }
+
+    private gotSuggestions() {
         // Reload suggestions when user clears input
         if (this.textInput.value !== undefined && this.textInput.value.length === 0) {
             this.searchProvider.reloadSuggestions();
-            // But don't show them
-            this.visible = false;
         }
     }
 }
