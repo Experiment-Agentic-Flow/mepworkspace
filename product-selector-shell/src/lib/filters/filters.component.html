@@ -1,11 +1,11 @@
 <div class="dx-fieldset filters-container">
   <div class="dx-field">
     <div class="filter-label">
-      {{ (isPumpSelector ? 'searchPumps' : 'searchValves') | translate }}
+      {{ (isPumpSelector ? 'searchPumps' : 'searchValves') | transloco }}
     </div>
     <div class="search-container">
       <dx-autocomplete
-        placeholder="{{ 'search' | translate }}"
+        placeholder="{{ 'search' | transloco }}"
         [dataSource]="suggestionsList"
         (onValueChanged)="onSearch($event)"
         showClearButton="true"
@@ -21,7 +21,7 @@
         ></dxi-button>
       </dx-autocomplete>
       <!-- <dx-text-box
-      placeholder="{{ 'search' | translate }}"
+      placeholder="{{ 'search' | transloco }}"
       valueChangeEvent="keyup"
       (onValueChanged)="onSearch($event)"
       showClearButton="true"
@@ -29,7 +29,7 @@
     </div>
   </div>
   <div class="dx-field">
-    <div class="filter-label">{{ 'categories' | translate }}</div>
+    <div class="filter-label">{{ 'categories' | transloco }}</div>
     <div>
       <dx-select-box
         #category
@@ -38,9 +38,9 @@
         [dataSource]="categories"
         valueExpr="id"
         displayExpr="name"
-        placeholder="{{ 'search/select' | translate }}"
+        placeholder="{{ 'search/select' | transloco }}"
         (onInput)="inputValueChangeForDropwdowns($event, category, categories)"
-        noDataText="{{ 'noResults' | translate }}"
+        noDataText="{{ 'noResults' | transloco }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown()"
         (onKeyUp)="openList($event, category)"
@@ -55,18 +55,18 @@
     </div>
   </div>
   <div class="dx-field">
-    <div class="filter-label">{{ 'manufacturers' | translate }}</div>
+    <div class="filter-label">{{ 'manufacturers' | transloco }}</div>
     <div>
       <dx-tag-box
         #manufacturer
         [dataSource]="manufacturers"
         displayExpr="name"
         valueExpr="id"
-        placeholder="{{ 'search/select' | translate }}"
+        placeholder="{{ 'search/select' | transloco }}"
         (onInput)="
           inputValueChangeForDropwdowns($event, manufacturer, manufacturers)
         "
-        noDataText="{{ 'noResults' | translate }}"
+        noDataText="{{ 'noResults' | transloco }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown()"
         (onKeyUp)="openList($event, manufacturer)"
@@ -84,14 +84,14 @@
     </div>
   </div>
   <div class="dx-field">
-    <div class="filter-label">{{ 'diameters' | translate }}</div>
+    <div class="filter-label">{{ 'diameters' | transloco }}</div>
     <div>
       <dx-select-box
         #diameter
         [dataSource]="groupedDiameters"
-        placeholder="{{ 'search/select' | translate }}"
+        placeholder="{{ 'search/select' | transloco }}"
         (onInput)="inputValueChangeForDiameters($event, diameter)"
-        noDataText="{{ 'noResults' | translate }}"
+        noDataText="{{ 'noResults' | transloco }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown()"
         (onKeyUp)="openList($event, diameter)"

@@ -7,7 +7,7 @@ import { hot } from '@nrwl/nx/testing';
 import { TestBed } from '@angular/core/testing';
 import { NxModule } from '@nrwl/nx';
 import { EffectsModule } from '@ngrx/effects';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -42,7 +42,7 @@ describe('PSEfects', () => {
         HttpClientTestingModule,
         NxModule.forRoot(),
         EffectsModule.forRoot([]),
-        TranslateModule.forRoot()
+        TranslocoModule
       ],
       providers: [
         PSEffects,

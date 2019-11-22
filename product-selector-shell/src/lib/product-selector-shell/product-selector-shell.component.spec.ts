@@ -8,7 +8,7 @@ import { FiltersComponent } from '../filters/filters.component';
 import { ProductDetailsComponent } from '../product-details/product-details.component';
 import { ProductListComponent } from '../product-list/product-list.component';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 import {
   DxTextBoxModule,
   DxSelectBoxModule,
@@ -49,8 +49,6 @@ const initialState = {
 describe('ProductSelectorShellComponent', () => {
   let component: ProductSelectorShellComponent;
   let fixture: ComponentFixture<ProductSelectorShellComponent>;
-  let translateService: TranslateService;
-  let spyUse: jasmine.Spy;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -62,7 +60,7 @@ describe('ProductSelectorShellComponent', () => {
         PropertyPipe
       ],
       imports: [
-        TranslateModule.forRoot({}),
+        TranslocoModule,
         DxTextBoxModule,
         DxTagBoxModule,
         DxSelectBoxModule,
@@ -83,8 +81,6 @@ describe('ProductSelectorShellComponent', () => {
     fixture = TestBed.createComponent(ProductSelectorShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    translateService = TestBed.get(TranslateService);
-    spyUse = spyOn(translateService, 'use').and.callThrough();
   });
 
   afterEach(() => {
@@ -109,16 +105,6 @@ describe('ProductSelectorShellComponent', () => {
     (component as any).setPrimaryButtonText();
 
     expect(component.primaryButtonTextName).toEqual('place');
-  });
-
-  it('should use default language', () => {
-    spyOn(translateService, 'getBrowserLang').and.returnValue('fr');
-
-    fixture = TestBed.createComponent(ProductSelectorShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(spyUse).toHaveBeenCalledWith(translateService.getDefaultLang());
   });
 
   it('check if there is content or not', () => {

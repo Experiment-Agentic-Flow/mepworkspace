@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DxTabPanelModule } from 'devextreme-angular';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 import { ControlType, ConnectionType } from '@contentselectorworkspacenew/ps/util';
 import { using } from 'jasmine-test-cases';
 import { PropertyPipe } from './product-property.pipe';
@@ -31,7 +31,7 @@ describe('ProductDetailsComponent', () => {
       imports: [
         HttpClientTestingModule,
         DxTabPanelModule,
-        TranslateModule.forRoot({}),
+        TranslocoModule,
       ],
       providers: [provideMockStore({ initialState })]
     }).compileComponents();
