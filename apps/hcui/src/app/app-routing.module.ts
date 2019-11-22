@@ -27,34 +27,35 @@ import { scheduleItemsRoutes } from '@hcworkspace/scheduleitems'
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
-const estimateSetupRoutes: Route[] =  [{ path: '', component: EstimateSetupComponent,
-    children:[
-        { 
-            path: '', 
-            children: [...drawingRoutes, estimateNameRoute], 
-            canActivate: [PhysicalDrawingsGuard], 
-            resolve: [DrawingsResolverService] 
-        },
-        { 
-            path: 'drawings', 
-            children: [...drawingRoutes, estimateNameRoute], 
-            canActivate: [PhysicalDrawingsGuard], 
-            resolve: [DrawingsResolverService] 
-        },
-        {
-            path: 'systems', children: [...picklistRoutes, estimateNameRoute],
-            resolve: {
-                systemsetupestimate: SystemsetupestimateResolveService,
-                systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
+const estimateSetupRoutes: Route[] =  [
+    { path: '', component: EstimateSetupComponent,
+        children:[
+            { 
+                path: '', 
+                children: [...drawingRoutes, estimateNameRoute], 
+                canActivate: [PhysicalDrawingsGuard], 
+                resolve: [DrawingsResolverService] 
             },
-            data: { context: 'TENANT' }
-        },
-        { 
-            path: 'scheduleitems', 
-            children: [...scheduleItemsRoutes, estimateNameRoute], 
-        }
+            { 
+                path: 'drawings', 
+                children: [...drawingRoutes, estimateNameRoute], 
+                canActivate: [PhysicalDrawingsGuard], 
+                resolve: [DrawingsResolverService] 
+            },
+            {
+                path: 'systems', children: [...picklistRoutes, estimateNameRoute],
+                resolve: {
+                    systemsetupestimate: SystemsetupestimateResolveService,
+                    systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
+                },
+                data: { context: 'TENANT' }
+            },
+            { 
+                path: 'scheduleitems', 
+                children: [...scheduleItemsRoutes, estimateNameRoute], 
+            }
 
-    ], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] }]
+        ], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] }]
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
