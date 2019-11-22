@@ -1215,6 +1215,41 @@
           "styleext": "scss"
         }
       }
+    },
+    "symbol-points": {
+      "projectType": "library",
+      "root": "libs/symbol-points",
+      "sourceRoot": "libs/symbol-points/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/symbol-points/tsconfig.lib.json",
+            "project": "libs/symbol-points/ng-package.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/symbol-points/tsconfig.lib.json", "libs/symbol-points/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/symbol-points/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/symbol-points/src/test.ts",
+            "tsConfig": "libs/symbol-points/tsconfig.spec.json",
+            "karmaConfig": "libs/symbol-points/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {
