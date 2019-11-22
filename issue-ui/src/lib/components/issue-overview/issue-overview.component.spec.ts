@@ -1,4 +1,4 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
@@ -7,11 +7,16 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { IssueOverviewComponent } from './issue-overview.component';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { PipeTransform, Pipe } from '@angular/core';
+import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { IssueUIState } from '../../+state/issue-ui.states';
 import { DisplayIssue, IssueType } from '../../models/display-issue';
 import { OnDisplayIssueDoubleClick, OnDisplayIssueClick } from '../../+state/issue-ui.actions';
+import { LocalTranslateLoaderFactory } from '../../shared-issue-ui.module';
+import { IssueController } from '../../controllers/issue-controller';
+import { Issue } from '../../models/issue';
+import { IssueDefinition } from '../../models/issue-definition';
 
 describe('IssueOverviewComponent', () => {
     let component: IssueOverviewComponent;
@@ -25,10 +30,18 @@ describe('IssueOverviewComponent', () => {
     beforeEach(async(() => {
         TestBed.configureTestingModule({
             declarations: [IssueOverviewComponent, TranslatePipeMock],
-            imports: [DxDataGridModule],
-            providers: [provideMockStore({ initialState })],
-        })
-            .compileComponents();
+            imports: [DxDataGridModule, TranslateModule.forRoot({
+              loader: {
+                provide: TranslateLoader,
+                useFactory: LocalTranslateLoaderFactory,
+                deps: []
+              }
+            })],
+            providers: [
+              { provide: IssueController, useClass: IssueControllerMock },
+              provideMockStore({ initialState })
+            ],
+        }).compileComponents();
     }));
 
     beforeEach(() => {
@@ -39,15 +52,6 @@ describe('IssueOverviewComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
-    });
-
-    it('Should dispatch store when loading more issues', () => {
-        const store: Store<IssueUIState> = TestBed.get(Store);
-        const spy = spyOn(store, 'dispatch').and.callThrough();
-
-        component.loadMoreIssues();
-
-        expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('should add title to data row', () => {
@@ -88,7 +92,6 @@ describe('IssueOverviewComponent', () => {
         expect(repaintSpy).toHaveBeenCalled();
     });
 
-
     const expectedDisplayissue: DisplayIssue = {
         uniqueId: 1,
         description: 'test',
@@ -110,13 +113,25 @@ describe('IssueOverviewComponent', () => {
         expect(spy).toHaveBeenCalledTimes(1);
     });
 
+    it('On IssueDoubleclick should not dispatch OnDisplayIssueDoubleClick with no rowdata', () => {
+        // Arrange
+        const store: Store<IssueUIState> = TestBed.get(Store);
+        const spy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueDoubleClick({displayIssue: expectedDisplayissue})).and.callThrough();
+
+        // Act
+        component.onIssueDoubleClick({rowType: '-', data: expectedDisplayissue});
+
+        // Assert
+        expect(spy).not.toHaveBeenCalled();
+    });
+
     it('On issueClick should dispatch OnDisplayIssueClick', () => {
         // Arrange
         const store: Store<IssueUIState> = TestBed.get(Store);
-        const dispatchSpy = spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: expectedDisplayissue})).and.callThrough();
+        const dispatchSpy =
+        spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: expectedDisplayissue})).and.callThrough();
         const p: any & Promise<any> = [expectedDisplayissue];
         spyOn(component.dataGrid.instance, 'getSelectedRowsData').and.returnValue(p);
-
 
         // Act
         component.onIssueClick();
@@ -125,13 +140,47 @@ describe('IssueOverviewComponent', () => {
         expect(dispatchSpy).toHaveBeenCalled();
     });
 
+    it('On issueClick should dispatch do nothing with undefined displayIssue ', () => {
+        // Arrange
+        const store: Store<IssueUIState> = TestBed.get(Store);
+        const dispatchSpy =
+        spyOn(store, 'dispatch').withArgs(OnDisplayIssueClick({displayIssue: undefined})).and.callThrough();
+        const p: any & Promise<any> = [undefined];
+        spyOn(component.dataGrid.instance, 'getSelectedRowsData').and.returnValue(p);
+
+        // Act
+        component.onIssueClick();
+
+        // Assert
+        expect(dispatchSpy).not.toHaveBeenCalled();
+    });
+
+
 });
 
 @Pipe({ name: 'translate' })
-    export class TranslatePipeMock implements PipeTransform {
-        public name = 'translate';
+export class TranslatePipeMock implements PipeTransform {
+    public name = 'translate';
 
-        public transform(query: string, ...args: any[]): any {
-            return query;
-        }
+    public transform(query: string, ...args: any[]): any {
+        return query;
     }
+}
+
+class IssueControllerMock extends IssueController {
+  getIssues(page: number): Issue[] {
+      return null;
+  }
+  getIssueDefinitions(page: number): IssueDefinition[] {
+      return null;
+  }
+  getAffectedEntityDisplayName(issue: Issue): string {
+      return '';
+  }
+  onClick(issue: Issue): void {
+
+  }
+  onDoubleClick(issue: Issue): void {
+
+  }
+}

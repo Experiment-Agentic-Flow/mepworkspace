@@ -8,6 +8,7 @@ import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons/ok-cancel-buttons.component';
 import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { ConnectModifyCancelButtonsComponent } from './connect-modify-cancel-buttons/connect-modify-cancel-buttons.component';
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n', '.json');
@@ -23,8 +24,15 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
         deps: [HttpClient]
       }
     })],
-  declarations: [OkCancelButtonsComponent],
+  declarations:
+  [
+    OkCancelButtonsComponent,
+    ConnectModifyCancelButtonsComponent
+  ],
   providers: [UserConfig],
-  exports: [OkCancelButtonsComponent]
+  exports: [
+    OkCancelButtonsComponent,
+    ConnectModifyCancelButtonsComponent
+  ]
 })
 export class SharedButtonsModule { }

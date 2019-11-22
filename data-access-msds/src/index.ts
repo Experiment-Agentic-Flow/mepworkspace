@@ -8,5 +8,6 @@ export * from './lib/models/manufacturer';
 export * from './lib/models/filter-item';
 export * from './lib/models/productline';
 export * from './lib/models/property';
+export * from './lib/enums/eType';
 export * from './lib/set-extend/value.entity';
 export * from './lib/service/data-access-msds.service';

@@ -6,17 +6,20 @@ import { Component, ViewChild, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DisplayIssue, IssueType } from '../../models/display-issue';
 import { IssueUIState } from '../../+state/issue-ui.states';
 import { Store, select } from '@ngrx/store';
-import { LoadIssues, LoadIssueDefinitions, OnDisplayIssueDoubleClick, OnDisplayIssueClick } from '../../+state/issue-ui.actions';
+import { LoadIssueDefinitions, LoadIssues, OnDisplayIssueDoubleClick, OnDisplayIssueClick } from '../../+state/issue-ui.actions';
 import { map } from 'rxjs/operators';
 import { DisplayIssueMapping } from '../../services/display-issue-mapping.service';
 import { getIssueUi } from '../../+state/issue-ui.selector';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import ArrayStore from 'devextreme/data/array_store';
+import { loadMessages } from 'devextreme/localization';
+import { TranslateService } from '@ngx-translate/core';
+import { IssueController } from '../../controllers/issue-controller';
 
 @Component({
   selector: 'mep-issue-overview',
   templateUrl: './issue-overview.component.html',
-  styleUrls: ['./issue-overview.component.scss']
+  styleUrls: []
 })
 export class IssueOverviewComponent implements OnInit {
   issues: DisplayIssue[];
@@ -30,7 +33,9 @@ export class IssueOverviewComponent implements OnInit {
 
   constructor(private cd: ChangeDetectorRef,
               private readonly storeIssues: Store<IssueUIState>,
-              private readonly displayIssueMapping: DisplayIssueMapping) {
+              private readonly displayIssueMapping: DisplayIssueMapping,
+              private readonly translateService: TranslateService,
+              private readonly issueController: IssueController) {
   }
 
   ngOnInit() {
@@ -45,13 +50,37 @@ export class IssueOverviewComponent implements OnInit {
         });
       });
 
-    this.storeIssues.dispatch(LoadIssueDefinitions());
-    this.storeIssues.dispatch(LoadIssues({ page: this.issuePage }));
+    // Register on issuechanged event and reload issues when emitted
+    this.issueController.issuesChanged.subscribe(() => {
+      this.storeIssues.dispatch(LoadIssueDefinitions());
+      this.storeIssues.dispatch(LoadIssues());
+
+      if (this.dataGrid != null && this.dataGrid.instance != null) {
+        this.dataGrid.instance.deselectRows(this.dataGrid.instance.getSelectedRowKeys());
+      }
+    });
+
+    // Do the initial load
+    this.issueController.issuesChanged.emit();
+
+    this.loadTranslations();
   }
 
-  loadMoreIssues() {
-    this.issuePage++;
-    this.storeIssues.dispatch(LoadIssues({ page: this.issuePage }));
+  loadTranslations() {
+    const translationPromises = [
+      this.translateService.get('Filter_SelectAll').toPromise(),
+      this.translateService.get('Filter_Loading').toPromise()
+    ];
+
+    Promise.all(translationPromises).then((translations) => {
+      loadMessages(
+        {
+          en: {
+            'dxList-selectAll': translations[0],
+            'dxList-pageLoadingText': translations[1],
+          }
+        });
+    });
   }
 
   onToolbarPreparing(e: any) {

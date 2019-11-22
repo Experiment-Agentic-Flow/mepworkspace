@@ -6,12 +6,15 @@
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
     [selectedRowKeys]="[]"
+    [noDataText]="'Grid_NoDataText' | translate"
     (onRowPrepared)="onRowPrepared($event)"
     (onRowDblClick)="onIssueDoubleClick($event)"
     (selectedRowKeysChange)="onIssueClick()"
     (onToolbarPreparing)="onToolbarPreparing($event)"
-    (onContentReady)="onContentReady($event)">
+    (onContentReady)="onContentReady($event)"
+    height="200">
 
+    <dxo-scrolling mode="virtual" [useNative]="false"></dxo-scrolling>
     <dxo-sorting
       mode="single"
       [ascendingText]="'Sorting_AscendingText' | translate"

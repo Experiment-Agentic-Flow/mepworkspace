@@ -1,4 +1,4 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
@@ -40,24 +40,6 @@ describe('ReducerTests', () => {
         newState.issues.forEach(issue => {
             expect(issue.id).toEqual(expectedIssues[0].id);
         });
-    });
-
-    it('LoadIssuesSuccess with existing test', () => {
-        const initState = {
-            issues: [],
-            entityDisplayNames: [],
-            issueDefinitions: [],
-        };
-        const exsistingIssue: UniqueIssue = {issueType: '', uniqueId: 2, affectedEntities: [], id: 'testId'};
-        initState.issues.push(exsistingIssue);
-        const issueMap: { issue: Issue, displayName: string }[] = [{ issue: expectedIssues[0], displayName: '' }];
-
-        const loadIssuesSucces = LoadIssuesSuccess({ issueMap });
-        const newState = reducerIssueUI(initState, loadIssuesSucces);
-
-        expect(newState.issues.length).toBe(2);
-        expect(newState.issues[0].uniqueId).toBe(2);
-        expect(newState.issues[1].uniqueId).toBe(3);
     });
 
     it('LoadIssueDefinitionsSuccess reducer test', () => {
