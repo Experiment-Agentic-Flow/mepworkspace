@@ -59,8 +59,8 @@ export class EditingUnitRow {
   unitLogic: TextInputLogic = new TextInputLogic();
   nameLogic: TextInputLogic = new TextInputLogic();
   aliasesLogic: TextInputLogic = new TextInputLogic();
-  sourceValueLogic: TextInputLogic = new TextInputLogic();
-  targetValueLogic: TextInputLogic = new TextInputLogic();
+  sourceValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  targetValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
   unitTypeId: string;
   unitSystemId: string;
   defaultConversionUnitID: string;
@@ -154,19 +154,24 @@ export class EditingUnitRow {
   applyVMChanges(units: UnitDto[]) {
     if (this.unit) {
       this.unitLogic.setInitialValue(this.unit.unit);
+      this.unitLogic.errorCode = '';
       this.sourceUnitLogic.setInitialValue(this.unit.unit);
       this.nameLogic.setInitialValue(this.unit.name);
+      this.nameLogic.errorCode = '';
 
       if (this.unit.abbreviations) {
         this.aliasesLogic.setInitialValue(
           EditingUnitRow.joinAlias(EditingUnitRow.splitAlias(this.unit.abbreviations), ', ')
         );
       }
+      this.aliasesLogic.errorCode = '';
 
       let utf = new UnitOfMeasureToFrom();
       utf.fromDefinition(this.unit.definition, undefined);
       this.sourceValueLogic.setInitialValue(utf.fromFactor);
+      this.sourceValueLogic.errorCode = '';
       this.targetValueLogic.setInitialValue(utf.toFactor);
+      this.targetValueLogic.errorCode = '';
       this.unitTypeId = this.unit.unitTypeId;
       this.unitSystemId = this.unit.unitSystemId;
       this.defaultConversionUnitID = this.unit.defaultConversionUnitID;
