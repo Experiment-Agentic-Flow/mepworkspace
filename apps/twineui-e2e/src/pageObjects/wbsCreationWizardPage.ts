@@ -59,7 +59,7 @@ export class WBSCreationWizard {
     settingsPanel = element(by.id("panel"));
     wbsStatusButton = element(by.css("div[class='custom-control custom-switch align-self-end']"));
     wbsStatus = element(by.css("input[id='toggleOnlineSwitch']"));
-    wbsStatusText = element(by.id("online-text"));
+    wbsStatusText = element(by.id("online-icon"));
 
     //Method to retrieve list of hierarchy level textboxes
     async retrieveExistingLevelNamesList(): Promise<any> {
@@ -139,7 +139,7 @@ export class WBSCreationWizard {
     //Method to decrement a hierarchy level count
     decrementALevel(expectedHierarchyLevelCount: number): void {
         this.minusSpinner.click()
-        expect(this.hierarchyLevelInputText.count()).toEqual(expectedHierarchyLevelCount); 
+        expect(this.hierarchyLevelInputText.count()).toEqual(expectedHierarchyLevelCount);
     }
 
     //Method to check for duplicate WBS level in numeric input
@@ -402,7 +402,7 @@ export class WBSCreationWizard {
 
     //Method to name the WBS
     nameTheWBS(): any {
-        browser.sleep(1000);
+        browser.sleep(3000);
         this.wbsNameInputText.click();
         common.borderBottomBlue(this.wbsNameBorderBottom);
         common.clearTextFieldAndInputText(this.wbsNameInputText, common.fnRandomChar());
@@ -410,6 +410,34 @@ export class WBSCreationWizard {
             this.wbsNameInputText.getAttribute("ng-reflect-model").then((text) => {
                 MyGlobals.newlyCreatedWBSName = text;
             })
+            return MyGlobals.newlyCreatedWBSName;
+        })
+    }
+
+    //Method to create a new WBS and change the status to Online
+    createWbsAndChangeTheStatusToOnline(): any {
+        common.clickOnElement(systemLevelTables.newTableButton);
+        common.clickOnElement(systemLevelTables.newTableDropDownListItems.first());
+        browser.sleep(3000);
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard2Header, jsonWBSCreationWizard.titles.pageTitle);
+        this.wbsNameInputText.click();
+        common.clearTextFieldAndInputText(this.wbsNameInputText, common.fnRandomChar());
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
+            browser.sleep(4000);
+            this.wbsNameInputText.click();
+            browser.driver.switchTo().activeElement().getAttribute("ng-reflect-model").then((text) => {
+                MyGlobals.newlyCreatedWBSName = text;
+            })
+            this.createButton.click();
+            browserWaitHelper.waitForElement(this.wbsNameBreadcrumb);
+            this.breadcrumb.click();
+            browser.sleep(3000);
+            common.mouseMove(systemLevelTables.unitsRowHeader);
+            systemLevelTables.retrieveString(systemLevelTables.wbsTableNames.last(), MyGlobals.newlyCreatedWBSName);
+            systemLevelTables.wbsMoreButton.last().click();
+            systemLevelTables.wbsMoreMenuTableSharingOption.last().click();
+            browser.sleep(3000);
+            expect(this.wbsStatusText.getText()).toBe(jsonWBSCreationWizard.hintText.onlineStatus);
             return MyGlobals.newlyCreatedWBSName;
         })
     }

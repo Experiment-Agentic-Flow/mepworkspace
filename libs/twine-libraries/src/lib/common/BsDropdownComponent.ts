@@ -1,4 +1,4 @@
-import { Component, Input, ContentChild, TemplateRef, SimpleChanges } from "@angular/core"
+import { Component, Input, ContentChild, TemplateRef, SimpleChanges, Output, EventEmitter } from "@angular/core"
 import { Router } from "@angular/router"
 import { BaseDropdown, DropdownItem, BsBaseItem } from "./BaseDropdown"
 
@@ -25,6 +25,7 @@ export class BsDropdownComponent extends BaseDropdown {
     @Input() isChevronIconNotVisible: boolean = false;
     @Input() allignItems: boolean = false;
     @Input() toolTipTextForButton: string = '';
+    @Output() focus = new EventEmitter<FocusEvent>();
 
     constructor(private router: Router) {
         super();
@@ -50,5 +51,9 @@ export class BsDropdownComponent extends BaseDropdown {
             di.action();
         else
             this.onItem.emit(item.key);
+    }
+
+    onFocus(event: FocusEvent){
+        this.focus.emit(event);
     }
 }

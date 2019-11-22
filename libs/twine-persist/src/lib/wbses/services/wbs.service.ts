@@ -14,7 +14,7 @@ export class WbsService extends CrudService {
   constructor(http: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
     // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     // wbs is from the prefix of controller name, WorkBreakDownsController
-    super(env.costLibraryURI, "workbreakdowns", http);
+    super(env.wbsURI, "workbreakdowns", http);
   }
 
     // Somehow, WbsItemsEffects doesn't like get<T>
