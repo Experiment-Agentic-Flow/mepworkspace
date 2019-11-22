@@ -13,9 +13,9 @@
   ></i>
 
   <div class="text-message">
-    <span>{{ errorName + '.message' | translate }}</span>
-    <a [attr.href]="toRedirectUrl | translate" class="alert-link">{{
-      errorName + '.linkMessage' | translate
+    <span>{{ errorName + '.message' | transloco }}</span>
+    <a [attr.href]="toRedirectUrl | transloco" class="alert-link">{{
+      errorName + '.linkMessage' | transloco
     }}</a>
   </div>
   <button
@@ -39,7 +39,7 @@
 >
   <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
   <div class="text-message">
-    <span>{{ warningName + '.message' | translate }}</span>
+    <span>{{ warningName + '.message' | transloco }}</span>
   </div>
   <button
     id="alertWarningButton"

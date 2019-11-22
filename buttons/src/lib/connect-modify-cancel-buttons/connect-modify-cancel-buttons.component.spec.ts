@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { ConnectModifyCancelButtonsComponent } from './connect-modify-cancel-buttons.component';
 import { HttpClientModule } from '@angular/common/http';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 
 describe('ConnectModifyCancelButtonsComponent', () => {
   let component: ConnectModifyCancelButtonsComponent;
@@ -15,7 +15,7 @@ describe('ConnectModifyCancelButtonsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ ConnectModifyCancelButtonsComponent ],
-      imports: [DxButtonModule, HttpClientModule, TranslateModule.forRoot()]
+      imports: [DxButtonModule, HttpClientModule, TranslocoModule]
     })
     .compileComponents();
   });

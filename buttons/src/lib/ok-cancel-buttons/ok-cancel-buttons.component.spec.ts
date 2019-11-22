@@ -1,13 +1,11 @@
 /*
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
-import { using } from 'jasmine-test-cases';
-import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 
 describe('OkCancelButtonsComponent', () => {
   let component: OkCancelButtonsComponent;
@@ -16,7 +14,7 @@ describe('OkCancelButtonsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [OkCancelButtonsComponent],
-      imports: [DxButtonModule, HttpClientModule, TranslateModule.forRoot()]
+      imports: [DxButtonModule, HttpClientModule, TranslocoModule]
     }).compileComponents();
   });
 
@@ -56,7 +54,7 @@ describe('OkCancelButtonsComponent', () => {
     component.boundMethodNameSecondaryButton = 'boundMethodNameSecondaryButton';
 
     window[component.boundObjectName] = {
-      boundMethodNameSecondaryButton() {}
+      boundMethodNameSecondaryButton() { }
     };
     spyOn(window[component.boundObjectName], 'boundMethodNameSecondaryButton');
     component.secondaryBoundMethod();

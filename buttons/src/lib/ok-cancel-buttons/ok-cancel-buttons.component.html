@@ -3,7 +3,7 @@
     class="ok_button"
     [disabled]="!primaryButtonEnableState"
     type="default"
-    [text]="primaryButtonTextName | translate"
+    [text]="primaryButtonTextName | transloco"
     [focusStateEnabled]="primaryButtonEnableState"
     (onClick)="primaryBoundMethod()"
   >
@@ -12,7 +12,7 @@
   <dx-button
     class="cancel_button "
     [disabled]="!secondaryButtonEnableState"
-    [text]="secondaryButtonTextName | translate"
+    [text]="secondaryButtonTextName | transloco"
     [focusStateEnabled]="secondaryButtonEnableState"
     (onClick)="secondaryBoundMethod()"
   >
