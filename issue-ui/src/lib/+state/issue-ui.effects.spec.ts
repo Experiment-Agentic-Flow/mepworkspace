@@ -1,6 +1,7 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
+
 import { hot } from '@nrwl/nx/testing';
 import { Observable } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
@@ -37,7 +38,6 @@ const initialState = {
     }
 };
 
-
 describe('EffectsTests', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -55,12 +55,11 @@ describe('EffectsTests', () => {
         expect(effects).toBeTruthy();
     });
 
-
     it('loadIssues should load issues from IssueController', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
         expectedIssues = [{ id: 'test', issueType: 'Error', affectedEntities: [] }];
 
-        const loadIssueAction = LoadIssues({ page: 0 });
+        const loadIssueAction = LoadIssues();
         actions = hot('-a', { a: loadIssueAction });
 
         expect(effects.loadIssues).toBeObservable(hot('-a',
@@ -75,7 +74,7 @@ describe('EffectsTests', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
         expectedIssues = null;
 
-        const loadIssueAction = LoadIssues({ page: 0 });
+        const loadIssueAction = LoadIssues();
         actions = hot('-a', { a: loadIssueAction });
 
         expect(effects.loadIssues).toBeObservable(hot('-a',
@@ -138,6 +137,30 @@ describe('EffectsTests', () => {
         expect(onDoubleClickSpy).toHaveBeenCalled();
     });
 
+    it('OnDisplayIssueDoubleClick should not call click event with undefined issue', () => {
+        effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
+        const service = TestBed.get(IssueController);
+        const onDoubleClickSpy = spyOn(service, 'onDoubleClick').and.callThrough();
+
+        const displayIssue: DisplayIssue = {
+            name: 'test',
+            uniqueId: 9999,
+            description: '',
+            type: IssueType.Error,
+            longName: 'test',
+            affectedEntities: ''
+        };
+        const onDisplayIssueDoubleClickAction = OnDisplayIssueDoubleClick({ displayIssue });
+        actions = hot('-a', { a: onDisplayIssueDoubleClickAction });
+
+        expect(effects.onDoubleClick).toBeObservable(hot('-a',
+            {
+                a: OnDisplayIssueDoubleClickCompleted()
+            }
+        ));
+        expect(onDoubleClickSpy).not.toHaveBeenCalled();
+    });
+
     it('OnDisplayIssueClick should call click event', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
         const service = TestBed.get(IssueController);
@@ -162,6 +185,30 @@ describe('EffectsTests', () => {
         expect(onClickSpy).toHaveBeenCalled();
     });
 
+    it('OnDisplayIssueClick should not call click event with undefined issue', () => {
+        effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
+        const service = TestBed.get(IssueController);
+        const onClickSpy = spyOn(service, 'onClick').and.callThrough();
+
+        const displayIssue: DisplayIssue = {
+            name: 'test',
+            uniqueId: 9999,
+            description: '',
+            type: IssueType.Error,
+            longName: 'test',
+            affectedEntities: ''
+        };
+        const onIssueClickAction = OnDisplayIssueClick({ displayIssue });
+        actions = hot('-a', { a: onIssueClickAction });
+
+        expect(effects.onClick).toBeObservable(hot('-a',
+            {
+                a: OnDisplayIssueClickCompleted()
+            }
+        ));
+        expect(onClickSpy).not.toHaveBeenCalled();
+    });
+
 
 });
 
@@ -169,9 +216,8 @@ export let expectedIssues: Issue[];
 export let expectedIssueDefinition: IssueDefinition;
 
 class IssueControllerMock extends IssueController {
-
     getIssues(page: number): Issue[] {
-        return expectedIssues;
+        return page === 0 ? expectedIssues : null;
     }
     getIssueDefinitions(page: number): IssueDefinition[] {
         return page === 0 ? [expectedIssueDefinition] : null;

@@ -7,8 +7,9 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HttpClient } from '@angular/common/http';
 import { hot, cold } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { DataAccessMSDSServiceMocks } from './data-access-msds.service.mocks';
+import { EType } from '../enums/eType';
 
 describe('DataAccessMsdsService', () => {
   let service: DataAccessMsdsService;
@@ -95,17 +96,6 @@ describe('DataAccessMsdsService', () => {
       }
     );
 
-  it('getProductList', () => {
-    spyOn(service as any, 'getBatchData').and.returnValue(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.productLineQueryResult })
-    );
-    expect(
-      service.getProductList(['generic'], ['danfoss'], 25, '')
-    ).toBeObservable(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.productLineQueryResult })
-    );
-  });
-
   using
     .cases(
       [undefined, undefined],
@@ -121,6 +111,63 @@ describe('DataAccessMsdsService', () => {
         hot('(a|)', { a: DataAccessMSDSServiceMocks.diametersQueryResult })
       );
     });
+
+  it('getProductsWithPagination', () => {
+    service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'productsUrl').and.returnValue('testUrl');
+    spyOn(service as any, 'batchGetOnePage').and.returnValue(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+
+    expect(
+      service.getProductListWithPagination(undefined, undefined, undefined, '')
+    ).toBeObservable(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+
+    expect((service as any).currentPage).toBe(2);
+  });
+
+  it('getProductsWithPagination', () => {
+    service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'productsUrl').and.returnValue('testUrl');
+    spyOn(service as any, 'batchGetOnePage').and.returnValue(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+
+    expect(
+      service.getProductListWithPagination(['bend'], ['generic'], 12, '', true)
+    ).toBeObservable(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+    expect((service as any).currentPage).toBe(1);
+  });
+
+  it('getProductsWithPagination throw error', () => {
+    service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'productsUrl').and.returnValue('testUrl');
+    spyOn(service as any, 'batchGetOnePage').and.returnValue(
+      cold('#', {}, 'error!')
+    );
+
+    expect(
+      service.getProductListWithPagination(['bend'], ['generic'], 12, '', true)
+    ).toBeObservable(hot('|'));
+    expect((service as any).currentPage).toBe(1);
+  });
+
+  it('getProductsWithPagination with undefined batch data', () => {
+    service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'productsUrl').and.returnValue('testUrl');
+    spyOn(service as any, 'batchGetOnePage').and.returnValue(
+      hot('(a|)', { a: undefined })
+    );
+
+    expect(
+      service.getProductListWithPagination(['bend'], ['generic'], 12, '', true)
+    ).toBeObservable(hot('(a|)', { a: { data: [] } }));
+    expect((service as any).currentPage).toBe(1);
+  });
 
   using
     .cases(
@@ -181,6 +228,26 @@ describe('DataAccessMsdsService', () => {
 
   using
     .cases(
+      [DataAccessMSDSServiceMocks.productLineEmptyItemQueryResult, 1],
+      [DataAccessMSDSServiceMocks.productLineEmptyIdQueryResult, 4]
+    )
+    .it(
+      'mapProductLinesIncompleteJson',
+      (queryResult, calledGetJsonpropertyTimes) => {
+        spyOn(service as any, 'getJsonProperty').and.callThrough();
+
+        const expectedPlsList = [];
+        const plsList = service.mapProductLines(queryResult);
+
+        expect((service as any).getJsonProperty).toHaveBeenCalledTimes(
+          calledGetJsonpropertyTimes
+        );
+        expect(plsList).toEqual(expectedPlsList);
+      }
+    );
+
+  using
+    .cases(
       [
         DataAccessMSDSServiceMocks.manufacturerQueryResult,
         DataAccessMSDSServiceMocks.mapManufacturerResult
@@ -203,6 +270,26 @@ describe('DataAccessMsdsService', () => {
       }
     });
 
+  using
+    .cases(
+      [DataAccessMSDSServiceMocks.manufacturerEmptyItemQueryResult, 1],
+      [DataAccessMSDSServiceMocks.manufacturerEmptyIdQueryResult, 3]
+    )
+    .it(
+      'mapManufacturersIncompleteJson',
+      (queryResult, calledGetJsonpropertyTimes) => {
+        spyOn(service as any, 'getJsonProperty').and.callThrough();
+
+        const expectedManufacturersList = [];
+        const manufacturerList = service.mapManufacturers(queryResult);
+
+        expect((service as any).getJsonProperty).toHaveBeenCalledTimes(
+          calledGetJsonpropertyTimes
+        );
+        expect(manufacturerList).toEqual(expectedManufacturersList);
+      }
+    );
+
   it('getCollectionList', () => {
     spyOn(service as any, 'getBatchData').and.returnValue(
       cold('a', { a: DataAccessMSDSServiceMocks.getCollectionListResult })
@@ -224,6 +311,9 @@ describe('DataAccessMsdsService', () => {
       ['attributeSets.item.data.category', 'BEND'],
       ['attributeSets.item.data.catalog', '-'],
       ['', '-'],
+      ['attributeSets.catalogArticle.data.NullProperty', '-'],
+      ['attributeSets.catalogArticle.data.UndefinedProperty', '-'],
+      ['attributeSets.catalogArticle.data.EmptyStringProperty', '-'],
       [undefined, '-']
     )
     .it('getJsonProperty', (toRead, read) => {
@@ -264,6 +354,17 @@ describe('DataAccessMsdsService', () => {
     );
   });
 
+  it('batchGetOnePage', () => {
+    const param = { nextParams: { pageToken: 2 } };
+    expect(
+      (service as any).batchGetOnePage(getterFunction, param)
+    ).toBeObservable(
+      hot('(a|)', {
+        a: { nextParams: { pageToken: 2 } }
+      })
+    );
+  });
+
   it('getOnePage', () => {
     spyOn(httpClient, 'get').and.returnValue(
       hot('a', { a: { data: ['1', '2'], moreItems: 1 } })
@@ -290,4 +391,27 @@ describe('DataAccessMsdsService', () => {
       })
     );
   });
+
+  using
+    .cases([EType.String, '-'], [EType.Number, NaN])
+    .it('getNoPropertyValue', (type, expectedResult) => {
+      expect((service as any).getNoPropertyValue(type)).toEqual(expectedResult);
+    });
+
+  using
+    .cases(['', EMPTY, 0], ['Be', of(['Belimo']), 1])
+    .it(
+      'getSuggestionsList',
+      (searchedWord, suggestionsList, numberOfCalls) => {
+        spyOn((service as any).httpClient, 'get').and.returnValue(
+          suggestionsList
+        );
+        const result = service.getSuggestionsList(searchedWord);
+
+        expect((service as any).httpClient.get).toHaveBeenCalledTimes(
+          numberOfCalls
+        );
+        expect(result).toEqual(suggestionsList);
+      }
+    );
 });

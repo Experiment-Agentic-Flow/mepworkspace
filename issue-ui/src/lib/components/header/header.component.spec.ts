@@ -1,4 +1,4 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
@@ -14,10 +14,10 @@ describe('HeaderComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ HeaderComponent, TranslatePipeMock ],
-      imports: [ DxButtonModule ],
+      declarations: [HeaderComponent, TranslatePipeMock],
+      imports: [DxButtonModule],
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

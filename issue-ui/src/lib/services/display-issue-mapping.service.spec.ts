@@ -1,4 +1,4 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
@@ -97,6 +97,20 @@ describe('DisplayIssueMapping', () => {
         // Assert
         expect(displayIssues.length).toEqual(2);
     });
+
+    it('Should not map entities without issue definition', () => {
+      // Arrange
+      const issues: UniqueIssue[] = [createDefaultIssue('Test2', 2), createDefaultIssue('Test1', 1)];
+      const issueDefintions: IssueDefinition[] = [createDefaultIssueDefinition('Test1')];
+      const displayName: EntityDisplayName[] = [createDefaultEntityDisplayName(1), createDefaultEntityDisplayName(2)];
+      const service: DisplayIssueMapping = TestBed.get(DisplayIssueMapping);
+
+      // Act
+      const displayIssues: DisplayIssue[] = service.ConvertAll(issues, issueDefintions, displayName);
+
+      // Assert
+      expect(displayIssues.length).toEqual(1);
+  });
 });
 
 function assertIssue(expectedIssue: UniqueIssue, expectedIssueDefinition: IssueDefinition, actualIssue: DisplayIssue) {

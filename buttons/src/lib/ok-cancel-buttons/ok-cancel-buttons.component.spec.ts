@@ -34,30 +34,35 @@ describe('OkCancelButtonsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('check primary text button with value', () => {
-    UserConfig.trimbleId = 'test';
+  it('primaryBoundMethod', () => {
+    component.parsedValue = 'testValue';
+    component.boundObjectName = 'boundObjectName';
+    component.boundMethodNamePrimaryButton = 'boundMethodNamePrimaryButton';
+    window[component.boundObjectName] = {
+      boundMethodNamePrimaryButton(value: string) {
+        return value;
+      }
+    };
+    spyOn(window[component.boundObjectName], 'boundMethodNamePrimaryButton');
+    component.primaryBoundMethod();
 
-    component.ngOnInit();
-
-    expect(component.primaryButtonTextName).toEqual('edit');
+    expect(
+      window[component.boundObjectName].boundMethodNamePrimaryButton
+    ).toHaveBeenCalledTimes(1);
   });
 
-  it('check primary text button without value', () => {
-    UserConfig.trimbleId = null;
+  it('secondaryBoundMethod', () => {
+    component.boundObjectName = 'boundObjectName';
+    component.boundMethodNameSecondaryButton = 'boundMethodNameSecondaryButton';
 
-    component.ngOnInit();
+    window[component.boundObjectName] = {
+      boundMethodNameSecondaryButton() {}
+    };
+    spyOn(window[component.boundObjectName], 'boundMethodNameSecondaryButton');
+    component.secondaryBoundMethod();
 
-    expect(component.primaryButtonTextName).not.toEqual('edit');
+    expect(
+      window[component.boundObjectName].boundMethodNameSecondaryButton
+    ).toHaveBeenCalledTimes(1);
   });
-
-  using
-    .cases([null, 'flowpath', 'draw'], [null, null, 'place'])
-    .it('1', (trimbleID, category, expectedResult) => {
-      UserConfig.trimbleId = trimbleID;
-      UserConfig.category = category;
-
-      component.ngOnInit();
-
-      expect(component.primaryButtonTextName).toEqual(expectedResult);
-    });
 });
