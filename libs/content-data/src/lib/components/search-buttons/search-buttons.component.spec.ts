@@ -27,8 +27,10 @@ describe('SearchButtonsComponent', () => {
     selectRowItem(item) {},
     onAddNewBDItem(item) {},
     clearContentData() {},
-    setIsSearchingStatus() {},
-    clearSelectedId() {}
+    clearSelectedId() {},
+    loadDataSourceItems() {},
+    cancelLoadPaging() {},
+    cancelLoadItemDetails() {}
   };
 
   contentDataServiceStub = <any>{
@@ -47,7 +49,9 @@ describe('SearchButtonsComponent', () => {
     },
     showDetailsSpinner() {
       return;
-    }
+    },
+    setIsSearchingStatus() {},
+    showGridSpinner: () => {}
   };
 
   beforeEach(async(() => {
@@ -182,14 +186,24 @@ describe('SearchButtonsComponent', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
 
     const clearContentDataSpy = spyOn(facade, 'clearContentData');
+    const cancelLoadPagingSpy = spyOn(facade, 'cancelLoadPaging');
+    const cancelLoadItemDetailsSpy = spyOn(facade, 'cancelLoadItemDetails');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
-    const showDetailsSpinner = spyOn(service, 'showDetailsSpinner');
+    const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+    const setSearchItemStatusSpy = spyOn(service, 'setSearchItemStatus');
+    const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
     component.resetData();
 
     expect(clearContentDataSpy).toHaveBeenCalled();
+    expect(cancelLoadPagingSpy).toHaveBeenCalled();
+    expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
     expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
-    expect(showDetailsSpinner).toHaveBeenCalledWith(false);
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(setSearchItemStatusSpy).toHaveBeenCalledWith(false);
+    expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(false);
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
     expect(component.btnSelectItem.disabled).toEqual(true);
   });
 });
