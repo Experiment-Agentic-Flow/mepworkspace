@@ -28,7 +28,7 @@ export class ProductListComponent implements OnInit {
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService
-  ) { }
+  ) {}
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid: DxDataGridComponent;
 
@@ -123,7 +123,11 @@ export class ProductListComponent implements OnInit {
           .then(productsQueryResults => {
             resetPage = false;
             let entities = new Array<Product>();
-            if (productsQueryResults && productsQueryResults.data && productsQueryResults.data.length > 0) {
+            if (
+              productsQueryResults &&
+              productsQueryResults.data &&
+              productsQueryResults.data.length > 0
+            ) {
               entities = ProductListHelper.parseEntities(
                 productsQueryResults.data,
                 manufacturersList,

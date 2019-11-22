@@ -7,7 +7,7 @@ import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DxTabPanelModule } from 'devextreme-angular';
 import { TranslateModule } from '@ngx-translate/core';
-import { ControlType } from '@contentselectorworkspacenew/ps/util';
+import { ControlType, ConnectionType } from '@contentselectorworkspacenew/ps/util';
 import { using } from 'jasmine-test-cases';
 import { PropertyPipe } from './product-property.pipe';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -64,6 +64,19 @@ describe('ProductDetailsComponent', () => {
         expect(controlTyperesult).toBe(controlTypeExpectedValue);
       }
     );
+
+  using.cases(
+      [ConnectionType.Flange, 'Flange'],
+      [ConnectionType.InsideGroove, 'InsideGroove'],
+      [ConnectionType.Neutral, 'Neutral'],
+      [ConnectionType.Socket, 'Socket'],
+      [ConnectionType.Weld, 'Weld'],
+      [ConnectionType.Undefined, 'Undefined']
+    ).it('get connection type', (connectionType: ConnectionType, connectionTypeExpectedValue: string) => {
+      const connectionTypeResult = component.getConnectionType(connectionType);
+
+      expect(connectionTypeResult).toBe(connectionTypeExpectedValue);
+    });
 
   it('view 3D', () => {
     component.showImage = true;

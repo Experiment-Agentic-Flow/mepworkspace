@@ -5,6 +5,7 @@
 import { Component, OnInit } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import Query from 'devextreme/data/query';
 import { Store, select } from '@ngrx/store';
 
 import {
@@ -15,18 +16,10 @@ import {
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import * as util from '@contentselectorworkspacenew/ps/util';
-
-import {
-  readD1Description,
-  readD1,
-  pumpCategory,
-  keyCodes
-} from '@contentselectorworkspacenew/ps/util';
-
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { debounceTime } from 'rxjs/operators';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 @Component({
   selector: 'app-filters',
@@ -66,7 +59,7 @@ export class FiltersComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.isPumpSelector = UserConfig.category === pumpCategory;
+    this.isPumpSelector = UserConfig.category === util.pumpCategory;
     this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
 
     this.filtersStore
@@ -78,7 +71,11 @@ export class FiltersComponent implements OnInit {
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
-        this.manufacturers = data;
+        if (data) {
+          this.manufacturers = Query(data)
+            .sortBy(nameof<Manufacturer>('name'))
+            .toArray();
+        }
       });
 
     this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
@@ -89,8 +86,8 @@ export class FiltersComponent implements OnInit {
       }
 
       data.forEach(diam => {
-        const d1SortingValue = diam[readD1];
-        const d1Value = diam[readD1Description];
+        const d1SortingValue = diam[util.readD1];
+        const d1Value = diam[util.readD1Description];
 
         if (d1SortingValue && d1Value) {
           const value = {
@@ -172,46 +169,22 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
-   * Groups diameters
-   * @param diameters from state
-   */
-  private groupDiameters(diameters: Array<Value>): DataSource {
-    diameters.forEach(element => {
-      if (element.value && element.value.toUpperCase().includes('DN')) {
-        element.type = 'DN';
-      } else if (element.value && element.value.includes("''")) {
-        element.type = 'Inches';
-      } else {
-        element.type = 'Milimeters';
-      }
-    });
-
-    return new DataSource({
-      store: new ArrayStore({
-        data: diameters,
-        key: 'value'
-      }),
-      group: [{ getter: 'type', desc: true }]
-    });
-  }
-
-  /**
    * Search event
    */
   onSearch(event: any) {
     if (event.value !== event.previousValue) {
       this.searchInput = event.value;
+      this.currentCategory = null;
+      this.currentManufacturers = null;
+      this.currentDiameter = null;
       this.filtersStore.dispatch(
         fromPSShellAction.changeTextSearch({
           newSearchedWord: event.value
         })
       );
-      this.filtersStore
-        .select(fromPSState.getSuggestions)
-        .pipe(debounceTime(300))
-        .subscribe(data => {
-          this.suggestionsList = data;
-        });
+      this.filtersStore.select(fromPSState.getSuggestions).subscribe(data => {
+        this.suggestionsList = data;
+      });
     }
   }
 
@@ -279,6 +252,44 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
+   * Opens list
+   */
+  openList(event: any, filterComponent: any) {
+    if (event.event.keyCode === util.keyCodes.Tab) {
+      if (!filterComponent.opened) {
+        filterComponent.instance.open();
+      }
+    }
+  }
+
+  /**
+   * Groups diameters
+   * @param diameters from state
+   */
+  private groupDiameters(diameters: Array<Value>): DataSource {
+    diameters.forEach(element => {
+      if (element.value && element.value.toUpperCase().includes('DN')) {
+        element.type = 'DN';
+        element.value = element.value.replace(/[^0-9](?=[0-9])/g, '$& ');
+      } else if (element.value && element.value.includes("''")) {
+        element.type = 'Inches';
+        element.value = element.value.replace("''", ' in');
+      } else {
+        element.type = 'Milimeters';
+        element.value += ' mm';
+      }
+    });
+
+    return new DataSource({
+      store: new ArrayStore({
+        data: diameters,
+        key: 'value'
+      }),
+      group: [{ getter: 'type', desc: true }]
+    });
+  }
+
+  /**
    * Remove all margins from dropdown
    */
   private removeMarginDropdown(
@@ -301,17 +312,6 @@ export class FiltersComponent implements OnInit {
     if (currentEvent) {
       currentEvent.add(util.redMarginDropdown);
       dropdownContent.add(util.redMarginDropdown, util.noTopMarginDropdown);
-    }
-  }
-
-  /**
-   * Opens list
-   */
-  openList(event: any, filterComponent: any) {
-    if (event.event.keyCode === keyCodes.Tab) {
-      if (!filterComponent.opened) {
-        filterComponent.instance.open();
-      }
     }
   }
 }
