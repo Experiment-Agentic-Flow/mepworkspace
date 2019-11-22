@@ -16,7 +16,7 @@ import {
 import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore } from '@ngrx/store/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 import { PropertyPipe } from '../product-details/product-property.pipe';
 
 const initialState = {
@@ -49,7 +49,7 @@ describe('ProductListComponent', () => {
       imports: [
         DxDataGridModule,
         HttpClientTestingModule,
-        TranslateModule.forRoot({})
+        TranslocoModule
       ],
       providers: [
         {

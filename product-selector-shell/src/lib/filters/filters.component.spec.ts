@@ -3,7 +3,7 @@
  */
 
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 import {
   DxSelectBoxModule,
   DxTextBoxModule,
@@ -69,7 +69,7 @@ describe('FiltersComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        TranslateModule.forRoot(),
+        TranslocoModule,
         DxSelectBoxModule,
         HttpClientTestingModule,
         DxTextBoxModule,

@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { of, Observable } from 'rxjs';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@ngneat/transloco';
 
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import {
@@ -18,7 +18,7 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) { }
+  constructor(private readonly translateService: TranslocoService) { }
 
   loadCategories(): Observable<Array<string>> {
     const categories =
@@ -35,7 +35,7 @@ export class FiltersService {
       return;
     }
 
-    this.translateService.get(rawCategories).subscribe(translatedCategories => {
+    this.translateService.selectTranslate(rawCategories).subscribe(translatedCategories => {
       rawCategories.map(categoryKey => {
         const category: FilterItem = {
           id: categoryKey,
