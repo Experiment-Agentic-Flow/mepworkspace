@@ -3,13 +3,19 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { PsProductSelectorShellModule } from './ps-product-selector-shell.module';
+import { HttpClient } from '@angular/common/http';
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+
+import * as shellModule from './ps-product-selector-shell.module';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 
 describe('PsProductSelectorShellModule', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [PsProductSelectorShellModule, SharedUtilsPipesMarkTextModule]
+      imports: [
+        shellModule.PsProductSelectorShellModule,
+        SharedUtilsPipesMarkTextModule
+      ]
     }).compileComponents();
   });
 
@@ -18,6 +24,19 @@ describe('PsProductSelectorShellModule', () => {
   });
 
   it('should create', () => {
-    expect(PsProductSelectorShellModule).toBeDefined();
+    expect(shellModule.PsProductSelectorShellModule).toBeDefined();
+  });
+
+  it('test HTTPLoadFactory method', () => {
+    const httpClient: HttpClient = new HttpClient(null);
+    const expectedResult = new TranslateHttpLoader(
+      httpClient,
+      './assets/i18n/',
+      '.json'
+    );
+
+    const spy = shellModule.HttpLoaderFactory(httpClient);
+
+    expect(spy).toEqual(expectedResult);
   });
 });

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ControlType, Product } from '@contentselectorworkspacenew/ps/util';
+import { ControlType, Product, ConnectionType } from '@contentselectorworkspacenew/ps/util';
 
 export class StateMocks {
   static get product() {
@@ -15,6 +15,8 @@ export class StateMocks {
       name: '',
       diameter1Description: '12',
       diameter1: 12,
+      diameter2Description: '10',
+      diameter2: 10,
       valveAngle: NaN,
       portToPortLength: NaN,
       type: 'Pressure regulator, Inside thread 20-80 kPa',
@@ -28,7 +30,11 @@ export class StateMocks {
       maximumMediumTemperature: NaN,
       gtin: '4021343326127',
       articleNumber: '124002A12',
-      trimbimUrl: undefined
+      trimbimUrl: undefined,
+      nominalVolumeFlowRate: 0,
+      connectionType: ConnectionType.Flange,
+      motorPower: 1.1,
+      dischargeHead: 150
     };
   }
 
