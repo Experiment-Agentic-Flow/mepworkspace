@@ -36,6 +36,8 @@ export class PricedItemsComponent implements OnDestroy {
 
   public showBusy$: Observable<boolean>;
 
+  public showSendQuote: boolean = false;
+
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions: GroupPickerInfo[] = [
     { name: 'Drawing', dataField: 'drawingName' },
@@ -387,6 +389,16 @@ export class PricedItemsComponent implements OnDestroy {
   clearFilter() {
     this.currentFilter = null;
     this.dataGrid.instance.clearFilter();
+  }
+
+  showSendGroupPanel() {
+    console.log("showing");
+    this.showSendQuote = true;
+  }
+
+  closeSendQuotePanel() {
+    console.log("hiding");
+    this.showSendQuote = false;
   }
 
   private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
