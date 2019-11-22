@@ -29,7 +29,7 @@ export class CostLibraryCreationWizard {
     nextButton = element(by.css("button[id='nextButton']"))
     nextButtonText = element(by.css("button[id='nextButton'] span"))
     wbsFieldLabel = element(by.id("cl-wizard-wbs-title"));
-    wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
+    wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect']"));
     wbsChipText = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
     escIcon = element(by.css("i[class='ticons ticons-content_close close-button']"));
     escText = element(by.css("div[class='esc-text'][id='esc-text']"));
@@ -41,14 +41,14 @@ export class CostLibraryCreationWizard {
     costCenterErrorMsg = element(by.id("cl-wizard-costcenterError"));
     borderBottomCC = element(by.id("cl-wizard-costcenter"));
     addNewCCtext = element(by.id("add-new-cost-center-text"));
-    costCenterChips = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
-    costCenterChipTexts = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
-    removeIcon = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'] div:nth-child(3) mat-icon"));
+    costCenterChips = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect']"));
+    costCenterChipTexts = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'] div[class='chip-text useEllipses']"));
+    removeIcon = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'] div:nth-child(3) mat-icon"));
     costCenterInEditState = element(by.css("text-input[class='chip-edtor']"));
     ccEditBar = element(by.css("div[class='text-input-div-medium text-input-div-flat-border'][id*='editorBar']"));
     ccEditBarErrMsg = element(by.css("div[class='field-error-message'][id*='editorError']"));
     clNameFieldLabel = element(by.id("nameLabel"));
-    clNameInputText = element(by.id("name"));
+    clNameInputText = element(by.css("input[id='name']"));
     formViewRadioButton = element(by.css("div[id='form-view-radio-button'] span mat-icon"));
     gridViewRadioButton = element(by.css("div[id='grid-view-radio-button'] span mat-icon"));
     previousButton = element(by.id("previousButton"));
@@ -142,30 +142,33 @@ export class CostLibraryCreationWizard {
     addMultipleCostCenterChips(): void {
         this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput3);
         this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
+        // this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput5);
+        // this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput6);
     }
 
     //Method to make sure that the duplicate cost center chip is added into the cost center bounding box and Duplicate cost center chip changes to display its error state
     ensureDuplicateCostCenterIsNotPopulatedAsACCChip(duplicateCCName): void {
         const title = duplicateCCName;
-        const duplicateCostCenterChipTexts = element.all(by.css("div[class='chip-text useEllipses'][title='" + title + "']"));
+        const duplicateCostCenterChipTexts = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'][title='" + title + "']"));
         duplicateCostCenterChipTexts.count().then((count) => {
-            expect(count).toBe(2);
-        })
+            expect(count).toBe(1);
+        });
     }
 
     //Method to make sure that cost center field does not allow duplicate values
     ensureCCFieldDoesNotAllowDuplicateValues(ele, duplicateValue): void {
         ele.sendKeys(duplicateValue);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-        // this.ensureDuplicateCostCenterIsNotPopulatedAsACCChip(duplicateValue);
+        this.ensureDuplicateCostCenterIsNotPopulatedAsACCChip(duplicateValue);
         common.borderBottomRed(this.borderBottomCC);
-        browserWaitHelper.waitForTextToBePresentInElement(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
+        common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
     }
 
     //Method to retrieve cost center count before deletion of cost center
     async retrieveCostCenterCountBeforeAdditionDeletion(): Promise<number> {
         await common.retrieveCount(this.costCenterChips);
         MyGlobals.ccCountBeforeAdditionDeletion = MyGlobals.retrievedCount;
+        console.log(MyGlobals.ccCountBeforeAdditionDeletion);
         return MyGlobals.ccCountBeforeAdditionDeletion;
     }
 
@@ -173,13 +176,14 @@ export class CostLibraryCreationWizard {
     async retrieveCostCenterCountAfterAdditionDeletion(): Promise<number> {
         await common.retrieveCount(this.costCenterChips);
         MyGlobals.ccCountAfterAdditionDeletion = MyGlobals.retrievedCount;
+        console.log(MyGlobals.ccCountAfterAdditionDeletion);
         return MyGlobals.ccCountAfterAdditionDeletion;
     }
 
     //Method to remove a cost center
     removeACostCenter(costCenterToBeRemoved: string): void {
         const title = costCenterToBeRemoved;
-        const removeIconCostCenter = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "'] div:nth-child(3) mat-icon"));
+        const removeIconCostCenter = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'][title='" + title + "'] div:nth-child(3) mat-icon"));
         common.clickOnElement(removeIconCostCenter);
     }
 
@@ -192,14 +196,14 @@ export class CostLibraryCreationWizard {
     //Method to make sure that cost center field doesn't allow more than 30 characters
     ensureCCFieldAllowsOnly30Characters(thirtyOneCharCostCenter): void {
         const title = thirtyOneCharCostCenter;
-        const costCenterWith31CharacterInput = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "']"))
+        const costCenterWith31CharacterInput = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'][title='" + title + "']"))
         expect(costCenterWith31CharacterInput.isPresent()).toBeFalsy();
     }
 
     //Method to make sure that changes made to a respective cost center chip is saved after hitting enter
     ensureChangesAreSavedToCostCenterChip(editedCCChipContent): void {
         const title = editedCCChipContent;
-        const editedCCChip = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "']"))
+        const editedCCChip = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'][title='" + title + "']"))
         expect(editedCCChip.isPresent()).toBeTruthy();
     }
 
@@ -212,9 +216,9 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(duplicateName);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         // this.makeSureDuplicateCostCenterChipDisplaysErrorState(jsonCostLibraryCreationWizard.textInput.editedCC);
-        common.borderBottomRed(this.borderBottomCC);
-        browserWaitHelper.waitForTextToBePresentInElement(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
-        expect(this.nextButton.isEnabled()).toBeFalsy();
+        common.borderBottomRed(this.ccEditBar);
+        common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
+        expect(this.createButton.isEnabled()).toBeFalsy();
     }
 
     //Method to make sure that cost center chip throws error message on entering 31st character while editing an existing chip
@@ -226,7 +230,8 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.input31Characters);
         common.borderBottomRed(this.ccEditBar);
         browserWaitHelper.waitForTextToBePresentInElement(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.maxLength);
-        expect(this.nextButton.isEnabled()).toBeFalsy();
+        // expect(this.nextButton.isEnabled()).toBeFalsy();
+        expect(this.createButton.isEnabled()).toBeFalsy();
     }
 
     //Method to click on next button
@@ -278,8 +283,10 @@ export class CostLibraryCreationWizard {
 
     // Method to name multiple cost libraries with dynamic names during creation
     async enterDynamicValueIntoCostLibraryNameTextBox(): Promise<any> {
-        common.clearTextUsingBackspace(this.clNameInputText, 20);
-        browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar());
+        // this.clNameInputText.click();
+        // common.clearTextUsingBackspace(this.clNameInputText, 20);
+        // browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar());
+        common.clearTextFieldAndInputText(this.clNameInputText, common.fnRandomChar());
         await this.clNameInputText.getAttribute("ng-reflect-model").then((retrievedCLName) => {
             if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[1] === undefined) {
                 common.clearTextFieldAndInputText(this.clNameInputText, common.fnRandomChar());
@@ -318,20 +325,16 @@ export class CostLibraryCreationWizard {
 
     //Method to create new cost library with WBS and cost centers
     createNewCostLibraryWithWBSandCCChips(): void {
-        // libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER).then(() => {
-        libraries.addCostLibraryButton.click().then(() => {
-            browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
-            this.enterDynamicValueIntoCostLibraryNameTextBox();
-            common.clickOnElement(this.wbschips.get(0));
-            common.clickOnElement(this.toggleButton);
-            this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
-            // common.mouseMove(this.nextButton);
-            // browserWaitHelper.waitForElementToBeClickable(this.nextButton);
-            // this.nextButton.click();
-            // browserWaitHelper.waitForTextToBePresentInElement(this.clNameFieldLabel, jsonCostLibraryCreationWizard.fieldLabels.clName);
-            // this.enterDynamicValueIntoCostLibraryNameTextBox();
-            this.createButton.click();
+        libraries.addCostLibraryButton.click();
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+        this.enterDynamicValueIntoCostLibraryNameTextBox();
+        common.clickOnElement(this.wbschips.get(0));
+        this.wbschips.get(0).getText().then((wbsName) => {
+            MyGlobals.wbsChipName = wbsName;
         })
+        this.toggleButton.click();
+        this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+        this.createButton.click();
     }
 
     //Method to make sure that leading and trailing spaces are trimmed for each and evry cost center chip
@@ -345,7 +348,7 @@ export class CostLibraryCreationWizard {
     //Method to ensure that leading and trailing spaces are trimmed in cost center field
     ensureLeadingAndTrailingSpacesAreTrimmed(singleCharInput): void {
         const title = singleCharInput
-        const costCenter = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "']"));
+        const costCenter = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'][title='" + title + "']"));
         expect(costCenter.isPresent()).toBeTruthy().then(() => {
             this.crossVerifyLeadingAndTrailingSpacesAreTrimmed(singleCharInput);
         })
@@ -353,11 +356,13 @@ export class CostLibraryCreationWizard {
 
     //Method to cross check that the leading and trailing spaces are trimmed
     crossVerifyLeadingAndTrailingSpacesAreTrimmed(singleCharInput): void {
-        this.costCenterTextInput.sendKeys(singleCharInput);
+        this.createButton.sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+        browser.driver.switchTo().activeElement().sendKeys(singleCharInput);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         common.borderBottomRed(this.borderBottomCC);
         browserWaitHelper.waitForTextToBePresentInElement(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
-        expect(this.nextButton.isEnabled()).toBeFalsy();
+        // expect(this.nextButton.isEnabled()).toBeFalsy();
+        expect(this.createButton.isEnabled()).toBeFalsy();
     }
 
     //Method to make sure that leading and trailing spaces are trimmed upon editing a cost center chip
@@ -374,9 +379,9 @@ export class CostLibraryCreationWizard {
     //Method to ensure the presence of newly added cost center chip
     verifyPresenceOfNewlyAddedCostCenterChip(newCostCenter): void {
         const title = newCostCenter;
-        const costCenter = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "']"));
+        const costCenter = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'][title='" + title + "']"));
         expect(costCenter.isPresent()).toBeTruthy();
-        const removeIcon = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "'] div mat-icon"));
+        const removeIcon = element(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'][title='" + title + "'] div mat-icon"));
         expect(removeIcon.isPresent()).toBeTruthy();
     }
 

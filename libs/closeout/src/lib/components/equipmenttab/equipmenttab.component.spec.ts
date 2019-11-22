@@ -10,8 +10,6 @@ describe('EquipmenttabComponent', () => {
   let component: EquipmenttabComponent;
   let fixture: ComponentFixture<EquipmenttabComponent>;
 
-
-
   class EquipMock implements EquipmentPayloadModel {
     id: string;
     estimateId: string;
@@ -21,7 +19,7 @@ describe('EquipmenttabComponent', () => {
   }
 
   class EqplistMock implements EquipmentViewModel {
-    id: '123';
+    id: string;
     equipment: string;
     quantity: number;
     rentalLength: number;
@@ -55,12 +53,7 @@ describe('EquipmenttabComponent', () => {
     delete: true
   });
 
-  
-
   beforeEach(async(() => {
-
-    
-
     const closeoutFacade = <any>{
       get equipment$() {
         return of();
@@ -186,8 +179,6 @@ describe('EquipmenttabComponent', () => {
       adjustedTotal: number;
       delete: boolean;
     }
-
-
     foo.equipmentList = new Array<EqplistMock>();
     const spy = spyOn(subject.saveEquipment, 'emit');
     subject.updatedEquipmentPayload = new EquipMock();
@@ -199,7 +190,7 @@ describe('EquipmenttabComponent', () => {
     expect(spy).toHaveBeenCalled();
   })
 
-  it('should emit save of equipment payload when the equipment value is changed in the grid', () => {
+  it('should emit save of equipment payload when a value is changed in the grid', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
  
     class EquipMock implements EquipmentPayloadModel {
@@ -308,7 +299,29 @@ describe('EquipmenttabComponent', () => {
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
-    
+
+  it('should call onContentReady', async () => {
+
+    // Arrange
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const e = { event: {} };
+    component = fixture.componentInstance;
+    component.updatedEquipmentPayload = foo;    
+    component.updatedEquipmentPayload.equipmentList = foo.equipmentList;   
+    component.gridRowLength = 4;
+    component.added = true;
+
+    component.dataGrid = <any>{ instance: { totalCount() {}, getCellElement() {},  focus() {}, editCell() {},  columnOption() {}}    };
+     
+    const conentReadySpy =  spyOn(component, 'onContentReady').and.callThrough();
+
+    // Act
+    component.onContentReady(e);
+    fixture.detectChanges();
+    // Assert
+    expect(conentReadySpy).toHaveBeenCalled();
+  });
+ 
   describe('ngAfterViewInit', () => {
     it('should hide tax column for UK license', () => {  
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);

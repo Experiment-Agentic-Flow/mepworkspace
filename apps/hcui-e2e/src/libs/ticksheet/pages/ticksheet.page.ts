@@ -15,7 +15,8 @@ export enum TicksheetGridColumns {
 export class TicksheetPage {
   menuButton = browser.element(by.id('verticalMenuOpen'));
 
-  drawingSelectBox = browser.element(by.id('physicalDrawingSelect'));
+  drawingSelectBox = browser.element(by.id('drawingSelect'));
+  drawingSelectInputBox = this.drawingSelectBox.element(by.css('div[class^="ng-select-container"]')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-value"]'));
   drawingDropDown = browser.element(by.className('ng-arrow-wrapper'));
   manageDrawingsListOptionWhenNoDrawings = browser.element(by.css('[data-test="manage-drawings-option"]'));
   manageDrawingsListOptionWhenDrawingsListNotEmpty = browser.element(by.css('[data-test="manage-physical-drawings-option"]'));
@@ -70,6 +71,8 @@ export class TicksheetPage {
   itemDescriptionDropDownList = browser.element(by.id('ticksheetGridView')).element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ticksheetItemSelect ng-select-bottom"]')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1);
   itemDescriptionOptions = this.itemDescriptionDropDownList.all(by.css('div[class^="ng-option ng-option"]'));
   itemDescriptionComboBox = this.allColumnsInADataRow.get(1).element(by.tagName('input'));
+  itemDescriptionEnterItem = browser.element(by.css('[placeholder="Enter Item"][bindlabel="itemName"]'));
+  itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDiv'));
 
   sizeDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).element(by.css('[class="dx-scrollview-content"]'));
   sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
@@ -224,19 +227,19 @@ export class TicksheetPage {
     await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
   }
 
-  async clickDrawingDropDown() {
+  async clickDrawingDropDown(): Promise<void>  {
     await this.drawingDropDown.click();
   }
 
-  async isManageDrawingsListOptionDisplayed() {
-    return await this.manageDrawingsListOptionWhenNoDrawings.isDisplayed().then(() => {
+  async isManageDrawingsListOptionDisplayed(): Promise<boolean>  {
+    return await this.manageDrawingsListOptionWhenNoDrawings.isDisplayed().then(()=>{
       return true;
     }, () => {
       return false;
     })
   }
 
-  async clickManageDrawingsListOption() {
+  async clickManageDrawingsListOption(): Promise<void>  {
     const manageDrawingsListPage = new ManageDrawingListPage();
 
     const manageDrawingsListOptionDisplayed = await this.isManageDrawingsListOptionDisplayed();
@@ -256,6 +259,17 @@ export class TicksheetPage {
       return drawingNameInList === drawingName;
     }).first();
     await requiredDrawing.click();
+  }
+
+  async getAllPhysicalDrawingsInDropDownList(): Promise<string[]> {
+    const physicalDrawings: string[] = [];
+    await this.clickDrawingDropDown();
+    const noOfDrawings = await this.allDrawingsInDropDownList.count();
+    for(let i=0; i<=noOfDrawings-1; i++){
+      const drawingName = await this.allDrawingsInDropDownList.get(i).getText();
+      physicalDrawings.push(drawingName);
+    }
+    return physicalDrawings;
   }
 }
 

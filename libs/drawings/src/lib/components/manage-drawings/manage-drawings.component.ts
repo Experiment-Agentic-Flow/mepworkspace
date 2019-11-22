@@ -41,7 +41,10 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     });
     this.showBusy$ = new BehaviorSubject(true);
     this.dataSource$ = combineLatest(this.selectedEstimateLoaded$, this.localPhysicalDrawings$).pipe(map(([estimateLoaded, physicalDrawings]) => {
-      this.showBusy$.next(!estimateLoaded);
+      setTimeout(() => {
+        this.showBusy$.next(!estimateLoaded);
+      });
+
       return estimateLoaded ? [...physicalDrawings] : [];
     }));
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe(value => this.selectedEstimateId.next(value));
@@ -119,6 +122,10 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     }
   }
 
+  onRowUpdating(e) {
+    e.newData.name = e.newData.name.toString().trim();
+  }
+
   addDrawing() {
     const newRowId = Guid.create().toString();
     this.newDrawingIds.push(newRowId);
@@ -167,10 +174,10 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   createUniqueName(): string {
-    let newName = 'New Drawing';
+    let newName = 'New drawing';
     let count = 2;
     while (this.isNameUsed(newName)) {
-      newName = 'New Drawing ' + count;
+      newName = 'New drawing ' + count;
       count++;
     }
     return newName;
@@ -202,11 +209,11 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
         if (drawingInUse) {
           if (saving) {
-            alert('You cannot remove drawing "' + drawing.name + '" because there are takeoffs or annotations already associated with it.',
+            alert('You cannot remove drawing "' + drawing.name + '" because there are takeoffs already associated with it.',
               'Remove Drawing');
           }
           else {
-            alert('You cannot remove this drawing because there are takeoffs or annotations already associated with it.',
+            alert('You cannot remove this drawing because there are takeoffs already associated with it.',
               'Remove Drawing');
           }
         }

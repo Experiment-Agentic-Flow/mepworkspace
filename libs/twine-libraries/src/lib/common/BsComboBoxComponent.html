@@ -1,20 +1,24 @@
 <!-- Default background to white, use comboClass to override it and set others -->
 <!-- Size is independent from class -->
-<div [id]="id" class="dropdown" (focusout)="onFocusOut()" [style.backgroundColor]="backgroundColor" (keyup)="onKeyUp($event)">
-    <button id="{{id}}Button"
-        class="dropdown-toggle bs-combo" [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
+<div [id]="id" class="dropdown" (focusout)="onFocusOut()" [style.backgroundColor]="backgroundColor"
+    (keyup)="onKeyUp($event)">
+    <button id="{{id}}Button" class="dropdown-toggle bs-combo"
+        [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
         [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
-        [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled"
-        (click)="onClick()" (focus)="onFocus()" >
+        [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled" (click)="onClick()"
+        (focus)="onFocus()">
         <div class="centerVertical">
             <!-- Left icon if given -->
             <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass"></mat-icon>
             <i *ngIf="itemFontIcon && selectedItem?.icon" [ngClass]="'ticons ticons-' + selectedItem.icon"></i>
 
             <!-- Text -->
-            <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0" [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
-                <span *ngIf="!selectedItem" [style.color]="hasError?'#e72b2d':''" class="placeholder-text">{{placeholder}}</span>
-                <span *ngIf="selectedItem" class="selected-text" [title]="selectedItem.text">{{selectedItem.text}}</span>
+            <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0"
+                [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
+                <span *ngIf="!selectedItem" [style.color]="hasError?'#e72b2d':''"
+                    class="placeholder-text">{{placeholder}}</span>
+                <span *ngIf="selectedItem" class="selected-text" [title]="selectedItem.text"
+                    [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '0px':'6px'">{{selectedItem.text}}</span>
             </div>
 
             <!-- Right icon -->
@@ -35,12 +39,15 @@
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">
                 <!-- Combo item doesn't have url for router link -->
-                <a class="dropdown-item useEllipses centerVertical" tabindex="-1" [ngClass]="item.disabled? 'disabled' : ''"
-                    [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="item.text"
-                    href="javascript:void(0)" (click)="itemClicked(item)" (keyup)="onTabSelectItem($event, item)" style="height: 100% !important">
+                <a class="dropdown-item useEllipses centerVertical" tabindex="-1"
+                    [ngClass]="item.disabled? 'disabled' : ''" [style.text-align]="itemTextAlign"
+                    [style.font-size]="itemFontSize" [title]="item.text" href="javascript:void(0)"
+                    (click)="itemClicked(item)" (keyup)="onTabSelectItem($event, item)" (keypress)="onKeyPress($event)"
+                    style="height: 100% !important">
                     <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
-                      <i [ngClass]="'ticons ticons-' + item.icon"></i>
-                    </div>{{item.text}}</a>
+                        <i [ngClass]="'ticons ticons-' + item.icon"></i>
+                    </div>{{item.text}}
+                </a>
             </ng-container>
 
             <!-- Custom implementation -->
