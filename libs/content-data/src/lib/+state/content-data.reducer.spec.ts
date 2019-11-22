@@ -3,7 +3,8 @@ import {
   RowItemSelected,
   ClearContentData,
   ClearSelectedId,
-  ItemDetailsLoaded
+  ItemDetailsLoaded,
+  DataSourceItemsLoaded
 } from './content-data.actions';
 import { ContentDataState, initialState, contentDataReducer } from './content-data.reducer';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
@@ -63,6 +64,22 @@ describe('ContentData Reducer', () => {
 
       expect(result.itemDetailsLoaded).toBe(true);
       expect(result.itemDetails).toBe(itemDetailsExpected);
+    });
+
+    it('should return the list of items updated with the current page items from DataSourceItemsLoaded ', () => {
+      const previousState: ContentDataState = <any>{
+        list: [<any>{ tsiItemCode: '11', catalogueNumber: 'c1' },
+               <any>{ tsiItemCode: '12', catalogueNumber: '' },
+               <any>{ tsiItemCode: '13', catalogueNumber: 'c3' }]
+      };
+
+      const items = [<any>{ tsiItemCode: '12', catalogueNumber: 'c2'} ];
+
+      const action = new DataSourceItemsLoaded(items);
+      const result: ContentDataState = contentDataReducer(previousState, action);
+
+      expect(result.list.length).toBe(3);
+      expect(result.list[1]).toEqual(items[0]);
     });
   });
 

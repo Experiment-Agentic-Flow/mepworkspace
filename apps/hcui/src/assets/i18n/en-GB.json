@@ -4,6 +4,8 @@
   "name": "Name",
   "edit": "Edit",
   "remove": "Remove",
+  "labor": "Labour",
+  "start": "Start",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -54,7 +56,8 @@
     "summary": "Summary",
     "closeout": "Tender",
     "backToEstimates": "Back to estimates",
-    "menu": "Menu"
+    "menu": "Menu",
+    "estimateSetup": "Estimate Setup"
   },
   "summary": {
     "hrs": "hrs",
@@ -127,15 +130,16 @@
     "selectSystems": "Next: Select systems",
     "continueWithoutDrawings": "Continue without drawings"
   },
-  "settingsMenu":{
+  "settingsMenu": {
     "picklistManagement": "Picklist Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out"
   },
   "systems": {
-    "title": "Select your system, materials and colours",
-    "description": "Systems are categories of materials, like 'Chilled Water' and 'Domestic Hot Water'. During estimation items will be colour coded by system.",
-    "addSystem": "Add System",
+    "title": "Define your systems",
+    "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be colour-coded by the system of the material you've selected.",
+    "addSystem": "Add system",
+    "addNewSystem": "Add new system",
     "nextTakeOff": "Next: Begin Takeoff",
     "selectSystem": "Select or type a system",
     "removeSystem": "Remove this system",
@@ -152,5 +156,30 @@
     "systemNameRequired": "System name is required",
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?"
+<<<<<<< HEAD
+=======
+  },
+  "closeout": {
+    "totalHours": "Total Hours",
+    "header": {
+      "rentalEquipment": "Prelims",
+      "generalExpenses": "Overheads",
+      "subContractors": "Sub-contractors",
+      "finalPricing": "Final Pricing"
+    },
+    "laborTab": {
+      "directLabor": "Direct Labour",
+      "breakdownFactoring": "Breakdown Factoring",
+      "indirectLabor": "Indirect Labour",
+      "factoredHours": "Factored Hours",
+      "totalCost": "Total Cost",
+      "review": "Review"
+    },
+    "footer": {
+      "totalLaborCost": "Total Labour Cost",
+      "totalLaborHours": "Total Labour Hours",
+      "projectTotal": "Estimate Total"
+    }
+>>>>>>> 345d2a8f09388aaf9fe1398a42330def185f6242
   }
 }

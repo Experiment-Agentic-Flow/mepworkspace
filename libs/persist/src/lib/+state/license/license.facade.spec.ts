@@ -149,7 +149,7 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);      
     });
 
-    it('featureSchedule_Items$ should return whether the current user has the TruEst_Schedule_Items feature flag', () => {
+    it('featureScheduleItems$ should return whether the current user has the TruEst_Schedule_Items feature flag', () => {
       const mockStore = TestBed.get(Store);
       spyOn(mockStore, 'select').and.callFake(selector=> {
         if (selector === licenseQuery.featureFlagsAcquired){
@@ -162,7 +162,7 @@ describe('LicenseFacade', () => {
       const facade = TestBed.get(LicenseFacade);
 
       const emits = [];
-      facade.featureSchedule_Items$.subscribe(data => emits.push(data));
+      facade.featureScheduleItems$.subscribe(data => emits.push(data));
 
       expect(emits).toEqual([true]);      
     });
