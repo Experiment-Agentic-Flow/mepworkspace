@@ -5,6 +5,7 @@
 import { Component, OnInit } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import Query from 'devextreme/data/query';
 import { Store, select } from '@ngrx/store';
 
 import {
@@ -18,7 +19,7 @@ import * as util from '@contentselectorworkspacenew/ps/util';
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { debounceTime } from 'rxjs/operators';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 @Component({
   selector: 'app-filters',
@@ -70,7 +71,11 @@ export class FiltersComponent implements OnInit {
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
-        this.manufacturers = data;
+        if (data) {
+          this.manufacturers = Query(data)
+            .sortBy(nameof<Manufacturer>('name'))
+            .toArray();
+        }
       });
 
     this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
