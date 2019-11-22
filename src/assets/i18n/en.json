@@ -42,5 +42,12 @@
   "selectValveToPreview": "Select a valve to preview",
   "selectPumpToPreview": "Select a pump to preview",
   "noValvesFound": "No valves found",
-  "noPumpsFound": "No pumps found"
+  "noPumpsFound": "No pumps found",
+  "nominalVolumeFlowRate": "Nominal volume flow rate",
+  "connectionType": "Connection type",
+  "minimumPressureStage": "Minimum pressure stage",
+  "motorPower": "Motor power",
+  "incomingDiameter": "Incoming diameter",
+  "outgoingDiameter": "Outgoing diameter",
+  "dischargeHeadAtNominalFlowRate": "Discharge head at nominal flow rate"
 }
