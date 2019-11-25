@@ -1,29 +1,33 @@
+import { Customer } from './../../../../meplicense/src/lib/models/customer-model';
 import { Injectable } from '@angular/core';
-import { CanActivate, UrlTree, Router } from '@angular/router';
+import { CanActivate, Router } from '@angular/router';
 import { CustomerFacade } from '@hcworkspace/persist';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
-
 export class RegionSelectionService implements CanActivate {
+  currentCustomer$ = this.customerFacade.selectedCustomer$;
+
   constructor(private customerFacade: CustomerFacade, private router: Router) {
-    this.customerFacade.loadCustomerRegion();
+    this.currentCustomer$.pipe(
+      map((customer: Customer) => {
+        this.customerFacade.loadCustomerRegion(customer.accountId);
+      })
+    );
   }
 
   canActivate(): Observable<boolean> {
-    let isRegionNeeded: boolean = false;
-
     return this.customerFacade.region$.pipe(
       map(region => {
-        if (region) {
+        if (region && region.length > 0) {
           this.router.navigate(['']);
         } else {
-          isRegionNeeded = true;
+          return true;
         }
-        return isRegionNeeded;
+        return false;
       })
     );
   }

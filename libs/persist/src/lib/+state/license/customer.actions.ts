@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { Customer } from './customer.reducer';
+import { CompanySettings } from '../../license/models/companySettings';
 
 export enum CustomerActionTypes {
   LoadCustomer = '[Customer] Load Customer',
@@ -19,7 +20,8 @@ export enum CustomerActionTypes {
   RemoveCustomerClaim = "[Customer] Remove Customer Claim",
   PromptForTrial = "[Customer] PromptForTrial",
   SaveCustomerRegion = '[Customer] Save Customer Region',
-  LoadCustomerRegion = '[Customer] Load Customer Region'
+  LoadCustomerRegion = '[Customer] Load Customer Region',
+  AddCustomerRegion = '[Customer] Add Customer Region',
 }
 
 export class PromptForTrial implements Action {
@@ -62,12 +64,17 @@ export class SaveCustomer implements Action {
 
 export class SaveCustomerRegion implements Action {
   readonly type = CustomerActionTypes.SaveCustomerRegion;
-  constructor(public payload: string) {}
+  constructor(public payload: CompanySettings) {}
+}
+
+export class AddCustomerRegion implements Action {
+  readonly type = CustomerActionTypes.AddCustomerRegion;
+  constructor(public payload: CompanySettings) {}
 }
 
 export class LoadCustomerRegion implements Action {
   readonly type = CustomerActionTypes.LoadCustomerRegion;
-  constructor() {}
+  constructor(public payload: string) {}
 }
 
 export class SaveCustomerError implements Action {
@@ -90,7 +97,7 @@ export class RemoveCustomerClaim implements Action {
 
 export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError 
 | CustomerSelected | CustomerSelectedError | 
-  PromptForTrial | LoadCustomerRegion | 
+  PromptForTrial | LoadCustomerRegion | AddCustomerRegion |
   SaveCustomer | SaveCustomerRegion | SaveCustomerError | CustomerSaved | CustomerSavedError | SelectCurrentCustomer | RemoveCustomerClaim;
 
 export const fromCustomerActions = {
@@ -101,6 +108,7 @@ export const fromCustomerActions = {
   CustomerSelectedError,
   SaveCustomer,
   SaveCustomerRegion,
+  AddCustomerRegion,
   SaveCustomerError,
   CustomerSaved,
   CustomerSavedError,

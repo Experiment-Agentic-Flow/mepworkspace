@@ -14,8 +14,9 @@ import { LoadCustomer, CustomerSelected,
   SaveCustomer, 
   SelectCurrentCustomer,
   CustomerSelectedError,
-  SaveCustomerRegion,
-  LoadCustomerRegion} from './customer.actions';
+  LoadCustomerRegion,
+  AddCustomerRegion} from './customer.actions';
+import { CompanySettings } from '../../license/models/companySettings';
 
   @Injectable({
     providedIn: 'root'
@@ -42,12 +43,12 @@ export class CustomerFacade {
     this.store.dispatch(new SaveCustomer(customer, customerId));
   }
 
-  loadCustomerRegion() {
-    this.store.dispatch(new LoadCustomerRegion());
+  loadCustomerRegion(accountId:string) {
+    this.store.dispatch(new LoadCustomerRegion(accountId));
   }
 
-  saveCustomerRegion(region:string) {
-    this.store.dispatch(new SaveCustomerRegion(region));
+  addCustomerRegion(regionSettings: CompanySettings) {
+    this.store.dispatch(new AddCustomerRegion(regionSettings));
   }
 
   selectCustomer(customer: Customer) {

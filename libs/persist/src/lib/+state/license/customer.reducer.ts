@@ -13,6 +13,13 @@ export interface Customer {
 	uuid: string;
 }
 
+
+export enum Region {
+  US = 'United States',
+  UK = 'United Kingdom',
+  CA = 'Canada'
+}
+
 export interface CustomerState {
   list: Customer[]; // list of Customer; analogous to a sql normalized table 
   selectedId?: string; // which Customer record has been selected
@@ -77,7 +84,7 @@ export function customerReducer(
     case CustomerActionTypes.SaveCustomerRegion: {
       state = {
         ...state,
-        region: action.payload
+        region: action.payload.region
       };
       break;
     }
