@@ -124,7 +124,7 @@ export class WbsItemRowComponent implements OnInit {
       if (this.wbs.isNewParentWbs) {
         this.deleteWbs();
       } else {
-        this.showWbsItemsDeleteConfirmModal();
+        this.checkWbsItemIsInUse();
       }
     }
   }
@@ -452,7 +452,7 @@ export class WbsItemRowComponent implements OnInit {
     }
   }
 
-  wbsItemsDeleteConfirmOk() {
+  checkWbsItemIsInUse() {
     this.deleteLevels = [this.wbs];
     this.getLevelsForDeletion(this.wbs);
     this.costLibraryItemService.checkWbsIsInUse(this.deleteLevels.map(level => level.wbs.id))
@@ -461,12 +461,7 @@ export class WbsItemRowComponent implements OnInit {
           this.showWbsItemsCantDeleteModal();
         }
         else {
-          this.wbsService.delete(this.wbs.wbs.id)
-            .subscribe(result => {
-              this.deleteWbs();
-            }, error => {
-              this.showSnackbar('WbsComponent_DeleteError', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
-            })
+          this.showWbsItemsDeleteConfirmModal();
         }
       }, error => {
         this.showSnackbar('WbsComponent_DeleteError', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
@@ -475,6 +470,15 @@ export class WbsItemRowComponent implements OnInit {
 
   wbsItemsDeleteConfirmCancel() {
 
+  }
+
+  wbsItemsDeleteConfirmOk() {
+    this.wbsService.delete(this.wbs.wbs.id)
+      .subscribe(result => {
+        this.deleteWbs();
+      }, error => {
+        this.showSnackbar('WbsComponent_DeleteError', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+      })
   }
 
   wbsItemRowFocus(event: FocusEvent, focusNeeded: boolean = false) {
