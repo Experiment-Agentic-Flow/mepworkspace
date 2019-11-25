@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 
@@ -25,7 +25,7 @@ export interface ScheduleItem {
   templateUrl: './scheduleitems-list.component.html',
   styleUrls: ['./scheduleitems-list.component.scss']
 })
-export class ScheduleItemsListComponent implements OnInit {
+export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
   translator: any;
   localizationLanguage = "en-US";
 
@@ -47,10 +47,13 @@ export class ScheduleItemsListComponent implements OnInit {
 
     const emptySi: ScheduleItem[] = [];
     this.dataSource$ = new BehaviorSubject(emptySi);
-    this.addNewRow();
   }
 
   ngOnInit() {
+  }
+
+  ngAfterViewInit() {
+    this.addNewRow();
   }
 
   buildLocalizedQuantityTypes() {
@@ -127,20 +130,20 @@ export class ScheduleItemsListComponent implements OnInit {
     }
   }
 
-  addNewRow() {
+  onInitNewRow(e) {
     this.added = true;
-    const newData: ScheduleItem = {
-      id: '',
-      symbol: '',
-      description: '',
-      itemType: '',
-      labor: 0.000,
-      price: 0.00,
-      quantityType: QuantityType.countBased
-    };
-    const si = this.dataSource$.value;
-    si.push(newData);
-    this.dataSource$.next([...si]);
+
+    e.data.id = null;
+    e.data.symbol = '';
+    e.data.description = '';
+    e.data.itemType = '';
+    e.data.labor = 0.000;
+    e.data.price = 0.00;
+    e.data.quantityType = QuantityType.countBased;
+  }
+
+  addNewRow() {
+    this.dataGrid.instance.addRow();
   }
 
   deleteRow(data, event) {
