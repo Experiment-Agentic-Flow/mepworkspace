@@ -2,6 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 import { browser, element, by } from 'protractor';
+import { all } from 'q';
 
 export class AppPage {
   navigateTo() {
@@ -66,5 +67,31 @@ export class AppPage {
 
   getDatagridNodata() {
     return element(by.className('dx-datagrid-nodata'));
+  }
+
+  getPropertiesFromTheFirstElement() {
+    return element(by.id('gridContainer')).all(by.className('dx-row')).all(by.tagName('td'));
+  }
+
+  getElementFromGridContainer() {
+    return element(by.id('gridContainer')).all(by.className('dx-row'));
+  }
+
+  getNoSelectionText() {
+    return element(by.className('no-selection-container')).element(by.className('no-select-text')).getText();
+  }
+
+  getPropertiesFromDetailArea() {
+    return element(by.className('product-details')).element(by.className('row prod-container')).
+    all(by.className('col-sm-12 col-md-6 no-padding-right label-text property-line-height'));
+  }
+
+  getImageTab() {
+    return element(by.className('product-details')).element(by.className('dx-tabpanel-tabs')).getText();
+  }
+
+  getPropertyValuesFromDetailArea() {
+    return element(by.className('product-details')).element(by.className('row prod-container')).
+    all(by.className('col-sm-12 col-md-6 text-overflow property-line-height'));
   }
 }
