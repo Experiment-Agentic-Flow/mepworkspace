@@ -19,7 +19,7 @@
       </dxi-validation-rule>
     </dxi-item>
 
-    <dxi-item itemType="group" caption = "{{ t('whatToCopy')}}">
+    <dxi-item #checkboxGroup itemType="group" caption = "{{ t('whatToCopy')}}">
       <dxi-item itemType="simple" dataField="systems" editorType="dxCheckBox" cssClass="form-row"
         [editorOptions]="{ text: t('systems') }">
         <dxo-label [visible]="false"></dxo-label>
