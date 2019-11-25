@@ -7,6 +7,7 @@
   "total": "Total",
   "quantity": "Quantity",
   "labor": "Labour",
+  "start": "Start",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -22,7 +23,7 @@
     "idUsed": "This is in use. Enter a unique Estimate ID.",
     "whatToCopy": "What to copy",
     "systems": "Systems",
-    "closeoutInfo": "Closeout information",
+    "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
@@ -57,7 +58,8 @@
     "summary": "Summary",
     "closeout": "Tender",
     "backToEstimates": "Back to estimates",
-    "menu": "Menu"
+    "menu": "Menu",
+    "estimateSetup": "Estimate Setup"
   },
   "summary": {
     "hrs": "hrs",
@@ -127,15 +129,16 @@
     "selectSystems": "Next: Select systems",
     "continueWithoutDrawings": "Continue without drawings"
   },
-  "settingsMenu":{
+  "settingsMenu": {
     "picklistManagement": "Picklist Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out"
   },
   "systems": {
-    "title": "Select your system, materials and colours",
-    "description": "Systems are categories of materials, like 'Chilled Water' and 'Domestic Hot Water'. During estimation items will be colour coded by system.",
-    "addSystem": "Add System",
+    "title": "Define your systems",
+    "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be colour-coded by the system of the material you've selected.",
+    "addSystem": "Add system",
+    "addNewSystem": "Add new system",
     "nextTakeOff": "Next: Begin Takeoff",
     "selectSystem": "Select or type a system",
     "removeSystem": "Remove this system",
@@ -153,9 +156,21 @@
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?"
   },
-  "closeout":{
+  "closeout": {
+    "totalHours": "Total Hours",
+    "header": {
+      "rentalEquipment": "Prelims",
+      "generalExpenses": "Overheads",
+      "subContractors": "Sub-contractors",
+      "finalPricing": "Final Pricing"
+    },
     "laborTab": {
       "directLabor": "Direct Labour",
+      "breakdownFactoring": "Breakdown Factoring",
+      "indirectLabor": "Indirect Labour",
+      "factoredHours": "Factored Hours",
+      "totalCost": "Total Cost",
+      "review": "Review",
       "useToAverageCrewRate": "Use this table to enter your average crew rate per man hour plus additional burden and fringe if applicable.",
       "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. Then, enter their cost plus burden and fringe if applicable.  TruEst will calculate your average rate per man hour based on this crew mix.",
       "rateTable": "Rate table",
@@ -176,6 +191,11 @@
       "costMessage": "Cost must be a number between 0.00 and 1,000,000,000.00",
       "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
       "fringeRequired": "Fringe is a required value"
+    },
+    "footer": {
+      "totalLaborCost": "Total Labour Cost",
+      "totalLaborHours": "Total Labour Hours",
+      "projectTotal": "Estimate Total"
     }
   }
 }

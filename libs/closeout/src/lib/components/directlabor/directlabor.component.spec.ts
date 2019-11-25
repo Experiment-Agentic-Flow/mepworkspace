@@ -1,27 +1,29 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DirectlaborComponent } from './directlabor.component';
-import { LaborPayloadModel, CloseoutFacade } from '@hcworkspace/persist';
+import { LaborPayloadModel, CloseoutFacade, LaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
 import {CommonModule} from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import * as _ from 'lodash';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 describe('DirectlaborComponent', () => {
   let component: DirectlaborComponent;
   let fixture: ComponentFixture<DirectlaborComponent>;
   let closeoutFacadeStub: CloseoutFacade;
+  let mockAptrinsic: AptrinsicService;
 
   const dummyPayload: LaborPayloadModel = {
 
     id: 'a',
     estimateId: '',
     rateType: 0,
-    crewItemList: [],
+    crewItemList: [ { id: '', description: '', quantity: 1, cost: 1, burden: 1, fringe: 1, total: 1, delete: false } ],
     indirectLaborCrewItemList: [],
     blended: {cost: 0, fringe: 0, burden: 0, total: 0},
     crewCostPerHour: 0,
@@ -62,6 +64,12 @@ describe('DirectlaborComponent', () => {
     labor$: of(dummyPayload)
   }
 
+
+  mockAptrinsic = <any> {
+    aptrinsicTrack(event, params) {}
+  };
+
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [CommonModule,
@@ -74,14 +82,16 @@ describe('DirectlaborComponent', () => {
       ],
 
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
+        {provide: AptrinsicService, useFactory: () => mockAptrinsic},
+        {provide: TranslocoService, useFactory: () => translocoServiceStub}
       ],
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
+
     fixture = TestBed.createComponent(DirectlaborComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -92,9 +102,12 @@ describe('DirectlaborComponent', () => {
   });
 
   it('should emit with switchLaborRate', () => {
+
+    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake( (e, p) => {});
+    component.laborModel = dummyPayload;
     spyOn(component.saveLabor, 'emit');
 
-    component.switchLaborRate(dummyPayload);
+    component.switchLaborRate( {value: 1} );
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
 
@@ -103,6 +116,40 @@ describe('DirectlaborComponent', () => {
 
     component.onSaveLabor(dummyPayload);
     expect(component.saveLabor.emit).toHaveBeenCalled();
+  });
+
+  it('should show blended filled in as false', () => {
+    const foo: LaborBlendedModel = {
+      cost: 0,
+      burden: 0,
+      fringe: 0,
+      total: 0
+    };
+
+    component.laborModel = <any> { blended: foo};
+    const result = component.isBlendedFilledIn();
+    expect(result).toBe(false);
+  });
+
+  it('should show calculated filled in as false', () => {
+    const foo: LaborCrewItemModel = { id: '', description: '', quantity: 0, cost: 0, burden: 0, fringe: 0, total: 0, delete: false };
+    component.laborModel =  <any> {  crewItemList: [foo] };
+    const result = component.isCalculatedFilledIn();
+    expect(result).toBe(false);
+  });
+
+  it('should show blended filled as true', () => {
+    component.laborModel = dummyPayload;
+    component.laborModel.blended.cost = 10;
+    const result = component.isBlendedFilledIn();
+    expect(result).toBe(true);
+  });
+
+  it('should show calculated filled as true', () => {
+    component.laborModel = dummyPayload;
+    component.laborModel.crewItemList[0] = {id: '', description: '', quantity: 1, cost: 1, burden: 1, fringe: 1, total: 1, delete: false};
+    const result = component.isCalculatedFilledIn();
+    expect(result).toBe(true);
   });
 
   it('should translate the type options', () => {

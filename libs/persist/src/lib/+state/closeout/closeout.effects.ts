@@ -331,8 +331,9 @@ export class CloseoutEffects {
 
   @Effect()
   updateFinalPricing$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateFinalPricingPayloadModel, {
-    run: (action: CreateFinalPricingPayloadModel) => {
+    run: (action: CreateFinalPricingPayloadModel, state: any) => {
       const payload = action.payload;
+      payload.id = !payload.id ? state.closeout.finalPricing.id : payload.id;
       return this.closeoutService.saveFinalPricing(payload).pipe(
         mergeMap(data =>
           [

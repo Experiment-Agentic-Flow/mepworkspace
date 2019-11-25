@@ -1,7 +1,6 @@
 {
     "titles": {
-        "page1Title": "CREATE NEW WORK BREAKDOWN STRUCTURE TABLE",
-        "page2Title": "DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY"
+        "pageTitle": "DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY"
     },
     "colourCodeRgb": {
         "radioButtonSelectedState": "rgb(0, 95, 158)",

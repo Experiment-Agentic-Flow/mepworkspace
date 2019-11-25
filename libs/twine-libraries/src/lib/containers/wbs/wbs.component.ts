@@ -21,6 +21,7 @@ export class WbsComponent implements OnInit {
   isSidePanel: false;
   wbsSettings = new WbsSettingsVM();
   showSettings = false;
+  isWbsInProgress = false;
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
 
@@ -74,6 +75,7 @@ export class WbsComponent implements OnInit {
         this.wbsSettings.wbsHierarchies = this.wbsHierarchies;
         this.wbsSettings.lastModified = item.lastModified;
         this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
+        this.isWbsInProgress = false;
       }
     });
 
@@ -86,18 +88,17 @@ export class WbsComponent implements OnInit {
     });
 
     this.systemWbsesFacade.loadAllSystemWbses();
+    this.isWbsInProgress = true;
   }
 
   get hasWbsError(): boolean {
-    return this.allWbses.any(wbs => (wbs.isNewParentWbs || wbs.wbsHasError));
+    return EditingWbsRow.errorId !== '';
   }
 
   addLevel() {
     if (!this.hasWbsError) {
       this.wbses.forEach(wbs => {
-        if (wbs.isExpanded && wbs.onExpandOrCollapse) {
-          wbs.onExpandOrCollapse(true);
-        }
+       wbs.isExpanded = false;
       })
 
       let wbs = new WbsVM();
@@ -107,14 +108,16 @@ export class WbsComponent implements OnInit {
 
       let wbsRow = EditingWbsRow.fromWbsVM(wbs);
       wbsRow.levelNo = 1;
+      wbsRow.isRowSelected = true;
       this.wbses.push(wbsRow);
       this.allWbses.push(wbsRow);
+      EditingWbsRow.errorId = 'new';
 
       setTimeout(() => {
         if (wbsRow.codeInput) {
           wbsRow.codeInput.input.nativeElement.focus();
         }
-      });
+      }, 0);
     }
   }
 

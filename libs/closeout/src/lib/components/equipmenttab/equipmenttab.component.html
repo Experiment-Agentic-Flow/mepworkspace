@@ -9,7 +9,7 @@
   </div>
 
     <div class="equipment-grid-holder">
-      <dx-data-grid id="gridContainerEquipment" [dataSource]="updatedEquipmentPayload.equipmentList" showRowLines="true"
+      <dx-data-grid id="gridContainerEquipment" [dataSource]="_equipmentPayloadModel.equipmentList" showRowLines="true"
         [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)"
         data-test="dxDataGrid" (onRowUpdating)="onRowUpdating($event)">
 
