@@ -19,6 +19,6 @@ export class FinallaborComponent implements OnInit {
   }
 
   onLaborChanged(e){
-    this.laborChanged.emit(this.laborPricingModel);
+    this.laborChanged.emit(e);
   }
 }
