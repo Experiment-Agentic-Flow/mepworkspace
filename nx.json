@@ -109,6 +109,12 @@
     },
     "symbol-points": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "testing": {
+      "tags": []
+    },
+    "testing-e2e": {
+      "tags": []
     }
   }
 }

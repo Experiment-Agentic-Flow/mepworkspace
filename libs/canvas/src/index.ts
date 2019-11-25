@@ -6,6 +6,7 @@ export * from './lib/services/tools.service';
 export * from './lib/models/canvasCommand';
 export * from './lib/models/canvasHelpMessage';
 export * from './lib/interfaces/canvasObjects';
+export * from './lib/interfaces/IMEPCanvas';
 export * from './lib/components/auto-count/auto-count.component';
 export * from './lib/components/canvas/canvas.component';
 export * from './lib/components/context-menu/context-menu.component';
