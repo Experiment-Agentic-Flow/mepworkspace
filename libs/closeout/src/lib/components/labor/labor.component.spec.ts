@@ -8,6 +8,8 @@ import { of, Observable } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -58,7 +60,7 @@ describe('LaborComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [ LaborComponent,
         DirectLaborMockComponent,
         IndirectLaborMockComponent,

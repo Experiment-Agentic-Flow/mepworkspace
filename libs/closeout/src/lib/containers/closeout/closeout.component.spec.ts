@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { Directive, Input, Component } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import * as helper from '@angular/common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -84,6 +85,17 @@ describe('CloseoutComponent', () => {
     }
   }
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    getActiveLang() {},
+    langChanges$: of()
+  }
+
   beforeEach(async(() => {
     const activatedRoute: ActivatedRoute = <any>{};
 
@@ -104,6 +116,7 @@ describe('CloseoutComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useFactory: () => router },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     })
       .compileComponents();
@@ -177,42 +190,51 @@ describe('CloseoutComponent', () => {
 
   it('should update footer nav for mep-crewrate', () => {
     const callingComponentMock = 'mep-crewrate';
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
    // const spynavToLaborLanding = spyOn(component, 'navToLaborLanding');
     component.navToLaborLanding = false;
+    const translationSpy = spyOn(translocoService, 'translate');
 
     component.onUpdateFooterNav(callingComponentMock);
     component.callingComponetRef = callingComponentMock;
     //expect(component.navToLaborLanding).toBeTruthy();
     expect(component.navToLaborLanding).toBeTruthy();
+    expect(translationSpy).toHaveBeenCalledTimes(1);
    // expect(saveSpy).toHaveBeenCalled();
    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });
 
   it('should update footer nav for mep-indirectlabor', () => {
-    const callingComponentMock = 'mep-indirectlabor'
+    const callingComponentMock = 'mep-indirectlabor';
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
    // const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
     component.navToLaborLanding = false;
+    const translationSpy = spyOn(translocoService, 'translate');
 
     component.onUpdateFooterNav(callingComponentMock);
     component.callingComponetRef = callingComponentMock;
     //expect(component.navToLaborLanding).toBeTruthy();
     expect(component.navToLaborLanding).toBeTruthy();
+    expect(translationSpy).toHaveBeenCalledTimes(1);
    // expect(saveSpy).toHaveBeenCalled();
    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });
 
   it('should update footer nav for mep-breakmaster', () => {
-    const callingComponentMock = 'mep-breakmaster'
+    const callingComponentMock = 'mep-breakmaster';
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
   //  const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
     component.navToLaborLanding = false;
+    const translationSpy = spyOn(translocoService, 'translate');
 
     component.onUpdateFooterNav(callingComponentMock);
     component.callingComponetRef = callingComponentMock;
     //expect(component.navToLaborLanding).toBeTruthy();
     expect(component.navToLaborLanding).toBeTruthy();
+    expect(translationSpy).toHaveBeenCalledTimes(1);
    // expect(saveSpy).toHaveBeenCalled();
    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });

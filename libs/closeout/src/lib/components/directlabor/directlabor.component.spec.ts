@@ -9,6 +9,7 @@ import {CommonModule} from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import * as _ from 'lodash';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 describe('DirectlaborComponent', () => {
   let component: DirectlaborComponent;
@@ -36,6 +37,17 @@ describe('DirectlaborComponent', () => {
     breakdownStarted: false
   }
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    getActiveLang() {},
+    langChanges$: of()
+  }
+
   @Component({ template: '', selector: 'mep-blendedrate' })
   class BlendedRateMockComponent {
     @Input() currencySymbol$;;
@@ -54,14 +66,16 @@ describe('DirectlaborComponent', () => {
     TestBed.configureTestingModule({
       imports: [CommonModule,
         FormsModule,
-      NgSelectModule],
+        NgSelectModule,
+        TranslocoTestingModule],
       declarations: [ DirectlaborComponent,
         BlendedRateMockComponent,
         CrewRateMockComponent
       ],
 
       providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ],
     })
     .compileComponents();
@@ -90,4 +104,16 @@ describe('DirectlaborComponent', () => {
     component.onSaveLabor(dummyPayload);
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
+
+  it('should translate the type options', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    fixture = TestBed.createComponent(DirectlaborComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(translationSpy).toHaveBeenCalledTimes(2);
+  });
+
 });

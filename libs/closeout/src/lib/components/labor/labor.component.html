@@ -129,22 +129,24 @@
 </div>
 
 <!-- <div class="row" *ngIf="showDirectLaborTotal"> -->
-<div class="closeout-footer" *ngIf="crewRateVisible">
+<div *transloco="let t; read:'closeout.laborTab'">
+  <div class="closeout-footer" *ngIf="crewRateVisible">
 
-  <div class="closeout-footer-hours">
-    <div class="closeout-footer-title">Average rate per man hour</div>
-    <div class="closeout-footer-value"> {{(laborAsync | async)?.crewCostPerHour | currency: (currencySymbol$ | async)}}
+    <div class="closeout-footer-hours">
+      <div class="closeout-footer-title">{{t('averageRate')}}</div>
+      <div class="closeout-footer-value">  {{currencySymbol$ | async}}{{(laborAsync | async)?.crewCostPerHour |  translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
+      </div>
     </div>
-  </div>
-  <div class="closeout-footer-labor">
-    <div class="closeout-footer-title">Total Hours</div>
-    <div class="closeout-footer-value"> {{(laborAsync | async)?.directLaborTotalHours |  number:'1.3-3'}}</div>
-  </div>
-  <div class="closeout-footer-labor">
-    <div class="closeout-footer-title">Total Labor Cost</div>
-    <div class="closeout-footer-value"> {{ ( laborAsync | async )?.directLaborCostTotal |  currency: (currencySymbol$ | async) }} </div>
-  </div>
+    <div class="closeout-footer-labor">
+      <div class="closeout-footer-title">{{t('totalHours')}}</div>
+      <div class="closeout-footer-value"> {{(laborAsync | async)?.directLaborTotalHours |   translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</div>
+    </div>
+    <div class="closeout-footer-labor">
+      <div class="closeout-footer-title">{{t('totalLaborCost')}}</div>
+      <div class="closeout-footer-value"> {{currencySymbol$ | async}}{{ ( laborAsync | async )?.directLaborCostTotal | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }} </div>
+    </div>
 
+  </div>
 </div>
 
 <div class="closeout-footer" *ngIf="directLaborMenuVisible && indirectLaborMenuVisible && breakdownLaborMenuVisible">

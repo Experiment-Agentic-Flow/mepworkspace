@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-closeout',
@@ -38,7 +39,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   updatedGeneralExpensePayload: GeneralExpensePayloadModel;
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
 
-  constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute,private estimatesFacade: EstimatesFacade ) { }
+  constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute,private estimatesFacade: EstimatesFacade, private translocoService: TranslocoService ) { }
 
   ngOnInit() {
     this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
@@ -102,7 +103,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       case 'mep-crewrate':
         {
           this.navToLaborLanding = true;
-          this.nextButtonText = 'Labor';
+          this.nextButtonText = this.translocoService.translate('labor');
           this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;
@@ -114,7 +115,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       case 'mep-indirectlabor':
         {
           this.navToLaborLanding = true;
-          this.nextButtonText = 'Labor';
+          this.nextButtonText = this.translocoService.translate('labor');
           this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;
@@ -126,7 +127,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       case 'mep-breakmaster':
         {
           this.navToLaborLanding = true;
-          this.nextButtonText = 'Labor';
+          this.nextButtonText = this.translocoService.translate('labor');
           this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;
