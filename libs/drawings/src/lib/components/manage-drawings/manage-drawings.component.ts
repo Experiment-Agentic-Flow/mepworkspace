@@ -69,6 +69,8 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     else if(name === '') {
       e.isValid = false;
     }
+
+    this.isValid = e.isValid;
   }
 
   ngOnInit(): void {
@@ -118,18 +120,12 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   async save() {
-    this.isValid = true;
 
-    // Commit the current cell edit
-    this.dataGrid.instance.saveEditData().then(async () => {
-      if (this.isValid) {
-        // Before saving, perform extra check that the deleted drawings aren't used
-        if (!await this.anyDeletedDrawingsInUse()) {
-          this.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => {
-            this.onSave.emit(this.localPhysicalDrawings$.value);
-            this.onClose.emit();
-          });
-        }
+    // Try to commit the current cell edit before saving
+    return this.dataGrid.instance.saveEditData().then(async() => {
+      if (this.isValid && !(await this.anyDeletedDrawingsInUse())) {
+          this.onSave.emit(this.localPhysicalDrawings$.value);
+          this.onClose.emit();
       }
     });
   }
