@@ -5,7 +5,6 @@ import { SettingsService } from './services/settings.service';
 import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { MEPCanvasProvider } from '../../../canvas/src/lib/interfaces/IMEPCanvas';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -14,13 +13,12 @@ import { DrawingsModule } from '@hcworkspace/drawings';
 import { Route, RouterModule } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
-import { CanvasModule } from '@hcworkspace/canvas';
+import { CanvasModule, MEPCanvasProvider } from '@hcworkspace/canvas';
 import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}
-  //{path: 'detached-ticksheet', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard]}
 ];
 
 
@@ -50,19 +48,6 @@ export const takeoffRoutes: Route[] = [
   declarations: [
     TakeoffComponent,
     DetachedTicksheetComponent
-    // CanvasComponent,
-    // ToolbarComponent,
-    // ContextMenuComponent,
-    // EditObjectComponent,
-    // SelectedObjectBarComponent,
-    // AutoCountComponent,
-    // EditStyleComponent,
-    // EditTextComponent,
-    // EditTakeoffComponent,
-    // HoverPanelComponent,
-    // FilterTakeoffComponent,
-    // NotificationPanelComponent,
-    // SvgObjectsComponent
   ],
   providers: [SettingsService, MEPCanvasProvider]
 })

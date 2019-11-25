@@ -1,14 +1,14 @@
 import { Component, OnInit } from '@angular/core';
-import { CanvasCommand, CANVAS_CALLBACK, CanvasCommandRequest, COMMAND, ToolsService } from '@hcworkspace/canvas';
+import { CanvasCommand, CANVAS_CALLBACK, CanvasCommandRequest, COMMAND, ToolsService, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
 
 @Component({
-  selector: 'hcworkspace-symbol-points',
+  selector: 'mep-symbol-points',
   templateUrl: './symbol-points.component.html',
   styleUrls: ['./symbol-points.component.scss']
 })
 export class SymbolPointsComponent implements OnInit {
-
   activeCommand: CanvasCommand = null;
+  tools: Array<CanvasCommand> = null;
   activeUserSettings = null;
   appSettings = null;
   activeAnnotations = null;
@@ -26,120 +26,204 @@ export class SymbolPointsComponent implements OnInit {
   loading = false;
   activeRun: any;
 
-  constructor(private toolsService: ToolsService) { }
+  constructor(private toolsService: ToolsService) {}
 
   ngOnInit() {
+    //default app settings
+    this.appSettings = {
+      drawingId: '',
+      drawingName: '',
+      jobId: '',
+      jobName: '',
+      activeUser: '',
+      detached: false,
+      activeIndustry: '',
+      activeLayer: '',
+      drawingPosition: {
+        rotate: 0,
+        scale: 1,
+        x: 0,
+        y: 0,
+        xr: 0,
+        yr: 0,
+        width: 1680,
+        height: 1000,
+        loaded: true
+      }
+    }
+
+    this.activeUserSettings = this.getDefaultUserSettings('userId');
+
+
+  }
+//TODO MOVE DEFAULTS TO THE CANVAS
+  getDefaultKeybindings() {
+    const bindings = {};
+    bindings[KEY_BINDING_ACTION.pan] = 'p';
+    bindings[KEY_BINDING_ACTION.select] = 's';
+    bindings[KEY_BINDING_ACTION.count] = 'c';
+    bindings[KEY_BINDING_ACTION.length] = 'l';
+    bindings[KEY_BINDING_ACTION.polygon] = 'a';
+    bindings[KEY_BINDING_ACTION.search] = 'f';
+    bindings[KEY_BINDING_ACTION.disconnect] = 'g';
+    bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
+    bindings[KEY_BINDING_ACTION.adder] = 'Space';
+    bindings[KEY_BINDING_ACTION.polar] = 'Control';
+    return bindings;
   }
 
-    // canvas component Output() event handlers
-    onDataChanged(event: any) {
-      if (event && event.action !== null) {
+  getDefaultUserSettings(userId) {
+    const userSettings = {
+      userId: userId,
+      activeIndustry: 0,
+      activeJobid: '',
+      activeDrawingid: '',
+      activeLayerId: '',
+      activeStyleId: '',
+      drawingPosition: '',
+      shadowsEnabled: false,
+      adderValue: 0,
+      showOnDrawing: true,
+      keybindings: this.getDefaultKeybindings(),
+      snapAngles: this.getSnapAngles(45)
+    };
 
-        switch (event.action) {
-          case 'save':
+    return userSettings;
+  }
 
-            break;
-          case 'delete':
-
-            break;
-          default:
-            console.log('Invalid data action');
-        }
-      }
+  getSnapAngles(interval) {
+    const snapAngles = [];
+    for (let i = 0; i <= 360; i += interval) {
+      snapAngles.push(i);
     }
 
-    onInputRequired(event: any) { }
+    return snapAngles;
+  }
 
-    onNotifyUser(event: any) {
-      if (!event) return;
-
-      switch (event.name) {
-        case CANVAS_CALLBACK.openContextMenuCallBack:
-          this.openContextMenu(event.data);
+  // canvas component Output() event handlers
+  onDataChanged(event: any) {
+    if (event && event.action !== null) {
+      switch (event.action) {
+        case 'save':
           break;
-        case CANVAS_CALLBACK.closeContextMenuCallBack:
-          this.closeContextMenu();
-          break;
-        case CANVAS_CALLBACK.toolChangedCallBack:
-          this.handleToolChanged(event);
-          break;
-        case CANVAS_CALLBACK.cancelRunCallBack:
-          //notify('Run cancelled', 'info', 2000);
-          break;
-        case CANVAS_CALLBACK.startLoadScreenCallBack:
-          this.loading = true;
-          console.log('loading started');
-          break;
-        case CANVAS_CALLBACK.completeLoadScreenCallBack:
-          this.loading = false;
-          console.log('loading ended');
-          break;
-        case CANVAS_CALLBACK.getCurrentRunCallBack:
-          this.activeRun = event.data.currentRun;
+        case 'delete':
           break;
         default:
-          console.log('No handler for canvas notify callback: ' + event.name);
-          break;
+          console.log('Invalid data action');
       }
     }
+  }
 
-    handleToolChanged(event) {
-      //placeholder
+  onInputRequired(event: any) {}
+
+  onNotifyUser(event: any) {
+    if (!event) return;
+
+    switch (event.name) {
+      case CANVAS_CALLBACK.openContextMenuCallBack:
+        this.openContextMenu(event.data);
+        break;
+      case CANVAS_CALLBACK.closeContextMenuCallBack:
+        this.closeContextMenu();
+        break;
+      case CANVAS_CALLBACK.toolChangedCallBack:
+        this.handleToolChanged(event);
+        break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+        //notify('Run cancelled', 'info', 2000);
+        break;
+      case CANVAS_CALLBACK.startLoadScreenCallBack:
+        this.loading = true;
+        console.log('loading started');
+        break;
+      case CANVAS_CALLBACK.completeLoadScreenCallBack:
+        this.loading = false;
+        console.log('loading ended');
+        break;
+      case CANVAS_CALLBACK.getCurrentRunCallBack:
+        this.activeRun = event.data.currentRun;
+        break;
+      default:
+        console.log('No handler for canvas notify callback: ' + event.name);
+        break;
+    }
+  }
+
+  handleToolChanged(event) {
+    //placeholder
+  }
+
+  openContextMenu(event) {
+    this.contextInfo = event.contextInfo;
+    this.contextPosition.left = event.contextInfo.clickPoint.x + 'px';
+    this.contextPosition.top = event.contextInfo.clickPoint.y + 'px';
+    this.displayContext = true;
+  }
+
+  closeContextMenu() {
+    this.displayContext = false;
+  }
+
+  startDraw() {
+    let commandRequest: CanvasCommandRequest = {
+      command: COMMAND.startRun,
+      commandArgs: {
+        systemColor: '#000000',
+        takeoffId: 'NA',
+        id: 'NA',
+        type: 'connectedLine'
+      },
+      message: 'Draw SVG Icon'
+    }
+    this.processCommandRequest(commandRequest);
+  }
+
+  endDraw() {
+    let commandRequest: CanvasCommandRequest = {
+      command: COMMAND.endRun,
+      commandArgs: null,
+      message: 'End Draw SVG Icon'
+    }
+    this.processCommandRequest(commandRequest);
+  }
+
+  onContextMenuEvent(request: CanvasCommandRequest) {
+    this.processCommandRequest(request);
+  }
+
+  processCommandRequest(request: CanvasCommandRequest) {
+    let command = null;
+
+    switch (request.command) {
+      case COMMAND.startRun:
+        command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
+
+        break;
+      case COMMAND.endRun:
+        command = this.toolsService.buildEndTakeoffCommand();
+
+        break;
+      case COMMAND.cancelRun:
+        command = this.toolsService.buildCancelTakeoffCommand();
+
+        break;
+      case COMMAND.deleteByTakeoffId:
+        command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+        break;
+      default:
+        console.log('No handler for ticksheet canvas event' + request.command);
+        break;
     }
 
+    if (command) this.setActiveCommand(command, request.message);
+  }
 
-    openContextMenu(event) {
-      this.contextInfo = event.contextInfo;
-      this.contextPosition.left = event.contextInfo.clickPoint.x + 'px';
-      this.contextPosition.top = event.contextInfo.clickPoint.y + 'px';
-      this.displayContext = true;
+  setActiveCommand(command: CanvasCommand, message) {
+    if (!command) {
+      return;
     }
+    if (message) command.instructions = message;
 
-    closeContextMenu() {
-      this.displayContext = false;
-    }
-
-    onContextMenuEvent(request: CanvasCommandRequest) {
-      this.processCommandRequest(request);
-    }
-
-    processCommandRequest(request: CanvasCommandRequest) {
-      let command = null;
-
-      switch (request.command) {
-        case COMMAND.startRun:
-          command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
-
-          break;
-        case COMMAND.endRun:
-          command = this.toolsService.buildEndTakeoffCommand();
-
-          break;
-        case COMMAND.cancelRun:
-          command = this.toolsService.buildCancelTakeoffCommand();
-
-          break;
-        case COMMAND.deleteByTakeoffId:
-          command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
-          break;
-        default:
-          console.log('No handler for ticksheet canvas event' + request.command);
-          break;
-      }
-
-      if (command)
-        this.setActiveCommand(command, request.message);
-
-    }
-
-    setActiveCommand(command: CanvasCommand, message) {
-
-      if(!command){
-        return;
-      }
-      if (message) command.instructions = message;
-
-      this.activeCommand = command;
-
-    }
+    this.activeCommand = command;
+  }
 }
