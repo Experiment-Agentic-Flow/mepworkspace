@@ -20,9 +20,16 @@
 
     <div *dxTemplate="let tab of 'item'">
       <div class="row prod-container">
-        <div *ngIf="entity" class="container-width">
+        <div class="container-width">
           <div class="row border-b-1 no-margin">
-            <div class="col-12">
+            <div *ngIf="!entity" class="no-selection-container">
+              <span class="no-select-text">{{
+                (isPumpSelector
+                  ? 'selectPumpToPreview'
+                  : 'selectValveToPreview') | translate
+              }}</span>
+            </div>
+            <div *ngIf="entity" class="col-12">
               <div
                 class="tab-content div-img-wrap"
                 id="myTabContent"
@@ -59,7 +66,7 @@
               </div>
             </div>
           </div>
-          <div class="row no-margin properties-div">
+          <div *ngIf="entity" class="row no-margin properties-div">
             <div class="col-12 ">
               <div class="row">
                 <div
@@ -156,7 +163,7 @@
                         : 'normal'
                   }"
                 >
-                  {{ entity.diameter1 | productproperty: ' mm' | translate }}
+                  {{ entity.diameter1Description }}
                 </div>
               </div>
               <div *ngIf="isPumpSelector" class="row">
@@ -169,7 +176,7 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                 >
-                  {{ entity.diameter2 | productproperty: ' mm' | translate }}
+                  {{ entity.diameter2Dscription }}
                 </div>
               </div>
               <div class="row">
@@ -412,12 +419,6 @@
               </div>
             </div>
           </div>
-        </div>
-        <div *ngIf="!entity" class="no-selection-container">
-          <span class="no-select-text">{{
-            (isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
-              | translate
-          }}</span>
         </div>
       </div>
     </div>
