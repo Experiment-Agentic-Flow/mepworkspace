@@ -212,8 +212,8 @@ export class UnitRowContainerComponent implements OnInit {
       }
 
       let utf = new UnitOfMeasureToFrom();
-      utf.fromFactor = +unit.sourceValueLogic.value;
-      utf.toFactor = +unit.targetValueLogic.value;
+      utf.fromFactor = unit.sourceValueLogic.floatingPointValue;
+      utf.toFactor = unit.targetValueLogic.floatingPointValue;
       utf.toCode = this.allUnits.find(u => u.unit.id == unit.targetUnitID).unit.unit;
       let definition = utf.toDefinition();
 
