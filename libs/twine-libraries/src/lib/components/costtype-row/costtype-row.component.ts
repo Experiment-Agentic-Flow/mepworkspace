@@ -270,7 +270,7 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
       this.costTypeService.getExisitingCostTypeData(name, this.costType.id).subscribe(result => {
         if (result) {
           this.costTypesFacade.restoreCostType(result);
-          this.costTypesFacade.deleteCostType(this.costType.id);
+          this.costTypesFacade.hardDeleteCostType(this.costType.id);
           this.costTypesFacade.loadAllCostTypes();
           this.costType.isInEditState = false;
         } else {
