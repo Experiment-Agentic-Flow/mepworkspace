@@ -272,10 +272,10 @@ export class FiltersComponent implements OnInit {
         element.type = 'DN';
         element.value = element.value.replace(/[^0-9](?=[0-9])/g, '$& ');
       } else if (element.value && element.value.includes('\'\'')) {
-        element.type = 'Inches';
+        element.type = 'Inch';
         element.value = element.value.replace('\'\'', ' in');
       } else {
-        element.type = 'Milimeters';
+        element.type = 'Milimeter';
         element.value += ' mm';
       }
     });
