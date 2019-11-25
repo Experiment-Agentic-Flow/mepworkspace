@@ -5,13 +5,14 @@
 import * as util from '@contentselectorworkspacenew/ps/util';
 import { Product } from '@contentselectorworkspacenew/ps/util';
 import Query from 'devextreme/data/query';
-import { nameof } from 'ts-simple-nameof';
 import {
   DataAccessMsdsService,
   Manufacturer,
   EType
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { ControlType } from 'libs/ps/util/src/lib/models/controlType';
+
+import { ControlType } from '@contentselectorworkspacenew/ps/util';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 export class ProductListHelper {
   private static readonly stringEmpty = '';
@@ -125,20 +126,26 @@ export class ProductListHelper {
             util.readExternalLength2,
             EType.Number
           ),
-        nominalVolumeFlowRate:
-          dataService.getJsonProperty(
-            element, util.readNominalVolumeFlowRate, EType.Number),
-        connectionType:
-          dataService.getJsonProperty(
-            element, util.readConnectionType, EType.Number),
-        motorPower:
-          dataService.getJsonProperty(
-            element, util.readMotorPower, EType.Number
-          ),
-        dischargeHead:
-          dataService.getJsonProperty(
-            element, util.readDischargeHead, EType.Number
-          )
+        nominalVolumeFlowRate: dataService.getJsonProperty(
+          element,
+          util.readNominalVolumeFlowRate,
+          EType.Number
+        ),
+        connectionType: dataService.getJsonProperty(
+          element,
+          util.readConnectionType,
+          EType.Number
+        ),
+        motorPower: dataService.getJsonProperty(
+          element,
+          util.readMotorPower,
+          EType.Number
+        ),
+        dischargeHead: dataService.getJsonProperty(
+          element,
+          util.readDischargeHead,
+          EType.Number
+        )
       };
 
       entities.push(entity);
@@ -148,12 +155,12 @@ export class ProductListHelper {
   }
 
   /**
-   * Sort entities by manufacturer and category
+   * Sort entities by manufacturerName and specification
    */
   private static sortEntities(entities: Array<Product>) {
     return Query(entities)
-      .sortBy(nameof<Product>(p => p.manufacturerName))
-      .thenBy(nameof<Product>(p => p.category))
+      .sortBy(nameof<Product>('manufacturerName'))
+      .thenBy(nameof<Product>('specification'))
       .toArray();
   }
 }
