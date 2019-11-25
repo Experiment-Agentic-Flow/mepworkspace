@@ -33,6 +33,7 @@ export const environment = {
     //estimateURI : "http://localhost:49791/estimates",
     //takeoffURI : "http://localhost:49792/takeoffs",
     //luckinsURI : "http://localhost:49792",
+    //companySettingsURI: "http://localhost:49793",
     //summaryURI : "http://localhost:44074/summaries/summary",
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
@@ -46,5 +47,6 @@ export const environment = {
 
     luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
-    ipServiceURI: "https://api.ipify.org?format=json"
+    ipServiceURI: "https://api.ipify.org?format=json",
+    companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings"
 };

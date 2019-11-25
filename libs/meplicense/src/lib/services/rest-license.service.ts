@@ -8,7 +8,6 @@ import { MepLicenseConfig } from '../config/MepLicenseConfig';
 import { Customer } from './../models/customer-model'
 import { License } from './../models/license-model'
 import { TrimbleLicense} from './../models/trimbleLicense-model'
-import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -62,11 +61,6 @@ export class RestLicenseService {
     return this.httpClient.post<any>(this.env.authenticationURIv2 + '/authentication/customer/' + customerId + '?sku=' + sku, null).pipe(
       //catchError(this.handleError('addCustomerClaim', null))
     );
-  }
-
-  getCustomerRegion(): Observable<string> {   
-    //todo: move this method in the new CompanySettings service  
-    return of("United States");
   }
 
   checkoutLicense(sku: string): Observable<TrimbleLicense> {

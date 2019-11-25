@@ -14,11 +14,13 @@ import {
   SelectCurrentCustomer,
   SaveCustomerRegion,
   LoadCustomerRegion,
+  AddCustomerRegion,
 
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
-
+import { CompanySettingsService } from '../../license/services/company-settings.service';
+import { CompanySettings } from '../../license/models/companySettings';
 
 @Injectable()
 export class CustomerEffects {
@@ -56,13 +58,26 @@ export class CustomerEffects {
   );
 
   @Effect()
-  loadRegion$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomerRegion, {
+  loadCompanySettings$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomerRegion, {
     run: (action: LoadCustomerRegion, state: CustomerState) => {
-      return this.restlicenseService.getCustomerRegion().pipe(map(region => {
-        return new SaveCustomerRegion(region);
-      }));
+        return this.companySettingsService.getCompanySettings(action.payload).pipe(map((settings : CompanySettings) => {
+          return new SaveCustomerRegion(settings);
+        }));
     },
     onError: (action: LoadCustomerRegion, error) => {
+      console.error('Error', error);
+      return new CustomerLoadError(error);
+    }
+  });
+
+  @Effect()
+  saveCompanySettings$ = this.dataPersistence.fetch(CustomerActionTypes.AddCustomerRegion, {
+    run: (action: AddCustomerRegion, state: CustomerState) => {
+        return this.companySettingsService.addCompanySettings(action.payload).pipe(map((settings : CompanySettings) => {
+          return new SaveCustomerRegion(settings);
+        }));
+    },
+    onError: (action: AddCustomerRegion, error) => {
       console.error('Error', error);
       return new CustomerLoadError(error);
     }
@@ -71,6 +86,7 @@ export class CustomerEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<CustomerState>,
-    private restlicenseService: RestLicenseService
+    private restlicenseService: RestLicenseService,
+    private companySettingsService: CompanySettingsService
   ) { }
 }

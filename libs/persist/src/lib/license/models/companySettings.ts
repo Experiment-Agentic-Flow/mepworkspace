@@ -1,4 +1,4 @@
-export class RegionViewModel {
+export class CompanySettings {
   region: string;
   tenant: string;
   luckinsIdentifier: string;
