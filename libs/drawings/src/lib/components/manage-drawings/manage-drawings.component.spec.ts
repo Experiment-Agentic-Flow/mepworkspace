@@ -157,9 +157,9 @@ describe('ManageDrawingComponent', () => {
     expect(cancelSpy).toHaveBeenCalled();
   });
 
-  describe('Row Validation', ()=> {
+  describe('Validation', ()=> {
 
-    it('should pass row validation when editing a row that remains unique', async () => {
+    it('should pass when editing a row that remains unique', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
       stateService.physicalDrawings$ = of([
@@ -188,12 +188,12 @@ describe('ManageDrawingComponent', () => {
       expect(eventData.isValid).toEqual(true);
     });
   
-    it('should fail row validation when editing a row that is no longer unique after editing the name including whitespaces', async () => {
+    it('should fail when modifying the name to one that already exists and the codes are the same, including whitespaces', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
       stateService.physicalDrawings$ = of([
-        { id: 'id-1', name: 'name-1', code: 'code' },
-        { id: 'id-2', name: 'name-2', code: 'code' },
+        { id: 'id-1', name: 'drawing-1', code: 'code' },
+        { id: 'id-2', name: 'drawing-2', code: 'code' },
       ]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
@@ -205,8 +205,8 @@ describe('ManageDrawingComponent', () => {
       const eventData = {
         isValid: true,
         key: 'id-2',
-        newData: { name: ' name-1 ' },
-        oldData: { name: 'name-1', code: 'code' },
+        newData: { name: ' drawing-1 ' },
+        oldData: { name: 'drawing-2', code: 'code' },
       }
   
       // Act
@@ -216,35 +216,7 @@ describe('ManageDrawingComponent', () => {
       expect(eventData.isValid).toEqual(false);
     });
 
-    it('should fail row validation when editing a row that is no longer unique after editing the code including whitespaces', async () => {
-      // Arrange
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.physicalDrawings$ = of([
-        { id: 'id-1', name: 'name-X', code: 'code-1' },
-        { id: 'id-2', name: 'name-X', code: 'code-2' },
-      ]);
-      stateService.selectedEstimateId$ = of('estimate-id');
-      stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
-      const fixture = TestBed.createComponent(ManageDrawingsComponent);
-      const subject = fixture.componentInstance;
-
-      const eventData = {
-        isValid: true,
-        key: 'id-2',
-        newData: { code: ' code-1 ' },
-        oldData: { name: 'name-X', code: 'code-1' },
-      }
-  
-      // Act
-      subject.onRowValidating(eventData);
-  
-      // Assert
-      expect(eventData.isValid).toEqual(false);
-    });
-
-    it('should fail row validation when the name is empty', async () => {
+    it('should fail when the name is empty', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
       stateService.physicalDrawings$ = of([{ id: 'id-1', name: 'name-X', code: 'code-1' },]);
@@ -268,7 +240,7 @@ describe('ManageDrawingComponent', () => {
       expect(eventData.isValid).toEqual(false);
     });
 
-    it('should fail row validation when the name is only whitespace', async () => {
+    it('should fail when the name is only whitespace', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
       stateService.physicalDrawings$ = of([{ id: 'id-1', name: 'name-X', code: 'code-1' },]);
@@ -291,6 +263,62 @@ describe('ManageDrawingComponent', () => {
       // Assert
       expect(eventData.isValid).toEqual(false);
     });
+
+    it('should fail when modifying the code to one that already exists and the names are the same, including whitespaces', () => {
+      // Arrange
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.physicalDrawings$ = of([
+        { id: 'id-1', name: 'drawing-X', code: 'code' },
+        { id: 'id-2', name: 'drawing-X', code: '' },
+      ]);
+      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimateLoaded$ = of(false);
+      stateService.loadEstimate = ()=>{}
+  
+      const fixture = TestBed.createComponent(ManageDrawingsComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        isValid: true,
+        key: 'id-2',
+        newData: { code: ' code ' },
+        oldData: { name: 'drawing-X', code: '' },
+      }
+  
+      // Act
+      subject.onRowValidating(eventData);
+  
+      // Assert
+      expect(eventData.isValid).toEqual(false);
+    });
+
+    it('should fail when blanking the code and blank codes already exists where the names are the same, including whitespaces', () => {
+      // Arrange
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.physicalDrawings$ = of([
+        { id: 'id-1', name: 'drawing-X', code: '' },
+        { id: 'id-2', name: 'drawing-X', code: '1' },
+      ]);
+      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimateLoaded$ = of(false);
+      stateService.loadEstimate = ()=>{}
+  
+      const fixture = TestBed.createComponent(ManageDrawingsComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        isValid: true,
+        key: 'id-2',
+        newData: { code: ' ' },
+        oldData: { name: 'drawing-X', code: '1' },
+      }
+  
+      // Act
+      subject.onRowValidating(eventData);
+  
+      // Assert
+      expect(eventData.isValid).toEqual(false);
+    });    
   });
   
   it('should trim white space from front and end of name value on row updating', () => {
