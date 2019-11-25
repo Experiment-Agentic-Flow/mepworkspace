@@ -3,6 +3,7 @@
     <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid [dataSource]="dataSource$ | async"
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" keyExpr="id"
       [columnMinWidth]="40"
+      (onInitNewRow)="onInitNewRow($event)"
       (onContentReady)="onContentReady($event)"
       (onEditorPreparing)="onEditorPreparing($event)"
       (onRowValidating)="onRowValidating($event)"
