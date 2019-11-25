@@ -2,9 +2,9 @@
   <mep-breakmaster></mep-breakmaster>
 </div>
 
-<div class="row">
+<div class="row" *transloco="let t; read: 'closeout'">
   <div class="col py-2"></div>
-  <div class="col-6 py-2 content-sizing-limit">
+  <div class="col-6 py-2 content-sizing-limit" *transloco="let ts">
 
     <div *ngIf="directLaborMenuVisible">
       <div class="row my-2">
@@ -14,22 +14,22 @@
               [ngClass]=" (laborAsync | async)?.directStarted ? 'labor-section-complete' : 'labor-section-incomplete' ">
               <div class="row">
                 <div class="col-6">
-                  <h4>Direct Labor</h4>
+                  <h4>{{ t('laborTab.directLabor') }}</h4>
                   <!-- <small>Covers factors related to costs for different systems.</small> -->
                 </div>
                 <div class="col-2">
-                  <h5>Total Hours</h5>
-                  <strong>{{(laborAsync | async)?.directLaborTotalHours | number:'1.3-3'}}</strong>
+                  <h5>{{ t('totalHours') }}</h5>
+                  <strong>{{(laborAsync | async)?.directLaborTotalHours | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</strong>
                 </div>
                 <div class="col-2">
-                  <h5>Total Cost</h5>
-                  <strong>{{(laborAsync | async)?.directLaborCostTotal |  currency: (currencySymbol$ | async)}}</strong>
+                  <h5>{{ t('laborTab.totalCost') }}</h5>
+                  <strong>{{ currencySymbol$ | async }}{{(laborAsync | async)?.directLaborCostTotal | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</strong>
                 </div>
                 <div class="col-2 center-content">
                   <button class="t-button secondary-color --small" (click)="setVisibility('mep-crewrate')"
                     id="crewRateBtn">
-                    <span *ngIf="(laborAsync | async)?.directStarted; else startDirect">Review</span>
-                    <ng-template #startDirect>Start</ng-template>
+                    <span *ngIf="(laborAsync | async)?.directStarted; else startDirect">{{ t('laborTab.review') }}</span>
+                    <ng-template #startDirect>{{ ts('start') }}</ng-template>
                   </button>
                 </div>
               </div>
@@ -46,21 +46,21 @@
               [ngClass]=" (laborAsync | async)?.breakdownStarted ? 'labor-section-complete' : 'labor-section-incomplete' ">
               <div class="row">
                 <div class="col-6">
-                  <h4>Breakdown Factoring</h4>
+                  <h4>{{ t('laborTab.breakdownFactoring') }}</h4>
                 </div>
                 <div class="col-2">
-                  <h5>Factored Hours</h5>
-                  <strong>{{ ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ) | number:'1.3-3'}}</strong>
+                  <h5>{{ t('laborTab.factoredHours') }}</h5>
+                  <strong>{{ ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ) | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</strong>
                 </div>
                 <div class="col-2">
-                  <h5>Total Cost</h5>
-                  <strong>{{  ( (laborAsync | async)?.crewCostPerHour  *  this.roundTo( ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ), 3  )  )   |  currency: (currencySymbol$ | async)}}</strong>
+                  <h5>{{ t('laborTab.totalCost') }}</h5>
+                  <strong>{{ currencySymbol$ | async }}{{ ( (laborAsync | async)?.crewCostPerHour  *  this.roundTo( ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ), 3  )  ) | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</strong>
                 </div>
                 <div class="col-2 center-content">
                   <button class="t-button secondary-color --small" (click)="setVisibility('mep-breakmaster')"
                     id="breakBtn">
-                    <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown">Review</span>
-                    <ng-template #startBreakdown>Start</ng-template>
+                    <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown">{{ t('laborTab.review') }}</span>
+                    <ng-template #startBreakdown>{{ ts('start') }}</ng-template>
                   </button>
                 </div>
               </div>
@@ -77,22 +77,22 @@
               [ngClass]=" (laborAsync | async)?.indirectStarted ? 'labor-section-complete' : 'labor-section-incomplete' ">
               <div class="row">
                 <div class="col-6">
-                  <h4>Indirect Labor</h4>
+                  <h4>{{ t('laborTab.indirectLabor') }}</h4>
                   <!-- <small>Covers costs such as cold weather and excessive height.</small> -->
                 </div>
                 <div class="col-2">
-                  <h5>Total Hours</h5>
-                  <strong>{{(laborAsync | async)?.indirectLaborHoursTotal | number:'1.3-3'}}</strong>
+                  <h5>{{ t('totalHours') }}</h5>
+                  <strong>{{(laborAsync | async)?.indirectLaborHoursTotal | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</strong>
                 </div>
                 <div class="col-2">
-                  <h5>Total Cost</h5>
-                  <strong>{{(laborAsync | async)?.indirectLaborCostTotal |  currency: (currencySymbol$ | async)}}</strong>
+                  <h5>{{ t('laborTab.totalCost') }}</h5>
+                  <strong>{{ currencySymbol$ | async }}{{(laborAsync | async)?.indirectLaborCostTotal | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</strong>
                 </div>
                 <div class="col-2 center-content">
                   <button class="t-button secondary-color --small" id="btnIndirectLaborStart"
                     (click)="setVisibility('mep-indirectlabor')">
-                    <span *ngIf="(laborAsync | async)?.indirectStarted; else startIndirect"> Review</span>
-                    <ng-template #startIndirect>Start</ng-template>
+                    <span *ngIf="(laborAsync | async)?.indirectStarted; else startIndirect">{{ t('laborTab.review') }}</span>
+                    <ng-template #startIndirect>{{ ts('start') }}</ng-template>
                   </button>
                 </div>
               </div>
@@ -147,20 +147,22 @@
 
 </div>
 
-<div class="closeout-footer" *ngIf="directLaborMenuVisible && indirectLaborMenuVisible && breakdownLaborMenuVisible">
+<div *transloco="let t; read: 'closeout'">
+  <div class="closeout-footer" *ngIf="directLaborMenuVisible && indirectLaborMenuVisible && breakdownLaborMenuVisible">
 
-  <div class="closeout-footer-hours">
-    <div class="closeout-footer-title">Total Hours</div>
-    <div class="closeout-footer-value"> {{ ((laborAsync | async)?.directLaborTotalHours + ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync |
-      async)?.unfactoredLaborHours ) + (laborAsync | async)?.indirectLaborHoursTotal ) | number:'1.3-3' }}
+    <div class="closeout-footer-hours">
+      <div class="closeout-footer-title">{{ t('totalHours') }}</div>
+      <div class="closeout-footer-value"> {{ ((laborAsync | async)?.directLaborTotalHours + ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync |
+        async)?.unfactoredLaborHours ) + (laborAsync | async)?.indirectLaborHoursTotal ) | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
+      </div>
     </div>
-  </div>
-  <div class="closeout-footer-labor">
-    <div class="closeout-footer-title">Total Labor Cost</div>
-    <div class="closeout-footer-value">
-      {{ ( (laborAsync | async)?.directLaborCostTotal + ( (laborAsync | async)?.crewCostPerHour  *
-        ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ) )
-        + (laborAsync | async)?.indirectLaborCostTotal |  currency: (currencySymbol$ | async) ) }}
+    <div class="closeout-footer-labor">
+      <div class="closeout-footer-title">{{ t('footer.totalLaborCost') }}</div>
+      <div class="closeout-footer-value">
+        {{ currencySymbol$ | async }}{{ ( (laborAsync | async)?.directLaborCostTotal + ( (laborAsync | async)?.crewCostPerHour  *
+          ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ) )
+          + (laborAsync | async)?.indirectLaborCostTotal) | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
+      </div>
     </div>
   </div>
 </div>

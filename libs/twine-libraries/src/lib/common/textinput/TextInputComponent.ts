@@ -51,7 +51,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() label: string;
   @Input() alwaysShowLabel: boolean = false;
   @Input() includeMagicLabel: boolean;
-
+  
   // Size
   get divHeight(): string {
     if (this._divHeight !== undefined) {

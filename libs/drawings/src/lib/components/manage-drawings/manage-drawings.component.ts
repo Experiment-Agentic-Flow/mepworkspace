@@ -41,7 +41,10 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     });
     this.showBusy$ = new BehaviorSubject(true);
     this.dataSource$ = combineLatest(this.selectedEstimateLoaded$, this.localPhysicalDrawings$).pipe(map(([estimateLoaded, physicalDrawings]) => {
-      this.showBusy$.next(!estimateLoaded);
+      setTimeout(() => {
+        this.showBusy$.next(!estimateLoaded);
+      });
+
       return estimateLoaded ? [...physicalDrawings] : [];
     }));
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe(value => this.selectedEstimateId.next(value));
