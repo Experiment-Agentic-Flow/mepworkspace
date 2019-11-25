@@ -28,6 +28,9 @@ export class WbsComponent implements OnInit {
   constructor(private systemWbsesFacade: SystemwbsesFacade, private wbsItemsFacade: WbsItemsFacade) { }
 
   ngOnInit() {
+    EditingWbsRow.errorId = '';
+    this.isWbsInProgress = true;
+
     this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
       if (selectedWbsTypes) {
         this.wbsHierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
@@ -86,9 +89,6 @@ export class WbsComponent implements OnInit {
         }
       }
     });
-
-    this.systemWbsesFacade.loadAllSystemWbses();
-    this.isWbsInProgress = true;
   }
 
   get hasWbsError(): boolean {
