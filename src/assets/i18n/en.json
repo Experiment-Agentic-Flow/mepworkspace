@@ -29,7 +29,7 @@
   },
   "noData": {
     "title": "No Data",
-    "message": "The selected content isn’t available. Please try a different selection",
+    "message": "No solutions found.",
     "linkMessage": ""
   },
   "noResults": "No results"
