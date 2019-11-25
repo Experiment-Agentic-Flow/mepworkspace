@@ -323,6 +323,64 @@ describe('GetabComponent', () => {
     
   });
 
+
+  it('should not update tax/overhead/markup from input change if already defined', () =>{
+    class GelistMock implements GeneralExpenseViewModel{
+      id: string;
+      generalExpense: string;
+      quantity: number;
+      cost: number;
+      initialTotal: number;
+      tax: number;
+      overhead: number;
+      markup: number;
+      adjustedTotal: number;
+      delete: boolean;
+    }
+    foo = new GepMock();
+    foo.id = '123';
+    foo.estimateId = '111';
+    foo.generalExpenseInitialCost = 1;
+    foo.generalExpenseTotalCost = 2;
+    foo.generalExpenseList = new Array<GelistMock>();
+  
+    foo.generalExpenseList = new Array<GelistMock>();
+    foo.generalExpenseList.push({
+      id: 'id' ,
+      generalExpense: 'Fork Lifts',
+      quantity: 1,
+      cost: 1,
+      initialTotal:2,
+      tax: 2,
+      overhead: 2,
+      markup: 2,
+      adjustedTotal: 2,
+      delete: true
+    });
+    component.generalExpensePayloadModel = foo;
+    foo.generalExpenseList[0].tax = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].tax).toBe(2);
+
+    foo.generalExpenseList[0].overhead = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].overhead).toBe(2);
+
+    foo.generalExpenseList[0].markup = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].overhead).toBe(2);
+
+    foo.generalExpenseList[0].initialTotal = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component._generalExpensePayloadModel.generalExpenseList[0].initialTotal).toBe(3);
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].initialTotal).toBe(3);
+
+    foo.generalExpenseList[0].adjustedTotal = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component._generalExpensePayloadModel.generalExpenseList[0].adjustedTotal).toBe(3);
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].adjustedTotal).toBe(3);
+  });
+
   describe('ngAfterViewInit', () => {
     it('should hide "Tax" column for UK license', () => {
       expect(component.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
