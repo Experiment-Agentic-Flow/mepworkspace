@@ -58,16 +58,18 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     e.isValid = true;
     e.errorText = "";
 
+    const name = e.newData.name === undefined ? e.oldData.name : e.newData.name.trim();
+    const code = e.newData.code === undefined ? e.oldData.code : e.newData.code.trim();
+
     const matched = this.localPhysicalDrawings$.value.filter(d => d.id != e.key
-                      && d.name === (e.newData.name || e.oldData.name).trim() 
-                      && d.code === (e.newData.code || e.oldData.code).trim()
-                    );
+                      && d.name === name 
+                      && d.code === code);
 
     if(matched.length > 0) {
       e.isValid = false;
       e.errorText = "This drawing Name & Code have already been used";
     }
-    else if(e.newData.name === '' || (e.newData.name && e.newData.name.trim() === '')) {
+    else if(name === '') {
       e.isValid = false;
     }
   }
