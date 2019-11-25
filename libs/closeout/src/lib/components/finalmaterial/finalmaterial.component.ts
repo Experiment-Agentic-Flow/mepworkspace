@@ -20,5 +20,4 @@ export class FinalmaterialComponent implements OnInit {
   onMaterialChanged(e) {
     this.materialChanged.emit(e);
   }
-
 }

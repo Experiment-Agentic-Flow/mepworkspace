@@ -51,6 +51,7 @@ export interface CosttypesState {
   created?: CostTypeDto;
   createdId?: string | number;
   updatedError?: { costType: CostTypeDto, error: string };
+  duplicatedId?: string;
 }
 
 export interface CosttypesPartialState {
@@ -141,6 +142,7 @@ export function costtypesReducer(
       state = {
         ...state,
         list: [...state.list, action.payload],
+        duplicatedId: action.payload.id
       };
       break;
     }
