@@ -29,4 +29,12 @@ export class CosttypeService extends CrudService {
     const obs: Observable<CostTypeDto> = this.postRequest<CostTypeDto>(requestTarget, undefined);
     return obs.pipe(tap(data => console.log('duplicateCostType: ' + JSON.stringify(data))));
   }
+
+  getExisitingCostTypeData(newCostTypeText: string, currentTypeId?: string): Observable<CostTypeDto> {
+    if (currentTypeId == undefined || null) {
+      return this.getRequest(`ValidateCostTypeChange/${newCostTypeText}`);
+    } else if(currentTypeId !== undefined){
+      return this.getRequest(`ValidateCostTypeChange/${newCostTypeText}/${currentTypeId}`);
+    }
+  }
 }
