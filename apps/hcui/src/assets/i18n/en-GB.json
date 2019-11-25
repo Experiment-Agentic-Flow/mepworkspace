@@ -156,8 +156,6 @@
     "systemNameRequired": "System name is required",
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?"
-<<<<<<< HEAD
-=======
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -180,6 +178,5 @@
       "totalLaborHours": "Total Labour Hours",
       "projectTotal": "Estimate Total"
     }
->>>>>>> 345d2a8f09388aaf9fe1398a42330def185f6242
   }
 }
