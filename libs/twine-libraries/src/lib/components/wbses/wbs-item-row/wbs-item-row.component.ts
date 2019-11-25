@@ -101,6 +101,16 @@ export class WbsItemRowComponent implements OnInit {
         this.wbs.nameLogic.setInitialValue(createdRecord.name);
         this.wbs.isCreateSave = false;
         EditingWbsRow.errorId = '';
+
+        setTimeout(() => {
+          if (this.wbs.lastFocusElement) {
+            this.wbs.lastFocusElement.focus();
+          }
+          else {
+            this.wbs.codeInput.input.nativeElement.focus();
+          }
+        }, 0);
+
         this.wbsItemsFacade.clearCreatedWbsItem();
       }
     });
@@ -315,7 +325,6 @@ export class WbsItemRowComponent implements OnInit {
       this.checkCodeAndDescriptionEmpty();
 
       if (!this.wbs.wbsHasError) {
-
         if (!this.wbs.isNewParentWbs) {
           EditingWbsRow.errorId = EditingWbsRow.errorId === this.wbs.wbs.id ? '' : EditingWbsRow.errorId;
         }
@@ -323,6 +332,10 @@ export class WbsItemRowComponent implements OnInit {
         this.wbs.isRowSelected = this.wbsRowItem.nativeElement.contains(event.relatedTarget as HTMLElement);
 
         if ((!this.wbs.isNewParentWbs || !this.wbs.isCreateSave) && this.wbs.dirty) {
+          if (this.wbs.isNewParentWbs) {
+            this.wbs.lastFocusElement = (event.relatedTarget as HTMLElement);
+          }
+
           this.wbs.dirty = false;
           this.SaveOrUpdate(this.wbs);
         }
@@ -364,7 +377,10 @@ export class WbsItemRowComponent implements OnInit {
     let wbses = this.getSiblingWbses;
     wbses.remove(this.wbs);
     this.allWbses.remove(this.wbs);
-    EditingWbsRow.errorId = EditingWbsRow.errorId === (!this.wbs.isNewParentWbs ? this.wbs.wbs.id : 'new') ? '' : EditingWbsRow.errorId;
+
+    setTimeout(() => {
+      EditingWbsRow.errorId = EditingWbsRow.errorId === (!this.wbs.isNewParentWbs ? this.wbs.wbs.id : 'new') ? '' : EditingWbsRow.errorId;
+    }, 0);
   }
 
   get getSiblingWbses(): EditingWbsRow[] {
