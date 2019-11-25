@@ -16,27 +16,27 @@
       display: flex;
       justify-content: center;
 
-    ::ng-deep .dx-button-text {
-      height: 16px;
-      color: $col_white;
-      font-family: 'Segoe UI', 'Open Sans', sans-serif;
-      font-size: 12px;
-      line-height: 10px;
-      text-align: center;
-    }
-    &.dx-button-default {
-      background-color: $col_trimble_blue_mid;
-      &.dx-state-focused,
-      &.dx-state-hover {
-        background-color: $col_trimble_blue_light;
+      ::ng-deep .dx-button-text {
+        height: 16px;
+        color: $col_white;
+        font-family: 'Segoe UI', 'Open Sans', sans-serif;
+        font-size: 12px;
+        line-height: 10px;
+        text-align: center;
       }
-      &.dx-state-disabled {
-        background-color: $col_trimble_blue_mid 50%;
+      &.dx-button-default {
+        background-color: $col_trimble_blue_mid;
+        &.dx-state-focused,
+        &.dx-state-hover {
+          background-color: $col_trimble_blue_light;
+        }
+        &.dx-state-disabled {
+          background-color: $col_trimble_blue_mid 50%;
+        }
+        &.dx-state-active {
+          background-color: $col_trimble_blue;
+        }
       }
-      &.dx-state-active {
-        background-color: $col_trimble_blue;
-      }
-    }
     }
   }
 
