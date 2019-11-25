@@ -19,6 +19,7 @@ export class CosttypesFacade {
   getCreated$ = this.store.pipe(select(costtypesQuery.getCreated));
   createdId$ = this.store.pipe(select(costtypesQuery.getCreatedId));
   updateError$ = this.store.pipe(select(costtypesQuery.getUpdatedError));
+  duplicatedCostTypeId$ = this.store.pipe(select(costtypesQuery.getDuplicatedCostTypeId));
 
   constructor(private store: Store<CosttypesPartialState>) { }
 
