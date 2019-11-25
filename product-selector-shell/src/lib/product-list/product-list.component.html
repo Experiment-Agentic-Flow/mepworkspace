@@ -1,4 +1,4 @@
-<div class="dx-fieldset">
+<div class="list-container">
   <div class="filter-label">
     {{ (isPumpSelector ? 'availablePumps' : 'availableValves') | transloco }}
   </div>
@@ -33,22 +33,49 @@
         </td>
       </tr>
       <tr>
-        <td>Category</td>
-        <td>{{ product.data.category | productproperty | transloco }}</td>
-      </tr>
-      <tr>
-        <td>Manufacturer</td>
-        <td>
-          {{ product.data.manufacturerName | productproperty | transloco }}
+        <td>{{ 'type' | transloco }}</td>
+        <td
+          [ngClass]="{
+            grayColor: (product.data.type | productproperty) === 'unknown'
+          }"
+        >
+          {{ product.data.type | productproperty }}
         </td>
       </tr>
       <tr>
-        <td>Article number</td>
-        <td>{{ product.data.articleNumber | productproperty | transloco }}</td>
+        <td>{{ 'manufacturer' | transloco }}</td>
+        <td
+          [ngClass]="{
+            grayColor:
+              (product.data.manufacturerName | productproperty) === 'unknown'
+          }"
+        >
+          {{ product.data.manufacturerName | productproperty }}
+        </td>
       </tr>
       <tr>
-        <td>GTIN</td>
-        <td>{{ product.data.gtin | productproperty | transloco }}</td>
+        <td>
+          {{ 'specification' | transloco }}
+        </td>
+        <td
+          [ngClass]="{
+            grayColor:
+              (product.data.specification | productproperty) === 'unknown'
+          }"
+        >
+          {{ product.data.specification | productproperty }}
+        </td>
+      </tr>
+      <tr>
+        <td>{{ 'articleNumber' | transloco }}</td>
+        <td
+          [ngClass]="{
+            grayColor:
+              (product.data.articleNumber | productproperty) === 'unknown'
+          }"
+        >
+          {{ product.data.articleNumber | productproperty }}
+        </td>
       </tr>
     </tbody>
 

@@ -1,4 +1,4 @@
-<div class="dx-fieldset list-height details-container">
+<div class="list-height details-container">
   <div class="selected-label">
     <label>{{
       (isPumpSelector ? 'selectedPump' : 'selectedValve') | transloco
@@ -20,9 +20,16 @@
 
     <div *dxTemplate="let tab of 'item'">
       <div class="row prod-container">
-        <div *ngIf="entity" class="container-width">
+        <div class="container-width">
           <div class="row border-b-1 no-margin">
-            <div class="col-12">
+            <div *ngIf="!entity" class="no-selection-container">
+              <span class="no-select-text">{{
+                (isPumpSelector
+                  ? 'selectPumpToPreview'
+                  : 'selectValveToPreview') | transloco
+              }}</span>
+            </div>
+            <div *ngIf="entity" class="col-12">
               <div
                 class="tab-content div-img-wrap"
                 id="myTabContent"
@@ -59,7 +66,7 @@
               </div>
             </div>
           </div>
-          <div class="row no-margin properties-div">
+          <div *ngIf="entity" class="row no-margin properties-div">
             <div class="col-12 ">
               <div class="row">
                 <div
@@ -68,13 +75,10 @@
                   {{ 'category' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
-                      (entity.category | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
+                  [ngClass]="{
+                    grayColor: (entity.category | productproperty) === 'unknown'
                   }"
                 >
                   {{ entity.category | productproperty | transloco }}
@@ -87,13 +91,11 @@
                   {{ 'manufacturer' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (entity.manufacturerName | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{ entity.manufacturerName | productproperty | transloco }}
@@ -106,13 +108,11 @@
                   {{ 'specification' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (entity.specification | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{ entity.specification | productproperty | transloco }}
@@ -125,13 +125,10 @@
                   {{ 'type' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
-                      (entity.type | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
+                  [ngClass]="{
+                    grayColor: (entity.type | productproperty) === 'unknown'
                   }"
                 >
                   {{ entity.type | productproperty | transloco }}
@@ -147,16 +144,14 @@
                   }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (entity.diameter1 | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
-                  {{ entity.diameter1 | productproperty: ' mm' | transloco }}
+                  {{ entity.diameter1Description }}
                 </div>
               </div>
               <div *ngIf="isPumpSelector" class="row">
@@ -166,10 +161,10 @@
                   {{ 'outgoingDiameter' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                 >
-                  {{ entity.diameter2 | productproperty: ' mm' | transloco }}
+                  {{ entity.diameter2Description }}
                 </div>
               </div>
               <div class="row">
@@ -179,13 +174,11 @@
                   {{ 'port to port' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom "
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (entity.portToPortLength | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{
@@ -200,7 +193,7 @@
                   {{ 'connectionType' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom "
                   placement="left"
                 >
                   {{
@@ -217,14 +210,12 @@
                   {{ 'control type' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (getControlType(entity.controlType) | productproperty) ===
                       'Unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{
@@ -241,13 +232,11 @@
                   {{ 'articleNumber' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (entity.articleNumber | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{ entity.articleNumber | productproperty | transloco }}
@@ -260,13 +249,10 @@
                   {{ 'gtin' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
-                      (entity.gtin | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
+                  [ngClass]="{
+                    grayColor: (entity.gtin | productproperty) === 'unknown'
                   }"
                 >
                   {{ entity.gtin | productproperty | transloco }}
@@ -279,13 +265,10 @@
                   {{ 'etim' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
-                      (entity.etim | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
+                  [ngClass]="{
+                    grayColor: (entity.etim | productproperty) === 'unknown'
                   }"
                 >
                   {{ entity.etim | productproperty | transloco }}
@@ -296,12 +279,10 @@
                   {{ 'pressureStage' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 property-line-height"
-                  [ngStyle]="{
-                    'font-style':
+                  class="col-sm-12 col-md-6 property-line-height align-to-bottom"
+                  [ngClass]="{
+                    grayColor:
                       (entity.pressureStage | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{
@@ -319,7 +300,7 @@
                     {{ 'nominalVolumeFlowRate' | transloco }}
                   </div>
                   <div
-                    class="col-sm-12 col-md-6 text-overflow property-line-height"
+                    class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                     placement="left"
                   >
                     {{
@@ -336,7 +317,7 @@
                     {{ 'dischargeHeadAtNominalFlowRate' | transloco }}
                   </div>
                   <div
-                    class="col-sm-12 col-md-6 text-overflow property-line-height"
+                    class="col-sm-12 col-md-6 text-overflow property-line-heigh align-to-bottom"
                     placement="left"
                   >
                     {{
@@ -352,15 +333,13 @@
                   {{ 'temperatureRange' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 property-line-height"
-                  [ngStyle]="{
-                    'font-style':
+                  class="col-sm-12 col-md-6 property-line-height align-to-bottom"
+                  [ngClass]="{
+                    grayColor:
                       (entity.minimumMediumTemperature | productproperty) ===
                         'unknown' ||
                       (entity.maximumMediumTemperature | productproperty) ===
                         'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{
@@ -381,13 +360,11 @@
                   {{ 'mdpAt' | transloco | productproperty: ' 20&#8451;' }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 property-line-height"
-                  [ngStyle]="{
-                    'font-style':
+                  class="col-sm-12 col-md-6 property-line-height align-to-bottom"
+                  [ngClass]="{
+                    grayColor:
                       (entity.maximumPressureDifference | productproperty) ===
                       'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{
@@ -404,7 +381,7 @@
                   {{ 'motorPower' | transloco }}
                 </div>
                 <div
-                  class="col-sm-12 col-md-6 text-overflow property-line-height"
+                  class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                 >
                   {{ entity.motorPower | productproperty: ' watt' | transloco }}
@@ -412,12 +389,6 @@
               </div>
             </div>
           </div>
-        </div>
-        <div *ngIf="!entity" class="no-selection-container">
-          <span class="no-select-text">{{
-            (isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
-              | transloco
-          }}</span>
         </div>
       </div>
     </div>

@@ -1,11 +1,10 @@
 @import '../../../../../shared/styles/colors.scss';
-.dx-fieldset {
+.list-container {
   height: auto;
   align-items: stretch;
   display: flex;
   flex-direction: column;
   position: relative;
-  margin: 23px 0px 0px 20px;
 
   .filter-label {
     height: 16px;
@@ -50,6 +49,9 @@
             width: 91px;
             padding-left: 11px;
             padding-right: 20px;
+          }
+          &.grayColor {
+            color: $col_gray_3 !important;
           }
         }
 
