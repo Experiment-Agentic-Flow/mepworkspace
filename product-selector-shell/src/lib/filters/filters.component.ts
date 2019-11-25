@@ -52,7 +52,7 @@ export class FiltersComponent implements OnInit {
     private readonly filterService: FiltersService
   ) {
     this.searchButton = {
-      icon: 'search',
+      icon: 'assets/search-icon.svg',
       disabled: true,
       stylingMode: 'text'
     };
