@@ -11,7 +11,8 @@
               <div class="col-8">
                 <form (submit)="submitRegion($event)">
                     <dx-form [formData]="regionModel" [showValidationSummary]="true" validationGroup="regionData">                
-                        <dxi-item #regionSelectBox dataField="region" cssClass="form-row" editorType="dxSelectBox" [editorOptions]="{ items: regions }">
+                        <dxi-item #regionSelectBox dataField="region" cssClass="form-row" editorType="dxSelectBox"                       
+                        [editorOptions]="{ items: regions, displayExpr:'text', valueExpr:'key', placeholder: 'Please select your region' }">
                           <dxo-label [visible]="false"></dxo-label> 
                         </dxi-item>
                       </dx-form>  
