@@ -94,6 +94,7 @@ export class EditingWbsRow {
   dirty: boolean = false;
   children: EditingWbsRow[] = [];
   isCreateSave: boolean;
+  lastFocusElement: HTMLElement;
   static errorId: string = '';
 
   get code(): string {
