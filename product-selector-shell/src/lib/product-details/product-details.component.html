@@ -78,10 +78,7 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
-                    'font-style':
-                      (entity.category | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
+                    grayColor: (entity.category | productproperty) === 'unknown'
                   }"
                 >
                   {{ entity.category | productproperty | translate }}
@@ -97,10 +94,8 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
-                    'font-style':
+                    grayColor:
                       (entity.manufacturerName | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{ entity.manufacturerName | productproperty | translate }}
@@ -116,10 +111,8 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
-                    'font-style':
+                    grayColor:
                       (entity.specification | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{ entity.specification | productproperty | translate }}
@@ -135,10 +128,7 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
-                    'font-style':
-                      (entity.type | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
+                    grayColor: (entity.type | productproperty) === 'unknown'
                   }"
                 >
                   {{ entity.type | productproperty | translate }}
@@ -157,10 +147,8 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                   [ngStyle]="{
-                    'font-style':
+                    grayColor:
                       (entity.diameter1 | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{ entity.diameter1Description }}
@@ -176,7 +164,7 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                 >
-                  {{ entity.diameter2Dscription }}
+                  {{ entity.diameter2Description }}
                 </div>
               </div>
               <div class="row">
@@ -189,10 +177,8 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom "
                   placement="left"
                   [ngStyle]="{
-                    'font-style':
+                    grayColor:
                       (entity.portToPortLength | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{
@@ -226,12 +212,10 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (getControlType(entity.controlType) | productproperty) ===
                       'Unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{
@@ -250,11 +234,9 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (entity.articleNumber | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{ entity.articleNumber | productproperty | translate }}
@@ -269,11 +251,8 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
-                      (entity.gtin | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
+                  [ngClass]="{
+                    grayColor: (entity.gtin | productproperty) === 'unknown'
                   }"
                 >
                   {{ entity.gtin | productproperty | translate }}
@@ -288,11 +267,8 @@
                 <div
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
-                  [ngStyle]="{
-                    'font-style':
-                      (entity.etim | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
+                  [ngClass]="{
+                    grayColor: (entity.etim | productproperty) === 'unknown'
                   }"
                 >
                   {{ entity.etim | productproperty | translate }}
@@ -304,11 +280,9 @@
                 </div>
                 <div
                   class="col-sm-12 col-md-6 property-line-height align-to-bottom"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (entity.pressureStage | productproperty) === 'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{
@@ -360,14 +334,12 @@
                 </div>
                 <div
                   class="col-sm-12 col-md-6 property-line-height align-to-bottom"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (entity.minimumMediumTemperature | productproperty) ===
                         'unknown' ||
                       (entity.maximumMediumTemperature | productproperty) ===
                         'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{
@@ -389,12 +361,10 @@
                 </div>
                 <div
                   class="col-sm-12 col-md-6 property-line-height align-to-bottom"
-                  [ngStyle]="{
-                    'font-style':
+                  [ngClass]="{
+                    grayColor:
                       (entity.maximumPressureDifference | productproperty) ===
                       'unknown'
-                        ? 'italic'
-                        : 'normal'
                   }"
                 >
                   {{
