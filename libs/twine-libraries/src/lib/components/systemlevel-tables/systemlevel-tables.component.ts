@@ -251,7 +251,7 @@ export class SystemlevelTablesComponent implements OnInit {
     }
 
     if (key == WbsMoreKeys.deleteWbsType) {
-      this.showDeletePopup(wbsType);
+      this.checkWbsTypeIsInUse(wbsType);
     }
   }
 
@@ -279,18 +279,17 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   confirmOk() {
-    if (this.deleteWbsTypeDto) {
+    if (this.deleteWbsTypeDto) { this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id); }
+  }
 
-      this.costLibraryService.checkWbsTypeIsInUse(this.deleteWbsTypeDto.id).subscribe(inUse => {
-        if (inUse) {
-          this.showCantDeleteModal();
-        } else {
-          this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id);
-        }
-
-        this.deleteWbsTypeDto = undefined;
-      });
-    }
+  checkWbsTypeIsInUse(wbsType: WbsTypeDto) {
+    this.costLibraryService.checkWbsTypeIsInUse(wbsType.id).subscribe(inUse => {
+      if (inUse) {
+        this.showCantDeleteModal();
+      } else {
+        this.showDeletePopup(wbsType);
+      }
+    });
   }
 
   confirmCancel() {
