@@ -65,6 +65,24 @@
           margin: 0;
         }
 
+        .no-selection-container {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding-left: 15px;
+          padding-right: 15px;
+          height: 33.39vh;
+          min-height: 200px;
+          margin-bottom: 10px;
+          .no-select-text {
+            color: $col_gray_3;
+            font-family: Arial, 'Segoe UI', sans-serif;
+            font-size: 12px;
+            font-style: italic;
+          }
+        }
+
         .div-img-wrap {
           background-color: $col_white;
 
@@ -105,7 +123,7 @@
             text-overflow: ellipsis;
           }
           .label-text {
-            color: #7b7a86;
+            color: $col_gray_7;
           }
           .property-line-height {
             line-height: 20px;
@@ -120,21 +138,6 @@
           .no-padding-right {
             padding-right: 0;
           }
-        }
-      }
-
-      .no-selection-container {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding-left: 15px;
-        padding-right: 15px;
-        .no-select-text {
-          color: $col_gray_3;
-          font-family: Arial, 'Segoe UI', sans-serif;
-          font-size: 12px;
-          font-style: italic;
         }
       }
     }
