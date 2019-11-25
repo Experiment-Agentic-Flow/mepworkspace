@@ -16,7 +16,7 @@ import { LoadCustomer, CustomerSelected,
   CustomerSelectedError,
   LoadCustomerRegion,
   AddCustomerRegion} from './customer.actions';
-import { CompanySettings } from '../../license/models/companySettings';
+import { CompanySettings } from '../../license/models/CompanySettings';
 
   @Injectable({
     providedIn: 'root'

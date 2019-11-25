@@ -20,7 +20,7 @@ import {
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
 import { CompanySettingsService } from '../../license/services/company-settings.service';
-import { CompanySettings } from '../../license/models/companySettings';
+import { CompanySettings } from '../../license/models/CompanySettings';
 
 @Injectable()
 export class CustomerEffects {

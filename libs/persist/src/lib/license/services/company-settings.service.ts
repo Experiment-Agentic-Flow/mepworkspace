@@ -1,7 +1,7 @@
 import { LogsFacade } from './../../../../../logger/src/lib/+state/logs.facade';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
-import { CompanySettings } from '../models/companySettings';
+import { CompanySettings } from '../models/CompanySettings';
 import { of, Observable, throwError } from 'rxjs';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
@@ -36,9 +36,9 @@ export class CompanySettingsService {
     //   .pipe(catchError(error => this.handleError('save Company Settings', error)));
 
     let settings2: CompanySettings = {
-      region: 'US',
-      tenant: 'tenantFromService',
-      luckinsIdentifier: 'identifier from service'
+      region: settings.region,
+      tenant: settings.tenant,
+      luckinsIdentifier: settings.luckinsIdentifier
     };
     return of(settings2);
   }
