@@ -15,8 +15,8 @@ import {
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import Query from 'devextreme/data/query';
-import { nameof } from 'ts-simple-nameof';
 
 @Injectable({
   providedIn: 'root'
@@ -59,7 +59,9 @@ export class FiltersService {
         categoriesList.push(category);
       });
 
-      categoriesList = Query(categoriesList).sortBy(nameof<FilterItem>(c => c.name)).toArray();
+      categoriesList = Query(categoriesList)
+        .sortBy(nameof<FilterItem>('name'))
+        .toArray();
       subject.next(categoriesList);
     });
     return subject.asObservable();
