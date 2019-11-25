@@ -7,6 +7,7 @@ import { ContentDataFacade } from '../../+state/content-data.facade';
 import { BusyDirective } from 'libs/utils-common/src/lib/directives/busy.directive';
 import { ContentDataService } from '../../services/content-data.service';
 import { hot, getTestScheduler } from 'jasmine-marbles';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('DataGridComponent', () => {
   let component: DataGridComponent;
@@ -20,8 +21,11 @@ describe('DataGridComponent', () => {
     setError: () => {},
     get error$() {
       return of();
-    }
+    },
+    getDataSourceItems: () => {},
+    setIsSearchingStatus() {}
   };
+
   let contentDataFacade: ContentDataFacade;
   contentDataFacade = <any>{
     get loaded$() {
@@ -48,7 +52,14 @@ describe('DataGridComponent', () => {
     loadGridColumns() {},
     clearContentData() {},
     loadItemDetails() {},
-    setIsSearchingStatus() {}
+    loadDataSourceItems() {},
+    cancelLoadPaging() {},
+    cancelLoadItemDetails() {},
+    clearSelectedId() {}
+  };
+
+  const licenseFacadeStub = {
+    isUkLicenseFlag$: of(true)
   };
 
   beforeEach(async(() => {
@@ -57,7 +68,8 @@ describe('DataGridComponent', () => {
       declarations: [DataGridComponent, BusyDirective],
       providers: [
         { provide: ContentDataService, useFactory: () => contentDataServiceStub },
-        { provide: ContentDataFacade, useFactory: () => contentDataFacade }
+        { provide: ContentDataFacade, useFactory: () => contentDataFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -94,6 +106,10 @@ describe('DataGridComponent', () => {
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
 
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     component.rowClicked({ data: { tsiItemCode: ID } });
 
     expect(detailsSpinnerSpy).toHaveBeenCalledWith(true);
@@ -101,26 +117,24 @@ describe('DataGridComponent', () => {
   });
 
   it('should set itemDetails, showItemDetails and spinner when results are defined', () => {
-    const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
-    spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
 
     const service = TestBed.get(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
-    spyOn(component.itemDetailsEvent, 'emit');
+    const itemDetailsEventSpy = spyOn(component.itemDetailsEvent, 'emit');
 
-    fixture = TestBed.createComponent(DataGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
+    spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
 
-    getTestScheduler().flush();
     fixture.detectChanges();
 
     expect(showItemDetailsSpy).toHaveBeenCalledWith(true);
     expect(detailsSpinnerSpy).toHaveBeenCalledWith(false);
 
     fixture.whenStable().then(() => {
-      expect(component.itemDetailsEvent.emit).toHaveBeenCalledWith(itemDetails);
+      expect(itemDetailsEventSpy).toHaveBeenCalledWith(itemDetails);
     });
   });
 
@@ -168,12 +182,13 @@ describe('DataGridComponent', () => {
 
   it('should display text "No results found" when results.length = 0', () => {
     const service = TestBed.get(ContentDataService);
-    const facade = TestBed.get(ContentDataFacade);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
-    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
+    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+
     component.firstInit = false;
     fixture.detectChanges();
 
@@ -182,18 +197,21 @@ describe('DataGridComponent', () => {
 
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
     expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
   });
 
   it('should display text "No results found" when results == null', () => {
     const service = TestBed.get(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
- 
+    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(facade, 'allContentData$').and.returnValue(of(null));
-    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+
     component.firstInit = false;
     fixture.detectChanges();
 
@@ -202,6 +220,7 @@ describe('DataGridComponent', () => {
 
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('No results found');
     expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
   });
 
   it('showGridSpinner$ should be initially false', () => {
@@ -213,6 +232,7 @@ describe('DataGridComponent', () => {
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
+
     component.firstInit = false;
     fixture.detectChanges();
 
@@ -225,13 +245,13 @@ describe('DataGridComponent', () => {
   it('gridSpinner$ should be hidden when an error happened when trying to get the search results', () => {
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(facade, 'allContentData$').and.returnValue(of([]));
-    const isSearchingStatusSpy = spyOn(facade, 'setIsSearchingStatus');
 
     const service = TestBed.get(ContentDataService);
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
     const setErrorSpy = spyOn(service, 'setError');
     spyOnProperty(service, 'error$').and.returnValue(of(<any>{ message: 'error Message' }));
+    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
@@ -251,14 +271,112 @@ describe('DataGridComponent', () => {
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     spyOnProperty(service, 'error$').and.returnValue(of(<any>{ message: 'error Message' }));
-   
+
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    
-    expect(showItemDetailsSpy).toHaveBeenCalledWith(false)
-    expect(showDetailsSpinnerSpy).toHaveBeenCalledTimes(2);   
+
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledTimes(2);
     expect(showDetailsSpinnerSpy.calls.all()[0].args[0]).toEqual(false);
     expect(showDetailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
+  });
+
+  it('should set showRowAndColumnLines on true and isSearchingStatus, showGridSpinner on false when there are search results', () => {
+    const service = TestBed.get(ContentDataService);
+    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'allContentData$').and.returnValue(
+      of([<any>{ tsiItemCode: '12' }, <any>{ tsiItemCode: '13' }])
+    );
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    component.firstInit = false;
+    fixture.detectChanges();
+
+    expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(component.showRowAndColumnLines).toBe(true);
+  });
+
+  it('onOptionChanged should call cancelLoadPaging, loadDataSourceItems for paging.pageIndex event and set showRowAndColumnLines on false when a page was not loaded', () => {
+    const service = TestBed.get(ContentDataService);
+    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+    const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+
+    const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const cancelLoadPagingSpy = spyOn(contentDataFacade, 'cancelLoadPaging');
+    const cancelLoadItemDetailsSpy = spyOn(contentDataFacade, 'cancelLoadItemDetails');
+    const clearSelectedIdSpy = spyOn(contentDataFacade, 'clearSelectedId');
+    const loadDataSourceItemsSpy = spyOn(contentDataFacade, 'loadDataSourceItems');
+
+    const firstPage = [
+      <any>{ tsiItemCode: '11' },
+      <any>{ tsiItemCode: '12' },
+      <any>{ tsiItemCode: '13' },
+      <any>{ tsiItemCode: '14' },
+      <any>{ tsiItemCode: '15' }
+    ];
+    const secondPage = [<any>{ tsiItemCode: '16' }];
+    spyOnProperty(contentDataFacade, 'allContentData$').and.returnValue(of([...firstPage, ...secondPage]));
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    component.firstInit = false;
+    fixture.detectChanges();
+
+    component.onOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
+
+    expect(cancelLoadPagingSpy).toHaveBeenCalled();
+    expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
+    expect(clearSelectedIdSpy).toHaveBeenCalled();
+    expect(loadDataSourceItemsSpy).toHaveBeenCalledWith(secondPage);
+    expect(isSearchingStatusSpy).toHaveBeenCalledWith(true);
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(component.showRowAndColumnLines).toBe(false);
+  });
+
+  it('onOptionChanged should call cancelLoadPaging and should not call loadDataSourceItems for paging.pageIndex event when a page was already loaded', () => {
+    const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const cancelLoadPagingSpy = spyOn(contentDataFacade, 'cancelLoadPaging');
+    const cancelLoadItemDetailsSpy = spyOn(contentDataFacade, 'cancelLoadItemDetails');
+    const clearSelectedIdSpy = spyOn(contentDataFacade, 'clearSelectedId');
+    const loadDataSourceItemsSpy = spyOn(contentDataFacade, 'loadDataSourceItems');
+
+    const service = TestBed.get(ContentDataService);
+    const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+
+    const firstPage = [
+      <any>{ tsiItemCode: '11', catalogueNumber: 'a1' },
+      <any>{ tsiItemCode: '12', catalogueNumber: 'a2' },
+      <any>{ tsiItemCode: '13', catalogueNumber: 'a3' },
+      <any>{ tsiItemCode: '14', catalogueNumber: 'a4' },
+      <any>{ tsiItemCode: '15', catalogueNumber: 'a5' }
+    ];
+    const secondPage = [<any>{ tsiItemCode: '16', catalogueNumber: 'a6' }];
+    spyOnProperty(contentDataFacade, 'allContentData$').and.returnValue(of([...firstPage, ...secondPage]));
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    component.firstInit = false;
+    fixture.detectChanges();
+
+    component.onOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
+
+    expect(cancelLoadPagingSpy).toHaveBeenCalledTimes(1);
+    expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
+    expect(clearSelectedIdSpy).toHaveBeenCalled();
+    expect(loadDataSourceItemsSpy).toHaveBeenCalledTimes(0);
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should disable filter, search and sorting on datagrid when there is a UK license', () => {
+    expect(component.enableHeaderFilterAndSearch).toEqual(false);
+    expect(component.sortingMode).toEqual('none');
   });
 });

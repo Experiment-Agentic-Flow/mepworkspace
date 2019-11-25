@@ -1,16 +1,19 @@
 import { EventEmitter } from "@angular/core"
 import { Observable } from "rxjs"
-
-// TODO: Should these be an angular "service"?
+import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 
 export interface PlacesServiceClient {
     getPlaces(input: string): Observable<any>;
 }
 
 export interface ISearchType {
-    // TODO: Hilite matching chars if required
     toString(): string;
     getValue(): any;
+}
+
+export class SuggestionSelection {
+    suggestion: ISearchType;
+    sender: string;
 }
 
 // String type search for location from Google Places/etc.
@@ -58,6 +61,13 @@ export class SearchProvider {
     suggested = new EventEmitter<string>();
 
     protected suggestImpl(input: string, id?: string) {}
+
+    getSelectedValue(selected: SuggestionSelection): string {
+        return undefined;
+    }
+    getEnteredValue(entered: string): string {
+        return undefined;
+    }
 }
 
 // This provider is ASYNC! 
@@ -131,11 +141,6 @@ export class NameSearchProvider<T> extends SearchProvider {
         return this.items.firstOrDefault(i => i.toString().toLowerCase() === lower);
     }
 
-    findItemByProperty(name: string, value: string): NameSearchType<T> {
-        const lower = value.toLowerCase();
-        return this.items.firstOrDefault(i => i.getValue()[name].toLowerCase() === lower);
-    }
-
     // Reload suggestions for showing them all
     reloadSuggestions() {
         this.suggestions.clear();
@@ -175,7 +180,87 @@ export class NameSearchProvider<T> extends SearchProvider {
     private items = new Array<NameSearchType<T>>();
 }
 
-export class SuggestionSelection {
-    suggestion: ISearchType;
-    sender: string;
+export class UnitSearchType implements ISearchType {
+    constructor(public readonly namedValue: UnitDto, private text: string, public fontWeight: string = undefined) {
+        this.namedValue = namedValue;
+    }
+
+    toString(): string {
+        return this.text;
+    }
+
+    getValue() { return this.namedValue; }
+}
+
+export class UnitSearchProvider extends SearchProvider {
+    get hasItems() { return this.items.length > 0; }
+
+    setItems(value: Array<UnitDto>) {
+        this.items.clear();
+        this.suggestions.clear();
+
+        // Sort units (by unit:() here; may sort here by type/system
+        value.sort((a, b)=> a.unit.localeCompare(b.unit));
+        value.forEach(v => {
+            let nst = new UnitSearchType(v, v.unit, "bold");
+            this.items.push(nst);
+            this.suggestions.push(nst);
+
+            if (v.abbreviations && v.abbreviations.length > 0) {
+                const abbrs = v.abbreviations.split(',');
+                abbrs.forEach(abbr => {
+                    let nst = new UnitSearchType(v, abbr);
+                    this.items.push(nst);
+                    this.suggestions.push(nst);
+                });
+            }
+        });
+        // But don't sort here
+    }
+
+    findItem(name: string): UnitSearchType {
+        const lower = name.toLowerCase();
+        return this.items.firstOrDefault(i => i.toString().toLowerCase() === lower);
+    }
+
+    // Reload suggestions for showing them all
+    reloadSuggestions() {
+        this.suggestions.clear();
+        this.items.forEach(item => this.suggestions.push(item));
+        // And there
+    }
+
+    get canEdit() { return true; }
+
+    getSelectedValue(selected: SuggestionSelection): string {
+        // It stores unit's code, not id
+        return (selected.suggestion as UnitSearchType).getValue().unit;
+    }
+
+    getEnteredValue(entered: string): string {
+        const found = this.findItem(entered);
+        return found? found.getValue().unit : undefined;
+    }
+
+    suggest(input: string, id?: string): number {
+        this.suggestions.clear();
+        if (input && input.length > 0)
+            this.suggestImpl(input, id);
+        return this.suggestions.length;
+    }
+
+    protected suggestImpl(input: string, id?: string) {
+        if (!this.hasItems)
+            return;
+
+        const lowerInput = input.toLowerCase();
+        for (let i = 0; i < this.items.length; i++) {
+            const lowerName = this.items[i].toString().toLowerCase();
+            if (lowerName.indexOf(lowerInput) > -1) {
+                this.suggestions.push(this.items[i]);
+            }
+        }
+    }
+
+    private items = new Array<UnitSearchType>();
 }

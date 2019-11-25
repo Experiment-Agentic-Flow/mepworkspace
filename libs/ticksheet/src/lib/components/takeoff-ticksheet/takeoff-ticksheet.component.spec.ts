@@ -115,8 +115,7 @@ contentDataFacade = <any>{
   selectRowItem: function() {},
   onAddNewBDItem() {},
   loadGridColumns() {},
-  clearContentData() {},
-  setIsSearchingStatus() {}
+  clearContentData() {}
 };
 
 describe('TakeoffTicksheetComponent', () => {
@@ -169,6 +168,7 @@ describe('TakeoffTicksheetComponent', () => {
     fittingId$: of("123"),
     tsiItemCode$: of(),
     get searchItemStatus$() {return of (false);},
+    setIsSearchingStatus() {}
   };
 
   const mockAuditTrail = [
@@ -641,7 +641,7 @@ describe('TakeoffTicksheetComponent', () => {
       fixture.detectChanges();
       const spy = spyOn(component.loadingEvent, 'emit');
 
-      const event = { tag: false };
+      const event = { tag: false, value: 10 };
       const ekp = { data: { quantity: 0 }, row: { rowIndex: {} } };
       component.itemSizeChanged(event, ekp, mkc.dummy);
       expect(spya).toHaveBeenCalled();

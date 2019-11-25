@@ -1,0 +1,65 @@
+import { Injectable, Inject } from '@angular/core';
+import { GainsightConfigService } from './GainsightConfigService';
+import { GainsightConfig } from '@hcworkspace/gainsight';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AptrinsicService {
+
+  CL_ChangeDirectLaborType: string;
+  NewType: string;
+  WasOldFilledIn: string;
+  IsNewFilledIn: string;
+
+  CL_ChangeTax: string;
+  CL_ChangeOverhead: string;
+  CL_ChangeMarkup: string;
+  CL_ChangeAdjustment: string;
+
+  Activity: string;
+  Level: string;
+  IsChange: string;
+  Value: string;
+
+  CL_ChangeBurden: string;
+  CL_ChangeFringe: string;
+  TableType: string;
+  AreBothPopulated: string;
+
+  CL_ChangeCalcLaborName: string;
+  RowNum: string;
+  NewName: string;
+
+
+  constructor(@Inject(GainsightConfigService) private constants: GainsightConfig) {
+    this.CL_ChangeDirectLaborType = constants.CL_ChangeDirectLaborType;
+    this.NewType = constants.NewType;
+    this.WasOldFilledIn = constants.WasOldFilledIn;
+    this.IsNewFilledIn = constants.IsNewFilledIn;
+
+    this.CL_ChangeTax = constants.CL_ChangeTax;
+    this.CL_ChangeOverhead = constants.CL_ChangeOverhead;
+    this.CL_ChangeMarkup = constants.CL_ChangeMarkup;
+    this.CL_ChangeAdjustment = constants.CL_ChangeAdjustment;
+
+    this.Activity = constants.Activity;
+    this.Level = constants.Level;
+    this.IsChange = constants.IsChange;
+    this.Value = constants.Value;
+
+    this.CL_ChangeBurden = constants.CL_ChangeBurden;
+    this.CL_ChangeFringe = constants.CL_ChangeFringe;
+    this.TableType = constants.TableType;
+    this.AreBothPopulated = constants.AreBothPopulated;
+
+    this.CL_ChangeCalcLaborName = constants.CL_ChangeCalcLaborName;
+    this.RowNum = constants.RowNum;
+    this.NewName = constants.NewName;
+   }
+
+  aptrinsicTrack(event, parameters) {
+    window['aptrinsic']("track", event, parameters );
+  }
+
+}
