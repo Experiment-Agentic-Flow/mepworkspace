@@ -1,20 +1,22 @@
-<div class="container-selector-buttons">
-  <dx-button
-    class="ok_button"
-    [disabled]="!primaryButtonEnableState"
-    type="default"
-    [text]="primaryButtonTextName | transloco"
-    [focusStateEnabled]="primaryButtonEnableState"
-    (onClick)="primaryBoundMethod()"
-  >
-  </dx-button>
+<ng-container *transloco="let t">
+  <div class="container-selector-buttons">
+    <dx-button
+      class="ok_button"
+      [disabled]="!primaryButtonEnableState"
+      type="default"
+      [text]="t(primaryButtonTextName)"
+      [focusStateEnabled]="primaryButtonEnableState"
+      (onClick)="primaryBoundMethod()"
+    >
+    </dx-button>
 
-  <dx-button
-    class="cancel_button "
-    [disabled]="!secondaryButtonEnableState"
-    [text]="secondaryButtonTextName | transloco"
-    [focusStateEnabled]="secondaryButtonEnableState"
-    (onClick)="secondaryBoundMethod()"
-  >
-  </dx-button>
-</div>
+    <dx-button
+      class="cancel_button "
+      [disabled]="!secondaryButtonEnableState"
+      [text]="t(secondaryButtonTextName)"
+      [focusStateEnabled]="secondaryButtonEnableState"
+      (onClick)="secondaryBoundMethod()"
+    >
+    </dx-button>
+  </div>
+</ng-container>
