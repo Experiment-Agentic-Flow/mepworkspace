@@ -151,7 +151,11 @@
                       (entity.diameter1 | productproperty) === 'unknown'
                   }"
                 >
-                  {{ entity.diameter1Description }}
+                  {{
+                    entity.diameter1DisplayingValue
+                      | productproperty
+                      | translate
+                  }}
                 </div>
               </div>
               <div *ngIf="isPumpSelector" class="row">
@@ -164,7 +168,11 @@
                   class="col-sm-12 col-md-6 text-overflow property-line-height align-to-bottom"
                   placement="left"
                 >
-                  {{ entity.diameter2Description }}
+                  {{
+                    entity.diameter2DisplayingValue
+                      | productproperty
+                      | translate
+                  }}
                 </div>
               </div>
               <div class="row">

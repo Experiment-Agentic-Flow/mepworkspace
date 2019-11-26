@@ -7,6 +7,8 @@ import { ProductListHelper } from './product-list-helper';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductListMocks } from './product-list.mocks';
+import { using } from 'jasmine-test-cases';
+import { noPropValue, stringEmpty } from 'libs/ps/util/src/lib/util-data';
 
 describe('ProductListHelper', () => {
   let dataService: DataAccessMsdsService;
@@ -60,4 +62,19 @@ describe('ProductListHelper', () => {
       ProductListMocks.expectedResultForManufacturerQueryResult
     );
   });
+
+  using
+    .cases(
+      ['12', '12 mm'],
+      ['12\'\'', '12 in'],
+      ['DN12', 'DN 12'],
+      [undefined, noPropValue],
+      [stringEmpty, noPropValue],
+      [noPropValue, noPropValue]
+    )
+    .it('parseEntities with manufacturer list', (inputData, expectedResult) => {
+      expect((ProductListHelper as any).setDisplayDiameter(inputData)).toEqual(
+        expectedResult
+      );
+    });
 });

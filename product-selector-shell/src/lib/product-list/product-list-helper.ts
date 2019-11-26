@@ -15,9 +15,6 @@ import { ControlType } from '@contentselectorworkspacenew/ps/util';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 export class ProductListHelper {
-  private static readonly stringEmpty = '';
-  private static readonly noPropValue = '-';
-
   static parseEntities(
     data: any,
     manufacturersList: Array<Manufacturer>,
@@ -38,6 +35,14 @@ export class ProductListHelper {
         );
       }
 
+      const d1Description = dataService.getJsonProperty(
+        element,
+        util.readD1Description
+      );
+      const d2Description = dataService.getJsonProperty(
+        element,
+        util.readD2Description
+      );
       const entity: Product = {
         category: dataService.getJsonProperty(element, util.readCategory),
         type: dataService.getJsonProperty(element, util.readCatalogType),
@@ -45,23 +50,19 @@ export class ProductListHelper {
           element,
           util.readManufacturerId
         ),
-        manufacturerName: manufacturer ? manufacturer.name : this.noPropValue,
-        productLineId: this.stringEmpty,
+        manufacturerName: manufacturer ? manufacturer.name : util.noPropValue,
+        productLineId: util.stringEmpty,
         id: dataService.getJsonProperty(element, util.readId),
-        name: this.stringEmpty,
-        diameter1Description: dataService.getJsonProperty(
-          element,
-          util.readD1Description
-        ),
+        name: util.stringEmpty,
+        diameter1Description: d1Description,
+        diameter1DisplayingValue: this.setDisplayDiameter(d1Description),
         diameter1: dataService.getJsonProperty(
           element,
           util.readD1,
           EType.Number
         ),
-        diameter2Description: dataService.getJsonProperty(
-          element,
-          util.readD2Description
-        ),
+        diameter2Description: d2Description,
+        diameter2DisplayingValue: this.setDisplayDiameter(d2Description),
         diameter2: dataService.getJsonProperty(
           element,
           util.readD2,
@@ -77,7 +78,7 @@ export class ProductListHelper {
           util.readPressureStage,
           EType.Number
         ),
-        image: imageUrl !== this.noPropValue ? imageUrl : util.noImage,
+        image: imageUrl !== util.noPropValue ? imageUrl : util.noImage,
         maximumPressureDifference: dataService.getJsonProperty(
           element,
           util.readMaxPressureDiff,
@@ -98,7 +99,7 @@ export class ProductListHelper {
           util.readArticleNumber
         ),
         gtin: dataService.getJsonProperty(element, util.readGTIN),
-        trimbimUrl: url !== this.noPropValue ? url : undefined,
+        trimbimUrl: url !== util.noPropValue ? url : undefined,
         specification: dataService.getJsonProperty(
           element,
           util.readSpecification
@@ -162,5 +163,24 @@ export class ProductListHelper {
       .sortBy(nameof<Product>('manufacturerName'))
       .thenBy(nameof<Product>('specification'))
       .toArray();
+  }
+
+  /**
+   * Set extension for display diameter
+   * param: diameterDescription: string
+   */
+  private static setDisplayDiameter(diameterDescription: string) {
+    if (!diameterDescription || diameterDescription === util.noPropValue) {
+      return util.noPropValue;
+    }
+
+    if (diameterDescription.includes(util.inchesDataBaseExtension)) {
+      return util.displayInchesDiameters(diameterDescription);
+    }
+
+    if (diameterDescription.toUpperCase().includes(util.dnType)) {
+      return util.displayDnDiameters(diameterDescription);
+    }
+    return diameterDescription + util.mmExtension;
   }
 }
