@@ -130,6 +130,19 @@ export function costtypesReducer(
       };
       break;
     }
+    case CosttypesActionTypes.CostTypeHardDeleted: {
+      var index = state.list.findIndex(ct => ct.id === action.id);
+      var oldCostTypestate = [...state.list];
+      if (index >= 0) {
+        oldCostTypestate.splice(index, 1);
+      }
+      state = {
+        ...state,
+        list: oldCostTypestate,
+        selectedId: null
+      };
+      break;
+    }
     case CosttypesActionTypes.CostTypeRestored: {
       var index = state.list.findIndex(ct => ct.id === action.payload.id);
       if (index >= 0) {
