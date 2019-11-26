@@ -3,8 +3,6 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { MepCredentialService } from '../services/credential.service';
 import { MepAuthApi } from '../publicapi/MepAuthApi';
 import { takeWhile } from 'rxjs/operators';
-import { CookieService } from 'ngx-cookie-service';
-import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
 
 @Component({
   selector: 'mep-login',
@@ -17,23 +15,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   constructor(private credentialService: MepCredentialService,
     private router: Router,
     private appApi: MepAuthApi,
-    private cookieService: CookieService,
     private route: ActivatedRoute) {  }
-
-  isUserAuthenticated(): boolean {
-    let isAuthenticated = false;
-
-    this.appApi.token$.pipe( takeWhile( () => this.alive )  ).subscribe( token => {
-      this.credentialService.isSessionValid(token).subscribe(sessionToken => {
-        if (sessionToken != null) {
-          this.appApi.setToken(sessionToken);
-          isAuthenticated = true;
-          this.router.navigate(['']);
-        }
-      })
-    })
-    return isAuthenticated;
-  }
 
   ngOnInit() {
     const tpassUrl = this.credentialService.tpassUrl;
@@ -41,25 +23,32 @@ export class LoginComponent implements OnInit, OnDestroy {
     const clientIdQ = this.credentialService.clientIdQ;
     const clientId = this.credentialService.consumerKey;
     const productId = this.credentialService.productId;
-    
-    if (!this.isUserAuthenticated()) {
 
-      // devnote: this variable is returned from tpass
-      const code = this.route.snapshot.queryParams.code;
-      console.info(`tpass code: [${code}]` );
-      if (code === undefined) {
-        window.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
+    this.appApi.validAuthentication$.pipe(
+      takeWhile( () => this.alive )
+    ).subscribe( res => {
+      console.log('valid auth is ' + res);
+      if (res) {
+        this.router.navigate(['']);
       }
       else {
-
-        this.credentialService.loginAuthViaTpass(code, productId).subscribe(tpaasdata => {
-          if (tpaasdata) {
-            this.appApi.setToken(tpaasdata);
+        const code = this.route.snapshot.queryParams.code;
+        console.info(`tpass code: [${code}]` );
+        if (code === undefined) {
+          window.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
+        }
+        else {
+          console.log('login via tpass');
+          this.credentialService.loginAuthViaTpass(code, productId).pipe(
+            takeWhile( () => this.alive)
+          ).subscribe(res => {
+            console.log('all good');
+            this.appApi.setToken(res);
             this.router.navigate(['']);
-          }
-        })
+          })
+        }
       }
-    }
+    });
   }
   
   ngOnDestroy() {

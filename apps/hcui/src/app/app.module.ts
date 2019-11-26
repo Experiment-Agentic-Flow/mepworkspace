@@ -60,11 +60,13 @@ import { ipaddressConfig } from './module-configs/ipaddressConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
+import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
+import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.module';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
   providers: [
     DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
@@ -93,6 +95,7 @@ import { gainsightConfig } from './gainsight/gainsightConfig';
     EstimatesModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
+    ScheduleItemsModule,
     TicksheetModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),

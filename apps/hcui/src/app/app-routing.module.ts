@@ -1,4 +1,3 @@
-
 import { ApierrorComponent } from './apierror/apierror.component';
 import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService, BreakdownResolverService } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
@@ -22,6 +21,8 @@ import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { PhysicalDrawingsGuard } from './services/physical.drawings.guard';
 import { McaaAuthenticationComponent } from 'libs/authenticate/src/lib/mcaa-authentication/mcaa-authentication.component';
 import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
+import { scheduleItemsRoutes } from '@hcworkspace/scheduleitems'
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -37,15 +38,21 @@ const appRoutes: Routes = [
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
+
+    { path: 'estimate-setup', component: EstimateSetupComponent, canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
+
+    { path: 'scheduleitems', children: [...scheduleItemsRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
+
     {
         path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
         resolve: { TakeoffResolverService }
     },
     {
-      path: 'ticksheet', component: DetachedTicksheetComponent,
-      canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
-      resolve: { TakeoffResolverService }
+        path: 'ticksheet', component: DetachedTicksheetComponent,
+        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, EstimatesGuard],
+        resolve: { TakeoffResolverService }
     },
+
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard], resolve: [DrawingsResolverService] },
     {
@@ -85,6 +92,6 @@ const appRoutes: Routes = [
     imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
     exports: [RouterModule]
 })
-export class AppRoutingModule {
 
+export class AppRoutingModule {
 }

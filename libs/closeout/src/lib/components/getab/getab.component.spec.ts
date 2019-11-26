@@ -77,7 +77,7 @@ describe('GetabComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(GetabComponent);
     component = fixture.componentInstance;
-    component.updatedGeneralExpensePayload = foo;
+    component.generalExpensePayloadModel = foo;
     component.generalExpenseDataGrid = <any> {
       instance: {
         columnOption: jasmine.createSpy('columnOption')
@@ -92,10 +92,10 @@ describe('GetabComponent', () => {
 
   it('should populate the datasource for ge grid on init', () => {
     const subject: GetabComponent = TestBed.get(GetabComponent);
-    subject.updatedGeneralExpensePayload = foo;    
-    subject.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList;   
+    subject.generalExpensePayloadModel = foo;    
+    subject.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;   
     subject.ngOnInit();
-    expect(subject.updatedGeneralExpensePayload.generalExpenseList).toBeTruthy();
+    expect(subject.generalExpensePayloadModel.generalExpenseList).toBeTruthy();
   });
 
   it('should call deleteRow when deleteRow is clicked', () => {
@@ -138,7 +138,8 @@ describe('GetabComponent', () => {
 
     const foo = new GepMock();
     class GelistMock implements GeneralExpenseViewModel{
-      id: string;      estimateId: string;
+      id: string;      
+      estimateId: string;
       generalExpense: string;
       quantity: number;
       cost: number;
@@ -151,8 +152,8 @@ describe('GetabComponent', () => {
     }
     foo.generalExpenseList = new Array<GelistMock>();
     const spy = spyOn(subject.saveGeneralExpense, 'emit');
-    subject.updatedGeneralExpensePayload = new GepMock();
-    subject.updatedGeneralExpensePayload.generalExpenseList = new Array<GelistMock>();
+    subject.generalExpensePayloadModel = new GepMock();
+    subject.generalExpensePayloadModel.generalExpenseList = new Array<GelistMock>();
 
     subject.addGeneralExpense();
 
@@ -163,8 +164,8 @@ describe('GetabComponent', () => {
   it('should handle dataSourceDeleting', () => {
     const spy = spyOn(component.saveGeneralExpense, 'emit');
   
-    component.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList
-    component.updatedGeneralExpensePayload.generalExpenseList.push({
+    component.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList
+    component.generalExpensePayloadModel.generalExpenseList.push({
       id: '123',
       generalExpense: '123',
       quantity: 1,
@@ -225,8 +226,8 @@ describe('GetabComponent', () => {
       adjustedTotal: 2,
       delete: true
     });
-    subject.updatedGeneralExpensePayload = foo;
-    subject.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList;
+    subject.generalExpensePayloadModel = foo;
+    subject.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;
     const update = { quantity: 2 };
     const eventData = {
       oldData: { quantity: 1
@@ -241,12 +242,12 @@ describe('GetabComponent', () => {
     
     const key = '123';
 
-    const generalExpenseListIndex = subject.updatedGeneralExpensePayload.generalExpenseList.findIndex(x => x.id === key);
-    subject.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].quantity = update.quantity;
+    const generalExpenseListIndex = subject.generalExpensePayloadModel.generalExpenseList.findIndex(x => x.id === key);
+    subject.generalExpensePayloadModel.generalExpenseList[generalExpenseListIndex].quantity = update.quantity;
     subject.onRowUpdating(eventData);
     subject.consolidateChanges(eventData.oldData, eventData.newData);
 
-    expect(spy).toHaveBeenCalledWith(subject.updatedGeneralExpensePayload);
+    expect(spy).toHaveBeenCalledWith(subject.generalExpensePayloadModel);
     expect(spyOnRowUpdating).toHaveBeenCalled();
     expect(spyconsolidateChanges).toHaveBeenCalled();
   })
@@ -306,8 +307,8 @@ describe('GetabComponent', () => {
     const fixture = TestBed.createComponent(GetabComponent);
     const e = { event: {} };
     component = fixture.componentInstance;
-    component.updatedGeneralExpensePayload = foo;
-    component.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList;
+    component.generalExpensePayloadModel = foo;
+    component.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;
     component.gridRowLength = 4;
     component.added = true;
   
@@ -320,6 +321,64 @@ describe('GetabComponent', () => {
     // Assert
     expect(conentReadySpy).toHaveBeenCalled();
     
+  });
+
+
+  it('should not update tax/overhead/markup from input change if already defined', () =>{
+    class GelistMock implements GeneralExpenseViewModel{
+      id: string;
+      generalExpense: string;
+      quantity: number;
+      cost: number;
+      initialTotal: number;
+      tax: number;
+      overhead: number;
+      markup: number;
+      adjustedTotal: number;
+      delete: boolean;
+    }
+    foo = new GepMock();
+    foo.id = '123';
+    foo.estimateId = '111';
+    foo.generalExpenseInitialCost = 1;
+    foo.generalExpenseTotalCost = 2;
+    foo.generalExpenseList = new Array<GelistMock>();
+  
+    foo.generalExpenseList = new Array<GelistMock>();
+    foo.generalExpenseList.push({
+      id: 'id' ,
+      generalExpense: 'Fork Lifts',
+      quantity: 1,
+      cost: 1,
+      initialTotal:2,
+      tax: 2,
+      overhead: 2,
+      markup: 2,
+      adjustedTotal: 2,
+      delete: true
+    });
+    component.generalExpensePayloadModel = foo;
+    foo.generalExpenseList[0].tax = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].tax).toBe(2);
+
+    foo.generalExpenseList[0].overhead = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].overhead).toBe(2);
+
+    foo.generalExpenseList[0].markup = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].overhead).toBe(2);
+
+    foo.generalExpenseList[0].initialTotal = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component._generalExpensePayloadModel.generalExpenseList[0].initialTotal).toBe(3);
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].initialTotal).toBe(3);
+
+    foo.generalExpenseList[0].adjustedTotal = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component._generalExpensePayloadModel.generalExpenseList[0].adjustedTotal).toBe(3);
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].adjustedTotal).toBe(3);
   });
 
   describe('ngAfterViewInit', () => {
@@ -339,8 +398,8 @@ describe('GetabComponent', () => {
 
       fixture = TestBed.createComponent(GetabComponent);
       component = fixture.componentInstance;
-      component.updatedGeneralExpensePayload = foo;
-      component.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList;
+      component.generalExpensePayloadModel = foo;
+      component.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;
       component.generalExpenseDataGrid = <any> {
         instance: {
           columnOption: jasmine.createSpy('columnOption')

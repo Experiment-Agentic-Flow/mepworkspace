@@ -61,7 +61,7 @@
   </div>
 </dx-popup>
 
-<dx-popup *transloco="let t; read:'estimates'" [width]="400" [height]="580" [showTitle]="true" title="{{ t('duplicateEstimate') }}" [dragEnabled]="false"
+<dx-popup *ngIf="isPopupCreated" (onHidden)="onHidden()" [width]="400" [height]="'fit-content'" [showTitle]="true" title="{{ 'estimates.duplicateEstimate' | transloco }}" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [visible]="isDuplicateEstimatePopupVisible$ | async" id="popupDuplicateEstimate" [showCloseButton]="false">
   <div id="dupeEstimateContent" *dxTemplate="let data of 'content'">
     <dx-scroll-view [useNative]='false'>
