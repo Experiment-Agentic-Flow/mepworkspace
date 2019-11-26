@@ -20,6 +20,34 @@
   }
 }
 
+#btnAddItem:hover {
+  background-color: gainsboro;
+}
+
+::ng-deep #btnAddItem {
+  border-radius: 8px;
+  border: 1px dashed #d0d0d7;
+  padding: 12px 0 24px 0;
+  width: 100%;
+  height: 70px;
+  background-color: white;
+  color: #1f7bb5;
+  margin-bottom: 8px;
+
+  & .dx-template-wrapper.dx-button-content {
+    font-weight: normal;
+    padding-top: 4px;
+  }
+
+  & span {
+    font-weight: normal;
+  }
+
+  &:hover {
+    background-color: gainsboro;
+  }
+}
+
 ::ng-deep tr.dx-header-row td {
   height: 32px;
 
