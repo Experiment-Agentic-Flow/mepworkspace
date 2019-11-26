@@ -23,7 +23,6 @@ export class WbsComponent implements OnInit, OnDestroy {
   isSidePanel: false;
   wbsSettings = new WbsSettingsVM();
   showSettings = false;
-  isWbsInProgress = false;
   private unsubscribe = new Subject<void>();
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
@@ -32,7 +31,6 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     EditingWbsRow.errorId = '';
-    this.isWbsInProgress = true;
 
     this.systemWbsesFacade
       .getSelectedWbsTypes$
@@ -84,7 +82,6 @@ export class WbsComponent implements OnInit, OnDestroy {
           this.wbsSettings.wbsHierarchies = this.wbsHierarchies;
           this.wbsSettings.lastModified = item.lastModified;
           this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
-          this.isWbsInProgress = false;
         }
       });
 
