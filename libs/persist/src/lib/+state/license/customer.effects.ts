@@ -60,7 +60,7 @@ export class CustomerEffects {
   @Effect()
   loadCompanySettings$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomerRegion, {
     run: (action: LoadCustomerRegion, state: CustomerState) => {
-        return this.companySettingsService.getCompanySettings(action.payload).pipe(map((settings : CompanySettings) => {
+        return this.companySettingsService.getCompanySettings(action.payload).pipe(map((settings : CompanySettings) => {          
           return new SaveCustomerRegion(settings);
         }));
     },
