@@ -35,18 +35,24 @@ export class FiltersService {
       return;
     }
 
-    this.translateService.selectTranslate(rawCategories).subscribe(translatedCategories => {
+    this.translateService.selectTranslate(rawCategories).subscribe((translatedCategories: Array<string>) => {
+      const mergedLists = translatedCategories.reduce((result, field, index) => {
+        result[rawCategories[index]] = field;
+        return result;
+      }, {});
+
       rawCategories.map(categoryKey => {
         const category: FilterItem = {
           id: categoryKey,
-          name: translatedCategories[categoryKey]
+          name: mergedLists[categoryKey]
         };
         categories.push(category);
       });
+
       categories.sort((x, y) => {
-        return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+        return x.name.toUpperCase() > y.name.toUpperCase()
           ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+          : x.name.toUpperCase() < y.name.toUpperCase()
             ? -1
             : 0;
       });
