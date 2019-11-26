@@ -2,11 +2,10 @@
   <div class="scheduleitems-list-grid-holder" [mepBusy]="showBusy$ | async" mepBusySize="large">
     <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid [dataSource]="dataSource$ | async"
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" keyExpr="id"
-      [columnMinWidth]="40"
+      [columnMinWidth]="40" noDataText="{{ 'scheduleitems.noItems' | transloco }}"
       (onInitNewRow)="onInitNewRow($event)"
       (onContentReady)="onContentReady($event)"
       (onEditorPreparing)="onEditorPreparing($event)"
-      (onRowValidating)="onRowValidating($event)"
       >
 
       <dxo-scrolling mode="virtual"></dxo-scrolling>
