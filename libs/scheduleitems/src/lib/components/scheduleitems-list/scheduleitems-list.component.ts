@@ -53,7 +53,7 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.addNewRow();
+    this.addNewRow(undefined);
   }
 
   buildLocalizedQuantityTypes() {
@@ -108,7 +108,11 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
     e.data.quantityType = QuantityType.countBased;
   }
 
-  addNewRow() {
+  addNewRow(e) {
+    if (e) {
+      e.stopPropagation();
+    }
+
     this.dataGrid.instance.addRow();
   }
 
