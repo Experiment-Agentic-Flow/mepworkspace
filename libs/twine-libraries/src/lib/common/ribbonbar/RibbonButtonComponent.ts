@@ -1,7 +1,7 @@
 import { Component, Input } from "@angular/core";
 import { BaseRibbonCommand, RibbonButtonCommand } from "./RibbonCommands"
 import { Tooltip } from "wijmo/wijmo"
-import { WindowProvider } from "../../../../../../apps/oldtwine/src/common/utilities/WindowProvider";
+//import { WindowProvider } from "../../../../../../apps/oldtwine/src/common/utilities/WindowProvider";
 
 // TODO: Tab support?
 @Component({
@@ -22,7 +22,8 @@ export class RibbonButtonComponent
     private _toolTip: Tooltip;
 
     constructor(
-        private readonly _window: WindowProvider) {
+        //private readonly _window: WindowProvider
+        ) {
         this._toolTip = new Tooltip();
     }
 
@@ -48,7 +49,8 @@ export class RibbonButtonComponent
     }
 
     onMouseOver(event: MouseEvent) {
-        this._toolTipTimer = this._window.setTimeout(() => this.showToolTip(event, this.command), 500);
+        //this._toolTipTimer = this._window.setTimeout(() => this.showToolTip(event, this.command), 500);
+        this._toolTipTimer = window.setTimeout(() => this.showToolTip(event, this.command), 500);
     }
 
     onMouseOut(event: MouseEvent) {

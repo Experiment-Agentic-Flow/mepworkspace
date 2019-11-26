@@ -36,4 +36,8 @@ export class CostLibraryService extends CrudService {
   checkWbsTypeIsInUse(wbsTypeId: string): Observable<boolean>{
     return this.getRequest<boolean>(`${wbsTypeId}/inUse`);
   }
+
+  checkWbsTypeIsInUseAndOnline(wbsTypeId: string): Observable<boolean>{
+    return this.getRequest<boolean>(`${wbsTypeId}/inUsedAndOnline`);
+  }
 }

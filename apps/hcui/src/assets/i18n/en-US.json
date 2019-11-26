@@ -4,6 +4,8 @@
   "name": "Name",
   "edit": "Edit",
   "remove": "Remove",
+  "labor": "Labor",
+  "start": "Start",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -54,7 +56,8 @@
     "summary": "Summary",
     "closeout": "Closeout",
     "backToEstimates": "Back to estimates",
-    "menu": "Menu"
+    "menu": "Menu",
+    "estimateSetup": "Estimate Setup"
   },
   "summary": {
     "hrs": "hrs",
@@ -147,11 +150,33 @@
     "picklist": "Picklist",
     "category": "Category",
     "systemInUseValidation": "This System is in use.  Select a unique System.",
-    "picklistInUseValidation": "This Picklist is in use.  Enter a unique Picklist.", 
+    "picklistInUseValidation": "This Picklist is in use.  Enter a unique Picklist.",
     "systemRequired": "System is required",
     "picklistRequired": " Picklist is required",
     "systemNameRequired": "System name is required",
-    "removeSystemTitle": "Remove System",     
-    "removeSystemQuestion": "Are you sure you want to remove this system?"   
+    "removeSystemTitle": "Remove System",
+    "removeSystemQuestion": "Are you sure you want to remove this system?"
+  },
+  "closeout": {
+    "totalHours": "Total Hours",
+    "header": {
+      "rentalEquipment": "Rental Equipment",
+      "generalExpenses": "General Expenses",
+      "subContractors": "Sub-contractors",
+      "finalPricing": "Final Pricing"
+    },
+    "laborTab": {
+      "directLabor": "Direct Labor",
+      "breakdownFactoring": "Breakdown Factoring",
+      "indirectLabor": "Indirect Labor",
+      "factoredHours": "Factored Hours",
+      "totalCost": "Total Cost",
+      "review": "Review"
+    },
+    "footer": {
+      "totalLaborCost": "Total Labor Cost",
+      "totalLaborHours": "Total Labor Hours",
+      "projectTotal": "Project Total"
+    }
   }
 }
