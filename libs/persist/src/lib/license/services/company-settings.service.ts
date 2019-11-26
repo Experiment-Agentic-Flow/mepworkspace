@@ -21,9 +21,8 @@ export class CompanySettingsService {
     // return this.httpClient
     //   .get<CompanySettings>(this.env.companySettingsURI + '/companysettings/getsettings/' + accountId)
     //   .pipe(catchError(error => this.handleError('get Region Settings', error)));
-
     let settings: CompanySettings = {
-      region: 'United States',
+      region: '',
       tenant: 'fakeTenant',
       luckinsIdentifier: '000000000000000000'
     };
@@ -34,13 +33,7 @@ export class CompanySettingsService {
     // return this.httpClient
     //   .post<CompanySettings>(this.env.companySettingsURI + '/companysettings/addSettings', settings)
     //   .pipe(catchError(error => this.handleError('save Company Settings', error)));
-
-    let settings2: CompanySettings = {
-      region: settings.region,
-      tenant: settings.tenant,
-      luckinsIdentifier: settings.luckinsIdentifier
-    };
-    return of(settings2);
+    return of(settings);
   }
 
   private handleError(operation, error): Observable<any> {
