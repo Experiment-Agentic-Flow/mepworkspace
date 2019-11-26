@@ -1,5 +1,7 @@
-<p>symbol-points works!</p>
+<div class="symbolsbg">
+<p>symbol-points</p>
 
+<div class="canvasbg">
 <!-- Canvas -->
 <mep-canvas
   [canvasCommand]="activeCommand"
@@ -13,7 +15,7 @@
   (notificationEvent)="onNotifyUser($event)"
 >
 </mep-canvas>
-
+</div>
 <button class="btn btn-default" (click)="startDraw()">Start Drawing</button>
 <button class="btn btn-default" (click)="endDraw()">End Drawing</button>
 
@@ -25,3 +27,4 @@
   (contextMenuEvent)="onContextMenuEvent($event)"
 >
 </mep-context-menu>
+</div>
