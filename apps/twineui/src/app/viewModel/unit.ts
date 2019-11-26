@@ -66,6 +66,8 @@ export class EditingUnitRow {
   defaultConversionUnitID: string;
   targetUnitID: string;
   unitInput: TextInputComponent;
+  aliasesInput: TextInputComponent;
+  nameInput: TextInputComponent;
   divUnitRow: HTMLElement;
   isExpanded: boolean = false;
   isRowSelected: boolean = false;
@@ -76,6 +78,7 @@ export class EditingUnitRow {
   pendingRestore: boolean = false;
   showCantDeleteModal: () => void;
   isAssociatedWithOtherUnit: boolean = false;
+  avoidFocusOnRowFocusOut: boolean = false;
 
   get unitText(): string {
     if (this.unitLogic.hasValue) {
@@ -180,7 +183,7 @@ export class EditingUnitRow {
         if (found) {
           this.targetUnitID = found.id;
         }
-        
+
         this.isRowSelected = false;
       }
       else {
@@ -256,6 +259,20 @@ export class EditingUnitRow {
     }
 
     return '';
+  }
+
+  setFocusOnErrorElement() {
+    setTimeout(() => {
+      if (this.unitLogic.hasError && this.unitInput) {
+        this.unitInput.input.nativeElement.focus();
+      }
+      else if (this.aliasesLogic.hasError && this.aliasesInput) {
+        this.aliasesInput.input.nativeElement.focus();
+      }
+      else if (this.nameLogic.hasError && this.nameInput) {
+        this.nameInput.input.nativeElement.focus();
+      }
+    });
   }
 }
 

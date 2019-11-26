@@ -11,42 +11,54 @@
       </div>
       <div class="col-auto" style="width:calc(100% - 90px);">
         <div class="row align-items-center">
-          <div class="col-2 text-left text-ellipsis">
+          <div class="col-2 text-left">
             <text-input #textUnit *ngIf="isEditable; else nonSelectedRowUnit" [id]="'unit-' + unit?.unit?.id"
               [textInput]="unit?.unitLogic" bind-placeHolder="'Specify Unit...'"
               i18n-bind-placeHolder="Placeholder for Unit@@UnitRowContainerComponent_UnitPlaceholder"
-              [isCssMedium]="true" (editingComplete)="saveChanges()" [title]="toolTipUnitName"
+              [isCssMedium]="true" (focusout)="saveChanges()" [title]="toolTipUnitName"
               [maxLength]="consts.maxLengths.unit + 1"
               [disabled]="isDisabled || unit?.unit.isBaseUnit || unit?.isAssociatedWithOtherUnit"
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
             </text-input>
             <ng-template #nonSelectedRowUnit>
-              <span class="unit-row-label"> {{ unit?.unitText }} </span>
+              <div class="row">
+                  <div class="col text-truncate">
+                      <span class="unit-row-label text-truncate" [title]="toolTipUnitName"> {{ unit?.unitText }} </span>
+                  </div>
+                </div>
             </ng-template>
-
           </div>
           <div class="col-4 text-left pl-2">
             <text-input #textAliases *ngIf="isEditable; else nonSelectedRowAliases"
               [id]="'unit-aliases-' + unit?.unit?.id" [textInput]="unit?.aliasesLogic"
               bind-placeHolder="'Separate Multiple aliases with commas...'"
               i18n-bind-placeHolder="Placeholder for aliases@@UnitRowContainerComponent_AliasesPlaceholder"
-              [isCssMedium]="true" [title]="toolTipAliasName" [disabled]="isDisabled" (editingComplete)="saveChanges()"
+              [isCssMedium]="true" [title]="toolTipAliasName" [disabled]="isDisabled" (focusout)="saveChanges()"
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
             </text-input>
             <ng-template #nonSelectedRowAliases>
-              <span class="unit-row-label"> {{ unit?.aliasesLogic?.hasValue ? unit?.aliasesLogic?.value : '' }} </span>
+                <div class="row">
+                    <div class="col text-truncate">
+                        <span class="unit-row-label text-truncate" [title]="toolTipAliasName">
+                          {{ unit?.aliasesLogic?.hasValue ? unit?.aliasesLogic?.value : '' }} </span>
+                    </div>
+                  </div>
             </ng-template>
           </div>
           <div class="col-2 text-left pl-2">
             <text-input #textName *ngIf="isEditable; else nonSelectedRowName" [id]="'unit-name-' + unit?.unit?.id"
               [textInput]="unit?.nameLogic" bind-placeHolder="'Specify name...'"
               i18n-bind-placeHolder="Placeholder for name@@UnitRowContainerComponent_NamePlaceholder"
-              [isCssMedium]="true" [title]="toolTipName" (editingComplete)="saveChanges()"
+              [isCssMedium]="true" [title]="toolTipName" (focusout)="saveChanges()"
               [maxLength]="consts.maxLengths.name + 1" [disabled]="isDisabled" [restoreFocusOnError]="false"
               [simulateNextInputControlOnEnter]="false">
             </text-input>
             <ng-template #nonSelectedRowName>
-              <span class="unit-row-label"> {{ unit?.name }} </span>
+              <div class="row">
+                  <div class="col text-truncate">
+                      <span class="unit-row-label text-truncate" [title]="toolTipName"> {{ unit?.name }} </span>
+                  </div>
+                </div>
             </ng-template>
           </div>
           <div class="col-2 pl-2">
@@ -58,12 +70,16 @@
               [cssBorderBottom]="borderBottom" (onItem)="onChangeType($event)">
             </bs-combo-box>
             <ng-template #nonSelectedRowUnitType>
-              <div class="row align-items-center unit-row-type-label">
-                <div class="col-auto pr-2 unit-row-label" style="padding-top: 7px;">
-                  <i [ngClass]="'ticons ticons-'+ unitType?.iconName"></i>
-                </div>
-                <div class="col text-left">
-                  <span>{{  unitType?.typeName }}</span>
+              <div class="row">
+                <div class="col text-truncate">
+                  <div class="row align-items-center unit-row-type-label" [title]="unitType?.typeName">
+                    <div class="col-auto pr-2 unit-row-label" style="padding-top: 7px;">
+                      <i [ngClass]="'ticons ticons-'+ unitType?.iconName"></i>
+                    </div>
+                    <div class="col text-left">
+                      <span>{{  unitType?.typeName }}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </ng-template>
@@ -77,7 +93,11 @@
               [cssBorderBottom]="borderBottom" (onItem)="onChangeSystem($event)">
             </bs-combo-box>
             <ng-template #nonSelectedRowUnitSystem>
-              <span class="unit-row-label"> {{ unitSystemName }} </span>
+              <div class="row">
+                <div class="col text-truncate">
+                  <span class="unit-row-label" [title]="unitSystemName"> {{ unitSystemName }} </span>
+                </div>
+              </div>
             </ng-template>
           </div>
         </div>
