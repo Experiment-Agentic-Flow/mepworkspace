@@ -25,7 +25,7 @@ describe('TileThumbnailTests:', ()=>{
     });
 
     it('Test 1 - ensure that construction helmet is displayed on an empty estimate', async()=> {
-        await drawingsPage.clickBackToEstimatesLink();
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
         
         expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBe(true);
     });
@@ -36,7 +36,7 @@ describe('TileThumbnailTests:', ()=>{
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');
-        await drawingsPage.clickBackToEstimatesLink();
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
 
         expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBe(false);
     });
@@ -46,7 +46,7 @@ describe('TileThumbnailTests:', ()=>{
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
         const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
-        await drawingsPage.clickBackToEstimatesLink();
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
 
         expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
@@ -57,7 +57,7 @@ describe('TileThumbnailTests:', ()=>{
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.dragAndDropFromTo(1,0);
         const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
-        await drawingsPage.clickBackToEstimatesLink();
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
 
         expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
@@ -68,7 +68,7 @@ describe('TileThumbnailTests:', ()=>{
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.deleteDrawing(0);
         const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
-        await drawingsPage.clickBackToEstimatesLink();
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
 
         expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
@@ -78,8 +78,7 @@ describe('TileThumbnailTests:', ()=>{
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.deleteAllDrawings();
-        await drawingsPage.clickBackToEstimatesLink();
-        //await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
         
         expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBeTruthy();
     })

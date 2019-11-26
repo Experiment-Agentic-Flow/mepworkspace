@@ -14,9 +14,12 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    //'./src/**/spec-2-assigning-takeoff-item-to-a-drawing-tests.e2e-spec.ts',
+   // './src/**/spec-13-*'
+    //'./src/**/spec1-select-group-box-tests.e2e-spec.ts'
     //'./src/**/spec0-renaming-drawing-and-summary-tests.e2e-spec.ts',
     //'./src/**/drawings/specs/physical-drawings-tests/*.e2e-spec.ts'
-       './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec27*.e2e-spec.ts',
+      // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec27*.e2e-spec.ts',
       // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec29*.e2e-spec.ts',
       // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec30*.e2e-spec.ts',
       // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec31*.e2e-spec.ts',
@@ -54,9 +57,9 @@ exports.config = {
 
   suites: {
     // Common: './src/**/common/specs/*.e2e-spec.ts',
-    // Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
-    // UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
-   // GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+     Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
+    //UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+  // GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
     // Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
 
 

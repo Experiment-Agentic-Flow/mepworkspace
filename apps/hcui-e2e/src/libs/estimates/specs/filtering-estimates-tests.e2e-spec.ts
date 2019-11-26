@@ -21,8 +21,7 @@ describe('Filtering estimates tests', () => {
         await loginIfUserIsNotAlreadyLoggedIn();
         await deleteAllEstimates(); // We should use a login that is known to have no estimates instead of deleting all here.
         await createNewEstimates(estimateName1, estimateName2, estimateName3, estimateName4, estimateName5);
-        await drawingsPage.clickBackToEstimatesLink();
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName5));
+        await drawingsPage.clickBackToEstimatesLink(estimateName5);
         done();
     })
 

@@ -66,6 +66,7 @@ describe('Grouped Priced Items - Grouping extension Tests', () => {
 
     it('Test 3 ensure group by columns are correct when grouping is changed', async () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 1);
+        await groupingDropDownList.clickGroupSelectBox(2);
         await expect(groupingDropDownList.getAllGroupByColumnElementsInDropDownList(2).count()).toEqual(4);
         await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(2)).toEqual(['Drawing', 'Material', 'Manufacturer', 'Vendor']);
     })

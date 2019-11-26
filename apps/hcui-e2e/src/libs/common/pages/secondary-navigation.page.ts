@@ -1,5 +1,6 @@
 import { browser, by, ExpectedConditions, protractor } from 'protractor';
-import { browserWaitUntilUrlIs } from '../../../libs/common/utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable } from '../../../libs/common/utils/browser-wait-helper.util';
+import { EstimatesPage } from '../../estimates/pages/estimates.page';
 
 export class SecondaryNavigationPage {
     estimateLink = browser.element(by.id('btnBackEstimates'));
@@ -10,19 +11,20 @@ export class SecondaryNavigationPage {
     ticksheetLink = browser.element(by.id('Ticksheet'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
 
-    async clickSummaryLink()  {
+    async clickSummaryLink() {
         await this.summaryLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
     }
 
-    async clickEstimateLink(waitForLoad = true) {
+    async clickEstimateLink(waitForLoad = true, estimateName: string) {
+        const estimatesPage = new EstimatesPage();
         await this.estimateLink.click();
-        if(waitForLoad) return browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
+        if (waitForLoad) return await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
     }
 
     async clickDrawingsLink(waitForLoad = true) {
         await this.drawingsLink.click();
-        if(waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
+        if (waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
     }
 
     async clickSystemsLink() {
@@ -37,7 +39,7 @@ export class SecondaryNavigationPage {
 
     async clickTakeoffLink() {
         await this.takeoffLink.click();
-        
+
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
         await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 120000);

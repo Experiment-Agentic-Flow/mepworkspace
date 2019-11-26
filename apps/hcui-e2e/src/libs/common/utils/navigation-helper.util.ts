@@ -4,6 +4,7 @@ import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { PricedItemsPage } from "../../summary/pricedItems/pages/priced-items.page";
+import { DrawingsPage } from "../../drawings/pages/drawings.page";
 
 export async function navigateToSystemsPage(): Promise<void> {
   const systemsPage = new SystemsPage();
@@ -31,4 +32,11 @@ export async function navigateToSummaryPage(): Promise<void> {
   
   await browser.get(browser.baseUrl+'/summary');
   await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 1200000);
+}
+
+export async function navigateToDrawingsPage(): Promise<void> {
+  const drawingsPage = new DrawingsPage();
+  
+  await browser.get(browser.baseUrl+'/drawings');
+  await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsButton, 1200000);
 }

@@ -6,6 +6,7 @@ import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { browser } from 'protractor';
 import { browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
+import { navigateToDrawingsPage } from '../../common/utils/navigation-helper.util';
 
 describe('Upload multiple files tests', ()=>{
     const drawingsPage = new DrawingsPage();
@@ -14,7 +15,6 @@ describe('Upload multiple files tests', ()=>{
     const estimateName = generateUniqueName('Upload Multiple Files1');
 
     beforeAll(async (done)=>{  
-        await browser.waitForAngularEnabled(false);      
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf')
@@ -28,30 +28,27 @@ describe('Upload multiple files tests', ()=>{
     });
 
     it('Test 1 - ensure that correct number of rows are displayed and ensure that drawing names are correct', async ()=> {
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
-        expect(drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
-        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');        
+        expect(await drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');        
     }) 
 
     it('Test 2 - ensure that uploaded files are saved in estimate', async ()=> {    
-        await drawingsPage.clickBackToEstimatesLink(); 
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));     
+        await drawingsPage.clickBackToEstimatesLink(estimateName); 
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.menuButton.click();
-        await takeoffPage.drawingsDropDownLink.click();
-        await drawingsPage.hasPageLoaded() 
+        await navigateToDrawingsPage();
         
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
-        expect(drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
-        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
+        expect(await drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
     });
 
     it('Test 3 - ensure that for duplicate filenames, number is suffixed', async ()=> {    
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');
         
-        expect(drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
-        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
-        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO (1)');
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO (1)');
     });
 
 })

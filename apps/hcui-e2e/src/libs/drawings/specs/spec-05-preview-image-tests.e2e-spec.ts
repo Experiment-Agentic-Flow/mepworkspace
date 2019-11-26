@@ -13,7 +13,6 @@ describe('Preview image tests', ()=>{
     const estimateName = generateUniqueName('Preview Image Tests');
 
     beforeAll(async (done)=>{   
-        await browser.waitForAngularEnabled(false);           
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
         await drawingsPage.uploadSingleFile('E3.03 Level 3 Lighting Plan.pdf');
@@ -25,16 +24,10 @@ describe('Preview image tests', ()=>{
         done();
     });
 
-    it('Test 1 - Should display a loading indicator while the preview image is being loaded', async ()=> {
-        const busyIndicator = new BusyIndicatorPage();
-        
-        drawingsPage.clickDrawingThumbnail(0); 
+    it('Test01 Should display the preview image once loaded', async ()=> {
+        await drawingsPage.clickDrawingThumbnail(0); 
         await previewImagePopUpPage.hasPageLoaded();
-        expect(busyIndicator.isBusy()).toBe(true); 
-    });
-
-    it('Test 2 - Should display the preview image once loaded', async ()=> {
         await browserWaitUntilVisibilityOf(previewImagePopUpPage.previewImage,10000)
-        expect(previewImagePopUpPage.previewImage.isDisplayed()).toBe(true);
+        expect(await previewImagePopUpPage.isPreviewImageDisplayed()).toBe(true);
     });
 })

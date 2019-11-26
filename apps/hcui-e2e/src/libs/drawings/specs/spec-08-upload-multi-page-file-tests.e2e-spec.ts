@@ -16,7 +16,6 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Upload multi page file tests',
     const estimateName = generateUniqueName('Upload Multi Page File');
 
     beforeAll(async (done) => {
-        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
         await drawingsPage.uploadSingleFile('4PagePDF.pdf', 4, 0);
@@ -28,12 +27,12 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Upload multi page file tests',
         done();
     });
 
-    it('Test 1 - ensure that correct number of rows are displayed in the list', () => {
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
+    it('Test 1 - ensure that correct number of rows are displayed in the list', async () => {
+        expect(await drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
     });
 
-    it('Test 2 - ensure that auto created drawing names are correct', ()=> {
-        expect(drawingsPage.getAllDrawingNames()).toEqual([
+    it('Test 2 - ensure that auto created drawing names are correct', async ()=> {
+        expect(await drawingsPage.getAllDrawingNames()).toEqual([
             '4PagePDF Page 1',
             '4PagePDF Page 2',
             '4PagePDF Page 3',
@@ -42,15 +41,14 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Upload multi page file tests',
     })
 
     it('Test 3 - ensure that uploaded files are saved in estimate', async ()=> {
-        await drawingsPage.clickBackToEstimatesLink();
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.menuButton.click();
-        await takeoffPage.drawingsDropDownLink.click();
+        await browser.sleep(1500);
+        await takeoffPage.navigateToDrawingsPage();
         await drawingsPage.hasPageLoaded();
 
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
-        expect(drawingsPage.getAllDrawingNames()).toEqual([
+        expect(await drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
+        expect(await drawingsPage.getAllDrawingNames()).toEqual([
             '4PagePDF Page 1',
             '4PagePDF Page 2',
             '4PagePDF Page 3',

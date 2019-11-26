@@ -20,7 +20,7 @@ describe('Assigning takeoff item to a physical drawing tests', () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewEstimate(estimateName);
     await drawingsPage.clickContinueWithoutDrawingLink();
-    await addSystems(['Chilled Water (Supply)']);
+    await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1','TestDrawing2');
     await ticksheetPage.selectDrawing('TestDrawing1');

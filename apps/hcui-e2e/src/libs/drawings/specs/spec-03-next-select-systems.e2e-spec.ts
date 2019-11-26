@@ -4,7 +4,6 @@ import { createNewEstimates, deleteEstimate } from '../../estimates/utils/create
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
-import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 
 describe('Next select system button tests', ()=>{
     
@@ -13,7 +12,6 @@ describe('Next select system button tests', ()=>{
     const estimateName = generateUniqueName('Next: Select Syetsm Tests');
     
     beforeAll(async (done)=>{
-        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
         done();
@@ -26,7 +24,7 @@ describe('Next select system button tests', ()=>{
 
     it('Test 1 - ensure that correct url is displayed when button is clicked - no files uploaded', async ()=> {
         await drawingsPage.clickSelectSystemButton();
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
+        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
         await secondaryNavigationPage.clickDrawingsLink();
     });
 
@@ -34,7 +32,7 @@ describe('Next select system button tests', ()=>{
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         
         await drawingsPage.clickSelectSystemButton();
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
+        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
         
         await secondaryNavigationPage.clickDrawingsLink();
     });

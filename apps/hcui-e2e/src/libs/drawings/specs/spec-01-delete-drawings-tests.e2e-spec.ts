@@ -7,6 +7,7 @@ import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { browser } from 'protractor';
 import { browserWaitUntilExpression, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { navigateToDrawingsPage } from '../../common/utils/navigation-helper.util';
 
 describe('Delete drawing tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -35,9 +36,9 @@ describe('Delete drawing tests', () => {
         await deleteDrawingPopUpPage.hasPageLoaded();
         await deleteDrawingPopUpPage.clickCancelDrawing();
         
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
-        expect(drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
-        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
+        expect(await drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
 
     });
 
@@ -46,20 +47,18 @@ describe('Delete drawing tests', () => {
         await deleteDrawingPopUpPage.hasPageLoaded();
         await deleteDrawingPopUpPage.clickDeleteDrawing();
         
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
-        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
+        expect(await drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
     });
 
     it('Test 3 - ensure that changes are saved in estimate after drawing is deleted', async () => {
-        await drawingsPage.clickBackToEstimatesLink();
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
         await estimatesPage.clickOnEstimate(estimateName);
         await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickDrawingsLink();
+        await navigateToDrawingsPage();
         await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsButton, 120000);
         
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
-        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
+        expect(await drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
+        expect(await drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
     });    
 });
