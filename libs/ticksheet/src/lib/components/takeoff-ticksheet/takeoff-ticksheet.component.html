@@ -353,7 +353,7 @@
                   >
                   </dx-number-box>
 
-                  <div *ngIf="enableOST" class="delete-row-button">
+                  <div *ngIf="enableOST && data.data.isValid" class="delete-row-button">
                     <button
                       style="padding:7px;color:#b2b2b7;"
                       *ngIf="data.data.isValid"
