@@ -32,9 +32,8 @@ const estimateSetupRoutes: Route[] =  [
         children:[
             { 
                 path: '', 
-                children: [...drawingRoutes, estimateNameRoute], 
-                canActivate: [PhysicalDrawingsGuard], 
-                resolve: [DrawingsResolverService] 
+                redirectTo: 'drawings',
+                pathMatch: 'full'                
             },
             { 
                 path: 'drawings', 
