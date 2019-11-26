@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { DrawingsFacade } from "@hcworkspace/drawings";
-import { Observable, combineLatest, Subscription } from "rxjs";
+import { Observable, combineLatest, Subscription, of } from "rxjs";
 import { map } from "rxjs/operators";
 import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { TranslocoService } from "@ngneat/transloco";
@@ -8,11 +8,12 @@ import { TranslocoService } from "@ngneat/transloco";
 @Injectable({ providedIn: 'root' })
 export class NavigationService {
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
+  menuEstimateSetupItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
 
   constructor(estimateFacade: EstimatesFacade, drawingsFacade: DrawingsFacade, licenseFacade: LicenseFacade, translocoService: TranslocoService) {
 
     this.menuItems$ = combineLatest(translocoService.selectTranslateObject('menu'), estimateFacade.selectedEstimates$, drawingsFacade.allDrawings$, 
-      licenseFacade.featurePhysicalDrawings$, licenseFacade.featureScheduleItems$ ).pipe(
+      licenseFacade.featurePhysicalDrawings$, licenseFacade.featureScheduleItems$).pipe(
         map(([menu, estimate, drawings, physicalDrawingsFeature, scheduleItemsFeature]) => {
 
           if (!scheduleItemsFeature) {
@@ -48,5 +49,11 @@ export class NavigationService {
             return otherMenuItems;
           }
         }));
+
+    this.menuEstimateSetupItems$ = of([
+      { text:"Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link'  },
+      { text:"Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' }, 
+      { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
+    ]);
   }
 }
