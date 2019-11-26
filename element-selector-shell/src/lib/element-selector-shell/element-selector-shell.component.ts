@@ -54,21 +54,6 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.setPrimaryButtonText();
 
-    this.storeError.pipe(select(fromESState.getError)).subscribe(data => {
-      this.currentError = JSON.stringify(data);
-      this.parsedValue = JSON.stringify({
-        trimble_id: this.foundTrimbleId,
-        error_code: this.currentError
-      });
-      const boundObjectSetErrorMethod = 'setErrorCode';
-      if (window[this.boundObjectName]) {
-        window[this.boundObjectName][boundObjectSetErrorMethod](
-          this.currentError
-        );
-      }
-      this.handlerService.handleError(data);
-    });
-
     this.trimbleIdSub = this.storeTrimbleId
       .pipe(select(fromESState.getTrimbleId))
       .subscribe(data => {
