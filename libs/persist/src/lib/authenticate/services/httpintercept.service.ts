@@ -42,6 +42,7 @@ export class HttpinterceptService implements HttpInterceptor {
 
         let finalRequest = request;
 
+      if(finalRequest.url.startsWith("http://localhost:49793/companysettings")){
         if (this.license && this.token) {
 
             finalRequest = request.clone({
@@ -60,6 +61,7 @@ export class HttpinterceptService implements HttpInterceptor {
             });
 
         }
+      }
 
         return next.handle(finalRequest).pipe(
 
