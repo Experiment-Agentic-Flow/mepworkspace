@@ -1,5 +1,5 @@
 import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade, EstimatesFacade, EquipmentViewModel, LaborRateType } from '@hcworkspace/persist';
-import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -34,7 +34,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   nextButtonVisible = true;
   laborAsync = this.closeoutFacade.labor$;
   breakdownAsync = this.closeoutFacade.breakdown$;
-  finalPricingPayloadModel: FinalPricingPayloadModel;
   finalPricingState: FinalPricingPayloadModel;
 
 
@@ -50,6 +49,24 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   key: string;
   value: number;
   index: number;
+
+
+
+
+  
+  private _finalPricingPayloadModel: FinalPricingPayloadModel;
+
+  set finalPricingPayloadModel(value: FinalPricingPayloadModel){
+    if(!this._finalPricingPayloadModel || this._finalPricingPayloadModel == undefined) {
+      this._finalPricingPayloadModel = value;
+    }
+    else {
+      this._finalPricingPayloadModel.footerProjectTotal = value.footerProjectTotal;
+    }
+  }
+  get finalPricingPayloadModel(){
+    return this._finalPricingPayloadModel;
+  };
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
   nextButtonTranslation: string;

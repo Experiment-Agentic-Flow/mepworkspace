@@ -34,11 +34,11 @@
       </div>
 
       <div *ngIf="showEquipment" class="row" class="equipment-container text-center">
-        <mep-equipmenttab [currencySymbol$]="currencySymbol$" (saveEquipment)="onSaveEquipment($event)" [updatedEquipmentPayload]="updatedEquipmentPayload"></mep-equipmenttab>
+        <mep-equipmenttab [currencySymbol$]="currencySymbol$" (saveEquipment)="onSaveEquipment($event)" [equipmentPayloadModel]="updatedEquipmentPayload"></mep-equipmenttab>
       </div>
 
       <div *ngIf="showGE" class="row" class="equipment-container text-center">
-        <mep-getab [currencySymbol$]="currencySymbol$" (saveGeneralExpense)="onSaveGeneralExpense($event)" [updatedGeneralExpensePayload]="updatedGeneralExpensePayload">
+        <mep-getab [currencySymbol$]="currencySymbol$" (saveGeneralExpense)="onSaveGeneralExpense($event)" [generalExpensePayloadModel]="updatedGeneralExpensePayload">
         </mep-getab>
       </div>
 
@@ -72,7 +72,7 @@
         Tax
       </div>
       <div>
-        <dx-number-box id="footerTax" [(value)]="finalPricingPayloadModel.footerTax" format="#0.##%" (onValueChanged)="onDataChange($event)"
+        <dx-number-box id="footerTax" [(value)]="_finalPricingPayloadModel.footerTax" format="#0.##%" (onValueChanged)="onDataChange($event)"
           [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign" valueChangeEvent="change">
         </dx-number-box>
       </div>
@@ -83,7 +83,7 @@
         Overhead
       </div>
       <div>
-        <dx-number-box id="footerOverhead" [(value)]="finalPricingPayloadModel.footerOverhead" format="#0.##%" (onValueChanged)="onDataChange($event)"
+        <dx-number-box id="footerOverhead" [(value)]="_finalPricingPayloadModel.footerOverhead" format="#0.##%" (onValueChanged)="onDataChange($event)"
           [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign" valueChangeEvent="change">
         </dx-number-box>
       </div>
@@ -94,7 +94,7 @@
         Markup
       </div>
       <div>
-        <dx-number-box id="footerMarkup" [(value)]="finalPricingPayloadModel.footerMarkup" format="#0.##%" (onValueChanged)="onDataChange($event)"
+        <dx-number-box id="footerMarkup" [(value)]="_finalPricingPayloadModel.footerMarkup" format="#0.##%" (onValueChanged)="onDataChange($event)"
           [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign" valueChangeEvent="change">
         </dx-number-box>
       </div>
@@ -118,7 +118,7 @@
           {{ t('projectTotal') }}
         </div>
         <div class="total-value">
-          <p> {{ currencySymbol$ | async }}{{ finalPricingPayloadModel?.footerProjectTotal | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }} </p>
+          <p> {{ currencySymbol$ | async }}{{ _finalPricingPayloadModel?.footerProjectTotal | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }} </p>
         </div>
       </div>
 

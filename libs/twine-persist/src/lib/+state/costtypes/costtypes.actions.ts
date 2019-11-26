@@ -29,7 +29,11 @@ export enum CosttypesActionTypes {
   RestoreCostType = '[CostType] CostType Restore',
   CostTypeRestored = '[CostType] CostType Restored',
   CostTypeRestoreError = '[CostType] CostType Restore Error',
-  ClearCostTypeEditError = '[CostType] Clear CostType Edit Error'
+  ClearCostTypeEditError = '[CostType] Clear CostType Edit Error',
+
+  CostTypeHardDelete = "[Costtypes] Costtypes Hard Delete",
+  CostTypeHardDeleted = "[Costtypes] Costtypes Hard Deleted",
+  CostTypeHardDeleteError = "[Costtypes] Costtypes Hard Delete Error",
 }
 
 //Load all costtypes
@@ -126,9 +130,25 @@ export class ClearCostTypeEditError implements Action {
   readonly type = CosttypesActionTypes.ClearCostTypeEditError;
 }
 
+//Hard Delete costtype
+export class CostTypeHardDelete implements Action {
+  readonly type = CosttypesActionTypes.CostTypeHardDelete;
+  constructor(public id: string) { }
+}
+
+export class CostTypeHardDeleted implements Action {
+  readonly type = CosttypesActionTypes.CostTypeHardDeleted;
+  constructor(public id: string) { }
+}
+
+export class CostTypeHardDeleteError implements Action {
+  readonly type = CosttypesActionTypes.CostTypeHardDeleteError;
+  constructor(public payload: any) { }
+}
+
 export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeEditError
   | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError
-  | RestoreCostType | CostTypeRestored | CostTypeRestoreError;
+  | RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError;
 
 export const fromCosttypesActions = {
   LoadCosttypes,
@@ -148,5 +168,8 @@ export const fromCosttypesActions = {
   RestoreCostType,
   CostTypeRestored,
   CostTypeRestoreError,
-  ClearCostTypeEditError
+  ClearCostTypeEditError,
+  CostTypeHardDelete,
+  CostTypeHardDeleted,
+  CostTypeHardDeleteError
 };
