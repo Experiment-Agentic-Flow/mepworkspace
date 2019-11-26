@@ -26,10 +26,10 @@ import { httpLoader } from './transloco.loader';
     EffectsModule.forRoot([]),
     StoreModule.forRoot({}, {
       runtimeChecks: {
-        strictStateImmutability: true,
-        strictActionImmutability: true,
-        strictStateSerializability: true,
-        strictActionSerializability: true,
+        strictStateImmutability: false,
+        strictActionImmutability: false,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
       }
     }),
     StoreDevtoolsModule.instrument({ name: 'Product Selector', maxAge: 50 }),
@@ -44,7 +44,9 @@ import { httpLoader } from './transloco.loader';
       availableLangs: ['en'],
       reRenderOnLangChange: true,
       fallbackLang: 'en',
-      defaultLang: 'en'
+      defaultLang: 'en',
+      prodMode: environment.production,
+      scopeStrategy: 'shared'
     } as TranslocoConfig
   }],
   bootstrap: [AppComponent]
