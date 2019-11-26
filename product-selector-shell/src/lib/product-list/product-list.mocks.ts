@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Product } from 'libs/ps/util/src/lib/models/product';
 import {
+  Product,
   ControlType,
   inchesDataBaseExtension
 } from '@contentselectorworkspacenew/ps/util';
