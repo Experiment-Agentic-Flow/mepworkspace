@@ -59,8 +59,10 @@ function sortSameTypeItems(a: SelectableItem, b: SelectableItem): number {
   if (isNaN(+firstValue) === false && isNaN(+secondValue) === false) {
     return +firstValue - +secondValue;
   } else {
-    firstValue = firstValue ? firstValue.toLowerCase() : firstValue;
-    secondValue = secondValue ? secondValue.toLowerCase() : secondValue;
+    firstValue = firstValue ? firstValue.toString().toLowerCase() : firstValue;
+    secondValue = secondValue
+      ? secondValue.toString().toLowerCase()
+      : secondValue;
 
     return firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0;
   }
