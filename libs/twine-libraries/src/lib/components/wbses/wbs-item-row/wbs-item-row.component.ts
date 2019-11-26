@@ -321,15 +321,17 @@ export class WbsItemRowComponent implements OnInit {
   rowFocusOut(event: FocusEvent) {
     let relatedTarget = (event.relatedTarget as HTMLElement);
 
-    if ((relatedTarget == null || (relatedTarget !== this.wbs.codeInput.input.nativeElement && relatedTarget !== this.wbs.nameInput.input.nativeElement))) {
+    if (this.wbs.isRowSelected && (relatedTarget == null || this.wbs.codeInput == null || this.wbs.nameInput == null || (relatedTarget !== this.wbs.codeInput.input.nativeElement && relatedTarget !== this.wbs.nameInput.input.nativeElement))) {
       this.checkCodeAndDescriptionEmpty();
+
+      let isCurrentRowElement: boolean = event.relatedTarget != null && this.wbsRowItem.nativeElement.contains(event.relatedTarget as HTMLElement);
 
       if (!this.wbs.wbsHasError) {
         if (!this.wbs.isNewParentWbs) {
           EditingWbsRow.errorId = EditingWbsRow.errorId === this.wbs.wbs.id ? '' : EditingWbsRow.errorId;
         }
 
-        this.wbs.isRowSelected = this.wbsRowItem.nativeElement.contains(event.relatedTarget as HTMLElement);
+        this.wbs.isRowSelected = isCurrentRowElement;
 
         if ((!this.wbs.isNewParentWbs || !this.wbs.isCreateSave) && this.wbs.dirty) {
           if (this.wbs.isNewParentWbs) {
@@ -342,6 +344,12 @@ export class WbsItemRowComponent implements OnInit {
       }
       else {
         EditingWbsRow.errorId = (!this.wbs.isNewParentWbs ? this.wbs.wbs.id : 'new');
+
+        if (!isCurrentRowElement) {
+          setTimeout(() => {
+            this.wbs.codeInput.input.nativeElement.focus();
+          }, 0)
+        }
       }
     }
   }
@@ -355,6 +363,12 @@ export class WbsItemRowComponent implements OnInit {
   onExpandOrCollapseClick() {
     if (EditingWbsRow.errorId === '' || !this.childrenHasError(this.wbs)) {
       this.wbs.isExpanded = !this.wbs.isExpanded;
+
+      if (this.wbs.isExpanded) {
+        setTimeout(() => {
+          (this.wbsRowItem.nativeElement as HTMLElement).scrollIntoView();
+        }, 0)
+      }
     }
   }
 
@@ -423,7 +437,7 @@ export class WbsItemRowComponent implements OnInit {
       return this.wbs.isCreateSave;
     }
 
-    return EditingWbsRow.errorId !== '';
+    return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== this.wbs.wbs.id;
   }
 
   showWbsItemsDeleteConfirmModal() {
@@ -498,20 +512,23 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   wbsItemRowFocus(event: FocusEvent, focusNeeded: boolean = false) {
-    this.wbs.isRowSelected = true;
+    console.log(event);
+    if (!this.isDisabled) {
+      this.wbs.isRowSelected = true;
 
-    if (this.wbsRowPageX && this.wbsRowPageY && focusNeeded) {
-      setTimeout(() => {
-        let element = (document.elementFromPoint(this.wbsRowPageX, this.wbsRowPageY) as HTMLElement);
+      if (this.wbsRowPageX && this.wbsRowPageY && focusNeeded) {
+        setTimeout(() => {
+          let element = (document.elementFromPoint(this.wbsRowPageX, this.wbsRowPageY) as HTMLElement);
 
-        if (element) {
-          element.click();
-          element.focus();
-        }
+          if (element) {
+            element.click();
+            element.focus();
+          }
 
-        this.wbsRowPageX = undefined;
-        this.wbsRowPageY = undefined;
-      }, 0)
+          this.wbsRowPageX = undefined;
+          this.wbsRowPageY = undefined;
+        }, 0)
+      }
     }
   }
 
@@ -521,11 +538,13 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   wbsHierarchyNameFocus(event: FocusEvent) {
-    this.wbs.isRowSelected = true;
+    if (!this.isDisabled) {
+      this.wbs.isRowSelected = true;
 
-    setTimeout(() => {
-      this.wbs.codeInput.input.nativeElement.focus();
-    }, 0)
+      setTimeout(() => {
+        this.wbs.codeInput.input.nativeElement.focus();
+      }, 0)
+    }
   }
 
   onKeyPressWbsRowControl(event: KeyboardEvent) {
