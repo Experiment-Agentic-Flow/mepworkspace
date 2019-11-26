@@ -17,6 +17,7 @@ import { LoadCustomer, CustomerSelected,
   LoadCustomerRegion,
   AddCustomerRegion} from './customer.actions';
 import { CompanySettings } from '../../license/models/CompanySettings';
+import { map, take } from 'rxjs/operators';
 
   @Injectable({
     providedIn: 'root'
@@ -44,8 +45,15 @@ export class CustomerFacade {
   }
 
   loadCustomerRegion(accountId:string) {
-    this.store.dispatch(new LoadCustomerRegion(accountId));
-  }
+    this.region$.pipe(
+      take(1),
+      map(region => {
+        if ((region == null) || region.length == 0) {
+          this.store.dispatch(new LoadCustomerRegion(accountId));
+        }
+      })
+    ).subscribe();
+  } 
 
   addCustomerRegion(regionSettings: CompanySettings) {
     this.store.dispatch(new AddCustomerRegion(regionSettings));
