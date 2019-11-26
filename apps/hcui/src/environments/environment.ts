@@ -33,7 +33,7 @@ export const environment = {
     //estimateURI : "http://localhost:49791/estimates",
     //takeoffURI : "http://localhost:49792/takeoffs",
     //luckinsURI : "http://localhost:49792",
-    //companySettingsURI: "http://localhost:49793",
+    //companySettingsURI: "http://localhost:49793/companysettings",
     //summaryURI : "http://localhost:44074/summaries/summary",
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
