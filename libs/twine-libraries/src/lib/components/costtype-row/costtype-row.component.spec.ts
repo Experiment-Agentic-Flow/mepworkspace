@@ -14,6 +14,7 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { CosttypesettingsComponent } from '../costtypesettings/costtypesettings.component'
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
 
 xdescribe('CosttypeRowComponent', () => {
   let component: CosttypeRowComponent;
@@ -48,7 +49,7 @@ xdescribe('CosttypeRowComponent', () => {
         CosttypeTableComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({}), TwineCommonModule],
-      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
+      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }, { provide: CosttypeService}]
     }).compileComponents();
   }));
 

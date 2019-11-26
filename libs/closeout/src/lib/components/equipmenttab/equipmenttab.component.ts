@@ -14,7 +14,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
 
 
-  private _equipmentPayloadModel: EquipmentPayloadModel;
+  public _equipmentPayloadModel: EquipmentPayloadModel;
 
   @Input() set equipmentPayloadModel(value: EquipmentPayloadModel) {
     //devnote: if we don't do if/else logic here, the else condition would run continually

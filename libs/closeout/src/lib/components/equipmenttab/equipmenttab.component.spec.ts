@@ -321,6 +321,77 @@ describe('EquipmenttabComponent', () => {
     // Assert
     expect(conentReadySpy).toHaveBeenCalled();
   });
+
+  it('should not update tax/overhead/markup from input change if already defined', () =>{
+    class EquipMock implements EquipmentPayloadModel {
+      id: string;
+      estimateId: string;
+      equipmentList: EquipmentViewModel[];
+      equipmentInitialCost: number;
+      equipmentTotalCost: number;
+    }
+  
+    class EqplistMock implements EquipmentViewModel {
+      id: string;
+      equipment: string;
+      quantity: number;
+      rentalLength: number;
+      rateType: RateType;
+      rentalRate: number;
+      initialTotal: number;
+      tax: number;
+      overhead: number;
+      markup: number;
+      adjustedTotal: number;
+      delete: boolean;
+    }
+    foo = new EquipMock();
+    foo.id = '123';
+    foo.estimateId = '111';
+    foo.equipmentInitialCost = 1;
+    foo.equipmentTotalCost = 2;
+    foo.equipmentList = new Array<EqplistMock>();
+    foo.equipmentList.push({
+      id: '123',
+      equipment: '123',
+      quantity: 1,
+      rentalLength: 2,
+      rateType: RateType.Weekly,
+      rentalRate: 2,
+      initialTotal: 2,
+      tax: 2,
+      overhead: 2,
+      markup: 2,
+      adjustedTotal: 2,
+      delete: true
+    });
+    component.equipmentPayloadModel = foo;
+    foo.equipmentList[0].tax = 3;
+    component.equipmentPayloadModel = foo;
+    expect(component.equipmentPayloadModel.equipmentList[0].tax).toBe(2);
+
+    foo.equipmentList[0].overhead = 3;
+    component.equipmentPayloadModel = foo;
+    expect(component.equipmentPayloadModel.equipmentList[0].overhead).toBe(2);
+
+    foo.equipmentList[0].markup = 3;
+    
+    component.equipmentPayloadModel = foo;
+    expect(component.equipmentPayloadModel.equipmentList[0].overhead).toBe(2);
+
+    foo.equipmentList[0].initialTotal = 3;
+    component.equipmentPayloadModel = foo;
+    
+    foo.equipmentList[0].initialTotal = 3;
+    component.equipmentPayloadModel = foo;
+    expect(component._equipmentPayloadModel.equipmentList[0].initialTotal).toBe(3);
+    expect(component.equipmentPayloadModel.equipmentList[0].initialTotal).toBe(3);
+
+    foo.equipmentList[0].adjustedTotal = 3;
+    component.equipmentPayloadModel = foo;
+    expect(component._equipmentPayloadModel.equipmentList[0].adjustedTotal).toBe(3);
+    expect(component.equipmentPayloadModel.equipmentList[0].adjustedTotal).toBe(3);
+  });
  
   describe('ngAfterViewInit', () => {
     it('should hide tax column for UK license', () => {  
