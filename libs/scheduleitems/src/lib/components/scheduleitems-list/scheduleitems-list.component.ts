@@ -83,49 +83,18 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
       switch (e.dataField) {
         case 'symbol':
           e.editorOptions.maxLength = 20;
+          e.editorOptions.placeholder = this.translocoService.translate('scheduleitems.symbolPlaceholder');
           break;
 
         case 'description':
+          e.editorOptions.maxLength = 100;
+          e.editorOptions.placeholder = this.translocoService.translate('scheduleitems.descriptionPlaceholder');
+          break;
+
         case 'itemType':
           e.editorOptions.maxLength = 100;
+          e.editorOptions.placeholder = this.translocoService.translate('scheduleitems.itemTypePlaceholder');
           break;
-      }
-    }
-  }
-
-  onRowValidating(e) {
-    this.isValid = true;
-    const thisItem: any = {};
-
-    // Editing an existing row (e.newData will only contain the newly edited cell)
-    if (e.newData.symbol !== undefined) {
-      thisItem.symbol = e.newData.symbol;
-    }
-    if (e.newData.description !== undefined) {
-      thisItem.description = e.newData.description;
-    }
-    if (e.newData.itemType !== undefined) {
-      thisItem.itemType = e.newData.itemType;
-    }
-
-    if (thisItem.symbol && thisItem.symbol.trim() === '') {
-      e.isValid = false;
-    }
-
-    if (thisItem.description && thisItem.description.trim() === '') {
-      e.isValid = false;
-    }
-
-    if (thisItem.itemType && thisItem.itemType.trim() === '') {
-      e.isValid = false;
-    }
-
-    if (!e.isValid) {
-      this.isValid = false;
-      // Workaround because sometimes the datagrid sometimes does not display the error message if it is on the last row of the grid
-      let erRow = e.element.querySelector(".dx-invalid-message");
-      if (erRow) {
-        e.component.getScrollable().scrollToElement(erRow);
       }
     }
   }
@@ -134,9 +103,6 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
     this.added = true;
 
     e.data.id = null;
-    e.data.symbol = '';
-    e.data.description = '';
-    e.data.itemType = '';
     e.data.labor = 0.000;
     e.data.price = 0.00;
     e.data.quantityType = QuantityType.countBased;

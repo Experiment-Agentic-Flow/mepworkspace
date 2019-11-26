@@ -158,6 +158,7 @@
     "removeSystemQuestion": "Are you sure you want to remove this system?"   
   },
   "scheduleitems": {
+    "noItems": "No Items",
     "title": "Add items from schedules",
     "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
     "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
@@ -175,7 +176,10 @@
     "itemTypeRequiredValidation": "Item type is required",
     "quantityTypeRequiredValidation": "Quantity type is required",
     "laborRangeValidation": "Labor must be a number between 0.00 and 1,000,000,000.00",
-    "priceRangeValidation": "Price must be a number between 0.00 and 1,000,000,000.00"
+    "priceRangeValidation": "Price must be a number between 0.00 and 1,000,000,000.00",
+    "symbolPlaceholder": "Enter a symbol",
+    "descriptionPlaceholder": "Enter a description",
+    "itemTypePlaceholder": "Enter an item type"
   },
   "closeout": {
     "totalHours": "Total Hours",
