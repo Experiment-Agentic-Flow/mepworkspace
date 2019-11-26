@@ -15,7 +15,8 @@ describe('LoginComponent', () => {
   const authApiMock: MepAuthApi = <any>{
     get token$() { return of('abc'); },
     setToken(token) { },
-    authenticateMcaaToken(x, y) { }
+    authenticateMcaaToken(x, y) { },
+    get validAuthentication$() {return of(false);}
 
   }
 
@@ -60,6 +61,8 @@ describe('LoginComponent', () => {
   }));
 
   beforeEach(() => {
+
+
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -68,5 +71,4 @@ describe('LoginComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
 });
