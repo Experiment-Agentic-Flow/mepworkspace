@@ -4,7 +4,7 @@
       <div  class="card card-large">
         <div id="estimateSetupNavigation">
             <div id="innerNavDiv">
-              <a routerLink="/{{item.link}}" *ngFor="let item of menuEstimateSetupDataItems$ | async"  class="btn btn-link menu-item" id={{item.text}}>
+              <a routerLink="/{{item.link}}" *ngFor="let item of menuEstimateSetupDataItems$ | async" routerLinkActive="active" class="btn btn-link menu-item" id={{item.text}}>
                 {{item.text}}
               </a>
             </div>
