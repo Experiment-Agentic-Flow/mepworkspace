@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./finallaborcalculator.component.scss', '../finalmaster/finalmaster.component.scss']
 })
 export class FinallaborcalculatorComponent implements OnInit {
-  private _laborPricingModel: LaborPricingModel;
+  _laborPricingModel: LaborPricingModel;
 
   @Input() set laborPricingModel(value: LaborPricingModel){
     if(!this._laborPricingModel || this._laborPricingModel == undefined) {

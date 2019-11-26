@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./finalmaterialcalculator.component.scss', '../finalmaster/finalmaster.component.scss']
 })
 export class FinalmaterialcalculatorComponent implements OnInit {
-  private _materialPricingModel: MaterialPricingModel;
+  _materialPricingModel: MaterialPricingModel;
 
   @Input() set materialPricingModel(value: MaterialPricingModel){
     if(!this._materialPricingModel || this._materialPricingModel == undefined) {
