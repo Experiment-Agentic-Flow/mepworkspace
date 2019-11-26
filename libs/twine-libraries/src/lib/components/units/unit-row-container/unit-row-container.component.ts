@@ -212,8 +212,8 @@ export class UnitRowContainerComponent implements OnInit {
       }
 
       let utf = new UnitOfMeasureToFrom();
-      utf.fromFactor = +unit.sourceValueLogic.value;
-      utf.toFactor = +unit.targetValueLogic.value;
+      utf.fromFactor = unit.sourceValueLogic.floatingPointValue;
+      utf.toFactor = unit.targetValueLogic.floatingPointValue;
       utf.toCode = this.allUnits.find(u => u.unit.id == unit.targetUnitID).unit.unit;
       let definition = utf.toDefinition();
 
@@ -337,45 +337,43 @@ export class UnitRowContainerComponent implements OnInit {
       return false;
     }
 
-    let units = this.allUnits.filter(
-      i =>
-        !i.unit.isDeleted &&
-        i.unit.id !== this.unit.unit.id &&
-        EditingUnitRow.splitAlias(this.unit.aliases).indexOf(i.unitText) > -1
-    );
-    if (units && units.length > 0) {
-      this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
-      this.unit.aliasesLogic.errorArgs = {
-        assetType: EditingUnitRow.joinAlias(units.map(unit => unit.unitText), ', ')
-      };
-      return false;
-    }
-
     if (this.unit.aliasesLogic.hasValue) {
-      //if (this.units.aliasesLogic.hasChanges) {
+
+      let units = this.allUnits.filter(
+        i =>
+          !i.unit.isDeleted &&
+          i.unit.id !== this.unit.unit.id &&
+          EditingUnitRow.splitAlias(this.unit.aliases).indexOf(i.unitText) > -1
+      );
+      if (units && units.length > 0) {
+        this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
+        this.unit.aliasesLogic.errorArgs = {
+          assetType: EditingUnitRow.joinAlias(units.map(unit => unit.unitText), ', ')
+        };
+        return false;
+      }
+
       let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.unit.aliases).filter(e => e.trim()))];
 
-      if (!this.unit.aliasesLogic.hasError) {
-        aliasesList = aliasesList.map(alias => {
-          if (alias.length > this.consts.maxLengths.aliases) {
-            this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasMaxCharacter';
-          }
+      aliasesList.forEach(alias => {
+        if (alias.length > this.consts.maxLengths.aliases) {
+          this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasMaxCharacter';
+          return false;
+        }
 
-          if (
-            this.allUnits.any(
-              unit =>
-                !unit.unit.isDeleted &&
-                unit.unit.id !== this.unit.unit.id &&
-                unit.aliasesLogic.hasValue &&
-                unit.aliases.split(',').indexOf(alias) > -1
-            )
-          ) {
-            this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
-          }
-
-          return alias;
-        });
-      }
+        if (
+          this.allUnits.any(
+            unit =>
+              !unit.unit.isDeleted &&
+              unit.unit.id !== this.unit.unit.id &&
+              unit.aliasesLogic.hasValue &&
+              unit.aliases.split(',').indexOf(alias) > -1
+          )
+        ) {
+          this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
+          return false;
+        }
+      });
 
       let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
 
@@ -386,12 +384,6 @@ export class UnitRowContainerComponent implements OnInit {
       if (this.unit.aliasesLogic.value !== this.unit.aliases) {
         this.unit.aliasesLogic.setValueDirect(this.unit.aliases);
       }
-    }
-
-    // For empty space check
-    if (!this.unit.aliasesLogic.hasValue && this.unit.aliasesLogic.value) {
-      let value = this.unit.aliasesLogic.value.trim();
-      this.unit.aliasesLogic.value = value;
     }
 
     return true;
@@ -554,16 +546,18 @@ export class UnitRowContainerComponent implements OnInit {
   }
 
   onUnitRowFocus(event: FocusEvent, focusNeeded: boolean = false) {
-    this.unit.isRowSelected = true;
+    if (!this.isDisabled) {
+      this.unit.isRowSelected = true;
 
-    if (this.unitRowPageX && this.unitRowPageX && focusNeeded) {
-      setTimeout(() => {
-        let element = (document.elementFromPoint(this.unitRowPageX, this.unitRowPageY) as HTMLElement);
-        element.click();
-        element.focus();
-        this.unitRowPageX = undefined;
-        this.unitRowPageY = undefined;
-      }, 0)
+      if (this.unitRowPageX && this.unitRowPageX && focusNeeded) {
+        setTimeout(() => {
+          let element = (document.elementFromPoint(this.unitRowPageX, this.unitRowPageY) as HTMLElement);
+          element.click();
+          element.focus();
+          this.unitRowPageX = undefined;
+          this.unitRowPageY = undefined;
+        }, 0)
+      }
     }
   }
 
@@ -572,8 +566,17 @@ export class UnitRowContainerComponent implements OnInit {
       this.unit.lastFocusElement = event.relatedTarget as HTMLElement;
     }
 
-    if (!this.unit.unitHasError && (event.relatedTarget == null || !this.unitRowContainer.nativeElement.contains(event.relatedTarget as HTMLElement))) {
-      this.unit.isRowSelected = false;
+    let isCurrentRowElement: boolean = (event.relatedTarget != null && this.unitRowContainer.nativeElement.contains(event.relatedTarget as HTMLElement))
+
+    if (!this.unit.unitHasError) {
+      this.unit.isRowSelected = isCurrentRowElement;
+    }
+    else {
+      if (!isCurrentRowElement) {
+        setTimeout(() => {
+          this.unit.unitInput.input.nativeElement.focus();
+        }, 0)
+      }
     }
   }
 
