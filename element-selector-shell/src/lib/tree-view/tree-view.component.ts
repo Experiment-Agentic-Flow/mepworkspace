@@ -58,17 +58,17 @@ export class TreeViewComponent implements OnInit {
    */
   ngOnInit() {
     this.productsStore
-      .pipe(select(fromESState.getManufacturers))
+      .select(fromESState.getManufacturers)
       .subscribe(data => {
         data.manufacturers.forEach(manufacturer => {
           manufacturer.productLineList.sort((x, y) => {
-            return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+            return x.name.toUpperCase() < y.name.toUpperCase()
               ? -1
-              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+              : x.name.toUpperCase() > y.name.toUpperCase()
                 ? 1
                 : 0;
           });
-          manufacturer.productLineList.forEach(productLine => {
+          manufacturer.productLineList.forEach((productLine: ProductLine) => {
             productLine.tags = manufacturer.name;
           });
         });
@@ -89,7 +89,7 @@ export class TreeViewComponent implements OnInit {
    * Selects item
    * @param event:any
    */
-  selectItem(event) {
+  selectItem(event: any) {
     const itemData = event.itemData;
     if (!itemData.productLineList) {
       this.searchValue = this.emptyString;
@@ -127,9 +127,9 @@ export class TreeViewComponent implements OnInit {
           ? -1
           : y.name === this.unspecifiedManufacturerName
             ? 1
-            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+            : x.name.toUpperCase() < y.name.toUpperCase()
               ? -1
-              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+              : x.name.toUpperCase() > y.name.toUpperCase()
                 ? 1
                 : 0;
       });
@@ -161,11 +161,11 @@ export class TreeViewComponent implements OnInit {
           productLine => {
             return (
               productLine.name
-                .toLocaleLowerCase()
+                .toLowerCase()
                 .includes(this.searchValue.toLocaleLowerCase()) ||
               (productLine.tags &&
                 productLine.tags
-                  .toLocaleLowerCase()
+                  .toLowerCase()
                   .includes(this.searchValue.toLocaleLowerCase()))
             );
           }

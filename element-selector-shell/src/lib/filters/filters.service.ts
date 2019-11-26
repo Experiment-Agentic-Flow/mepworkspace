@@ -50,20 +50,27 @@ export class FiltersService {
     }
     const subject = new Subject<any>();
 
-    this.translateService.selectTranslate(rawCategories).subscribe(translatedCategories => {
+    this.translateService.selectTranslateObject(rawCategories).subscribe((translatedCategories: Array<string>) => {
+      const mergedLists = translatedCategories.reduce((result, field, index) => {
+        result[rawCategories[index]] = field;
+        return result;
+      }, {});
+
       rawCategories.map(categoryKey => {
         const category: FilterItem = {
           id: categoryKey,
-          name: translatedCategories[categoryKey]
+          name: mergedLists[categoryKey]
         };
         categoriesList.push(category);
       });
+
 
       categoriesList = Query(categoriesList)
         .sortBy(nameof<FilterItem>('name'))
         .toArray();
       subject.next(categoriesList);
     });
+
     return subject.asObservable();
   }
 }
