@@ -91,4 +91,4 @@
 <bs-confirm-modal #wbsItemsDeleteConfirmModal [id]="'wbsItemsDeleteConfirmModal' + wbs?.wbs?.id"
   (okClicked)="wbsItemsDeleteConfirmOk()" (cancelClicked)="wbsItemsDeleteConfirmCancel()">
 </bs-confirm-modal>
-<bs-simple-modal #wbsItemsCantDeleteModal [id]="'wbsItemsCantDeleteModal' + wbs?.wbs?.id"></bs-simple-modal>
+<bs-simple-modal #wbsItemsCantDeleteModal [id]="'wbsItemsCantDeleteModal' + wbs?.wbs?.id" (okClicked)="wbsCantDeleteConfirmOk()"></bs-simple-modal>
