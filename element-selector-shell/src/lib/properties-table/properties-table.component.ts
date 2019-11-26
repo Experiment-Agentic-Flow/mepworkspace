@@ -45,7 +45,6 @@ export class PropertiesTableComponent implements OnInit {
   readonly totalColumnsNumberRef = 3;
   readonly diameterSign = 'Ø';
   readonly diameter = 'Diameter';
-  readonly noResultMessage = 'No results';
 
   constructor(
     private storeSelectableProperties: Store<
