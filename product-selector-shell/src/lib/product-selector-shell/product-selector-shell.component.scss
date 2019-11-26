@@ -2,6 +2,7 @@
   height: 100%;
   width: 100%;
   margin: 0;
+  padding: 0px 17px;
   display: flex;
   flex-direction: column;
   font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
@@ -19,36 +20,42 @@
 
   .filters-list-detail-height {
     height: inherit;
+    padding-top: 23px;
 
     .col-flex-filters {
-      flex: 0 0 27%;
-      max-width: 27%;
+      flex: 0 0 250px;
+      max-width: 250px;
       height: inherit;
       .filters {
         flex: 0 1 auto;
       }
     }
-    .col-flex-list {
-      flex: 0 0 39%;
-      max-width: 39%;
+    .col-flex-container {
+      display: flex;
+      flex: 0 0 calc(100% - 250px);
       height: inherit;
-      .product-list {
-        flex: 1 1 auto;
-        display: flex;
+      .col-flex-list {
+        flex: 0 0 53.5%;
+        max-width: 53.5%;
         height: inherit;
+        padding-left: 24px;
+        .product-list {
+          flex: 1 1 auto;
+          display: flex;
+          height: inherit;
+        }
       }
-    }
 
-    .col-flex-details {
-      flex: 0 0 34%;
-      max-width: 34%;
-      height: inherit;
-      padding-right: 2px;
-
-      .product-details {
-        flex: 1 1 auto;
-        display: flex;
+      .col-flex-details {
+        flex: 0 0 46.5%;
+        max-width: 46.5%;
         height: inherit;
+        padding-left: 24px;
+        .product-details {
+          flex: 1 1 auto;
+          display: flex;
+          height: inherit;
+        }
       }
     }
   }

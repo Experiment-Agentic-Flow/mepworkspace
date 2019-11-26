@@ -4,8 +4,6 @@
   * {
     font-family: 'Segoe UI', 'Open Sans', sans-serif;
   }
-
-  margin: 23px 4px 0 2px;
   .dx-field {
     .filter-label {
       height: 16px;
@@ -150,48 +148,55 @@
     ::ng-deep .dx-tagbox {
       .dx-tag-container {
         align-items: center;
-
-        .dx-tag-content {
-          margin: 1px 0px 1px 3px;
-          padding: 0px 18px 0px 5px;
-          min-width: 10px;
-          background-color: $col_trimble_blue_mid;
-          border-radius: 0px;
-          color: $col_white;
-          height: 18px;
+        padding-left: 1px;
+        .dx-tag {
+          height: 22px;
           display: flex;
-
-          span {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-          }
-
-          .dx-tag-remove-button {
-            font: 14px/1 DXIcons;
-            width: inherit;
-            min-width: inherit;
+          flex-direction: column;
+          justify-content: center;
+          padding: 0px 1px;
+          .dx-tag-content {
+            margin: 0px;
+            padding: 0px 18px 0px 5px;
+            min-width: 10px;
+            background-color: $col_trimble_blue_mid;
+            border-radius: 0px;
             color: $col_white;
-            font-size: 8px;
-            opacity: 1;
+            height: 18px;
+            display: flex;
 
-            &::before {
-              content: '\f00a';
-              width: 8px;
-              height: 8px;
-              margin-top: -3px;
-              right: 5px;
-              -webkit-transform: none;
-              transform: none;
-              background: none;
+            span {
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
             }
 
-            &::after {
-              display: none;
-            }
+            .dx-tag-remove-button {
+              font: 14px/1 DXIcons;
+              width: inherit;
+              min-width: inherit;
+              color: $col_white;
+              font-size: 8px;
+              opacity: 1;
 
-            &:hover {
-              color: $col_trimble_blue_light;
+              &::before {
+                content: '\f00a';
+                width: 8px;
+                height: 8px;
+                margin-top: -3px;
+                right: 5px;
+                -webkit-transform: none;
+                transform: none;
+                background: none;
+              }
+
+              &::after {
+                display: none;
+              }
+
+              &:hover {
+                color: $col_trimble_blue_light;
+              }
             }
           }
         }
