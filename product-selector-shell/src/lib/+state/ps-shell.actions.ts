@@ -58,7 +58,7 @@ export const loadSuggestionsSuccess = createAction(
  */
 export const loadProductsSuccess = createAction(
   '[Products] Load products Success',
-  props<{ products: Product[] }>()
+  props<{ lastLoadedProducts: Product[] }>()
 );
 
 /**
