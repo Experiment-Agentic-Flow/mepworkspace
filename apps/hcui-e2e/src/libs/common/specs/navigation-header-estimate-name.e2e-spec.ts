@@ -49,7 +49,7 @@ describe('Navigation header displays selected estimate name tests', () => {
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
 
-        await drawingsPage.clickBackToEstimatesLink();
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
         expect(estimatesPage.isSelectedEstimateNameDisplayed()).toBeFalsy();
     });    
 });

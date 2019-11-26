@@ -10,7 +10,6 @@ describe('Blank drawing name tests', () => {
     const estimateName = generateUniqueName('BlankDrawingNameTests');
 
     beforeAll(async (done) => {
-        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
@@ -27,21 +26,21 @@ describe('Blank drawing name tests', () => {
         await drawingsPage.clickEditDrawingButton(0);
         await drawingsPage.clearDrawingNameUsingBackSpaces(0);
 
-        expect(drawingsPage.isBlankDrawingErrorMessageDisplayed(0)).toBeTruthy();
+        expect(await drawingsPage.isBlankDrawingErrorMessageDisplayed(0)).toBeTruthy();
     });
 
     it('Test 2 - ensure that error message displayed on the correct row when drawing name is blanked out', async () => {
-        expect(drawingsPage.isBlankDrawingErrorMessageDisplayed(1)).toBeFalsy();
+        expect(await drawingsPage.isBlankDrawingErrorMessageDisplayed(1)).toBeFalsy();
     });
 
     it('Test 3 - ensure that error message text is correct', async () => {
-        expect(drawingsPage.getDrawingNameBlankErrorMessageText(0)).toEqual('Name is required.');
+        expect(await drawingsPage.getDrawingNameBlankErrorMessageText(0)).toEqual('Name is required.');
     });
 
     it('Test 4 - ensure that drawing name is reverted back to original name when clicked outside of edit box', async () => {
         await drawingsPage.searchBox.click();
         
-        expect(drawingsPage.getDrawingName(0)).toEqual('E1.1 - Trimble WCO');
+        expect(await drawingsPage.getDrawingName(0)).toEqual('E1.1 - Trimble WCO');
     });
 
     it('Test 5 - ensure that drawing name is reverted back to original name when hit ENTER key', async () => {
@@ -49,7 +48,7 @@ describe('Blank drawing name tests', () => {
         await drawingsPage.clearDrawingNameUsingBackSpaces(0);
         await drawingsPage.getEditDrawingNameInputBoxElement(0).sendKeys(protractor.Key.ENTER)
         
-        expect(drawingsPage.isBlankDrawingErrorMessageDisplayed(0)).toBeFalsy();
-        expect(drawingsPage.getDrawingName(0)).toEqual('E1.1 - Trimble WCO');
+        expect(await drawingsPage.isBlankDrawingErrorMessageDisplayed(0)).toBeFalsy();
+        expect(await drawingsPage.getDrawingName(0)).toEqual('E1.1 - Trimble WCO');
     });
 });

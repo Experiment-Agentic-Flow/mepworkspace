@@ -1,5 +1,5 @@
 import { browser, by, Key, protractor, ElementFinder, ExpectedConditions, ElementArrayFinder } from 'protractor';
-import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 import { PricedItemsPage } from '../../summary/pricedItems/pages/priced-items.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { ManageDrawingListPage } from './manageDrawingList.page';
@@ -14,6 +14,7 @@ export enum TicksheetGridColumns {
 
 export class TicksheetPage {
   menuButton = browser.element(by.id('verticalMenuOpen'));
+  systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
 
   drawingSelectBox = browser.element(by.id('drawingSelect'));
   drawingSelectInputBox = this.drawingSelectBox.element(by.css('div[class^="ng-select-container"]')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-value"]'));
@@ -270,6 +271,21 @@ export class TicksheetPage {
       physicalDrawings.push(drawingName);
     }
     return physicalDrawings;
+  }
+
+  async clickSystmesLink() {
+    await this.systemsDropDownLink.click();
+    await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
+}
+
+  async navigateToSystemsPage(): Promise<void> {
+    await this.menuButton.click();
+    await this.clickSystmesLink();
+  }
+
+  async getTextInDrawingSelectComboBox(): Promise<string> {
+    const defaultDrawing = await this.drawingSelectInputBox.getText();
+    return defaultDrawing;
   }
 }
 

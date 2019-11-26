@@ -8,8 +8,14 @@ import { browser } from 'protractor';
 import { SeedDataUtils } from '../../summary/pricedItems/utils/seed-data.util';
 import { deleteLocalStorageGridUserStateKey } from '../../summary/pricedItems/utils/local-storage-helper.util';
 import { RemoveDrawingPopUpPage } from '../pages/remove-drawing-pop-up.page';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilExpression, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
-import { deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilExpression, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { addSystems } from '../../systems/utils/add-system-helper.util';
+import { SystemsPage } from '../../systems/pages/systems.page';
+import { setDrawingScale } from '../../takeoff/utils/set-drawing-scale-helper.util';
+import { navigateToTicksheetPage, navigateToSummaryPage, navigateToDrawingsPage } from '../../common/utils/navigation-helper.util';
+import { addTakeoffItem } from '../../ticksheet/utils/upload-takeoff-item-helper.util';
+import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 
 // Failing due to drawing conversion bug. These tests cannot work reliably until the bug is fixed.
 describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff tests', () => {
@@ -17,10 +23,13 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO';
+    const drawingName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const estimateName = generateUniqueName('DeleteDrawingsWithTakeoff');
     const removeDrawingPopUpPage = new RemoveDrawingPopUpPage();
+    const systemsPage = new SystemsPage();
+    const ticksheetPage = new TicksheetPage();
+
     const dataArray = [
         {
             id: '0',
@@ -55,25 +64,18 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
     ]
 
     beforeAll(async (done) => {
-        await browser.waitForAngularEnabled(false);
-        
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-        
-        await browser.waitForAngularEnabled(true);
-        await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickDrawingsLink();
-        await drawingsPage.hasPageLoaded();
-        await browser.waitForAngularEnabled(true);
+        await createNewEstimate(estimateName);
+        await drawingsPage.uploadSingleFile(drawingName);
+        await browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(0),120000);
+        await drawingsPage.clickSelectSystemButton();
+        await addSystems(['Chilled Water (Return)']);
+        await systemsPage.clickBeginTakeoffButton();
+        await setDrawingScale([drawingName]);
+        await navigateToTicksheetPage();
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',189);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',111);
+        await navigateToDrawingsPage();
         done();
     });
 
@@ -84,33 +86,29 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
 
     it('Test01 - ensure that title of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {
         await drawingsPage.clickDeleteDrawingButton(0);
-        await await removeDrawingPopUpPage.hasPageLoaded();
-        const dialogueTitle = await removeDrawingPopUpPage.removeDrawingPopUpTitle.getText();
-        expect(dialogueTitle).toEqual('Remove Drawing');
+        expect(await removeDrawingPopUpPage.getRemoveDrawingPopUpTitle()).toEqual('Remove Drawing');
     });
 
     it('Test02 - ensure that content of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {
-        const dialogueContent = await removeDrawingPopUpPage.removeDrawingPopUpMessage.getText();
-        expect(dialogueContent).toEqual('You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.');
+        expect(await removeDrawingPopUpPage.getRemoveDrawingPopUpMessage()).toEqual('You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.');
     });
 
-    it('Test03 - ensure that dialogue is closed when accepted', () => {
-        removeDrawingPopUpPage.okButtonOnRemoveDrawingDialogue.click();
-        expect(removeDrawingPopUpPage.isRemoveDrawingsDialogueDisplayed()).toBeFalsy();
+    it('Test03 - ensure that dialogue is closed when accepted', async () => {
+        removeDrawingPopUpPage.clickOkButtonOnRemoveDrawingDialogue();
+        expect(await removeDrawingPopUpPage.isRemoveDrawingsDialogueDisplayed()).toBeFalsy();
     });
 
     it('Test04 - ensure that warning message is not displayed instead delete drawing dialogue is displayed when trying to delete a drawing with no takeoffs', async () => {
-        await seeder.login();
-        await seeder.deleteTakeoffItem(0, dataArray);
-        await seeder.deleteTakeoffItem(1, dataArray);
+        await navigateToTicksheetPage();
+        await ticksheetPage.deleteTakeoffItem(1);
+        await ticksheetPage.deleteTakeoffItem(0);
 
-        await browser.refresh();
+        await navigateToDrawingsPage();
         await browserWaitUntilVisibilityOf(drawingsPage.getDeleteDrawingButtonElement(0), 120000)
         await drawingsPage.clickDeleteDrawingButton(0);
-        await deleteDrawingPopUpPage.hasPageLoaded();
         
-        expect(deleteDrawingPopUpPage.deleteDrawingPopUp.isDisplayed()).toBeTruthy();
-        expect(removeDrawingPopUpPage.isRemoveDrawingsDialogueDisplayed()).toBeFalsy();
+        expect(await deleteDrawingPopUpPage.isDeleteDrawingPopUpDisplayed()).toBeTruthy();
+        expect(await removeDrawingPopUpPage.isRemoveDrawingsDialogueDisplayed()).toBeFalsy();
         
         await deleteDrawingPopUpPage.clickCancelDrawing();
     });
@@ -118,11 +116,9 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff te
     
     it('Test05 - ensure that drawing that no longer has takeoff against it can be deleted', async () => {
         await drawingsPage.clickDeleteDrawingButton(0);
-        await deleteDrawingPopUpPage.hasPageLoaded();
         await deleteDrawingPopUpPage.clickDeleteDrawing();
-        await browserWaitUntilInvisibilityOf(deleteDrawingPopUpPage.deleteDrawingPopUp, 10000);
         await browser.sleep(2000);
 
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toEqual(0);
+        expect(await drawingsPage.getNumberOfDrawingsInTheList()).toEqual(0);
     });
 });

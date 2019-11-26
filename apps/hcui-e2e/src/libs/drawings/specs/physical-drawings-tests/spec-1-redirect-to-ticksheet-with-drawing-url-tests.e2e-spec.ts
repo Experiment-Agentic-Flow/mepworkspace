@@ -7,7 +7,7 @@ import { SystemsPage } from "../../../systems/pages/systems.page";
 import { addPhysicalDrawings } from "../../utils/physical-drawing-helper.util"
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 
-describe('Redirect to ticksheet page from drawing page test', () => {
+xdescribe('Redirect to ticksheet page from drawing page test', () => {
   const estimateName = generateUniqueName('RedirectToTicksheetTest');
   const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
@@ -23,7 +23,7 @@ describe('Redirect to ticksheet page from drawing page test', () => {
     done();
   });
 
-  it('Test01 - ensure that user is redirected to ticksheet page from drawing page', async () => {
+  xit('Test01 - ensure that user is redirected to ticksheet page from drawing page', async () => {
     await drawingsPage.clickContinueWithoutDrawingLink();
     await addSystems(['Chilled Water (Supply)']);
     await systemsPage.clickBeginTakeoffButton();

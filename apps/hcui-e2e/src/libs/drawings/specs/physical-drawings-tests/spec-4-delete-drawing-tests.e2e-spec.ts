@@ -5,12 +5,12 @@ import { DrawingsPage } from "../../pages/drawings.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { selectPhysicalDrawingInGrid, renamePhysicalDrawingTo, openManageDrawingsDialogue, addPhysicalDrawings } from "../../utils/physical-drawing-helper.util";
-import { addChilledWaterSupplySystem } from "../../../systems/utils/add-system-helper.util";
 import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
-import { uploadTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
+import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { EstimatesPage } from "../../../estimates/pages/estimates.page";
 import { deleteDrawing } from "../../../../../../../common_e2e_files/utils/delete-drawings.util";
 import { ManageDrawingListPage } from "../../../ticksheet/pages/manageDrawingList.page";
+import { addSystems } from "../../../systems/utils/add-system-helper.util";
 
 describe('Delete physical drawing tests', () => {
   const estimateName = generateUniqueName('DeletePhysicalDrawingTests');
@@ -25,11 +25,11 @@ describe('Delete physical drawing tests', () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewEstimate(estimateName);
     await drawingsPage.clickContinueWithoutDrawingLink();
-    await addChilledWaterSupplySystem();
+    await addSystems(['Chilled Water (Supply)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1','TestDrawing2');
-    await ticksheetPage.selectPhysicalDrawing('TestDrawing2');
-    await uploadTakeoffItem('Copper, Type L, 95/5 Solder','Type L Hard Copper Tube PE','1', 45);
+    await ticksheetPage.selectDrawing('TestDrawing2');
+    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Supply)','Type L Hard Copper Tube PE','1', 45);
     done();
   })
 
@@ -57,7 +57,7 @@ describe('Delete physical drawing tests', () => {
   })
 
   it('Test03 - ensure that when associated takeoff item for a drawing is deleted. drawing can be deleted', async () => {  
-    await ticksheetPage.deleteTakeoffItem();
+    await ticksheetPage.deleteTakeoffItem(0);
     await openManageDrawingsDialogue();
     await manageDrawingListPage.deleteDrawing(0);
     await manageDrawingListPage.clickSaveButton();

@@ -9,17 +9,26 @@ export class DeleteDrawingPopUpPage {
     async hasPageLoaded() {
         await browserWaitUntilVisibilityOf(this.deleteDrawingButton, 10000);
     }
+    
     async clickDeleteDrawing() {
         await this.deleteDrawingPopUp.click();
         
         await browser.actions().mouseMove(this.deleteDrawingButton).perform();
         await this.deleteDrawingButton.click();
-        await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 10000);
+        await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 120000);
     }
 
     async clickCancelDrawing() {
         await this.deleteDrawingPopUp.click();
         await this.cancelButton.click();
-        await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 10000);
+        await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 120000);
     }  
+
+    async isDeleteDrawingPopUpDisplayed(): Promise<boolean> {
+        return await this.deleteDrawingPopUp.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
 }

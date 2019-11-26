@@ -31,8 +31,7 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     it('Test 2 - esnure that when an estimate with drawings is opened it redirects to takeoff page', async () => {
         
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
-        await drawingsPage.clickBackToEstimatesLink();
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
         await estimatesPage.clickOnEstimate(estimateName);
 
         expect(browser.getCurrentUrl()).toEqual(TakeoffPage.pageUrl);

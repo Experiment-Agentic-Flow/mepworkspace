@@ -26,14 +26,14 @@ describe('Summary and physical drawings tests', () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewEstimate(estimateName);
     await drawingsPage.clickContinueWithoutDrawingLink();
-    await addSystems(['Chilled Water (Supply)']);
+    await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1', 'TestDrawing2');
     await ticksheetPage.selectDrawing('TestDrawing1');
     await addTakeoffItem('Carbon Steel, Std Wt, Groove-Chilled Water (Supply)', 'VIC 10 90 Elbow', '3/4', 78);
     await ticksheetPage.selectDrawing('TestDrawing2');
     await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
-    await ticksheetPage.selectDrawing('No Drawing');
+    await ticksheetPage.selectDrawing('No drawing');
     await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
     await ticksheetPage.clickNextSummaryButton();
     await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
@@ -60,10 +60,10 @@ describe('Summary and physical drawings tests', () => {
   })
 
   it('Test03 - ensure that uploaded takeoff items are displayed under correct group on summary page - No Drawing group', async () => {
-    await pricedItemsPage.expandGroup('No Drawing');
+    await pricedItemsPage.expandGroup('No drawing');
     const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
     expect(allColumnValues).toEqual(['Pipe', 'Type L Hard Copper Tube PE', '1-1/4', 'Cambridge-Lee', '145.00 ', '9.14', '1.000', '9.14', '0.060', '1,325.30', '8.700'])
-    await pricedItemsPage.collapseGroup('No Drawing');
+    await pricedItemsPage.collapseGroup('No drawing');
   })
 
   it('Test04 - ensure that uploaded takeoff items are displayed under correct group on summary page after drawing is renamed', async () => {

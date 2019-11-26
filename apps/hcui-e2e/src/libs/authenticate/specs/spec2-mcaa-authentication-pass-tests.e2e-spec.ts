@@ -66,7 +66,7 @@ describe('MCAA Authentication Pass Tests', () => {
 
   it('Test 5 - ensure that new estimate with mcaa labor is saved successfully', async () => {
     await createNewEstimateWithMCAALabor(estimateName);
-    await drawingsPage.clickBackToEstimatesLink();
+    await drawingsPage.clickBackToEstimatesLink(estimateName);
     await editEstimate(estimateName);
     const laborUnitValue = await createEstimatePopUpPage.getSelectedLaborUnit();
     await expect(laborUnitValue).toEqual('MCAA Labor');
