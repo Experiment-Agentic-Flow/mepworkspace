@@ -65,4 +65,46 @@ export class AppPage {
   getDatagridNodata() {
     return element(by.className('dx-datagrid-nodata'));
   }
+
+  getSelectBoxs() {
+    return element.all(by.className('dx-selectbox'));
+  }
+
+  getSelectBoxInput(i: number) {
+    return this.getSelectBoxs().get(i).element(by.className('dx-texteditor-input'));
+  }
+
+  getResetButtons() {
+    return element.all(by.className('dx-icon-clear'));
+  }
+
+  getSearchIcons() {
+    return element.all(by.className('dx-icon-search'));
+  }
+
+  getDropdowneditorIcons() {
+    return element.all(by.className('dx-dropdowneditor-icon'));
+  }
+
+  getItems() {
+    return element.all(by.className('dx-list-item'));
+  }
+  getManufacturersCheckboxs() {
+    return element.all(by.className('dx-list-select-checkbox'));
+  }
+
+  getManufacturersSelectBoxOptions() {
+    return element.all(by.tagName('option'));
+  }
+
+  getDxTagRemoveButoon() {
+    return element.all(by.className('dx-tag-remove-button'));
+  }
+  getDxTag() {
+    return element.all(by.className('dx-tag'));
+  }
+
+  getDiameterHeaders() {
+    return element.all(by.className('dx-list-group-header'));
+  }
 }

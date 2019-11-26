@@ -67,6 +67,5 @@ describe('Product Selector', () => {
     expect(await page.getCancelButton().getAttribute(ariaLabel)).toEqual('Cancel');
 
     expect(await page.getNoSelectText()).toEqual('Select a valve to preview');
-
   });
 });
