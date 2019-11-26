@@ -18,10 +18,11 @@ export class PropertyPipe implements PipeTransform {
       value === null || value === undefined
         ? this.unknown
         : value === this.noPropValue
-        ? this.unknown
-        : isNaN(value) && value.toString() === 'NaN'
-        ? this.unknown
-        : value.toString();
+          ? this.unknown
+          : isNaN(value) && value.toString() === 'NaN'
+            ? this.unknown
+            : value.toString();
+
     return additionalString && returnValue !== this.unknown
       ? additionalStringPositionFront
         ? additionalString + returnValue
