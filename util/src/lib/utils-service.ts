@@ -23,9 +23,12 @@ export class UtilsService {
     MeasureUnit,
     RegExp
   >([
-    [MeasureUnit.DN, /(?<![wd])DN[0-9]+/im],
-    [MeasureUnit.mm, /(?<![wd])[0-9]+MM/im],
-    [MeasureUnit.inch, /(?<![wd])[0-9]+''/im],
+    [MeasureUnit.DN, /^(?<![wd])DN[0-9]+/im],
+    [MeasureUnit.mm, /^(?<![wd])[0-9](([,|.][0-9])?)+MM/im],
+    [
+      MeasureUnit.inch,
+      /^(?<![wd])[0-9]([0-9])?(([" "][0-9])?([\/][0-9])?)+''/im
+    ],
     [MeasureUnit.m, /^(?<![wd])[0-9](([,|.][0-9])?)+M[^M]*$/im]
   ]);
 
