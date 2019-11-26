@@ -94,4 +94,26 @@ describe('FinalmaterialcalculatorComponent', () => {
     expect(overheadBox).toBeDefined();
     expect(overheadBox).not.toBe(null);
   });
+
+  it('should not update tax/overhead/markup from input change if already defined', () =>{
+    var temp: MaterialPricingModel = {
+      subtotal: 0,
+      tax: 1,
+      overhead: 0,
+      markup: 0,
+      total: 0,
+      pricedItemsTotalCost: 0,
+      quotedItemsTotalCost: 0
+    };
+    component.materialPricingModel = temp;
+    expect(component.materialPricingModel.tax).toBe(0);
+
+    temp.overhead = .5;
+    component.materialPricingModel = temp;
+    expect(component.materialPricingModel.overhead).toBe(0);
+
+    temp.markup = .25;
+    component.materialPricingModel = temp;
+    expect(component.materialPricingModel.markup).toBe(0);
+  });
 });
