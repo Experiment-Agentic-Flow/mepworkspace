@@ -8,7 +8,7 @@ import {
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as util from '@contentselectorworkspacenew/ps/util';
-import { Store, select } from '@ngrx/store';
+import { Store, select, props } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import CustomStore from 'devextreme/data/custom_store';
@@ -107,7 +107,8 @@ export class ProductListComponent implements OnInit {
     selectedDiameter: number,
     searchedWord: string,
     manufacturersList: Manufacturer[],
-    resetPage: boolean = false
+    resetPage: boolean = false,
+    store = this.productsStore
   ) {
     this.customStore = new CustomStore({
       load() {
@@ -134,7 +135,11 @@ export class ProductListComponent implements OnInit {
                 dataService
               );
             }
-
+            store.dispatch(
+              fromPSShellAction.loadProductsSuccess({
+                lastLoadedProducts: entities
+              })
+            );
             return entities;
           });
       }

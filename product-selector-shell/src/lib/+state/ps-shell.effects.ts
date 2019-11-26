@@ -121,10 +121,34 @@ export class PSEffects {
    */
   deselectProduct$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.loadProductsSuccess),
+      ofType(
+        actions.changeCategory,
+        actions.changeDiameter,
+        actions.changeManufacturers,
+        actions.changeTextSearch
+      ),
       map(() => {
         return actions.selectProduct({
           selectedProduct: null
+        });
+      })
+    )
+  );
+
+  /**
+   * Delete error  effect
+   */
+  deleteError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(),
+      // actions.loadManufacturersSuccess,
+      // actions.loadDiametersSuccess,
+      // actions.loadProductsSuccess,
+      // actions.loadSuggestionsSuccess
+      withLatestFrom(this.store$.select(store => store.Errors)),
+      map(([action, store]) => {
+        return actions.loadFail({
+          newError: undefined
         });
       })
     )
