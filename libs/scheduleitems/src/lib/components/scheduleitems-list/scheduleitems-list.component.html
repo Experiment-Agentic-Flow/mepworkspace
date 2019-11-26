@@ -1,10 +1,10 @@
 <div class="scheduleitems-list" data-test="scheduleitems-list">
 
-    <dx-button id="btnAddItem" data-test="add-item" template="buttonTemplate" (onClick)="addNewRow()">
-      <div *dxTemplate="let itemData of 'buttonTemplate'">
-        <i class="ticons ticons-add_circle_outline" style="font-size: 20px; display: block;"></i>{{ 'scheduleitems.addScheduleItem' | transloco }}
-      </div>
-    </dx-button>
+  <dx-button id="btnAddItem" data-test="add-item" template="buttonTemplate" (onClick)="addNewRow()">
+    <div *dxTemplate="let itemData of 'buttonTemplate'">
+      <i class="ticons ticons-add_circle_outline" style="font-size: 20px; display: block;"></i>{{ 'scheduleitems.addScheduleItem' | transloco }}
+    </div>
+  </dx-button>
   
   <div class="scheduleitems-list-grid-holder" [mepBusy]="showBusy$ | async" mepBusySize="large">
     <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid [dataSource]="dataSource$ | async"
