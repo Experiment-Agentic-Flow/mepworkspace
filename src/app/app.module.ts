@@ -26,10 +26,10 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
     RouterModule.forRoot([]),
     StoreModule.forRoot({}, {
       runtimeChecks: {
-        strictStateImmutability: true,
-        strictActionImmutability: true,
-        strictStateSerializability: true,
-        strictActionSerializability: true,
+        strictStateImmutability: false,
+        strictActionImmutability: false,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
       }
     }),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
@@ -48,7 +48,9 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
         availableLangs: ['en'],
         reRenderOnLangChange: true,
         fallbackLang: 'en',
-        defaultLang: 'en'
+        defaultLang: 'en',
+        prodMode: environment.production,
+        scopeStrategy: 'shared'
       } as TranslocoConfig
     }
   ],
