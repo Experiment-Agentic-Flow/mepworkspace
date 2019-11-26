@@ -8,7 +8,7 @@ import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductListMocks } from './product-list.mocks';
 import { using } from 'jasmine-test-cases';
-import { noPropValue, stringEmpty } from 'libs/ps/util/src/lib/util-data';
+import { stringEmpty, noPropValue } from '@contentselectorworkspacenew/ps/util';
 
 describe('ProductListHelper', () => {
   let dataService: DataAccessMsdsService;
