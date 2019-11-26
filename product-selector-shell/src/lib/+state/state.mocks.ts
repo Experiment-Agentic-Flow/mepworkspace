@@ -2,7 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ControlType, Product, ConnectionType } from '@contentselectorworkspacenew/ps/util';
+import {
+  ControlType,
+  ConnectionType
+} from '@contentselectorworkspacenew/ps/util';
 
 export class StateMocks {
   static get product() {
@@ -14,8 +17,10 @@ export class StateMocks {
       id: 'product_id',
       name: '',
       diameter1Description: '12',
+      diameter1DisplayingValue: '12 mm',
       diameter1: 12,
       diameter2Description: '10',
+      diameter2DisplayingValue: '10 mm',
       diameter2: 10,
       valveAngle: NaN,
       portToPortLength: NaN,
