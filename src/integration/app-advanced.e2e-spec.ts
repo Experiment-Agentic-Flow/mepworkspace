@@ -8,7 +8,8 @@ import { browser } from 'protractor';
 describe('Product Selector Advanced', async () => {
   let page: AppPage;
   let index = 0;
-  const sleepTime = 1000;
+  const sleepTime = 500;
+  const ariaChecked = 'aria-checked'
 
   beforeAll(async () => {
     page = new AppPage();
@@ -39,7 +40,7 @@ describe('Product Selector Advanced', async () => {
     await browser.driver.sleep(sleepTime);
     index = await page.getItems().count();
     for (let i = 0; i < index; i++) {
-      expect(await page.getItems().get(i).getText()).not.toEqual("");
+      expect(await page.getItems().get(i).getText()).not.toEqual(page.stringEmpty);
     }
   });
 
@@ -48,7 +49,7 @@ describe('Product Selector Advanced', async () => {
     await browser.driver.sleep(sleepTime);
     await page.getItems().get(0).click();
     await browser.driver.sleep(sleepTime);
-    expect(await page.getManufacturersCheckboxs().get(0).getAttribute('aria-checked')).toEqual("true");
+    expect(await page.getManufacturersCheckboxs().get(0).getAttribute(ariaChecked)).toEqual('true');
   });
 
   it('Test04 should check Manufacturers deselect checkbox', async () => {
@@ -58,7 +59,7 @@ describe('Product Selector Advanced', async () => {
     await browser.driver.sleep(sleepTime);
     await page.getItems().get(0).click();
     await browser.driver.sleep(sleepTime);
-    expect(await page.getManufacturersCheckboxs().get(0).getAttribute('aria-checked')).toEqual("false");
+    expect(await page.getManufacturersCheckboxs().get(0).getAttribute(ariaChecked)).toEqual('false');
   });
 
   it('Test05 should check that manufacturer is added in the input', async () => {
@@ -117,7 +118,6 @@ describe('Product Selector Advanced', async () => {
     await browser.driver.sleep(sleepTime);
     expect(await page.getItems().get(1).getAttribute('class')).toContain('dx-state-focused');
 
-    //expect(await page.getFocusedItems().count()).toEqual(1);
   });
 
   it('Test11 should check if Diameters filter has 3 headers', async () => {
@@ -126,23 +126,25 @@ describe('Product Selector Advanced', async () => {
     expect(await page.getDiameterHeaders().count()).toBe(3);
   });
 
-  it('Test12 should check if Diameters filter fisrt header is Milimeters', async () => {
+  it('Test12 should check if Diameters filter fisrt header is Milimeter', async () => {
     await page.getSelectBoxs().get(2).click();
     await browser.driver.sleep(sleepTime);
-    expect(await page.getDiameterHeaders().get(0).getText()).toEqual('Milimeters');
+    expect(await page.getDiameterHeaders().get(0).getText()).toEqual('Milimeter');
   });
 
-  it('Test13 should check if Diameters filter second header is Inches', async () => {
+  it('Test13 should check if Diameters filter second header is Inch', async () => {
     await page.getSelectBoxs().get(2).click();
     await browser.driver.sleep(sleepTime);
-    expect(await page.getDiameterHeaders().get(1).getText()).toEqual('Inches');
+    expect(await page.getDiameterHeaders().get(1).getText()).toEqual('Inch');
   });
 
   it('Test14 should check if Diameters filter third header is DN', async () => {
+    await page.getSelectBoxs().get(1).click();
+    await page.getItems().get(2).click();
+    await page.getSelectBoxs().get(1).click();
     await page.getSelectBoxs().get(2).click();
-    browser.executeScript('window.scrollTo(0,0);').then(async function () {
-      expect(await page.getDiameterHeaders().get(2).getText()).toEqual('DN');
-    })
+
+    expect(await page.getDiameterHeaders().get(2).getText()).toEqual('DN');
   });
 
   it('Test15 should check Diameters switch', async () => {
@@ -156,15 +158,4 @@ describe('Product Selector Advanced', async () => {
     const secondItemText = await page.getSelectBoxSelectedValueDiameters();
     expect(firstItemText).not.toEqual(secondItemText);
   });
-
-  // it("Test19 should check if Diameters filter is working when we type", async () => {
-  //   expect(await page.getTexteditorInputs().get(3).isDisplayed()).toEqual(true);
-
-  //   await page.getTexteditorInputs().get(3).click();
-  //   await page.getTexteditorInputs().get(3).sendKeys('15 mm');
-  //   await browser.driver.sleep(sleepTime);
-  //   await page.getTexteditorInputs().get(3).click();
-
-  //   expect(await page.getItems().count()).toEqual(1);
-  // });
 });

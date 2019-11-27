@@ -11,7 +11,6 @@ describe('Product Selector', () => {
   const noValvesFound = 'No valves found';
   const localhost = 'http://localhost:4200/';
   const sleepTime = 500;
-  const dataPlaceholder = 'data-dx_placeholder';
   const ariaLabel = 'aria-label';
   const wrongString = 'testTestTest';
   const borderRedClass = 'red-margins';
@@ -89,16 +88,16 @@ describe('Product Selector', () => {
     expect(await page.getFiltersLabel(0).getText()).toBe('Search valves');
   });
 
-  it('Test16 should check if translate for "Categories" label is correct', async () => {
-    expect(await page.getFiltersLabel(1).getText()).toBe('Categories');
+  it('Test16 should check if translate for "Category" label is correct', async () => {
+    expect(await page.getFiltersLabel(1).getText()).toBe('Category');
   });
 
   it('Test17 should check if translate for "Manufacturers" label is correct', async () => {
     expect(await page.getFiltersLabel(2).getText()).toBe('Manufacturers');
   });
 
-  it('Test18 should check if translate for "Diameters" label is correct', async () => {
-    expect(await page.getFiltersLabel(3).getText()).toBe('Diameters');
+  it('Test18 should check if translate for "Diameter" label is correct', async () => {
+    expect(await page.getFiltersLabel(3).getText()).toBe('Diameter');
   });
 
   it('Test19 should check if translate for "Available valves" label is correct', async () => {
@@ -179,7 +178,7 @@ describe('Product Selector', () => {
       await browser.driver.sleep(sleepTime);
       await page.getResetButtons().get(i).click();
       await browser.driver.sleep(sleepTime);
-      expect(await page.getTexteditorInputs().get(i).getText()).toEqual('');
+      expect(await page.getTexteditorInputs().get(i).getText()).toEqual(page.stringEmpty);
       await page.getTexteditorInputs().get(i).click();
     }
   });
@@ -204,7 +203,7 @@ describe('Product Selector', () => {
     expect(await page.getDatagridNodata().getText()).toEqual(noValvesFound);
   });
 
-  it('Test38 should check if dropdowns placeholder is No result if try to search non-existent item', async () => {
+  it('Test38 should check if dropdowns placeholder is "No result" if try to search non-existent item', async () => {
     index = await page.getSelectBoxs().count();
     for (let i = 0; i < index; i++) {
       await page.getSelectBoxInput(i).click();
