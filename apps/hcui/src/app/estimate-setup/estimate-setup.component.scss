@@ -3,10 +3,25 @@
   margin: auto;
 }
 
+.estimate-setup-container-large{
+  width: 1000px;
+  margin: auto;
+}
+
 .card-large {
   min-height: 684px;
-  width: 754px;
+  min-width: 754px;
   max-width:754px;    
+  display: inline-block;
+  box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
+  padding-bottom:24px;
+  margin-bottom: 100px;
+}
+
+.card-xlarge {
+  min-height: 684px;
+  min-width: 1000px;
+  max-width: 1000px;    
   display: inline-block;
   box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
   padding-bottom:24px;
