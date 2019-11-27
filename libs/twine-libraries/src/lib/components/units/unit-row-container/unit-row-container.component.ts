@@ -141,20 +141,22 @@ export class UnitRowContainerComponent implements OnInit {
   }
 
   toggleExpandUnit() {
-    this.unit.isExpanded = !this.unit.isExpanded;
+    if (!this.isDisabled) {
+      this.unit.isExpanded = !this.unit.isExpanded;
 
-    if (this.unit.isExpanded) {
-      this.allUnits.forEach(unit => {
-        unit.isExpanded = (unit.unit.id === this.unit.unit.id);
-      })
+      if (this.unit.isExpanded) {
+        this.allUnits.forEach(unit => {
+          unit.isExpanded = (unit.unit.id === this.unit.unit.id);
+        })
 
-      if (!this.isDisabled) {
-        setTimeout(() => {
-          let divUnitRow = this.unit.divUnitRow;
-          if (divUnitRow) {
-            divUnitRow.scrollIntoView();
-          }
-        }, 0);
+        if (!this.isDisabled) {
+          setTimeout(() => {
+            let divUnitRow = this.unit.divUnitRow;
+            if (divUnitRow) {
+              divUnitRow.scrollIntoView();
+            }
+          }, 0);
+        }
       }
     }
   }

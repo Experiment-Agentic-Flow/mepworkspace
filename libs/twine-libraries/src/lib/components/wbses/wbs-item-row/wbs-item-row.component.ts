@@ -336,7 +336,7 @@ export class WbsItemRowComponent implements OnInit {
       else {
         EditingWbsRow.errorId = (!this.wbs.isNewParentWbs ? this.wbs.wbs.id : 'new');
 
-        if (!isCurrentRowElement && !this.avoidFocusOnRowFocusOut) {
+        if (!isCurrentRowElement && !this.avoidFocusOnRowFocusOut && !this.showSettingsPanel) {
           this.wbs.setFocusOnErrorElement();
         }
       }
@@ -361,13 +361,15 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   onExpandOrCollapseClick() {
-    if (EditingWbsRow.errorId === '' || !this.childrenHasError(this.wbs)) {
-      this.wbs.isExpanded = !this.wbs.isExpanded;
+    if (!this.isDisabled) {
+      if (EditingWbsRow.errorId === '' || !this.childrenHasError(this.wbs)) {
+        this.wbs.isExpanded = !this.wbs.isExpanded;
 
-      if (this.wbs.isExpanded && !this.isDisabled) {
-        setTimeout(() => {
-          (this.wbsRowItem.nativeElement as HTMLElement).scrollIntoView();
-        }, 0)
+        // if (this.wbs.isExpanded && !this.isDisabled) {
+        //   setTimeout(() => {
+        //     (this.wbsRowItem.nativeElement as HTMLElement).scrollIntoView();
+        //   }, 0)
+        // }
       }
     }
   }
