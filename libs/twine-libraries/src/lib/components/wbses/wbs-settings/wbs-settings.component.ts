@@ -13,7 +13,6 @@ import { BaseModalData } from '../../../common/modals/bs-base-modal';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
-
 @Component({
   selector: 'hcworkspace-wbssettings',
   templateUrl: './wbs-settings.component.html',
@@ -22,7 +21,7 @@ import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/ser
 export class WbsSettingsComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @ViewChild('wbsTypeNameInput', { static: false }) wbsTypeNameInput: TextInputComponent;
-  @ViewChild('wbsTypeCantChangeOnlineModal', { static: true}) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
+  @ViewChild('wbsTypeCantChangeOnlineModal', { static: true }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
 
   wbsType: WbsTypeVM;
   wbsHierarchies: WbsTypeVM[] = [];
@@ -59,7 +58,7 @@ export class WbsSettingsComponent implements OnInit {
   lastModifiedBy: string;
 
   public consts = WbsCreationComponentConsts;
- 
+
   constructor(
     public readonly dateTimeFormats: DateTimeFormats,
     public systemWbsesFacade: SystemwbsesFacade,
@@ -184,28 +183,38 @@ export class WbsSettingsComponent implements OnInit {
     this.saveSettings();
   }
 
-  toggleOnline(event) {
-    this.wbsType.isOnline = event;
-    this.saveSettings();
+  toggleOnline($event) {
+    this.wbsType.isOnline = $event;
+    if (!this.wbsType.isOnline) {
+      this.costLibraryService.checkWbsTypeIsInUseAndOnline(this.wbsType.id).subscribe(result => {
+        if (result) {
+          setTimeout(() => {
+            this.wbsType.isOnline = !$event;
+          }, 0);
+
+          this.showCantChangeOnlineModal();
+        } else {
+          //this.wbsType.isOnline = $event;
+          this.saveSettings();
+        }
+      });
+    }
   }
 
   onKeyUpOnline(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter) {
-      this.wbsType.isOnline = !this.wbsType.isOnline;
-      this.saveSettings();
+      this.toggleOnline(!this.wbsType.isOnline);
     }
   }
 
   private showCantChangeOnlineModal() {
     if (this.wbsTypeCantChangeOnlineModal) {
       const data = new BaseModalData();
-      data.modalClass = "modal-lg";
-      data.width = "560px";
+      data.modalClass = 'modal-lg';
+      data.width = '560px';
 
       data.title = LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Title');
-      data.paragraphs = [
-        LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Paragraph')
-      ];
+      data.paragraphs = [LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Paragraph')];
 
       data.okText = LocalizationManager.getElementText('Generic_OK');
 
@@ -224,17 +233,11 @@ export class WbsSettingsComponent implements OnInit {
 
   saveSettings() {
     if (this.name.hasError || this.getHierarchyError) return;
-    this.costLibraryService.checkWbsTypeIsInUseAndOnline(this.wbsType.id).subscribe(result =>{
-      if(result){
-        this.showCantChangeOnlineModal();
-      }
-      else {
 
     const patch = new JsonPatch();
     patch.replace('/name', this.name.value.trim());
     patch.replace('/isOnline', this.wbsType.isOnline);
-    this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);}
-      });
+    this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
 
     for (let level of this.levels.filter(level => level.nameLogic.dirty)) {
       const patchLevel = new JsonPatch();
