@@ -10,12 +10,7 @@ import {
   DxTagBoxModule,
   DxAutocompleteModule
 } from 'devextreme-angular';
-import {
-  ComponentFixture,
-  TestBed,
-  fakeAsync,
-  tick
-} from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
