@@ -69,10 +69,10 @@
   </div>
   <div class="col-auto wbs-row-level-button pl-2" style="width: 85px;">
     <div class="row align-items-center"
-      [ngClass]="((wbs?.isNewParentWbs|| wbs?.wbsHasError || isDisabled) ? 'disableAddLevel':'enableAddLevel')"
+      [ngClass]="((wbs?.isNewParentWbs || wbs?.wbsHasError || isDisabled) ? 'disableAddLevel':'enableAddLevel')"
       *ngIf="wbs?.levelNo < wbsHierarchies?.length" (keyup)="onTabAddChildLevel($event)"
       (keypress)="onKeyPressWbsRowControl($event)" (focus)="wbsItemRowFocus($event)" (click)="addChildLevels()"
-      [tabindex]="((showSettingsPanel || isDisabled) ? '-1' : '0')" id="wbs-child-level-add">
+      [tabindex]="((showSettingsPanel  || wbs?.wbsHasError || isDisabled) ? '-1' : '0')" id="wbs-child-level-add">
       <div class="col-auto" style="padding-top:6px;">
         <i class="ticons ticons-add_circle"></i>
       </div>

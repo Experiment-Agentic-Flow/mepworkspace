@@ -464,42 +464,51 @@ describe('CloseoutComponent', () => {
 
   it('should update footer nav for mep-crewrate', () => {
     const callingComponentMock = 'mep-crewrate';
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
    // const spynavToLaborLanding = spyOn(component, 'navToLaborLanding');
     component.navToLaborLanding = false;
+    const translationSpy = spyOn(translocoService, 'translate');
 
     component.onUpdateFooterNav(callingComponentMock);
     component.callingComponetRef = callingComponentMock;
     //expect(component.navToLaborLanding).toBeTruthy();
     expect(component.navToLaborLanding).toBeTruthy();
+    expect(translationSpy).toHaveBeenCalledTimes(1);
    // expect(saveSpy).toHaveBeenCalled();
    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });
 
   it('should update footer nav for mep-indirectlabor', () => {
-    const callingComponentMock = 'mep-indirectlabor'
+    const callingComponentMock = 'mep-indirectlabor';
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
    // const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
     component.navToLaborLanding = false;
+    const translationSpy = spyOn(translocoService, 'translate');
 
     component.onUpdateFooterNav(callingComponentMock);
     component.callingComponetRef = callingComponentMock;
     //expect(component.navToLaborLanding).toBeTruthy();
     expect(component.navToLaborLanding).toBeTruthy();
+    expect(translationSpy).toHaveBeenCalledTimes(1);
    // expect(saveSpy).toHaveBeenCalled();
    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });
 
   it('should update footer nav for mep-breakmaster', () => {
-    const callingComponentMock = 'mep-breakmaster'
+    const callingComponentMock = 'mep-breakmaster';
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
   //  const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
     component.navToLaborLanding = false;
+    const translationSpy = spyOn(translocoService, 'translate');
 
     component.onUpdateFooterNav(callingComponentMock);
     component.callingComponetRef = callingComponentMock;
     //expect(component.navToLaborLanding).toBeTruthy();
     expect(component.navToLaborLanding).toBeTruthy();
+    expect(translationSpy).toHaveBeenCalledTimes(1);
    // expect(saveSpy).toHaveBeenCalled();
    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });

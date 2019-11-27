@@ -53,7 +53,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
 
 
-  
+
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
   set finalPricingPayloadModel(value: FinalPricingPayloadModel){
@@ -146,7 +146,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       case 'mep-crewrate':
         {
           this.navToLaborLanding = true;
-          this.nextButtonText = 'Labor';
+          this.nextButtonText = this.translocoService.translate('labor');
           this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;
@@ -158,7 +158,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       case 'mep-indirectlabor':
         {
           this.navToLaborLanding = true;
-          this.nextButtonText = 'Labor';
+          this.nextButtonText = this.translocoService.translate('labor');
           this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;
@@ -170,7 +170,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       case 'mep-breakmaster':
         {
           this.navToLaborLanding = true;
-          this.nextButtonText = 'Labor';
+          this.nextButtonText = this.translocoService.translate('labor');
           this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;

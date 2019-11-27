@@ -78,7 +78,6 @@ export class EditingUnitRow {
   pendingRestore: boolean = false;
   showCantDeleteModal: () => void;
   isAssociatedWithOtherUnit: boolean = false;
-  avoidFocusOnRowFocusOut: boolean = false;
 
   get unitText(): string {
     if (this.unitLogic.hasValue) {

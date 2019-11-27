@@ -34,7 +34,7 @@ describe('WBS Landing Page', () => {
   });
 
   it("Verify the UX of WBS Landing Page", () => {
-    wbsCreationWizard.createNewWBS(3);
+    wbsCreationWizard.createNewWBS(7);
     wbsLandingPage.verifyTheUXOfWBSLandingPage();
   });
 
@@ -44,6 +44,10 @@ describe('WBS Landing Page', () => {
 
   it("Applied hierarchy levels from creation wizard should be populated under the breadcrumb", () => {
     wbsLandingPage.appliedHierarchyLevelsFromTheCreationWizardShouldBePopulatedInTheLandingPage();
+  });
+
+  it("ABC", () => {
+    wbsLandingPage.addMultipleChildrenUnderEachParentLevel();
   });
 
   it("By default, Root level row should be displayed in the table with the default cursor focus in the code field", () => {
