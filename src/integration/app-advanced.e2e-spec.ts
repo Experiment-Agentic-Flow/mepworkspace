@@ -9,7 +9,7 @@ describe('Product Selector Advanced', async () => {
   let page: AppPage;
   let index = 0;
   const sleepTime = 500;
-  const ariaChecked = 'aria-checked'
+  const ariaChecked = 'aria-checked';
 
   beforeAll(async () => {
     page = new AppPage();
