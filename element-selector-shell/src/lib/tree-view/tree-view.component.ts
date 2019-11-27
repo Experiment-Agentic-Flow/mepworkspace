@@ -58,7 +58,7 @@ export class TreeViewComponent implements OnInit {
    */
   ngOnInit() {
     this.productsStore
-      .select(fromESState.getManufacturers)
+      .pipe(select(fromESState.getManufacturers))
       .subscribe(data => {
         data.manufacturers.forEach(manufacturer => {
           manufacturer.productLineList.sort((x, y) => {
