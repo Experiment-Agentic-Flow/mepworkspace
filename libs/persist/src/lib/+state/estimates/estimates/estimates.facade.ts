@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 import { BehaviorSubject } from 'rxjs';
 
@@ -43,6 +43,11 @@ export class EstimatesFacade {
   loadEstimate(id: string) {
     this.store.dispatch(new LoadEstimate(id));
   }
+
+  fetchThumbNails(estimateIds: string[]) {
+    this.store.dispatch(new FetchThumbNails(estimateIds));
+  }
+
 
   createEstimate(estimate: Estimate) {
     this.store.dispatch(new CreateEstimate(estimate));
