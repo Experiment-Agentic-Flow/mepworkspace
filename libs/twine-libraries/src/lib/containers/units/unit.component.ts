@@ -97,7 +97,6 @@ export class UnitComponent implements OnInit, OnDestroy {
             if (messages && messages.length > 0 && messages[0] === '424') {
               if (error.type === 'delete') {
                 unit.pendingDelete = false;
-                unit.avoidFocusOnRowFocusOut = true;
                 this.showCantDeleteModal();
               }
             } else {
@@ -320,14 +319,10 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   unitCantDeleteOkClick() {
-    let unit = this.allUnits.find(au => au.avoidFocusOnRowFocusOut);
+    let unit = this.allUnits.find(au => au.unitHasError);
 
     if (unit) {
-      unit.avoidFocusOnRowFocusOut = false;
-
-      if (unit.unitHasError) {
-        unit.setFocusOnErrorElement();
-      }
+      unit.setFocusOnErrorElement();
     }
   }
 
