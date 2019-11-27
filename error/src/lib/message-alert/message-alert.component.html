@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   <div
-    [hidden]="!keyError"
+    *ngIf="keyError"
     class="alert alert-dismissible"
     [ngClass]="errorType"
     role="alert"
@@ -14,9 +14,9 @@
     ></i>
 
     <div class="text-message">
-      <span>{{ errorName + t('.message') }}</span>
-      <a [attr.href]="t(toRedirectUrl)" class="alert-link">{{
-        errorName + t('.linkMessage')
+      <span>{{ errorName + '.message' | transloco }}</span>
+      <a [attr.href]="toRedirectUrl | transloco" class="alert-link">{{
+        errorName + '.linkMessage' | transloco
       }}</a>
     </div>
     <button
@@ -33,14 +33,14 @@
   </div>
 
   <div
-    [hidden]="!keyWarning"
+    *ngIf="keyWarning"
     class="alert alert-dismissible"
     [ngClass]="warningType"
     role="alert"
   >
     <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
     <div class="text-message">
-      <span>{{ warningName + t('.message') }}</span>
+      <span>{{ warningName + '.message' | transloco }}</span>
     </div>
     <button
       id="alertWarningButton"

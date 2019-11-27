@@ -6,11 +6,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   UNAUTHORIZED,
   INTERNAL_SERVER_ERROR,
-  SERVICE_UNAVAILABLE,
   NETWORK_AUTHENTICATION_REQUIRED,
-  BAD_REQUEST,
   NOT_FOUND,
-  NO_CONTENT,
   FORBIDDEN
 } from 'http-status-codes';
 import { BehaviorSubject } from 'rxjs';
@@ -23,7 +20,7 @@ export class ErrorHandlerService implements ErrorHandler {
   currentKeyError = this.keyError.asObservable();
   currentKeyWarning = this.keyWarning.asObservable();
 
-  constructor() {}
+  constructor() { }
 
   /**
    * Handles error
