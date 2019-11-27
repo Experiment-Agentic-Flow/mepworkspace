@@ -21,8 +21,8 @@ describe('Product Selector Advanced', async () => {
     await browser.driver.sleep(sleepTime);
   });
 
-  // FILTERs
-  it('Test01 should check if Categories switch working', async () => {
+  // FILTERS
+  it('Test01 should check if Categories switch is working', async () => {
     await page.getTexteditorInputs().get(1).click();
     await browser.driver.sleep(sleepTime);
     await page.getItems().get(0).click();
@@ -44,7 +44,7 @@ describe('Product Selector Advanced', async () => {
     }
   });
 
-  it('Test03 should check Manufacturers select checkbox', async () => {
+  it('Test03 should check if Manufacturers checkbox has aria checked after click on it', async () => {
     await page.getSelectBoxs().get(1).click();
     await browser.driver.sleep(sleepTime);
     await page.getItems().get(0).click();
@@ -52,7 +52,7 @@ describe('Product Selector Advanced', async () => {
     expect(await page.getManufacturersCheckboxs().get(0).getAttribute(ariaChecked)).toEqual('true');
   });
 
-  it('Test04 should check Manufacturers deselect checkbox', async () => {
+  it('Test04 should check if Manufacturers checkbox has not aria checked after click on it', async () => {
     await page.getSelectBoxs().get(1).click();
     await browser.driver.sleep(sleepTime);
     await page.getItems().get(0).click();
@@ -126,7 +126,7 @@ describe('Product Selector Advanced', async () => {
     expect(await page.getDiameterHeaders().count()).toBe(3);
   });
 
-  it('Test12 should check if Diameters filter fisrt header is Milimeter', async () => {
+  it('Test12 should check if Diameters filter first header is Milimeter', async () => {
     await page.getSelectBoxs().get(2).click();
     await browser.driver.sleep(sleepTime);
     expect(await page.getDiameterHeaders().get(0).getText()).toEqual('Milimeter');
