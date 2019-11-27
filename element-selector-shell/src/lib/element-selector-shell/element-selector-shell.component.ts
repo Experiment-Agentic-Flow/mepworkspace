@@ -31,7 +31,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   readonly totalColumnsNumberRef = 4;
   readonly boundMethodNamePrimaryButton = 'getSelectionResult';
   readonly boundMethodNameSecondaryButton = 'closeWindow';
-  readonly secondaryButtonTextName = 'Cancel';
+  readonly secondaryButtonTextName = 'cancel';
 
   constructor(
     private readonly handlerService: ErrorHandlerService,
