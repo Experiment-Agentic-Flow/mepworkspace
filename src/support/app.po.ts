@@ -4,6 +4,8 @@
 import { browser, element, by } from 'protractor';
 
 export class AppPage {
+
+  readonly stringEmpty = '';
   navigateTo() {
     return browser.get(browser.baseUrl) as Promise<any>;
   }
@@ -36,11 +38,11 @@ export class AppPage {
   }
 
   getTabTitle() {
-    return element(by.className('tab-title'));
+    return element(by.id('tab-title'));
   }
 
   getTabTitleText() {
-    return element(by.className('tab-title')).element(by.tagName('span')).getText();
+    return element(by.id('tab-title')).element(by.tagName('span')).getText();
   }
 
   getOkButton() {
@@ -87,7 +89,7 @@ export class AppPage {
   }
 
   getSearchIcons() {
-    return element.all(by.className('dx-icon-search'));
+    return element.all(by.css('[src="assets/search-icon.svg"]'));
   }
 
   getDropdowneditorIcons() {
