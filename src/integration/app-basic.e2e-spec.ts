@@ -157,7 +157,6 @@ describe('Product Selector', () => {
     expect(await page.getNoSelectText()).toEqual('Select a valve to preview');
   });
 
-
   it('Test33 should check if dropdowneditor icon appears', async () => {
     index = await page.getDropdowneditorIcons().count();
     for (let i = 0; i < index; i++) {
@@ -180,7 +179,7 @@ describe('Product Selector', () => {
       await browser.driver.sleep(sleepTime);
       await page.getResetButtons().get(i).click();
       await browser.driver.sleep(sleepTime);
-      expect(await page.getTexteditorInputs().get(i).getText()).toEqual("");
+      expect(await page.getTexteditorInputs().get(i).getText()).toEqual('');
       await page.getTexteditorInputs().get(i).click();
     }
   });
