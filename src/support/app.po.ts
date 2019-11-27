@@ -2,7 +2,6 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 import { browser, element, by } from 'protractor';
-import { all } from 'q';
 
 export class AppPage {
   navigateTo() {
@@ -79,9 +78,9 @@ export class AppPage {
     return element(by.className('no-selection-container')).element(by.className('no-select-text')).getText();
   }
 
-  getPropertiesFromDetailArea() {
+  getLabelsFromDetailArea() {
     return element(by.className('product-details')).element(by.className('row prod-container')).
-    all(by.className('col-sm-12 col-md-6 no-padding-right label-text property-line-height'));
+    all(by.className('label-text')); // label-text is a specific class for property labels
   }
 
   getImageTab() {
@@ -90,6 +89,10 @@ export class AppPage {
 
   getPropertyValuesFromDetailArea() {
     return element(by.className('product-details')).element(by.className('row prod-container')).
-    all(by.className('col-sm-12 col-md-6 text-overflow property-line-height'));
+    all(by.className('align-to-bottom')); // align-to-bottom is specific for the label values from detail area
+  }
+
+  getImageFromDetailArea() {
+    return element(by.className('product-details')).element(by.className('row border-b-1 no-margin')).element(by.tagName('img'));
   }
 }
