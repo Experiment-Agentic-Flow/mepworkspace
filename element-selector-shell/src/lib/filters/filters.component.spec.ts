@@ -7,18 +7,12 @@ import { Store } from '@ngrx/store';
 import { DxSelectBoxModule } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
-import {
-  ComponentFixture,
-  TestBed,
-  fakeAsync,
-  tick
-} from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import * as util from '@contentselectorworkspacenew/es/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { UtilsService } from 'libs/es/util/src/lib/utils-service';
-import { stateDisabled, keyCodes } from '@contentselectorworkspacenew/es/util';
+import { keyCodes, UtilsService } from '@contentselectorworkspacenew/es/util';
 import { TranslateModule } from '@ngx-translate/core';
 
 describe('FiltersComponent', () => {
