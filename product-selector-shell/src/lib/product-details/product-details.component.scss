@@ -6,7 +6,7 @@
 .list-height {
   height: auto !important;
 }
-.details-container {
+::ng-deep .details-container {
   font-size: 12px;
   width: 100%;
   display: flex;
@@ -16,10 +16,11 @@
     position: absolute;
     z-index: 1;
   }
-  ::ng-deep .tab-panel {
+  .tab-panel {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    height: 100%;
 
     .dx-tabpanel-tabs {
       width: 148px;
@@ -83,39 +84,37 @@
           }
         }
 
-        .div-img-wrap {
+        .wrapper {
+          width: 100%;
+          margin: 0;
+          margin-bottom: 5px;
+          margin-top: 5px;
+          padding: 0;
+          border: 0;
           background-color: $col_white;
 
-          .wrapper {
-            width: 100%;
-            margin: 0;
-            margin-bottom: 5px;
-            margin-top: 5px;
-            padding: 0;
-            border: 0;
+          td {
+            vertical-align: middle;
+            text-align: center;
 
-            td {
-              vertical-align: middle;
-              text-align: center;
+            .component-view {
+              min-height: 200px;
+              min-width: 200px;
+              height: 33.39vh;
+              overflow: auto;
+              resize: vertical;
+            }
 
-              .component-view {
-                min-height: 200px;
-                min-width: 200px;
-                height: 33.39vh;
-                overflow: auto;
-                resize: vertical;
-              }
+            .w-100 {
+              width: 100%;
+            }
 
-              .w-100 {
-                width: 100%;
-              }
-
-              .img-div {
-                height: 33.39vh;
-              }
+            .img-div {
+              height: 33.39vh;
             }
           }
         }
+
         .properties-div {
           margin-top: 10px;
           font-size: 12px;
@@ -147,7 +146,7 @@
       }
     }
   }
-  ::ng-deep .dx-tabpanel {
+  .dx-tabpanel {
     .dx-multiview-wrapper {
       border: none;
     }
@@ -156,7 +155,7 @@
       flex-direction: row-reverse;
     }
   }
-  ::ng-deep .dx-tabpanel.dx-state-focused .dx-multiview-wrapper {
+  .dx-tabpanel.dx-state-focused .dx-multiview-wrapper {
     border: none;
   }
 }
