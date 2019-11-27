@@ -184,6 +184,11 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   onCloseSettings() {
     this.showSettings = false;
+    let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
+
+    if(wbs){
+      wbs.setFocusOnErrorElement();
+    }
   }
 
   onScroll(event: MouseEvent) {
