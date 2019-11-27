@@ -27,8 +27,24 @@ import { scheduleItemsRoutes } from '@hcworkspace/scheduleitems'
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
-const estimateSetupRoutes: Route[] =  [
-    { path: '', component: EstimateSetupComponent,
+
+
+const appRoutes: Routes = [
+    { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
+    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
+    { path: '', children: [...estimatesRoutes] },
+    { path: 'login', component: LoginComponent },
+    { path: 'eula', component: EulaComponent },
+    { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
+    { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
+    { path: 'apiError', component: ApierrorComponent },
+    { path: 'login/:code', component: LoginComponent },
+
+    { path: 'estimates', children: [...estimatesRoutes] },
+
+    { 
+        path: 'estimate-setup', 
+        component: EstimateSetupComponent, 
         children:[
             { 
                 path: '', 
@@ -52,24 +68,11 @@ const estimateSetupRoutes: Route[] =  [
             { 
                 path: 'scheduleitems', 
                 children: [...scheduleItemsRoutes, estimateNameRoute], 
-            }
+            },
+            estimateNameRoute
 
-        ], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] }]
-
-const appRoutes: Routes = [
-    { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
-    { path: '', children: [...estimatesRoutes] },
-    { path: 'login', component: LoginComponent },
-    { path: 'eula', component: EulaComponent },
-    { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
-    { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
-    { path: 'apiError', component: ApierrorComponent },
-    { path: 'login/:code', component: LoginComponent },
-
-    { path: 'estimates', children: [...estimatesRoutes] },
-
-    { path: 'estimate-setup',  children: [...estimateSetupRoutes, estimateNameRoute],canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
+        ], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] 
+    },
 
     {
         path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
