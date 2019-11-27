@@ -36,9 +36,9 @@ import { WbsItemsContainerComponent } from './components/wbses/wbs-items-contain
 import { WbsItemRowComponent } from './components/wbses/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from './components/wbses/wbs-settings/wbs-settings.component';
 import { WbsSettingsLevelComponent } from './components/wbses/wbs-settings/wbs-settings-level/wbs-settings-level.component';
-import { UnitsComponent } from './containers/units/units.component';
-import { UnitsRowContainerComponent } from './components/units/units-row-container/units-row-container.component';
-import { UnitsRowExpandedComponent } from './components/units/units-row-expanded/units-row-expanded.component';
+import { UnitComponent } from './containers/units/unit.component';
+import { UnitRowContainerComponent } from './components/units/unit-row-container/unit-row-container.component';
+import { UnitRowExpandedComponent } from './components/units/unit-row-expanded/unit-row-expanded.component';
 
 import { NonDeletedPipe } from 'apps/twineui/src/app/viewModel/unit';
 
@@ -52,7 +52,7 @@ export const librariesRoutes: Route[] = [
   { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService] },
   { path: 'wbsType', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'units', component: LibrariesComponent, canActivate: [AuthguardService] },
-  { path: 'units/unitstable', component: UnitsComponent, canActivate: [AuthguardService] }
+  { path: 'units/unitstable', component: UnitComponent, canActivate: [AuthguardService] }
 ];
 
 @NgModule({
@@ -91,9 +91,9 @@ export const librariesRoutes: Route[] = [
     WbsItemRowComponent,
     WbsSettingsComponent,
     WbsSettingsLevelComponent,
-    UnitsComponent,
-    UnitsRowContainerComponent,
-    UnitsRowExpandedComponent,
+    UnitComponent,
+    UnitRowContainerComponent,
+    UnitRowExpandedComponent,
     NonDeletedPipe
   ],
   providers: [CreateComponent]

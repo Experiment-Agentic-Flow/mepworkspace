@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { UnitsRowExpandedComponent } from './units-row-expanded.component';
+import { ScheduleItemsComponent } from './scheduleitems.component';
 
-xdescribe('UnitsRowExpandedComponent', () => {
-  let component: UnitsRowExpandedComponent;
-  let fixture: ComponentFixture<UnitsRowExpandedComponent>;
+describe('ScheduleItemsComponent', () => {
+  let component: ScheduleItemsComponent;
+  let fixture: ComponentFixture<ScheduleItemsComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ UnitsRowExpandedComponent ]
+      declarations: [ ScheduleItemsComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(UnitsRowExpandedComponent);
+    fixture = TestBed.createComponent(ScheduleItemsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

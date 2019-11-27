@@ -10,9 +10,9 @@
   </div>
 
   <div class="expenses-grid-holder">
-    <dx-data-grid #gridContainerGeneralExpense id="gridContainerGeneralExpense" [dataSource]="dataSource$ | async"
+    <dx-data-grid #gridContainerGeneralExpense id="gridContainerGeneralExpense" [dataSource]="_generalExpensePayloadModel.generalExpenseList"
       showRowLines="true" [showBorders]="true" [allowColumnResizing]="true"
-      (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)">
+      (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)"  (onRowUpdating)="onRowUpdating($event)">
 
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
       </dxo-filter-row>

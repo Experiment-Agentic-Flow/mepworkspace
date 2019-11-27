@@ -7,6 +7,47 @@ import { of } from 'rxjs';
 describe('GetabComponent', () => {
   let component: GetabComponent;
   let fixture: ComponentFixture<GetabComponent>;
+  let foo: GeneralExpensePayloadModel;
+  class GepMock implements GeneralExpensePayloadModel {
+    id: string;
+    estimateId: string;
+    generalExpenseList: GeneralExpenseViewModel[];
+    generalExpenseInitialCost: number;
+    generalExpenseTotalCost: number;
+
+  }
+  class GelistMock implements GeneralExpenseViewModel{
+    id: string;
+    generalExpense: string;
+    quantity: number;
+    cost: number;
+    initialTotal: number;
+    tax: number;
+    overhead: number;
+    markup: number;
+    adjustedTotal: number;
+    delete: boolean;
+  }
+  foo = new GepMock();
+  foo.id = '123';
+  foo.estimateId = '111';
+  foo.generalExpenseInitialCost = 1;
+  foo.generalExpenseTotalCost = 2;
+  foo.generalExpenseList = new Array<GelistMock>();
+
+  foo.generalExpenseList = new Array<GelistMock>();
+  foo.generalExpenseList.push({
+    id: 'id' ,
+    generalExpense: 'Fork Lifts',
+    quantity: 1,
+    cost: 1,
+    initialTotal:2,
+    tax: 2,
+    overhead: 2,
+    markup: 2,
+    adjustedTotal: 2,
+    delete: true
+  });
 
   const licenseFacadeStub = <any> {
     get isUkLicenseFlag$() {
@@ -36,6 +77,7 @@ describe('GetabComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(GetabComponent);
     component = fixture.componentInstance;
+    component.generalExpensePayloadModel = foo;
     component.generalExpenseDataGrid = <any> {
       instance: {
         columnOption: jasmine.createSpy('columnOption')
@@ -49,24 +91,20 @@ describe('GetabComponent', () => {
   });
 
   it('should populate the datasource for ge grid on init', () => {
-    const closeoutFacade = TestBed.get(CloseoutFacade);
-    const geListVar = [{ id: 'geList 1' }];
-    const ge = { id: 'ge 1', equipmenetList: geListVar };
-    const closeoutFacadeSpy = spyOnProperty(closeoutFacade, 'generalExpense$').and.returnValue(of(ge));
-
     const subject: GetabComponent = TestBed.get(GetabComponent);
-
+    subject.generalExpensePayloadModel = foo;    
+    subject.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;   
     subject.ngOnInit();
-    expect(closeoutFacadeSpy).toHaveBeenCalled();
-    expect(subject.updatedGeneralExpensePayload.id.startsWith('ge 1'));
+    expect(subject.generalExpensePayloadModel.generalExpenseList).toBeTruthy();
   });
 
   it('should call deleteRow when deleteRow is clicked', () => {
     const subject: GetabComponent = TestBed.get(GetabComponent);
-    spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
-    const data = { row: { rowIndex: 1, key: 'id-1' } };
+    const spy = spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
+    const data = { row: { rowIndex: 1, key: { id: 'id-1'} } };
     subject.deleteRow(data);
-    expect(subject.dataSourceDeleting).toHaveBeenCalledWith('id-1');
+    expect(subject.dataSourceDeleting).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith('id-1');
   });
 
   it('should focus onEditorPreparing', () => {
@@ -100,7 +138,8 @@ describe('GetabComponent', () => {
 
     const foo = new GepMock();
     class GelistMock implements GeneralExpenseViewModel{
-      id: string;      estimateId: string;
+      id: string;      
+      estimateId: string;
       generalExpense: string;
       quantity: number;
       cost: number;
@@ -113,8 +152,8 @@ describe('GetabComponent', () => {
     }
     foo.generalExpenseList = new Array<GelistMock>();
     const spy = spyOn(subject.saveGeneralExpense, 'emit');
-    subject.updatedGeneralExpensePayload = new GepMock();
-    subject.updatedGeneralExpensePayload.generalExpenseList = new Array<GelistMock>();
+    subject.generalExpensePayloadModel = new GepMock();
+    subject.generalExpensePayloadModel.generalExpenseList = new Array<GelistMock>();
 
     subject.addGeneralExpense();
 
@@ -123,31 +162,10 @@ describe('GetabComponent', () => {
   })
 
   it('should handle dataSourceDeleting', () => {
-    class GepMock implements GeneralExpensePayloadModel {
-      id: string;
-      estimateId: string;
-      generalExpenseList: GeneralExpenseViewModel[];
-      generalExpenseInitialCost: number;
-      generalExpenseTotalCost: number;
-    }
-
-    class GelistMock implements GeneralExpenseViewModel {
-      id: string;
-      estimateId: string;
-      generalExpense: string;
-      quantity: number;
-      cost: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
     const spy = spyOn(component.saveGeneralExpense, 'emit');
-    component.updatedGeneralExpensePayload = new GepMock();
-    component.updatedGeneralExpensePayload.generalExpenseList = new Array<GelistMock>();
-    component.updatedGeneralExpensePayload.generalExpenseList.push({
+  
+    component.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList
+    component.generalExpensePayloadModel.generalExpenseList.push({
       id: '123',
       generalExpense: '123',
       quantity: 1,
@@ -164,17 +182,18 @@ describe('GetabComponent', () => {
     expect(spy).toHaveBeenCalled();
   })
 
-  it('should emit save of general expense payload when the generalExpense value is changed in the grid', () => {
+  it('should emit save of general expense payload when a value is changed in the grid', () => {
     const subject: GetabComponent = TestBed.get(GetabComponent);
+
     class GepMock implements GeneralExpensePayloadModel {
       id: string;
       estimateId: string;
       generalExpenseList: GeneralExpenseViewModel[];
       generalExpenseInitialCost: number;
       generalExpenseTotalCost: number;
+  
     }
-
-    const foo = new GepMock();
+  
     class GelistMock implements GeneralExpenseViewModel{
       id: string;
       generalExpense: string;
@@ -187,16 +206,16 @@ describe('GetabComponent', () => {
       adjustedTotal: number;
       delete: boolean;
     }
+    foo = new GepMock();
+    foo.id = '123';
+    foo.estimateId = '111';
+    foo.generalExpenseInitialCost = 1;
+    foo.generalExpenseTotalCost = 2;
     foo.generalExpenseList = new Array<GelistMock>();
-
-    subject.updatedGeneralExpensePayload = foo;
-    subject.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList;
-
-    const spy = spyOn(subject.saveGeneralExpense, 'emit');
-
-    subject.updatedGeneralExpensePayload.generalExpenseList = new Array<GelistMock>();
-    subject.updatedGeneralExpensePayload.generalExpenseList.push({
-      id: 'id' ,
+  
+    foo.generalExpenseList = new Array<GelistMock>();
+    foo.generalExpenseList.push({
+      id: '123' ,
       generalExpense: 'Fork Lifts',
       quantity: 1,
       cost: 1,
@@ -207,293 +226,33 @@ describe('GetabComponent', () => {
       adjustedTotal: 2,
       delete: true
     });
-    const update = { generalExpense: 'Fork Lifts' };
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
+    subject.generalExpensePayloadModel = foo;
+    subject.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;
+    const update = { quantity: 2 };
+    const eventData = {
+      oldData: { quantity: 1
+      },
+      newData: {  quantity: 2
+      }
+    };
 
-    const geListIndex = subject.updatedGeneralExpensePayload.generalExpenseList.findIndex(x => x.id === key);
-    subject.updatedGeneralExpensePayload.generalExpenseList[geListIndex].generalExpense = update.generalExpense;
-    Object.keys(update)[0] = 'generalExpense';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedGeneralExpensePayload);
-  })
-
-  it('should emit save of general expense payload when the quantity value is changed in the grid', () => {
-    const subject: GetabComponent = TestBed.get(GetabComponent);
-    class GepMock implements GeneralExpensePayloadModel {
-      id: string;
-      estimateId: string;
-      generalExpenseList: GeneralExpenseViewModel[];
-      generalExpenseInitialCost: number;
-      generalExpenseTotalCost: number;
-    }
-
-    const foo = new GepMock();
-    class GelistMock implements GeneralExpenseViewModel{
-      id: string;
-      generalExpense: string;
-      quantity: number;
-      cost: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.generalExpenseList = new Array<GelistMock>();
-
-    subject.updatedGeneralExpensePayload = foo;
-    subject.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList;
-
+    const spyOnRowUpdating =  spyOn(subject, 'onRowUpdating').and.callThrough();
+    const spyconsolidateChanges = spyOn(subject, 'consolidateChanges').and.callThrough();
     const spy = spyOn(subject.saveGeneralExpense, 'emit');
+    
+    const key = '123';
 
-    subject.updatedGeneralExpensePayload.generalExpenseList = new Array<GelistMock>();
-    subject.updatedGeneralExpensePayload.generalExpenseList.push({
-      id: 'id' ,
-      generalExpense: 'Fork Lifts',
-      quantity: 1,
-      cost: 1,
-      initialTotal:2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { quantity: 1};
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
+    const generalExpenseListIndex = subject.generalExpensePayloadModel.generalExpenseList.findIndex(x => x.id === key);
+    subject.generalExpensePayloadModel.generalExpenseList[generalExpenseListIndex].quantity = update.quantity;
+    subject.onRowUpdating(eventData);
+    subject.consolidateChanges(eventData.oldData, eventData.newData);
 
-    const geListIndex = subject.updatedGeneralExpensePayload.generalExpenseList.findIndex(x => x.id === key);
-    subject.updatedGeneralExpensePayload.generalExpenseList[geListIndex].quantity = update.quantity;
-    Object.keys(update)[0] = 'quantity';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedGeneralExpensePayload);
+    expect(spy).toHaveBeenCalledWith(subject.generalExpensePayloadModel);
+    expect(spyOnRowUpdating).toHaveBeenCalled();
+    expect(spyconsolidateChanges).toHaveBeenCalled();
   })
 
-  it('should emit save of general expense payload when the cost value is changed in the grid', () => {
-    const subject: GetabComponent = TestBed.get(GetabComponent);
-    class GepMock implements GeneralExpensePayloadModel {
-      id: string;
-      estimateId: string;
-      generalExpenseList: GeneralExpenseViewModel[];
-      generalExpenseInitialCost: number;
-      generalExpenseTotalCost: number;
-    }
-
-    const foo = new GepMock();
-    class GelistMock implements GeneralExpenseViewModel{
-      id: string;
-      generalExpense: string;
-      quantity: number;
-      cost: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.generalExpenseList = new Array<GelistMock>();
-
-    subject.updatedGeneralExpensePayload = foo;
-    subject.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList;
-
-    const spy = spyOn(subject.saveGeneralExpense, 'emit');
-
-    subject.updatedGeneralExpensePayload.generalExpenseList = new Array<GelistMock>();
-    subject.updatedGeneralExpensePayload.generalExpenseList.push({
-      id: 'id' ,
-      generalExpense: 'Fork Lifts',
-      quantity: 1,
-      cost: 1,
-      initialTotal:2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { cost: 1};
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const geListIndex = subject.updatedGeneralExpensePayload.generalExpenseList.findIndex(x => x.id === key);
-    subject.updatedGeneralExpensePayload.generalExpenseList[geListIndex].cost = update.cost;
-    Object.keys(update)[0] = 'cost';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedGeneralExpensePayload);
-
-  })
-
-  it('should emit save of general expense payload when the tax value is changed in the grid', () => {
-    const subject: GetabComponent = TestBed.get(GetabComponent);
-    class GepMock implements GeneralExpensePayloadModel {
-      id: string;
-      estimateId: string;
-      generalExpenseList: GeneralExpenseViewModel[];
-      generalExpenseInitialCost: number;
-      generalExpenseTotalCost: number;
-
-    }
-
-    const foo = new GepMock();
-    class GelistMock implements GeneralExpenseViewModel{
-      id: string;
-      generalExpense: string;
-      quantity: number;
-      cost: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.generalExpenseList = new Array<GelistMock>();
-
-    subject.updatedGeneralExpensePayload = foo;
-    subject.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList;
-
-    const spy = spyOn(subject.saveGeneralExpense, 'emit');
-
-    subject.updatedGeneralExpensePayload.generalExpenseList = new Array<GelistMock>();
-    subject.updatedGeneralExpensePayload.generalExpenseList.push({
-      id: 'id' ,
-      generalExpense: 'Fork Lifts',
-      quantity: 1,
-      cost: 1,
-      initialTotal:2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { tax: 2};
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const geListIndex = subject.updatedGeneralExpensePayload.generalExpenseList.findIndex(x => x.id === key);
-    subject.updatedGeneralExpensePayload.generalExpenseList[geListIndex].tax = update.tax;
-    Object.keys(update)[0] = 'tax';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedGeneralExpensePayload);
-
-  })
-
-  it('should emit save of general expense payload when the overhead value is changed in the grid', () => {
-    const subject: GetabComponent = TestBed.get(GetabComponent);
-    class GepMock implements GeneralExpensePayloadModel {
-      id: string;
-      estimateId: string;
-      generalExpenseList: GeneralExpenseViewModel[];
-      generalExpenseInitialCost: number;
-      generalExpenseTotalCost: number;
-
-    }
-
-    const foo = new GepMock();
-    class GelistMock implements GeneralExpenseViewModel{
-      id: string;
-      generalExpense: string;
-      quantity: number;
-      cost: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.generalExpenseList = new Array<GelistMock>();
-
-    subject.updatedGeneralExpensePayload = foo;
-    subject.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList;
-
-    const spy = spyOn(subject.saveGeneralExpense, 'emit');
-
-    subject.updatedGeneralExpensePayload.generalExpenseList = new Array<GelistMock>();
-    subject.updatedGeneralExpensePayload.generalExpenseList.push({
-      id: 'id' ,
-      generalExpense: 'Fork Lifts',
-      quantity: 1,
-      cost: 1,
-      initialTotal:2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { overhead: 2};
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const geListIndex = subject.updatedGeneralExpensePayload.generalExpenseList.findIndex(x => x.id === key);
-    subject.updatedGeneralExpensePayload.generalExpenseList[geListIndex].overhead = update.overhead;
-    Object.keys(update)[0] = 'overhead';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedGeneralExpensePayload);
-
-  })
-
-  it('should emit save of general expense payload when the markup value is changed in the grid', () => {
-    const subject: GetabComponent = TestBed.get(GetabComponent);
-    class GepMock implements GeneralExpensePayloadModel {
-      id: string;
-      estimateId: string;
-      generalExpenseList: GeneralExpenseViewModel[];
-      generalExpenseInitialCost: number;
-      generalExpenseTotalCost: number;
-
-    }
-
-    const foo = new GepMock();
-    class GelistMock implements GeneralExpenseViewModel{
-      id: string;
-      generalExpense: string;
-      quantity: number;
-      cost: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.generalExpenseList = new Array<GelistMock>();
-
-    subject.updatedGeneralExpensePayload = foo;
-    subject.updatedGeneralExpensePayload.generalExpenseList = foo.generalExpenseList;
-
-    const spy = spyOn(subject.saveGeneralExpense, 'emit');
-
-    subject.updatedGeneralExpensePayload.generalExpenseList = new Array<GelistMock>();
-    subject.updatedGeneralExpensePayload.generalExpenseList.push({
-      id: 'id' ,
-      generalExpense: 'Fork Lifts',
-      quantity: 1,
-      cost: 1,
-      initialTotal:2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    const update = { markup: 2};
-    subject.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const geListIndex = subject.updatedGeneralExpensePayload.generalExpenseList.findIndex(x => x.id === key);
-    subject.updatedGeneralExpensePayload.generalExpenseList[geListIndex].markup = update.markup;
-    Object.keys(update)[0] = 'markup';
-
-    expect(spy).toHaveBeenCalledWith(subject.updatedGeneralExpensePayload);
-
-  })
+  
 
   //retired this method but keeping for reference
   // it('should change cell background color with onCellPrepared call', () => {
@@ -542,6 +301,86 @@ describe('GetabComponent', () => {
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
 
+ it('should call onContentReady', async () => {
+
+    // Arrange
+    const fixture = TestBed.createComponent(GetabComponent);
+    const e = { event: {} };
+    component = fixture.componentInstance;
+    component.generalExpensePayloadModel = foo;
+    component.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;
+    component.gridRowLength = 4;
+    component.added = true;
+  
+    component.generalExpenseDataGrid = <any>{ instance: { totalCount() {}, getCellElement() {},  focus() {}, editCell() {},  columnOption() {}}    };
+    const conentReadySpy =  spyOn(component, 'onContentReady').and.callThrough();
+
+    // Act
+    component.onContentReady(e);
+    fixture.detectChanges();
+    // Assert
+    expect(conentReadySpy).toHaveBeenCalled();
+    
+  });
+
+
+  it('should not update tax/overhead/markup from input change if already defined', () =>{
+    class GelistMock implements GeneralExpenseViewModel{
+      id: string;
+      generalExpense: string;
+      quantity: number;
+      cost: number;
+      initialTotal: number;
+      tax: number;
+      overhead: number;
+      markup: number;
+      adjustedTotal: number;
+      delete: boolean;
+    }
+    foo = new GepMock();
+    foo.id = '123';
+    foo.estimateId = '111';
+    foo.generalExpenseInitialCost = 1;
+    foo.generalExpenseTotalCost = 2;
+    foo.generalExpenseList = new Array<GelistMock>();
+  
+    foo.generalExpenseList = new Array<GelistMock>();
+    foo.generalExpenseList.push({
+      id: 'id' ,
+      generalExpense: 'Fork Lifts',
+      quantity: 1,
+      cost: 1,
+      initialTotal:2,
+      tax: 2,
+      overhead: 2,
+      markup: 2,
+      adjustedTotal: 2,
+      delete: true
+    });
+    component.generalExpensePayloadModel = foo;
+    foo.generalExpenseList[0].tax = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].tax).toBe(2);
+
+    foo.generalExpenseList[0].overhead = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].overhead).toBe(2);
+
+    foo.generalExpenseList[0].markup = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].overhead).toBe(2);
+
+    foo.generalExpenseList[0].initialTotal = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component._generalExpensePayloadModel.generalExpenseList[0].initialTotal).toBe(3);
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].initialTotal).toBe(3);
+
+    foo.generalExpenseList[0].adjustedTotal = 3;
+    component.generalExpensePayloadModel = foo;
+    expect(component._generalExpensePayloadModel.generalExpenseList[0].adjustedTotal).toBe(3);
+    expect(component.generalExpensePayloadModel.generalExpenseList[0].adjustedTotal).toBe(3);
+  });
+
   describe('ngAfterViewInit', () => {
     it('should hide "Tax" column for UK license', () => {
       expect(component.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
@@ -559,7 +398,8 @@ describe('GetabComponent', () => {
 
       fixture = TestBed.createComponent(GetabComponent);
       component = fixture.componentInstance;
-
+      component.generalExpensePayloadModel = foo;
+      component.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;
       component.generalExpenseDataGrid = <any> {
         instance: {
           columnOption: jasmine.createSpy('columnOption')
@@ -570,5 +410,8 @@ describe('GetabComponent', () => {
 
       expect(component.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
+
+   
   });
-});
+  });
+ 
