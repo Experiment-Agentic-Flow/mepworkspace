@@ -45,8 +45,9 @@ export class FiltersComponent implements OnInit {
   fittings = 'filters.fittings';
   isFitting = true;
   constructor(
-    private readonly filtersStore: Store<fromESShellReducer.FiltersState>, private readonly filterService: FiltersService
-  ) { }
+    private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
+    private readonly filterService: FiltersService
+  ) {}
 
   ngOnInit() {
     this.filtersStore.dispatch(fromESShellAction.initiliazeFilters());
@@ -54,19 +55,21 @@ export class FiltersComponent implements OnInit {
     this.filtersStore
       .pipe(select(fromESShellReducer.getFittings))
       .subscribe(data => {
-        this.filterService.translateCategories(data.fittingsList).subscribe(translatedData => {
-          this.categories = translatedData;
+        this.filterService
+          .translateCategories(data.fittingsList)
+          .subscribe(translatedData => {
+            this.categories = translatedData;
 
-          if (this.categories && data.fitting) {
-            this.currentFitting =
-              this.categories.find(f => f.id === data.fitting) ||
-              this.categories[0];
+            if (this.categories && data.fitting) {
+              this.currentFitting =
+                this.categories.find(f => f.id === data.fitting) ||
+                this.categories[0];
 
-            if (UserConfig.pipesCategory === data.fitting) {
-              this.isFitting = false;
+              if (UserConfig.pipesCategory === data.fitting) {
+                this.isFitting = false;
+              }
             }
-          }
-        });
+          });
       });
 
     if (util.disciplines && util.disciplines.length > 0) {
@@ -125,13 +128,6 @@ export class FiltersComponent implements OnInit {
   inputValueChangeforDisciplines(event: any) {
     this.currentDisciplineEvent = event.element.classList;
 
-    if (
-      !this.disciplineDropdown.opened &&
-      !this.currentDisciplineEvent.contains(util.stateDisabled)
-    ) {
-      this.disciplineDropdown.instance.open();
-    }
-
     this.dropdownContentDiscipline = document.querySelector(
       util.dropdownContent
     ).classList;
@@ -160,13 +156,6 @@ export class FiltersComponent implements OnInit {
    */
   inputValueChangeforFittings(event: any) {
     this.currentFittingEvent = event.element.classList;
-
-    if (
-      !this.fittingDropdown.opened &&
-      !this.currentFittingEvent.contains(util.stateDisabled)
-    ) {
-      this.fittingDropdown.instance.open();
-    }
 
     this.dropdownContentFitting = document.querySelector(
       util.dropdownContent
@@ -226,16 +215,14 @@ export class FiltersComponent implements OnInit {
       );
     }
   }
-
   /**
    * Opens list
    */
-  openList(filterComponent: any) {
-    const timeout = 100;
-    setTimeout(() => {
-      if (!filterComponent.opened) {
-        filterComponent.instance.open();
+  openList(event: any) {
+    if (event.event.keyCode === util.keyCodes.Tab) {
+      if (!event.component.opened) {
+        event.component.open();
       }
-    }, timeout);
+    }
   }
 }
