@@ -8,7 +8,6 @@ import { TextInputComponent } from '../../../common/textinput/TextInputComponent
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
-import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
 import { Key } from 'wijmo/wijmo';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 
@@ -507,7 +506,6 @@ export class UnitRowContainerComponent implements OnInit {
           )
         ) {
           if (this.unit.showCantDeleteModal) {
-            this.unit.avoidFocusOnRowFocusOut = true;
             this.unit.showCantDeleteModal();
           }
         } else {
@@ -575,6 +573,13 @@ export class UnitRowContainerComponent implements OnInit {
         }, 0)
       }
     }
+    else {
+      let unit = this.allUnits.find(unit => unit.unitHasError);
+
+      if (unit) {
+        unit.setFocusOnErrorElement();
+      }
+    }
   }
 
   onUnitRowFocusOut(event: FocusEvent) {
@@ -586,11 +591,6 @@ export class UnitRowContainerComponent implements OnInit {
 
     if (!this.unit.unitHasError) {
       this.unit.isRowSelected = isCurrentRowElement;
-    }
-    else {
-      if (!isCurrentRowElement && !this.unit.avoidFocusOnRowFocusOut) {
-        this.unit.setFocusOnErrorElement();
-      }
     }
   }
 
