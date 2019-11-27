@@ -10,8 +10,6 @@ describe('EquipmenttabComponent', () => {
   let component: EquipmenttabComponent;
   let fixture: ComponentFixture<EquipmenttabComponent>;
 
-
-
   class EquipMock implements EquipmentPayloadModel {
     id: string;
     estimateId: string;
@@ -21,7 +19,7 @@ describe('EquipmenttabComponent', () => {
   }
 
   class EqplistMock implements EquipmentViewModel {
-    id: '123';
+    id: string;
     equipment: string;
     quantity: number;
     rentalLength: number;
@@ -55,12 +53,7 @@ describe('EquipmenttabComponent', () => {
     delete: true
   });
 
-  
-
   beforeEach(async(() => {
-
-    
-
     const closeoutFacade = <any>{
       get equipment$() {
         return of();
@@ -88,7 +81,7 @@ describe('EquipmenttabComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EquipmenttabComponent);
     component = fixture.componentInstance;  
-    component.updatedEquipmentPayload = foo;  
+    component.equipmentPayloadModel = foo;  
     component.dataGrid = <any>{ instance: { 
       columnOption: jasmine.createSpy('columnOption')
       }
@@ -122,10 +115,10 @@ describe('EquipmenttabComponent', () => {
 
   it('should populate the datasource for equipmenet grid on init', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    subject.updatedEquipmentPayload = foo;    
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;   
+    subject.equipmentPayloadModel = foo;    
+    subject.equipmentPayloadModel.equipmentList = foo.equipmentList;   
     subject.ngOnInit();
-    expect(subject.updatedEquipmentPayload.equipmentList).toBeTruthy();
+    expect(subject.equipmentPayloadModel.equipmentList).toBeTruthy();
   });
 
   it('should call deleteRow when deleteRow is clicked', () => {
@@ -141,8 +134,8 @@ describe('EquipmenttabComponent', () => {
 
     const spy = spyOn(component.saveEquipment, 'emit');
   
-    component.updatedEquipmentPayload.equipmentList = foo.equipmentList
-    component.updatedEquipmentPayload.equipmentList.push({
+    component.equipmentPayloadModel.equipmentList = foo.equipmentList
+    component.equipmentPayloadModel.equipmentList.push({
       id: '123',
       equipment: '123',
       quantity: 1,
@@ -186,12 +179,10 @@ describe('EquipmenttabComponent', () => {
       adjustedTotal: number;
       delete: boolean;
     }
-
-
     foo.equipmentList = new Array<EqplistMock>();
     const spy = spyOn(subject.saveEquipment, 'emit');
-    subject.updatedEquipmentPayload = new EquipMock();
-    subject.updatedEquipmentPayload.equipmentList = new Array<EqplistMock>();
+    subject.equipmentPayloadModel = new EquipMock();
+    subject.equipmentPayloadModel.equipmentList = new Array<EqplistMock>();
 
     subject.addEquipment();
 
@@ -199,7 +190,7 @@ describe('EquipmenttabComponent', () => {
     expect(spy).toHaveBeenCalled();
   })
 
-  it('should emit save of equipment payload when the equipment value is changed in the grid', () => {
+  it('should emit save of equipment payload when a value is changed in the grid', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
  
     class EquipMock implements EquipmentPayloadModel {
@@ -244,8 +235,8 @@ describe('EquipmenttabComponent', () => {
       adjustedTotal: 2,
       delete: true
     });
-    subject.updatedEquipmentPayload = foo;
-    subject.updatedEquipmentPayload.equipmentList = foo.equipmentList;
+    subject.equipmentPayloadModel = foo;
+    subject.equipmentPayloadModel.equipmentList = foo.equipmentList;
     const update = { quantity: 2 };
     const eventData = {
       oldData: { quantity: 1
@@ -260,12 +251,12 @@ describe('EquipmenttabComponent', () => {
     
     const key = '123';
 
-    const equipmentListIndex = subject.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-    subject.updatedEquipmentPayload.equipmentList[equipmentListIndex].quantity = update.quantity;
+    const equipmentListIndex = subject.equipmentPayloadModel.equipmentList.findIndex(x => x.id === key);
+    subject.equipmentPayloadModel.equipmentList[equipmentListIndex].quantity = update.quantity;
     subject.onRowUpdating(eventData);
     subject.consolidateChanges(eventData.oldData, eventData.newData);
 
-    expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
+    expect(spy).toHaveBeenCalledWith(subject.equipmentPayloadModel);
     expect(spyOnRowUpdating).toHaveBeenCalled();
     expect(spyconsolidateChanges).toHaveBeenCalled();
 
@@ -308,7 +299,100 @@ describe('EquipmenttabComponent', () => {
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
+
+  it('should call onContentReady', async () => {
+
+    // Arrange
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const e = { event: {} };
+    component = fixture.componentInstance;
+    component.equipmentPayloadModel = foo;    
+    component.equipmentPayloadModel.equipmentList = foo.equipmentList;   
+    component.gridRowLength = 4;
+    component.added = true;
+
+    component.dataGrid = <any>{ instance: { totalCount() {}, getCellElement() {},  focus() {}, editCell() {},  columnOption() {}}    };
+     
+    const conentReadySpy =  spyOn(component, 'onContentReady').and.callThrough();
+
+    // Act
+    component.onContentReady(e);
+    fixture.detectChanges();
+    // Assert
+    expect(conentReadySpy).toHaveBeenCalled();
+  });
+
+  it('should not update tax/overhead/markup from input change if already defined', () =>{
+    class EquipMock implements EquipmentPayloadModel {
+      id: string;
+      estimateId: string;
+      equipmentList: EquipmentViewModel[];
+      equipmentInitialCost: number;
+      equipmentTotalCost: number;
+    }
+  
+    class EqplistMock implements EquipmentViewModel {
+      id: string;
+      equipment: string;
+      quantity: number;
+      rentalLength: number;
+      rateType: RateType;
+      rentalRate: number;
+      initialTotal: number;
+      tax: number;
+      overhead: number;
+      markup: number;
+      adjustedTotal: number;
+      delete: boolean;
+    }
+    foo = new EquipMock();
+    foo.id = '123';
+    foo.estimateId = '111';
+    foo.equipmentInitialCost = 1;
+    foo.equipmentTotalCost = 2;
+    foo.equipmentList = new Array<EqplistMock>();
+    foo.equipmentList.push({
+      id: '123',
+      equipment: '123',
+      quantity: 1,
+      rentalLength: 2,
+      rateType: RateType.Weekly,
+      rentalRate: 2,
+      initialTotal: 2,
+      tax: 2,
+      overhead: 2,
+      markup: 2,
+      adjustedTotal: 2,
+      delete: true
+    });
+    component.equipmentPayloadModel = foo;
+    foo.equipmentList[0].tax = 3;
+    component.equipmentPayloadModel = foo;
+    expect(component.equipmentPayloadModel.equipmentList[0].tax).toBe(2);
+
+    foo.equipmentList[0].overhead = 3;
+    component.equipmentPayloadModel = foo;
+    expect(component.equipmentPayloadModel.equipmentList[0].overhead).toBe(2);
+
+    foo.equipmentList[0].markup = 3;
     
+    component.equipmentPayloadModel = foo;
+    expect(component.equipmentPayloadModel.equipmentList[0].overhead).toBe(2);
+
+    foo.equipmentList[0].initialTotal = 3;
+    component.equipmentPayloadModel = foo;
+    
+    foo.equipmentList[0].initialTotal = 3;
+    component.equipmentPayloadModel = foo;
+    expect(component._equipmentPayloadModel.equipmentList[0].initialTotal).toBe(3);
+    expect(component.equipmentPayloadModel.equipmentList[0].initialTotal).toBe(3);
+
+    foo.equipmentList[0].adjustedTotal = 3;
+    component.equipmentPayloadModel = foo;
+    expect(component._equipmentPayloadModel.equipmentList[0].adjustedTotal).toBe(3);
+    expect(component.equipmentPayloadModel.equipmentList[0].adjustedTotal).toBe(3);
+  });
+ 
   describe('ngAfterViewInit', () => {
     it('should hide tax column for UK license', () => {  
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
@@ -328,8 +412,8 @@ describe('EquipmenttabComponent', () => {
       fixture = TestBed.createComponent(EquipmenttabComponent);
       component = fixture.componentInstance;       
       
-      component.updatedEquipmentPayload = foo;    
-      component.updatedEquipmentPayload.equipmentList = foo.equipmentList;         
+      component.equipmentPayloadModel = foo;    
+      component.equipmentPayloadModel.equipmentList = foo.equipmentList;         
       component.dataGrid = <any>{ instance: { 
           columnOption: jasmine.createSpy('columnOption'),
         } 

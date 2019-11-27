@@ -21,7 +21,9 @@ import {
   RestoreCostType,
   CostTypeRestored,
   CostTypeRestoreError,
-  CostTypeEditError
+  CostTypeEditError,
+  CostTypeHardDeleted,
+  CostTypeHardDeleteError
 } from './costtypes.actions';
 import { map, mapTo, mergeMap } from 'rxjs/operators';
 import { CosttypeService } from '../../costtypes/services/costtypes.service';
@@ -77,6 +79,17 @@ export class CosttypesEffects {
     onError: (action: CostTypeDelete, error) => {
       console.error('Error', error);
       return new CostTypeDeleteError(error);
+    }
+  });
+
+  @Effect()
+  hardDeleteCostType$ = this.dataPersistence.fetch(CosttypesActionTypes.CostTypeHardDelete, {
+    run: (action: CostTypeDelete) => {
+      return this.costTypesService.hardDeleteCostType(action.id).pipe(mapTo(new CostTypeHardDeleted(action.id)));
+    },
+    onError: (action: CostTypeDelete, error) => {
+      console.error('Error', error);
+      return new CostTypeHardDeleteError(error);
     }
   });
 

@@ -1,3 +1,4 @@
+import DataSource from 'devextreme/data/data_source';
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of, EMPTY, throwError } from 'rxjs';
 import { switchMap, catchError, take } from 'rxjs/operators';
@@ -52,6 +53,13 @@ export class ContentDataService {
 
   private errorSource: BehaviorSubject<any> = new BehaviorSubject(null);
   error$ = this.errorSource.asObservable();
+
+  private isSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isSearchingStatus$ = this.isSearching.asObservable();
+
+  setIsSearchingStatus(status: boolean) {
+    this.isSearching.next(status);
+  }
 
   setError(error: any) {
     this.errorSource.next(error);
@@ -145,6 +153,19 @@ export class ContentDataService {
         }
       }),
       catchError(error => this.handleError('get GridColumns', error))
+    );
+  }
+
+  getDataSourceItems(items: LuckinsSearchResultsViewModel[]): Observable<LuckinsSearchResultsViewModel[]> {
+    return this.contentDataStateService.isUkLicense$.pipe(
+      switchMap(isUkLicense => {
+        if (isUkLicense) {
+          return this.luckinsSearchService.getMore(items);
+        } else {
+          return EMPTY;
+        }
+      }),
+      catchError(error => this.handleError('get DataSourceItems', error))
     );
   }
 

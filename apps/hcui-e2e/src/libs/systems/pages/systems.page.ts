@@ -6,8 +6,11 @@ export class SystemsPage {
     defaultUSSysyems = browser.element(by.css(".static-estimate-name"));
     addSystemButton = browser.element(by.id('btnAddSystem'));
     saveSystemButton = browser.element(by.id('btnSaveSystem'));
+    cancelSystemButton = browser.element(by.id('btnCancelSystem'));
     chilledWaterSupplySystem = browser.element(by.cssContainingText('.system-select-name', 'Chilled Water (Supply)'));
     savedChilledWaterSupplySystem = browser.element(by.cssContainingText('.static-estimate-name', ' Chilled Water (Supply)'));
+    hotWaterUKSystem = browser.element(by.cssContainingText('.system-select-name', 'Hot water - Uk'));
+    savedHotWaterUKSystem = browser.element(by.cssContainingText('.static-estimate-name', ' Hot water - Uk'));
     beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
 
     async clickBeginTakeoffButton(): Promise<void> {
@@ -20,7 +23,7 @@ export class SystemsPage {
 
     async clickAddSystemButton(): Promise<void> {
         await this.addSystemButton.click();
-        await browserWaitUntilElementIsClickable(this.chilledWaterSupplySystem, 120000);
+        await browserWaitUntilElementIsClickable(this.cancelSystemButton, 120000);
     }
 
     async selectChilledWaterSupplySystem(): Promise<void> {
@@ -39,5 +42,15 @@ export class SystemsPage {
         }, () => {
             return false;
         })
+    }
+
+    async selectSystem(systemName): Promise<void> {
+        await systemName.click();
+        await browserWaitUntilElementIsClickable(this.saveSystemButton, 120000);
+    };
+
+    async saveSystemAfterSelection(savedSystemName : any): Promise<void> {
+        await this.saveSystemButton.click();
+        await browserWaitUntilVisibilityOf(savedSystemName, 120000);
     }
 }

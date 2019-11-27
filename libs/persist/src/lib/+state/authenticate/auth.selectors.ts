@@ -45,27 +45,24 @@ const isLogRocketEnabled = createSelector(
 )
 
 const expiration = createSelector(
-    getSessionToken,
-    (token: SessionToken) => token ? token.expires: null
+    getAuthState,
+    (state: AuthState) => state ? state.accessTokenExpiration : null
 );
 
 const validAuthentication = createSelector(
     getAuthenticated,
     expiration,
-    (auth: boolean, expires: string) => {
+    (auth: boolean, expires: Date) => {
         if (!auth || !expires) {
             return false;
         }
-        const expDate = new Date(expires);
         const now = new Date();
-        if (expDate < now) {
+        if (expires < now) {
+            console.log('token has expired per: expires date: '+ expires + '< now date ' + now);    // remove
             return false;
-        }
-        if (auth) {
-            return true
         }
         else {
-            return false;
+            return true;
         }
     }
 )

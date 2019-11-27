@@ -10,18 +10,23 @@ import { TwineCommon } from '../../utils/common/common';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+
 @Component({
   selector: 'hcworkspace-units',
-  templateUrl: './units.component.html',
-  styleUrls: ['./units.component.scss']
+  templateUrl: './unit.component.html',
+  styleUrls: ['./unit.component.scss']
 })
-export class UnitsComponent implements OnInit, OnDestroy {
+export class UnitComponent implements OnInit, OnDestroy {
   @ViewChild('unitCantDeleteModal', { static: true }) unitCantDeleteModal: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
   allUnits: EditingUnitRow[] = [];
+  allUnitsDto: UnitDto[] = [];
   public unitTypes: UnitTypeVM[] = [];
   public unitSystems: UnitSystemVM[] = [];
   private unitsLoading: boolean = false;
+  private unsubscribe = new Subject<void>();
 
   constructor(
     public unitsFacade: UnitsFacade,
@@ -34,12 +39,13 @@ export class UnitsComponent implements OnInit, OnDestroy {
     this.unitsFacade.allUnits$.subscribe(results => {
       this.setUpUnits([...results]);
       this.allUnits = [...this.allUnits];
+      this.allUnitsDto = [...results];
       this.unitsLoading = false;
     });
 
     this.setBreadcrumbs('UNITS TABLE');
 
-    this.unitTypesFacade.allUnittypes$.subscribe(allTypes => {
+    this.unitTypesFacade.allUnittypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allTypes => {
       if (allTypes) {
         let unitTypes = allTypes.map(dto => {
           const unitType = new UnitTypeVM();
@@ -50,7 +56,7 @@ export class UnitsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitSystemsFacade.allUnitsystems$.subscribe(allSystems => {
+    this.unitSystemsFacade.allUnitsystems$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystems => {
       if (allSystems) {
         this.unitSystems = allSystems.map(dto => {
           const unitSystem = new UnitSystemVM();
@@ -60,25 +66,28 @@ export class UnitsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitsFacade.deletedUnit$.subscribe((id: string) => {
+    this.unitsFacade.deletedUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
         let unit = this.allUnits.find(unit => unit.unit.id === id);
 
         if (unit) {
           unit.pendingDelete = false;
 
-          this.showSnackbar('UnitsRowComponent_UnitDeleted', [],
+          this.showSnackbar(
+            'UnitsRowComponent_UnitDeleted',
+            [],
             SnackbarEntryMessageType.Success,
             SnackbarEntryActionType.Undo,
             unit,
-            this.onUndoDelete.bind(this));
+            this.onUndoDelete.bind(this)
+          );
         }
 
         this.unitsFacade.clearDeletedUnit();
       }
     });
 
-    this.unitsFacade.unitsError$.subscribe((error: { id: string, message: string, type: string }) => {
+    this.unitsFacade.unitsError$.pipe(takeUntil(this.unsubscribe)).subscribe((error: { id: string; message: string; type: string }) => {
       if (error) {
         if (error.id && error.message) {
           let unit = this.allUnits.find(unit => unit.unit.id === error.id);
@@ -88,39 +97,32 @@ export class UnitsComponent implements OnInit, OnDestroy {
             if (messages && messages.length > 0 && messages[0] === '424') {
               if (error.type === 'delete') {
                 unit.pendingDelete = false;
+                unit.avoidFocusOnRowFocusOut = true;
                 this.showCantDeleteModal();
               }
-            }
-            else {
+            } else {
               if (error.type === 'delete') {
                 unit.pendingDelete = false;
-              }
-              else if (error.type === 'restore') {
+              } else if (error.type === 'restore') {
                 unit.unit.isDeleted = true;
                 unit.pendingRestore = false;
               }
             }
           }
         }
-        else {
-          this.showSnackbar('UnitsComponent_Error', [],
-            SnackbarEntryMessageType.Error,
-            SnackbarEntryActionType.None)
-        }
 
         this.unitsFacade.clearUnitsError();
       }
     });
 
-    this.unitsFacade.restoredUnit$.subscribe((id: string) => {
+    this.unitsFacade.restoredUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
         let unit = this.allUnits.find(unit => unit.unit.id === id);
 
         if (unit && !unit.unit.isDeleted) {
           unit.pendingRestore = false;
-          unit.applyVMChanges();
+          unit.applyVMChanges(this.allUnitsDto, true);
         }
-
         this.unitsFacade.clearRestoredUnit();
       }
     });
@@ -135,10 +137,14 @@ export class UnitsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unitsFacade.clearUnits();
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   get hasUnitError(): boolean {
-    return this.allUnits.any(unit => !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore));
+    return this.allUnits.any(
+      unit => !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore)
+    );
   }
 
   addUnit() {
@@ -146,10 +152,15 @@ export class UnitsComponent implements OnInit, OnDestroy {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
       unit.unit = '';
+      let countUnit = this.allUnits.find(u => !u.unit.definition);
+      if (countUnit) unit.definition = '1*' + countUnit.unit.unit;
+      else unit.definition = '';
+
       unit.unitTypeId = this.unitTypes.find(ut => ut.typeName == 'Count').id;
       unit.unitSystemId = this.unitSystems.find(us => us.systemName == 'None').id;
-      let unitRow = EditingUnitRow.fromUnitVM(unit);
+      let unitRow = EditingUnitRow.fromUnitVM(unit, this.allUnits.map(e => e.unit));
       unitRow.isExpanded = true;
+      unitRow.isRowSelected = true;
       unitRow.showCantDeleteModal = this.showCantDeleteModal.bind(this);
       this.allUnits = [...this.allUnits, unitRow];
 
@@ -158,7 +169,7 @@ export class UnitsComponent implements OnInit, OnDestroy {
           unitRow.unitInput.input.nativeElement.focus();
         }
 
-        let divUnitRow = unitRow.divUnitRow
+        let divUnitRow = unitRow.divUnitRow;
         if (divUnitRow) {
           divUnitRow.scrollIntoView();
         }
@@ -173,6 +184,8 @@ export class UnitsComponent implements OnInit, OnDestroy {
   }
 
   setUpUnits(units: UnitDto[]) {
+    let cloneUnits: UnitDto[] = [...units];
+
     if (units && units.length > 0) {
       if (this.allUnits != null && this.allUnits.length > 0) {
         let deletedUnits: EditingUnitRow[] = [];
@@ -183,12 +196,11 @@ export class UnitsComponent implements OnInit, OnDestroy {
 
             if (unit) {
               eu.unit.loadFromDto(unit);
-              if (!eu.unitHasError && !eu.unitHasChanges) {
-                eu.applyVMChanges();
+              if (!eu.unitHasError) {
+                eu.applyVMChanges(cloneUnits);
               }
               units.remove(unit);
-            }
-            else {
+            } else {
               deletedUnits.push(eu);
             }
           });
@@ -199,22 +211,23 @@ export class UnitsComponent implements OnInit, OnDestroy {
             if (unit) {
               unit.isCreateSave = false;
               setTimeout(() => {
-                if (unit.lastFocusElement) {
+                if (unit.lastFocusElement && unit.divUnitRow.contains(unit.lastFocusElement)) {
                   unit.lastFocusElement.focus();
-                }
-                else {
-                  unit.unitInput.input.nativeElement.focus();
+                } else {
+                  unit.isRowSelected = true;
+                  setTimeout(() => {
+                    unit.unitInput.input.nativeElement.focus();
+                  }, 0);
                 }
               }, 0);
               unit.unit.loadFromDto(u);
-              if (!unit.unitHasError && !unit.unitHasChanges) {
-                unit.applyVMChanges();
+              if (!unit.unitHasError) {
+                unit.applyVMChanges(cloneUnits);
               }
-            }
-            else {
+            } else {
               let unitVM = new UnitVM();
               unitVM.loadFromDto(u);
-              this.allUnits.push(EditingUnitRow.fromUnitVM(unitVM));
+              this.allUnits.push(EditingUnitRow.fromUnitVM(unitVM, units));
             }
           });
         }
@@ -225,31 +238,33 @@ export class UnitsComponent implements OnInit, OnDestroy {
           });
         }
       } else {
-        this.allUnits = units.sort((a, b) => {
-          if (a.isBaseUnit && !b.isBaseUnit) {
-            return -1;
-          }
+        this.allUnits = units
+          .sort((a, b) => {
+            if (a.isBaseUnit && !b.isBaseUnit) {
+              return -1;
+            }
 
-          if (!a.isBaseUnit && b.isBaseUnit) {
-            return 1;
-          }
+            if (!a.isBaseUnit && b.isBaseUnit) {
+              return 1;
+            }
 
-          if (a.isDefault && !b.isDefault) {
-            return -1;
-          }
+            if (a.isDefault && !b.isDefault) {
+              return -1;
+            }
 
-          if (!a.isDefault && b.isDefault) {
-            return 1;
-          }
+            if (!a.isDefault && b.isDefault) {
+              return 1;
+            }
 
-          return 0;
-        }).map(result => {
-          let unitVM = new UnitVM();
-          unitVM.loadFromDto(result);
-          let eu = EditingUnitRow.fromUnitVM(unitVM);
-          eu.showCantDeleteModal = this.showCantDeleteModal.bind(this);
-          return eu;
-        });
+            return 0;
+          })
+          .map(result => {
+            let unitVM = new UnitVM();
+            unitVM.loadFromDto(result);
+            let eu = EditingUnitRow.fromUnitVM(unitVM, units);
+            eu.showCantDeleteModal = this.showCantDeleteModal.bind(this);
+            return eu;
+          });
       }
     } else {
       this.allUnits = [];
@@ -271,32 +286,48 @@ export class UnitsComponent implements OnInit, OnDestroy {
     }
   }
 
-  showSnackbar(message: string, messageArgs: string[], messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data?: any, action?: any) {
+  showSnackbar(
+    message: string,
+    messageArgs: string[],
+    messageType: SnackbarEntryMessageType,
+    actionType: SnackbarEntryActionType,
+    data?: any,
+    action?: any
+  ) {
     let localizationMessage = LocalizationManager.getElementText(message, messageArgs);
 
     if (data && actionType !== SnackbarEntryActionType.None) {
-      this._snackbarService.show("units", messageType, localizationMessage, actionType, data => action(data), data);
-    }
-    else {
-      this._snackbarService.show("units", messageType, localizationMessage, actionType);
+      this._snackbarService.show('units', messageType, localizationMessage, actionType, data => action(data), data);
+    } else {
+      this._snackbarService.show('units', messageType, localizationMessage, actionType);
     }
   }
 
   showCantDeleteModal() {
     if (this.unitCantDeleteModal) {
       const data = new BaseModalData();
-      data.modalClass = "modal-lg";
-      data.width = "560px";
+      data.modalClass = 'modal-lg';
+      data.width = '560px';
 
       data.title = LocalizationManager.getElementText('UnitsComponent_CantDeleteUnit');
-      data.paragraphs = [
-        LocalizationManager.getElementText('UnitsComponent_CantDeleteUnit_Paragraph')
-      ];
+      data.paragraphs = [LocalizationManager.getElementText('UnitsComponent_CantDeleteUnit_Paragraph')];
 
       data.okText = LocalizationManager.getElementText('Generic_OK');
 
       this.unitCantDeleteModal.init(data);
       this.unitCantDeleteModal.show();
+    }
+  }
+
+  unitCantDeleteOkClick() {
+    let unit = this.allUnits.find(au => au.avoidFocusOnRowFocusOut);
+
+    if (unit) {
+      unit.avoidFocusOnRowFocusOut = false;
+
+      if (unit.unitHasError) {
+        unit.setFocusOnErrorElement();
+      }
     }
   }
 
