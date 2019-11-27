@@ -65,7 +65,6 @@ export class WbsItemRowComponent implements OnInit {
   backgroundColor: string;
   wbsRowPageX: number;
   wbsRowPageY: number;
-  avoidFocusOnRowFocusOut: boolean = false;
 
   constructor(private wbsItemsFacade: WbsItemsFacade,
     private wbsService: WbsService,
@@ -335,10 +334,6 @@ export class WbsItemRowComponent implements OnInit {
       }
       else {
         EditingWbsRow.errorId = (!this.wbs.isNewParentWbs ? this.wbs.wbs.id : 'new');
-
-        if (!isCurrentRowElement && !this.avoidFocusOnRowFocusOut && !this.showSettingsPanel) {
-          this.wbs.setFocusOnErrorElement();
-        }
       }
     }
   }
@@ -489,7 +484,6 @@ export class WbsItemRowComponent implements OnInit {
     this.getLevelsForDeletion(this.wbs);
     this.costLibraryItemService.checkWbsIsInUse(this.deleteLevels.map(level => level.wbs.id))
       .subscribe(result => {
-        this.avoidFocusOnRowFocusOut = true;
         if (result) {
           this.showWbsItemsCantDeleteModal();
         }
@@ -502,15 +496,12 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   wbsItemsDeleteConfirmCancel() {
-    this.avoidFocusOnRowFocusOut = false;
-
     if (this.wbs.wbsHasError) {
       this.wbs.setFocusOnErrorElement();
     }
   }
 
   wbsItemsDeleteConfirmOk() {
-    this.avoidFocusOnRowFocusOut = false;
     this.wbsService.delete(this.wbs.wbs.id)
       .subscribe(result => {
         this.deleteWbs();
@@ -537,6 +528,13 @@ export class WbsItemRowComponent implements OnInit {
         }, 0)
       }
     }
+    else {
+      let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
+
+      if (wbs) {
+        wbs.setFocusOnErrorElement();
+      }
+    }
   }
 
   onWbsRowMouseDown(event: MouseEvent) {
@@ -551,6 +549,13 @@ export class WbsItemRowComponent implements OnInit {
       setTimeout(() => {
         this.wbs.codeInput.input.nativeElement.focus();
       }, 0)
+    } 
+    else {
+      let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
+
+      if (wbs) {
+        wbs.setFocusOnErrorElement();
+      }
     }
   }
 
@@ -574,8 +579,6 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   wbsCantDeleteConfirmOk() {
-    this.avoidFocusOnRowFocusOut = false;
-
     if (this.wbs.wbsHasError) {
       this.wbs.setFocusOnErrorElement();
     }
