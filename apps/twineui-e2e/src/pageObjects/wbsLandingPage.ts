@@ -147,6 +147,22 @@ export class WBSLandingPage {
   //   }
   // }
 
+  //Method to add multiple children under each parent level
+  addMultipleChildrenUnderEachParentLevel(): void {
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = 12000000
+    browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar(), protractor.Key.TAB, protractor.Key.TAB);
+    for (let i = 0; i <= 150; i++) { 
+      for (let j = 0; j < 6; j++) {
+        browser.sleep(5000);
+        this.addLevelbutton.get(i + j).click();
+        browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar(), protractor.Key.TAB, protractor.Key.TAB);
+      }
+      browser.sleep(5000);
+      this.addLevel1Btn.click();
+      browser.driver.switchTo().activeElement().sendKeys(common.fnRandomChar(), protractor.Key.TAB, protractor.Key.TAB);
+    };
+  };
+
   //Method to edit an item code or description
   editAnItemCodeOrDescription(textInputField, rowInEditStateIndexNumber: number, textInputFieldInEditStateBorderBottom, inputText): void {
     textInputField.click();

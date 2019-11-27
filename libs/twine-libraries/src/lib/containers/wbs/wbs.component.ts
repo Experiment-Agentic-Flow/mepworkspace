@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
@@ -184,6 +184,11 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   onCloseSettings() {
     this.showSettings = false;
+    let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
+
+    if(wbs){
+      wbs.setFocusOnErrorElement();
+    }
   }
 
   onScroll(event: MouseEvent) {
