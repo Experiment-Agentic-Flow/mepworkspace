@@ -5,6 +5,8 @@ import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType, LaborCrewItemModel, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('CrewrateComponent', () => {
   let component: CrewrateComponent;
@@ -52,7 +54,7 @@ describe('CrewrateComponent', () => {
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
     })
     .compileComponents();
   }));

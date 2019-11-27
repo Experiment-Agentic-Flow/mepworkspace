@@ -4,7 +4,6 @@ import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twi
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
-import { TwineCommon } from '../../utils/common/common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -23,7 +22,6 @@ export class WbsComponent implements OnInit, OnDestroy {
   isSidePanel: false;
   wbsSettings = new WbsSettingsVM();
   showSettings = false;
-  isWbsInProgress = false;
   private unsubscribe = new Subject<void>();
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
@@ -32,7 +30,6 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     EditingWbsRow.errorId = '';
-    this.isWbsInProgress = true;
 
     this.systemWbsesFacade
       .getSelectedWbsTypes$
@@ -84,7 +81,6 @@ export class WbsComponent implements OnInit, OnDestroy {
           this.wbsSettings.wbsHierarchies = this.wbsHierarchies;
           this.wbsSettings.lastModified = item.lastModified;
           this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
-          this.isWbsInProgress = false;
         }
       });
 
