@@ -15,8 +15,8 @@
   <div class="row selector-buttons">
     <div class="col-12">
       <app-ok-cancel-buttons
-        [primaryButtonTextName]="primaryButtonTextName"
-        [secondaryButtonTextName]="secondaryButtonTextName"
+        [primaryButtonTextName]="primaryButtonTextName | transloco"
+        [secondaryButtonTextName]="secondaryButtonTextName | transloco"
         [primaryButtonEnableState]="enablePrimaryButton"
         [parsedValue]="parsedValue"
         [boundObjectName]="boundObjectName"
