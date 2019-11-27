@@ -4,7 +4,6 @@
 
 import { AppPage } from '../support/app.po';
 import { browser, protractor } from 'protractor';
-import { async } from 'q';
 
 fdescribe('Product Selector Advanced', async () => {
   let page: AppPage;
@@ -15,19 +14,25 @@ fdescribe('Product Selector Advanced', async () => {
   const noResults = 'No results';
   const noResultStr = 'test';
   const value = 'value';
-  const expectedConditions = protractor.ExpectedConditions;
-  const clickColor = 'rgba(0, 95, 158, 1)';
-  const hoverColor = 'rgba(0, 154, 217, 1)';
+  const color = 'color';
+  const unknown = 'Unknown';
+  const type = 'Type';
+  const manufacturer = 'Manufacturer';
+  const specification = 'Specification';
+  const articleNumber = 'Article number';
+  const clickColor = 'rgba(0, 95, 158, 1)'; // dark blue
+  const hoverColor = 'rgba(0, 154, 217, 1)'; // light blue
+  const unknownColor = 'rgba(191, 191, 198, 1)'; // grey
   const backgroundColor = 'background-color';
-  // const gridElement = page.getFirstElementFromGridContainer();
   const noSelectText = 'Select a valve to preview';
   const valveProperties = [
     'Category', 'Manufacturer', 'Specification', 'Type', 'Diameter', 'Port-to-port length', 'Connection type', 'Control type', 'Article number',
-    'GTIN', 'ETIM', 'Temperature range'
+    'GTIN', 'ETIM', 'Pressure stage', 'Temperature range', 'Maximum differential pressure at 20℃'
   ];
   const pumpProperties = [
     'Category', 'Manufacturer', 'Specification', 'Type', 'Incoming diameter', 'Outgoing diameter', 'Port-to-port length', 'Connection type',
-    'Article number', 'GTIN', 'ETIM', 'Nominal volume flow rate', 'Discharge head at nominal flow rate', 'Temperature range', 'Motor power'
+    'Article number', 'GTIN', 'ETIM', 'Pressure stage', 'Nominal volume flow rate', 'Discharge head at nominal flow rate', 'Temperature range',
+    'Maximum differential pressure at 20℃', 'Motor power'
   ];
   const pumpUrl = 'http://localhost:4200/?category=pump';
 
@@ -66,14 +71,13 @@ fdescribe('Product Selector Advanced', async () => {
     }
   });
 
-
   // AVAILABLE AREA
 
   it('Test if properties appear in the grid container', async () => {
-    expect(await page.getPropertiesFromTheFirstElement().get(1).getText()).toBe('Category');
-    expect(await page.getPropertiesFromTheFirstElement().get(3).getText()).toBe('Manufacturer');
-    expect(await page.getPropertiesFromTheFirstElement().get(5).getText()).toBe('Article number');
-    expect(await page.getPropertiesFromTheFirstElement().get(7).getText()).toBe('GTIN');
+    expect(await page.getPropertiesFromTheFirstElement().get(1).getText()).toBe(type);
+    expect(await page.getPropertiesFromTheFirstElement().get(3).getText()).toBe(manufacturer);
+    expect(await page.getPropertiesFromTheFirstElement().get(5).getText()).toBe(specification);
+    expect(await page.getPropertiesFromTheFirstElement().get(7).getText()).toBe(articleNumber);
   });
 
   it('Test if it turns light blue when mouse is over', async () => {
@@ -103,7 +107,7 @@ fdescribe('Product Selector Advanced', async () => {
 
   // DETAILS AREA
 
-  it('Test if nothing shows in detail part when no valve is selected', async () => { // ?
+  it('Test if nothing shows in detail part when no valve is selected', async () => {
     await browser.driver.sleep(defaultTime);
     expect(await page.getNoSelectText()).toBe(noSelectText);
   });
@@ -116,22 +120,22 @@ fdescribe('Product Selector Advanced', async () => {
     expect(await page.getNoSelectionText()).toBe(noSelectText);
   });
 
-  it('Test if the correct properties show on the detail part after clicking on a valve', async () => { // missign press. stage and m.d.p.
+  it('Test if the correct properties show on the detail part after clicking on a valve', async () => {
     const gridElement = page.getElementFromGridContainer().get(0);
     gridElement.click();
-    index = await page.getPropertiesFromDetailArea().count();
+    index = await page.getLabelsFromDetailArea().count();
     for (let i = 0; i < index; i++) {
-      expect(await page.getPropertiesFromDetailArea().get(i).getText()).toBe(valveProperties[i]);
+      expect(await page.getLabelsFromDetailArea().get(i).getText()).toBe(valveProperties[i]);
     }
   });
 
-  it('Test if correct properties show on detail part after clicking on a pump', async () => { // same: missing p.s. and m.d.p
+  it('Test if correct properties show on detail part after clicking on a pump', async () => {
     await browser.driver.sleep(defaultTime);
     await browser.get(pumpUrl);
     await page.getElementFromGridContainer().get(0).click();
-    index = await page.getPropertiesFromDetailArea().count();
+    index = await page.getLabelsFromDetailArea().count();
     for (let i = 0; i < index; i++) {
-      expect(await page.getPropertiesFromDetailArea().get(i).getText()).toBe(pumpProperties[i]);
+      expect(await page.getLabelsFromDetailArea().get(i).getText()).toBe(pumpProperties[i]);
     }
   });
 
@@ -139,16 +143,32 @@ fdescribe('Product Selector Advanced', async () => {
     expect(await page.getImageTab()).toBe('Image');
   });
 
-  it('Test if propertie values from available area match the ones from the detail area', async () => {
+  it('Test if property values from available area match the ones from the detail area', async () => {
     await page.getElementFromGridContainer().get(0).click();
-    expect(await page.getPropertiesFromTheFirstElement().get(2).getText()). // Categroy
-    toEqual(await page.getPropertyValuesFromDetailArea().get(0).getText());
+    expect(await page.getPropertiesFromTheFirstElement().get(2).getText()). // Type
+    toEqual(await page.getPropertyValuesFromDetailArea().get(3).getText());
     expect(await page.getPropertiesFromTheFirstElement().get(4).getText()) // Manufacturer
     .toEqual(await page.getPropertyValuesFromDetailArea().get(1).getText());
-    expect(await page.getPropertiesFromTheFirstElement().get(6).getText()) // Article number
+    expect(await page.getPropertiesFromTheFirstElement().get(6).getText()) // Specification
+    .toEqual(await page.getPropertyValuesFromDetailArea().get(2).getText());
+    expect(await page.getPropertiesFromTheFirstElement().get(8).getText()) // Article number
     .toEqual(await page.getPropertyValuesFromDetailArea().get(8).getText());
-    expect(await page.getPropertiesFromTheFirstElement().get(8).getText()) // GTIN
-    .toEqual(await page.getPropertyValuesFromDetailArea().get(9).getText());
+  });
+
+  it('Test of image shows up in the detail area', async () => {
+    await page.getElementFromGridContainer().get(2).click();
+    expect(await page.getImageFromDetailArea()).toBeTruthy();
+  });
+
+  it('Test if Unknown is light gray', async () => {
+    await page.getElementFromGridContainer().get(1).click();
+    index = await page.getPropertyValuesFromDetailArea().count();
+    const valueArray = await page.getPropertyValuesFromDetailArea();
+    for (let i = 0; i < index; i++) {
+      if (await valueArray[i].getText() === unknown) {
+        expect(await valueArray[i].getCssValue(color)).toBe(unknownColor);
+      }
+    }
   });
 
 });
