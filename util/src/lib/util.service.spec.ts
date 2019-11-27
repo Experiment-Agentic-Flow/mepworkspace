@@ -39,10 +39,7 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [
-        UtilServiceMocks.itemWithComponents,
-        UtilServiceMocks.selectableItems
-      ],
+      [UtilServiceMocks.itemWithComponents, UtilServiceMocks.selectableItems],
       [
         UtilServiceMocks.itemWithoutComponents,
         UtilServiceMocks.emptySelectableItems
@@ -76,10 +73,19 @@ describe('UtilsService', () => {
   using
     .cases(
       ['DN80', MeasureUnit.DN],
+      ['Flexible pipe DN80', MeasureUnit.none],
       [`3/4''`, MeasureUnit.inch],
+      [`1 3/4''`, MeasureUnit.inch],
+      [`Flexible pipe 1 3/4''`, MeasureUnit.none],
       ['GF 340 (in - out)', MeasureUnit.none],
       ['9m', MeasureUnit.m],
-      ['9mm', MeasureUnit.mm]
+      ['0.5m', MeasureUnit.m],
+      ['1,5m', MeasureUnit.m],
+      ['Flexible pipe 1.5m', MeasureUnit.none],
+      ['9mm', MeasureUnit.mm],
+      ['0.5mm', MeasureUnit.mm],
+      ['1,5mm', MeasureUnit.mm],
+      ['Flexible pipe 1.5mm', MeasureUnit.none]
     )
     .it('test determine measure unit', (value, expectedResult) => {
       const result = (utilService as any).determineMeasureUnit(value);
@@ -97,10 +103,7 @@ describe('UtilsService', () => {
         UtilServiceMocks.itemWithOneComponentWithUndefinedData,
         UtilServiceMocks.itemWithEmptyDiameter1Description
       ],
-      [
-        UtilServiceMocks.itemWithUndefinedComponent,
-        {}
-      ]
+      [UtilServiceMocks.itemWithUndefinedComponent, {}]
     )
     .it('test if property set is populated', (input, expectedResult) => {
       const result = {};
