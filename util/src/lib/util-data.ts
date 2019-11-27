@@ -230,7 +230,8 @@ export const pipeCategories: Map<string, Property[]> = new Map([
       {
         propertyName: 'Diameter1Description',
         translationKey: diameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
+        sortingPropertyName: 'Diameter1',
+        flexiblePropertyName: 'Diameter1Nominal'
       }
     ]
   ]
