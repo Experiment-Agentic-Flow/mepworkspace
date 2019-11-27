@@ -8,8 +8,10 @@ import { ConnectionType } from './connectionType';
 export interface Product extends Entity {
   manufacturerName: string;
   diameter1Description: string;
+  diameter1DisplayingValue: string;
   diameter1: number;
   diameter2Description: string;
+  diameter2DisplayingValue: string;
   diameter2: number;
   valveAngle: number;
   pressureStage: number;
