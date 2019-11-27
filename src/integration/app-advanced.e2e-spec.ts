@@ -4,6 +4,7 @@
 
 import { AppPage } from '../support/app.po';
 import { browser, protractor } from 'protractor';
+import { async } from 'q';
 
 fdescribe('Product Selector Advanced', async () => {
   let page: AppPage;
@@ -22,7 +23,8 @@ fdescribe('Product Selector Advanced', async () => {
   const articleNumber = 'Article number';
   const clickColor = 'rgba(0, 95, 158, 1)'; // dark blue
   const hoverColor = 'rgba(0, 154, 217, 1)'; // light blue
-  const unknownColor = 'rgba(191, 191, 198, 1)'; // grey
+  const unknownLabelColor = 'rgba(191, 191, 198, 1)'; // grey
+  const whiteColor = 'rgba(0, 0, 0, 0)';
   const backgroundColor = 'background-color';
   const noSelectText = 'Select a valve to preview';
   const valveProperties = [
@@ -105,6 +107,14 @@ fdescribe('Product Selector Advanced', async () => {
     expect(await gridElement.getCssValue(backgroundColor)).toEqual(hoverColor);
   });
 
+  it('Test if background color turns back to white after clicking on another element', async () => {
+    const firstElement = page.getElementFromGridContainer().get(0);
+    const secondElement = page.getElementFromGridContainer().get(1);
+    await firstElement.click();
+    await secondElement.click();
+    expect(await firstElement.getCssValue(backgroundColor)).toEqual(whiteColor);
+  });
+
   // DETAILS AREA
 
   it('Test if nothing shows in detail part when no valve is selected', async () => {
@@ -166,7 +176,7 @@ fdescribe('Product Selector Advanced', async () => {
     const valueArray = await page.getPropertyValuesFromDetailArea();
     for (let i = 0; i < index; i++) {
       if (await valueArray[i].getText() === unknown) {
-        expect(await valueArray[i].getCssValue(color)).toBe(unknownColor);
+        expect(await valueArray[i].getCssValue(color)).toBe(unknownLabelColor);
       }
     }
   });
