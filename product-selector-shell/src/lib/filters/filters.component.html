@@ -39,11 +39,11 @@
         valueExpr="id"
         displayExpr="name"
         placeholder="{{ 'search/select' | translate }}"
-        (onInput)="inputValueChangeForDropwdowns($event, category, categories)"
+        (onInput)="inputValueChangeForDropwdowns($event, category)"
         noDataText="{{ 'noResults' | translate }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown()"
-        (onKeyUp)="openList($event, category)"
+        (onKeyUp)="openList($event)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
@@ -51,7 +51,8 @@
         [minSearchLength]="minSearchLengthOption"
         [value]="currentCategory"
         (onValueChanged)="selectCategory($event)"
-      ></dx-select-box>
+      >
+      </dx-select-box>
     </div>
   </div>
   <div class="dx-field">
@@ -63,13 +64,11 @@
         displayExpr="name"
         valueExpr="id"
         placeholder="{{ 'search/select' | translate }}"
-        (onInput)="
-          inputValueChangeForDropwdowns($event, manufacturer, manufacturers)
-        "
+        (onInput)="inputValueChangeForDropwdowns($event, manufacturer)"
         noDataText="{{ 'noResults' | translate }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown()"
-        (onKeyUp)="openList($event, manufacturer)"
+        (onKeyUp)="openList($event)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
@@ -94,7 +93,7 @@
         noDataText="{{ 'noResults' | translate }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown()"
-        (onKeyUp)="openList($event, diameter)"
+        (onKeyUp)="openList($event)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
         [searchTimeout]="searchTimeoutOption"
