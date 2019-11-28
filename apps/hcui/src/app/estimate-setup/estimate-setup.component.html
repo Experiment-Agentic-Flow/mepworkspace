@@ -1,1 +1,16 @@
-Estimate Setup placeholder
+
+    
+    <div class="estimate-setup-container flex-container">
+      <div  class="card card-large">
+        <div id="estimateSetupNavigation">
+            <div id="innerNavDiv">
+              <a routerLink="/{{item.link}}" *ngFor="let item of menuEstimateSetupDataItems$ | async" routerLinkActive="active" class="btn btn-link menu-item" id={{item.text}}>
+                {{item.text}}
+              </a>
+            </div>
+          </div>
+      
+        <router-outlet ></router-outlet>
+      </div>
+    </div>
+
