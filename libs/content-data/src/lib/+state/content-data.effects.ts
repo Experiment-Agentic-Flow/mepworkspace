@@ -9,7 +9,9 @@ import {
   ContentDataActionTypes,
   ClearContentData,
   LoadItemDetails,
-  ItemDetailsLoaded
+  ItemDetailsLoaded,
+  FetchPriceForLuckinsItems,
+  PriceForLuckinsItemsLoaded
 } from './content-data.actions';
 import { map, switchMap, catchError, take } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
@@ -62,5 +64,21 @@ export class ContentDataEffects {
       this.contentDataService.setError(error);
     })
   );
+
+  @Effect()
+  fetchPriceForLuckinsItems$ = this.actions$.pipe(
+    ofType<FetchPriceForLuckinsItems>(ContentDataActionTypes.FetchPriceForLuckinsItems),
+    map((action: FetchPriceForLuckinsItems) => action),
+    switchMap(action =>
+      this.contentDataService.fetchDataPrice(action.payload).pipe(
+        take(1),
+        map(data => {
+          return new PriceForLuckinsItemsLoaded(data);
+        }),
+        catchError(error => of(new ContentDataLoadError(error)))
+      )
+    )
+  );
+
   constructor(private actions$: Actions, private contentDataService: ContentDataService) {}
 }

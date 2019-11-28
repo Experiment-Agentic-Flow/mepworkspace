@@ -11,7 +11,8 @@ import {
   PicklistsFacade,
   TakeoffFacade,
   TakeoffService,
-  TakeoffPartView
+  TakeoffPartView,
+  LicenseFacade
 } from '@hcworkspace/persist';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
 import { of } from 'rxjs';
@@ -111,12 +112,17 @@ contentDataFacade = <any>{
   get itemDetails$() {
     return;
   },
+  get takeOffItemPrice$() {
+    return of();
+  },
   loadAll() {},
   selectRowItem: function() {},
   onAddNewBDItem() {},
   loadGridColumns() {},
   clearContentData() {},
-  setIsSearchingStatus() {}
+  setIsSearchingStatus() {},
+  fetchPriceForLuckinsItems() {},
+  clearFetchedPriceForLuckinsItems() {}
 };
 
 describe('TakeoffTicksheetComponent', () => {
@@ -213,7 +219,15 @@ describe('TakeoffTicksheetComponent', () => {
     selectItemSize(val, idx) {},
     createNewBDItem(id){},
     selectTakeoffItem(id) {},
-    createNewJobItem(item) {}
+    createNewJobItem(item) {},
+    startSpinnerForGettingPricing() {},
+    selectedItemSizeLoaded() {}
+  };
+
+  const licenseFacadeStub = {
+    get isUkLicenseFlag$() {
+      return of(false);
+    }
   };
 
   beforeEach(async(() => {
@@ -246,7 +260,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
         { provide: TakeoffService, useValue: takeoffServiceStub},
-        { provide: ContentDataFacade, useFactory: () => contentDataFacade }
+        { provide: ContentDataFacade, useFactory: () => contentDataFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     }).compileComponents();
   }));

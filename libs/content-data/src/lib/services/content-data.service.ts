@@ -11,6 +11,7 @@ import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworksp
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { DataFilter } from '../models/data-filter.model';
+import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
 
 @Injectable({
   providedIn: 'root'
@@ -145,6 +146,20 @@ export class ContentDataService {
         }
       }),
       catchError(error => this.handleError('get GridColumns', error))
+    );
+  }
+
+  fetchDataPrice(itemId: string): Observable<LuckinsItemPriceViewModel> {
+    return this.contentDataStateService.isUkLicense$.pipe(
+      take(1),
+      switchMap(isUkLicense => {
+        if (isUkLicense) {
+          return this.luckinsSearchService.fetchDataPrice(itemId);
+        } else {
+          return EMPTY;
+        }
+      }),
+      catchError(error => this.handleError('get fetchDataPrice', error))
     );
   }
 

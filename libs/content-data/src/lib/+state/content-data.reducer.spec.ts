@@ -24,7 +24,7 @@ describe('ContentData Reducer', () => {
     it('should return the item form selected row', () => {
       const selectedItem = '1234';
       const action = new RowItemSelected(selectedItem);
-      const state = { list: [], showSearchResults: true, loaded: true };
+      const state = <any> { list: [], showSearchResults: true, loaded: true };
 
       const result: ContentDataState = contentDataReducer(state, action);
 
@@ -33,7 +33,7 @@ describe('ContentData Reducer', () => {
 
     it('ClearContentData - should remove the result from the grid and set loaded to false', () => {
       const action = new ClearContentData();
-      const state = {
+      const state = <any> {
         list: <any>[{ tsiItemCode: '1234', catalogueNumber: 'cnr1234', description: 'description' }],
         showSearchResults: true,
         loaded: true
@@ -47,7 +47,7 @@ describe('ContentData Reducer', () => {
 
     it('should set selectedId to null from clearSelectedId', () => {
       const action = new ClearSelectedId();
-      const state = { list: [], showSearchResults: true, loaded: true, selectedId: 'itemId' };
+      const state = <any> { list: [], showSearchResults: true, loaded: true, selectedId: 'itemId' };
 
       const result: ContentDataState = contentDataReducer(state, action);
 
@@ -57,7 +57,7 @@ describe('ContentData Reducer', () => {
     it('should return the itemDetails and set itemDetailsLoaded to true from ItemDetailsLoaded ', () => {
       const itemDetailsExpected: LuckinsFittingViewModel = <any>{};
       const action = new ItemDetailsLoaded(itemDetailsExpected);
-      const state = { list: [], showSearchResults: true, loaded: true, selectedId: 'itemId' };
+      const state = <any> { list: [], showSearchResults: true, loaded: true, selectedId: 'itemId' };
 
       const result: ContentDataState = contentDataReducer(state, action);
 
