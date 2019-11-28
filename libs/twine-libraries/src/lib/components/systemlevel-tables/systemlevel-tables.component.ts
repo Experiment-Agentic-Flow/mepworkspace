@@ -257,7 +257,8 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   changeWbsTypeOnlineStatus(wbsType: WbsTypeDto, newValue: boolean) {
-    this.costLibraryService.checkWbsTypeIsInUseAndOnline(wbsType.id).subscribe(result =>{
+    if(!newValue){
+      this.costLibraryService.checkWbsTypeIsInUseAndOnline(wbsType.id).subscribe(result =>{
       if(result){
         this.showCantChangeOnlineModal();
       }
@@ -277,7 +278,24 @@ export class SystemlevelTablesComponent implements OnInit {
             console.log("Error updating Online: " + error);
           });
       }
-    })    
+    })      
+  }
+  else {
+    const patch = new JsonPatch();
+    patch.replace('isOnline', newValue);
+
+    this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
+    // deal with success or failure on update
+    this.systemWbsesFacade.getUpdated$.subscribe(result => {
+      // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want 
+      if (result && result.id == wbsType.id)
+        wbsType.isOnline = newValue;
+    },
+      error => {
+        // TODO: handle errors - show snackbar?
+        console.log("Error updating Online: " + error);
+      });
+  }
   }
 
   //To display popup

@@ -199,6 +199,9 @@ export class WbsSettingsComponent implements OnInit {
         }
       });
     }
+    else{
+      this.saveSettings();
+    }
   }
 
   onKeyUpOnline(event: KeyboardEvent) {
