@@ -1,4 +1,4 @@
-import { browser, by, Key, protractor, ElementArrayFinder } from 'protractor';
+import { browser, by, Key, protractor, ElementArrayFinder, promise } from 'protractor';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { PricedItemsPage } from '../../summary/pricedItems/pages/priced-items.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
@@ -13,6 +13,7 @@ export class TicksheetPage {
   manageDrawingsListOptionWhenNoDrawings = browser.element(by.css('[data-test="manage-drawings-option"]'));
   manageDrawingsListOptionWhenDrawingsListNotEmpty = browser.element(by.css('[data-test="manage-physical-drawings-option"]'));
   allDrawingsInDropDownList = browser.element(by.tagName('ng-dropdown-panel')).all(by.css('div[class^="ng-option"]'));
+  estimateSetUpLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
 
   //uploading takeoff item
   startTakeoffButton = browser.element(by.id('btnAddItem'));
@@ -47,6 +48,26 @@ export class TicksheetPage {
   checkButtonToAcceptTakeoffItem = this.allColumnsInADataRow.get(8).element(by.css('i[class^="fas fa-check"]'));
 
   getAllColumnsInADataRow(): ElementArrayFinder { return this.firstItemRowInTable.all(by.tagName("td"))  }
+
+  async clickMenuButton(){
+    await this.menuButton.click();
+    await browserWaitUntilElementIsClickable(this.estimateSetUpLink,120000);
+  }
+
+  async isEstimateSetUpLinkDisplayed(){
+    await this.clickMenuButton();
+    return await this.estimateSetUpLink.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+    
+ }
+
+  async clickEstimateSetUpLink(){
+     await this.estimateSetUpLink.click();
+
+  }
 
   async getTextInDrawingSelectComboBox(): Promise<string> {
     const defaultDrawing = await this.drawingSelectInputBox.getText();
