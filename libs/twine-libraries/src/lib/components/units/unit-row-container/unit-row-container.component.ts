@@ -352,6 +352,17 @@ export class UnitRowContainerComponent implements OnInit {
     }
 
     if (this.unit.aliasesLogic.hasValue) {
+      let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.unit.aliases).filter(e => e.trim()))];
+
+      let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
+
+      if (this.unit.aliasesLogic.value !== aliases) {
+        this.unit.aliasesLogic.setValueDirect(aliases);
+      }
+
+      if (this.unit.unitHasError) {
+        return false;
+      }
 
       let units = this.allUnits.filter(
         i =>
@@ -367,12 +378,10 @@ export class UnitRowContainerComponent implements OnInit {
         return false;
       }
 
-      let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.unit.aliases).filter(e => e.trim()))];
-
       aliasesList.forEach(alias => {
         if (alias.length > this.consts.maxLengths.aliases) {
           this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasMaxCharacter';
-          return false;
+          return;
         }
 
         if (
@@ -385,18 +394,12 @@ export class UnitRowContainerComponent implements OnInit {
           )
         ) {
           this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
-          return false;
+          return;
         }
       });
-
-      let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
-
-      if (this.unit.aliasesLogic.value !== aliases) {
-        this.unit.aliasesLogic.setValueDirect(aliases);
-      }
     } else {
-      if (this.unit.aliasesLogic.value !== this.unit.aliases) {
-        this.unit.aliasesLogic.setValueDirect(this.unit.aliases);
+      if (this.unit.aliasesLogic.value !== '') {
+        this.unit.aliasesLogic.setValueDirect('');
       }
     }
 
