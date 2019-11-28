@@ -26,6 +26,8 @@ import { MockComponent } from 'ng-mocks';
 import { hot, getTestScheduler } from '@nrwl/nx/testing';
 import { PricingViewModel } from 'libs/persist/src/lib/item/models/pricingview-model';
 import { ToolsService } from '@hcworkspace/canvas';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
@@ -68,6 +70,7 @@ class NgSelectTestDoubleComponent {
   @Input() items;
   @Input() addTag;
   @Input() searchFn;
+  @Input() placeholder;
 }
 class TickSheetStub {
   getMockItems() {
@@ -218,7 +221,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, FormsModule, DevextremeTestDoublesModule],
+      imports: [HttpClientTestingModule, FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         TakeoffTicksheetComponent,
         MepNewItemTestDoubleComponent,

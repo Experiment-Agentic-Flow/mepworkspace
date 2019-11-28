@@ -178,5 +178,33 @@
       "totalLaborHours": "Total Labour Hours",
       "projectTotal": "Estimate Total"
     }
+  },
+ "ticksheet":{
+   "projectDrawings": "Estimate drawings",
+   "noDrawing": "No drawing",
+   "startTakeoff": "Start Takeoff",
+   "endTakeoff": "End Takeoff",
+   "searchTakeoff": "Search takeoff...",
+   "createNewSize": "Create New Size",
+   "enterItem": "Enter Item",
+   "searchAndCreateItem": "Search and Create Item",
+   "select": "Select...",
+   "search": "Search",
+   "grid": {
+    "picklist":"Picklist",
+    "itemDescription": "Item Description",
+    "size": "Size",
+    "quantity": "Quantity",
+    "price": "Price",
+    "labor": "Labour",
+    "totalPrice": "Total Price",
+    "totalLabor": "Total Labour"
+  },
+  "footer": {
+    "takeoffLabor": "Takeoff Labour",
+    "takeoffMaterial": "Takeoff Material",
+    "nextSummary": "Next: Summary",
+    "hrs": "hrs"
   }
+ }
 }
