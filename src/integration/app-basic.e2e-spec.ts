@@ -44,7 +44,7 @@ describe('Product Selector', () => {
     expect(await page.getFiltersLabel(0).isDisplayed()).toBe(true);
   });
 
-  it('Test05 should check if "Categories" label is displayed', async () => {
+  it('Test05 should check if "Category" label is displayed', async () => {
     expect(await page.getFiltersLabel(1).isDisplayed()).toBe(true);
   });
 
@@ -52,7 +52,7 @@ describe('Product Selector', () => {
     expect(await page.getFiltersLabel(2).isDisplayed()).toBe(true);
   });
 
-  it('Test07 should check if "Diameters" label is displayed', async () => {
+  it('Test07 should check if "Diameter" label is displayed', async () => {
     expect(await page.getFiltersLabel(3).isDisplayed()).toBe(true);
   });
 
@@ -68,7 +68,7 @@ describe('Product Selector', () => {
     expect(await page.getTexteditorInputs().get(0).isDisplayed()).toBe(true);
   });
 
-  it('Test11 should check if "Categories" dropdown is displayed', async () => {
+  it('Test11 should check if "Category" dropdown is displayed', async () => {
     expect(await page.getDropDowns().get(0).isDisplayed()).toBe(true);
   });
 
@@ -76,7 +76,7 @@ describe('Product Selector', () => {
     expect(await page.getDropDowns().get(1).isDisplayed()).toBe(true);
   });
 
-  it('Test13 should check if "Diameters" dropdown is displayed', async () => {
+  it('Test13 should check if "Diameter" dropdown is displayed', async () => {
     expect(await page.getDropDowns().get(2).isDisplayed()).toBe(true);
   });
 
@@ -112,7 +112,7 @@ describe('Product Selector', () => {
     expect(await page.getPlaceholderText(0)).toEqual('Search');
   });
 
-  it('Test22 should check if translate for "Categories" placeholder is correct', async () => {
+  it('Test22 should check if translate for "Category" placeholder is correct', async () => {
     expect(await page.getPlaceholderText(1)).toEqual('Search/select');
   });
 
@@ -120,7 +120,7 @@ describe('Product Selector', () => {
     expect(await page.getPlaceholderText(2)).toEqual('Search/select');
   });
 
-  it('Test24 should check if translate for "Diameters" placeholder is correct', async () => {
+  it('Test24 should check if translate for "Diameter" placeholder is correct', async () => {
     expect(await page.getPlaceholderText(3)).toEqual('Search/select');
   });
 
