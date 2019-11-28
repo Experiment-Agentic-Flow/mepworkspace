@@ -329,7 +329,7 @@ export class UnitRowContainerComponent implements OnInit {
   validateAliasesKey(): boolean {
     const aliasesLogicList = this.unit.aliasesLogic.value.split(',');
     for (let index = 0; index < aliasesLogicList.length; index++) {
-      const alias = aliasesLogicList[index];
+      const alias = aliasesLogicList[index].trim();
 
       if (alias.startsWithNonNumber()) {
         this.unit.aliasesLogic.errorCode = 'FieldDataError_MustBeginWithNonNumberAlias';
@@ -360,7 +360,7 @@ export class UnitRowContainerComponent implements OnInit {
         this.unit.aliasesLogic.setValueDirect(aliases);
       }
 
-      if (this.unit.unitHasError) {
+      if (this.unit.aliasesLogic.hasError) {
         return false;
       }
 
