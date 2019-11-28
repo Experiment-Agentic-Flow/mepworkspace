@@ -15,6 +15,10 @@ export enum ContentDataActionTypes {
   ClearSelectedId = '[ContentData] Clear Selected Id',
   LoadItemDetails = '[ContentData] Load Item Details',
   ItemDetailsLoaded = '[ContentData] Item Details Loaded',
+  LoadDataSourceItems = '[ContentData] Load Data Source Items',
+  DataSourceItemsLoaded = '[ContentData] Data Source Items Loaded',
+  CancelLoadPaging = '[ContentData] Cancel Load Paging',
+  CancelLoadItemDetails = '[ContentData] Cancel Load ItemDetails',
   FetchPriceForLuckinsItems = '[ContentData] FetchPriceForLuckinsItems',
   PriceForLuckinsItemsLoaded = '[ContentData] PriceForLuckinsItemsLoaded',
   ClearFetchedPriceForLuckinsItems = '[ContentData] ClearFetchedPriceForLuckinsItems'
@@ -65,6 +69,26 @@ export class ItemDetailsLoaded implements Action {
   constructor(public payload: LuckinsFittingViewModel) {}
 }
 
+export class LoadDataSourceItems implements Action {
+  readonly type = ContentDataActionTypes.LoadDataSourceItems;
+  constructor(public payload: LuckinsSearchResultsViewModel[]) {}
+}
+
+export class DataSourceItemsLoaded implements Action {
+  readonly type = ContentDataActionTypes.DataSourceItemsLoaded;
+  constructor(public payload: any) {}
+}
+
+export class CancelLoadPaging implements Action {
+  readonly type = ContentDataActionTypes.CancelLoadPaging;
+  constructor() {}
+}
+
+export class CancelLoadItemDetails implements Action {
+  readonly type = ContentDataActionTypes.CancelLoadItemDetails;
+  constructor() {}
+}
+
 export class FetchPriceForLuckinsItems implements Action {
   readonly type = ContentDataActionTypes.FetchPriceForLuckinsItems;
   constructor(public payload: string) {}
@@ -90,6 +114,10 @@ export type ContentDataAction =
   | ClearSelectedId
   | LoadItemDetails
   | ItemDetailsLoaded
+  | LoadDataSourceItems
+  | DataSourceItemsLoaded
+  | CancelLoadPaging
+  | CancelLoadItemDetails
   | FetchPriceForLuckinsItems
   | PriceForLuckinsItemsLoaded
   | ClearFetchedPriceForLuckinsItems;
@@ -104,6 +132,10 @@ export const fromContentDataActions = {
   ClearSelectedId,
   LoadItemDetails,
   ItemDetailsLoaded,
+  LoadDataSourceItems,
+  DataSourceItemsLoaded,
+  CancelLoadPaging,
+  CancelLoadItemDetails,
   FetchPriceForLuckinsItems,
   PriceForLuckinsItemsLoaded,
   ClearFetchedPriceForLuckinsItems

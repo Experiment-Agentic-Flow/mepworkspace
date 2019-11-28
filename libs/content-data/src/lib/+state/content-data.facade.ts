@@ -10,11 +10,15 @@ import {
   ClearContentData,
   ClearSelectedId,
   LoadItemDetails,
+  LoadDataSourceItems,
+  CancelLoadPaging,
+  CancelLoadItemDetails,
   FetchPriceForLuckinsItems,
   ClearFetchedPriceForLuckinsItems
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
+import { LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
 
 @Injectable()
 export class ContentDataFacade {
@@ -25,13 +29,6 @@ export class ContentDataFacade {
   gridColumns$: Observable<GridColumn[]>;
   itemDetails$ = this.store.select(contentDataQuery.getItemDetails);
   takeOffItemPrice$ = this.store.select(contentDataQuery.getLuckinsItemPrice);
-
-  private IsSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isSearchingStatus$ = this.IsSearching.asObservable();
-
-  setIsSearchingStatus(status: boolean) {
-    this.IsSearching.next(status);
-  }
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
     this.loadGridColumns();
@@ -60,6 +57,18 @@ export class ContentDataFacade {
 
   loadItemDetails(itemId: string) {
     this.store.dispatch(new LoadItemDetails(itemId));
+  }
+
+  loadDataSourceItems(contentData: LuckinsSearchResultsViewModel[]) {
+    this.store.dispatch(new LoadDataSourceItems(contentData));
+  }
+
+  cancelLoadPaging() {
+    this.store.dispatch(new CancelLoadPaging());
+  }
+
+  cancelLoadItemDetails() {
+    this.store.dispatch(new CancelLoadItemDetails());
   }
 
   fetchPriceForLuckinsItems(tsiItemCode: string) {

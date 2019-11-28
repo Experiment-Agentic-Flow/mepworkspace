@@ -23,14 +23,6 @@
   padding-left: 35px;
 }
 
-.disableClickEvent {
-  pointer-events: none;
-}
-
-.enableClickEvent {
-  pointer-events: all;
-}
-
 .background-Selected {
   background-color: #ffffff;
 }
@@ -38,11 +30,13 @@
 .enableAddLevel{
   opacity: 1;
   cursor: pointer;
+  pointer-events: all;
 }
 
 .disableAddLevel{
   opacity: 0.5;
   cursor: default;
+  pointer-events: none;
 }
 
 .wbs-row {
@@ -121,4 +115,8 @@
   padding-left: 12px;
   font-size: 14px;
   color: black;
+}
+
+.wbs-row-label{
+  padding-left: 6px;
 }
