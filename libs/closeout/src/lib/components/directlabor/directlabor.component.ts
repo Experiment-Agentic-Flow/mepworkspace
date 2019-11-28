@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
+import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 
 @Component({
@@ -16,11 +17,11 @@ export class DirectlaborComponent implements OnInit {
   currentRateType: number;
   laborModel: LaborPayloadModel;
   typeOptions: any[] = [
-    {name: 'Average crew rate', value: 1},
-    {name: 'Calculated crew rate', value: 0}
+    {name: this.translocoService.translate("closeout.laborTab.averageCrewRate"), value: 1},
+    {name: this.translocoService.translate("closeout.laborTab.calculatedCrewRate"), value: 0}
   ];
 
-  constructor(private closeoutFacade: CloseoutFacade, private aptrinsicService: AptrinsicService) { }
+  constructor(private closeoutFacade: CloseoutFacade, private aptrinsicService: AptrinsicService, private translocoService: TranslocoService) { }
 
   ngOnInit() {
     this.closeoutFacade.labor$.subscribe(data => {
@@ -48,7 +49,7 @@ export class DirectlaborComponent implements OnInit {
 
     let oldFilledIn = false;
     let newFilledIn = false;
-    
+
     // if the new type is Calculated then the old type is average and vice-versa
     if (newType === "Calculated") {
       oldFilledIn = this.isBlendedFilledIn();
@@ -59,10 +60,10 @@ export class DirectlaborComponent implements OnInit {
       oldFilledIn = this.isCalculatedFilledIn();
     }
 
-    this.aptrinsicService.aptrinsicTrack( this.aptrinsicService.CL_ChangeDirectLaborType, 
+    this.aptrinsicService.aptrinsicTrack( this.aptrinsicService.CL_ChangeDirectLaborType,
       {
-         [this.aptrinsicService.NewType] : newType, 
-         [this.aptrinsicService.WasOldFilledIn]: oldFilledIn, 
+         [this.aptrinsicService.NewType] : newType,
+         [this.aptrinsicService.WasOldFilledIn]: oldFilledIn,
          [this.aptrinsicService.IsNewFilledIn]: newFilledIn
       } );
   }
