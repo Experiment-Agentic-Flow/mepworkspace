@@ -28,11 +28,15 @@ export class AppPage {
   }
 
   getSelectedLabel() {
-    return element(by.className('selected-label')).element(by.tagName('label')).getText();
+    return element(by.className('selected-label'))
+      .element(by.tagName('label'))
+      .getText();
   }
 
   getTabTitle() {
-    return element(by.className('tab-title')).element(by.tagName('span')).getText();
+    return element(by.id('tab-title'))
+      .element(by.tagName('span'))
+      .getText();
   }
 
   getOkButton() {
