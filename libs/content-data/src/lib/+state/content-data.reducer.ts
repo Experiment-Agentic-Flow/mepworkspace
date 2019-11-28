@@ -84,6 +84,19 @@ export function contentDataReducer(
       };
       break;
     }
+    //this is only applicable for UK
+    case ContentDataActionTypes.DataSourceItemsLoaded: {
+      state = {
+        ...state,
+        list: [...state.list].map(
+          item =>
+            action.payload.find(
+              newItem => newItem.tsiItemCode === (item as LuckinsSearchResultsViewModel).tsiItemCode
+            ) || item
+        )
+      };
+      break;
+    }
     case ContentDataActionTypes.PriceForLuckinsItemsLoaded: {
       state = {
         ...state,
