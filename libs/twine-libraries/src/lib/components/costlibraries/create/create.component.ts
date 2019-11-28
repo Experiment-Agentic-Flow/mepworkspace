@@ -113,29 +113,30 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     }
   }
 
+  // Uncomment it for For 2-Screen Wizard
   // Creation steps from 1 to 2
-  step = 1;
+  //step = 1;
 
   //Creation Wizard Steps Defined
-  get currentStepIsLast(): boolean {
-    return this.step === 2;
-  }
+  // get currentStepIsLast(): boolean {
+  //   return this.step === 2;
+  // }
 
-  get currentStepIsFirst(): boolean {
-    return this.step === 1;
-  }
+  // get currentStepIsFirst(): boolean {
+  //   return this.step === 1;
+  // }
 
-  previous() {
-    --this.step;
-  }
+  // previous() {
+  //   --this.step;
+  // }
 
-  next() {
-    const oldStep = this.step;
-    if (this.step < 2) ++this.step;
-    if (this.step === oldStep) {
-      this.createCostLibrary();
-    }
-  }
+  //next() {
+  // const oldStep = this.step;
+  // if (this.step < 2)++this.step;
+  // if (this.step === oldStep) {
+  //this.createCostLibrary();
+  //}
+  //}
 
   setSwitchOnOrOff() {
     this.enableOrDisableButtons = !this.enableOrDisableButtons;
@@ -148,33 +149,32 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  setSwitchRadioOn() {
-    if (this.enableOrDisableRadioButton) this.enableOrDisableRadioButton = !this.enableOrDisableRadioButton;
-  }
+  // Uncomment it for For 2-Screen Wizard
+  // setSwitchRadioOn() {
+  //   if (this.enableOrDisableRadioButton) this.enableOrDisableRadioButton = !this.enableOrDisableRadioButton;
+  // }
 
-  setSwitchRadioOff() {
-    if (this.enableOrDisableRadioButton === false) this.enableOrDisableRadioButton = !this.enableOrDisableRadioButton;
-  }
+  // setSwitchRadioOff() {
+  //   if (this.enableOrDisableRadioButton === false) this.enableOrDisableRadioButton = !this.enableOrDisableRadioButton;
+  // }
 
-  onTabRadioSwitchOn(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.setSwitchRadioOn();
-      event.preventDefault();
-    }
-  }
+  // onTabRadioSwitchOn(event: KeyboardEvent) {
+  //   if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+  //     this.setSwitchRadioOn();
+  //     event.preventDefault();
+  //   }
+  // }
 
-  onTabRadioSwitchOff(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.setSwitchRadioOff();
-      event.preventDefault();
-    }
-  }
+  // onTabRadioSwitchOff(event: KeyboardEvent) {
+  //   if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+  //     this.setSwitchRadioOff();
+  //     event.preventDefault();
+  //   }
+  // }
 
-  private onKeyUp(event: KeyboardEvent) {
-    switch (event.keyCode) {
-      case Key.Escape:
-        this.cancel();
-        break;
+  public onKeyUp(event: KeyboardEvent) {
+    if (event.keyCode === Key.Escape) {
+      this.cancel();
     }
   }
   onTabKeyEscape(event: KeyboardEvent) {
@@ -257,16 +257,18 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  get nextDisabled() {
-    if (this.step === 1 && this.enableOrDisableButtons) {
-      if (this.costCenters.length < 1) {
-        return true;
-      } else if (this.hasCostCenterError) {
-        return true;
-      }
+  // For 2-Screen
+  /*get nextDisabled() {
+  if (this.enableOrDisableButtons) {
+    if (this.costCenters.length < 1) {
+      return true;
+    } else if (this.hasCostCenterError) {
+      return true;
     }
-    return false;
   }
+  return false;
+}
+*/
 
   get createButtonDisabled() {
     // For 2-Screen
@@ -283,9 +285,10 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     return !this.name.hasValue || this.name.hasError;
   }
 
-  get step2Disabled() {
-    return this.name.hasError;
-  }
+  // For 2-Screen
+  // get step2Disabled() {
+  //   return this.name.hasError;
+  // }
 
   createCostLibrary() {
     let cl: CostLibraryCreateDto = {
