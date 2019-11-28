@@ -3,6 +3,8 @@ import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { EstimatesPage } from '../pages/estimates.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
+
+
 export async function clickCreateEstimateOrCreateFirstEstimateButton() {
     const estimatesPage = new EstimatesPage();
 
@@ -48,8 +50,8 @@ export async function createNewEstimateWithMCAALabor(estimateName) {
 }
 
 export async function createNewEstimate(estimateName) {
-    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-    await browser.waitForAngularEnabled(false);
+    // const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    // await browser.waitForAngularEnabled(false);
 
     const estimatesPage = new EstimatesPage();
     await estimatesPage.navigate();
@@ -66,7 +68,7 @@ export async function createNewEstimate(estimateName) {
     await createEstimatePage.selectImperialUnit();
     await createEstimatePage.saveEstimate();
 
-    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+    //await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }
 
 export async function createNewUKEstimate(estimateName) {
@@ -126,7 +128,7 @@ export async function deleteAllEstimates() {
 
 export async function deleteEstimate(...estimateNames) {
     const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-    await browser.waitForAngularEnabled(true);
+   await browser.waitForAngularEnabled(true);
 
     const estimatesPage = new EstimatesPage();
     await estimatesPage.navigate();
@@ -142,5 +144,5 @@ export async function deleteEstimate(...estimateNames) {
         await browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
     }
 
-    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+   await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }

@@ -10,7 +10,7 @@ import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navi
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { browserWaitUntilElementIsClickable } from "../../../../common/utils/browser-wait-helper.util";
 
-describe('Ungrouped Priced Items - Updating price tests', () => {
+describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const pricingUpdatePage = new PricingUpdatePage();
     const pricedItemsPage = new PricedItemsPage();
     const systemsPage = new SystemsPage();

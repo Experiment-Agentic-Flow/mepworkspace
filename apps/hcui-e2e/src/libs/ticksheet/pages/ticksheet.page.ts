@@ -200,6 +200,7 @@ export class TicksheetPage {
     await this.quantityInputBox.click();
     await this.quantityInputBox.clear();
     await this.quantityInputBox.sendKeys(quantity);
+    await browserWaitUntilElementIsClickable(this.checkButtonToAcceptTakeoffItem, 120000);
     await this.checkButtonToAcceptTakeoffItem.click();
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
@@ -228,19 +229,19 @@ export class TicksheetPage {
     await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
   }
 
-  async clickDrawingDropDown(): Promise<void>  {
+  async clickDrawingDropDown(): Promise<void> {
     await this.drawingDropDown.click();
   }
 
-  async isManageDrawingsListOptionDisplayed(): Promise<boolean>  {
-    return await this.manageDrawingsListOptionWhenNoDrawings.isDisplayed().then(()=>{
+  async isManageDrawingsListOptionDisplayed(): Promise<boolean> {
+    return await this.manageDrawingsListOptionWhenNoDrawings.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
     })
   }
 
-  async clickManageDrawingsListOption(): Promise<void>  {
+  async clickManageDrawingsListOption(): Promise<void> {
     const manageDrawingsListPage = new ManageDrawingListPage();
 
     const manageDrawingsListOptionDisplayed = await this.isManageDrawingsListOptionDisplayed();
@@ -259,14 +260,16 @@ export class TicksheetPage {
       const drawingNameInList = await drawing.getText();
       return drawingNameInList === drawingName;
     }).first();
+    await browser.actions().mouseMove(requiredDrawing).perform();
     await requiredDrawing.click();
+    await browserWaitUntilElementIsClickable(this.startTakeoffButton,120000);
   }
 
   async getAllPhysicalDrawingsInDropDownList(): Promise<string[]> {
     const physicalDrawings: string[] = [];
     await this.clickDrawingDropDown();
     const noOfDrawings = await this.allDrawingsInDropDownList.count();
-    for(let i=0; i<=noOfDrawings-1; i++){
+    for (let i = 0; i <= noOfDrawings - 1; i++) {
       const drawingName = await this.allDrawingsInDropDownList.get(i).getText();
       physicalDrawings.push(drawingName);
     }
@@ -276,7 +279,7 @@ export class TicksheetPage {
   async clickSystmesLink() {
     await this.systemsDropDownLink.click();
     await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
-}
+  }
 
   async navigateToSystemsPage(): Promise<void> {
     await this.menuButton.click();

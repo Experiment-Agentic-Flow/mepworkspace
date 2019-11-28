@@ -11,7 +11,7 @@ import { setDrawingScale } from "../../../../../../../../apps/hcui-e2e/src/libs/
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../../../../../apps/hcui-e2e/src/libs/common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/utils/upload-takeoff-item-helper.util";
 
-describe('Ungrouped Priced Items - Deleting items from takeoff and summary page test - Retaining edit after delete test', () => {
+describe('Spec28 - Ungrouped Priced Items - Deleting items from takeoff and summary page test - Retaining edit after delete test', () => {
     const estimateName = generateUniqueName('PricedItemsRetainingEditAfterDeleteTests');
     const pricedItemsPage = new PricedItemsPage();
     const drawingsPage = new DrawingsPage();

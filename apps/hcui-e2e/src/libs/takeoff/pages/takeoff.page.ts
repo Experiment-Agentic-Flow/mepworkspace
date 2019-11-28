@@ -14,10 +14,12 @@ export class TakeoffPage {
     setScaleButton = browser.element(by.id('btnSetScale2'));
     setScaleDropdownEditorIcon = browser.element.all(by.css('[class="dx-dropdowneditor-icon"]')).first();
     lastScaleInSetScaleDropDownList = browser.element.all(by.css('[class="dx-item-content dx-list-item-content"]')).last();
+    fullScreenLink = browser.element(by.id('pnlTicksheet')).element(by.css('div[class="row ticksheetfooter"]')).all(by.tagName('div')).get(2).element(by.tagName('span')).element(by.css('a[href="/ticksheet"]'))
     startTakeoffButton = browser.element(by.id('btnAddItem'));
     selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
 
     async enterDrawingName(drawingName: string): Promise<void> {
+        await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
         await this.selectDrawingComboBox.click();
         await this.selectDrawingComboBox.sendKeys(drawingName + protractor.Key.ENTER);
     }

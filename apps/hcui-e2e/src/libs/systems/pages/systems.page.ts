@@ -1,5 +1,6 @@
 import { browser, by, ElementFinder } from "protractor";
 import { browserIsElementVisible, browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
+import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 
 export class SystemsPage {
     takeoffButton = browser.element(by.id('btnBeginTakeoff'));
@@ -22,14 +23,22 @@ export class SystemsPage {
     }
 
     async clickBeginTakeoffButton(): Promise<void> {
+        const takeoffPage = new TakeoffPage();
+        
         await this.beginTakeoffButton.click();
         const ec = browser.ExpectedConditions;
         await browser.wait(ec.or(
             ec.urlIs(browser.baseUrl + '/ticksheet'),
             ec.urlIs(browser.baseUrl + '/takeoff')), 120000);
+        const currentUrl = await browser.getCurrentUrl();
+        if(currentUrl === browser.baseUrl + '/takeoff'){
+            await browserWaitUntilElementIsClickable(takeoffPage.fullScreenLink, 120000);
+        }
     }
 
     async clickAddSystemButton(systemName): Promise<void> {
+        await browser.actions().mouseMove(this.addSystemButton).perform();
+        await browserWaitUntilElementIsClickable(this.addSystemButton,120000);
         await this.addSystemButton.click();
         await browserWaitUntilElementIsClickable(this.getRequiredSystem(systemName), 120000);
     }
@@ -39,11 +48,12 @@ export class SystemsPage {
         await this.getRequiredSystem(systemName).click();
         await browserWaitUntilElementIsClickable(this.saveSystemButton, 120000);
     }
-    
+
     async saveSelectedSystem(systemName): Promise<void> {
         await browser.executeScript("arguments[0].scrollIntoView()", this.saveSystemButton);
         await this.saveSystemButton.click();
-        await browserWaitUntilVisibilityOf(this.getRequiredSavedSystem(systemName), 120000);
+        await browser.executeScript("arguments[0].scrollIntoView()", this.addSystemButton);
+        await browserWaitUntilElementIsClickable(this.addSystemButton, 120000);
     }
 
     async isUSDefaultSystemsDisplayed(): Promise<boolean> {
@@ -54,7 +64,7 @@ export class SystemsPage {
         })
     }
 
-    async saveSystemAfterSelection(savedSystemName : any): Promise<void> {
+    async saveSystemAfterSelection(savedSystemName: any): Promise<void> {
         await this.saveSystemButton.click();
         await browserWaitUntilVisibilityOf(savedSystemName, 120000);
     }

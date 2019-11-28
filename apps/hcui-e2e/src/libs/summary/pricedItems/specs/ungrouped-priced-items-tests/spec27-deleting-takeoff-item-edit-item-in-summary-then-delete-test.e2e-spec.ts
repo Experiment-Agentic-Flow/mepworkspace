@@ -17,7 +17,7 @@ import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
 import { TicksheetPage } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/pages/ticksheet.page";
 
-describe('Ungrouped Priced Items - Deleting items from takeoff and summary page test - Editing Item in Summary', () => {
+describe('Spec27 - Ungrouped Priced Items - Deleting items from takeoff and summary page test - Editing Item in Summary', () => {
     const estimateName = generateUniqueName('PricedItemsDeletingItemsFromTakeOffEditingItemTest');
     const pricedItemsPage = new PricedItemsPage();
     const ticksheetPage = new TicksheetPage();

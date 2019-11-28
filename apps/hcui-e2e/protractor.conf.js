@@ -15,20 +15,20 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
     //'./src/**/spec-2-assigning-takeoff-item-to-a-drawing-tests.e2e-spec.ts',
-   // './src/**/spec-13-*'
+    // './src/**/spec-4-delete-drawing-tests.e2e-spec.ts'
     //'./src/**/spec1-select-group-box-tests.e2e-spec.ts'
     //'./src/**/spec0-renaming-drawing-and-summary-tests.e2e-spec.ts',
     //'./src/**/drawings/specs/physical-drawings-tests/*.e2e-spec.ts'
-      // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec27*.e2e-spec.ts',
-      // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec29*.e2e-spec.ts',
-      // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec30*.e2e-spec.ts',
-      // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec31*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec27*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec29*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec30*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec31*.e2e-spec.ts',
     //  './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec2-*.e2e-spec.ts',
-      // './src/**/pricedItems/specs/grouped-priced-items-tests/spec7-*.e2e-spec.ts',
-      // './src/**/pricedItems/specs/grouped-priced-items-tests/spec8-*.e2e-spec.ts',
-      // './src/**/pricedItems/specs/grouped-priced-items-tests/spec9-*.e2e-spec.ts',
-      // './src/**/pricedItems/specs/grouped-priced-items-tests/spec10-*.e2e-spec.ts',
-     // './src/**/pricedItems/specs/grouped-priced-items-tests/spec14-*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/grouped-priced-items-tests/spec7-*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/grouped-priced-items-tests/spec8-*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/grouped-priced-items-tests/spec9-*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/grouped-priced-items-tests/spec10-*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/grouped-priced-items-tests/spec14-*.e2e-spec.ts',
     //  './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec4-*.e2e-spec.ts',
     //  './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec5-*.e2e-spec.ts',
     //  './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec6-*.e2e-spec.ts',
@@ -57,9 +57,10 @@ exports.config = {
 
   suites: {
     // Common: './src/**/common/specs/*.e2e-spec.ts',
-     Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
-    //UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
-  // GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+    //MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
+    Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
+    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
     // Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
 
 
@@ -120,7 +121,7 @@ exports.config = {
     //   './specs/closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts',
     //   './specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts',
     //   './specs/closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts'
-      
+
     // ],
   },
 
@@ -160,11 +161,11 @@ exports.config = {
 
     jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
     jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
-    
-    jasmine.getEnv().addReporter(new HtmlReporter( {
-       baseDirectory: './apps/hcui-e2e/reports',
-       displayStacktrace: 'all'
-      
+
+    jasmine.getEnv().addReporter(new HtmlReporter({
+      baseDirectory: './apps/hcui-e2e/reports',
+      displayStacktrace: 'all'
+
     }).getJasmine2Reporter());
   },
   params: {
@@ -175,7 +176,7 @@ exports.config = {
     },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,
-      password: process.env.E2E_SEED_USER_PWD,      
+      password: process.env.E2E_SEED_USER_PWD,
       customerId: process.env.E2E_SEED_USER_CUSTOMER_ID
     }
   },
