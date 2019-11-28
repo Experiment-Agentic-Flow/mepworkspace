@@ -24,7 +24,8 @@ import {
   AuditTrailRecord,
   CreateJobItemModel,
   CustomSizeData,
-  TakeoffFacade
+  TakeoffFacade,
+  LicenseFacade
 } from '@hcworkspace/persist';
 import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
@@ -38,6 +39,7 @@ import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
 import { Guid } from 'guid-typescript';
+import { PricingViewModel } from 'libs/persist/src/lib/item/models/pricingview-model';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -117,6 +119,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   currentRowIndexOnEdit = 0;
   showUploadDrawing$: Observable<boolean>;
   searchItemStatus: boolean = false;
+  isUKLicense = false;
 
   constructor(
     private estimatesService: EstimatesFacade,
@@ -127,7 +130,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
     private hotkeysService: HotkeysService,
-    private ref: ChangeDetectorRef
+    private ref: ChangeDetectorRef,
+    private licenseFacade: LicenseFacade
   ) {
   }
 
@@ -206,12 +210,27 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           size: luckinsFitting.sizesString[0],
           shortDescription: luckinsFitting.basicDetails.shortDescription,
           laborHours: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].stdLaborHours : undefined,
-          unitPrice: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].harrisonPriceData : undefined,
+          unitPrice: undefined,
           fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null
         };
         this.picklistFacade.createNewJobItem(customItem);
       }
       this.contentDataService.setSearchItemStatus(false);
+    });
+
+    this.licenseFacade.isUkLicenseFlag$.pipe(takeWhile(() => this.alive)).subscribe(result => this.isUKLicense = result);
+
+    this.contentDataFacade.takeOffItemPrice$.pipe(takeWhile(() => this.alive)).subscribe(result => {
+      if(result != null) {
+        //get price result and map LuckinsPriceVM to PricingVM
+        this.picklistFacade.selectedItemSizeLoaded(<PricingViewModel> {
+          fittingId: result.tsiItemCode,
+          price: result.price,
+          labor: result.labor,
+          itemSize: result.itemSize,
+          key: 0 // row index is always 0 (the first item from take-off list)
+        });
+      }
     });
   }
 
@@ -795,7 +814,8 @@ endRun() {
       ekp.data.sizeId = this.autoAssignedSize;
       ekp.data.type = event.type;
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'sizeId', this.autoAssignedSize);
-      this.picklistFacade.selectItemSize(ekp.data.sizeId, ekp.rowIndex);
+
+      this.loadPriceBasedOnSize(ekp.data.sizeId, ekp.rowIndex, ekp.row.data.fittingEntryId);
 
       if (ekp.data.quantity === 0) {
         //start a new run if quantity is 0 and size has been changed
@@ -821,7 +841,8 @@ endRun() {
         return;
       }
       setValueMethod(value);
-      this.picklistFacade.selectItemSize(value, ekp.row.rowIndex);
+
+      this.loadPriceBasedOnSize(value, ekp.row.rowIndex, event.fittingEntryId);
     }
     if (ekp.data.quantity === 0) {
       //start a new run if quantity is 0 and size has been changed
@@ -943,6 +964,20 @@ endRun() {
   sizeSearchEnterClick(){
     if(document.getElementsByClassName('ng-option-marked').length == 0){
       document.getElementById('createNewSizeDiv').click();
+    }
+  }
+
+  fetchPriceForLuckinsItems(id: string) {
+    this.picklistFacade.startSpinnerForGettingPricing();
+    this.contentDataFacade.clearFetchedPriceForLuckinsItems();
+    this.contentDataFacade.fetchPriceForLuckinsItems(id);
+  }
+
+  loadPriceBasedOnSize(sizeId: string, rowIndex: number, fittingEntryId: string) {
+    if(this.isUKLicense) {
+      this.fetchPriceForLuckinsItems(fittingEntryId);
+    } else {
+      this.picklistFacade.selectItemSize(sizeId, rowIndex);
     }
   }
 

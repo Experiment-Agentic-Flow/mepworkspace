@@ -25,7 +25,8 @@ describe('ContentDataFacade', () => {
   const initialState: ContentDataState = {
     list: [],
     showSearchResults: false,
-    loaded: false
+    loaded: false,
+    price: null
   };
 
   let contentDataService: ContentDataService = <any>{

@@ -3,6 +3,7 @@ import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
+import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
 
 export enum ContentDataActionTypes {
   LoadContentData = '[ContentData] Load ContentData',
@@ -13,7 +14,10 @@ export enum ContentDataActionTypes {
   ClearContentData = '[ContentData] Clear Content Data',
   ClearSelectedId = '[ContentData] Clear Selected Id',
   LoadItemDetails = '[ContentData] Load Item Details',
-  ItemDetailsLoaded = '[ContentData] Item Details Loaded'
+  ItemDetailsLoaded = '[ContentData] Item Details Loaded',
+  FetchPriceForLuckinsItems = '[ContentData] FetchPriceForLuckinsItems',
+  PriceForLuckinsItemsLoaded = '[ContentData] PriceForLuckinsItemsLoaded',
+  ClearFetchedPriceForLuckinsItems = '[ContentData] ClearFetchedPriceForLuckinsItems'
 }
 
 export class LoadContentData implements Action {
@@ -61,6 +65,21 @@ export class ItemDetailsLoaded implements Action {
   constructor(public payload: LuckinsFittingViewModel) {}
 }
 
+export class FetchPriceForLuckinsItems implements Action {
+  readonly type = ContentDataActionTypes.FetchPriceForLuckinsItems;
+  constructor(public payload: string) {}
+}
+
+export class PriceForLuckinsItemsLoaded implements Action {
+  readonly type = ContentDataActionTypes.PriceForLuckinsItemsLoaded;
+  constructor(public payload: LuckinsItemPriceViewModel) {}
+}
+
+export class ClearFetchedPriceForLuckinsItems implements Action {
+  readonly type = ContentDataActionTypes.ClearFetchedPriceForLuckinsItems;
+  constructor() {}
+}
+
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
@@ -70,7 +89,10 @@ export type ContentDataAction =
   | ClearContentData
   | ClearSelectedId
   | LoadItemDetails
-  | ItemDetailsLoaded;
+  | ItemDetailsLoaded
+  | FetchPriceForLuckinsItems
+  | PriceForLuckinsItemsLoaded
+  | ClearFetchedPriceForLuckinsItems;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -81,5 +103,8 @@ export const fromContentDataActions = {
   ClearContentData,
   ClearSelectedId,
   LoadItemDetails,
-  ItemDetailsLoaded
+  ItemDetailsLoaded,
+  FetchPriceForLuckinsItems,
+  PriceForLuckinsItemsLoaded,
+  ClearFetchedPriceForLuckinsItems
 };

@@ -1,4 +1,3 @@
-import { catchError, take } from 'rxjs/operators';
 import { GridColumn } from './../models/grid-column.model';
 import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
 import { Injectable } from '@angular/core';
@@ -10,7 +9,9 @@ import {
   RowItemSelected,
   ClearContentData,
   ClearSelectedId,
-  LoadItemDetails
+  LoadItemDetails,
+  FetchPriceForLuckinsItems,
+  ClearFetchedPriceForLuckinsItems
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
@@ -23,6 +24,7 @@ export class ContentDataFacade {
   selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
   itemDetails$ = this.store.select(contentDataQuery.getItemDetails);
+  takeOffItemPrice$ = this.store.select(contentDataQuery.getLuckinsItemPrice);
 
   private IsSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isSearchingStatus$ = this.IsSearching.asObservable();
@@ -58,5 +60,13 @@ export class ContentDataFacade {
 
   loadItemDetails(itemId: string) {
     this.store.dispatch(new LoadItemDetails(itemId));
+  }
+
+  fetchPriceForLuckinsItems(tsiItemCode: string) {
+    this.store.dispatch(new FetchPriceForLuckinsItems(tsiItemCode));
+  }
+
+  clearFetchedPriceForLuckinsItems() {
+    this.store.dispatch(new ClearFetchedPriceForLuckinsItems());
   }
 }
