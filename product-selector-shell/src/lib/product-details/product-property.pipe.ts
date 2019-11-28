@@ -3,11 +3,18 @@
  */
 
 import { Pipe, PipeTransform } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Pipe({ name: 'productproperty' })
 export class PropertyPipe implements PipeTransform {
   private readonly noPropValue = '-';
-  private readonly unknown = 'unknown';
+  private unknown = '';
+
+  constructor(private readonly translateService: TranslocoService) {
+    this.translateService.selectTranslate('unknown').subscribe((translation) => {
+      this.unknown = translation;
+    });
+  }
 
   transform(
     value: any,
