@@ -37,11 +37,13 @@ import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
 import { Guid } from 'guid-typescript';
+import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
-  styleUrls: ['./takeoff-ticksheet.component.scss']
+  styleUrls: ['./takeoff-ticksheet.component.scss'],
+  providers: [TranslocoDecimalPipe]
 })
 export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() enableOST = false;
@@ -151,7 +153,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
     private hotkeysService: HotkeysService,
-    private ref: ChangeDetectorRef
+    private ref: ChangeDetectorRef,
+    private translocoDecimalPipe : TranslocoDecimalPipe
   ) {}
 
   ngOnInit() {
@@ -1004,5 +1007,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
     this.alive = false;
+  }
+
+  formatTotalValue(unit: number, quantity: number, digits: number){
+    let number = unit * quantity;
+    let formattedResult: string | number;
+    if(number || number === 0){
+      formattedResult = number;
+    }else{
+      formattedResult = '';
+    }
+    formattedResult = this.translocoDecimalPipe.transform(formattedResult, { minimumFractionDigits: digits , maximumFractionDigits: digits });
+    return formattedResult;
+
   }
 }
