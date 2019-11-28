@@ -22,7 +22,7 @@ describe('Product Selector Advanced', async () => {
   const articleNumber = 'Article number';
   const clickColor = 'rgba(0, 95, 158, 1)'; // dark blue
   const hoverColor = 'rgba(0, 154, 217, 1)'; // light blue
-  const unknownLabelColor = 'rgba(191, 191, 198, 1)'; // grey
+  const unknownLabelColor = 'rgba(191, 191, 198, 1)'; // gray
   const whiteColor = 'rgba(0, 0, 0, 0)';
   const backgroundColor = 'background-color';
   const noSelectText = 'Select a valve to preview';
@@ -74,10 +74,19 @@ describe('Product Selector Advanced', async () => {
 
   // AVAILABLE AREA
 
-  it('Test if properties appear in the grid container', async () => {
+  it('Test if Type label appears in the available area', async () => {
     expect(await page.getPropertiesFromTheFirstElement().get(1).getText()).toBe(type);
+  });
+
+  it('Test if Manufacturer label appears in the available area', async () => {
     expect(await page.getPropertiesFromTheFirstElement().get(3).getText()).toBe(manufacturer);
+  });
+
+  it('Test if Specification label appears in the available area', async () => {
     expect(await page.getPropertiesFromTheFirstElement().get(5).getText()).toBe(specification);
+  });
+
+  it('Test if Article number label appears in the available area', async () => {
     expect(await page.getPropertiesFromTheFirstElement().get(7).getText()).toBe(articleNumber);
   });
 
@@ -152,14 +161,27 @@ describe('Product Selector Advanced', async () => {
     expect(await page.getImageTab()).toBe('Image');
   });
 
-  it('Test if property values from available area match the ones from the detail area', async () => {
+
+  it('Test if Type from available area matches the one from the detail area', async () => {
     await page.getElementFromGridContainer().get(0).click();
     expect(await page.getPropertiesFromTheFirstElement().get(2).getText()). // Type
     toEqual(await page.getPropertyValuesFromDetailArea().get(3).getText());
+  });
+
+  it('Test if Manufacturer from available area matches the one from the detail area', async () => {
+    await page.getElementFromGridContainer().get(0).click();
     expect(await page.getPropertiesFromTheFirstElement().get(4).getText()) // Manufacturer
     .toEqual(await page.getPropertyValuesFromDetailArea().get(1).getText());
+  });
+
+  it('Test if Specification from available area matches the one from the detail area', async () => {
+    await page.getElementFromGridContainer().get(0).click();
     expect(await page.getPropertiesFromTheFirstElement().get(6).getText()) // Specification
     .toEqual(await page.getPropertyValuesFromDetailArea().get(2).getText());
+  });
+
+  it('Test if Article number from available area matches the one from the detail area', async () => {
+    await page.getElementFromGridContainer().get(0).click();
     expect(await page.getPropertiesFromTheFirstElement().get(8).getText()) // Article number
     .toEqual(await page.getPropertyValuesFromDetailArea().get(8).getText());
   });
@@ -169,7 +191,7 @@ describe('Product Selector Advanced', async () => {
     expect(await page.getImageFromDetailArea()).toBeTruthy();
   });
 
-  it('Test if Unknown is light gray', async () => {
+  it('Test if Unknown from detail area is light gray', async () => {
     await page.getElementFromGridContainer().get(1).click();
     index = await page.getPropertyValuesFromDetailArea().count();
     const valueArray = await page.getPropertyValuesFromDetailArea();
