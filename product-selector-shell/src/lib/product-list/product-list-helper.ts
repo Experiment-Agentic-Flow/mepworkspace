@@ -102,15 +102,11 @@ export class ProductListHelper {
           util.readSpecification
         ),
         etim: dataService.getJsonProperty(element, util.readETIM),
-        controlType: isNaN(
-          dataService.getJsonProperty(element, util.readControlType)
-        )
-          ? util.ControlType.Unknown
-          : (dataService.getJsonProperty(
-              element,
-              util.readControlType,
-              EType.Number
-            ) as util.ControlType),
+        controlType: dataService.getJsonProperty(
+          element,
+          util.readControlType,
+          EType.Number
+        ),
         portToPortLength:
           dataService.getJsonProperty(element, util.readLength1, EType.Number) +
           dataService.getJsonProperty(element, util.readLength2, EType.Number) +
