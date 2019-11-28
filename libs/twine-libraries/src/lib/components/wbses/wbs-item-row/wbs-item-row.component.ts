@@ -334,6 +334,8 @@ export class WbsItemRowComponent implements OnInit {
       }
       else {
         EditingWbsRow.errorId = (!this.wbs.isNewParentWbs ? this.wbs.wbs.id : 'new');
+        event.stopPropagation();
+        event.preventDefault();
       }
     }
   }
@@ -359,12 +361,6 @@ export class WbsItemRowComponent implements OnInit {
     if (!this.isDisabled) {
       if (EditingWbsRow.errorId === '' || !this.childrenHasError(this.wbs)) {
         this.wbs.isExpanded = !this.wbs.isExpanded;
-
-        // if (this.wbs.isExpanded && !this.isDisabled) {
-        //   setTimeout(() => {
-        //     (this.wbsRowItem.nativeElement as HTMLElement).scrollIntoView();
-        //   }, 0)
-        // }
       }
     }
   }
@@ -514,18 +510,25 @@ export class WbsItemRowComponent implements OnInit {
     if (!this.isDisabled) {
       this.wbs.isRowSelected = true;
 
-      if (this.wbsRowPageX && this.wbsRowPageY && focusNeeded) {
-        setTimeout(() => {
-          let element = (document.elementFromPoint(this.wbsRowPageX, this.wbsRowPageY) as HTMLElement);
+      if (!this.wbs.wbsHasError) {
+        if (this.wbsRowPageX && this.wbsRowPageY && focusNeeded) {
+          setTimeout(() => {
+            let element = (document.elementFromPoint(this.wbsRowPageX, this.wbsRowPageY) as HTMLElement);
 
-          if (element) {
-            element.click();
-            element.focus();
-          }
+            if (element) {
+              element.click();
+              element.focus();
+            }
 
-          this.wbsRowPageX = undefined;
-          this.wbsRowPageY = undefined;
-        }, 0)
+            this.wbsRowPageX = undefined;
+            this.wbsRowPageY = undefined;
+          }, 0)
+        }
+      }
+      else {
+        if ((event.currentTarget as HTMLElement).tabIndex == -1) {
+          this.wbs.setFocusOnErrorElement();
+        }
       }
     }
     else {
@@ -549,7 +552,7 @@ export class WbsItemRowComponent implements OnInit {
       setTimeout(() => {
         this.wbs.codeInput.input.nativeElement.focus();
       }, 0)
-    } 
+    }
     else {
       let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
 
