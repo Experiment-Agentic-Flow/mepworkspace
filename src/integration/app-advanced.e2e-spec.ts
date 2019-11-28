@@ -4,9 +4,8 @@
 
 import { AppPage } from '../support/app.po';
 import { browser, protractor } from 'protractor';
-import { async } from 'q';
 
-fdescribe('Product Selector Advanced', async () => {
+describe('Product Selector Advanced', async () => {
   let page: AppPage;
   let index = 0;
   const defaultTime = 1000;
