@@ -72,8 +72,8 @@
           justify-content: center;
           padding-left: 15px;
           padding-right: 15px;
-          margin-bottom: 6px;
-          margin-top: 6px;
+          margin-bottom: 16px;
+          margin-top: 16px;
           height: 33.39vh;
           min-height: 200px;
           .no-select-text {
@@ -87,8 +87,8 @@
         .wrapper {
           width: 100%;
           margin: 0;
-          margin-bottom: 5px;
-          margin-top: 5px;
+          margin-bottom: 15px;
+          margin-top: 15px;
           padding: 0;
           border: 0;
           background-color: $col_white;
@@ -116,8 +116,15 @@
         }
 
         .properties-div {
-          margin-top: 10px;
+          padding-top: 10px;
+          padding-left: 10px;
+          padding-right: 10px;
           font-size: 12px;
+          .display-flex {
+            display: flex;
+            flex-direction: row;
+          }
+
           .text-overflow {
             overflow: visible;
             text-overflow: ellipsis;
@@ -135,8 +142,8 @@
             display: flex;
           }
 
-          .no-padding-right {
-            padding-right: 0;
+          .no-padding {
+            padding: 0;
           }
 
           .grayColor {
