@@ -115,6 +115,9 @@
     },
     "testing-e2e": {
       "tags": []
+    },
+    "livecount-custom-elements": {
+      "tags": ["custom-elements"]
     }
   }
 }
