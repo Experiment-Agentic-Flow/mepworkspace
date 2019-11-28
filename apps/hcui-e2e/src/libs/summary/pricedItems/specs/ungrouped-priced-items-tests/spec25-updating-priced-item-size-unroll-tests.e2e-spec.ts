@@ -11,7 +11,7 @@ import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { TicksheetPage } from "../../../../ticksheet/pages/ticksheet.page";
 
-describe('Ungrouped Priced Items - Updating priced item quantity from takeoff tests', () => {
+describe('Spec25 - Ungrouped Priced Items - Updating priced item quantity from takeoff tests', () => {
     const estimateName = generateUniqueName('PricedItemsUpdatingItemFromTakeOffTests');
     const pricedItemsPage = new PricedItemsPage();
     const drawingsPage = new DrawingsPage();

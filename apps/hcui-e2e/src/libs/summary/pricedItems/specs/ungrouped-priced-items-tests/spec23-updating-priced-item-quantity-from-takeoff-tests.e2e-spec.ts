@@ -73,7 +73,7 @@ describe('Ungrouped Priced Items - Updating priced item quantity from takeoff te
     })
 
     it('Test02 - ensure that quantity is updated successfully from takeoff', async () => {
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Quantity, 0)).toEqual(['9,999.00']);       
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Quantity, 0)).toEqual(['9,999.00 ']);       
     })
 
     it('Test03 - ensure that other grid cells are updated correctly after quantity is changed from takeoff', async () => {

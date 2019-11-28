@@ -10,7 +10,7 @@ import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
-describe('Grouped Priced Items - Total price summary and project total Tests when items are ungrouped', () => {
+describe('Spec10 - Grouped Priced Items - Total price summary and project total Tests when items are ungrouped', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsTotalPriceSummaryUngroupingTests');

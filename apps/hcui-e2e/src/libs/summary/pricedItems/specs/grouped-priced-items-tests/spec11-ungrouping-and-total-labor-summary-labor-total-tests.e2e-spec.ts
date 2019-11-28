@@ -9,7 +9,7 @@ import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
-describe('Grouped Priced Items - Total labor summary and labor total Tests when items are ungrouped', () => {
+describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Tests when items are ungrouped', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsTotalLaborUngroupingTests');

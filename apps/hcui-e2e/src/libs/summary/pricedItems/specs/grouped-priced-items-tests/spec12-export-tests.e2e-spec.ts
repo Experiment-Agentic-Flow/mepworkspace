@@ -11,7 +11,7 @@ import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retr
 
 const Excel = require('exceljs');
 
-describe('Grouped Priced Items - Export Tests', () => {
+describe('Spec12 - Grouped Priced Items - Export Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsExportTests');
     const groupingDropDownList = new GroupingDropDownList();
     let workbook = new Excel.Workbook();

@@ -8,7 +8,7 @@ import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { calculateProjectTotal } from "../../utils/calculations-helper.util";
 
-describe('Ungrouped Priced Items - Material total Tests', () => {
+describe('Spec29 - Ungrouped Priced Items - Material total Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const estimateName = generateUniqueName('pricedItemsMaterialTotalTests');
     const takeoffPage = new TakeoffPage();

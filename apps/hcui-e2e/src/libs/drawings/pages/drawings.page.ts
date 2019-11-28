@@ -115,7 +115,7 @@ export class DrawingsPage {
 
     async clickBackToEstimatesLink(estimateName:string, waitForLoad = true): Promise<void> {
         const secondaryNavigationPage = new SecondaryNavigationPage();
-        await secondaryNavigationPage.clickEstimateLink(waitForLoad, estimateName);
+        await secondaryNavigationPage.clickEstimateLink(estimateName);
     }
 
     async clickDrawingName(rowNumber): Promise<void> {

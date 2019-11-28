@@ -6,7 +6,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { browser } from "protractor";
 import { PricingUpdatePage } from "../../pages/pricing-update.page";
 
-describe('Ungrouped Priced Items - pricing update tests', () => {
+describe('Spec30 - Ungrouped Priced Items - pricing update tests', () => {
     const pricingUpdatePage = new PricingUpdatePage();
     const estimateName = generateUniqueName('PricedItemsPricingUpdateTests');
     const takeoffPage = new TakeoffPage();

@@ -17,7 +17,7 @@ import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../comm
 import { addTakeoffItem } from "../../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { TicksheetPage } from "../../../../ticksheet/pages/ticksheet.page";
 
-describe('Ungrouped Priced Items - Deleting items from takeoff and summary page - Unrolling test', () => {
+describe('Spec26 - Ungrouped Priced Items - Deleting items from takeoff and summary page - Unrolling test', () => {
     const estimateName = generateUniqueName('PricedItemsDeletingItemsFromTakeOffUnrollingTest');
     const pricedItemsPage = new PricedItemsPage();
     const drawingsPage = new DrawingsPage();
