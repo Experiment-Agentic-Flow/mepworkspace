@@ -269,11 +269,6 @@ describe('Product Selector Advanced', async () => {
     }
   });
 
-  it('Test if image tab shows up in the detail area', async () => {
-    expect(await page.getImageTab()).toBe('Image');
-  });
-
-
   it('Test if Type from available area matches the one from the detail area', async () => {
     await page.getElementFromGridContainer().get(0).click();
     expect(await page.getPropertiesFromGridContainer().get(2).getText()). // Type
