@@ -4,12 +4,14 @@
 
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { switchMap, map, withLatestFrom } from 'rxjs/operators';
+import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
+import { of } from 'rxjs/internal/observable/of';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class PSEffects {
@@ -35,7 +37,13 @@ export class PSEffects {
             })
           )
         )
-      )
+      ),
+      catchError(error => {
+        if (!(error instanceof HttpErrorResponse)) {
+          error = { message: error.message, stack: error.stack };
+        }
+        return of(actions.displayError({ newError: error }));
+      })
     )
   );
 
@@ -63,7 +71,13 @@ export class PSEffects {
               })
             )
           )
-      )
+      ),
+      catchError(error => {
+        if (!(error instanceof HttpErrorResponse)) {
+          error = { message: error.message, stack: error.stack };
+        }
+        return of(actions.displayError({ newError: error }));
+      })
     )
   );
 
@@ -93,7 +107,13 @@ export class PSEffects {
               })
             )
           )
-      )
+      ),
+      catchError(error => {
+        if (!(error instanceof HttpErrorResponse)) {
+          error = { message: error.message, stack: error.stack };
+        }
+        return of(actions.displayError({ newError: error }));
+      })
     )
   );
 
@@ -112,7 +132,13 @@ export class PSEffects {
             })
           )
         )
-      )
+      ),
+      catchError(error => {
+        if (!(error instanceof HttpErrorResponse)) {
+          error = { message: error.message, stack: error.stack };
+        }
+        return of(actions.displayError({ newError: error }));
+      })
     )
   );
 
@@ -130,25 +156,6 @@ export class PSEffects {
       map(() => {
         return actions.selectProduct({
           selectedProduct: null
-        });
-      })
-    )
-  );
-
-  /**
-   * Delete error  effect
-   */
-  deleteError$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(),
-      // actions.loadManufacturersSuccess,
-      // actions.loadDiametersSuccess,
-      // actions.loadProductsSuccess,
-      // actions.loadSuggestionsSuccess
-      withLatestFrom(this.store$.select(store => store.Errors)),
-      map(([action, store]) => {
-        return actions.loadFail({
-          newError: undefined
         });
       })
     )
