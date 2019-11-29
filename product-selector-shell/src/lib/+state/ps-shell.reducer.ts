@@ -313,6 +313,11 @@ export const getSelectedProduct = createSelector(
 // -------------------------------ERROR--------------------------------------------
 
 /**
+ * error state feature selector
+ */
+export const getErrorState = createFeatureSelector<ErrorState>('Error');
+
+/**
  * error state interface
  */
 export interface ErrorState {
@@ -327,17 +332,35 @@ export const initialErrorState: ErrorState = {
 };
 
 /**
- * error state selector
+ * error reducer
  */
-export const getFiltersError = createSelector(
-  getFiltersState,
-  (state: FiltersState) => state.error
+const errorsReducer = createReducer(
+  initialErrorState,
+  on(
+    PSActions.displayError,
+    (state, { newError }): ErrorState => ({
+      ...state,
+      error: newError
+    })
+  )
 );
 
 /**
- * products error selector
+ * Reduces errors
+ * @param state state
+ * @param action action
  */
-export const getProductsError = createSelector(
-  getProductsState,
-  (state: ProductsState) => state.error
+export function reducerErrors(
+  state: ErrorState | undefined,
+  action: Action
+): ErrorState {
+  return errorsReducer(state, action);
+}
+
+/**
+ * error selector
+ */
+export const getError = createSelector(
+  getErrorState,
+  (state: ErrorState) => state.error
 );

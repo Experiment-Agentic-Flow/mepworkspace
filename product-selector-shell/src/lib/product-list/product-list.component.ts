@@ -17,6 +17,7 @@ import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { ProductListHelper } from './product-list-helper';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-product-list',
@@ -141,6 +142,12 @@ export class ProductListComponent implements OnInit {
               })
             );
             return entities;
+          })
+          .catch(error => {
+            if (!(error instanceof HttpErrorResponse)) {
+              error = { message: error.message, stack: error.stack };
+            }
+            store.dispatch(fromPSShellAction.displayError({ newError: error }));
           });
       }
     });
