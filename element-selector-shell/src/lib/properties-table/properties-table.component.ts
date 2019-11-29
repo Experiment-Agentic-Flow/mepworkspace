@@ -16,6 +16,7 @@ import {
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { noResults } from '@contentselectorworkspacenew/es/util';
 
 @Component({
   selector: 'app-properties-table',
@@ -590,10 +591,15 @@ export class PropertiesTableComponent implements OnInit {
    */
   noResultsDisplayed(index: number): boolean {
     const searchResult = this.getListComponent(index);
+    let noResultsMessage: string;
+    this.translate.selectTranslate(util.noResults).subscribe((translatedText) => {
+      noResultsMessage = translatedText;
+    })
+
     return !!(
       searchResult &&
       searchResult.items.length === 0 &&
-      searchResult.noDataText === this.translate.translate(util.noResults)
+      searchResult.noDataText === noResultsMessage
     );
   }
 

@@ -9,7 +9,7 @@ import {
   DxTooltipModule,
   DxTextBoxModule
 } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
@@ -48,7 +48,7 @@ describe('ElementSelectorShellComponent', () => {
         TreeViewComponent
       ],
       imports: [
-        TranslocoModule,
+        TranslocoTestingModule,
         SharedButtonsModule,
         DxSelectBoxModule,
         DxTreeViewModule,

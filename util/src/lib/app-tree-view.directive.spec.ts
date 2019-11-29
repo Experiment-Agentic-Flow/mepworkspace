@@ -12,7 +12,7 @@ import {
   DxTextBoxModule
 } from 'devextreme-angular';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { UtilsService } from '..';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
@@ -54,7 +54,7 @@ describe('TreeViewDirective', () => {
         HttpClientTestingModule,
         DxTooltipModule,
         DxTextBoxModule,
-        TranslocoModule
+        TranslocoTestingModule
       ],
       providers: [
         {

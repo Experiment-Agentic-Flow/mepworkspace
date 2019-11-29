@@ -7,7 +7,7 @@ import { PropertiesTableComponent } from './properties-table.component';
 import { of } from 'rxjs';
 import * as fromESActions from '../+state/es-shell.actions';
 import { Store } from '@ngrx/store';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import {
   DxListModule,
   DxTextBoxModule,
@@ -49,7 +49,7 @@ describe('PropertiesTableComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        TranslocoModule,
+        TranslocoTestingModule,
         DxListModule,
         DxTextBoxModule,
         DxTooltipModule,
@@ -367,8 +367,8 @@ describe('PropertiesTableComponent', () => {
         listComponent
       );
       spyOn(component, 'noResultsDisplayed').and.callThrough();
-      spyOn((component as any).translate, 'instant').and.returnValue(
-        'No results'
+      spyOn((component as any).translate, 'selectTranslate').and.returnValue(
+        of('No results')
       );
 
       const result = component.noResultsDisplayed(0);
