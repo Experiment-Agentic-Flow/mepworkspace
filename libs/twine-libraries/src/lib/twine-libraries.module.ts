@@ -12,9 +12,9 @@ import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/Chip
 import { CostLibrariesComponent } from './components/costlibraries/costlibraries.component';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { CostLibrarySettingsComponent } from './components/costlibraries/cost-library-settings/cost-library-settings.component';
-import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
-import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
-import { CosttypesettingsComponent } from './components/costtypesettings/costtypesettings.component';
+import { CostTypeRowComponent } from './components/cost-types/cost-type-row/cost-type-row.component';
+import { CostTypeTableComponent } from './containers/cost-type/cost-type.component';
+import { CostTypeSettingsComponent } from './components/cost-types/cost-type-settings/cost-type-settings.component';
 import { CreateComponent } from './components/costlibraries/create/create.component';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
@@ -47,7 +47,7 @@ export const librariesRoutes: Route[] = [
   { path: 'cost', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService] },
-  { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService] },
+  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [AuthguardService] },
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [AuthguardService] },
   { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService] },
   { path: 'wbsType', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -72,9 +72,9 @@ export const librariesRoutes: Route[] = [
     CostLibrariesComponent,
     CostLibraryComponent,
     CostLibrarySettingsComponent,
-    CosttypeRowComponent,
-    CosttypeTableComponent,
-    CosttypesettingsComponent,
+    CostTypeRowComponent,
+    CostTypeTableComponent,
+    CostTypeSettingsComponent,
     CreateComponent,
     ItemFormCostRowComponent,
     ItemFormGrandRowComponent,
