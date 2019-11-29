@@ -7,8 +7,7 @@ import { browser } from 'protractor';
 
 describe('Product Selector Advanced', async () => {
   let page: AppPage;
-  let index = 0;
-  const defaultTime = 1000;
+
   const color = 'color';
   const unknown = 'Unknown';
   const type = 'Type';
@@ -21,19 +20,45 @@ describe('Product Selector Advanced', async () => {
   const whiteColor = 'rgba(0, 0, 0, 0)';
   const backgroundColor = 'background-color';
   const noSelectText = 'Select a valve to preview';
-  const valveProperties = [
-    'Category', 'Manufacturer', 'Specification', 'Type', 'Diameter', 'Port-to-port length', 'Connection type', 'Control type', 'Article number',
-    'GTIN', 'ETIM', 'Pressure stage', 'Temperature range', 'Maximum differential pressure at 20℃'
-  ];
-  const pumpProperties = [
-    'Category', 'Manufacturer', 'Specification', 'Type', 'Incoming diameter', 'Outgoing diameter', 'Port-to-port length', 'Connection type',
-    'Article number', 'GTIN', 'ETIM', 'Pressure stage', 'Nominal volume flow rate', 'Discharge head at nominal flow rate', 'Temperature range',
-    'Maximum differential pressure at 20℃', 'Motor power'
-  ];
   const pumpUrl = 'http://localhost:4200/?category=pump';
-
   const sleepTime = 500;
   const ariaChecked = 'aria-checked';
+
+  const valveProperties = [
+    'Category',
+    'Manufacturer',
+    'Specification',
+    'Type',
+    'Diameter',
+    'Port-to-port length',
+    'Connection type',
+    'Control type',
+    'Article number',
+    'GTIN',
+    'ETIM',
+    'Pressure stage',
+    'Temperature range',
+    'Maximum differential pressure at 20℃'
+  ];
+  const pumpProperties = [
+    'Category',
+    'Manufacturer',
+    'Specification',
+    'Type',
+    'Incoming diameter',
+    'Outgoing diameter',
+    'Port-to-port length',
+    'Connection type',
+    'Article number',
+    'GTIN',
+    'ETIM',
+    'Pressure stage',
+    'Nominal volume flow rate',
+    'Discharge head at nominal flow rate',
+    'Temperature range',
+    'Maximum differential pressure at 20℃',
+    'Motor power'
+  ];
 
   beforeAll(async () => {
     page = new AppPage();
@@ -47,139 +72,293 @@ describe('Product Selector Advanced', async () => {
 
   // FILTERS
   it('Test should check if Categories switch is working', async () => {
-    await page.getTexteditorInputs().get(1).click();
+    await page
+      .getTexteditorInputs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
     const firstItemText = await page.getSelectBoxSelectedValueCategories();
     await browser.driver.sleep(sleepTime);
-    await page.getTexteditorInputs().get(1).click();
+    await page
+      .getTexteditorInputs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(1).click();
+    await page
+      .getItems()
+      .get(1)
+      .click();
     const secondItemText = await page.getSelectBoxSelectedValueCategories();
     expect(firstItemText).not.toEqual(secondItemText);
   });
 
   it('Test should check if Categories contains empty items', async () => {
-    await page.getTexteditorInputs().get(1).click();
+    await page
+      .getTexteditorInputs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    index = await page.getItems().count();
+    const index = await page.getItems().count();
     for (let i = 0; i < index; i++) {
-      expect(await page.getItems().get(i).getText()).not.toEqual(page.stringEmpty);
+      expect(
+        await page
+          .getItems()
+          .get(i)
+          .getText()
+      ).not.toEqual(page.stringEmpty);
     }
   });
 
-
   it('Test should check if Manufacturers checkbox has aria checked after click on it', async () => {
-    await page.getSelectBoxs().get(1).click();
+    await page
+      .getSelectBoxs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
     await browser.driver.sleep(sleepTime);
-    expect(await page.getManufacturersCheckboxs().get(0).getAttribute(ariaChecked)).toEqual('true');
+    expect(
+      await page
+        .getManufacturersCheckboxs()
+        .get(0)
+        .getAttribute(ariaChecked)
+    ).toEqual('true');
   });
 
   it('Test should check if Manufacturers checkbox has not aria checked after click on it', async () => {
-    await page.getSelectBoxs().get(1).click();
+    await page
+      .getSelectBoxs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
     await browser.driver.sleep(sleepTime);
-    expect(await page.getManufacturersCheckboxs().get(0).getAttribute(ariaChecked)).toEqual('false');
+    expect(
+      await page
+        .getManufacturersCheckboxs()
+        .get(0)
+        .getAttribute(ariaChecked)
+    ).toEqual('false');
   });
 
   it('Test should check that manufacturer is added in the input', async () => {
-    await page.getSelectBoxs().get(1).click();
+    await page
+      .getSelectBoxs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
     await browser.driver.sleep(sleepTime);
     expect(await page.getManufacturersSelectBoxOptions().count()).toEqual(1);
   });
 
   it('Test should check that manufacturer is removed from the input', async () => {
-    await page.getSelectBoxs().get(1).click();
+    await page
+      .getSelectBoxs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
     await browser.driver.sleep(sleepTime);
     expect(await page.getManufacturersSelectBoxOptions().count()).toEqual(0);
   });
 
   it('Test should check Manufacturers remove button per item appears', async () => {
-    await page.getSelectBoxs().get(1).click();
+    await page
+      .getSelectBoxs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
     await browser.driver.sleep(sleepTime);
-    expect(await page.getDxTagRemoveButoon().get(0).isDisplayed()).toBe(true);
+    expect(
+      await page
+        .getDxTagRemoveButoon()
+        .get(0)
+        .isDisplayed()
+    ).toBe(true);
   });
 
   it('Test should check Manufacturers remove button for item works', async () => {
-    await page.getSelectBoxs().get(1).click();
+    await page
+      .getSelectBoxs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
     await browser.driver.sleep(sleepTime);
-    page.getDxTagRemoveButoon().get(0).click();
+    page
+      .getDxTagRemoveButoon()
+      .get(0)
+      .click();
     await browser.driver.sleep(sleepTime);
     expect(await page.getManufacturersSelectBoxOptions().count()).toEqual(0);
   });
 
   it('Test should check Manufacturers multiple selection', async () => {
-    await page.getSelectBoxs().get(1).click();
+    await page
+      .getSelectBoxs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
-    await page.getItems().get(1).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
+    await page
+      .getItems()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
     expect(await page.getSelectedItems().count()).toEqual(2);
   });
 
   it('Test should check Manufacturer focus on item', async () => {
-    await page.getSelectBoxs().get(1).click();
+    await page
+      .getSelectBoxs()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
-    await page.getItems().get(1).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
+    await page
+      .getItems()
+      .get(1)
+      .click();
     await browser.driver.sleep(sleepTime);
 
-    expect(await page.getItems().get(0).getAttribute('class')).not.toContain('dx-state-focused');
+    expect(
+      await page
+        .getItems()
+        .get(0)
+        .getAttribute('class')
+    ).not.toContain('dx-state-focused');
     await browser.driver.sleep(sleepTime);
-    expect(await page.getItems().get(1).getAttribute('class')).toContain('dx-state-focused');
-
+    expect(
+      await page
+        .getItems()
+        .get(1)
+        .getAttribute('class')
+    ).toContain('dx-state-focused');
   });
 
   it('Test should check if Diameters filter has 3 headers', async () => {
-    await page.getSelectBoxs().get(2).click();
+    await page
+      .getSelectBoxs()
+      .get(2)
+      .click();
     await browser.driver.sleep(sleepTime);
     expect(await page.getDiameterHeaders().count()).toBe(3);
   });
 
   it('Test should check if Diameters filter first header is Milimeter', async () => {
-    await page.getSelectBoxs().get(2).click();
+    await page
+      .getSelectBoxs()
+      .get(2)
+      .click();
     await browser.driver.sleep(sleepTime);
-    expect(await page.getDiameterHeaders().get(0).getText()).toEqual('Milimeter');
+    expect(
+      await page
+        .getDiameterHeaders()
+        .get(0)
+        .getText()
+    ).toEqual('Milimeter');
   });
 
   it('Test should check if Diameters filter second header is Inch', async () => {
-    await page.getSelectBoxs().get(2).click();
+    await page
+      .getSelectBoxs()
+      .get(2)
+      .click();
     await browser.driver.sleep(sleepTime);
-    expect(await page.getDiameterHeaders().get(1).getText()).toEqual('Inch');
+    expect(
+      await page
+        .getDiameterHeaders()
+        .get(1)
+        .getText()
+    ).toEqual('Inch');
   });
 
   it('Test should check if Diameters filter third header is DN', async () => {
-    await page.getSelectBoxs().get(1).click();
-    await page.getItems().get(2).click();
-    await page.getSelectBoxs().get(1).click();
-    await page.getSelectBoxs().get(2).click();
+    await page
+      .getSelectBoxs()
+      .get(1)
+      .click();
+    await page
+      .getItems()
+      .get(2)
+      .click();
+    await page
+      .getSelectBoxs()
+      .get(1)
+      .click();
+    await page
+      .getSelectBoxs()
+      .get(2)
+      .click();
 
-    expect(await page.getDiameterHeaders().get(2).getText()).toEqual('DN');
+    expect(
+      await page
+        .getDiameterHeaders()
+        .get(2)
+        .getText()
+    ).toEqual('DN');
   });
 
   it('Test should check Diameters switch', async () => {
-    await page.getTexteditorInputs().get(3).click();
+    await page
+      .getTexteditorInputs()
+      .get(3)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(0).click();
+    await page
+      .getItems()
+      .get(0)
+      .click();
     const firstItemText = await page.getSelectBoxSelectedValueDiameters();
-    await page.getTexteditorInputs().get(3).click();
+    await page
+      .getTexteditorInputs()
+      .get(3)
+      .click();
     await browser.driver.sleep(sleepTime);
-    await page.getItems().get(1).click();
+    await page
+      .getItems()
+      .get(1)
+      .click();
     const secondItemText = await page.getSelectBoxSelectedValueDiameters();
     expect(firstItemText).not.toEqual(secondItemText);
   });
@@ -187,42 +366,62 @@ describe('Product Selector Advanced', async () => {
   // AVAILABLE AREA
 
   it('Test if Type label appears in the available area', async () => {
-    expect(await page.getPropertiesFromGridContainer().get(1).getText()).toBe(type);
+    expect(
+      await page
+        .getPropertiesFromGridContainer()
+        .get(1)
+        .getText()
+    ).toBe(type);
   });
 
   it('Test if Manufacturer label appears in the available area', async () => {
-    expect(await page.getPropertiesFromGridContainer().get(3).getText()).toBe(manufacturer);
+    expect(
+      await page
+        .getPropertiesFromGridContainer()
+        .get(3)
+        .getText()
+    ).toBe(manufacturer);
   });
 
   it('Test if Specification label appears in the available area', async () => {
-    expect(await page.getPropertiesFromGridContainer().get(5).getText()).toBe(specification);
+    expect(
+      await page
+        .getPropertiesFromGridContainer()
+        .get(5)
+        .getText()
+    ).toBe(specification);
   });
 
   it('Test if Article number label appears in the available area', async () => {
-    expect(await page.getPropertiesFromGridContainer().get(7).getText()).toBe(articleNumber);
+    expect(
+      await page
+        .getPropertiesFromGridContainer()
+        .get(7)
+        .getText()
+    ).toBe(articleNumber);
   });
 
   it('Test if it turns light blue when mouse is over', async () => {
     const gridElement = page.getElementFromGridContainer().get(0);
-    await browser.driver.sleep(defaultTime);
-    browser.actions().mouseMove(gridElement).perform();
-    await browser.driver.sleep(defaultTime);
+    browser
+      .actions()
+      .mouseMove(gridElement)
+      .perform();
+    await browser.driver.sleep(sleepTime);
     expect(await gridElement.getCssValue(backgroundColor)).toBe(hoverColor);
   });
 
   it('Test if it turns dark blue after we click on the element', async () => {
     const gridElement = page.getElementFromGridContainer().get(0);
-    await browser.driver.sleep(defaultTime);
     await gridElement.click();
-    await browser.driver.sleep(defaultTime);
+    await browser.driver.sleep(sleepTime);
     expect(await gridElement.getCssValue(backgroundColor)).toEqual(clickColor);
   });
 
-  it('Test if it turns light blue when double clicked', async () => {
+  it('Test if it turns light blue when deselect an element', async () => {
     const gridElement = page.getElementFromGridContainer().get(0);
-    await browser.driver.sleep(defaultTime);
     await gridElement.click();
-    await browser.driver.sleep(defaultTime);
+    await browser.driver.sleep(sleepTime);
     await gridElement.click();
     expect(await gridElement.getCssValue(backgroundColor)).toEqual(hoverColor);
   });
@@ -238,14 +437,13 @@ describe('Product Selector Advanced', async () => {
   // DETAILS AREA
 
   it('Test if nothing shows in detail part when no valve is selected', async () => {
-    await browser.driver.sleep(defaultTime);
     expect(await page.getNoSelectText()).toBe(noSelectText);
   });
 
   it('Test if deselect an element Select valve to preview message will apper in detail area', async () => {
     const gridElement = page.getElementFromGridContainer().get(0);
     await gridElement.click();
-    await browser.driver.sleep(defaultTime);
+    await browser.driver.sleep(sleepTime);
     await gridElement.click();
     expect(await page.getNoSelectionText()).toBe(noSelectText);
   });
@@ -253,60 +451,133 @@ describe('Product Selector Advanced', async () => {
   it('Test if the correct properties show on the detail part after clicking on a valve', async () => {
     const gridElement = page.getElementFromGridContainer().get(0);
     gridElement.click();
-    index = await page.getLabelsFromDetailArea().count();
+    const index = await page.getLabelsFromDetailArea().count();
     for (let i = 0; i < index; i++) {
-      expect(await page.getLabelsFromDetailArea().get(i).getText()).toBe(valveProperties[i]);
+      expect(
+        await page
+          .getLabelsFromDetailArea()
+          .get(i)
+          .getText()
+      ).toBe(valveProperties[i]);
     }
   });
 
   it('Test if correct properties show on detail part after clicking on a pump', async () => {
-    await browser.driver.sleep(defaultTime);
     await browser.get(pumpUrl);
-    await page.getElementFromGridContainer().get(0).click();
-    index = await page.getLabelsFromDetailArea().count();
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    const index = await page.getLabelsFromDetailArea().count();
     for (let i = 0; i < index; i++) {
-      expect(await page.getLabelsFromDetailArea().get(i).getText()).toBe(pumpProperties[i]);
+      expect(
+        await page
+          .getLabelsFromDetailArea()
+          .get(i)
+          .getText()
+      ).toBe(pumpProperties[i]);
     }
   });
 
   it('Test if Type from available area matches the one from the detail area', async () => {
-    await page.getElementFromGridContainer().get(0).click();
-    expect(await page.getPropertiesFromGridContainer().get(2).getText()). // Type
-    toEqual(await page.getPropertyValuesFromDetailArea().get(3).getText());
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+
+    // Type
+    expect(
+      await page
+        .getPropertiesFromGridContainer()
+        .get(2)
+        .getText()
+    ).toEqual(
+      await page
+        .getPropertyValuesFromDetailArea()
+        .get(3)
+        .getText()
+    );
   });
 
   it('Test if Manufacturer from available area matches the one from the detail area', async () => {
-    await page.getElementFromGridContainer().get(0).click();
-    expect(await page.getPropertiesFromGridContainer().get(4).getText()) // Manufacturer
-    .toEqual(await page.getPropertyValuesFromDetailArea().get(1).getText());
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+
+    // Manufacturer
+    expect(
+      await page
+        .getPropertiesFromGridContainer()
+        .get(4)
+        .getText()
+    ).toEqual(
+      await page
+        .getPropertyValuesFromDetailArea()
+        .get(1)
+        .getText()
+    );
   });
 
   it('Test if Specification from available area matches the one from the detail area', async () => {
-    await page.getElementFromGridContainer().get(0).click();
-    expect(await page.getPropertiesFromGridContainer().get(6).getText()) // Specification
-    .toEqual(await page.getPropertyValuesFromDetailArea().get(2).getText());
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+
+    // Specification
+    expect(
+      await page
+        .getPropertiesFromGridContainer()
+        .get(6)
+        .getText()
+    ).toEqual(
+      await page
+        .getPropertyValuesFromDetailArea()
+        .get(2)
+        .getText()
+    );
   });
 
   it('Test if Article number from available area matches the one from the detail area', async () => {
-    await page.getElementFromGridContainer().get(0).click();
-    expect(await page.getPropertiesFromGridContainer().get(8).getText()) // Article number
-    .toEqual(await page.getPropertyValuesFromDetailArea().get(8).getText());
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+
+    // Article number
+    expect(
+      await page
+        .getPropertiesFromGridContainer()
+        .get(8)
+        .getText()
+    ).toEqual(
+      await page
+        .getPropertyValuesFromDetailArea()
+        .get(8)
+        .getText()
+    );
   });
 
   it('Test of image shows up in the detail area', async () => {
-    await page.getElementFromGridContainer().get(2).click();
+    await page
+      .getElementFromGridContainer()
+      .get(2)
+      .click();
     expect(await page.getImageFromDetailArea()).toBeTruthy();
   });
 
   it('Test if Unknown from detail area is light gray', async () => {
-    await page.getElementFromGridContainer().get(1).click();
-    index = await page.getPropertyValuesFromDetailArea().count();
+    await page
+      .getElementFromGridContainer()
+      .get(1)
+      .click();
+    const index = await page.getPropertyValuesFromDetailArea().count();
     const valueArray = await page.getPropertyValuesFromDetailArea();
     for (let i = 0; i < index; i++) {
-      if (await valueArray[i].getText() === unknown) {
+      if ((await valueArray[i].getText()) === unknown) {
         expect(await valueArray[i].getCssValue(color)).toBe(unknownLabelColor);
       }
     }
   });
-
 });

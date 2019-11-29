@@ -37,7 +37,12 @@ describe('Product Selector', () => {
   });
 
   it('Test should check if search icon is displayed for "Search valves"', async () => {
-    expect(await page.getSearchIcons().get(0).isDisplayed()).toBe(true);
+    expect(
+      await page
+        .getSearchIcons()
+        .get(0)
+        .isDisplayed()
+    ).toBe(true);
   });
 
   it('Test should check if "Search valves" label is displayed', async () => {
@@ -65,19 +70,39 @@ describe('Product Selector', () => {
   });
 
   it('Test should check if "Search valves" input is displayed', async () => {
-    expect(await page.getTexteditorInputs().get(0).isDisplayed()).toBe(true);
+    expect(
+      await page
+        .getTexteditorInputs()
+        .get(0)
+        .isDisplayed()
+    ).toBe(true);
   });
 
   it('Test should check if "Category" dropdown is displayed', async () => {
-    expect(await page.getDropDowns().get(0).isDisplayed()).toBe(true);
+    expect(
+      await page
+        .getDropDowns()
+        .get(0)
+        .isDisplayed()
+    ).toBe(true);
   });
 
   it('Test should check if "Manufacturers" dropdown is displayed', async () => {
-    expect(await page.getDropDowns().get(1).isDisplayed()).toBe(true);
+    expect(
+      await page
+        .getDropDowns()
+        .get(1)
+        .isDisplayed()
+    ).toBe(true);
   });
 
   it('Test should check if "Diameter" dropdown is displayed', async () => {
-    expect(await page.getDropDowns().get(2).isDisplayed()).toBe(true);
+    expect(
+      await page
+        .getDropDowns()
+        .get(2)
+        .isDisplayed()
+    ).toBe(true);
   });
 
   it('Test should check if "Available valves" grid is displayed', async () => {
@@ -137,7 +162,9 @@ describe('Product Selector', () => {
   });
 
   it('Test should check if translate for Cancel is correct', async () => {
-    expect(await page.getCancelButton().getAttribute(ariaLabel)).toEqual('Cancel');
+    expect(await page.getCancelButton().getAttribute(ariaLabel)).toEqual(
+      'Cancel'
+    );
   });
 
   it('Test should check if tab title is displayed', async () => {
@@ -159,7 +186,12 @@ describe('Product Selector', () => {
   it('Test should check if dropdowneditor icon appears', async () => {
     index = await page.getDropdowneditorIcons().count();
     for (let i = 0; i < index; i++) {
-      expect(await page.getDropdowneditorIcons().get(i).isDisplayed()).toEqual(true);
+      expect(
+        await page
+          .getDropdowneditorIcons()
+          .get(i)
+          .isDisplayed()
+      ).toEqual(true);
     }
   });
 
@@ -170,39 +202,78 @@ describe('Product Selector', () => {
   it('Test should check if reset icon appears when type', async () => {
     index = await page.getResetButtons().count();
     for (let i = 0; i < index; i++) {
-      await page.getTexteditorInputs().get(i).sendKeys(wrongString);
-      expect(await page.getResetButtons().get(i).isDisplayed()).toBe(true);
+      await page
+        .getTexteditorInputs()
+        .get(i)
+        .sendKeys(wrongString);
+      expect(
+        await page
+          .getResetButtons()
+          .get(i)
+          .isDisplayed()
+      ).toBe(true);
     }
   });
 
   it('Test should check if reset button works', async () => {
     index = await page.getResetButtons().count();
     for (let i = 0; i < index; i++) {
-      await page.getTexteditorInputs().get(i).sendKeys(wrongString);
+      await page
+        .getTexteditorInputs()
+        .get(i)
+        .sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
-      await page.getResetButtons().get(i).click();
+      await page
+        .getResetButtons()
+        .get(i)
+        .click();
       await browser.driver.sleep(sleepTime);
-      expect(await page.getTexteditorInputs().get(i).getText()).toEqual(page.stringEmpty);
-      await page.getTexteditorInputs().get(i).click();
+      expect(
+        await page
+          .getTexteditorInputs()
+          .get(i)
+          .getText()
+      ).toEqual(page.stringEmpty);
+      await page
+        .getTexteditorInputs()
+        .get(i)
+        .click();
     }
   });
 
   it('Test should check if reset icon disappears after click on it', async () => {
     index = await page.getResetButtons().count();
     for (let i = 0; i < index; i++) {
-      await page.getTexteditorInputs().get(i).sendKeys(wrongString);
+      await page
+        .getTexteditorInputs()
+        .get(i)
+        .sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
-      await page.getResetButtons().get(i).click();
+      await page
+        .getResetButtons()
+        .get(i)
+        .click();
       await browser.driver.sleep(sleepTime);
-      expect(await page.getResetButtons().get(i).isDisplayed()).toBe(false);
-      await page.getTexteditorInputs().get(i).click();
+      expect(
+        await page
+          .getResetButtons()
+          .get(i)
+          .isDisplayed()
+      ).toBe(false);
+      await page
+        .getTexteditorInputs()
+        .get(i)
+        .click();
     }
   });
 
   it('Test should check if placeholder is "No valves found" if try to search non-existent item', async () => {
     index = await page.getTexteditorInputs().count();
     await browser.driver.sleep(sleepTime);
-    await page.getTexteditorInputs().get(0).sendKeys(wrongString);
+    await page
+      .getTexteditorInputs()
+      .get(0)
+      .sendKeys(wrongString);
     await browser.driver.sleep(sleepTime);
     expect(await page.getDatagridNodata().getText()).toEqual(noValvesFound);
   });
@@ -213,7 +284,12 @@ describe('Product Selector', () => {
       await page.getSelectBoxInput(i).click();
       await page.getSelectBoxInput(i).sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
-      expect(await page.getEmptyMessages().get(i).isDisplayed()).toBe(true);
+      expect(
+        await page
+          .getEmptyMessages()
+          .get(i)
+          .isDisplayed()
+      ).toBe(true);
     }
   });
 
@@ -223,19 +299,32 @@ describe('Product Selector', () => {
       await page.getSelectBoxInput(i).click();
       await page.getSelectBoxInput(i).sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
-      expect(await page.getSelectBoxs().get(i).getAttribute(classAttribute)).toContain(borderRedClass);
+      expect(
+        await page
+          .getSelectBoxs()
+          .get(i)
+          .getAttribute(classAttribute)
+      ).toContain(borderRedClass);
     }
   });
 
   it('Test should check if tab working', async () => {
     index = await page.getTexteditorInputs().count();
     await browser.driver.sleep(sleepTime);
-    await page.getTexteditorInputs().get(0).click();
+    await page
+      .getTexteditorInputs()
+      .get(0)
+      .click();
     await browser.driver.sleep(sleepTime);
     for (let i = 1; i < index; i++) {
       await page.sendKeyEvent(protractor.Key.TAB);
       await browser.driver.sleep(sleepTime);
-      expect(await page.getTexteditorInputs().get(i).getAttribute(ariaExpanded)).toEqual('true');
+      expect(
+        await page
+          .getTexteditorInputs()
+          .get(i)
+          .getAttribute(ariaExpanded)
+      ).toEqual('true');
     }
   });
 });
