@@ -180,7 +180,7 @@
       "burden": "Burden",
       "fringe": "Fringe",
       "description": "Description",
-      "averageRate":"Average rate per man hour",
+      "averageRate": "Average rate per man hour",
       "totalHours": "Total Hours",
       "totalLaborCost": "Total Labor Cost",
       "burdenMessage": "Burden must be a number between 0.000 and 100.000",
@@ -198,7 +198,7 @@
       "projectTotal": "Project Total"
     }
   },
-  "ticksheet":{
+  "ticksheet": {
     "projectDrawings": "Project drawings",
     "noDrawing": "No drawing",
     "startTakeoff": "Start Takeoff",
@@ -210,20 +210,20 @@
     "select": "Select...",
     "search": "Search",
     "grid": {
-     "picklist":"Picklist",
-     "itemDescription": "Item Description",
-     "size": "Size",
-     "quantity": "Quantity",
-     "price": "Price",
-     "labor": "Labor",
-     "totalPrice": "Total Price",
-     "totalLabor": "Total Labor"
-   },
-   "footer": {
-     "takeoffLabor": "Takeoff Labor",
-     "takeoffMaterial": "Takeoff Material",
-     "nextSummary": "Next: Summary",
-     "hrs": "hrs"
-   }
+      "picklist": "Picklist",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "labor": "Labor",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labor"
+    },
+    "footer": {
+      "takeoffLabor": "Takeoff Labor",
+      "takeoffMaterial": "Takeoff Material",
+      "nextSummary": "Next: Summary",
+      "hrs": "hrs"
+    }
   }
 }
