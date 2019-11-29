@@ -4,12 +4,15 @@
 
 import { PropertyPipe } from './product-property.pipe';
 import { using } from 'jasmine-test-cases';
+import { TranslocoService } from '@ngneat/transloco';
+import { TestBed } from '@angular/core/testing';
 
 describe('PropertyPipe', () => {
   let pipe: PropertyPipe;
-
+  let translateService: TranslocoService;
   beforeEach(() => {
-    pipe = new PropertyPipe();
+    translateService = TestBed.get(TranslocoService);
+    pipe = new PropertyPipe(translateService);
   });
 
   it('should create', () => {

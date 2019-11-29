@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DxTabPanelModule } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ControlType, ConnectionType } from '@contentselectorworkspacenew/ps/util';
 import { using } from 'jasmine-test-cases';
 import { PropertyPipe } from './product-property.pipe';
@@ -31,7 +31,7 @@ describe('ProductDetailsComponent', () => {
       imports: [
         HttpClientTestingModule,
         DxTabPanelModule,
-        TranslocoModule,
+        TranslocoTestingModule,
       ],
       providers: [provideMockStore({ initialState })]
     }).compileComponents();
@@ -66,17 +66,17 @@ describe('ProductDetailsComponent', () => {
     );
 
   using.cases(
-      [ConnectionType.Flange, 'Flange'],
-      [ConnectionType.InsideGroove, 'InsideGroove'],
-      [ConnectionType.Neutral, 'Neutral'],
-      [ConnectionType.Socket, 'Socket'],
-      [ConnectionType.Weld, 'Weld'],
-      [ConnectionType.Undefined, 'Undefined']
-    ).it('get connection type', (connectionType: ConnectionType, connectionTypeExpectedValue: string) => {
-      const connectionTypeResult = component.getConnectionType(connectionType);
+    [ConnectionType.Flange, 'Flange'],
+    [ConnectionType.InsideGroove, 'InsideGroove'],
+    [ConnectionType.Neutral, 'Neutral'],
+    [ConnectionType.Socket, 'Socket'],
+    [ConnectionType.Weld, 'Weld'],
+    [ConnectionType.Undefined, 'Undefined']
+  ).it('get connection type', (connectionType: ConnectionType, connectionTypeExpectedValue: string) => {
+    const connectionTypeResult = component.getConnectionType(connectionType);
 
-      expect(connectionTypeResult).toBe(connectionTypeExpectedValue);
-    });
+    expect(connectionTypeResult).toBe(connectionTypeExpectedValue);
+  });
 
   it('view 3D', () => {
     component.showImage = true;
