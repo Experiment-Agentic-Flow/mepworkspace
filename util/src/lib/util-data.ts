@@ -266,6 +266,7 @@ export const listId = 'property-list';
 export const stateDisabled = 'dx-state-disabled';
 export const keyCodes = {
   BackSpace: 8,
+  Tab: 9,
   ArrowUp: 38,
   ArrowDown: 40,
   Delete: 46
