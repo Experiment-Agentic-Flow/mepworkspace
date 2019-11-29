@@ -77,18 +77,15 @@ export class AppPage {
   }
 
   getPropertiesFromGridContainer() {
-    const gridContainer = this.getGridContainer();
-    return gridContainer.all(by.className('dx-row')).all(by.tagName('td'));
+    return this.getGridContainer().all(by.className('dx-row')).all(by.tagName('td'));
   }
 
   getElementFromGridContainer() {
-    const gridContainer = this.getGridContainer();
-    return gridContainer.all(by.className('dx-row'));
+    return  this.getGridContainer().all(by.className('dx-row'));
   }
 
   getNoSelectionText() {
-    const noSelectionContainer = this.getNoSelectionContainer();
-    return noSelectionContainer.element(by.className('no-select-text')).getText();
+    return this.getNoSelectionContainer().element(by.className('no-select-text')).getText();
   }
 
   getProductDetailContainer() {
@@ -96,13 +93,13 @@ export class AppPage {
   }
 
   getLabelsFromDetailArea() {
-    const productDetailContainer = this.getProductDetailContainer();
-    return productDetailContainer.all(by.className('label-text')); // label-text is a specific class for property labels
+    // label-text is a specific class for property labels
+    return this.getProductDetailContainer().all(by.className('label-text'));
   }
 
   getPropertyValuesFromDetailArea() {
-    const productDetailContainer = this.getProductDetailContainer();
-    return productDetailContainer.all(by.className('align-to-bottom')); // align-to-bottom is a specific class for the label values
+    // align-to-bottom is a specific class for the label values
+    return this.getProductDetailContainer().all(by.className('align-to-bottom'));
   }
 
   getImageTab() {
