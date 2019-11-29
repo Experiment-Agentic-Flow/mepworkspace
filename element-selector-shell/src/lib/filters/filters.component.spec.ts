@@ -61,12 +61,13 @@ describe('FiltersComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(FiltersComponent);
+
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     // Create the input element. Use a copy of it.
     inputElement = Object.assign(
       fixture.debugElement.query(By.css('.input')).nativeElement
     );
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   afterEach(() => {
