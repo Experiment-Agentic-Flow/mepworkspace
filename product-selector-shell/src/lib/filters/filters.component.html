@@ -29,85 +29,82 @@
     ></dx-text-box> -->
       </div>
     </div>
-    <div class="dx-field">
-      <div class="filter-label">{{ t('category') }}</div>
-      <div>
-        <dx-select-box
-          #category
-          class="input"
-          id="categoriesClearButton"
-          [dataSource]="categories"
-          valueExpr="id"
-          displayExpr="name"
-          placeholder="{{ t('search/select') }}"
-          (onInput)="
-            inputValueChangeForDropwdowns($event, category, categories)
-          "
-          noDataText="{{ t('noResults') }}"
-          showClearButton="true"
-          (onClosed)="resetSearchTextOnCloseDropdown()"
-          (onKeyUp)="openList($event, category)"
-          [searchEnabled]="true"
-          [searchMode]="searchModeOption"
-          [searchExpr]="searchExprOption"
-          [searchTimeout]="searchTimeoutOption"
-          [minSearchLength]="minSearchLengthOption"
-          [value]="currentCategory"
-          (onValueChanged)="selectCategory($event)"
-        ></dx-select-box>
-      </div>
+  </div>
+  <div class="dx-field">
+    <div class="filter-label">{{ t('category') }}</div>
+    <div>
+      <dx-select-box
+        #category
+        class="input"
+        id="categoriesClearButton"
+        [dataSource]="categories"
+        valueExpr="id"
+        displayExpr="name"
+        placeholder="{{ t('search/select') }}"
+        (onInput)="inputValueChangeForDropwdowns($event, categories)"
+        noDataText="{{ t('noResults') }}"
+        showClearButton="true"
+        (onClosed)="resetSearchTextOnCloseDropdown()"
+        (onKeyUp)="openList($event)"
+        [searchEnabled]="true"
+        [searchMode]="searchModeOption"
+        [searchExpr]="searchExprOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [value]="currentCategory"
+        (onValueChanged)="selectCategory($event)"
+      >
+      </dx-select-box>
     </div>
-    <div class="dx-field">
-      <div class="filter-label">{{ t('manufacturers') }}</div>
-      <div>
-        <dx-tag-box
-          #manufacturer
-          [dataSource]="manufacturers"
-          displayExpr="name"
-          valueExpr="id"
-          placeholder="{{ t('search/select') }}"
-          (onInput)="
-            inputValueChangeForDropwdowns($event, manufacturer, manufacturers)
-          "
-          noDataText="{{ t('noResults') }}"
-          showClearButton="true"
-          (onClosed)="resetSearchTextOnCloseDropdown()"
-          (onKeyUp)="openList($event, manufacturer)"
-          [searchEnabled]="true"
-          [searchMode]="searchModeOption"
-          [searchExpr]="searchExprOption"
-          [searchTimeout]="searchTimeoutOption"
-          [minSearchLength]="minSearchLengthOption"
-          [multiline]="true"
-          [showSelectionControls]="true"
-          [showDropDownButton]="true"
-          [value]="currentManufacturers"
-          (onValueChanged)="selectManufacturers($event)"
-        ></dx-tag-box>
-      </div>
+  </div>
+  <div class="dx-field">
+    <div class="filter-label">{{ t('manufacturers') }}</div>
+    <div>
+      <dx-tag-box
+        #manufacturer
+        [dataSource]="manufacturers"
+        displayExpr="name"
+        valueExpr="id"
+        placeholder="{{ t('search/select') }}"
+        (onInput)="inputValueChangeForDropwdowns($event, manufacturers)"
+        noDataText="{{ t('noResults') }}"
+        showClearButton="true"
+        (onClosed)="resetSearchTextOnCloseDropdown()"
+        (onKeyUp)="openList($event)"
+        [searchEnabled]="true"
+        [searchMode]="searchModeOption"
+        [searchExpr]="searchExprOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [multiline]="true"
+        [showSelectionControls]="true"
+        [showDropDownButton]="true"
+        [value]="currentManufacturers"
+        (onValueChanged)="selectManufacturers($event)"
+      ></dx-tag-box>
     </div>
-    <div class="dx-field">
-      <div class="filter-label">{{ t('diameter') }}</div>
-      <div>
-        <dx-select-box
-          #diameter
-          [dataSource]="groupedDiameters"
-          placeholder="{{ t('search/select') }}"
-          (onInput)="inputValueChangeForDiameters($event, diameter)"
-          noDataText="{{ t('noResults') }}"
-          showClearButton="true"
-          (onClosed)="resetSearchTextOnCloseDropdown()"
-          (onKeyUp)="openList($event, diameter)"
-          [searchEnabled]="true"
-          [searchMode]="searchModeOption"
-          [searchTimeout]="searchTimeoutOption"
-          [minSearchLength]="minSearchLengthOption"
-          [value]="currentDiameter"
-          (onValueChanged)="selectDiameter($event)"
-          [grouped]="true"
-          displayExpr="value"
-        ></dx-select-box>
-      </div>
+  </div>
+  <div class="dx-field">
+    <div class="filter-label">{{ t('diameter') }}</div>
+    <div>
+      <dx-select-box
+        #diameter
+        [dataSource]="groupedDiameters"
+        placeholder="{{ t('search/select') }}"
+        (onInput)="inputValueChangeForDiameters($event)"
+        noDataText="{{ t('noResults') }}"
+        showClearButton="true"
+        (onClosed)="resetSearchTextOnCloseDropdown()"
+        (onKeyUp)="openList($event)"
+        [searchEnabled]="true"
+        [searchMode]="searchModeOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [value]="currentDiameter"
+        (onValueChanged)="selectDiameter($event)"
+        [grouped]="true"
+        displayExpr="value"
+      ></dx-select-box>
     </div>
   </div>
 </ng-container>

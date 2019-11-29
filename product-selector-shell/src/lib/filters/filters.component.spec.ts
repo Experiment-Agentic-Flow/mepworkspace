@@ -200,32 +200,16 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [
-        testCategories[0].name,
-        0,
-        { opened: true, instance: { open: () => { } } }
-      ],
-      ['testCategories', 2, { opened: true, instance: { open: () => { } } }],
-      [
-        testCategories[0].name,
-        0,
-        { opened: false, instance: { open: () => { } } }
-      ],
-      [
-        testManufacturers[0].name,
-        2,
-        { opened: true, instance: { open: () => { } } }
-      ],
-      ['testManufacturer', 2, { opened: true, instance: { open: () => { } } }],
-      [
-        testManufacturers[0].name,
-        2,
-        { opened: false, instance: { open: () => { } } }
-      ]
+      [testCategories[0].name, 0],
+      ['testCategories', 2],
+      [testCategories[0].name, 0],
+      [testManufacturers[0].name, 2],
+      ['testManufacturer', 2],
+      [testManufacturers[0].name, 2]
     )
     .it(
       'inputValueChangeforCategoriesAndManufacturers',
-      (targetValue, adjustEventClassList, filterComponent) => {
+      (targetValue, adjustEventClassList) => {
         // Save the initial class list length for validations.
         const initialClassListLength = inputElement.classList.length;
 
@@ -241,17 +225,11 @@ describe('FiltersComponent', () => {
           }
         };
 
-        spyOn(filterComponent.instance, 'open').and.callFake(() => { });
-
         spyOn(document, 'querySelector').and.callFake(() => {
           return inputElement;
         });
 
-        component.inputValueChangeForDropwdowns(
-          event,
-          filterComponent,
-          testCategories
-        );
+        component.inputValueChangeForDropwdowns(event, testCategories);
 
         const expectedLength = initialClassListLength + adjustEventClassList;
         expect(component.currentEvent.length).toEqual(expectedLength);
@@ -260,43 +238,35 @@ describe('FiltersComponent', () => {
     );
 
   using
-    .cases(
-      ['test', 2, { opened: true, instance: { open: () => { } } }],
-      ['DN', 0, { opened: false, instance: { open: () => { } } }]
-    )
-    .it(
-      'inputValueChangeforDiameters',
-      (targetValue, adjustEventClassList, filterComponent) => {
-        // Save the initial class list length for validations.
-        const initialClassListLength = inputElement.classList.length;
+    .cases(['test', 2], ['DN', 0])
+    .it('inputValueChangeforDiameters', (targetValue, adjustEventClassList) => {
+      // Save the initial class list length for validations.
+      const initialClassListLength = inputElement.classList.length;
 
-        // Create the event.
-        const event = {
-          element: {
-            classList: inputElement.classList
-          },
-          event: {
-            target: {
-              value: targetValue
-            }
+      // Create the event.
+      const event = {
+        element: {
+          classList: inputElement.classList
+        },
+        event: {
+          target: {
+            value: targetValue
           }
-        };
+        }
+      };
 
-        component.diametersSet = testDiameters;
+      component.diametersSet = testDiameters;
 
-        spyOn(filterComponent.instance, 'open').and.callFake(() => { });
+      spyOn(document, 'querySelector').and.callFake(() => {
+        return inputElement;
+      });
 
-        spyOn(document, 'querySelector').and.callFake(() => {
-          return inputElement;
-        });
+      component.inputValueChangeForDiameters(event);
 
-        component.inputValueChangeForDiameters(event, filterComponent);
-
-        const expectedLength = initialClassListLength + adjustEventClassList;
-        expect(component.currentEvent.length).toEqual(expectedLength);
-        expect(component.dropdownContent.length).toEqual(expectedLength);
-      }
-    );
+      const expectedLength = initialClassListLength + adjustEventClassList;
+      expect(component.currentEvent.length).toEqual(expectedLength);
+      expect(component.dropdownContent.length).toEqual(expectedLength);
+    });
 
   it('remove margin dropdown with null event', () => {
     spyOn(inputElement.classList, 'remove').and.callFake(() => { });
@@ -314,33 +284,40 @@ describe('FiltersComponent', () => {
   using
     .cases(
       [
-        { opened: false, instance: { open: () => { } } },
-        { event: { keyCode: keyCodes.Tab } },
+        {
+          event: {
+            keyCode: keyCodes.Tab
+          },
+          component: { opened: false, open: () => { } }
+        },
         1
       ],
       [
-        { opened: true, instance: { open: () => { } } },
-        { event: { keyCode: keyCodes.Tab } },
+        {
+          event: {
+            keyCode: keyCodes.Tab
+          },
+          component: { opened: true, open: () => { } }
+        },
         0
       ],
       [
-        { opened: true, instance: { open: () => { } } },
-        { event: { keyCode: 12 } },
+        {
+          event: {
+            keyCode: 12
+          },
+          component: { opened: false, open: () => { } }
+        },
         0
       ]
     )
-    .it(
-      'test if dropdown opens on key up',
-      (filterComponent, event, expectedNumberOfCalls) => {
-        spyOn(filterComponent.instance, 'open');
-        component.openList(event, filterComponent);
-        fixture.detectChanges();
+    .it('test if dropdown opens on key up', (event, expectedNumberOfCalls) => {
+      spyOn(event.component, 'open');
+      component.openList(event);
+      fixture.detectChanges();
 
-        expect(filterComponent.instance.open).toHaveBeenCalledTimes(
-          expectedNumberOfCalls
-        );
-      }
-    );
+      expect(event.component.open).toHaveBeenCalledTimes(expectedNumberOfCalls);
+    });
 
   it('test reset search text on close dropdown', () => {
     spyOn(component as any, 'removeMarginDropdown').and.callFake(() => { });
