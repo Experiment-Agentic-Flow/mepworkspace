@@ -12,7 +12,7 @@ export class GetabComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
 
 
-  private _generalExpensePayloadModel: GeneralExpensePayloadModel;
+  public _generalExpensePayloadModel: GeneralExpensePayloadModel;
 
   @Input() set generalExpensePayloadModel(value: GeneralExpensePayloadModel) {
     //devnote: if we don't do if/else logic here, the else condition would run continually
