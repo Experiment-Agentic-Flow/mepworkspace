@@ -8,7 +8,7 @@ import { FiltersComponent } from '../filters/filters.component';
 import { ProductDetailsComponent } from '../product-details/product-details.component';
 import { ProductListComponent } from '../product-list/product-list.component';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import {
   DxTextBoxModule,
   DxSelectBoxModule,
@@ -60,7 +60,7 @@ describe('ProductSelectorShellComponent', () => {
         PropertyPipe
       ],
       imports: [
-        TranslocoModule,
+        TranslocoTestingModule,
         DxTextBoxModule,
         DxTagBoxModule,
         DxSelectBoxModule,
