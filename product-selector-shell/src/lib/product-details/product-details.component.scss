@@ -6,7 +6,7 @@
 .list-height {
   height: auto !important;
 }
-.details-container {
+::ng-deep .details-container {
   font-size: 12px;
   width: 100%;
   display: flex;
@@ -16,10 +16,11 @@
     position: absolute;
     z-index: 1;
   }
-  ::ng-deep .tab-panel {
+  .tab-panel {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    height: 100%;
 
     .dx-tabpanel-tabs {
       width: 148px;
@@ -71,8 +72,8 @@
           justify-content: center;
           padding-left: 15px;
           padding-right: 15px;
-          margin-bottom: 6px;
-          margin-top: 6px;
+          margin-bottom: 16px;
+          margin-top: 16px;
           height: 33.39vh;
           min-height: 200px;
           .no-select-text {
@@ -83,42 +84,47 @@
           }
         }
 
-        .div-img-wrap {
+        .wrapper {
+          width: 100%;
+          margin: 0;
+          margin-bottom: 15px;
+          margin-top: 15px;
+          padding: 0;
+          border: 0;
           background-color: $col_white;
 
-          .wrapper {
-            width: 100%;
-            margin: 0;
-            margin-bottom: 5px;
-            margin-top: 5px;
-            padding: 0;
-            border: 0;
+          td {
+            vertical-align: middle;
+            text-align: center;
 
-            td {
-              vertical-align: middle;
-              text-align: center;
+            .component-view {
+              min-height: 200px;
+              min-width: 200px;
+              height: 33.39vh;
+              overflow: auto;
+              resize: vertical;
+            }
 
-              .component-view {
-                min-height: 200px;
-                min-width: 200px;
-                height: 33.39vh;
-                overflow: auto;
-                resize: vertical;
-              }
+            .w-100 {
+              width: 100%;
+            }
 
-              .w-100 {
-                width: 100%;
-              }
-
-              .img-div {
-                height: 33.39vh;
-              }
+            .img-div {
+              height: 33.39vh;
             }
           }
         }
+
         .properties-div {
-          margin-top: 10px;
+          padding-top: 10px;
+          padding-left: 10px;
+          padding-right: 10px;
           font-size: 12px;
+          .display-flex {
+            display: flex;
+            flex-direction: row;
+          }
+
           .text-overflow {
             overflow: visible;
             text-overflow: ellipsis;
@@ -136,8 +142,8 @@
             display: flex;
           }
 
-          .no-padding-right {
-            padding-right: 0;
+          .no-padding {
+            padding: 0;
           }
 
           .grayColor {
@@ -147,7 +153,7 @@
       }
     }
   }
-  ::ng-deep .dx-tabpanel {
+  .dx-tabpanel {
     .dx-multiview-wrapper {
       border: none;
     }
@@ -156,7 +162,7 @@
       flex-direction: row-reverse;
     }
   }
-  ::ng-deep .dx-tabpanel.dx-state-focused .dx-multiview-wrapper {
+  .dx-tabpanel.dx-state-focused .dx-multiview-wrapper {
     border: none;
   }
 }
