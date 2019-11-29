@@ -208,9 +208,6 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
   }
 
   saveOrUpdate() {
-    if (!this.validateChanges()) {
-      return;
-    }
     const name = this.name.value.trim();
     if (this.isNewRow) {
       this.costTypeService.getExisitingCostTypeData(name).subscribe(data => {
@@ -221,7 +218,10 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
           this.costType.isInEditState = false;
         }
       });
-      
+
+      if (!this.validateChanges()) {
+        return;
+      }
       const costTypeDto = this.costType.toDto();
       costTypeDto.name = name;
       CostTypeTemplates.copyTemplate(costTypeDto, this.costTypeTemplate);
@@ -263,6 +263,9 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
       });
     
     } else { 
+      if (!this.validateChanges()) {
+        return;
+      }
     this.costTypeService.getExisitingCostTypeData(name, this.costType.id).subscribe(result => {
       if (result) {
         this.costTypesFacade.restoreCostType(result);
