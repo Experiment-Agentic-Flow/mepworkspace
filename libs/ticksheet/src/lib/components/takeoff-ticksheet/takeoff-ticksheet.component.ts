@@ -154,7 +154,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private takeoffFacade: TakeoffFacade,
     private hotkeysService: HotkeysService,
     private ref: ChangeDetectorRef,
-    private translocoDecimalPipe : TranslocoDecimalPipe
+    private translocoDecimalPipe: TranslocoDecimalPipe
   ) {}
 
   ngOnInit() {
@@ -1009,16 +1009,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.alive = false;
   }
 
-  formatTotalValue(unit: number, quantity: number, digits: number){
+  formatTotalValue(unit: number, quantity: number, digits: number) {
     let number = unit * quantity;
     let formattedResult: string | number;
-    if(number || number === 0){
+    if (number || number === 0) {
       formattedResult = number;
-    }else{
+    } else {
       formattedResult = '';
     }
-    formattedResult = this.translocoDecimalPipe.transform(formattedResult, { minimumFractionDigits: digits , maximumFractionDigits: digits });
+    formattedResult = this.translocoDecimalPipe.transform(formattedResult, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
     return formattedResult;
-
   }
 }
