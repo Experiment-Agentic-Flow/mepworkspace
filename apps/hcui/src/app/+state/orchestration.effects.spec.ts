@@ -37,8 +37,6 @@ describe('Orchestration effects', () => {
         provideMockActions(() => actions$)
       ]
     });
-
-    //subject = TestBed.get(OrchestrationEffects);
   });
 
   it('should be created', inject([OrchestrationEffects], (service: OrchestrationEffects) => {
