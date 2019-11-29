@@ -31,9 +31,9 @@ exports.config = {
         //'./src/**/CostLibraryCreationWizardSpec.ts',        
         // './src/**/CostLibrarySectionSpec.ts',
         // './src/**/WBSCreationWizardSpec.ts',
-        //'./src/**/WBSLandingPageSpec.ts',
+        './src/**/WBSLandingPageSpec.ts',
         //'./src/**/ItemsCostTypesSpec.ts',
-        './src/**/ItemsSettingsPanelSpec.ts'
+        // './src/**/ItemsSettingsPanelSpec.ts'
 
 
 /*****************Yet To Be Converted To Mono Repo*******************/

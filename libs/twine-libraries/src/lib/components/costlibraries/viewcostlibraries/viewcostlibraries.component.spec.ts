@@ -96,7 +96,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
   });
-/*
+
   it('should display the delete popup', () => {
     let library: CostLibraryDto;
     library = {
@@ -107,24 +107,24 @@ describe(ViewCostLibrariesComponent.name, () => {
     const elem = document.getElementById("dialog-box") as HTMLElement;
     expect(elem).toBeFalsy;
 
-    component.moreClicked('delete', library);
+    component.moreClicked('delete', library,null);
     fixture.detectChanges();
     const elem1 = document.getElementById("dialog-box") as HTMLElement;
     expect(elem1).toBeTruthy;
   })
-*/
-/*
-  it('should delete cost library', () => {
-    component.value! == 'delete';
-    let library: CostLibraryDto;
-    library = {
-      name: 'abc',
-      id: '123',
-      isOnline: false
-    }
-    component.deleteCostLibrary(library);
-    fixture.detectChanges();
-    expect(library).toBeFalsy;
-  })
-*/
+
+
+  // it('should delete cost library', () => {
+  //   component.value! == 'delete';
+  //   let library: CostLibraryDto;
+  //   library = {
+  //     name: 'abc',
+  //     id: '123',
+  //     isOnline: false
+  //   }
+  //   component.deleteCostLibrary(library);
+  //   fixture.detectChanges();
+  //   expect(library).toBeFalsy;
+  // })
+
 });

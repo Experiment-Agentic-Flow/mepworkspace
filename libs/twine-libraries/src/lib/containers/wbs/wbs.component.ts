@@ -1,17 +1,18 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
-import { TwineCommon } from '../../utils/common/common';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-wbs',
   templateUrl: './wbs.component.html',
   styleUrls: ['./wbs.component.scss']
 })
-export class WbsComponent implements OnInit {
+export class WbsComponent implements OnInit, OnDestroy {
   // Tuple of [text, value]
   readonly breadcrumbItems: [string, string][] = [];
   wbsHierarchies: any;
@@ -21,7 +22,7 @@ export class WbsComponent implements OnInit {
   isSidePanel: false;
   wbsSettings = new WbsSettingsVM();
   showSettings = false;
-  isWbsInProgress = false;
+  private unsubscribe = new Subject<void>();
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
 
@@ -29,66 +30,72 @@ export class WbsComponent implements OnInit {
 
   ngOnInit() {
     EditingWbsRow.errorId = '';
-    this.isWbsInProgress = true;
 
-    this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
-      if (selectedWbsTypes) {
-        this.wbsHierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
-        this.wbsTypeData = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
-        this.setBreadcrumbs(this.wbsTypeData.name);
+    this.systemWbsesFacade
+      .getSelectedWbsTypes$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(selectedWbsTypes => {
+        if (selectedWbsTypes) {
+          this.wbsHierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
+          this.wbsTypeData = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
+          this.setBreadcrumbs(this.wbsTypeData.name);
 
-        let wbses: WbsEntities = [];
-        this.wbsHierarchies
-          .filter(t => t.wbses != null && t.wbses.length > 0)
-          .forEach(t => {
-            wbses.push(...t.wbses);
+          let wbses: WbsEntities = [];
+          this.wbsHierarchies
+            .filter(t => t.wbses != null && t.wbses.length > 0)
+            .forEach(t => {
+              wbses.push(...t.wbses);
+            });
+
+          let lastModifiedDetails = [];
+          lastModifiedDetails = [this.wbsTypeData, ...this.wbsHierarchies].map(h => {
+            return {
+              lastModified: h.lastModified,
+              lastModifiedBy: h.lastModifiedBy
+            };
           });
 
-        let lastModifiedDetails = [];
-        lastModifiedDetails = [this.wbsTypeData, ...this.wbsHierarchies].map(h => {
-          return {
-            lastModified: h.lastModified,
-            lastModifiedBy: h.lastModifiedBy
-          };
-        });
+          this.wbses = this.formWbses(wbses);
 
-        this.wbses = this.formWbses(wbses);
-
-        if (this.wbses.length == 0) {
-          this.addLevel();
-        } else {
-          lastModifiedDetails.push(
-            ...this.allWbses.map(h => {
-              return {
-                lastModified: h.wbs.lastModified,
-                lastModifiedBy: h.wbs.lastModifiedBy
-              };
-            })
-          );
-        }
-        let item = lastModifiedDetails.max((item1, item2) => {
-          if (item1.lastModified > item2.lastModified) {
-            return 1;
-          } else if (item1.lastModified < item2.lastModified) {
-            return -1;
+          if (this.wbses.length == 0) {
+            this.addLevel();
+          } else {
+            lastModifiedDetails.push(
+              ...this.allWbses.map(h => {
+                return {
+                  lastModified: h.wbs.lastModified,
+                  lastModifiedBy: h.wbs.lastModifiedBy
+                };
+              })
+            );
           }
-          return 0;
-        });
-        this.wbsSettings.wbsTypeData = this.wbsTypeData;
-        this.wbsSettings.wbsHierarchies = this.wbsHierarchies;
-        this.wbsSettings.lastModified = item.lastModified;
-        this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
-        this.isWbsInProgress = false;
-      }
-    });
+          let item = lastModifiedDetails.max((item1, item2) => {
+            if (item1.lastModified > item2.lastModified) {
+              return 1;
+            } else if (item1.lastModified < item2.lastModified) {
+              return -1;
+            }
+            return 0;
+          });
+          this.wbsSettings.wbsTypeData = this.wbsTypeData;
+          this.wbsSettings.wbsHierarchies = this.wbsHierarchies;
+          this.wbsSettings.lastModified = item.lastModified;
+          this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
+        }
+      });
 
-    this.systemWbsesFacade.getUpdated$.subscribe(updatedWbsType => {
+    this.systemWbsesFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(updatedWbsType => {
       if (this.wbsTypeData && updatedWbsType) {
         if (this.wbsTypeData.id === updatedWbsType.id) {
           this.setBreadcrumbs(updatedWbsType.name);
         }
       }
     });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   get hasWbsError(): boolean {
@@ -98,7 +105,7 @@ export class WbsComponent implements OnInit {
   addLevel() {
     if (!this.hasWbsError) {
       this.wbses.forEach(wbs => {
-       wbs.isExpanded = false;
+        wbs.isExpanded = false;
       })
 
       let wbs = new WbsVM();
@@ -177,6 +184,11 @@ export class WbsComponent implements OnInit {
 
   onCloseSettings() {
     this.showSettings = false;
+    let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
+
+    if(wbs){
+      wbs.setFocusOnErrorElement();
+    }
   }
 
   onScroll(event: MouseEvent) {
