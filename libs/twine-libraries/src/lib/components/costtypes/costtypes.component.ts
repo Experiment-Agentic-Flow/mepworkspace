@@ -144,7 +144,9 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     this.costTypeData.remove(costType);
     this.scrollToBottom();
     costType.isDeleted = true;
+    if(costType.id !== undefined){
     this.showSnackbar("CosttypeTableComponent_CostTypeDeleted", [costType.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: costType });
+    }
   }
 
   duplicateCostType(costType: CostType) {
