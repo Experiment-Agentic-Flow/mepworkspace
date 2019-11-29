@@ -69,6 +69,7 @@ export class ContentDataEffects {
     })
   );
 
+  @Effect()
   loadDataSourceItems$ = this.actions$.pipe(
     ofType<LoadDataSourceItems | CancelLoadPaging>(
       ContentDataActionTypes.LoadDataSourceItems,
@@ -78,19 +79,18 @@ export class ContentDataEffects {
       action.type === ContentDataActionTypes.CancelLoadPaging
         ? of()
         : this.contentDataService.getDataSourceItems(action.payload).pipe(
-            take(1),
-            map(data => {
-              return new DataSourceItemsLoaded(data);
-            }),
-            catchError(error => of(new ContentDataLoadError(error)))
-          )
+          take(1),
+          map(data => {
+            return new DataSourceItemsLoaded(data);
+          }),
+          catchError(error => of(new ContentDataLoadError(error)))
+      )
     )
   );
 
   @Effect()
   fetchPriceForLuckinsItems$ = this.actions$.pipe(
     ofType<FetchPriceForLuckinsItems>(ContentDataActionTypes.FetchPriceForLuckinsItems),
-    map((action: FetchPriceForLuckinsItems) => action),
     switchMap(action =>
       this.contentDataService.fetchDataPrice(action.payload).pipe(
         take(1),
