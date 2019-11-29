@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { FiltersService } from './filters.service';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 
 import {
@@ -20,7 +20,7 @@ describe('FiltersService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [TranslocoModule]
+            imports: [TranslocoTestingModule]
         });
 
         service = TestBed.get(FiltersService);
@@ -65,7 +65,7 @@ describe('FiltersService', () => {
         .it(
             'translate categories',
             (translateResult, categoriesKey, translateCategoriesResult) => {
-                spyOn((service as any).translateService, 'get').and.returnValue(
+                spyOn((service as any).translateService, 'selectTranslate').and.returnValue(
                     of(translateResult)
                 );
 

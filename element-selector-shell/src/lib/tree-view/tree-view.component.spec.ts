@@ -8,7 +8,7 @@ import {
   fakeAsync,
   tick
 } from '@angular/core/testing';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
@@ -44,7 +44,7 @@ describe('TreeViewComponent', () => {
         HttpClientTestingModule,
         DxTooltipModule,
         DxTextBoxModule,
-        TranslocoModule
+        TranslocoTestingModule
       ],
       providers: [
         { provide: Store, useValue: TreeViewComponentMocks.store },

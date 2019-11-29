@@ -50,7 +50,7 @@ export class FiltersService {
     }
     const subject = new Subject<any>();
 
-    this.translateService.selectTranslateObject(rawCategories).subscribe((translatedCategories: Array<string>) => {
+    this.translateService.selectTranslate(rawCategories).subscribe((translatedCategories: Array<string>) => {
       const mergedLists = translatedCategories.reduce((result, field, index) => {
         result[rawCategories[index]] = field;
         return result;
