@@ -1,18 +1,18 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, SimpleChanges, OnDestroy, HostListener } from '@angular/core';
-import { TextInputLogic } from '../../common/textinput/TextInputLogic';
-import { DropdownItem } from '../../common/BaseDropdown';
-import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
-import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
+import { DropdownItem } from '../../../common/BaseDropdown';
+import { CostTypeDto } from '../../../../../../../apps/twineui/src/app/dto/costtype';
+import { CostTypeVM as CostType } from '../../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
-import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { MoreKeys } from '../../common/MoreMenuComponent';
+import { LocalizationManager } from '../../../common/localization/LocalizationManager';
+import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { CostTypeTemplates, CostTypeTemplate } from "./costtype-templates";
-import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
+import { CostTypeTemplates, CostTypeTemplate } from "./cost-type-templates";
+import { ComboBoxComponent } from '../../../common/combobox/ComboBoxComponent';
 import { Key } from "wijmo/wijmo"
-import { BsComboBoxComponent } from '../../common/BsComboBoxComponent';
-import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
-import { BaseModalData } from '../../common/modals/bs-base-modal';
+import { BsComboBoxComponent } from '../../../common/BsComboBoxComponent';
+import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
+import { BaseModalData } from '../../../common/modals/bs-base-modal';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
 
 // this stuff now lives in a "static constraints" on the dto
@@ -37,14 +37,12 @@ import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/c
 // }
 
 @Component({
-  selector: 'hcworkspace-costtype-row',
-  templateUrl: './costtype-row.component.html',
-  styleUrls: ['./costtype-row.component.scss']
+  selector: 'hcworkspace-cost-type-row',
+  templateUrl: './cost-type-row.component.html',
+  styleUrls: ['./cost-type-row.component.scss']
 })
-export class CosttypeRowComponent implements OnInit, OnDestroy {
+export class CostTypeRowComponent implements OnInit, OnDestroy {
   @Input() costType: CostType;
-  //@Input() allCostTypes: CostTypeDto[];
-
   @Output() onNewRow = new EventEmitter<string>();
   @Output() onUpdatedRow = new EventEmitter<CostType>();
   @Output() onEscNewRow = new EventEmitter<CostType>();
@@ -219,9 +217,6 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
         }
       });
 
-      if (!this.validateChanges()) {
-        return;
-      }
       const costTypeDto = this.costType.toDto();
       costTypeDto.name = name;
       CostTypeTemplates.copyTemplate(costTypeDto, this.costTypeTemplate);
@@ -261,11 +256,8 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
           this.onNewRow.emit(this.costType.id);
         }
       });
-    
-    } else { 
-      if (!this.validateChanges()) {
-        return;
-      }
+
+    } else {
     this.costTypeService.getExisitingCostTypeData(name, this.costType.id).subscribe(result => {
       if (result) {
         this.costTypesFacade.restoreCostType(result);
@@ -451,7 +443,7 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
           this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
           this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostType }
         }
-      }    
+      }
     if (this.name.hasError) {
       this.costType.isInEditState = true;
       return false;
