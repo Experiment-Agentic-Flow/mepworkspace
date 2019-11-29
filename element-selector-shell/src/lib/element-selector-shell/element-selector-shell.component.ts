@@ -70,6 +70,21 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
       .subscribe(data => {
         this.numberOfColumns = data.selectablePropertiesHeader.length + 1;
       });
+
+    this.storeError.pipe(select(fromESState.getError)).subscribe(data => {
+      this.currentError = JSON.stringify(data);
+      this.parsedValue = JSON.stringify({
+        trimble_id: this.foundTrimbleId,
+        error_code: this.currentError
+      });
+      const boundObjectSetErrorMethod = 'setErrorCode';
+      if (window[this.boundObjectName]) {
+        window[this.boundObjectName][boundObjectSetErrorMethod](
+          this.currentError
+        );
+      }
+      this.handlerService.handleError(data);
+    });
   }
 
   /**
