@@ -76,31 +76,39 @@ export class AppPage {
     return element(by.className('dx-datagrid-nodata'));
   }
 
-  getPropertiesFromTheFirstElement() {
-    return element(by.id('gridContainer')).all(by.className('dx-row')).all(by.tagName('td'));
+  getPropertiesFromGridContainer() {
+    const gridContainer = this.getGridContainer();
+    return gridContainer.all(by.className('dx-row')).all(by.tagName('td'));
   }
 
   getElementFromGridContainer() {
-    return element(by.id('gridContainer')).all(by.className('dx-row'));
+    const gridContainer = this.getGridContainer();
+    return gridContainer.all(by.className('dx-row'));
   }
 
   getNoSelectionText() {
-    return element(by.className('no-selection-container')).element(by.className('no-select-text')).getText();
+    const noSelectionContainer = this.getNoSelectionContainer();
+    return noSelectionContainer.element(by.className('no-select-text')).getText();
+  }
+
+  getProductDetailContainer() {
+    return element(by.className('product-details')).element(by.className('row prod-container'));
   }
 
   getLabelsFromDetailArea() {
-    return element(by.className('product-details')).element(by.className('row prod-container')).
-    all(by.className('label-text')); // label-text is a specific class for property labels
+    const productDetailContainer = this.getProductDetailContainer();
+    return productDetailContainer.all(by.className('label-text')); // label-text is a specific class for property labels
+  }
+
+  getPropertyValuesFromDetailArea() {
+    const productDetailContainer = this.getProductDetailContainer();
+    return productDetailContainer.all(by.className('align-to-bottom')); // align-to-bottom is a specific class for the label values
   }
 
   getImageTab() {
     return element(by.className('product-details')).element(by.className('dx-tabpanel-tabs')).getText();
   }
 
-  getPropertyValuesFromDetailArea() {
-    return element(by.className('product-details')).element(by.className('row prod-container')).
-    all(by.className('align-to-bottom')); // align-to-bottom is specific for the label values from detail area
-  }
 
   getImageFromDetailArea() {
     return element(by.className('product-details')).element(by.className('row border-b-1 no-margin')).element(by.tagName('img'));
