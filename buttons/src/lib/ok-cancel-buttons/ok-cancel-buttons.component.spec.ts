@@ -5,7 +5,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('OkCancelButtonsComponent', () => {
   let component: OkCancelButtonsComponent;
@@ -14,7 +14,7 @@ describe('OkCancelButtonsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [OkCancelButtonsComponent],
-      imports: [DxButtonModule, HttpClientModule, TranslocoModule]
+      imports: [DxButtonModule, HttpClientModule, TranslocoTestingModule]
     }).compileComponents();
   });
 

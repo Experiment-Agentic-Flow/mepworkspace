@@ -17,8 +17,8 @@ export class MessageAlertComponent implements OnDestroy {
   warningName: string;
   warningType: string;
   emptyString = null;
-  keyError: string;
-  keyWarning: string;
+  keyError: any;
+  keyWarning: any;
 
   constructor(
     private service: ErrorHandlerService

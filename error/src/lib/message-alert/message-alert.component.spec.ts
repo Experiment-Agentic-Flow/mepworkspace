@@ -3,7 +3,7 @@
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MessageAlertComponent } from './message-alert.component';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
 import * as util from '@contentselectorworkspacenew/shared/utils/error-config';
@@ -16,7 +16,7 @@ describe('ErrorHandlerComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoModule, HttpClientTestingModule],
+      imports: [TranslocoTestingModule, HttpClientTestingModule],
       declarations: [MessageAlertComponent],
       providers: [ErrorHandlerService]
     }).compileComponents();

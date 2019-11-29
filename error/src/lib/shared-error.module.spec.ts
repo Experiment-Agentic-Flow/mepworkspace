@@ -3,7 +3,7 @@
  */
 import { TestBed, inject } from '@angular/core/testing';
 import { SharedErrorModule, } from './shared-error.module';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('SharedErrorModule', () => {
@@ -14,7 +14,7 @@ describe('SharedErrorModule', () => {
       imports: [
         SharedErrorModule,
         HttpClientTestingModule,
-        TranslocoModule
+        TranslocoTestingModule
       ]
     }).compileComponents();
   });
