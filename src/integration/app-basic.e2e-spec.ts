@@ -163,6 +163,10 @@ describe('Product Selector', () => {
     }
   });
 
+  it('Test if image tab shows up in the detail area', async () => {
+    expect(await page.getImageTab()).toBe('Image');
+  });
+
   it('Test should check if reset icon appears when type', async () => {
     index = await page.getResetButtons().count();
     for (let i = 0; i < index; i++) {
