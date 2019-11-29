@@ -53,12 +53,17 @@ Array.prototype.sortSelectableItem = function(): Array<SelectableItem> {
  * @returns same type items
  */
 function sortSameTypeItems(a: SelectableItem, b: SelectableItem): number {
-  const firstValue = a.sortingValue ? a.sortingValue : a.value;
-  const secondValue = b.sortingValue ? b.sortingValue : b.value;
+  let firstValue = a.sortingValue ? a.sortingValue : a.value;
+  let secondValue = b.sortingValue ? b.sortingValue : b.value;
 
   if (isNaN(+firstValue) === false && isNaN(+secondValue) === false) {
     return +firstValue - +secondValue;
   } else {
+    firstValue = firstValue ? firstValue.toString().toLowerCase() : firstValue;
+    secondValue = secondValue
+      ? secondValue.toString().toLowerCase()
+      : secondValue;
+
     return firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0;
   }
 }
