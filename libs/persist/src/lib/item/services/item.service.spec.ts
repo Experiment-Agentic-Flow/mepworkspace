@@ -52,14 +52,14 @@ describe('ItemService', () => {
         discriminator: discriminator
       }];
 
-      const testRequest = httpTestingController.expectOne(config.estimateURI + '/system/systemsetup/' + discriminator + '?api-version=2.0');
+      const testRequest = httpTestingController.expectOne(config.estimateURIv2 + '/system/systemsetup/' + discriminator);
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
       expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.estimateURI + '/system/systemsetup/' + discriminator + '?api-version=2.0');
+      expect(testRequest.request.url).toEqual(config.estimateURIv2 + '/system/systemsetup/' + discriminator);
     });
 
     it('should call getEstimateSystemSetup() and httpClient get with correct URL and US discriminator.', () => {
@@ -79,14 +79,14 @@ describe('ItemService', () => {
         discriminator: discriminator
       }];
 
-      const testRequest = httpTestingController.expectOne(config.estimateURI + '/system/systemsetup/' + discriminator + '?api-version=2.0');
+      const testRequest = httpTestingController.expectOne(config.estimateURIv2 + '/system/systemsetup/' + discriminator);
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
       expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.estimateURI + '/system/systemsetup/' + discriminator + '?api-version=2.0');
+      expect(testRequest.request.url).toEqual(config.estimateURIv2 + '/system/systemsetup/' + discriminator);
     });
 
     it('should catchError when the httpClient get throws an error for getEstimateSystemSetup()', () => {
@@ -99,7 +99,7 @@ describe('ItemService', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       config.estimateURI = 'https://dev-estimateserviceTest';
 
-      const estimateRequestUri = config.estimateURI + '/system/systemsetup/' + Discriminator.US + '?api-version=2.0';
+      const estimateRequestUri = config.estimateURIv2 + '/system/systemsetup/' + Discriminator.US;
 
       service.getEstimateSystemSetup().subscribe();
 
@@ -136,14 +136,14 @@ describe('ItemService', () => {
         discriminator: discriminator
       }];
 
-      const testRequest = httpTestingController.expectOne(config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0');
+      const testRequest = httpTestingController.expectOne(config.estimateURIv2 + '/system/systemsetup/' + id + '/' + discriminator);
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
       expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0');
+      expect(testRequest.request.url).toEqual(config.estimateURIv2 + '/system/systemsetup/' + id + '/' + discriminator);
     });
 
     it('should call getEstimateSystemSetupForEstimate(id) and httpClient get with correct URL and US discriminator.', () => {
@@ -164,14 +164,14 @@ describe('ItemService', () => {
         discriminator: discriminator
       }];
 
-      const testRequest = httpTestingController.expectOne(config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0');
+      const testRequest = httpTestingController.expectOne(config.estimateURIv2 + '/system/systemsetup/' + id + '/' + discriminator);
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
       expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0');
+      expect(testRequest.request.url).toEqual(config.estimateURIv2 + '/system/systemsetup/' + id + '/' + discriminator);
     });
 
     it('should catchError when the httpClient get throws an error for getEstimateSystemSetupForEstimate()', () => {
@@ -185,7 +185,7 @@ describe('ItemService', () => {
       config.estimateURI = 'https://dev-estimateserviceTest';
 
       const id = '1234'
-      const estimateRequestUri = config.estimateURI + '/system/systemsetup/' + id + '/' +  Discriminator.US + '?api-version=2.0';
+      const estimateRequestUri = config.estimateURIv2 + '/system/systemsetup/' + id + '/' +  Discriminator.US;
 
       service.getEstimateSystemSetupForEstimate(id).subscribe();
 
@@ -222,14 +222,14 @@ describe('ItemService', () => {
         discriminator: discriminator
       }];
 
-      const testRequest = httpTestingController.expectOne(config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0');
+      const testRequest = httpTestingController.expectOne(config.estimateURIv2 + '/picklist/estimatelist/' + id + '/' + discriminator);
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
       expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0');
+      expect(testRequest.request.url).toEqual(config.estimateURIv2 + '/picklist/estimatelist/' + id + '/' + discriminator);
     });
 
     it('should call getEstimateTenantSetup(id) and httpClient get with correct URL and US discriminator.', () => {
@@ -250,14 +250,14 @@ describe('ItemService', () => {
         discriminator: discriminator
       }];
 
-      const testRequest = httpTestingController.expectOne(config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0');
+      const testRequest = httpTestingController.expectOne(config.estimateURIv2 + '/picklist/estimatelist/' + id + '/' + discriminator);
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
       expect(data[0]).toEqual(resultToReturn[0]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0');
+      expect(testRequest.request.url).toEqual(config.estimateURIv2 + '/picklist/estimatelist/' + id + '/' + discriminator);
     });
 
     it('should catchError when the httpClient get throws an error for getEstimateTenantSetup()', () => {
@@ -271,7 +271,7 @@ describe('ItemService', () => {
       config.estimateURI = 'https://dev-estimateserviceTest';
 
       const id = '1234'
-      const estimateRequestUri = config.estimateURI + '/picklist/estimatelist/' + id + '/' +  Discriminator.US + '?api-version=2.0';
+      const estimateRequestUri = config.estimateURIv2 + '/picklist/estimatelist/' + id + '/' +  Discriminator.US;
 
       service.getEstimateTenantSetup(id).subscribe();
 
@@ -307,7 +307,7 @@ describe('ItemService', () => {
         discriminator: Discriminator.UK
       }];
 
-      const testRequest = httpTestingController.expectOne(config.estimateURI  + '/system/systemsetup', system);
+      const testRequest = httpTestingController.expectOne(config.estimateURIv2  + '/system/systemsetup', system);
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
@@ -316,7 +316,7 @@ describe('ItemService', () => {
       expect(system.discriminator).toBe(Discriminator.UK);
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.estimateURI  + '/system/systemsetup', system);
+      expect(testRequest.request.url).toEqual(config.estimateURIv2  + '/system/systemsetup', system);
     });
 
     it('should call saveEstimateSystemSetup() and httpClient post with correct URL and set the US discriminator for system object.', () => {
@@ -336,7 +336,7 @@ describe('ItemService', () => {
         discriminator: Discriminator.US
       }];
 
-      const testRequest = httpTestingController.expectOne(config.estimateURI  + '/system/systemsetup', system);
+      const testRequest = httpTestingController.expectOne(config.estimateURIv2  + '/system/systemsetup', system);
       testRequest.flush(resultToReturn);
 
       expect(data.length).toBe(1);
@@ -345,7 +345,7 @@ describe('ItemService', () => {
       expect(system.discriminator).toBe(Discriminator.US);
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.estimateURI  + '/system/systemsetup', system);
+      expect(testRequest.request.url).toEqual(config.estimateURIv2  + '/system/systemsetup', system);
     });
 
     it('should catchError when the httpClient post throws an error for saveEstimateSystemSetup()', () => {
@@ -358,7 +358,7 @@ describe('ItemService', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       config.estimateURI = 'https://dev-estimateserviceTest';
 
-      const estimateRequestUri = config.estimateURI  + '/system/systemsetup';
+      const estimateRequestUri = config.estimateURIv2  + '/system/systemsetup';
 
       service.saveEstimateSystemSetup(<any>{}).subscribe();
 
