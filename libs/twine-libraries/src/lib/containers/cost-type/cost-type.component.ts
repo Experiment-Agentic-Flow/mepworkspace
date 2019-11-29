@@ -261,7 +261,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     costType.pendingDelete = false;
     // this.allCostTypes.remove(costType);
     costType.isDeleted = true;
+    if(costType.id !== undefined){
     this.showSnackbar("CostTypeTableComponent_CostTypeDeleted", [costType.code], SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, costType, this.onUndoDelete.bind(this));
+    }
   }
 
   duplicateCostType(costType: CostTypeVM) {
