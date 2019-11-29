@@ -4,6 +4,8 @@
 import { browser, element, by } from 'protractor';
 
 export class AppPage {
+
+  readonly stringEmpty = '';
   navigateTo() {
     return browser.get(browser.baseUrl) as Promise<any>;
   }
@@ -15,8 +17,8 @@ export class AppPage {
       .perform();
   }
 
-  getFiltersLabel() {
-    return element.all(by.className('filter-label'));
+  getFiltersLabel(i: number) {
+    return element.all(by.className('filter-label')).get(i);
   }
 
   getPlaceholders() {
@@ -27,16 +29,20 @@ export class AppPage {
     return element.all(by.className('dx-dropdowneditor'));
   }
 
+  getSelectedLabelText() {
+    return element(by.className('selected-label')).element(by.tagName('label')).getText();
+  }
+
   getSelectedLabel() {
-    return element(by.className('selected-label'))
-      .element(by.tagName('label'))
-      .getText();
+    return element(by.className('selected-label'));
   }
 
   getTabTitle() {
-    return element(by.id('tab-title'))
-      .element(by.tagName('span'))
-      .getText();
+    return element(by.id('tab-title'));
+  }
+
+  getTabTitleText() {
+    return element(by.id('tab-title')).element(by.tagName('span')).getText();
   }
 
   getOkButton() {
@@ -98,5 +104,67 @@ export class AppPage {
 
   getImageFromDetailArea() {
     return element(by.className('product-details')).element(by.className('row border-b-1 no-margin')).element(by.tagName('img'));
+  }
+  getSelectBoxs() {
+    return element.all(by.className('dx-selectbox'));
+  }
+
+  getSelectBoxInput(i: number) {
+    return this.getSelectBoxs().get(i).element(by.className('dx-texteditor-input'));
+  }
+
+  getResetButtons() {
+    return element.all(by.className('dx-icon-clear'));
+  }
+
+  getSearchIcons() {
+    return element.all(by.css('[src="assets/search-icon.svg"]'));
+  }
+
+  getDropdowneditorIcons() {
+    return element.all(by.className('dx-dropdowneditor-icon'));
+  }
+
+  getItems() {
+    return element.all(by.className('dx-list-item'));
+  }
+  getManufacturersCheckboxs() {
+    return element.all(by.className('dx-list-select-checkbox'));
+  }
+
+  getManufacturersSelectBoxOptions() {
+    return element.all(by.tagName('option'));
+  }
+
+  getSelectedItems() {
+    return element.all(by.className('dx-list-item-selected'));
+  }
+
+  getFocusedItems() {
+    return element.all(by.className('dx-state-focused'));
+  }
+
+  getDxTagRemoveButoon() {
+    return element.all(by.className('dx-tag-remove-button'));
+  }
+  getDxTag() {
+    return element.all(by.className('dx-tag'));
+  }
+
+  getDiameterHeaders() {
+    return element.all(by.className('dx-list-group-header'));
+  }
+
+  getSelectBoxSelectedValueCategories() {
+    return this.getSelectBoxs().getAttribute('ng-reflect-value');
+  }
+
+  getSelectBoxSelectedValueDiameters() {
+    return this.getSelectBoxs().get(2).element(by.tagName('input')).getAttribute('value');
+  }
+
+  getPlaceholderText(i: number) {
+    const placeholderList = this.getPlaceholders();
+    return placeholderList.get(i).getAttribute('data-dx_placeholder');
   }
 }
