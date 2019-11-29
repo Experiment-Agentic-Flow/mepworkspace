@@ -29,7 +29,7 @@
     </div>
   </div>
   <div class="dx-field">
-    <div class="filter-label">{{ 'categories' | translate }}</div>
+    <div class="filter-label">{{ 'category' | translate }}</div>
     <div>
       <dx-select-box
         #category
@@ -39,11 +39,11 @@
         valueExpr="id"
         displayExpr="name"
         placeholder="{{ 'search/select' | translate }}"
-        (onInput)="inputValueChangeForDropwdowns($event, category, categories)"
+        (onInput)="inputValueChangeForDropwdowns($event, categories)"
         noDataText="{{ 'noResults' | translate }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown()"
-        (onKeyUp)="openList($event, category)"
+        (onKeyUp)="openList($event)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
@@ -51,7 +51,8 @@
         [minSearchLength]="minSearchLengthOption"
         [value]="currentCategory"
         (onValueChanged)="selectCategory($event)"
-      ></dx-select-box>
+      >
+      </dx-select-box>
     </div>
   </div>
   <div class="dx-field">
@@ -63,13 +64,11 @@
         displayExpr="name"
         valueExpr="id"
         placeholder="{{ 'search/select' | translate }}"
-        (onInput)="
-          inputValueChangeForDropwdowns($event, manufacturer, manufacturers)
-        "
+        (onInput)="inputValueChangeForDropwdowns($event, manufacturers)"
         noDataText="{{ 'noResults' | translate }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown()"
-        (onKeyUp)="openList($event, manufacturer)"
+        (onKeyUp)="openList($event)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
@@ -84,17 +83,17 @@
     </div>
   </div>
   <div class="dx-field">
-    <div class="filter-label">{{ 'diameters' | translate }}</div>
+    <div class="filter-label">{{ 'diameter' | translate }}</div>
     <div>
       <dx-select-box
         #diameter
         [dataSource]="groupedDiameters"
         placeholder="{{ 'search/select' | translate }}"
-        (onInput)="inputValueChangeForDiameters($event, diameter)"
+        (onInput)="inputValueChangeForDiameters($event)"
         noDataText="{{ 'noResults' | translate }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown()"
-        (onKeyUp)="openList($event, diameter)"
+        (onKeyUp)="openList($event)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
         [searchTimeout]="searchTimeoutOption"

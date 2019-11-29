@@ -39,8 +39,10 @@ export const readLength2 = 'attributeSets.catalogArticle.data.Length2';
 export const readExternalLength2 =
   'attributeSets.catalogArticle.data.ExternalLength2';
 export const readMotorPower = 'attributeSets.catalogArticle.data.MotorPower';
-export const readNominalVolumeFlowRate = 'attributeSets.catalogArticle.data.NominalVolumeFlowRate';
-export const readDischargeHead = 'attributeSets.catalogArticle.data.DischargeHead';
+export const readNominalVolumeFlowRate =
+  'attributeSets.catalogArticle.data.NominalVolumeFlowRate';
+export const readDischargeHead =
+  'attributeSets.catalogArticle.data.DischargeHead';
 
 export const image = 'binaries.Icon.url';
 export const trimbimUrl = 'binaries.ModelGeometryTrimBim.url';
@@ -75,6 +77,22 @@ export const dropdownContent =
   '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
 export const redMarginDropdown = 'red-margins';
 export const noTopMarginDropdown = 'no-top-margin';
+
+// diameter consts
+export const noPropValue = '-';
+export const stringEmpty = '';
+export const inchType = 'Inch';
+export const mmType = 'Milimeter';
+export const dnType = 'DN';
+
+export const inchesDataBaseExtension = '\'\'';
+export const mmExtension = ' mm';
+
+export const displayDnDiameters = (value: string) =>
+  value.replace(/[^0-9](?=[0-9])/g, '$& ');
+
+export const displayInchesDiameters = (value: string) =>
+  value.replace(inchesDataBaseExtension, ' in');
 
 export const keyCodes = {
   Tab: 9
