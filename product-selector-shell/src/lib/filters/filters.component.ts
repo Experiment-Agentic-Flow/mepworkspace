@@ -191,26 +191,14 @@ export class FiltersComponent implements OnInit {
   /**
    * Input value change for dropdowns (categories and manufacturers)
    */
-  inputValueChangeForDropwdowns(
-    event: any,
-    filterComponent: any,
-    items: any[]
-  ) {
+  inputValueChangeForDropwdowns(event: any, items: any[]) {
     this.currentEvent = event.element.classList;
-    if (
-      !filterComponent.opened &&
-      !this.currentEvent.contains(util.stateDisabled)
-    ) {
-      filterComponent.instance.open();
-    }
-
     this.dropdownContent = document.querySelector(
       util.dropdownContent
     ).classList;
     const startsWith = items.some(a =>
       a.name.toUpperCase().includes(event.event.target.value.toUpperCase())
     );
-
     if (startsWith) {
       this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
     } else {
@@ -221,22 +209,14 @@ export class FiltersComponent implements OnInit {
   /**
    * Inputs value change for diameters
    */
-  inputValueChangeForDiameters(event: any, filterComponent: any) {
+  inputValueChangeForDiameters(event: any) {
     this.currentEvent = event.element.classList;
-    if (
-      !filterComponent.opened &&
-      !this.currentEvent.contains(util.stateDisabled)
-    ) {
-      filterComponent.instance.open();
-    }
-
     this.dropdownContent = document.querySelector(
       util.dropdownContent
     ).classList;
     const startsWith = Array.from(this.diametersSet).some(a =>
       a.value.includes(event.event.target.value.toUpperCase())
     );
-
     if (startsWith) {
       this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
     } else {
@@ -254,10 +234,10 @@ export class FiltersComponent implements OnInit {
   /**
    * Opens list
    */
-  openList(event: any, filterComponent: any) {
+  openList(event: any) {
     if (event.event.keyCode === util.keyCodes.Tab) {
-      if (!filterComponent.opened) {
-        filterComponent.instance.open();
+      if (!event.component.opened) {
+        event.component.open();
       }
     }
   }
@@ -268,15 +248,18 @@ export class FiltersComponent implements OnInit {
    */
   private groupDiameters(diameters: Array<Value>): DataSource {
     diameters.forEach(element => {
-      if (element.value && element.value.toUpperCase().includes('DN')) {
-        element.type = 'DN';
-        element.value = element.value.replace(/[^0-9](?=[0-9])/g, '$& ');
-      } else if (element.value && element.value.includes('\'\'')) {
-        element.type = 'Inch';
-        element.value = element.value.replace('\'\'', ' in');
-      } else {
-        element.type = 'Milimeter';
-        element.value += ' mm';
+      if (element.value && element.value.toUpperCase().includes(util.dnType)) {
+        element.type = util.dnType;
+        element.value = util.displayDnDiameters(element.value);
+      } else if (
+        element.value &&
+        element.value.includes(util.inchesDataBaseExtension)
+      ) {
+        element.type = util.inchType;
+        element.value = util.displayInchesDiameters(element.value);
+      } else if (element.value || element.value !== util.noPropValue) {
+        element.type = util.mmType;
+        element.value += util.mmExtension;
       }
     });
 
