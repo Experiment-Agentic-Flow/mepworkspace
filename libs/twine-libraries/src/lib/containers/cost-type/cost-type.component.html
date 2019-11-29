@@ -43,12 +43,9 @@
             <div class="col-1"></div>
         </div>
         <div class="contanier" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
-            <div class="row align-items-center w-100 cost-type-rows m-0" *ngFor="let costType of costTypeData">
-                <hcworkspace-costtype-row class="w-100" id="costcategory" [costType]="costType"
-                    [isDisabled]="disableRowsExceptEditRow(costType)"
-                    [moreMenuItems]="moreMenuItems" (onMoreMenu)="moreClicked($event, costType)"
-                    (onUpdatedRow)="costTypeUpdated($event)" (onNewRow)="costTypeAdded($event)"
-                    (hasError)="hasError=$event" (onEscNewRow)="escapeNewRow($event, costType)">
+            <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0" *ngFor="let costType of allCostTypes">
+                <hcworkspace-costtype-row class="w-100" id="costcategory" [costType]="costType" [allCostTypes]="allCostTypes"
+                [divCostTypeRow]="divCostTypeRow" (onNewRowDelete)="onNewRowDelete($event)" (onEscNewRow)="escapeNewRow($event, costType)">
                 </hcworkspace-costtype-row>
             </div>
         </div>
