@@ -17,10 +17,10 @@ import { SidePanelComponent } from '../../common/side-panel/side-panel.component
 
 @Component({
   selector: 'hcworkspace-costtypetable',
-  templateUrl: './costtypes.component.html',
-  styleUrls: ['./costtypes.component.scss']
+  templateUrl: './cost-type.component.html',
+  styleUrls: ['./cost-type.component.scss']
 })
-export class CosttypeTableComponent implements OnInit, AfterViewChecked {
+export class CostTypeTableComponent implements OnInit, AfterViewChecked {
   @Input() textInput: TextInputLogic;
   recentModifiedDate: Date;
   getElementText = LocalizationManager.getElementText;

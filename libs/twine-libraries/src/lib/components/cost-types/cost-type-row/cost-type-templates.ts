@@ -2,7 +2,7 @@
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { AdjustmentMethod } from "apps/twineui/src/app/viewModel/cost";
-import { CosttypeRowComponent } from "./costtype-row.component";
+import { CostTypeRowComponent } from "./cost-type-row.component";
 
 export type CostTypeTemplate = CostTypeDto;
 
@@ -15,7 +15,7 @@ export type CostTypeTemplate = CostTypeDto;
 // TODO: localize
 export class CostTypeTemplates {
     static templates: CostTypeTemplate[] = [
-        { 
+        {
             id: "1",
             code: "",
             name: "Labor",
@@ -43,7 +43,7 @@ export class CostTypeTemplates {
             displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
-        { 
+        {
             id: "2",
             code: "",
             name: "Equipment",
@@ -71,7 +71,7 @@ export class CostTypeTemplates {
             displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
-        { 
+        {
             id: "3",
             code: "",
             name: "Material",
@@ -99,7 +99,7 @@ export class CostTypeTemplates {
             displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
-        { 
+        {
             id: "4",
             code: "",
             name: "Subcontractor",
@@ -127,7 +127,7 @@ export class CostTypeTemplates {
             displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
-        { 
+        {
             id: "5",
             code: "",
             name: "Other",
@@ -160,7 +160,7 @@ export class CostTypeTemplates {
 
 
     static templates2: CostTypeTemplate[] = [
-        { 
+        {
             id: "",
             code: "",
             name: "Field Labor",
@@ -188,7 +188,7 @@ export class CostTypeTemplates {
             displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
-        { 
+        {
             id: "",
             code: "",
             name: "Office Labor",
@@ -216,7 +216,7 @@ export class CostTypeTemplates {
             displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
-        { 
+        {
             id: "",
             code: "",
             name: "Material",
@@ -244,7 +244,7 @@ export class CostTypeTemplates {
             displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
-        { 
+        {
             id: "",
             code: "",
             name: "Temp Material",
@@ -272,7 +272,7 @@ export class CostTypeTemplates {
             displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
-        { 
+        {
             id: "",
             code: "",
             name: "Equipment",
@@ -300,7 +300,7 @@ export class CostTypeTemplates {
             displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
-        { 
+        {
             id: "",
             code: "",
             name: "Subcontractor",
@@ -340,7 +340,7 @@ export class CostTypeTemplates {
 
     static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
         const dontMatch: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
-            
+
         for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
             const costTypeTemplate = CostTypeTemplates.templates[index];
             let match = true;
@@ -349,20 +349,20 @@ export class CostTypeTemplates {
                     // treat undefined and "" as being the same
                     let value1 = costType[key] || "";
                     let value2 = costTypeTemplate[key] || "";
-                  
+
                     if (value1 != value2) {
                         match = false;
                     }
                 }
             });
-            
+
             if (match) {
                 return costTypeTemplate;
             }
         }
 
         return undefined;
-    } 
+    }
 
     static getMockCostTypes(): CostType[] {
         const mock: CostType[] = [];
@@ -408,7 +408,7 @@ export class CostTypeTemplates {
                 if ( ! (type === "number" || type === "boolean" || type === "string"))
                     copy = false;
             }
-            
+
             if (copy)
                 costType[key] = value;
         });
