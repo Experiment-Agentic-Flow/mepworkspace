@@ -1,0 +1,15 @@
+{
+  "borderBottomRgb": {
+    "blueBorderBottom": "rgb(0, 154, 217)",
+    "redBorderBottom": "rgb(231, 43, 45)",
+    "whiteBorderBottom": "rgb(255, 255, 255)",
+    "greyBorderBottom": "rgb(157, 157, 166)"
+  },
+
+  "borderBottomRgba": {
+    "blueBorderBottom": "rgba(0, 154, 217, 1)",
+    "redBorderBottom": "rgba(231, 43, 45, 1)",
+    "whiteBorderBottom": "rgba(255, 255, 255, 1)",
+    "greyBorderBottom": "rgba(157, 157, 166, 1)"
+  }
+}

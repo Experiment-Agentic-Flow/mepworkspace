@@ -1,0 +1,12 @@
+{
+  "expectedText": {
+    "breadcrumbText": "WORK BREAKDOWN STRUCTURES",
+    "addLevelButtonText": "ADD LEVEL 1",
+    "codeColumnHeader": "Code",
+    "descriptionColumnHeader": "Description"
+  },
+
+  "colourCode": {
+    "levelRowEditStatus": "rgba(255, 255, 255, 1)"
+  }
+}
