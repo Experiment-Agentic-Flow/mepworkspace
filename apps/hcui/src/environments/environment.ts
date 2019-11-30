@@ -19,7 +19,7 @@ export const environment = {
     drawingScalesURI : "https://dev-services.trimbleplatform.ninja/canvasutilities",
     honeycombProductSKU : "HON-LCC-PROD-D",
     drawingConvertURI : "https://dev-services.trimbleplatform.ninja/conversions",
-    summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
+    //summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
 
@@ -34,7 +34,7 @@ export const environment = {
     //takeoffURI : "http://localhost:49792/takeoffs",
     //luckinsURI : "http://localhost:49792",
     //summaryURI : "http://localhost:44074/summaries/summary",
-    //drawingsURI: "http://localhost:49791/drawings",
+    summaryURI: "https://localhost:5001/summaries/summary",
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
     productSKU : "SUB-TRUEST-12M",
