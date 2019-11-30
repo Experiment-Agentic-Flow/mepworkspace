@@ -3,7 +3,7 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { SummaryPartialState } from './summary.reducer';
-import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved, ApplyPricingUpdateError, ApplyPricingUpdate, ApplyPricingUpdateSuccess } from './summary.actions';
+import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved, ApplyPricingUpdateError, ApplyPricingUpdate, ApplyPricingUpdateSuccess, RequestVendorQuoteSent, RequestVendorQuote, RequestVendorQuoteError } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, mapTo, concatMap, take, mergeMap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -67,6 +67,23 @@ export class SummaryEffects {
     onError: (action: ApplyPricingUpdate, error) => {
       this.logsFacade.saveLog('Error applying price updates', 'error');
       return new ApplyPricingUpdateError(error);
+    }
+  });
+
+  @Effect()
+  vendorQuoteRequest$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.RequestVendorQuote, {
+    run: (action: RequestVendorQuote, state: any) => {
+      const selectedEstimate = state.estimates.estimateList.find(x=>x.id===state.estimates.selectedId);
+      action.payload.estimateName = selectedEstimate.name;
+      action.payload.tenantName = state.customer.customer.accountName;
+        return this.summaryService.postVendorQuote(action.payload).pipe(
+          mapTo(new RequestVendorQuoteSent(action.payload))
+        );
+       
+    },
+    undoAction: (action: RequestVendorQuote, error) => {
+      this.toastService.error('Unable to request vendor quote');
+      return of(new RequestVendorQuoteError(error));
     }
   });
 }
