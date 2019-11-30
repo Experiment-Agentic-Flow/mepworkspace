@@ -1,3 +1,4 @@
+import { MantaEmailRequestModel } from './../../../../share/src/lib/models/send-quote.model';
 import { Observable } from "rxjs";
 import { Injectable } from "@angular/core";
 import { TakeoffSummary } from "../models/takeoff-summary.model";
@@ -22,4 +23,12 @@ export class SummaryService {
     return this.httpClient.put<void>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
   }
 
+  postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel): Observable<boolean> {
+   // let idval = "123;"
+    return this.httpClient.post<boolean>(`${this.summaryConfig.summaryURI}`, mantaEmailRequestModel);
+    //return this.httpClient.put<void>(this.summaryConfig.summaryURI+'/sendemail', mantaEmailRequestModel); }
+    // return this.httpClient.put<void>(`${this.summaryConfig.summaryURI}/sendemail/${mantaEmailRequestModel.summary.id}`, mantaEmailRequestModel);
+    //return this.httpClient.post<boolean>(`${this.summaryConfig.summaryURI}/sendemail/${mantaEmailRequestModel.summary.id}`, mantaEmailRequestModel.summary.id);
+    //return this.httpClient.post<boolean>(this.summaryConfig.summaryURI, "123");
+  }
 }

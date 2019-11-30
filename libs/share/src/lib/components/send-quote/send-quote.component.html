@@ -1,16 +1,16 @@
 <div id="send-quote-content" [ngClass]="{ 'not-shown' : !showSendQuotePanel}">
   <div class="send-quote-header">
-    Vendor Quote 1
-
+     <!-- Vendor Quote 1 -->
+  {{sendQuoteModel.subject}}
     <i class="ticons ticons-edit"></i>
   </div>
 
   <div class="estimator-info">
     <div class="field-label">Estimator Name</div>
-    <input id="estimator-name" type="text" class="field-input" />
+    <input id="estimator-name" type="text" class="field-input" [(value)]="sendQuoteModel.fromName" />
 
     <div class="field-label">Estimator Email</div>
-    <input id="estimator-email" type="text" class="field-input" />
+    <input id="estimator-email" type="text" class="field-input" [(value)]="sendQuoteModel.fromAddress" />
   </div>
 
   <div class="vendor-info">
@@ -57,6 +57,6 @@
   <div class="send-quote-buttons">
     <button type="button" id="cancel-send-quote-button" class="t-button secondary-color --small"
       (click)="cancelSendQuote()">Cancel</button>
-    <button type="button" id="confirm-send-quote-button" class="t-button --small">Send Quote</button>
+    <button type="button" id="confirm-send-quote-button" class="t-button --small" (click)="sendQuote()">Send Quote</button>
   </div>
 </div>
