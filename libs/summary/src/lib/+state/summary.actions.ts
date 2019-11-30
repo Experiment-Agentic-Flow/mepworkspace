@@ -1,3 +1,4 @@
+import { MantaEmailRequestModel } from '@hcworkspace/share';
 import { Action } from '@ngrx/store';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { VendorView } from '../models/vendor.model';
@@ -18,7 +19,11 @@ export enum SummaryActionTypes {
   ApplyPricingUpdate = '[Summary] Apply Pricing Update',
   ApplyPricingUpdateSuccess = '[Summary] Apply Pricing Update Success',
   ApplyPricingUpdateError = '[Summary] Apply Pricing Update Error',
+  RequestVendorQuote = '[Summary] Request Vendor Quote',
+  RequestVendorQuoteSent = '[Summary] Request Vendor Quote Sent',
+  RequestVendorQuoteError = '[Summary] Request Vendor Quote Error',
 }
+
 
 export class LoadSummary implements Action {
   readonly type = SummaryActionTypes.LoadSummary;
@@ -95,10 +100,25 @@ export class ApplyPricingUpdateError implements Action {
   constructor(public payload: any) {}
 }
 
+export class RequestVendorQuote implements Action {
+  readonly type = SummaryActionTypes.RequestVendorQuote;
+  constructor(public payload: MantaEmailRequestModel) {}
+}
+
+export class RequestVendorQuoteError implements Action {
+  readonly type = SummaryActionTypes.RequestVendorQuoteError;
+  constructor(public payload: any) {}
+}
+
+export class RequestVendorQuoteSent implements Action {
+  readonly type = SummaryActionTypes.RequestVendorQuoteSent;
+  constructor(public MantaEmailRequestModel: MantaEmailRequestModel) {}
+}
 
 export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |
   BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems |
-  SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError | UpdatePricedItemVendor;
+  SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError | UpdatePricedItemVendor |
+  RequestVendorQuote | RequestVendorQuoteSent | RequestVendorQuoteError;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -112,5 +132,8 @@ export const fromSummaryActions = {
   UpdatePricedItemVendor,
   SaveSummary,
   SummarySaved,
-  SummarySaveError
+  SummarySaveError,
+  RequestVendorQuote,
+  RequestVendorQuoteSent,
+  RequestVendorQuoteError
 };
