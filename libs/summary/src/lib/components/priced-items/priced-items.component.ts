@@ -1,3 +1,4 @@
+import { SummaryService } from './../../services/summary.service';
 import { Component, ViewChild, OnDestroy } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
@@ -14,6 +15,7 @@ import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
+import { MantaEmailRequestModel } from "@hcworkspace/share";
 
 interface GroupRowInfo {
   key: string[],
@@ -37,7 +39,7 @@ export class PricedItemsComponent implements OnDestroy {
   public showBusy$: Observable<boolean>;
 
   public showSendQuote: boolean = false;
-
+  sendQuoteModel: MantaEmailRequestModel;
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions: GroupPickerInfo[] = [
     { name: 'Drawing', dataField: 'drawingName' },
@@ -77,7 +79,7 @@ export class PricedItemsComponent implements OnDestroy {
 
   get allowEditing$(): Observable<boolean> {
     return this.pickedGroups$.pipe(takeWhile(() => this.alive),
-    map(groups => groups.length === 0));
+      map(groups => groups.length === 0));
   }
 
   get isEditableClass$(): Observable<string> {
@@ -89,9 +91,10 @@ export class PricedItemsComponent implements OnDestroy {
     private stateService: StateService,
     private itemTypeOrderService: PricedItemsOrderService,
     private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade) {
+    private licenseFacade: LicenseFacade,
+    private summaryService: SummaryService) {
 
-     this.summaryFacade.summary$.pipe( takeWhile(() => this.alive),
+    this.summaryFacade.summary$.pipe(takeWhile(() => this.alive),
       skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
 
     this.showBusy$ = combineLatest([
@@ -100,15 +103,42 @@ export class PricedItemsComponent implements OnDestroy {
     ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
     );
 
+    this.sendQuoteModel = {
+      subject: "Vendor Quote",
+      //estimatorName: "",
+      fromName: "",
+      fromAddress: "",
+      //numItems: 69,
+      vendors: [
+        // { vendorName: "",
+        //   vendorEmail: ""
+        // }
+      ],
+      //documentType: "excel",
+      textContent: "",
+      htmlContent: "",
+      estimateName: "",
+      tenantName: "",
+      summary: null,
+      attachments: []
+    }
+
+    this.stateService.sessionToken$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.sendQuoteModel.fromName = x.name;
+      this.sendQuoteModel.fromAddress = x.email;
+    });
+
+
+
     this.stateService.userId$.pipe(takeWhile(() => this.alive),
       map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
 
     this.pickedGroups$.pipe(takeWhile(() => this.alive)).subscribe(columns => {
-      if(!this.dataGrid || !this.dataGrid.instance) { return; }
+      if (!this.dataGrid || !this.dataGrid.instance) { return; }
 
       this.dataGrid.instance.clearGrouping();
 
-      for(let i = 0; i < columns.length; i++) {
+      for (let i = 0; i < columns.length; i++) {
         this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
       }
     });
@@ -135,12 +165,13 @@ export class PricedItemsComponent implements OnDestroy {
         });
       }));
 
-      this.summaryFacade.vendors$.pipe(
-        watch('vendors', 500),
-        takeWhile(() => this.alive)).subscribe(v => {
-          if(v){
-        this.vendorList = v;}
-        else{
+    this.summaryFacade.vendors$.pipe(
+      watch('vendors', 500),
+      takeWhile(() => this.alive)).subscribe(v => {
+        if (v) {
+          this.vendorList = v;
+        }
+        else {
           this.vendorList = new Array<VendorModel>();
         }
       });
@@ -150,10 +181,10 @@ export class PricedItemsComponent implements OnDestroy {
   ngOnInit() {
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
-      map( data => {
-        return getCurrencySymbol(data.toString(),"narrow");
+      map(data => {
+        return getCurrencySymbol(data.toString(), "narrow");
       }
-    ));
+      ));
 
     this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(isUKLicense => {
       if (isUKLicense) {
@@ -195,13 +226,13 @@ export class PricedItemsComponent implements OnDestroy {
   lookupColumnOptions = {
     placeholder: "Enter or Select",
     acceptCustomValue: true,
-      onCustomItemCreating: function (args) {
-       const newItem: VendorView = {vendor: args.text} ;
-       this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
-                                        //no wait time/latency to make instantly available
-        return newItem;
-        }.bind(this)
-}
+    onCustomItemCreating: function (args) {
+      const newItem: VendorView = { vendor: args.text };
+      this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
+      //no wait time/latency to make instantly available
+      return newItem;
+    }.bind(this)
+  }
 
   onExporting(e) {
     e.component.beginUpdate();
@@ -238,7 +269,7 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   formatPriceSummaryTotal = (e) => {
-    return formatNumber(parseFloat(e.value),this.countryCode, '1.2-2');
+    return formatNumber(parseFloat(e.value), this.countryCode, '1.2-2');
   }
 
   formatLaborSummaryTotal = (e) => {
@@ -326,15 +357,15 @@ export class PricedItemsComponent implements OnDestroy {
       e.component.cancelEditData();
     }
     else if (e.editorOptions) {
-      e.editorOptions.onKeyDown = ({event}) => {
-        if(event.key === "ArrowDown" || event.key === "ArrowUp") {
+      e.editorOptions.onKeyDown = ({ event }) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.stopPropagation();
         }
       },
-      e.editorOptions.onFocusIn = ({element}) => {
-        const input = element.querySelector('.dx-texteditor-input')
-        if (input) input.select();
-      }
+        e.editorOptions.onFocusIn = ({ element }) => {
+          const input = element.querySelector('.dx-texteditor-input')
+          if (input) input.select();
+        }
     }
   }
 
@@ -369,7 +400,7 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   exportToExcel() {
-    this.selectedPricedItems$.pipe( takeWhile(() => this.alive),take(1)).subscribe(
+    this.selectedPricedItems$.pipe(takeWhile(() => this.alive), take(1)).subscribe(
       selected => this.dataGrid.instance.exportToExcel(selected.length > 0));
   }
 
@@ -392,13 +423,84 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   showSendGroupPanel() {
-    console.log("showing");
+    //console.log("showing");
     this.showSendQuote = true;
   }
 
   closeSendQuotePanel() {
-    console.log("hiding");
+    //console.log("hiding");
     this.showSendQuote = false;
+  }
+
+  onSendQuotePanel(sendQuoteModel: MantaEmailRequestModel) {
+    {
+    //todo: subscrive to this.selectedPricedItems$ to send as summary payload
+
+      //todo: confirming we should retire toAddress toName to instead use  vendors: VendorInfo[] for mulltiple recipients?
+      //can sendgrid nuget handle sending one email out with private To recipients; other recipients don't see the list of to recipients?
+
+      //testing w/dummay payload for now
+      let _sendQuoteModel = new MantaEmailRequestModel();
+      _sendQuoteModel = {
+        // "toAddress": "karen_callaghan@trimble.com",
+        // "toName": "karen",
+        vendors: [
+          {
+            vendorName: "karen",
+            vendorEmail: "karen_callaghan@trimble.com"
+          }
+        ],
+        fromAddress: "testaddresssender@test.test",
+        fromName: "test sender",
+        subject: "test email attachment",
+        textContent: "This is a test email",
+        htmlContent: "string",
+        estimateName: "string",
+        tenantName: "string",
+        attachments: [],
+        summary: {
+          id: "string",
+          pricedItems: [ {
+            id: "string",
+            fittingId: "string",
+            system: "string",
+            material: "string",
+            materialImage: "string",
+            itemDescription: "string",
+            itemType: "string",
+            manufacturer: "string",
+            size: "string",
+            quantity: 0,
+            isPriceChanged: true,
+            price: 0,
+            drawingName: "string",
+            discountMultiplier: 0,
+            discountMultiplierManuallyChanged: true,
+            netPrice: 0,
+            netPriceManuallyChanged: true,
+            laborHours: 0,
+            laborHoursManuallyChanged: true,
+            laborFactor: 0,
+            vendor: "string",
+            quantityUnit: "",
+            priceUnit: "",
+            subProductName: ""
+          }]
+        }
+      }
+
+       
+      //do we want to go through data persistence on this fire and forget email
+      //or just call into summary service api directly?
+      //note: have to address updating the summary datasource for both 1.) the vendor quote group 
+      //that they want to be a hidden column but groupable
+      //and 2.) how to handle the vendor email (top of stack..is it contented to vendor or a separate column in summary)
+      //and what piece of this vendor quote routine should handle the updates to the summary grid datasource for the new 
+      //datapoints: quotegroup and vendor email
+      //use data persistence for now assuming we'll need some sort of reducing on summary contents
+      this.summaryFacade.sendQuoteRequest(_sendQuoteModel);
+      //this.summaryService.postVendorQuote(_sendQuoteModel);
+    }
   }
 
   private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
