@@ -1,28 +1,29 @@
 <div class="equipment-content">
   <div>
-    <dx-button id="btnAddEquipment" template="buttonTemplate" (onClick)="addEquipment();$event.stopPropagation;">
+    <dx-button id="btnAddEquipment" template="buttonTemplate" (onClick)="addEquipment()">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
         <i class="ticons ticons-add_circle_outline"
           style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add Rental Equipment
       </div>
     </dx-button>
   </div>
-
-    <div class="equipment-grid-holder">
-      <dx-data-grid id="gridContainerEquipment" [dataSource]="_equipmentPayloadModel.equipmentList" showRowLines="true"
-        [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)"
-        data-test="dxDataGrid" (onRowUpdating)="onRowUpdating($event)">
-
-        <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
-        </dxo-filter-row>
+    <div class="equipment-grid-holder" [mepBusy]="isWaitingForInsertsFromServer$ | async" mepBusySize="medium">
+      <dx-data-grid id="gridContainerEquipment"  data-test="dxDataGrid" [dataSource]="_equipmentPayloadModel.equipmentList"
+        showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40"
+        (onEditorPreparing)="onEditorPreparing($event)"
+        (onInitNewRow)="onInitNewRow($event)"
+        (onRowInserted)="onRowInserted($event)"
+        (onRowUpdating)="onRowUpdating($event)"
+        (onRowValidating)="onRowValidating($event)">
+        
+        <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
         <dxo-scrolling mode="virtual"></dxo-scrolling>
         <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
         <!-- Column Definitions-->
-
-        <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
+        <dxi-column dataField="equipment" [editorOptions]="{ placeholder: 'Enter description' }" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
           [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
-          <dxi-validation-rule type="required" message="Equipment is a required value"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="Description is a required value"></dxi-validation-rule>
         </dxi-column>
 
         <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
@@ -127,10 +128,7 @@
           [attr.data-test-field]="cell.column.dataField">
           <div style="font-weight: bold;">{{cell.text}}
           </div>
-          <!-- doesn't work <div style="font-weight: 900">{{cell.text}}</div>   -->
         </div>
-
-
       </dx-data-grid>
     </div>
 </div>

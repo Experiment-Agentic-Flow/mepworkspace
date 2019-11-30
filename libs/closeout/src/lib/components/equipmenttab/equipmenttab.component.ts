@@ -1,68 +1,55 @@
-import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, ViewChild } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { LicenseFacade, CloseoutFacade } from '@hcworkspace/persist';
-import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
-import { Observable } from 'rxjs';
-import { take } from "rxjs/operators";
+import { EquipmentPayloadModel, RateType } from '@hcworkspace/persist';
+import { Observable, timer } from 'rxjs';
+import { take, filter, map, switchMapTo, takeWhile, delay } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
-import * as _ from 'lodash';
 @Component({
   selector: 'mep-equipmenttab',
   templateUrl: './equipmenttab.component.html',
   styleUrls: ['./equipmenttab.component.scss']
 })
-export class EquipmenttabComponent implements OnInit, OnDestroy {
+export class EquipmenttabComponent {
+  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
+  @Output() saveEquipment: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
   @Input() currencySymbol$: Observable<string>;
-
-
-  public _equipmentPayloadModel: EquipmentPayloadModel;
-
-  @Input() set equipmentPayloadModel(value: EquipmentPayloadModel) {
-    //devnote: if we don't do if/else logic here, the else condition would run continually
-    //as proven by clicking anywhere in the page will cause the for loop to get hit w/o the if/else
-    //because of the required if block/we handle the add with a push and a delete with a splice
-    //per if block won't be hit on add/delete row
-    if (!this._equipmentPayloadModel || this._equipmentPayloadModel == undefined) {
+  _equipmentPayloadModel: EquipmentPayloadModel;
+  @Input() 
+  set equipmentPayloadModel(value: EquipmentPayloadModel) {
+    if(!this._equipmentPayloadModel) {
       this._equipmentPayloadModel = value;
     }
-    else {
-      for (let i = 0; i < this._equipmentPayloadModel.equipmentList.length; i++) {
-        if (this._equipmentPayloadModel.equipmentList[i].adjustedTotal !== value.equipmentList[i].adjustedTotal) {
-          this._equipmentPayloadModel.equipmentList[i].adjustedTotal = value.equipmentList[i].adjustedTotal;
-        }
-        if (this._equipmentPayloadModel.equipmentList[i].initialTotal !== value.equipmentList[i].initialTotal) {
-          this._equipmentPayloadModel.equipmentList[i].initialTotal = value.equipmentList[i].initialTotal;
-        }
-      }
+    else if(this._equipmentPayloadModel.equipmentList.some(x=> !x.id) && !value.equipmentList.some(x=> !x.id)) {
+      this._equipmentPayloadModel = value;
     }
   }
   get equipmentPayloadModel() {
     return this._equipmentPayloadModel;
   }
 
-  @Output() saveEquipment: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
-
-  currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipmentAsync = this.closeoutFacade.equipment$;
   rateTypesData: string[] = [...Object.values(RateType)];
-  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
-
-  alive = true;
-  added = false;
-  gridRowLength: number;
-
-
+  isWaitingForInsertsFromServer$: Observable<boolean>;
+  hasLocallyAddedRows$: Observable<boolean>;
+  
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
+    this.hasLocallyAddedRows$ = timer(0, 100).pipe(
+      map(() => this._equipmentPayloadModel.equipmentList.some(x=> !x.id)),
+      takeWhile(isLocallyAddedExist => isLocallyAddedExist, true)
+    );
+    this.isWaitingForInsertsFromServer$ = this.saveEquipment.pipe(
+                      filter(value => value.equipmentList.some(x=> !x.id)),
+                      switchMapTo(this.hasLocallyAddedRows$)
+    );
   }
 
-  ngOnInit() {
-  }
-
-  onRowUpdating(event) {
-    if (event.oldData && event.newData) {
-      const newRecord = this.consolidateChanges(event.oldData, event.newData);
+  onRowUpdating = (e) => {
+    if (e.oldData && e.newData) {
+      const newRecord = this.consolidateChanges(e.oldData, e.newData);
       const equipmentUpdatedRecIndex = this._equipmentPayloadModel.equipmentList.findIndex(x => x.id === newRecord.id);
       this._equipmentPayloadModel.equipmentList[equipmentUpdatedRecIndex] = newRecord;
+      
       this.saveEquipment.emit(this._equipmentPayloadModel);
     }
   }
@@ -76,68 +63,17 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     return newData;
   }
 
-  deleteRow(data) {
-    this.dataSourceDeleting(data.row.key.id);
-  }
-
   dataSourceDeleting(key: string) {
     const targetIndex = this._equipmentPayloadModel.equipmentList.findIndex(el => el.id === key);
     this._equipmentPayloadModel.equipmentList[targetIndex].delete = true;
+    
     this.saveEquipment.emit(this._equipmentPayloadModel);
     this.equipmentPayloadModel.equipmentList.splice(targetIndex, 1);
-  }
-
-  addEquipment() {
-    const newEquipment: EquipmentViewModel = {
-      id: null,
-      equipment: '[Add Rental Equipment]',
-      quantity: 0,
-      rentalLength: 0,
-      rateType: RateType.Hourly,
-      rentalRate: 0,
-      initialTotal: 0,
-      tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
-      overhead: 0,
-      markup: 0,
-      adjustedTotal: 0,
-      delete: false
-    };
-    this._equipmentPayloadModel.equipmentList.push(newEquipment);
-    this.saveEquipment.emit(this._equipmentPayloadModel);
-    this.added = true;
-
-  }
-
-  //devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
-  //https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html
-  //** */https://www.devexpress.com/Support/Center/Question/Details/T494474/dxdatagrid-how-to-select-all-text-when-a-cell-is-focused
-  onEditorPreparing(e) {
-    if (e.dataField !== "rateType" && e.parentType === "dataRow") {
-
-      e.editorOptions.onFocusIn = function (args) {
-        args.element.querySelector('.dx-texteditor-input').select();
-      }
-    }
   }
 
   onKeyPress(e) {
     if (e.event.keyCode === 46) {
       e.event.preventDefault();
-    }
-  }
-
-  onContentReady(e) {
-    const gridRowLengthCurrent = this.gridRowLength - 1;
-    this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
-    if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
-      if (this.added) {
-        this.added = false;
-        setTimeout(() => {
-          const cell = this.dataGrid.instance.getCellElement(this.gridRowLength, 'equipment');
-          this.dataGrid.instance.focus(cell);
-          this.dataGrid.instance.editCell(this.gridRowLength, 'equipment');
-        }, 700);
-      }
     }
   }
 
@@ -152,7 +88,56 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
       });
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  onRowValidating =(e) => {
+    if(!e.isValid) {
+      this.dataGrid.instance.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
+    }
+
+    console.log("validating");
+  }
+
+  addEquipment() {
+    this.hasLocallyAddedRows$.pipe(
+      filter(locallyAddedExists => !locallyAddedExists), 
+      delay(100),
+      take(1)
+    )
+    .subscribe(()=> this.dataGrid.instance.addRow());
+  }
+
+  onInitNewRow(e) {
+    e.data.id = null,
+    e.data.quantity = 0,
+    e.data.rentalLength = 0,
+    e.data.rateType = RateType.Hourly,
+    e.data.rentalRate = 0,
+    e.data.initialTotal = 0,
+    e.data.tax = 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+    e.data.overhead = 0,
+    e.data.markup = 0,
+    e.data.adjustedTotal =  0,
+    e.data.delete = false
+  }
+
+  onRowInserted = (e) => {
+    this._equipmentPayloadModel.equipmentList[this._equipmentPayloadModel.equipmentList.length - 1] = e.data;
+    this.saveEquipment.emit(this._equipmentPayloadModel);
+  }
+
+  onEditorPreparing(e) {
+    if (e.dataField !== "rateType" && e.parentType === "dataRow") {
+      e.editorOptions.onFocusIn = (args) => {
+        args.element.querySelector('.dx-texteditor-input').select();
+      }
+    }
+  }
+
+  deleteRow = (e) => {
+    if(e.row.inserted) {
+      this.dataGrid.instance.cancelEditData();
+    }
+    else {
+      this.dataSourceDeleting(e.row.key.id);
+    }
   }
 }

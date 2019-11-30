@@ -1,58 +1,49 @@
-import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDestroy, ViewChild } from '@angular/core';
-import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
-import { Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Component, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDestroy, ViewChild } from '@angular/core';
+import { GeneralExpensePayloadModel, CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { Observable, timer } from 'rxjs';
+import { take, filter, map, takeWhile, switchMapTo, delay } from 'rxjs/operators';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'mep-getab',
   templateUrl: './getab.component.html',
   styleUrls: ['./getab.component.scss']
 })
-export class GetabComponent implements OnInit, OnDestroy {
+export class GetabComponent {
+  @ViewChild('gridContainerGeneralExpense', { static: true }) generalExpenseDataGrid : DxDataGridComponent;
+  @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
   @Input() currencySymbol$: Observable<string>;
 
+  _generalExpensePayloadModel: GeneralExpensePayloadModel;
+  @Input() 
+  set generalExpensePayloadModel(value: GeneralExpensePayloadModel) {
 
-  public _generalExpensePayloadModel: GeneralExpensePayloadModel;
-
-  @Input() set generalExpensePayloadModel(value: GeneralExpensePayloadModel) {
-    //devnote: if we don't do if/else logic here, the else condition would run continually
-    //as proven by clicking anywhere in the page will cause the for loop to get hit w/o the if/else
-    //because of the required if block/we handle the add with a push and a delete with a splice
-    //per if block won't be hit on add/delete row
-    if (!this._generalExpensePayloadModel || this._generalExpensePayloadModel == undefined) {
+    if(!this._generalExpensePayloadModel) {
       this._generalExpensePayloadModel = value;
     }
-    else {
-      for (let i = 0; i < this._generalExpensePayloadModel.generalExpenseList.length; i++) {
-        if (this._generalExpensePayloadModel.generalExpenseList[i].adjustedTotal !== value.generalExpenseList[i].adjustedTotal) {
-          this._generalExpensePayloadModel.generalExpenseList[i].adjustedTotal = value.generalExpenseList[i].adjustedTotal;
-        }
-        if (this._generalExpensePayloadModel.generalExpenseList[i].initialTotal !== value.generalExpenseList[i].initialTotal) {
-          this._generalExpensePayloadModel.generalExpenseList[i].initialTotal = value.generalExpenseList[i].initialTotal;
-        }
-      }
+    else if(this._generalExpensePayloadModel.generalExpenseList.some(x=> !x.id) && !value.generalExpenseList.some(x=> !x.id)) {
+      this._generalExpensePayloadModel = value;
     }
   }
-
   get generalExpensePayloadModel() {
     return this._generalExpensePayloadModel;
   }
 
-  @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
-
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
   generalExpenseAsync = this.closeoutFacade.generalExpense$;
-  alive = true;
+  isWaitingForInsertsFromServer$: Observable<boolean>;
+  hasLocallyAddedRows$: Observable<boolean>;
 
-
-  @ViewChild('gridContainerGeneralExpense', { static: true }) generalExpenseDataGrid;
-  added = false;
-  gridRowLength: number;
-
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade) { }
-
-  ngOnInit() {
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string,private licenseFacade: LicenseFacade) { 
+    this.hasLocallyAddedRows$ = timer(0, 100).pipe(
+      map(() => this._generalExpensePayloadModel.generalExpenseList.some(x=> !x.id)),
+      takeWhile(isLocallyAddedExist => isLocallyAddedExist, true)
+    );
+    this.isWaitingForInsertsFromServer$ = this.saveGeneralExpense.pipe(
+                      filter(value => value.generalExpenseList.some(x=> !x.id)),
+                      switchMapTo(this.hasLocallyAddedRows$)
+    );
   }
 
   onRowUpdating(event) {
@@ -73,83 +64,78 @@ export class GetabComponent implements OnInit, OnDestroy {
     return newData;
   }
 
-  deleteRow(data) {
-    this.dataSourceDeleting(data.row.key.id);
-  }
-
   dataSourceDeleting(key: string) {
     const targetIndex = this._generalExpensePayloadModel.generalExpenseList.findIndex(ep => ep.id === key);
     this._generalExpensePayloadModel.generalExpenseList[targetIndex].delete = true;
     this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
     this._generalExpensePayloadModel.generalExpenseList.splice(targetIndex, 1);
   }
-
-  addGeneralExpense() {
-
-    const newGeneralExpense: GeneralExpenseViewModel = {
-      id: null,
-      generalExpense: '[Add General Expense]',
-      quantity: 0,
-      cost: 0,
-      initialTotal: 0,
-      tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
-      overhead: 0,
-      markup: 0,
-      adjustedTotal: 0,
-      delete: false
-    };
-    this._generalExpensePayloadModel.generalExpenseList.push(newGeneralExpense);
-    this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
-    this.added = true;
-  }
-
-  onEditorPreparing(e) {
-    if (e.parentType === "dataRow") {
-
-      e.editorOptions.onFocusIn = function (args) {
-        args.element.querySelector('.dx-texteditor-input').select();
-      }
-    }
-  }
-
-  //allows for integer only value
+  
   onKeyPress(e) {
-
-    if (e.event.keyCode === 46 /* period/decimal sign */) {
+    
+    if (e.event.keyCode === 46 /* period/decimal sign */) { //allows for integer only value
       e.event.preventDefault();
-    }
-  }
-
-  //allows columnn 1 to be ready to enter text on add new row
-  onContentReady(e) {
-    const gridRowLengthCurrent = this.gridRowLength - 1;
-    this.gridRowLength = this.generalExpenseDataGrid.instance.totalCount() - 1;
-    if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
-
-      //console.log("gridRowLength "+this.gridRowLength)
-      if (this.added) {
-        this.added = false;
-        setTimeout(() => {
-          const cell = this.generalExpenseDataGrid.instance.getCellElement(this.gridRowLength, 'generalExpense');
-          this.generalExpenseDataGrid.instance.focus(cell);
-          this.generalExpenseDataGrid.instance.editCell(this.gridRowLength, 'generalExpense');
-        }, 700);
-      }
     }
   }
 
   ngAfterViewInit() {
     this.licenseFacade.isUkLicenseFlag$.pipe(
       take(1))
-      .subscribe(flag => {
-        if (flag) {
+      .subscribe(isUkFlag => {
+        if (isUkFlag) {
           this.generalExpenseDataGrid.instance.columnOption("tax", "visible", false);
           this.generalExpenseDataGrid.instance.columnOption("overhead", "visible", false);
         }
       });
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  onRowValidating =(e) => {
+    if(!e.isValid) {
+      this.generalExpenseDataGrid.instance.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
+    }
+  }
+
+  addGeneralExpense() {
+    this.hasLocallyAddedRows$.pipe(
+      filter(locallyAddedExists => !locallyAddedExists),
+      delay(100),
+      take(1)
+    )
+    .subscribe(()=> this.generalExpenseDataGrid.instance.addRow());
+  }
+
+  onInitNewRow = (e) => {
+    e.data.id = null,
+    e.data.quantity = 0,
+    e.data.cost = 0,
+    e.data.initialTotal = 0,
+    e.data.tax = 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+    e.data.overhead = 0,
+    e.data.markup = 0,
+    e.data.adjustedTotal =  0,
+    e.data.delete = false
+  }
+
+  onRowInserted = (e) => {
+    this._generalExpensePayloadModel.generalExpenseList[this._generalExpensePayloadModel.generalExpenseList.length - 1] = e.data;
+    this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
+  }
+
+  onEditorPreparing = (e) => {
+    
+    if (e.parentType === "dataRow") {
+      e.editorOptions.onFocusIn = (args) => {
+        args.element.querySelector('.dx-texteditor-input').select();
+      }
+    }
+  }
+
+  deleteRow = (e) => {
+    if(e.row.inserted) {
+      this.generalExpenseDataGrid.instance.cancelEditData();
+    }
+    else {
+      this.dataSourceDeleting(e.row.key.id);
+    }
   }
 }
