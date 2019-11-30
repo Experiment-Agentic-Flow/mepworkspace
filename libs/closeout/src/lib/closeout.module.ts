@@ -47,6 +47,7 @@ import { DirectlaborComponent } from './components/directlabor/directlabor.compo
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 
 export const closeoutRoutes: Route[] = [
@@ -55,6 +56,7 @@ export const closeoutRoutes: Route[] = [
 
 @NgModule({
   imports: [
+    UtilsCommonModule,
     CommonModule,
     DxDataGridModule,
     DxButtonModule,

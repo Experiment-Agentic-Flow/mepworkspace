@@ -59,8 +59,8 @@ describe('EquipmenttabComponent', () => {
         return of();
       }
     };
-  
-    const licenseFacadeStub = <any> {
+
+    const licenseFacadeStub = <any>{
       get isUkLicenseFlag$() {
         return of(true);
       }
@@ -86,11 +86,6 @@ describe('EquipmenttabComponent', () => {
       columnOption: jasmine.createSpy('columnOption')
       }
     };
-
-    
-
-  
-   
     fixture.detectChanges();
   });
 
@@ -100,31 +95,10 @@ describe('EquipmenttabComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-
-  //retired this method but keeping here for reference
-  // it('should call change color onCellPrepared', () => {
-
-  //   const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-  //   const spy = spyOn(subject, 'onCellPrepared').and.callFake(() => { });
-  //   let e = { rowType: 'data', column: { dataField: 'initialTotal' }, cellElement: { bgColor: '#f7f8fa' } };
-  //   subject.onCellPrepared(e);
-  //   expect(e.cellElement.bgColor).toBe('#f7f8fa');
-  //   expect(spy).toHaveBeenCalled();
-
-  // });
-
-  it('should populate the datasource for equipmenet grid on init', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    subject.equipmentPayloadModel = foo;    
-    subject.equipmentPayloadModel.equipmentList = foo.equipmentList;   
-    subject.ngOnInit();
-    expect(subject.equipmentPayloadModel.equipmentList).toBeTruthy();
-  });
-
   it('should call deleteRow when deleteRow is clicked', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
     const spy = spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
-    const data = { row: { rowIndex: 1, key: { id: 'id-1'} } };
+    const data = { row: { rowIndex: 1, key: { id: 'id-1' } } };
     subject.deleteRow(data);
     expect(subject.dataSourceDeleting).toHaveBeenCalled();
     expect(spy).toHaveBeenCalledWith('id-1');
@@ -154,45 +128,9 @@ describe('EquipmenttabComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should emit', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-
-    class EquipMock implements EquipmentPayloadModel {
-      id: string; estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.equipmentList = new Array<EqplistMock>();
-    const spy = spyOn(subject.saveEquipment, 'emit');
-    subject.equipmentPayloadModel = new EquipMock();
-    subject.equipmentPayloadModel.equipmentList = new Array<EqplistMock>();
-
-    subject.addEquipment();
-
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
-  })
-
   it('should emit save of equipment payload when a value is changed in the grid', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
- 
+
     class EquipMock implements EquipmentPayloadModel {
       id: string;
       estimateId: string;
@@ -200,7 +138,7 @@ describe('EquipmenttabComponent', () => {
       equipmentInitialCost: number;
       equipmentTotalCost: number;
     }
-  
+
     class EqplistMock implements EquipmentViewModel {
       id: '123';
       equipment: string;
@@ -239,16 +177,18 @@ describe('EquipmenttabComponent', () => {
     subject.equipmentPayloadModel.equipmentList = foo.equipmentList;
     const update = { quantity: 2 };
     const eventData = {
-      oldData: { quantity: 1
+      oldData: {
+        quantity: 1
       },
-      newData: {  quantity: 2
+      newData: {
+        quantity: 2
       }
     };
 
-    const spyOnRowUpdating =  spyOn(subject, 'onRowUpdating').and.callThrough();
+    const spyOnRowUpdating = spyOn(subject, 'onRowUpdating').and.callThrough();
     const spyconsolidateChanges = spyOn(subject, 'consolidateChanges').and.callThrough();
     const spy = spyOn(subject.saveEquipment, 'emit');
-    
+
     const key = '123';
 
     const equipmentListIndex = subject.equipmentPayloadModel.equipmentList.findIndex(x => x.id === key);
@@ -261,18 +201,6 @@ describe('EquipmenttabComponent', () => {
     expect(spyconsolidateChanges).toHaveBeenCalled();
 
   })
-
-   //retired this method but keeping for reference
-  // it('should change cell background color with onCellPrepared call', () => {
-  //   var fakeEl = {
-  //     rowType: 'data',
-  //     column: { dataField: 'adjustedTotal' },
-  //     cellElement: { bgColor: '#000000' }
-  //   };
-
-  //   component.onCellPrepared(fakeEl);
-  //   expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
-  // });
 
   it('should add function to editorOptions.onFocusIn with onEditorPreparing call', () => {
     var fakeEl = {
@@ -287,8 +215,8 @@ describe('EquipmenttabComponent', () => {
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
     const fakeEvent = {
       event: {
-        keyCode : 14, // Random number not 46 (46 is delete)
-        preventDefault: function() {}
+        keyCode: 88,
+        preventDefault: function () { }
       }
     };
     spyOn(fakeEvent.event, 'preventDefault');
@@ -298,28 +226,6 @@ describe('EquipmenttabComponent', () => {
     fakeEvent.event.keyCode = 46;
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
-  });
-
-  it('should call onContentReady', async () => {
-
-    // Arrange
-    const fixture = TestBed.createComponent(EquipmenttabComponent);
-    const e = { event: {} };
-    component = fixture.componentInstance;
-    component.equipmentPayloadModel = foo;    
-    component.equipmentPayloadModel.equipmentList = foo.equipmentList;   
-    component.gridRowLength = 4;
-    component.added = true;
-
-    component.dataGrid = <any>{ instance: { totalCount() {}, getCellElement() {},  focus() {}, editCell() {},  columnOption() {}}    };
-     
-    const conentReadySpy =  spyOn(component, 'onContentReady').and.callThrough();
-
-    // Act
-    component.onContentReady(e);
-    fixture.detectChanges();
-    // Assert
-    expect(conentReadySpy).toHaveBeenCalled();
   });
 
   it('should not update tax/overhead/markup from input change if already defined', () =>{
@@ -394,20 +300,20 @@ describe('EquipmenttabComponent', () => {
   });
  
   describe('ngAfterViewInit', () => {
-    it('should hide tax column for UK license', () => {  
+    it('should hide `tax` column for UK license', () => {
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false); 
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false);
     });
 
-    it('should hide overhead column for UK license', () => {   
+    it('should hide `overhead` column for UK license', () => {
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false); 
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false);
     });
 
-    it('should NOT hide `overhead` and `tax` columns for US license', () => {  
+    it('should NOT hide `overhead` and `tax` columns for US license', () => {
 
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, "isUkLicenseFlag$").and.returnValue(of(false));   
+      spyOnProperty(licenseFacade, "isUkLicenseFlag$").and.returnValue(of(false));
 
       fixture = TestBed.createComponent(EquipmenttabComponent);
       component = fixture.componentInstance;       
@@ -416,11 +322,139 @@ describe('EquipmenttabComponent', () => {
       component.equipmentPayloadModel.equipmentList = foo.equipmentList;         
       component.dataGrid = <any>{ instance: { 
           columnOption: jasmine.createSpy('columnOption'),
-        } 
-      };      
+        }
+      };
       fixture.detectChanges();
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
+  });
+
+  it('should ONLY specify a placeholder value for the equipment item description field', () => {
+
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.equipmentPayloadModel = <any>{}
+
+    // Act
+    const equipmentEditEvent = { dataField: 'equipment', editorOptions: { placeholder: '' } };
+    subject.onEditorPreparing(equipmentEditEvent);
+
+    const otherEditEvent = { dataField: 'other', editorOptions: { placeholder: '' } };
+    subject.onEditorPreparing(otherEditEvent);
+
+    // Assert
+    expect(equipmentEditEvent.editorOptions.placeholder).toEqual('Enter a description');
+    expect(otherEditEvent.editorOptions.placeholder).toEqual('');
+  });
+
+  it('should add a new item with default values when the "add equipment" button is clicked', () => {
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.equipmentPayloadModel = <any>{}
+    subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow') } }
+
+    // Act
+    subject.addEquipment();
+
+    const newRowArgs = { data: {} }
+    subject.onInitNewRow(newRowArgs);
+
+    // Assert
+    expect(subject.dataGrid.instance.addRow).toHaveBeenCalled();
+
+    expect(newRowArgs).toEqual({
+      data: {
+        id: null, quantity: 0, rentalLength: 0, rateType: RateType.Hourly, rentalRate: 0,
+        initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal: 0, delete: false
+      }
+    });
+  });
+
+  it('should emit an updated equipment list when a new item is added', () => {
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.equipmentPayloadModel = <any>{
+      equipmentList: [
+        { id: 1, quantity: 1 },
+        {
+          id: null, quantity: 0, rentalLength: 0, rateType: RateType.Hourly, rentalRate: 0,
+          initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal: 0, delete: false
+        }
+      ]
+    };
+
+    const emitSpy = jasmine.createSpy('emit')
+    subject.saveEquipment = <any>{ emit: emitSpy };
+
+    // Act
+    const newEquipmentArgs = {
+      data: {
+        id: null, quantity: 1, rentalLength: 2, rateType: RateType.Daily, rentalRate: 3,
+        initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal: 8, delete: false
+      }
+    }
+    subject.onRowInserted(newEquipmentArgs);
+
+    // Assert
+    expect(emitSpy.calls.argsFor(0)[0]).toEqual({
+      equipmentList: [
+        { id: 1, quantity: 1 },
+        {
+          id: null, quantity: 1, rentalLength: 2, rateType: RateType.Daily, rentalRate: 3,
+          initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal: 8, delete: false
+        }
+      ]
+    });
+  });
+
+  it('should emit an updated equipment list when an item is modified', () => {
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.equipmentPayloadModel = <any>{
+      equipmentList: [
+        {
+          id: 1, quantity: 0, rentalLength: 0, rateType: RateType.Hourly, rentalRate: 0,
+          initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal: 0, delete: false
+        }
+      ]
+    };
+
+    const emitSpy = jasmine.createSpy('emit')
+    subject.saveEquipment = <any>{ emit: emitSpy };
+
+    // Act
+    const updateEquipmentArgs = {
+      oldData: {
+        id: 1, quantity: 0, rentalLength: 0, rateType: RateType.Hourly, rentalRate: 0,
+        initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal: 0, delete: false
+      },
+      newData: {
+        id: 1, quantity: 1, rentalLength: 2, rateType: RateType.Daily, rentalRate: 3,
+        initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal: 8, delete: false
+      }
+    }
+    subject.onRowUpdating(updateEquipmentArgs);
+
+    // Assert
+    expect(emitSpy.calls.argsFor(0)[0]).toEqual({
+      equipmentList: [
+        {
+          id: 1, quantity: 1, rentalLength: 2, rateType: RateType.Daily, rentalRate: 3,
+          initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal: 8, delete: false
+        }
+      ]
+    });
+  });
+
+  it('should remove the item from the grid when deleting a new item', () => {
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { cancelEditData: jasmine.createSpy('cancelEditData') } }
+
+    const deleteArgs = { row: { inserted: true } };
+    subject.deleteRow(deleteArgs);
+
+    expect(subject.dataGrid.instance.cancelEditData).toHaveBeenCalled();
   });
 });

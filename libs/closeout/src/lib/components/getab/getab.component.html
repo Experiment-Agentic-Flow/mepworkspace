@@ -10,27 +10,28 @@
   </div>
 
   <div class="expenses-grid-holder">
-    <dx-data-grid #gridContainerGeneralExpense id="gridContainerGeneralExpense" [dataSource]="_generalExpensePayloadModel.generalExpenseList"
-      showRowLines="true" [showBorders]="true" [allowColumnResizing]="true"
-      (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)"  (onRowUpdating)="onRowUpdating($event)">
+    <dx-data-grid #gridContainerGeneralExpense id="gridContainerGeneralExpense" [mepBusy]="isWaitingForInsertsFromServer$ | async" mepBusySize="medium"
+      [dataSource]="_generalExpensePayloadModel.generalExpenseList"  data-test="generalExpenseGrid"
+      showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40"
+      (onEditorPreparing)="onEditorPreparing($event)"
+      (onInitNewRow)="onInitNewRow($event)"
+      (onRowInserted)="onRowInserted($event)"
+      (onRowUpdating)="onRowUpdating($event)"
+      (onRowValidating)="onRowValidating($event)">
 
-      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
-      </dxo-filter-row>
-
+      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
       <dxo-scrolling mode="virtual"></dxo-scrolling>
-
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
       <!-- Column Definitions-->
       <dxi-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
-        <dxi-validation-rule type="required" message="General Expense is a required value"></dxi-validation-rule>
+        [editorOptions]="{ placeholder: 'Enter description' }" [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
+        <dxi-validation-rule type="required" message="Description is a required value"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70"
         [editorOptions]="{onKeyPress: onKeyPress, step:0}">
-        <!-- , onKeyDown: onKeyDown -->
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
           message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
