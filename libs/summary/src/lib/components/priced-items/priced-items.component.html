@@ -261,7 +261,5 @@
     </div>
   </div>
 
-
-  
-  <mep-send-quote [showSendQuotePanel]="showSendQuote" (closeSendQuotePanel)="closeSendQuotePanel()"></mep-send-quote>
+  <mep-send-quote [showSendQuotePanel]="showSendQuote" [sendQuoteModel]="sendQuoteModel" (closeSendQuotePanel)="closeSendQuotePanel()" (sendQuotePanel)="onSendQuotePanel($event)"></mep-send-quote>
 </div>

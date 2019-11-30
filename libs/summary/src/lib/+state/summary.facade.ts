@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor } from './summary.actions';
+import { LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote } from './summary.actions';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { MantaEmailRequestModel } from '@hcworkspace/share';
 @Injectable()
 export class SummaryFacade {
-  
+ 
   summary$ = this.store.select(summaryQuery.getSummary);
   summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
   pricedItems$ = this.store.select(summaryQuery.getPricedItems);
@@ -51,5 +52,10 @@ export class SummaryFacade {
   applyPricingUpdate() {
     this.store.dispatch(new ApplyPricingUpdate());
   }
+
+  sendQuoteRequest(sendQuoteModel: MantaEmailRequestModel) {
+    this.store.dispatch(new RequestVendorQuote(sendQuoteModel));
+  }
+  
 
 }

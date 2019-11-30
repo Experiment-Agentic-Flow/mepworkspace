@@ -1,11 +1,42 @@
 import { VendorInfo } from "./vendor-info.model";
+import { TakeoffSummary } from "libs/summary/src/lib/models/takeoff-summary.model";
 
-export interface SendQuote {
-  quoteName: string;
-  estimatorName: string;
-  estimatorEmail: string;
-  numItems: number;
-  vendors: VendorInfo[];
-  documentType: string;
-  message: string;
+
+export interface MantaEmailRequest
+    {
+        vendors: VendorInfo[],
+        //toAddress: string;
+        //toName: string;
+        fromAddress: string;
+        fromName: string;
+        subject: string;
+        textContent: string;
+        htmlContent: string;
+        estimateName: string;
+        tenantName: string;
+        attachments: AttachedFile[];
+        summary: TakeoffSummary; //request for quote grid rows
+    }
+
+    export class MantaEmailRequestModel implements MantaEmailRequest {
+        vendors: VendorInfo[];
+        //toAddress: string;
+        //toName: string;
+        fromAddress: string;
+        fromName: string;
+        subject: string;
+        textContent: string;
+        htmlContent: string;
+        estimateName: string;
+        tenantName: string;
+        attachments: AttachedFile[];
+        summary: TakeoffSummary;
+    }
+
+export interface AttachedFile
+{
+    fileName: string;
+    fileData: string;
 }
+
+ 
