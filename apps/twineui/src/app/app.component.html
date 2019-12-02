@@ -34,6 +34,11 @@
                 <a class="dropdown-item" href="#">Action</a>
                 <a class="dropdown-item" href="#">Another action</a>
                 <a class="dropdown-item" href="#">Something else here</a>-->
+                <!--<ui-version-banner class="fixed-bottom" style="right: unset;"></ui-version-banner>-->
+                <div style="padding:16px; font-size:15px; width:100%; text-align:center;">
+                  <ui-version-banner></ui-version-banner>
+                </div>
+                <div style="padding:0px; font-size:15px; width:100%; text-align:center;">{{userName}}</div>
                 <button class="sign-out-button" type="button" (click)="signOut()">SIGN OUT</button>
             </div>
           </div>
@@ -64,6 +69,5 @@
     </div>
   </div>
 </div>
-<ui-version-banner class="fixed-bottom" style="right: unset;"></ui-version-banner>
-<twine-loc></twine-loc>
 <!-- TODO: app-loc when needed -->
+<twine-loc></twine-loc>
