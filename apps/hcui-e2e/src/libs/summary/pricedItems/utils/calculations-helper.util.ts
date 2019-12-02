@@ -2,31 +2,29 @@ import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.p
 import { promise, browser } from "protractor";
 import { formatNumber } from "@angular/common";
 
-export function calculateTotalLaborForRow(row): promise.Promise<string> {
+export async function calculateTotalLaborForRow(row): Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
 
-    return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Quantity).then((quantityValue) => {
-        return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Labor).then((laborValue) => {
-            let totalLabor: string;
-            totalLabor = formatNumber((parseFloat(quantityValue) * parseFloat(laborValue)),'en-US','1.3-3');
+    const quantityValue = await pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Quantity);
+    const laborValue = await pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Labor);
 
-            return totalLabor;
-        })
-    })
+    let totalLabor: string;
+    totalLabor = formatNumber((parseFloat(quantityValue) * parseFloat(laborValue)), 'en-US', '1.3-3');
+
+    return totalLabor;
 }
 
-export function calculateTotalPriceForRow(rowIndex): promise.Promise<number> {
+export async function calculateTotalPriceForRow(rowIndex): Promise<number> {
     const pricedItemsPage = new PricedItemsPage();
 
-    browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.Quantity));
-    return pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Quantity).then((quantityValue) => {
+    await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.Quantity));
+    const quantityValue = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Quantity);
 
-        browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.NetPrice));
-        return pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice).then((netPriceValue) => {
-            const totalPrice = (parseFloat(quantityValue) * parseFloat(netPriceValue.replace(',', '')));
-            return totalPrice;
-        });
-    });
+    await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.NetPrice));
+    const netPriceValue = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice);
+
+    const totalPrice = (parseFloat(quantityValue) * parseFloat(netPriceValue.replace(',', '')));
+    return totalPrice;
 }
 
 /**
@@ -35,25 +33,20 @@ export function calculateTotalPriceForRow(rowIndex): promise.Promise<number> {
  * quantity and labour columns and accumulates the overall total labor 
  * value.
  */
-export function calculateLaborTotalOnFooter(): promise.Promise<string> {
+export async function calculateLaborTotalOnFooter(): Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
 
-    return pricedItemsPage.getNumberOfAllDataRows().then((numberOfRows) => {
-        let laborTotalOnFooter = 0;
-        const laborTotalArray = [];
+    const numberOfRows = await pricedItemsPage.getNumberOfAllDataRows();
+    let laborTotalOnFooter = 0;
+    const laborTotalArray = [];
 
-        for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
-            browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.TotalLabor));
-            laborTotalArray.push(calculateTotalLaborForRow(rowIndex).then((totalLaborForRow) => {
-                laborTotalOnFooter = laborTotalOnFooter + parseFloat(totalLaborForRow.replace(/,/g, ''));
-                return formatNumber(laborTotalOnFooter, 'en-US', '1.3-3');
-            }));
-        }
-
-        return Promise.all(laborTotalArray).then(results => {
-            return results[results.length - 1];
-        });
-    })
+    for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
+        await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.TotalLabor));
+        const totalLaborForRow = await calculateTotalLaborForRow(rowIndex);
+        laborTotalOnFooter = laborTotalOnFooter + parseFloat(totalLaborForRow.replace(/,/g, ''));
+        laborTotalArray.push(formatNumber(laborTotalOnFooter, 'en-US', '1.3-3'));
+    }
+    return laborTotalArray[laborTotalArray.length - 1];
 }
 
 /**
@@ -62,23 +55,21 @@ export function calculateLaborTotalOnFooter(): promise.Promise<string> {
  * quantity, price and discount multiplier columns and accumulates the 
  * overall total price and return a value rounded to 2dp.
  */
-export function calculateProjectTotal(): promise.Promise<string> {
+export async function calculateProjectTotal() {
     const pricedItemsPage = new PricedItemsPage();
 
-    return pricedItemsPage.getNumberOfAllDataRows().then((numberOfRows) => {
-        const projectTotalArray = [];
-        for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
-            browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.TotalPrice));
-            projectTotalArray.push(calculateTotalPriceForRow(rowIndex));
-        }
+    const numberOfRows = await pricedItemsPage.getNumberOfAllDataRows();
+    const projectTotalArray = [];
+    for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
+        await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.TotalPrice));
+        const totalPriceForRow = await calculateTotalPriceForRow(rowIndex);
+        projectTotalArray.push(totalPriceForRow);
+    }
 
-        return Promise.all(projectTotalArray).then(results => {
-            const projectSum = results.reduce((previous, current) => {
-                return previous + current;
-            }, 0);
-            return formatNumber(projectSum, 'en-US', '1.2-2');
-        });
-    });
+    const projectSum = projectTotalArray.reduce((previous, current) => {
+        return previous + current;
+    }, 0);
+    return formatNumber(projectSum, 'en-US', '1.2-2');
 }
 
 

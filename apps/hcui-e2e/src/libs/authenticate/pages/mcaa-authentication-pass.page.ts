@@ -10,4 +10,11 @@ export class McaaAuthenticationPassPage {
     await browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
   }
 
+  async isMcaaAuthenticatedTitleDisplayed(): Promise<boolean> {
+    return await this.mcaaAuthenticatedTitle.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
 }

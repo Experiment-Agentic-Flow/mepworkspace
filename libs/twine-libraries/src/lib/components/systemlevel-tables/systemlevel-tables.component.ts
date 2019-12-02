@@ -23,7 +23,6 @@ export class SystemlevelTablesComponent implements OnInit {
   @ViewChild('scroll', { static: true }) set setScrollContainer(value: ElementRef) {
     if (value) {
       this.myScrollContainer = value;
-      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener('scroll', this.onScroll);
     }
   }
   @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
@@ -256,28 +255,38 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
+  changeOnlineSettings(wbsType: WbsTypeDto, newValue: boolean){
+    const patch = new JsonPatch();
+    patch.replace('isOnline', newValue);
+
+    this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
+    // deal with success or failure on update
+    this.systemWbsesFacade.getUpdated$.subscribe(result => {
+      // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want 
+      if (result && result.id == wbsType.id)
+        wbsType.isOnline = newValue;
+    },
+      error => {
+        // TODO: handle errors - show snackbar?
+        console.log("Error updating Online: " + error);
+      });
+
+  }
+
   changeWbsTypeOnlineStatus(wbsType: WbsTypeDto, newValue: boolean) {
-    this.costLibraryService.checkWbsTypeIsInUseAndOnline(wbsType.id).subscribe(result =>{
+    if(!newValue){
+      this.costLibraryService.checkWbsTypeIsInUseAndOnline(wbsType.id).subscribe(result =>{
       if(result){
         this.showCantChangeOnlineModal();
       }
       else {
-        const patch = new JsonPatch();
-        patch.replace('isOnline', newValue);
-    
-        this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
-        // deal with success or failure on update
-        this.systemWbsesFacade.getUpdated$.subscribe(result => {
-          // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want 
-          if (result && result.id == wbsType.id)
-            wbsType.isOnline = newValue;
-        },
-          error => {
-            // TODO: handle errors - show snackbar?
-            console.log("Error updating Online: " + error);
-          });
+        this.changeOnlineSettings(wbsType, newValue);
       }
-    })    
+    })      
+  }
+  else {
+    this.changeOnlineSettings(wbsType, newValue);
+  }
   }
 
   //To display popup
@@ -370,9 +379,9 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
-  onScroll() {
-    TwineCommon.hideDropdownOnScroll();
-  }
+  // onScroll() {
+  //   TwineCommon.hideDropdownOnScroll();
+  // }
 
   onKeyPress(event: KeyboardEvent) {
     if (event.keyCode === Key.Space) {
