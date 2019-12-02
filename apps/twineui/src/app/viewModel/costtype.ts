@@ -1,6 +1,4 @@
 import { CostTypeDto } from "../dto/costtype"
-import { TextInputLogic } from "libs/twine-libraries/src/lib/common/textinput/TextInputLogic";
-import { TextInputComponent } from "libs/twine-libraries/src/lib/common/textinput/TextInputComponent";
 
 export class CostTypeVM {
   // Must match server's
@@ -87,74 +85,3 @@ export class CostTypeVM {
   }
 }
 
-export class EditingCostTypeRow {
-  costType: CostTypeVM;
-  nameLogic: TextInputLogic = new TextInputLogic();
-  iconName: string;
-  nameInput: TextInputComponent;
-  isCreateSave: boolean = false;
-  lastFocusElement: HTMLElement;
-  divCostTypeRow: HTMLElement;
-  isRowSelected: boolean = false;
-  pendingDelete: boolean = false;
-  pendingRestore: boolean = false;
-  showCantDeleteModal: () => void;
-
-  get nameText(): string {
-    if (this.nameLogic.hasValue) {
-      return this.nameLogic.value.trim();
-    }
-    return '';
-  }
-
-  get costTypeHasError(): boolean {
-    return (
-      this.nameLogic.hasError
-    );
-  }
-
-  get isNewCostType(): boolean {
-    return this.costType == null || this.costType.id == null;
-  }
-
-  static fromCostTypeVM(
-    costType: CostTypeVM,
-    allCostTypes: CostTypeDto[]
-  ): EditingCostTypeRow {
-    let editingCostTypeRow: EditingCostTypeRow;
-    editingCostTypeRow = new EditingCostTypeRow();
-    editingCostTypeRow.costType = costType;
-    editingCostTypeRow.applyVMChanges(true);
-
-    return editingCostTypeRow;
-  }
-
-  toCostTypeVM(): CostTypeVM {
-    let costType = new CostTypeVM();
-    costType = this.costType;
-    costType.name = this.nameText;
-    return costType;
-  }
-
-  applyVMChanges(forced: boolean = false) {
-    if (this.costType) {
-      if (forced) {
-        this.nameLogic.errorCode = '';
-        this.nameLogic.setInitialValue(this.costType.name);
-      }
-      else {
-        if (this.nameText === this.costType.name) {
-          this.nameLogic.setInitialValue(this.costType.name);
-        }
-      }
-    }
-  }
-
-  setFocusOnErrorElement() {
-    setTimeout(() => {
-      if (this.nameLogic.hasError && this.nameInput) {
-        this.nameInput.input.nativeElement.focus();
-      }
-    });
-  }
-}

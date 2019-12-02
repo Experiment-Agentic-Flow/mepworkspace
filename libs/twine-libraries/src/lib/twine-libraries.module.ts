@@ -41,6 +41,7 @@ import { UnitRowContainerComponent } from './components/units/unit-row-container
 import { UnitRowExpandedComponent } from './components/units/unit-row-expanded/unit-row-expanded.component';
 
 import { NonDeletedPipe } from 'apps/twineui/src/app/viewModel/unit';
+import { NonCostTypesDeletedPipe } from './components/cost-types/cost-type-row/editing-cost-type-row';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -94,7 +95,8 @@ export const librariesRoutes: Route[] = [
     UnitComponent,
     UnitRowContainerComponent,
     UnitRowExpandedComponent,
-    NonDeletedPipe
+    NonDeletedPipe,
+    NonCostTypesDeletedPipe
   ],
   providers: [CreateComponent]
 })
