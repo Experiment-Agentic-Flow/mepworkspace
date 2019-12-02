@@ -23,11 +23,11 @@ export class SystemlevelTablesComponent implements OnInit {
   @ViewChild('scroll', { static: true }) set setScrollContainer(value: ElementRef) {
     if (value) {
       this.myScrollContainer = value;
-      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener('scroll', this.onScroll);
     }
   }
   @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('wbsTypeCantDeleteModal', { static: true }) wbsTypeCantDeleteModal: BsSimpleModalComponent;
+  @ViewChild('wbsTypeCantChangeOnlineModal', { static: true}) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
   /*
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
@@ -251,11 +251,11 @@ export class SystemlevelTablesComponent implements OnInit {
     }
 
     if (key == WbsMoreKeys.deleteWbsType) {
-      this.showDeletePopup(wbsType);
+      this.checkWbsTypeIsInUse(wbsType);
     }
   }
 
-  changeWbsTypeOnlineStatus(wbsType: WbsTypeDto, newValue: boolean) {
+  changeOnlineSettings(wbsType: WbsTypeDto, newValue: boolean){
     const patch = new JsonPatch();
     patch.replace('isOnline', newValue);
 
@@ -270,6 +270,23 @@ export class SystemlevelTablesComponent implements OnInit {
         // TODO: handle errors - show snackbar?
         console.log("Error updating Online: " + error);
       });
+
+  }
+
+  changeWbsTypeOnlineStatus(wbsType: WbsTypeDto, newValue: boolean) {
+    if(!newValue){
+      this.costLibraryService.checkWbsTypeIsInUseAndOnline(wbsType.id).subscribe(result =>{
+      if(result){
+        this.showCantChangeOnlineModal();
+      }
+      else {
+        this.changeOnlineSettings(wbsType, newValue);
+      }
+    })      
+  }
+  else {
+    this.changeOnlineSettings(wbsType, newValue);
+  }
   }
 
   //To display popup
@@ -279,18 +296,17 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   confirmOk() {
-    if (this.deleteWbsTypeDto) {
+    if (this.deleteWbsTypeDto) { this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id); }
+  }
 
-      this.costLibraryService.checkWbsTypeIsInUse(this.deleteWbsTypeDto.id).subscribe(inUse => {
-        if (inUse) {
-          this.showCantDeleteModal();
-        } else {
-          this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id);
-        }
-
-        this.deleteWbsTypeDto = undefined;
-      });
-    }
+  checkWbsTypeIsInUse(wbsType: WbsTypeDto) {
+    this.costLibraryService.checkWbsTypeIsInUse(wbsType.id).subscribe(inUse => {
+      if (inUse) {
+        this.showCantDeleteModal();
+      } else {
+        this.showDeletePopup(wbsType);
+      }
+    });
   }
 
   confirmCancel() {
@@ -312,6 +328,24 @@ export class SystemlevelTablesComponent implements OnInit {
 
       this.wbsTypeCantDeleteModal.init(data);
       this.wbsTypeCantDeleteModal.show();
+    }
+  }
+
+  private showCantChangeOnlineModal() {
+    if (this.wbsTypeCantChangeOnlineModal) {
+      const data = new BaseModalData();
+      data.modalClass = "modal-lg";
+      data.width = "560px";
+
+      data.title = LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Title');
+      data.paragraphs = [
+        LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Paragraph')
+      ];
+
+      data.okText = LocalizationManager.getElementText('Generic_OK');
+
+      this.wbsTypeCantChangeOnlineModal.init(data);
+      this.wbsTypeCantChangeOnlineModal.show();
     }
   }
 
@@ -345,9 +379,9 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
-  onScroll() {
-    TwineCommon.hideDropdownOnScroll();
-  }
+  // onScroll() {
+  //   TwineCommon.hideDropdownOnScroll();
+  // }
 
   onKeyPress(event: KeyboardEvent) {
     if (event.keyCode === Key.Space) {
