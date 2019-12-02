@@ -70,12 +70,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.rowHelper.reset();
     }
 
-    // Experiment; remove when done
-    @Input() useOptimize = false;
-    private padDigits(num: number, digits: number) {
-        return Array(Math.max(digits - String(num).length + 1, 0)).join('0') + num;
-    }
-
     private initializeForNewLibrary() {
         const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
         
