@@ -42,13 +42,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
   }
 
-  @Output() onNewRow = new EventEmitter<string>();
-  @Output() onUpdatedRow = new EventEmitter<CostType>();
-  @Output() onEscNewRow = new EventEmitter<CostType>();
-  @Output() onMoreMenu = new EventEmitter<string>();
   moreMenuItems: DropdownItem[] = [];
-  @Input() isDisabled: boolean;
-  @Output() hasError = new EventEmitter<Boolean>()
 
   @Output() onNewRowDelete: EventEmitter<EditingCostTypeRow> = new EventEmitter();
 
@@ -142,7 +136,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
     if (bsComboBoxComponent && bsComboBoxComponent.selectedItem == undefined) {
       bsComboBoxComponent.isError = true;
-      this.costType.costType.isInEditState = true;
       return false;
     }
     else {
@@ -183,7 +176,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    if (this.costType.nameText.length == 0)
+    if (this.costType.name.length == 0)
       return false;
 
     return true;
@@ -191,12 +184,11 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   saveOrUpdate() {
     if (this.costType.isNewCostType) {
-      this.costTypeService.getExisitingCostTypeData(this.costType.nameText).pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+      this.costTypeService.getExisitingCostTypeData(this.costType.name).pipe(takeUntil(this.unsubscribe)).subscribe(data => {
         if (data) {
           this.costType.costType.loadFromDto(data);
           this.costTypeTemplate = this.costType.costTypeTemplate;
           this.costTypesFacade.restoreCostType(data);
-          this.costType.costType.isInEditState = false;
         }
       });
 
@@ -221,19 +213,18 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       if (!this.validateChanges()) {
         return;
       }
-      this.costTypeService.getExisitingCostTypeData(this.costType.nameText, this.costType.costType.id).pipe(takeUntil(this.unsubscribe)).subscribe(result => {
+      this.costTypeService.getExisitingCostTypeData(this.costType.name, this.costType.costType.id).pipe(takeUntil(this.unsubscribe)).subscribe(result => {
         if (result) {
           this.costTypesFacade.restoreCostType(result);
           this.costTypesFacade.hardDeleteCostType(this.costType.costType.id);
           this.costTypesFacade.loadAllCostTypes();
-          this.costType.costType.isInEditState = false;
         } else {
           const nameof = <T>(name: keyof T) => name;
           this.applyChanges(this.costType.nameLogic, nameof<CostTypeDto>('name'));
         }
       }, error => {
         if (error) {
-          this.costType.nameLogic.setInitialValue(this.costType.nameText);
+          this.costType.nameLogic.setInitialValue(this.costType.name);
           this.showCostCategoryCantChangeModal();
           return;
         }
@@ -281,7 +272,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     CostTypeTemplates.copyTemplate(this.costType, this.costTypeTemplate);
 
     this.costTypesFacade.editCostType(this.costType.costType.toDto(), patch);
-    this.onUpdatedRow.emit(this.costType.costType);
   }
 
   templateComboBoxChanged(key: string) {
@@ -301,7 +291,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     if (this.moreMenuItems != null && this.moreMenuItems.length > 0) {
       const canDelete = !(this.costType.costType.pendingDelete || this.costType.costType.pendingDuplicate);
       const canDuplicate = !(
-        this.costType.costType.isInEditState ||
         this.costType.costType.pendingDelete ||
         this.costType.costType.pendingDuplicate
       );
@@ -312,7 +301,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       }
 
       const newResults = this.allCostTypes.filter(x => x.costType.isDeleted === null || x.costType.isDeleted === undefined || x.costType.isDeleted === false);
-      if (newResults.length > 1 || this.costType.costType.isInEditState) {
+      if (newResults.length > 1) {
         if (canDelete) {
           const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
           available.push(deleteEntry);
@@ -327,65 +316,37 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     if (this.costType.nameLogic.value.length > this.costTypeNameMaxLength) {
       this.costType.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.costType.nameLogic.errorArgs = { maxLength: this.costTypeNameMaxLength };
-      this.hasError.emit(true)
-      this.costType.costType.isInEditState = true;
       return false;
     }
 
     this.costType.nameLogic.errorCode = '';
-    this.hasError.emit(false)
-    this.costType.costType.isInEditState = false;
     return true;
   }
 
   validateNameBlur(): boolean {
-    if (!this.costType.nameLogic.hasValue || this.costType.nameLogic.value.trim() == '') {
-      this.costType.nameLogic.errorCode = 'FieldDataError_FieldIsRequired';
-      this.costType.costType.isInEditState = true;
-      return false;
+
+    if (this.costType.nameLogic.value !== this.costType.name) {
+      this.costType.nameLogic.setValueDirect(this.costType.name);
     }
 
-    if (this.costType.nameLogic.dirty && this.costType.nameLogic.value != undefined) {
+    if (!this.costType.costTypeHasError && this.costType.nameLogic.dirty) {
+      if (!this.costType.nameLogic.hasValue || this.costType.nameLogic.value.trim() == '') {
+        this.costType.nameLogic.errorCode = 'FieldDataError_FieldIsRequired';
+        return false;
+      }
 
       // better to check min length on Blur rather than Key
-      if (this.costType.nameText.length < this.costTypeNameMinLength) {
+      if (this.costType.name.length < this.costTypeNameMinLength) {
         this.costType.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
         this.costType.nameLogic.errorArgs = { minLength: this.costTypeNameMinLength };
-        this.costType.costType.isInEditState = true;
         return false;
       }
 
-      if (this.costType.nameText.length > this.costTypeNameMaxLength) {
-        this.costType.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.costType.nameLogic.errorArgs = { maxLength: this.costTypeNameMaxLength };
-        this.costType.costType.isInEditState = true;
-        return false;
-      }
-
-      if (this.costType.nameLogic.dirty && this.costType.nameLogic.value != undefined) {
-        let idInUse = this.allCostTypes.any(i => i.costType.id === this.costType.costType.id);
-        if (!idInUse) {
-          let nameInUse = this.allCostTypes.any(p => p.costType.name.toLowerCase() === this.costType.nameText.toLowerCase() && !p.costType.isDeleted);
-          this.costType.nameLogic.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
-        }
-        if (this.costType.nameLogic.hasError) {
-          this.costType.costType.isInEditState = true;
-          return false;
-        }
-      }
-
-      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.costType.id !== this.costType.costType.id && r.costType.name.toLowerCase() === this.costType.nameText.toLowerCase() && !r.costType.isDeleted)
+      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.costType.id !== this.costType.costType.id && r.costType.name.toLowerCase() === this.costType.name.toLowerCase() && !r.costType.isDeleted)
       if (nameInUse) {
         this.costType.nameLogic.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         this.costType.nameLogic.errorArgs = { assetType: this.nomenclatureAssetTypeCostType }
       }
-    }
-    if (this.costType.nameLogic.hasError) {
-      this.costType.costType.isInEditState = true;
-      return false;
-    } else {
-      this.costType.costType.isInEditState = false;
-      return true;
     }
   }
 
@@ -409,27 +370,27 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
   }
 
-  @HostListener('document:keyup', ['$event.key'])
-  onTabEsc(key: string) {
-    switch (key) {
-      case 'Escape':
-        if (this.costType.isNewCostType) {
-          if ((this.costType.nameLogic.value == undefined && this.costTypeTemplate == undefined)
-            || (this.costType.nameLogic.value !== undefined && this.costTypeTemplate == undefined)
-            || (this.costType.nameLogic.value == undefined && this.costTypeTemplate !== undefined)
-            || (this.costType.nameLogic.hasError && this.costTypeTemplate !== undefined)
-            || this.costType.nameLogic.errorCode == 'FieldDataError_FieldIsRequired' || this.costType.nameLogic.value.trim() == '') {
-            this.onEscNewRow.emit(this.costType.costType);
-          }
-          else if ((this.costTypeTemplate !== undefined && this.costType.nameLogic.errorCode == 'FieldDataError_FieldIsRequired')) {
-            return;
-          }
-          else if (this.costType.nameLogic.value || this.costType.nameText == '') {
-            this.costType.nameLogic.revertToOriginal();
-          }
-        }
-    }
-  }
+  // @HostListener('document:keyup', ['$event.key'])
+  // onTabEsc(key: string) {
+  //   switch (key) {
+  //     case 'Escape':
+  //       if (this.costType.isNewCostType) {
+  //         if ((this.costType.nameLogic.value == undefined && this.costTypeTemplate == undefined)
+  //           || (this.costType.nameLogic.value !== undefined && this.costTypeTemplate == undefined)
+  //           || (this.costType.nameLogic.value == undefined && this.costTypeTemplate !== undefined)
+  //           || (this.costType.nameLogic.hasError && this.costTypeTemplate !== undefined)
+  //           || this.costType.nameLogic.errorCode == 'FieldDataError_FieldIsRequired' || this.costType.nameLogic.value.trim() == '') {
+  //           this.onEscNewRow.emit(this.costType.costType);
+  //         }
+  //         else if ((this.costTypeTemplate !== undefined && this.costType.nameLogic.errorCode == 'FieldDataError_FieldIsRequired')) {
+  //           return;
+  //         }
+  //         else if (this.costType.nameLogic.hasValue || this.costType.name == '') {
+  //           this.costType.nameLogic.revertToOriginal();
+  //         }
+  //       }
+  //   }
+  // }
 
   private showCostTypeCantChangeModal() {
     if (this.costTypeCantChangeModal) {
@@ -489,5 +450,17 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   deleteCostType() {
     this.costTypesFacade.deleteCostType(this.costType.costType.id);
+  }
+
+  get isDisabled(): boolean {
+    if (this.costType.costTypeHasError) {
+      return false;
+    }
+
+    if (this.costType.isNewCostType) {
+      return this.costType.isCreateSave;
+    }
+
+    return this.allCostTypes.any(ct => ct.costType.id !== this.costType.costType.id && (ct.isNewCostType || ct.costTypeHasError));
   }
 }

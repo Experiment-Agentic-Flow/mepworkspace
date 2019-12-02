@@ -25,7 +25,7 @@ export class EditingCostTypeRow {
     this.costTypesTemplates = CostTypeTemplates.getTemplates();
   }
 
-  get nameText(): string {
+  get name(): string {
     if (this.nameLogic.hasValue) {
       return this.nameLogic.value.trim();
     }
@@ -34,7 +34,7 @@ export class EditingCostTypeRow {
 
   get costTypeHasError(): boolean {
     return (
-      this.nameLogic.hasError
+      this.nameLogic.hasError || this.costTypeTemplate === undefined
     );
   }
 
