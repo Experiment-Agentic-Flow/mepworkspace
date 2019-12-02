@@ -1,6 +1,7 @@
+<div *transloco="let t; read:'ticksheet'">
 <div class="content-container">
 
-  <div class="title-drawings">Project drawings</div>
+  <div class="title-drawings">{{t('projectDrawings')}}</div>
 
   <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail"
     [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
@@ -16,7 +17,8 @@
 <div class="footer">
   <div class="pricing-button">
     <mep-ticksheet-totals [currencyCode$]="currencyCode$" [align]="'horizontal'"></mep-ticksheet-totals>
-    <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> Next: Summary
+    <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()">{{t('footer.nextSummary')}}
     </button>
   </div>
+</div>
 </div>
