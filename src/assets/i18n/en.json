@@ -28,7 +28,7 @@
   "serverError": {
     "title": "Server error",
     "message": "There seems to be a problem connecting to the server.",
-    "linkMessage": "Try again"
+    "linkMessage": "Try again."
   },
   "webAddressNotFound": {
     "title": "Web address not found",
@@ -38,16 +38,16 @@
   "generalError": {
     "title": "General error",
     "message": "An unknown error has occurred.",
-    "linkMessage": "Try again"
+    "linkMessage": "Try again."
   },
   "logInNeeded": {
     "title": "Log in needed",
     "message": "There seems to be an authorization problem. Please",
-    "linkMessage": "log in"
+    "linkMessage": "log in."
   },
   "noData": {
     "title": "No Data",
-    "message": "The selected content isn’t available. Please try a different selection",
+    "message": "The selected content isn’t available. Please try a different selection.",
     "linkMessage": ""
   },
   "noProductLinesAvailable": "No product lines available",
