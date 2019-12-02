@@ -8,6 +8,7 @@ import { ClearToken } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../models/drawing-model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('DrawingComponent', () => {
   @Component({ selector: 'mep-file-upload', template: '' })
@@ -28,6 +29,7 @@ describe('DrawingComponent', () => {
   })
   class DxButtonStubComponent {
     @Input() disabled: boolean;
+    @Input() text: string;
   }
 
   @Directive({ selector: '[mepBusy]' })
@@ -35,7 +37,7 @@ describe('DrawingComponent', () => {
     @Input() mepBusy;
     @Input() mepBusySize;
   }
-  
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -47,11 +49,12 @@ describe('DrawingComponent', () => {
         { provide: DrawingsFacade, useValue: {
           loaded$: of(),
           allDrawings$: of(),
-          convertingDrawings$: of(),  
+          convertingDrawings$: of(),
         } }
       ],
       declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent,
-        DxButtonStubComponent, NgBusyStubDirective]
+        DxButtonStubComponent, NgBusyStubDirective],
+      imports:[ TranslocoTestingModule ]
     })
     .overrideComponent(DrawingComponent, { set: { changeDetection: ChangeDetectionStrategy.Default } })
     .compileComponents();
@@ -62,7 +65,7 @@ describe('DrawingComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
       drawingsFacade.convertingDrawings$ = <any>of([{ id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }]);
-      
+
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
 
@@ -81,10 +84,10 @@ describe('DrawingComponent', () => {
           { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }, { id: 'drawing-id-3', isConverting: false, isDigitalDrawing: false }]);
         drawingsFacade.convertingDrawings$ = <any>of([
           { id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }]);
-        
+
         const fixture = TestBed.createComponent(DrawingComponent);
         fixture.detectChanges();
-  
+
         const emissions = [];
         fixture.componentInstance.drawings$.subscribe(v => emissions.push(v));
 
@@ -98,7 +101,7 @@ describe('DrawingComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.convertingDrawings$ = <any>of([]);
-      
+
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
 
@@ -114,11 +117,11 @@ describe('DrawingComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.convertingDrawings$ = <any>of([]);
-      
+
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
 
-      const emissions = [];      
+      const emissions = [];
       fixture.componentInstance.showContinueWithoutDrawings$.subscribe(v => emissions.push(v));
       expect(emissions).toEqual([true]);
     });
@@ -127,11 +130,11 @@ describe('DrawingComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ isDigitalDrawing: true }]);
       drawingsFacade.convertingDrawings$ = <any>of([]);
-      
+
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
 
-      const emissions = [];      
+      const emissions = [];
       fixture.componentInstance.showContinueWithoutDrawings$.subscribe(v => emissions.push(v));
       expect(emissions).toEqual([false]);
     });
@@ -146,7 +149,7 @@ describe('DrawingComponent', () => {
 
       fixture.componentInstance.uploadingDrawings$.next(1);
 
-      const emissions = [];      
+      const emissions = [];
       fixture.componentInstance.showContinueWithoutDrawings$.subscribe(v => emissions.push(v));
       expect(emissions).toEqual([false]);
     });
@@ -202,13 +205,13 @@ describe('DrawingComponent', () => {
       drawingsFacade.loaded$ = of(false);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
-      
+
       const busyStub: NgBusyStubDirective = testfixture.debugElement
         .queryAll(By.directive(NgBusyStubDirective))
         .map(e => e.injector.get(NgBusyStubDirective))[0];
 
       testfixture.detectChanges(); // Activates subscriptions.
-  
+
       expect(busyStub.mepBusy).toBe(true);
     });
 
@@ -218,7 +221,7 @@ describe('DrawingComponent', () => {
       drawingsFacade.loaded$ = of(true);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
-      
+
       const busyStub: NgBusyStubDirective = testfixture.debugElement
         .queryAll(By.directive(NgBusyStubDirective))
         .map(e => e.injector.get(NgBusyStubDirective))[0];
@@ -260,7 +263,7 @@ describe('DrawingComponent', () => {
       fixture.componentInstance.uploadingDrawings$.subscribe(result => expect(result).toBe(1));
     });
   });
-  
+
   describe('fileUploadComplete', () => {
     it('should call convertDrawing on facade with correct params', () => {
       const drawingsFacade = TestBed.get(DrawingsFacade)

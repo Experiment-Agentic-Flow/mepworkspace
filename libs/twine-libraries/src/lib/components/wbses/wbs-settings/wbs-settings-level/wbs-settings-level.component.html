@@ -2,6 +2,6 @@
   <text-input [id]="hierarchyLevel.id" #textInput [textInput]="hierarchyLevel.nameLogic" [includeMagicLabel]="true"
     [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true"
     [maxLength]="consts.maxLengths.wbsTypeName + 1" (focusout)="hierarchyLevelFocusOut($event)"
-    [restoreFocusOnError]="false" (editingCompleted)="hierarchyLevel.nameLogic.dirty = true">
+    [restoreFocusOnError]="false" (editingCompleted)="hierarchyLevel.nameLogic.dirty = true" [simulateNextInputControlOnEnter]="false">
   </text-input>
 </div>

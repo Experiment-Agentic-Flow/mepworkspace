@@ -1,6 +1,7 @@
 import { Component, Output, EventEmitter, ViewChild, OnDestroy, OnInit } from '@angular/core';
 import { Observable, BehaviorSubject, combineLatest } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeWhile, first } from 'rxjs/operators';
+import { alert } from 'devextreme/ui/dialog';
 import { Guid } from 'guid-typescript';
 
 import { PhysicalDrawing } from '@hcworkspace/persist';
@@ -16,12 +17,15 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number;
+  isValid = true;
 
   public dataSource$: Observable<PhysicalDrawing[]>;
-  public showBusy$: Observable<boolean>;
+  public showBusy$: BehaviorSubject<boolean>;
   private selectedEstimateId: BehaviorSubject<string>;
   private selectedEstimateLoaded$: Observable<boolean>;
   public localPhysicalDrawings$: BehaviorSubject<PhysicalDrawing[]>;
+  private newDrawingIds: string[] = [];
+  private deletedDrawings: PhysicalDrawing[] = [];
 
   @ViewChild('physicalDrawingsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -35,8 +39,12 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.stateService.physicalDrawings$.pipe(takeWhile(() => this.alive)).subscribe(pd => {
       this.localPhysicalDrawings$.next(pd);
     });
-    this.showBusy$ = this.selectedEstimateLoaded$.pipe(map(v => !v));
+    this.showBusy$ = new BehaviorSubject(true);
     this.dataSource$ = combineLatest(this.selectedEstimateLoaded$, this.localPhysicalDrawings$).pipe(map(([estimateLoaded, physicalDrawings]) => {
+      setTimeout(() => {
+        this.showBusy$.next(!estimateLoaded);
+      });
+
       return estimateLoaded ? [...physicalDrawings] : [];
     }));
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe(value => this.selectedEstimateId.next(value));
@@ -44,6 +52,28 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.stateService.loadEstimate(this.selectedEstimateId.value);
     });
+  }
+
+  onRowValidating(e) {
+    e.isValid = true;
+    e.errorText = "";
+
+    const name = e.newData.name === undefined ? e.oldData.name : e.newData.name.trim();
+    const code = e.newData.code === undefined ? e.oldData.code : e.newData.code.trim();
+
+    const matched = this.localPhysicalDrawings$.value.filter(d => d.id != e.key
+                      && d.name === name 
+                      && d.code === code);
+
+    if(matched.length > 0) {
+      e.isValid = false;
+      e.errorText = "This drawing Name & Code have already been used";
+    }
+    else if(name === '') {
+      e.isValid = false;
+    }
+
+    this.isValid = e.isValid;
   }
 
   ngOnInit(): void {
@@ -72,41 +102,34 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     e.editorOptions.onFocusIn = args => args.element.querySelector('.dx-texteditor-input').select();
   }
 
-  onRowValidating(e) {
-    const allDrawings: PhysicalDrawing[] = this.localPhysicalDrawings$.value;
-    const otherDrawings = allDrawings.filter(d => d.id !== e.oldData.id);
-    const thisDrawing = { id: e.key, name: e.oldData.name, code: e.oldData.code };
-
-    // Editing an existing row (e.newData will only contain the newly edited cell)
-    if (e.newData.name !== undefined) {
-      thisDrawing.name = e.newData.name;
+  onRowUpdating(e) {
+    if(e.newData.name) {
+      e.newData.name = e.newData.name.trim();
     }
-    if (e.newData.code !== undefined) {
-      thisDrawing.code = e.newData.code;
-    }
-
-    e.isValid = !otherDrawings.find(d => d.name === thisDrawing.name && d.code === thisDrawing.code);
-
-    if (!e.isValid) {
-      e.errorText = 'This Name & Code has already been used';
+    if(e.newData.code) {
+      e.newData.code = e.newData.code.trim();
     }
   }
 
   addDrawing() {
     const newRowId = Guid.create().toString();
+    this.newDrawingIds.push(newRowId);
+
     const newData = { id: newRowId, name: this.createUniqueName(), code: '' };
     const pd = this.localPhysicalDrawings$.value;
     pd.push(newData);
-    this.localPhysicalDrawings$.next(pd);
+    this.localPhysicalDrawings$.next([...pd]);
     this.added = true;
   }
 
-  save() {
-    this.dataGrid.instance.saveEditData();  // Commits the current cell edit
+  async save() {
 
-    this.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => {
-      this.onSave.emit(this.localPhysicalDrawings$.value);
-      this.onClose.emit();
+    // Try to commit the current cell edit before saving
+    return this.dataGrid.instance.saveEditData().then(async() => {
+      if (this.isValid && !(await this.anyDeletedDrawingsInUse())) {
+          this.onSave.emit(this.localPhysicalDrawings$.value);
+          this.onClose.emit();
+      }
     });
   }
 
@@ -114,15 +137,26 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.onClose.emit();
   }
 
-  deleteRow() {
-    console.log('Delete not yet implemented');
+  async deleteRow(data, event) {
+    event.stopPropagation();
+
+    const rowIndex = data.row.rowIndex;
+    const drawing: PhysicalDrawing = this.localPhysicalDrawings$.value[rowIndex];
+    if (!await this.checkIfDrawingInUse(drawing, false)) {
+      const pd = this.localPhysicalDrawings$.value;
+      pd.splice(rowIndex, 1);
+      this.localPhysicalDrawings$.next([...pd]);
+
+      this.dataGrid.instance.deleteRow(rowIndex);
+      this.deletedDrawings.push(drawing);
+    }
   }
 
   createUniqueName(): string {
-    let newName = 'New Drawing';
+    let newName = 'New drawing';
     let count = 2;
     while (this.isNameUsed(newName)) {
-      newName = 'New Drawing ' + count;
+      newName = 'New drawing ' + count;
       count++;
     }
     return newName;
@@ -131,5 +165,40 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   isNameUsed(name: string): boolean {
     const allDrawings: PhysicalDrawing[] = this.localPhysicalDrawings$.value;
     return allDrawings.findIndex(d => d.name === name) >= 0;
+  }
+
+  async anyDeletedDrawingsInUse(): Promise<boolean> {
+    for (let drawing of this.deletedDrawings) {
+      if (await this.checkIfDrawingInUse(drawing, true)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async checkIfDrawingInUse(drawing: PhysicalDrawing, saving: boolean): Promise<boolean> {
+    let drawingInUse = false;
+
+    if (drawing) {
+      // Only need to check drawing if it isn't one that's being added
+      if (this.newDrawingIds.find(id => id === drawing.id) === undefined) {
+        this.showBusy$.next(true);
+        drawingInUse = !await this.stateService.canDeleteDrawing(drawing.id).pipe(first()).toPromise();
+        this.showBusy$.next(false);
+
+        if (drawingInUse) {
+          if (saving) {
+            alert('You cannot remove drawing "' + drawing.name + '" because there are takeoffs already associated with it.',
+              'Remove Drawing');
+          }
+          else {
+            alert('You cannot remove this drawing because there are takeoffs already associated with it.',
+              'Remove Drawing');
+          }
+        }
+      }
+    }
+
+    return drawingInUse;
   }
 }

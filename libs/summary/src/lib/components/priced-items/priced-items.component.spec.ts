@@ -15,6 +15,8 @@ import { EstimatesFacade, Currency, LicenseFacade } from "@hcworkspace/persist";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import * as helper from '@angular/common';
+import { TranslocoModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -96,7 +98,7 @@ describe('Priced items component', () => {
         PriceUpdateTestDoubleComponent,
         BusyStubDirective
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },

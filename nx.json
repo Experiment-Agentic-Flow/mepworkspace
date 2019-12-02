@@ -88,10 +88,10 @@
     },
     "content-data": {
       "tags": []
-    },  
+    },
     "mepauthenticate": {
-      "tags":[]
-    },    
+      "tags": []
+    },
     "canvas": {
       "tags": ["scope:shared", "type:feature"]
     },
@@ -102,6 +102,12 @@
       "tags": []
     },
     "ipaddress": {
+      "tags": []
+    },
+    "gainsight": {
+      "tags": []
+    },
+    "scheduleitems": {
       "tags": []
     }
   }

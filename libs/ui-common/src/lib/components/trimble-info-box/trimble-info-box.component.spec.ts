@@ -3,13 +3,15 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of, BehaviorSubject } from 'rxjs';
 import { TrimbleInfoBoxComponent } from './trimble-info-box.component';
 import { By } from '@angular/platform-browser';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('TrimbleInfoBoxComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [ TrimbleInfoBoxComponent, TrimbleInfoBoxComponent ],
+      imports: [RouterTestingModule, TranslocoModule, TranslocoLocaleModule.init()],
+      declarations: [ TrimbleInfoBoxComponent, TrimbleInfoBoxComponent],
       providers: []
     })
     .compileComponents();
@@ -17,14 +19,14 @@ describe('TrimbleInfoBoxComponent', () => {
 
   describe('template', () => {
     it('should only display the info box while being flagged to be visible', () => {
-      
+
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
 
       let infoBox = fixture.nativeElement.querySelector('.info-box');
       expect(infoBox).not.toBeNull();
-      
+
       fixture.componentInstance.visible = false;
       fixture.detectChanges();
       infoBox = fixture.nativeElement.querySelector('.info-box');
@@ -67,7 +69,7 @@ describe('TrimbleInfoBoxComponent', () => {
       const showDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='show-details']");
       showDetailsLink.click();
       fixture.detectChanges();
-      
+
       let hideDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='hide-details']");
       expect(hideDetailsLink).not.toBeNull();
 
