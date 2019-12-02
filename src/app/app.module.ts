@@ -3,7 +3,7 @@
  */
 
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { NgModule, ErrorHandler } from '@angular/core';
 
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
@@ -13,7 +13,10 @@ import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 import { PsProductSelectorShellModule } from '@contentselectorworkspacenew/ps/product-selector-shell';
-import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
+import {
+  SharedErrorModule,
+  ErrorHandlerService
+} from '@contentselectorworkspacenew/shared/error';
 import { environment } from '../environments/environment';
 import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
 import { httpLoader } from './transloco.loader';
@@ -37,18 +40,21 @@ import { httpLoader } from './transloco.loader';
     PsProductSelectorShellModule,
     TranslocoModule
   ],
-  providers: [{ provide: 'msdsApiUrl', useValue: environment.apiUrl }, httpLoader,
-  {
-    provide: TRANSLOCO_CONFIG,
-    useValue: {
-      availableLangs: ['en'],
-      reRenderOnLangChange: true,
-      fallbackLang: 'en',
-      defaultLang: 'en',
-      prodMode: environment.production,
-      scopeStrategy: 'shared'
-    } as TranslocoConfig
-  }],
+  providers: [ErrorHandlerService,
+    { provide: ErrorHandler, useClass: ErrorHandlerService },
+    { provide: 'msdsApiUrl', useValue: environment.apiUrl },
+    httpLoader,
+    {
+      provide: TRANSLOCO_CONFIG,
+      useValue: {
+        availableLangs: ['en'],
+        reRenderOnLangChange: true,
+        fallbackLang: 'en',
+        defaultLang: 'en',
+        prodMode: environment.production,
+        scopeStrategy: 'shared'
+      } as TranslocoConfig
+    }],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

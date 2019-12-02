@@ -47,5 +47,33 @@
   "motorPower": "Motor power",
   "incomingDiameter": "Incoming diameter",
   "outgoingDiameter": "Outgoing diameter",
-  "dischargeHeadAtNominalFlowRate": "Discharge head at nominal flow rate"
+  "dischargeHeadAtNominalFlowRate": "Discharge head at nominal flow rate",
+  "serverError": {
+    "title": "Server error",
+    "message": "There seems to be a problem connecting to the server.",
+    "linkMessage": "Try again."
+  },
+  "webAddressNotFound": {
+    "title": "Web address not found",
+    "message": "The content you’re trying to access is no longer available.",
+    "linkMessage": ""
+  },
+  "generalError": {
+    "title": "General error",
+    "message": "An unknown error has occurred.",
+    "linkMessage": "Try again."
+  },
+  "logInNeeded": {
+    "title": "Log in needed",
+    "message": "There seems to be an authorization problem. Please",
+    "linkMessage": "log in."
+  },
+  "noData": {
+    "title": "No Data",
+    "message": "The selected content isn’t available. Please try a different selection.",
+    "linkMessage": ""
+  },
+  "noProductLinesAvailable": "No product lines available",
+  "noProductLineSelected": "No product line selected",
+  "noDataToDisplay": "No data to display"
 }
