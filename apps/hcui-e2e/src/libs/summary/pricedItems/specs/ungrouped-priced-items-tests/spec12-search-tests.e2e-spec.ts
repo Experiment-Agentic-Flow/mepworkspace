@@ -6,7 +6,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { browser } from "protractor";
 
-describe('Ungrouped Priced Items - Search Tests', () => {
+describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsSearchTests');

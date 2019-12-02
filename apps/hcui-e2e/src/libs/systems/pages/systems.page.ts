@@ -23,17 +23,11 @@ export class SystemsPage {
     }
 
     async clickBeginTakeoffButton(): Promise<void> {
-        const takeoffPage = new TakeoffPage();
-        
         await this.beginTakeoffButton.click();
         const ec = browser.ExpectedConditions;
         await browser.wait(ec.or(
             ec.urlIs(browser.baseUrl + '/ticksheet'),
             ec.urlIs(browser.baseUrl + '/takeoff')), 120000);
-        const currentUrl = await browser.getCurrentUrl();
-        if(currentUrl === browser.baseUrl + '/takeoff'){
-            await browserWaitUntilElementIsClickable(takeoffPage.fullScreenLink, 120000);
-        }
     }
 
     async clickAddSystemButton(systemName): Promise<void> {

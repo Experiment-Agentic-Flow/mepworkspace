@@ -170,13 +170,13 @@
         <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">
             {{ t('net') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
 
-        <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('labor') }}<br>({{ ts('hrs') }})
+        <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'labor' | transloco }}<br>({{ ts('hrs') }})
         </div>
 
         <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-            {{ t('total') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
+            {{ 'total' | transloco }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
 
-        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('total') }}<br>{{ t('labor') }}
+        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'total' | transloco }}<br>{{ 'labor' | transloco }}
           ({{ ts('hrs') }})
         </div>
 

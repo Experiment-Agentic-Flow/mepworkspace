@@ -1,27 +1,21 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
-import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { exportSelectedRows } from "../../utils/export-helper.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 const Excel = require('exceljs');
 
-describe('Ungrouped Priced Items - Export Tests', () => {
+describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
     const estimateName = generateUniqueName('UngroupedPricedItemsExportTests');
     let workbook = new Excel.Workbook();
     let worksheet = workbook.getWorksheet(1);
-    const exportRows: number[] = [0, 1, 2];
-    const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const drawingFileName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
 
     const exportedColumnsArray = [

@@ -1,14 +1,13 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
-describe('Ungrouped Priced Items - Discount Multiplier Column Tests', () => {
+describe('Spec04 - Ungrouped Priced Items - Discount Multiplier Column Tests', () => {
     const estimateName = generateUniqueName('PricedItemsDiscountMultiplierColumnTests');
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';

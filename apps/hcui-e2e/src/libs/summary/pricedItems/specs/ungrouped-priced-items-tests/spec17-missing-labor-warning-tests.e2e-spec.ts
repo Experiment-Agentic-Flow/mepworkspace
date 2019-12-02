@@ -1,22 +1,19 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { WarningsPage } from "../../pages/missing-net-price-and-labor-warning.page";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
-describe('Ungrouped Priced Items - missing labor warning tests', () => {
+describe('Spec17 - Ungrouped Priced Items - missing labor warning tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const warningsPage = new WarningsPage();
     const estimateName = generateUniqueName('PricedItemsMissingLaborWarningTests');
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     const dataArray = [
         {
             id: '0',

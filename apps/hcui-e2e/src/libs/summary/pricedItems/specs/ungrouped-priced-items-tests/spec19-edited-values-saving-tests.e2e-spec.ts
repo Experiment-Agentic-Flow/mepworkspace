@@ -4,20 +4,17 @@ import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { formatNumber } from "@angular/common";
 import { SummaryPage } from "../../../pages/summary.page";
 import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
-describe('Priced Items - Edited values saving Tests', () => {
+describe('Spec19 - Priced Items - Edited values saving Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const summaryPage = new SummaryPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const seeder = new SeedDataUtils();
-    const estimatesPage = new EstimatesPage();
     const fileName = 'E1.1 - Trimble WCO';
     const estimateName = generateUniqueName('PricedItemsEditedValuesSavingTests');
     const localisation = 'en-US';

@@ -3,12 +3,11 @@ import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-item
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
-import { browser, protractor } from "protractor";
+import { browser } from "protractor";
 
-describe('Ungrouped Priced Items - Net Price Column Tests', () => {
+describe('Spec02 - Ungrouped Priced Items - Net Price Column Tests', () => {
     const estimateName = generateUniqueName('PricedItemsNetPriceColumnTests');
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';

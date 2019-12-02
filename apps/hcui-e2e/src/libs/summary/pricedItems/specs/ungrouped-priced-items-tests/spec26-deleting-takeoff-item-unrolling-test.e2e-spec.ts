@@ -1,14 +1,8 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
-import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
-import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
-import { deleteAllEstimates, deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
-import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
-import { Estimate } from "../../utils/models/estimate.model";
 import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
@@ -23,12 +17,8 @@ describe('Spec26 - Ungrouped Priced Items - Deleting items from takeoff and summ
     const drawingsPage = new DrawingsPage();
     const systemsPage = new SystemsPage();
     const ticksheetPage = new TicksheetPage();
-    const takeoffPage = new TakeoffPage();
-    const seeder = new SeedDataUtils();
     const drawingName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
-    let estimate: Estimate;
     const dataArray = [
         {
             id: '0',
@@ -36,7 +26,7 @@ describe('Spec26 - Ungrouped Priced Items - Deleting items from takeoff and summ
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
-            vendor: null,
+            vendor: '',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -87,7 +77,7 @@ describe('Spec26 - Ungrouped Priced Items - Deleting items from takeoff and summ
             dataArray[0].sizeId,
             dataArray[0].manufacturerName,
             dataArray[0].vendor,
-            dataArray[0].quantity,
+            formatNumber(dataArray[0].quantity, localisation, '1.2-2') + ' ',
             formatNumber(dataArray[0].unitPrice, localisation, '1.2-2'),
             formatNumber(dataArray[0].discountMultiplier, localisation, '1.3-3'),
             formatNumber(dataArray[0].unitPrice * dataArray[0].discountMultiplier, localisation, '1.2-2'),

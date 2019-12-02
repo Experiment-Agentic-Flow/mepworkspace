@@ -18,7 +18,7 @@ export async function browserWaitUntilUrlIs(url, timeout) {
 }
 
 export async function browserWaitUntilElementIsClickable(elementName, timeout) {
-    return await browser.wait(until.elementToBeClickable(elementName), timeout);
+    await browser.wait(until.elementToBeClickable(elementName), timeout);
 }
 
 export function browserIsElementVisible(element) {

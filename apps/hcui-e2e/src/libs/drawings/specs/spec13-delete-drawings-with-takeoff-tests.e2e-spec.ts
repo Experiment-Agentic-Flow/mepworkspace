@@ -37,10 +37,12 @@ describe('Spec13 - Delete drawing with takeoff tests', () => {
         await drawingsPage.clickSelectSystemButton();
         await addSystems(['Chilled Water (Return)']);
         await systemsPage.clickBeginTakeoffButton();
+        await browser.sleep(2000);
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',189);
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',111);
+        await browser.sleep(2000);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)','Type L Hard Copper Tube PE','1',189);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)','Type L Hard Copper Tube PE','1',111);
         await navigateToDrawingsPage();
         done();
     });
@@ -60,7 +62,7 @@ describe('Spec13 - Delete drawing with takeoff tests', () => {
     });
 
     it('Test03 ensure that dialogue is closed when accepted', async () => {
-        removeDrawingPopUpPage.clickOkButtonOnRemoveDrawingDialogue();
+        await removeDrawingPopUpPage.clickOkButtonOnRemoveDrawingDialogue();
         expect(await removeDrawingPopUpPage.isRemoveDrawingsDialogueDisplayed()).toBeFalsy();
     });
 

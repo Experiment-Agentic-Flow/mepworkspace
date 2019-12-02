@@ -8,7 +8,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
-describe('Ungrouped Priced Items - Apply discount multiplier button Tests', () => {
+describe('Spec13 - Ungrouped Priced Items - Apply discount multiplier button Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierButtonTests');

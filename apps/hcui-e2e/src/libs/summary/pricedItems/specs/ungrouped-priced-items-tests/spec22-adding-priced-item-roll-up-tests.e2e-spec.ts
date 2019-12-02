@@ -10,7 +10,7 @@ import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
 
-describe('Ungrouped Priced Items - Adding priced items from takeoff tests - Roll up test', () => {
+describe('Spec22 - Ungrouped Priced Items - Adding priced items from takeoff tests - Roll up test', () => {
     const estimateName = generateUniqueName('PricedItemsRollUpTests');
     const pricedItemsPage = new PricedItemsPage();
     const drawingsPage = new DrawingsPage();
@@ -23,7 +23,7 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests - Roll
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
-            vendor: null,
+            vendor: '',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -71,7 +71,7 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests - Roll
 
     it('Test02 ensure that new item, same as an existing item but different QUANTITY, is added successfully from takeoff - rollup same items test', async () => {
         const expectedNetPrice = formatNumber(dataArray[0].updatedDiscountMultiplier * dataArray[0].unitPrice, localisation, '1.2-2');
-        const rolledupQuantity = parseFloat(formatNumber(dataArray[0].quantity, localisation, '1.2-2')) + 34.00;
+        const rolledupQuantity = parseFloat(formatNumber(dataArray[0].quantity, localisation, '1.2-2')) + 110.00;
 
         expect(await pricedItemsPage.getAllCellValuesForRow(0)).toEqual([
             dataArray[0].itemType,

@@ -9,7 +9,7 @@ import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
-describe('Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
+describe('Spec05 - Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();

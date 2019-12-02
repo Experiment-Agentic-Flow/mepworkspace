@@ -7,7 +7,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 
-describe('Ungrouped Priced Items - Labor change total labor calculation Tests', () => {
+describe('Spec07 - Ungrouped Priced Items - Labor change total labor calculation Tests', () => {
     const estimateName = generateUniqueName('PricedItemsLaborTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();

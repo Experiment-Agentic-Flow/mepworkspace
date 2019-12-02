@@ -206,6 +206,7 @@ export class TicksheetPage {
   }
 
   async clickStartTakeoffButton(): Promise<void> {
+    await browserWaitUntilElementIsClickable(this.startTakeoffButton,120000);
     await this.startTakeoffButton.click();
     await browserWaitUntilVisibilityOf(this.picklistDropDown, 120000);
   }

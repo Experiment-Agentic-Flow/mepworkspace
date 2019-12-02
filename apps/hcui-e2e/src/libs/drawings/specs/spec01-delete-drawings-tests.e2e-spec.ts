@@ -18,7 +18,6 @@ describe('Spec01 - Delete drawing tests', () => {
     const estimateName = generateUniqueName('Delete Drawings');
 
     beforeAll(async (done) => {
-        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');

@@ -11,7 +11,7 @@ import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { TicksheetPage } from "../../../../ticksheet/pages/ticksheet.page";
 
-describe('Spec25 - Ungrouped Priced Items - Updating priced item quantity from takeoff tests', () => {
+describe('Spec25 - Ungrouped Priced Items - Updating priced item size from takeoff tests', () => {
     const estimateName = generateUniqueName('PricedItemsUpdatingItemFromTakeOffTests');
     const pricedItemsPage = new PricedItemsPage();
     const drawingsPage = new DrawingsPage();
@@ -25,11 +25,11 @@ describe('Spec25 - Ungrouped Priced Items - Updating priced item quantity from t
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
-            vendor: null,
+            vendor: '',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
-            quantity: 189,
+            quantity: 110,
             unitPrice: 6.54,
             unitLabor: 0.053,
             updatedLabor: 24.000,
@@ -42,7 +42,7 @@ describe('Spec25 - Ungrouped Priced Items - Updating priced item quantity from t
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
-            vendor: null,
+            vendor: '',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '2',
@@ -119,13 +119,13 @@ describe('Spec25 - Ungrouped Priced Items - Updating priced item quantity from t
             dataArray[1].sizeId,
             dataArray[0].manufacturerName,
             dataArray[0].vendor,
-            formatNumber(dataArray[0].quantity, localisation, '1.2-2') + ' ',
+            formatNumber(dataArray[1].quantity, localisation, '1.2-2') + ' ',
             formatNumber(dataArray[1].unitPrice, localisation, '1.2-2'),
             formatNumber(dataArray[1].discountMultiplier, localisation, '1.3-3'),
-            formatNumber(dataArray[1].netPrice, localisation, '1.3-3'),
+            formatNumber(dataArray[1].netPrice, localisation, '1.2-2'),
             formatNumber(dataArray[1].unitLabor, localisation, '1.3-3'),
-            formatNumber(dataArray[1].netPrice * dataArray[0].quantity, localisation, '1.2-2'),
-            formatNumber(dataArray[0].quantity * dataArray[1].unitLabor, 'en-US', '1.3-3')
+            formatNumber(dataArray[1].netPrice * dataArray[1].quantity, localisation, '1.2-2'),
+            formatNumber(dataArray[1].quantity * dataArray[1].unitLabor, 'en-US', '1.3-3')
         ]);
     })
 })
