@@ -8,7 +8,7 @@ import {
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as util from '@contentselectorworkspacenew/ps/util';
-import { Store, select } from '@ngrx/store';
+import { Store, select, props } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import CustomStore from 'devextreme/data/custom_store';
@@ -17,6 +17,7 @@ import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { ProductListHelper } from './product-list-helper';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-product-list',
@@ -107,7 +108,8 @@ export class ProductListComponent implements OnInit {
     selectedDiameter: number,
     searchedWord: string,
     manufacturersList: Manufacturer[],
-    resetPage: boolean = false
+    resetPage: boolean = false,
+    store = this.productsStore
   ) {
     this.customStore = new CustomStore({
       load() {
@@ -134,8 +136,18 @@ export class ProductListComponent implements OnInit {
                 dataService
               );
             }
-
+            store.dispatch(
+              fromPSShellAction.loadProductsSuccess({
+                lastLoadedProducts: entities
+              })
+            );
             return entities;
+          })
+          .catch(error => {
+            if (!(error instanceof HttpErrorResponse)) {
+              error = { message: error.message, stack: error.stack };
+            }
+            store.dispatch(fromPSShellAction.displayError({ newError: error }));
           });
       }
     });

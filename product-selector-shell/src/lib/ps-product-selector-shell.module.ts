@@ -33,7 +33,8 @@ import { StoreModule } from '@ngrx/store';
 import {
   reducerFilters,
   reducerProducts,
-  reducerTrimbleId
+  reducerTrimbleId,
+  reducerErrors
 } from './+state/ps-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { PSEffects } from './+state/ps-shell.effects';
@@ -61,6 +62,7 @@ import { PropertyPipe } from './product-details/product-property.pipe';
     StoreModule.forFeature('Filters', reducerFilters),
     StoreModule.forFeature('Products', reducerProducts),
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
+    StoreModule.forFeature('Error', reducerErrors),
     EffectsModule.forRoot([PSEffects]),
     EffectsModule.forFeature([PSEffects])
   ],
@@ -79,4 +81,4 @@ import { PropertyPipe } from './product-details/product-property.pipe';
   ],
   exports: [ProductSelectorShellComponent]
 })
-export class PsProductSelectorShellModule { }
+export class PsProductSelectorShellModule {}

@@ -15,8 +15,9 @@ import { provideMockStore } from '@ngrx/store/testing';
 const initialState = {
   Products: {
     products: [],
-    selectedProduct: null,
-
+    selectedProduct: null
+  },
+  Error: {
     error: null
   }
 };
@@ -65,18 +66,25 @@ describe('ProductDetailsComponent', () => {
       }
     );
 
-  using.cases(
-    [ConnectionType.Flange, 'Flange'],
-    [ConnectionType.InsideGroove, 'InsideGroove'],
-    [ConnectionType.Neutral, 'Neutral'],
-    [ConnectionType.Socket, 'Socket'],
-    [ConnectionType.Weld, 'Weld'],
-    [ConnectionType.Undefined, 'Undefined']
-  ).it('get connection type', (connectionType: ConnectionType, connectionTypeExpectedValue: string) => {
-    const connectionTypeResult = component.getConnectionType(connectionType);
+  using
+    .cases(
+      [ConnectionType.Flange, 'Flange'],
+      [ConnectionType.InsideGroove, 'InsideGroove'],
+      [ConnectionType.Neutral, 'Neutral'],
+      [ConnectionType.Socket, 'Socket'],
+      [ConnectionType.Weld, 'Weld'],
+      [ConnectionType.Undefined, 'Undefined']
+    )
+    .it(
+      'get connection type',
+      (connectionType: ConnectionType, connectionTypeExpectedValue: string) => {
+        const connectionTypeResult = component.getConnectionType(
+          connectionType
+        );
 
-    expect(connectionTypeResult).toBe(connectionTypeExpectedValue);
-  });
+        expect(connectionTypeResult).toBe(connectionTypeExpectedValue);
+      }
+    );
 
   it('view 3D', () => {
     component.showImage = true;

@@ -27,14 +27,13 @@ const initialState = {
 
     selectedCategory: null,
     selectedManufacturers: null,
-    selectedDiameter: null,
-
-    error: null
+    selectedDiameter: null
   },
   Products: {
     products: [],
-    selectedProduct: null,
-
+    selectedProduct: null
+  },
+  Error: {
     error: null
   }
 };
@@ -150,7 +149,7 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: component.selectedRowItem
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
 
     component.selectItem(event);
 
@@ -166,9 +165,9 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: { classList: list }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
-    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => { });
-    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
 
     component.selectItem(event);
 
@@ -185,7 +184,7 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
 
     component.selectItem(event);
 
