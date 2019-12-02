@@ -11,6 +11,7 @@ export const environment = {
     authenticationURI : "https://services.trimbleplatform.com/authentications",
     licenseURI : "https://services.trimbleplatform.com/licenses",
     estimateURI : "https://services.trimbleplatform.com/estimates",
+    estimateURIv2: "https://services.trimbleplatform.ninja/estimates/v2",
     honeycombProductSKU : "HON-LCC-PROD-D",
     takeoffURI : "https://services.trimbleplatform.com/takeoffs",
     toolsURI : "toolsuri-goes-here",
