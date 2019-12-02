@@ -4,14 +4,22 @@
 
 import { PropertyPipe } from './product-property.pipe';
 import { using } from 'jasmine-test-cases';
-import { TranslocoService } from '@ngneat/transloco';
-import { TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule, TranslocoConfig } from '@ngneat/transloco';
+import { TestBed, getTestBed } from '@angular/core/testing';
 
 describe('PropertyPipe', () => {
+  let injector: TestBed;
   let pipe: PropertyPipe;
   let translateService: TranslocoService;
+
   beforeEach(() => {
-    translateService = TestBed.get(TranslocoService);
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule]
+    });
+
+    injector = getTestBed();
+    translateService = injector.get(TranslocoService);
+
     pipe = new PropertyPipe(translateService);
   });
 
@@ -21,15 +29,15 @@ describe('PropertyPipe', () => {
 
   using
     .cases(
-      [NaN, 'unknown', null],
-      [null, 'unknown', null],
-      [undefined, 'unknown', null],
-      ['-', 'unknown', null],
+      [NaN, 'en.unknown', null],
+      [null, 'en.unknown', null],
+      [undefined, 'en.unknown', null],
+      ['-', 'en.unknown', null],
       ['Value', 'Value', null],
       [10, '10', null],
       ['Value', 'Value bar', ' bar'],
-      [NaN, 'unknown', ' bar'],
-      ['-', 'unknown', ' bar'],
+      [NaN, 'en.unknown', ' bar'],
+      ['-', 'en.unknown', ' bar'],
       [10, '10 bar', ' bar']
     )
     .it('transform', (value, expectedValue, additionalValue) => {
@@ -41,8 +49,8 @@ describe('PropertyPipe', () => {
   using
     .cases(
       ['Value', 'bar Value', 'bar '],
-      [NaN, 'unknown', ' bar'],
-      ['-', 'unknown', ' bar'],
+      [NaN, 'en.unknown', ' bar'],
+      ['-', 'en.unknown', ' bar'],
       [10, 'bar 10', 'bar ']
     )
     .it('transform front value', (value, expectedValue, additionalValue) => {

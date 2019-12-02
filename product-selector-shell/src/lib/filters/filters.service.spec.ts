@@ -49,7 +49,7 @@ describe('FiltersService', () => {
   using
     .cases(
       [
-        { VALVE: 'Valve', BALLVALVE: 'Ball Valve' },
+        ['Valve', 'Ball Valve'],
         ['VALVE', 'BALLVALVE'],
         [
           { id: 'BALLVALVE', name: 'Ball Valve' },
