@@ -11,14 +11,22 @@ export class PreviewImagePopUpPage {
     async hasPageLoaded() {
         await browserWaitUntilVisibilityOf(this.previewPopup, 10000);
     }
-    isBusyIndicatorDisplayed() {
+
+    async isBusyIndicatorDisplayed() {
         const busyIndicatorPage = new BusyIndicatorPage();
         return busyIndicatorPage.isBusy();
     }
 
-    closePreviewImage() {
-        //browserWaitUntilVisibilityOf(this.previewImage,10000);
-        this.previewImageCloseButton.click();
-        browserWaitUntilInvisibilityOf(this.previewPopup, 1000);
+    async closePreviewImage(): Promise<void> {
+        await this.previewImageCloseButton.click();
+        await browserWaitUntilInvisibilityOf(this.previewPopup, 1000);
+    }
+
+    async isPreviewImageDisplayed(): Promise<boolean> {
+        return await this.previewImage.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
     }
 }
