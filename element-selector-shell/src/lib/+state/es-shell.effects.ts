@@ -44,7 +44,7 @@ export class ESEffects {
           )
         )
       ),
-      catchError(err => of(actions.LoadFail({ newError: err })))
+      catchError(err => of(actions.displayError({ newError: err })))
     )
   );
 
@@ -73,10 +73,10 @@ export class ESEffects {
                     manufacturers: manufacturerQueryResult,
                     noContent: true
                   })
-            ),
-            catchError(err => of(actions.LoadFail({ newError: err })))
+            )
           )
-      )
+      ),
+      catchError(err => of(actions.displayError({ newError: err })))
     )
   );
 
@@ -107,24 +107,6 @@ export class ESEffects {
       map(([action, store]) => {
         return actions.showTreeViewLoadingScreen({
           showTreeViewLoading: false
-        });
-      })
-    )
-  );
-
-  /**
-   * Delete error  effect
-   */
-  deleteError$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        actions.loadManufacturersSuccess,
-        actions.loadSelectablePropertiesContentSuccess
-      ),
-      withLatestFrom(this.store$.select(store => store.Errors)),
-      map(([action, store]) => {
-        return actions.LoadFail({
-          newError: undefined
         });
       })
     )
@@ -185,10 +167,10 @@ export class ESEffects {
                     components: selectablePropertiesResult.components,
                     noContent: true
                   })
-            ),
-            catchError(err => of(actions.LoadFail({ newError: err })))
+            )
           )
-      )
+      ),
+      catchError(err => of(actions.displayError({ newError: err })))
     )
   );
 
@@ -207,7 +189,7 @@ export class ESEffects {
             : categories[0]
         });
       }),
-      catchError(err => of(actions.LoadFail({ newError: err })))
+      catchError(err => of(actions.displayError({ newError: err })))
     )
   );
 }

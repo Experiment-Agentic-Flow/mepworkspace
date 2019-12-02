@@ -75,9 +75,11 @@ describe('ESShell Reducer', () => {
   ];
 
   const storeState = {
+    Error: {
+      error: newValue
+    },
     TreeView: {
       manufacturers: testManufacturers,
-      error: newValue,
       noContent: noDataWarning,
       showTreeViewLoading: false
     },
@@ -111,8 +113,8 @@ describe('ESShell Reducer', () => {
           initialErrorState.error
         ],
         [
-          // load fail
-          ESActions.LoadFail({
+          // display error
+          ESActions.displayError({
             newError: newValue
           }),
           newValue
@@ -244,8 +246,7 @@ describe('ESShell Reducer', () => {
         [
           // unknown
           {} as any,
-          initialTreeViewState.manufacturers,
-          initialTreeViewState.error
+          initialTreeViewState.manufacturers
         ],
         [
           // undefined manufacturer
@@ -253,8 +254,7 @@ describe('ESShell Reducer', () => {
             manufacturers: undefined,
             noContent: undefined
           }),
-          initialTreeViewState.manufacturers,
-          initialTreeViewState.error
+          initialTreeViewState.manufacturers
         ],
         [
           // load manufacturer succedded
@@ -262,37 +262,32 @@ describe('ESShell Reducer', () => {
             manufacturers: testManufacturers,
             noContent: false
           }),
-          testManufacturers,
-          initialTreeViewState.error
+          testManufacturers
         ],
         [
           // load fail
-          ESActions.LoadFail({
+          ESActions.displayError({
             newError: newValue
           }),
-          initialTreeViewState.manufacturers,
-          newValue
+          initialTreeViewState.manufacturers
         ],
         [
           ESActions.showTreeViewLoadingScreen({
             showTreeViewLoading: false
           }),
-          initialTreeViewState.manufacturers,
-          initialTreeViewState.error
+          initialTreeViewState.manufacturers
         ],
         [
           ESActions.showTreeViewLoadingScreen({
             showTreeViewLoading: true
           }),
-          initialTreeViewState.manufacturers,
-          initialTreeViewState.error
+          initialTreeViewState.manufacturers
         ]
       )
-      .it('actions', (action, expectedManufacturers, expectedError) => {
+      .it('actions', (action, expectedManufacturers) => {
         const result = reducerTreeView(initialTreeViewState, action);
 
         expect(result.manufacturers).toEqual(expectedManufacturers);
-        expect(result.error).toEqual(expectedError);
       });
   });
 
@@ -394,7 +389,7 @@ describe('ESShell Reducer', () => {
   describe('Selectors', () => {
     it('getError()', () => {
       const results = getError(storeState);
-      expect(results).toBe(storeState.TreeView.error);
+      expect(results).toBe(storeState.Error.error);
     });
 
     it('getSelectablePropertiesList()', () => {
