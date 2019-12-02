@@ -181,7 +181,7 @@
       "burden": "Burden",
       "fringe": "Fringe",
       "description": "Description",
-      "averageRate":"Average rate per man hour",
+      "averageRate": "Average rate per man hour",
       "totalHours": "Total Hours",
       "totalLaborCost": "Total Labour Cost",
       "burdenMessage": "Burden must be a number between 0.000 and 100.000",
@@ -197,6 +197,34 @@
       "totalLaborCost": "Total Labour Cost",
       "totalLaborHours": "Total Labour Hours",
       "projectTotal": "Estimate Total"
+    }
+  },
+  "ticksheet": {
+    "projectDrawings": "Estimate drawings",
+    "noDrawing": "No drawing",
+    "startTakeoff": "Start Takeoff",
+    "endTakeoff": "End Takeoff",
+    "searchTakeoff": "Search takeoff...",
+    "createNewSize": "Create New Size",
+    "enterItem": "Enter Item",
+    "searchAndCreateItem": "Search and Create Item",
+    "select": "Select...",
+    "search": "Search",
+    "grid": {
+      "picklist": "Picklist",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "labor": "Labour",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour"
+    },
+    "footer": {
+      "takeoffLabor": "Takeoff Labour",
+      "takeoffMaterial": "Takeoff Material",
+      "nextSummary": "Next: Summary",
+      "hrs": "hrs"
     }
   }
 }
