@@ -129,13 +129,16 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
     await page.selectManufacturer(2);
     await browser.driver.sleep(defaultTime);
-    expect(page.getErrorMessage().getText()).toEqual('The selected content isn’t available. Please try a different selection');
+    expect(page.getErrorMessage().getText()).toEqual(
+      'The selected content isn’t available. Please try a different selection.'
+    );
     const emptyMessages = page.getEmptyMessages();
-    for (let i = 0; i < await emptyMessages.count(); i++) {
-      expect(await emptyMessages.get(i).getText()).toEqual('No data to display');
+    for (let i = 0; i < (await emptyMessages.count()); i++) {
+      expect(await emptyMessages.get(i).getText()).toEqual(
+        'No data to display'
+      );
     }
   });
-
 
   // DROPDOWNS
   it('Test initial state of dropdowns', async () => {
