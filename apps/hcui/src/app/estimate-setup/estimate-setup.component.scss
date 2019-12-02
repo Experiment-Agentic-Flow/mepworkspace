@@ -1,0 +1,47 @@
+.estimate-setup-container{
+  width: 754px;
+  margin: auto;
+}
+
+.card-large {
+  min-height: 684px;
+  width: 754px;
+  max-width:754px;    
+  display: inline-block;
+  box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
+  padding-bottom:24px;
+  margin-bottom: 100px;
+}
+
+#estimateSetupNavigation{
+  padding-top: 4px;
+   border-bottom: 1px solid #E2E2E7;
+   margin-bottom: 22px;
+}
+
+.menu-item{
+   float: left;
+   margin-left: 20px;
+}
+
+#innerNavDiv{
+   margin: auto;
+   width: 400px;
+   height:44px;   
+}
+
+.page-module-titles{
+  color: #3E3D4C;	
+  font-family: "Open Sans";	
+  font-size: 20px;	
+  font-weight: 600;	
+  line-height: 27px;	
+  text-align: center;
+}
+
+::ng-deep .card-body{
+  border: 1px solid #E2E2E7;
+  height:100%;  
+  padding: 0px;
+}
+

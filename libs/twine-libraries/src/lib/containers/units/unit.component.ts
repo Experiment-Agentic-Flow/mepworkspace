@@ -10,6 +10,8 @@ import { TwineCommon } from '../../utils/common/common';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-units',
@@ -24,13 +26,14 @@ export class UnitComponent implements OnInit, OnDestroy {
   public unitTypes: UnitTypeVM[] = [];
   public unitSystems: UnitSystemVM[] = [];
   private unitsLoading: boolean = false;
+  private unsubscribe = new Subject<void>();
 
   constructor(
     public unitsFacade: UnitsFacade,
     private unitTypesFacade: UnittypesFacade,
     private unitSystemsFacade: UnitsystemsFacade,
     private readonly _snackbarService: SnackbarService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.unitsFacade.allUnits$.subscribe(results => {
@@ -42,7 +45,7 @@ export class UnitComponent implements OnInit, OnDestroy {
 
     this.setBreadcrumbs('UNITS TABLE');
 
-    this.unitTypesFacade.allUnittypes$.subscribe(allTypes => {
+    this.unitTypesFacade.allUnittypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allTypes => {
       if (allTypes) {
         let unitTypes = allTypes.map(dto => {
           const unitType = new UnitTypeVM();
@@ -53,7 +56,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitSystemsFacade.allUnitsystems$.subscribe(allSystems => {
+    this.unitSystemsFacade.allUnitsystems$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystems => {
       if (allSystems) {
         this.unitSystems = allSystems.map(dto => {
           const unitSystem = new UnitSystemVM();
@@ -63,7 +66,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitsFacade.deletedUnit$.subscribe((id: string) => {
+    this.unitsFacade.deletedUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
         let unit = this.allUnits.find(unit => unit.unit.id === id);
 
@@ -84,7 +87,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitsFacade.unitsError$.subscribe((error: { id: string; message: string; type: string }) => {
+    this.unitsFacade.unitsError$.pipe(takeUntil(this.unsubscribe)).subscribe((error: { id: string; message: string; type: string }) => {
       if (error) {
         if (error.id && error.message) {
           let unit = this.allUnits.find(unit => unit.unit.id === error.id);
@@ -111,13 +114,13 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitsFacade.restoredUnit$.subscribe((id: string) => {
+    this.unitsFacade.restoredUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
         let unit = this.allUnits.find(unit => unit.unit.id === id);
 
         if (unit && !unit.unit.isDeleted) {
           unit.pendingRestore = false;
-          unit.applyVMChanges(this.allUnitsDto);
+          unit.applyVMChanges(this.allUnitsDto, true);
         }
         this.unitsFacade.clearRestoredUnit();
       }
@@ -133,6 +136,8 @@ export class UnitComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unitsFacade.clearUnits();
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   get hasUnitError(): boolean {
@@ -154,6 +159,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       unit.unitSystemId = this.unitSystems.find(us => us.systemName == 'None').id;
       let unitRow = EditingUnitRow.fromUnitVM(unit, this.allUnits.map(e => e.unit));
       unitRow.isExpanded = true;
+      unitRow.isRowSelected = true;
       unitRow.showCantDeleteModal = this.showCantDeleteModal.bind(this);
       this.allUnits = [...this.allUnits, unitRow];
 
@@ -204,10 +210,13 @@ export class UnitComponent implements OnInit, OnDestroy {
             if (unit) {
               unit.isCreateSave = false;
               setTimeout(() => {
-                if (unit.lastFocusElement) {
+                if (unit.lastFocusElement && unit.divUnitRow.contains(unit.lastFocusElement)) {
                   unit.lastFocusElement.focus();
                 } else {
-                  unit.unitInput.input.nativeElement.focus();
+                  unit.isRowSelected = true;
+                  setTimeout(() => {
+                    unit.unitInput.input.nativeElement.focus();
+                  }, 0);
                 }
               }, 0);
               unit.unit.loadFromDto(u);
@@ -306,6 +315,14 @@ export class UnitComponent implements OnInit, OnDestroy {
 
       this.unitCantDeleteModal.init(data);
       this.unitCantDeleteModal.show();
+    }
+  }
+
+  unitCantDeleteOkClick() {
+    let unit = this.allUnits.find(au => au.unitHasError);
+
+    if (unit) {
+      unit.setFocusOnErrorElement();
     }
   }
 

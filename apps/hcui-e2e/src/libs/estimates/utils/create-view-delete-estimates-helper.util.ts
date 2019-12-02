@@ -3,6 +3,8 @@ import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { EstimatesPage } from '../pages/estimates.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
+
+
 export async function clickCreateEstimateOrCreateFirstEstimateButton() {
     const estimatesPage = new EstimatesPage();
 
@@ -48,8 +50,8 @@ export async function createNewEstimateWithMCAALabor(estimateName) {
 }
 
 export async function createNewEstimate(estimateName) {
-    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-    await browser.waitForAngularEnabled(false);
+    // const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    // await browser.waitForAngularEnabled(false);
 
     const estimatesPage = new EstimatesPage();
     await estimatesPage.navigate();
@@ -66,10 +68,32 @@ export async function createNewEstimate(estimateName) {
     await createEstimatePage.selectImperialUnit();
     await createEstimatePage.saveEstimate();
 
+    //await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+}
+
+export async function createNewUKEstimate(estimateName) {
+    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    await browser.waitForAngularEnabled(false);
+
+    const estimatesPage = new EstimatesPage();
+    //await estimatesPage.navigate();
+
+    await estimatesPage.createEstimateButton.isDisplayed().then(() => {
+        return estimatesPage.clickCreateEstimateButton();
+    }, () => {
+        return estimatesPage.clickCreateYourFirstEstimateButton();
+    });
+
+    const createEstimatePage = new CreateEstimatePopUpPage();
+    await createEstimatePage.hasPageLoaded();
+    await createEstimatePage.enterEstimateName(estimateName);
+    await createEstimatePage.selectMetricUnit();
+    await createEstimatePage.saveEstimate();
+
     await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }
 
-export async function editEstimate(estimateName) { 
+export async function editEstimate(estimateName) {
     const estimatesPage = new EstimatesPage();
     const createEstimatePage = new CreateEstimatePopUpPage();
 

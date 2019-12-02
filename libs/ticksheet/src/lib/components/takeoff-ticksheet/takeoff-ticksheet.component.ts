@@ -37,11 +37,13 @@ import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
 import { Guid } from 'guid-typescript';
+import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
-  styleUrls: ['./takeoff-ticksheet.component.scss']
+  styleUrls: ['./takeoff-ticksheet.component.scss'],
+  providers: [TranslocoDecimalPipe]
 })
 export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() enableOST = false;
@@ -151,7 +153,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
     private hotkeysService: HotkeysService,
-    private ref: ChangeDetectorRef
+    private ref: ChangeDetectorRef,
+    private translocoDecimalPipe: TranslocoDecimalPipe
   ) {}
 
   ngOnInit() {
@@ -236,7 +239,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           const customItem: CreateJobItemModel = <any>{
             itemName: luckinsFitting.basicDetails.shortDescription,
             size: luckinsFitting.sizesString[0],
-            shortDescription: luckinsFitting.basicDetails.shortDescription,
+            shortDescription: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].calculatedPriceUnit : undefined,
             laborHours: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].stdLaborHours : undefined,
             unitPrice: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].harrisonPriceData : undefined,
             fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null
@@ -338,7 +341,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
 
     if (itemName && itemName.length > 0) {
-      this.contentDataFacade.setIsSearchingStatus(true);
+      this.contentDataService.setIsSearchingStatus(true);
       this.contentDataService.showGridSpinner(true);
       // Set off search
       const catalogBody: DataFilter = {
@@ -348,7 +351,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       };
       this.contentDataFacade.loadAll(catalogBody);
     } else {
-      this.contentDataFacade.setIsSearchingStatus(false);
+      this.contentDataService.setIsSearchingStatus(false);
       this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
     }
   }
@@ -705,18 +708,26 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onRowUpdating(event) {
-    //don't count it as a bonafinde change if it's changing value during a new row create
-    //which is handled in parent by evaluating event.sortDate != to our dummy 5/1/1970
-    if (event.oldData && event.newData) {
-      this.userQuantityEdit = true; ///this is a hijack to assign to secondaryPayload userQuantityEdit
-      //attribute but will tell takeoff and ticksheet component
-      //to call the facade for save takeoff, renaming this attribute to dirtyFlag would be better
-      const newRecord = this.consolidateChanges(event.oldData, event.newData);
-      this.updateRecord(newRecord); //update
-      //console.log('record was Updated');
-    } else {
-      this.updateRecord(event.data); //insert
-      //console.log('record Inserted');
+    if (event) {
+      //don't count it as a bonafinde change if it's changing value during a new row create
+      //which is handled in parent by evaluating event.sortDate != to our dummy 5/1/1970
+      if (event.oldData && event.newData) {
+        if(!event.oldData.fittingEntryId && event.oldData.itemId){
+          event.oldData.fittingEntryId = event.oldData.itemId; //fix for edge case if item desc is cleared out
+        }
+        this.userQuantityEdit = true; ///this is a hijack to assign to secondaryPayload userQuantityEdit
+        //attribute but will tell takeoff and ticksheet component
+        //to call the facade for save takeoff, renaming this attribute to dirtyFlag would be better
+        const newRecord = this.consolidateChanges(event.oldData, event.newData);
+        if (this.isValidRecord(newRecord)) {
+          this.updateRecord(newRecord); //update
+        }
+
+        //console.log('record was Updated');
+      } else {
+        this.updateRecord(event.data); //insert
+        //console.log('record Inserted');
+      }
     }
   }
 
@@ -727,30 +738,33 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   saveRecord(newRecord) {
-    // if (newRecord.id) {
-    const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
+    if (newRecord) {
+      const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
 
-    const selectedFitting: TakeoffPartView = this.items.find(item => item.fittingEntryId === newRecord.fittingEntryId);
-    newRecord.materialName = selectedFitting.materialName;
-    newRecord.itemType = selectedFitting.product;
-    newRecord.manufacturerName = selectedFitting.manufacturerName;
+      const selectedFitting: TakeoffPartView = this.items.find(
+        item => item.fittingEntryId === newRecord.fittingEntryId
+      );
+      newRecord.materialName = selectedFitting.materialName;
+      newRecord.itemType = selectedFitting.product;
+      newRecord.manufacturerName = selectedFitting.manufacturerName;
 
-    newRecord.userQuantityEdit = this.userQuantityEdit;
+      newRecord.userQuantityEdit = this.userQuantityEdit;
 
-    const index = this.activeAuditTrail.indexOf(updateItem);
-    if (index > 0) this.activeAuditTrail[index] = newRecord;
+      const index = this.activeAuditTrail.indexOf(updateItem);
+      if (index > 0) this.activeAuditTrail[index] = newRecord;
 
-    this.takeoffTicksheetDataEvent.emit(newRecord);
+      this.takeoffTicksheetDataEvent.emit(newRecord);
 
-    this.userQuantityEdit = false;
-    this.isEditing = false;
-    this.editIndex = -1;
-    //devnote: endrun is a canvas command instruction
-    //so this does not prevent the ticksheet quantity manual
-    //entry of a 0 or negative value
-    if (newRecord.quantity > 0) {
-      // this is here for when the grid submits the record via checkbox click or delete
-      this.endRunSkipSave();
+      this.userQuantityEdit = false;
+      this.isEditing = false;
+      this.editIndex = -1;
+      //devnote: endrun is a canvas command instruction
+      //so this does not prevent the ticksheet quantity manual
+      //entry of a 0 or negative value
+      if (newRecord.quantity > 0) {
+        // this is here for when the grid submits the record via checkbox click or delete
+        this.endRunSkipSave();
+      }
     }
   }
 
@@ -770,7 +784,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   isValidRecord(record) {
     if (record) {
       let isValid = true;
-      if (!record.systemId || !record.picklistId || !record.itemId || (!record.sizeId && !record.jobItem))
+      if (!record.fittingEntryId || !record.systemId || !record.picklistId || !record.itemId || (!record.sizeId && !record.jobItem))
         isValid = false;
 
       return isValid;
@@ -993,5 +1007,20 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
     this.alive = false;
+  }
+
+  formatTotalValue(unit: number, quantity: number, digits: number) {
+    let number = unit * quantity;
+    let formattedResult: string | number;
+    if (number || number === 0) {
+      formattedResult = number;
+    } else {
+      formattedResult = '';
+    }
+    formattedResult = this.translocoDecimalPipe.transform(formattedResult, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+    return formattedResult;
   }
 }
