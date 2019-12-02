@@ -29442,8 +29442,8 @@ var MEPCanvas = (function(self) {
     strokeWidth: 3,
     vertexStroke: "#084a91",
     baseVertexStroke: "#084a91",
-    radius: 6,
-    smallRadius: 5,
+    radius: 4,
+    smallRadius: 4,
     tinyRadius: 2,
     opacity: 1,
     fill: "#084a91",
@@ -30816,7 +30816,7 @@ var MEPCanvas = (function(self) {
           options.top = coord.y;
           options.width = 15;
           options.height = 15;
-          options.radius = 6;
+          options.radius = 4;
           options.ordinal += 1;
           // build a new shape and add to canvas for each object in results
           var newShape = getShape(shape, options);
@@ -36395,7 +36395,7 @@ var MEPCanvas = (function(self) {
       groupType: "pointGroup",
       ordinal: 0,
       counted: true,
-      radius: 6
+      radius: 4
     };
 
     self.canvas.on("mouse:up", function(event) {
@@ -36564,7 +36564,7 @@ var MEPCanvas = (function(self) {
       options.baseVertexStroke = undefined;
       options.stroke = undefined;
       options.vertexStroke = undefined;
-      options.radius = 6;
+      options.radius = 4;
       additionStarts = 0;
       additionStarted = false;
       self.utils.resetActiveTool();
