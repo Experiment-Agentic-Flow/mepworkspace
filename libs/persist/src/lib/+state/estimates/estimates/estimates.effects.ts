@@ -29,7 +29,9 @@ import {
   LoadEstimate,
   LoadEstimateSuccess,
   LoadEstimateError,
-  EstimateLaborUpdated
+  EstimateLaborUpdated,
+  FetchThumbNails,
+  ThumbNailsLoaded
 } from './estimates.actions';
 import { from, of, merge } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -41,24 +43,39 @@ export class EstimatesEffects {
   loadEstimates$ = this.dataPersistence.fetch(
     EstimatesActionTypes.LoadEstimates,
     {
-      run: (a: LoadEstimates, state: EstimatesState) => {
-        // Load estimates and first drawing for each estimate.
-        // Will emit EstimatesLoaded, EstimateFirstDrawingLoaded, EstimateFirstDrawingLoaded...
+      run:(a: LoadEstimates, state: EstimatesState) => {
         return this.restestimateService.getEstimates().pipe(
-          switchMap(estimates => merge(
-            of(new EstimatesLoaded(estimates)),
-            from(estimates).pipe(
-              mergeMap(estimate => this.restestimateService.getFirstDrawingForEstimate(estimate.id), undefined, 2),
-              map(drawing => new EstimateFirstDrawingLoaded(drawing))
-            ))
-          )
-        );
+          map(data => {
+            return new EstimatesLoaded(data);
+          })
+        )
       },
-      onError: (action: LoadEstimates, error) => {
+      onError:(action: LoadEstimates, error) => {
         console.error('Estimates Loaded Error', error);
         this.apiErrorRaise(error, 'LoadEstimates');
         return new EstimatesLoadError(error);
       }
+    }
+  );
+
+  @Effect() 
+  loadThumbNails$ = this.dataPersistence.fetch(
+    EstimatesActionTypes.FetchThumbNails,
+    {
+      run:(a:FetchThumbNails, state: EstimatesState) => {
+        return this.restestimateService.getThumbNails(a.payload).pipe(
+          map(data => {
+            return new ThumbNailsLoaded(data);
+          })
+        )
+
+      },
+      onError:(action: FetchThumbNails, error) => {
+        console.error('Estimates ThumbNail Error', error);
+        this.apiErrorRaise(error, 'FetchThumbNails');
+        return new EstimatesLoadError(error);
+      }
+
     }
   );
 
