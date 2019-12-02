@@ -6,4 +6,5 @@ export class Property {
   sortingPropertyName?: string;
   translationKey?: string;
   searchMode?: string;
+  flexiblePropertyName?: string;
 }
