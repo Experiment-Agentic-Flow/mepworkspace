@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 
-import { RegionSelectionService } from './regionselection.service';
+import { RegionGuardService } from './regionguard.service';
 
 describe('RegionSelectionService', () => {
   beforeEach(() => TestBed.configureTestingModule({}));
 
   it('should be created', () => {
-    const service: RegionSelectionService = TestBed.get(RegionSelectionService);
+    const service: RegionGuardService = TestBed.get(RegionGuardService);
     expect(service).toBeTruthy();
   });
 });

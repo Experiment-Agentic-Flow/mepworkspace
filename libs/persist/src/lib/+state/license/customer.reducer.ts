@@ -81,7 +81,7 @@ export function customerReducer(
       break;
     }
 
-    case CustomerActionTypes.SaveCustomerRegion: {
+    case CustomerActionTypes.SaveCustomerSettings: {
       state = {
         ...state,
         region: action.payload.region

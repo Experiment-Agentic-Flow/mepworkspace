@@ -14,8 +14,8 @@ import { LoadCustomer, CustomerSelected,
   SaveCustomer, 
   SelectCurrentCustomer,
   CustomerSelectedError,
-  LoadCustomerRegion,
-  AddCustomerRegion} from './customer.actions';
+  LoadCustomerSettings as LoadCustomerSettings,
+  AddCustomerSettings as AddCustomerSettings} from './customer.actions';
 import { CompanySettings } from '../../license/models/CompanySettings';
 import { map, take } from 'rxjs/operators';
 
@@ -44,19 +44,19 @@ export class CustomerFacade {
     this.store.dispatch(new SaveCustomer(customer, customerId));
   }
 
-  loadCustomerRegion(accountId:string) {
+  loadCustomerSettings(accountId:string) {
     this.region$.pipe(
       take(1),
       map(region => {
         if ((region == null) || region.length == 0) {
-          this.store.dispatch(new LoadCustomerRegion(accountId));
+          this.store.dispatch(new LoadCustomerSettings(accountId));
         }
       })
     ).subscribe();
   } 
 
-  addCustomerRegion(regionSettings: CompanySettings) {
-    this.store.dispatch(new AddCustomerRegion(regionSettings));
+  addCustomerSettings(regionSettings: CompanySettings) {
+    this.store.dispatch(new AddCustomerSettings(regionSettings));
   }
 
   selectCustomer(customer: Customer) {

@@ -19,9 +19,9 @@ export enum CustomerActionTypes {
   SelectCurrentCustomer = "[Customer] Select Current Customer",
   RemoveCustomerClaim = "[Customer] Remove Customer Claim",
   PromptForTrial = "[Customer] PromptForTrial",
-  SaveCustomerRegion = '[Customer] Save Customer Region',
-  LoadCustomerRegion = '[Customer] Load Customer Region',
-  AddCustomerRegion = '[Customer] Add Customer Region',
+  SaveCustomerSettings = '[Customer] Save Customer Settings',
+  LoadCustomerSettings = '[Customer] Load Customer Settings',
+  AddCustomerSettings = '[Customer] Add Customer Settings',
 }
 
 export class PromptForTrial implements Action {
@@ -62,18 +62,18 @@ export class SaveCustomer implements Action {
   constructor(public payload: Customer, public customerId: string) {}
 }
 
-export class SaveCustomerRegion implements Action {
-  readonly type = CustomerActionTypes.SaveCustomerRegion;
+export class SaveCustomerSettings implements Action {
+  readonly type = CustomerActionTypes.SaveCustomerSettings;
   constructor(public payload: CompanySettings) {}
 }
 
-export class AddCustomerRegion implements Action {
-  readonly type = CustomerActionTypes.AddCustomerRegion;
+export class AddCustomerSettings implements Action {
+  readonly type = CustomerActionTypes.AddCustomerSettings;
   constructor(public payload: CompanySettings) {}
 }
 
-export class LoadCustomerRegion implements Action {
-  readonly type = CustomerActionTypes.LoadCustomerRegion;
+export class LoadCustomerSettings implements Action {
+  readonly type = CustomerActionTypes.LoadCustomerSettings;
   constructor(public payload: string) {}
 }
 
@@ -97,8 +97,8 @@ export class RemoveCustomerClaim implements Action {
 
 export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError 
 | CustomerSelected | CustomerSelectedError | 
-  PromptForTrial | LoadCustomerRegion | AddCustomerRegion |
-  SaveCustomer | SaveCustomerRegion | SaveCustomerError | CustomerSaved | CustomerSavedError | SelectCurrentCustomer | RemoveCustomerClaim;
+  PromptForTrial | LoadCustomerSettings | AddCustomerSettings |
+  SaveCustomer | SaveCustomerSettings | SaveCustomerError | CustomerSaved | CustomerSavedError | SelectCurrentCustomer | RemoveCustomerClaim;
 
 export const fromCustomerActions = {
   LoadCustomer,
@@ -107,8 +107,8 @@ export const fromCustomerActions = {
   CustomerSelected,
   CustomerSelectedError,
   SaveCustomer,
-  SaveCustomerRegion,
-  AddCustomerRegion,
+  SaveCustomerSettings,
+  AddCustomerSettings,
   SaveCustomerError,
   CustomerSaved,
   CustomerSavedError,
