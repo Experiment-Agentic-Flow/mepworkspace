@@ -13,9 +13,9 @@
           <!-- Title -->
           <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
           <!-- Action buttons -->
-          <primary-button class="section-action"
-            charIcon="+" [rightIcon]="false" text="ADD" height="2.5em" [disabled]="snackBarIsOpen || hasUnitError"
-            i18n-buttonText="ADD ITEM@@UnitsComponent_Lables_AddItem" id="add-item" (onButton)="addUnit()">
+          <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD" height="2.5em"
+            [disabled]="snackBarIsOpen || hasUnitError" i18n-buttonText="ADD ITEM@@UnitsComponent_Lables_AddItem"
+            id="add-item" (onButton)="addUnit()">
           </primary-button>
         </section-header>
       </div>
@@ -31,7 +31,8 @@
             title="Aliases">
             Aliases
           </div>
-          <div id="Description-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Description">
+          <div id="Description-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top"
+            title="Description">
             Description
           </div>
           <div id="Type-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Type">
@@ -57,7 +58,8 @@
   </div>
 </div>
 
-<bs-simple-modal #unitCantDeleteModal [id]="'unitCantDeleteModal'"></bs-simple-modal>
+<bs-simple-modal #unitCantDeleteModal [id]="'unitCantDeleteModal'" (okClicked)="unitCantDeleteOkClick()">
+</bs-simple-modal>
 
 <ng-container>
   <span hidden id="Generic_Add" i18n="@@Generic_Add">ADD</span>
