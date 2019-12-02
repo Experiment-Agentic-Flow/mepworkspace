@@ -8,7 +8,6 @@ import { TextInputComponent } from '../../../common/textinput/TextInputComponent
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
-import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
 import { Key } from 'wijmo/wijmo';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 
@@ -88,12 +87,23 @@ export class UnitRowContainerComponent implements OnInit {
   @Output() onNewRowDelete: EventEmitter<EditingUnitRow> = new EventEmitter();
 
   @ViewChild('textUnit', { static: false })
-  set setTextCode(value: TextInputComponent) {
+  set setTextUnit(value: TextInputComponent) {
     if (this.unit) {
       this.unit.unitInput = value;
     }
   }
-  @ViewChild('unitDeleteConfirmModal', { static: true }) unitDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('textAliases', { static: false })
+  set setTextAliases(value: TextInputComponent) {
+    if (this.unit) {
+      this.unit.aliasesInput = value;
+    }
+  }
+  @ViewChild('textName', { static: false })
+  set setTextName(value: TextInputComponent) {
+    if (this.unit) {
+      this.unit.nameInput = value;
+    }
+  }
   @ViewChild('unitRowContainer', { static: true }) unitRowContainer: ElementRef;
   @ViewChild('unitRowExpandCollapse', { static: true }) unitRowExpandCollapse: ElementRef;
 
@@ -130,19 +140,23 @@ export class UnitRowContainerComponent implements OnInit {
   }
 
   toggleExpandUnit() {
-    this.unit.isExpanded = !this.unit.isExpanded;
+    if (!this.isDisabled) {
+      this.unit.isExpanded = !this.unit.isExpanded;
 
-    if (this.unit.isExpanded) {
-      this.allUnits.forEach(unit => {
-        unit.isExpanded = (unit.unit.id === this.unit.unit.id);
-      })
+      if (this.unit.isExpanded) {
+        this.allUnits.forEach(unit => {
+          unit.isExpanded = (unit.unit.id === this.unit.unit.id);
+        })
 
-      setTimeout(() => {
-        let divUnitRow = this.unit.divUnitRow;
-        if (divUnitRow) {
-          divUnitRow.scrollIntoView();
+        if (!this.isDisabled) {
+          setTimeout(() => {
+            let divUnitRow = this.unit.divUnitRow;
+            if (divUnitRow) {
+              divUnitRow.scrollIntoView();
+            }
+          }, 0);
         }
-      }, 0);
+      }
     }
   }
 
@@ -249,12 +263,12 @@ export class UnitRowContainerComponent implements OnInit {
       return false;
     }
 
-    if (this.unit.unitLogic.value.startsWithNonNumber()) {
+    if (this.unit.unitLogic.value.trim().startsWithNonNumber()) {
       this.unit.unitLogic.errorCode = 'FieldDataError_UnitMustBeginWithNonNumber';
       return false;
     }
 
-    const res = this.unit.unitLogic.value.isAlphaNumericWithSpace1();
+    const res = this.unit.unitLogic.value.trim().isAlphaNumericWithSpace1();
     if (res) {
       this.unit.unitLogic.errorCode = 'FieldDataError_FieldMustBeSpecialUnit';
       return false;
@@ -315,7 +329,7 @@ export class UnitRowContainerComponent implements OnInit {
   validateAliasesKey(): boolean {
     const aliasesLogicList = this.unit.aliasesLogic.value.split(',');
     for (let index = 0; index < aliasesLogicList.length; index++) {
-      const alias = aliasesLogicList[index];
+      const alias = aliasesLogicList[index].trim();
 
       if (alias.startsWithNonNumber()) {
         this.unit.aliasesLogic.errorCode = 'FieldDataError_MustBeginWithNonNumberAlias';
@@ -338,6 +352,17 @@ export class UnitRowContainerComponent implements OnInit {
     }
 
     if (this.unit.aliasesLogic.hasValue) {
+      let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.unit.aliases).filter(e => e.trim()))];
+
+      let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
+
+      if (this.unit.aliasesLogic.value !== aliases) {
+        this.unit.aliasesLogic.setValueDirect(aliases);
+      }
+
+      if (this.unit.aliasesLogic.hasError) {
+        return false;
+      }
 
       let units = this.allUnits.filter(
         i =>
@@ -353,12 +378,10 @@ export class UnitRowContainerComponent implements OnInit {
         return false;
       }
 
-      let aliasesList = [...new Set(EditingUnitRow.splitAlias(this.unit.aliases).filter(e => e.trim()))];
-
       aliasesList.forEach(alias => {
         if (alias.length > this.consts.maxLengths.aliases) {
           this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasMaxCharacter';
-          return false;
+          return;
         }
 
         if (
@@ -371,18 +394,12 @@ export class UnitRowContainerComponent implements OnInit {
           )
         ) {
           this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
-          return false;
+          return;
         }
       });
-
-      let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
-
-      if (this.unit.aliasesLogic.value !== aliases) {
-        this.unit.aliasesLogic.setValueDirect(aliases);
-      }
     } else {
-      if (this.unit.aliasesLogic.value !== this.unit.aliases) {
-        this.unit.aliasesLogic.setValueDirect(this.unit.aliases);
+      if (this.unit.aliasesLogic.value !== '') {
+        this.unit.aliasesLogic.setValueDirect('');
       }
     }
 
@@ -530,7 +547,7 @@ export class UnitRowContainerComponent implements OnInit {
 
   loadDefaultConversionUnits() {
     if (this.unit.unitSystemId !== this.noneUnitSystemId) {
-      this.defaultConversionUnits = this.targetUnits.filter(au => au.unitSystemId !== this.unit.unitSystemId);
+      this.defaultConversionUnits = this.targetUnits.filter(au => !au.isDeleted && au.unitSystemId !== this.unit.unitSystemId);
     } else {
       this.defaultConversionUnits = [];
     }
@@ -539,7 +556,7 @@ export class UnitRowContainerComponent implements OnInit {
   loadDefaultTargetUnits() {
     if (this.allUnits && this.allUnits.length > 0 && this.unit) {
       this.targetUnits = this.allUnits
-        .filter(au => au.unit.id !== this.unit.unit.id && au.unitTypeId === this.unit.unitTypeId)
+        .filter(au => !au.unit.isDeleted && au.unit.id !== this.unit.unit.id && au.unitTypeId === this.unit.unitTypeId)
         .map(u => u.unit);
       this.loadDefaultConversionUnits();
     }
@@ -559,6 +576,13 @@ export class UnitRowContainerComponent implements OnInit {
         }, 0)
       }
     }
+    else {
+      let unit = this.allUnits.find(unit => unit.unitHasError);
+
+      if (unit) {
+        unit.setFocusOnErrorElement();
+      }
+    }
   }
 
   onUnitRowFocusOut(event: FocusEvent) {
@@ -570,13 +594,6 @@ export class UnitRowContainerComponent implements OnInit {
 
     if (!this.unit.unitHasError) {
       this.unit.isRowSelected = isCurrentRowElement;
-    }
-    else {
-      if (!isCurrentRowElement) {
-        setTimeout(() => {
-          this.unit.unitInput.input.nativeElement.focus();
-        }, 0)
-      }
     }
   }
 
