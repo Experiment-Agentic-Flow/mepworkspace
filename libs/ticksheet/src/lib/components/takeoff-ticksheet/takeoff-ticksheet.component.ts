@@ -860,7 +860,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         ekp.data.type = event.type;
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'sizeId', this.autoAssignedSize);
 
-        this.loadPriceBasedOnSize(ekp.data.sizeId, ekp.rowIndex, ekp.row.data.fittingEntryId);
+        this.loadPriceBasedOnSize(ekp.data.sizeId, ekp.rowIndex, event.fittingEntryId);
 
         if (ekp.data.quantity === 0) {
           //start a new run if quantity is 0 and size has been changed
