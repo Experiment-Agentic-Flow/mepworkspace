@@ -42,8 +42,6 @@ export class CostTypeVM {
   pendingDelete?: boolean = false;
   pendingDuplicate?: boolean = false;
 
-  isInEditState: boolean;
-
   loadFromDto(dto: CostTypeDto) {
     this.id = dto.id;
     this.code = dto.code;
