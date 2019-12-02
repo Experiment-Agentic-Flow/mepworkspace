@@ -11,6 +11,7 @@ export const environment = {
     authenticationURI : "https://stg-services.trimbleplatform.ninja/authentications",
     licenseURI : "https://stg-services.trimbleplatform.ninja/licenses",
     estimateURI : "https://stg-services.trimbleplatform.ninja/estimates",
+    estimateURIv2: "https://stg-services.trimbleplatform.ninja/estimates/v2",
     honeycombProductSKU : "HON-LCC-PROD-D",
     takeoffURI : "https://stg-services.trimbleplatform.ninja/takeoffs",
     toolsURI : "toolsuri-goes-here",
@@ -32,7 +33,7 @@ export const environment = {
 
     productSKU : "SUB-TRUEST-12M",
     trialproductSKU : "SOF-TRUEST-TRIAL",
-    
+
     luckinsURI : "https://stg-services.trimbleplatform.ninja/luckinsservice",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
     ipServiceURI: "https://api.ipify.org?format=json"
