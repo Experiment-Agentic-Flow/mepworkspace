@@ -1,10 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { CosttypesFacade, CostCenter, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
-import { CostTypeVM, EditingCostTypeRow } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
+import { CosttypesFacade, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
+import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { TextInputLogic } from '../../common/textinput/TextInputLogic';
-import { DropdownItem } from '../../common/BaseDropdown';
-import { MoreKeys } from '../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map'
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
@@ -17,6 +14,7 @@ import { takeUntil } from 'rxjs/operators';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
+import { EditingCostTypeRow } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -55,26 +53,10 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
-    //   let allCostTypes = allCostTypes.map(dto => {
-    //     // Exclude deleted ones
-    //     if (!dto.isDeleted) {
-    //       let costType = new CostTypeVM();
-    //       costType.loadFromDto(dto);
-    //       return costType;
-    //     }
-    //   });
-
-    //   this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
-    //     if (allCostTypes) {
-    //       this.unitSystems = allSystems.map(dto => {
-    //         const unitSystem = new UnitSystemVM();
-    //         unitSystem.loadFromDto(dto);
-    //         return unitSystem;
-    //       });
-    //     }
-    //   });
-
+    this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
+      this.setUpCostTypes([...allCostTypes]);
+      this.allCostTypes = [...this.allCostTypes];
+    });
 
     //   this.costtypefacade.duplicatedCostTypeId$.subscribe(result => {
     //     this.duplicatedCostTypeId = result;
@@ -104,7 +86,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       var costType = new CostTypeVM();
       costType.name = "";
 
-      let costTypeRow = EditingCostTypeRow.fromCostTypeVM(costType, this.allCostTypes.map(e => e.costType));
+      let costTypeRow = EditingCostTypeRow.fromCostTypeVM(costType);
       this.allCostTypes = [...this.allCostTypes, costTypeRow];
 
       setTimeout(() => {
@@ -149,6 +131,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
             let costType = this.allCostTypes.find(ec => ec.nameText === u.name && ec.isNewCostType && ec.costType.isDeleted !== true);
             if (costType) {
               costType.isCreateSave = false;
+              costType.costType.loadFromDto(u);
+              if (!costType.costTypeHasError) {
+                costType.applyVMChanges();
+              }
+
               setTimeout(() => {
                 if (costType.lastFocusElement && costType.divCostTypeRow.contains(costType.lastFocusElement)) {
                   costType.lastFocusElement.focus();
@@ -159,14 +146,10 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
                   }, 0);
                 }
               }, 0);
-              costType.costType.loadFromDto(u);
-              if (!costType.costTypeHasError) {
-                costType.applyVMChanges();
-              }
             } else {
               let costTypeVM = new CostTypeVM();
               costTypeVM.loadFromDto(u);
-              this.allCostTypes.push(EditingCostTypeRow.fromCostTypeVM(costTypeVM, costTypes));
+              this.allCostTypes.push(EditingCostTypeRow.fromCostTypeVM(costTypeVM));
             }
           });
         }
@@ -180,7 +163,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         this.allCostTypes = costTypes.map(result => {
           let costTypeVM = new CostTypeVM();
           costTypeVM.loadFromDto(result);
-          let ec = EditingCostTypeRow.fromCostTypeVM(costTypeVM, costTypes);
+          let ec = EditingCostTypeRow.fromCostTypeVM(costTypeVM);
           return ec;
         });
       }
@@ -229,9 +212,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   costTypeCantDeleteOkClick() {
     let costType = this.allCostTypes.find(ac => ac.costTypeHasError);
 
-    if (costType) {
-      costType.setFocusOnErrorElement();
-    }
+    // if (costType) {
+    //   costType.setFocusOnErrorElement();
+    // }
   }
 
 
@@ -261,8 +244,8 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     costType.pendingDelete = false;
     // this.allCostTypes.remove(costType);
     costType.isDeleted = true;
-    if(costType.id !== undefined){
-    this.showSnackbar("CostTypeTableComponent_CostTypeDeleted", [costType.code], SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, costType, this.onUndoDelete.bind(this));
+    if (costType.id !== undefined) {
+      this.showSnackbar("CostTypeTableComponent_CostTypeDeleted", [costType.code], SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, costType, this.onUndoDelete.bind(this));
     }
   }
 

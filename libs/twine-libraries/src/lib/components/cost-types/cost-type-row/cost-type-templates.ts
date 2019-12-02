@@ -1,8 +1,6 @@
-
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { AdjustmentMethod } from "apps/twineui/src/app/viewModel/cost";
-import { CostTypeRowComponent } from "./cost-type-row.component";
 
 export type CostTypeTemplate = CostTypeDto;
 
