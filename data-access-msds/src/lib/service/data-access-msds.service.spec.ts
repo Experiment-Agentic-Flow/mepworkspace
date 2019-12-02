@@ -143,19 +143,6 @@ describe('DataAccessMsdsService', () => {
     expect((service as any).currentPage).toBe(1);
   });
 
-  it('getProductsWithPagination throw error', () => {
-    service = TestBed.get(DataAccessMsdsService);
-    spyOn(service, 'productsUrl').and.returnValue('testUrl');
-    spyOn(service as any, 'batchGetOnePage').and.returnValue(
-      cold('#', {}, 'error!')
-    );
-
-    expect(
-      service.getProductListWithPagination(['bend'], ['generic'], 12, '', true)
-    ).toBeObservable(hot('|'));
-    expect((service as any).currentPage).toBe(1);
-  });
-
   it('getProductsWithPagination with undefined batch data', () => {
     service = TestBed.get(DataAccessMsdsService);
     spyOn(service, 'productsUrl').and.returnValue('testUrl');
