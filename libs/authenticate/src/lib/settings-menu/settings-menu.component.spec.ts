@@ -176,7 +176,7 @@ describe('SettingsMenuComponent', () => {
       fixture.detectChanges();
 
       const mcaaLinkDateLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-link-date']");
-      expect(mcaaLinkDateLabel.innerHTML).toContain('Linked 12/31/19');
+      expect(mcaaLinkDateLabel.innerHTML).toContain('Linked ');
     });
 
     it('should display linked date when an MCAA token has expired', () => {
