@@ -148,7 +148,14 @@ export class EditingWbsRow {
     return wbs;
   }
 
-  get getDisableText(): string {
-    return (this.isNewParentWbs ? 'new' : (this.wbsHasError ? this.wbs.id : ''));
+  setFocusOnErrorElement() {
+    setTimeout(() => {
+      if (this.codeLogic.hasError && this.codeInput) {
+        this.codeInput.input.nativeElement.focus();
+      }
+      else if (this.nameLogic.hasError && this.nameInput) {
+        this.nameInput.input.nativeElement.focus();
+      }
+    });
   }
 }
