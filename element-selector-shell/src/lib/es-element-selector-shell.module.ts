@@ -21,7 +21,8 @@ import {
   reducerFilters,
   reducerTreeView,
   reducerSelectableProperties,
-  reducerTrimbleId
+  reducerTrimbleId,
+  reducerError
 } from './+state/es-shell.reducer';
 import { ESEffects } from './+state/es-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
@@ -54,6 +55,7 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
     StoreModule.forFeature('TreeView', reducerTreeView),
     StoreModule.forFeature('SelectableProperties', reducerSelectableProperties),
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
+    StoreModule.forFeature('Error', reducerError),
     EffectsModule.forRoot([ESEffects]),
     SharedDataAccessMsdsModule,
     HttpClientModule,

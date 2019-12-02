@@ -17,7 +17,10 @@ import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 export const initiliazeFilters = createAction('[Filters] Init filters');
 
 /** Load Fail Action */
-export const LoadFail = createAction('Errors', props<{ newError: any }>());
+export const displayError = createAction(
+  '[General] Error',
+  props<{ newError: any }>()
+);
 
 /**
  * Load Categories Success action

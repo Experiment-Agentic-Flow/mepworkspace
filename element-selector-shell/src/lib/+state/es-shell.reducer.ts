@@ -167,10 +167,12 @@ export const getTreeViewLoadingScreen = createSelector(
   getTreeViewState,
   (state: TreeViewState) => state.showTreeViewLoading
 );
+// ERROR SECTION
+export const getErrorState = createFeatureSelector<ErrorState>('Error');
 
 export const getError = createSelector(
-  getTreeViewState,
-  (state: TreeViewState) => state.error
+  getErrorState,
+  (state: ErrorState) => state.error
 );
 
 // TRIMBLEID SECTION
@@ -192,7 +194,7 @@ export const getSelectablePropertiesLoadingScreen = createSelector(
 
 const errorReducer = createReducer(
   initialErrorState,
-  on(ESActions.LoadFail, (state, { newError }) => ({
+  on(ESActions.displayError, (state, { newError }) => ({
     ...state,
     error: newError
   }))
@@ -206,13 +208,6 @@ const treeViewReducer = createReducer(
       ...state,
       manufacturers: manufacturers ? manufacturers : [],
       noContent
-    })
-  ),
-  on(
-    ESActions.LoadFail,
-    (state, { newError }): TreeViewState => ({
-      ...state,
-      error: newError
     })
   ),
   on(
