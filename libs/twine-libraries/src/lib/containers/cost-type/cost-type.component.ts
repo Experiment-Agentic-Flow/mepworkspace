@@ -58,15 +58,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       this.allCostTypes = [...this.allCostTypes];
     });
 
-    //   this.costtypefacade.duplicatedCostTypeId$.subscribe(result => {
-    //     this.duplicatedCostTypeId = result;
-    //     this.focusHelper.requestFocusOnId("costcategory-name-" + this.duplicatedCostTypeId);
-    //   });
-    // });
+    this.costtypefacade.duplicatedCostTypeId$.subscribe(result => {
+      this.duplicatedCostTypeId = result;
+    });
 
-    this.costTypes$ = this.costtypefacade.allCosttypes$;
     this.costtypefacade.loadAllCostTypes();
-
     this.setBreadcrumbs();
   }
 
@@ -178,8 +174,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       let costType = this.allCostTypes.find(costType => costType.costType.id === data.costType.id);
       costType.costType.isDeleted = false;
       costType.pendingRestore = true;
-      //TODO:
-      // this.costtypefacade.restoreCostType(data);
+     this.costtypefacade.restoreCostType(data);
     }
   }
 
