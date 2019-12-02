@@ -1,5 +1,6 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { Estimate } from './models/estimate';
+import {ROUTER_NAVIGATED, RouterNavigatedAction} from '@ngrx/router-store';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -22,6 +23,7 @@ export interface EstimatesState {
   error?: any; // last none error (if any)
   estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
   selectedPhysicalDrawingId?: string;
+  estimatesNavigationList: {[estimateId: string] : string};
 }
 
 export const initialStateEst: EstimatesState = {
@@ -30,15 +32,28 @@ export const initialStateEst: EstimatesState = {
   selectedId: null,
   selectedEstimateLoaded: false,
   estimateLaborChangeSaving: false,
-  selectedPhysicalDrawingId: null
+  selectedPhysicalDrawingId: null,
+  estimatesNavigationList: {}
 };
 
 export function estimatesReducer(
   state: EstimatesState = initialStateEst,
-  action: EstimatesAction
+  action: EstimatesAction | RouterNavigatedAction
 ): EstimatesState {
   switch (action.type) {
 
+    case ROUTER_NAVIGATED: {
+      if (action.payload.routerState.url.startsWith('/estimate-setup') && state.selectedId != null){
+        state = {
+          ...state,
+          estimatesNavigationList: {
+            ...state.estimatesNavigationList, 
+            [state.selectedId]: action.payload.routerState.url
+          }
+        }
+      };
+      break;
+    };
     case EstimatesActionTypes.LoadEstimates: {
       state = {
         ...state,
