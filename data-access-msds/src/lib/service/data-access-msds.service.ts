@@ -292,8 +292,7 @@ export class DataAccessMsdsService {
       );
     }
     return `${this.baseUrl}ComponentCollections/list`;
-    // tslint:disable-next-line: semicolon
-  };
+  }
 
   /**
    * Gets data from MS DS
@@ -319,10 +318,7 @@ export class DataAccessMsdsService {
     }).pipe(
       map(batch => ({
         data: batch && batch.data ? batch.data : []
-      })),
-      catchError(() => {
-        return EMPTY;
-      })
+      }))
     );
     return products$;
   }
