@@ -7,18 +7,50 @@ export class WarningsPage {
     hideDetailsLink = browser.element(by.css('[data-test="hide-details"]'))
     showDetailsLink = browser.element(by.css('[data-test="show-details"]'))
     netPriceWarning = this.warningBox.element(by.css('span[data-test^="net-price-"]'));
-    netPriceWarningPluralWarning = this.warningBox.element(by.css('span[data-test="net-price-plural-warning"]'));
+    netPricePluralWarning = this.warningBox.element(by.css('span[data-test="net-price-plural-warning"]'));
     netPriceSingularWarning = this.warningBox.element(by.css('span[data-test="net-price-singular-warning"]'));
     laborWarning = this.warningBox.element(by.css('span[data-test^="labor-"]'));
     laborPluralWarning = this.warningBox.element(by.css('span[data-test="labor-plural-warning"]'));
     laborSingularWarning = this.warningBox.element(by.css('span[data-test="labor-singular-warning"]'));
     showItemsLink = this.warningBox.element(by.css('[data-test^="show"]'));
     showAllItemsLink = this.warningBox.element(by.css('[data-test="show-all-items-link"]'));
-    showTheseItemsLink = this.warningBox.element(by.css('[data-test="show-items-link"]'))
+    showTheseItemsLink = this.warningBox.element(by.css('[data-test="show-items-link"]'));
+
+    async getNetPricePluralWarning(): Promise<string> {
+        return await this.netPricePluralWarning.getText()
+    }
+
+    async getNetPriceSingularWarning(): Promise<string> {
+        return await this.netPriceSingularWarning.getText()
+    }
+
+    async getShowItemsLinkText(): Promise<string> {
+        return await this.showItemsLink.getText();
+    }
+
+    async clickShowTheseItemsLink(): Promise<void> {
+        await this.showTheseItemsLink.click();
+    }
+
+    async clickShowAllItemsLink(): Promise<void> {
+        await this.showAllItemsLink.click();
+    }
+
+    async getLaborPluralWarning(): Promise<string> {
+        return await this.laborPluralWarning.getText();
+    }
+
+    async getLaborSingularWarning(): Promise<string> {
+        return await this.laborSingularWarning.getText();
+    }
+
+    async clickShowDetailsLink(): Promise<void> {
+        await this.showDetailsLink.click();
+    }
     
-    isNetPriceWarningDisplayed() {
-        browser.executeScript('window.scrollTo(0,0);');
-        return this.netPriceWarning.isDisplayed().then(() => {
+    async isNetPriceWarningDisplayed() {
+        await browser.executeScript('window.scrollTo(0,0);');
+        return await this.netPriceWarning.isDisplayed().then(() => {
             return true;
         }, () => {
             return false;
@@ -37,15 +69,13 @@ export class WarningsPage {
     async isGridCellHighlighted(row, column: PricedItemsGridColumns) {
         const pricedItemsPage = new PricedItemsPage();
         if (column === PricedItemsGridColumns.NetPrice) {
-            browser.executeScript('arguments[0].scrollIntoView()', await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.NetPrice));
-            const gridCell = await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.NetPrice);
-            const className = await gridCell.getAttribute('class');
+            await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(row, PricedItemsGridColumns.NetPrice));
+            const className = await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.NetPrice).getAttribute('class');
             return className.includes('warning-cell-value') ? true : false;
         }
         else {
-            browser.executeScript('arguments[0].scrollIntoView()', await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.Labor));
-            const gridCell = await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.Labor);
-            const className = await gridCell.getAttribute('class');
+            await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(row, PricedItemsGridColumns.Labor));
+            const className = await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.Labor).getAttribute('class');
             return className.includes('warning-cell-value') ? true : false;
         }
     }
