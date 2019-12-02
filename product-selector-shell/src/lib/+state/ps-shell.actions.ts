@@ -19,7 +19,10 @@ export const initializeProducts = createAction('[Products] Init products');
 /**
  * Load Fail action
  */
-export const loadFail = createAction('Errors', props<{ newError: any }>());
+export const displayError = createAction(
+  '[General] Error',
+  props<{ newError: any }>()
+);
 
 /**
  * Load Categories Success action
@@ -58,7 +61,7 @@ export const loadSuggestionsSuccess = createAction(
  */
 export const loadProductsSuccess = createAction(
   '[Products] Load products Success',
-  props<{ products: Product[] }>()
+  props<{ lastLoadedProducts: Product[] }>()
 );
 
 /**

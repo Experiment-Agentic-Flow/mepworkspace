@@ -31,7 +31,9 @@ describe('PSEfects', () => {
       selectedCategory: 'VALVE',
       selectedManufacturers: [],
       selectedDiameter: 0,
-      searchedWord: undefined,
+      searchedWord: undefined
+    },
+    Error: {
       error: null
     }
   };
@@ -80,13 +82,22 @@ describe('PSEfects', () => {
     );
   });
 
-  it('deselectProduct', () => {
-    actions$ = hot('-a', { a: actions.loadProductsSuccess({ products: [] }) });
+  using
+    .cases(
+      [actions.changeCategory({ newCategory: 'newCategory' })],
+      [actions.changeDiameter({ newDiameter: 12 })],
+      [actions.changeManufacturers({ newManufacturers: ['Belimo'] })],
+      [actions.changeTextSearch({ newSearchedWord: 'Bel' })]
+    )
+    .it('deselectProduct', action => {
+      actions$ = hot('-a', {
+        a: action
+      });
 
-    expect(psEffects.deselectProduct$).toBeObservable(
-      hot('-a', { a: actions.selectProduct({ selectedProduct: null }) })
-    );
-  });
+      expect(psEffects.deselectProduct$).toBeObservable(
+        hot('-a', { a: actions.selectProduct({ selectedProduct: null }) })
+      );
+    });
 
   it('loadSuggestions', () => {
     actions$ = hot('-a', {
