@@ -49,6 +49,9 @@ import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule } from '@hcworkspace/mepauthenticate';
 import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
+import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepLicenseApi, MeplicenseModule } from '@hcworkspace/meplicense';
 import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
@@ -57,9 +60,13 @@ import { ipaddressConfig } from './module-configs/ipaddressConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
+import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
+import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.module';
+import { GainsightModule } from '@hcworkspace/gainsight';
+import { gainsightConfig } from './gainsight/gainsightConfig';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
   providers: [
     DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
@@ -71,7 +78,12 @@ import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
-    }
+    },
+    {
+      provide: TRANSLOCO_CONFIG,
+      useValue: defaultsTranslocoConfig as TranslocoConfig
+    },
+    translocoLoader
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),
@@ -83,6 +95,7 @@ import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
     EstimatesModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
+    ScheduleItemsModule,
     TicksheetModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
@@ -103,13 +116,16 @@ import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     EffectsModule.forFeature([LicenseEffects]),
     MepauthenticateModule.forRoot(mepAuthConfig),
+    GainsightModule.forRoot(gainsightConfig),
     MeplicenseModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
-    AppRoutingModule
+    AppRoutingModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   bootstrap: [AppComponent]
 })

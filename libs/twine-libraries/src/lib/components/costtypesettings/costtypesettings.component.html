@@ -1,7 +1,7 @@
 <div class="row m-0 p-0 mt-3 d-flex flex-row align-items-center">
   <div class="col m-0 p-0">
     <h1 id="costTypeHeaderName" style="font-size: 20px;">
-      <text-input 
+      <text-input
       [id]="'name-'"
       [textInput]="name"
       bind-placeHolder="'Enter a name...'"
@@ -11,12 +11,13 @@
       [title]="toolTipCostHeaderName"
       [isCssNoBorder]="true"
       [escapeKeyReverts]="true"
-      (editingComplete)="applyNameChanges()">
+      (editingComplete)="applyNameChanges()"
+      [simulateNextInputControlOnEnter]="false">
       </text-input>
     </h1>
   </div>
   <div class="col-xs-6 m-0 p-0">
-    <i class="ticons ticons-edit cost-type-settings-edit" (click)="beginEdit()" 
+    <i class="ticons ticons-edit cost-type-settings-edit" (click)="beginEdit()"
     (keyup)="onTabKeyEsc($event)"
      tabindex="0" style="cursor: pointer"></i>
   </div>

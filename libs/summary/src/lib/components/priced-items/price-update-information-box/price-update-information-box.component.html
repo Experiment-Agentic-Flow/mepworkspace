@@ -1,29 +1,30 @@
 <trimble-info-box data-test="price-update-information"
+  *transloco="let t; read:'summary.priceUpdate'"
   [visible]="(isPriceUpdateAvailable$ | async)"
   [boxType]="(priceUpdateFailure$ | async) ? 'error' : 'info'"
-  [headerText]="'Pricing Update'">
+  [headerText]="t('pricingUpdate')">
     <div>
-      <span>Some of these items may have a new price.</span><br>
-      <span>Would you like to update the pricing in this estimate?</span><br>
+      <span>{{ t('itemsHaveANewPrice') }}</span><br>
+      <span>{{ t('updatePricingInEstimate') }}</span><br>
     </div>
 
     <div class="info-footer">
       <div>
         <div *ngIf="!(updatePricesClicked | async)">
-          <span class="font-weight-semi-bold font-italic">Update Available: </span>
-          <span data-test="price-update-date">{{(priceUpdateDate$ | async) | date: 'MMM dd yyyy'}}</span>
+          <span class="font-weight-semi-bold font-italic">{{ t('updateAvailable') }} </span>
+          <span data-test="price-update-date">{{ (priceUpdateDate$ | async) | translocoDate }}</span>
         </div>
         <div *ngIf="priceUpdateSuccess$ | async">
-            <span data-test="price-update-success" class="font-weight-semi-bold font-italic">Prices are up to date.</span>
+            <span data-test="price-update-success" class="font-weight-semi-bold font-italic">{{ t('upToDate') }}</span>
         </div>
         <div *ngIf="priceUpdateFailure$ | async">
-          <span data-test="price-update-failed" class="font-weight-semi-bold font-italic">Pricing update has failed.</span>
+          <span data-test="price-update-failed" class="font-weight-semi-bold font-italic">{{ t('updateFailed') }}</span>
         </div>
       </div>
       <div>
-        <dx-button class="dx-button-default t-button --small" 
-          text="Update Prices" 
-          (onClick)="updatePricesClicked.emit(true)" 
+        <dx-button class="dx-button-default t-button --small"
+          text="Update Prices"
+          (onClick)="updatePricesClicked.emit(true)"
           data-test="update-prices"
           [disabled]="updatePricesClicked | async">
         </dx-button>

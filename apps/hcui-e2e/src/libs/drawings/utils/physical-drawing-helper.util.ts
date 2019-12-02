@@ -4,7 +4,7 @@ import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-w
 import { ManageDrawingListPage } from "../../ticksheet/pages/manageDrawingList.page";
 import { by } from "protractor";
 
-export async function openManageDrawingsDialogue() {
+export async function openManageDrawingsDialogue(): Promise<void>  {
   const ticksheetPage = new TicksheetPage();
 
   await ticksheetPage.clickDrawingDropDown();
@@ -26,12 +26,12 @@ export async function addPhysicalDrawings(...drawingNames): Promise<void> {
   await browserWaitUntilElementIsClickable(ticksheetPage.drawingDropDown, 120000);
 }
 
-export async function selectPhysicalDrawingInGrid(drawing): Promise<void> {
+export async function selectPhysicalDrawingInGrid(drawing: string): Promise<void> {
   const manageDrawingListPage = new ManageDrawingListPage();
 
   const requiredDrawing = await manageDrawingListPage.allDrawings.filter(async (drawings) => {
     const drawingName = await drawings.getText();
-    return drawing === drawingName;
+    return drawingName === drawing;
   }).first();
 
   await requiredDrawing.click();

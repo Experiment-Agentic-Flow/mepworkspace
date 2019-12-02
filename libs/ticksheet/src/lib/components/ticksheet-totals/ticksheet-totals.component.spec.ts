@@ -2,7 +2,9 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { empty, of } from 'rxjs';
 import { TicksheetTotalsComponent } from './ticksheet-totals.component';
 import { Store } from '@ngrx/store';
-import { EstimatesFacade, Currency } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/persist';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('TicksheetTotalsComponent', () => {
   let component: TicksheetTotalsComponent;
@@ -23,6 +25,7 @@ describe('TicksheetTotalsComponent', () => {
     };
     TestBed.configureTestingModule({
       declarations: [TicksheetTotalsComponent],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: Store, useValue: storeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
@@ -38,45 +41,5 @@ describe('TicksheetTotalsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should get USD currency from EstimatesFacade', () => {
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-    const expectedCurrency = Currency.USD;
-    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-
-    fixture = TestBed.createComponent(TicksheetTotalsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.currency$).toBeDefined;
-
-    const emits = [];
-    component.currency$.subscribe(data => {
-      emits.push(data);
-    });
-
-    expect(emits.length).toBe(1);
-    expect(expectedCurrency).toEqual(emits[0]);
-  });
-
-  it('should get GBP currency from EstimatesFacade', () => {
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-    const expectedCurrency = Currency.GBP;
-    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-
-    fixture = TestBed.createComponent(TicksheetTotalsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.currency$).toBeDefined;
-
-    const emits = [];
-    component.currency$.subscribe(data => {
-      emits.push(data);
-    });
-
-    expect(emits.length).toBe(1);
-    expect(expectedCurrency).toEqual(emits[0]);
   });
 });

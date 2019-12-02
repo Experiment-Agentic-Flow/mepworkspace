@@ -31,7 +31,7 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
         navigationHelper.navigateToCostLibrariesPage();
     });
 
-    it("Create a new library by adding a cost center through the cost library creation wizards", () => {
+    it("Create a new library by adding a cost center and WBS through the cost library creation wizards", () => {
         costLibraryCreationWizard.createNewCostLibraryWithWBSandCCChips();
     });
 
@@ -208,8 +208,8 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
 
     it("By default cost field placeholders should be displayed in the cost type tab indicating there are no default cost fields", () => {
         common.mouseMove(itemsAssemblies.costFieldPlaceholder2);
-        expect(itemsAssemblies.costFieldPlaceholder1.getText()).toBe(jsonItemsPage.expectedText.costFieldPlaceholder1);
-        expect(itemsAssemblies.costFieldPlaceholder2.getText()).toBe(jsonItemsPage.expectedText.costFieldPlaceholder2);
+        expect(itemsAssemblies.costFieldPlaceholder1.getText()).toBe(jsonItemsPage.expectedText.costFieldPlaceholder1Unassigned);
+        expect(itemsAssemblies.costFieldPlaceholder2.getText()).toBe(jsonItemsPage.expectedText.costFieldPlaceholder2Unassigned);
     });
 
     it("Verify that the user is able to enter a valid text in the item code text field and save the row by clicking outside", () => {
@@ -228,12 +228,12 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
         })
     });
 
+    it("Verify the cost field placeholders when there are no cost centers selected", () => {
+        itemsAssemblies.verifyCostFieldPlaceholdersWhenThereAreUnassignedCostCenters();
+    });
+
     it("Verify whether cost type tab gets updated with the cost category/cost center combination", () => {
-        itemsAssemblies.cCDropdownListItem.first().getText().then((costLabel) => {
-            MyGlobals.costRowFieldLabel = costLabel;
-            common.mouseMove(itemsAssemblies.costTypeRowLabel.get(0));
-            expect(itemsAssemblies.costTypeRowLabel.get(0).getText()).toContain(MyGlobals.costRowFieldLabel);
-        })
+        itemsAssemblies.verifyUpdationOfCostTypeTabWithCostCentersAndCostCategoryCombination();
     });
 
     it("Cost type tab should update when the user adds a new cost center", () => {
@@ -242,11 +242,12 @@ describe("Items page - Cost Center Chips and Cost Type Tab", () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         browser.sleep(3000);
         itemsAssemblies.costTabLayout.click();
-        common.mouseMove(itemsAssemblies.costTypeRowLabel.get(1));
+        common.mouseMove(itemsAssemblies.costTypeRowLabel.get(5));
         expect(itemsAssemblies.costTypeRowLabel.get(5).getText()).toContain(jsonCostLibraryCreationWizard.textInput.ccValidInput5);
     });
 
     it("Unselected cost center chips should not be displayed in the cost tab", () => {
+        common.mouseMove(itemsAssemblies.costCenterChips.get(0));
         itemsAssemblies.costCenterChips.get(0).click();
         common.retrieveColor(itemsAssemblies.costCenterChips.get(0), "background-color", jsonCostLibraryCreationWizard.colorCodeRgb.deselectedChipBgColor, jsonCostLibraryCreationWizard.colorCodeRgba.deselectedChipBgColor);
         expect(itemsAssemblies.costTypeRowLabel.get(1).getText()).not.toContain(itemsAssemblies.costCenterChips.get(1).getText());

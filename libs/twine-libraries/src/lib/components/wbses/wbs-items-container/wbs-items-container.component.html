@@ -4,13 +4,13 @@
 
   <div class="col h-100">
     <wbs-item-row class="w-100" [wbs]="wbs" [parentWbses]="parentWbses"
-      [wbsHierarchies]="wbsHierarchies" [allWbses]="allWbses">
+      [wbsHierarchies]="wbsHierarchies" [allWbses]="allWbses" [showSettingsPanel]="showSettingsPanel">
     </wbs-item-row>
   </div>
 </div>
-<div [ngClass]="childContainerClass">
+<div *ngIf="wbs?.isExpanded">
   <wbs-items-container *ngFor="let child of wbs?.children" [wbs]="child"
-    [wbsHierarchies]="wbsHierarchies" [parentWbses]="parentWbses" [allWbses]="allWbses">
+    [wbsHierarchies]="wbsHierarchies" [parentWbses]="parentWbses" [allWbses]="allWbses" [showSettingsPanel]="showSettingsPanel">
   </wbs-items-container>
 </div>
 <ng-container>

@@ -16,6 +16,7 @@ import { MockComponent } from 'ng-mocks';
 import * as helper from '@angular/common';
 import { TakeoffTicksheetComponent } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent { }
@@ -23,6 +24,7 @@ class MepDrawingSelectTestDoubleComponent { }
 @Component({ selector: 'mep-ticksheet-totals', template: '' })
 class MepTicksheetTotalsTestDoubleComponent {
   @Input() align;
+  @Input() currencyCode$;
 }
 
 @Component({ template: '' })
@@ -143,7 +145,8 @@ describe('DetachedTicksheetComponent', () => {
       imports: [
         HttpClientTestingModule,
         DevextremeTestDoublesModule,
-        RouterTestingModule.withRoutes(routes)
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule
       ],
       declarations: [DetachedTicksheetComponent, MepDrawingSelectTestDoubleComponent,
         MepTicksheetTotalsTestDoubleComponent,
@@ -260,8 +263,16 @@ describe('DetachedTicksheetComponent', () => {
 
     expect(emits.length).toBe(1);
     expect(expectedCurrency).toEqual(emits[0]);
+
+    expect(component.currencyCode$).toBeDefined;
+    const emitsSymbol = [];
+    component.currencyCode$.subscribe(data => {
+      emitsSymbol.push(data);
+    });
+
+    expect(emitsSymbol.length).toBe(1);
+    expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
     expect(helper.getCurrencySymbol).toHaveBeenCalled();
-    expect(expectedCurrencySymbol).toEqual(component.currencyCode);
   });
 
   it('should get GBP currency from EstimatesFacade and call getCurrencySymbol', () => {
@@ -286,7 +297,15 @@ describe('DetachedTicksheetComponent', () => {
 
     expect(emits.length).toBe(1);
     expect(expectedCurrency).toEqual(emits[0]);
+
+    expect(component.currencyCode$).toBeDefined;
+    const emitsSymbol = [];
+    component.currencyCode$.subscribe(data => {
+      emitsSymbol.push(data);
+    });
+
+    expect(emitsSymbol.length).toBe(1);
+    expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
     expect(helper.getCurrencySymbol).toHaveBeenCalled();
-    expect(expectedCurrencySymbol).toEqual(component.currencyCode);
   });
 });

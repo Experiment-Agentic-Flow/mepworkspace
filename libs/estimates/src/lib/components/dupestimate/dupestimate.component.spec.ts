@@ -6,6 +6,7 @@ import { of, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { hot } from 'jasmine-marbles';
 import { Router } from '@angular/router';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -36,7 +37,7 @@ describe('DupestimateComponent', () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [DupestimateComponent],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
@@ -304,5 +305,38 @@ describe('DupestimateComponent', () => {
     component.ngOnInit();
     const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
     expect(mcaaExpiredWarning.visible).toBe(false);
+  });
+
+  it('should not display Labour Units checkbox for UK license', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+
+    const fixture = TestBed.createComponent(DupestimateComponent);
+    const component = fixture.componentInstance;
+    component.duplicateForm = <any>{
+      instance: {
+        itemOption: jasmine.createSpy('itemOption')
+      }
+    }
+    fixture.detectChanges();
+
+    expect(component.duplicateForm.instance.itemOption).toHaveBeenCalledTimes(1);
+    expect(component.duplicateForm.instance.itemOption).toHaveBeenCalledWith("checkboxGroup.laborColumn", "visible", false);
+  });
+
+  it('should display Labour Units checkbox for US license', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(false);
+
+    const fixture = TestBed.createComponent(DupestimateComponent);
+    const component = fixture.componentInstance;
+    component.duplicateForm = <any>{
+      instance: {
+        itemOption: jasmine.createSpy('itemOption')
+      }
+    }
+    fixture.detectChanges();
+
+    expect(component.duplicateForm.instance.itemOption).toHaveBeenCalledTimes(0);
   });
 });

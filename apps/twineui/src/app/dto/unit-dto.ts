@@ -2,15 +2,15 @@
 export class UnitDto {
   static constraints = {
     unit: {
-      minLength: 3,
+      minLength: 1,
       maxLength: 15
     },
     aliases: {
-      minLength: 3,
+      minLength: 1,
       maxLength: 15
     },
     name: {
-      minLength: 3,
+      minLength: 0,
       maxLength: 15
     }
   };
@@ -18,14 +18,12 @@ export class UnitDto {
   id: string;
   unit: string;
   name: string;
+  definition: string;
   unitTypeId: string;
   unitSystemId: string;
   isDefault: boolean;
   abbreviations: string;
-  sourceValue: number;
-  targetValue: number;
   defaultConversionUnitID: string;
-  targetUnitID: string;
   isDeleted: boolean;
   isBaseUnit: boolean;
 

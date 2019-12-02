@@ -1,66 +1,65 @@
-<form (submit)="onFormSubmit($event)">
-  <div *ngIf="isUpdate; else isStatic">
+<div *transloco="let t;">
+  <form (submit)="onFormSubmit($event)">
+    <div *ngIf="isUpdate; else isStatic">
 
-    <div class="system-color-type">
-        <div class="system-color-holder">
-            <mep-colorselector [systemColor]="systemForEstimate.color" (selectedColor)="onColorChange($event)"></mep-colorselector>
+      <div class="system-color-type">
+          <div class="system-color-holder">
+              <mep-colorselector [systemColor]="systemForEstimate.color" (selectedColor)="onColorChange($event)"></mep-colorselector>
+          </div>
+          <div class="system-select-holder">
+              <dx-text-box [(value)]="systemForEstimate.name" [width]="288" [readOnly]="systemUsed" [disabled]="systemForEstimate.jobItem">
+                  <dx-validator>
+                      <dxi-validation-rule type="required" message="{{ t('systems.systemRequired') }}"></dxi-validation-rule>
+                      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
+                          message="{{ t('systems.systemInUseValidation') }}">
+                      </dxi-validation-rule>
+                  </dx-validator>
+              </dx-text-box>
+          </div>
+      </div>
+
+      <div *ngIf="systemForEstimate.jobItem===false">
+        <div *ngFor="let item of systemForEstimate.pickLists; let i = index">
+          <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.tid
+            (removePicklistSelected)="onRemovePicklistSelected($event,i)" [used]=item.used 
+            [beforeSavingPicklist]="isValidPicklist" (picklistSelectedChanged)="onPicklistSelectedChanged($event, item, i)">
+          </mep-picklistedit>
         </div>
-        <div class="system-select-holder">
-            <dx-text-box [(value)]="systemForEstimate.name" [width]="288" [readOnly]="systemUsed" [disabled]="systemForEstimate.jobItem">
-                <dx-validator>
-                    <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
-                    <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
-                        message="This System is in use.  Select a unique System.">
-                    </dxi-validation-rule>
-                </dx-validator>
-            </dx-text-box>
-        </div>
-    </div>
+      </div>
 
-
-    <div *ngIf="systemForEstimate.jobItem===false">
-      <div *ngFor="let item of systemForEstimate.pickLists; let i = index">
-        <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.tid
-          (removePicklistSelected)="onRemovePicklistSelected($event,i)" [used]=item.used 
-          [beforeSavingPicklist]="isValidPicklist" (picklistSelectedChanged)="onPicklistSelectedChanged($event, item, i)">
-        </mep-picklistedit>
+      <div class="system-add-controls">
+          <div>
+              <button id="btnAddPicklist" (click)="addPicklist($event)">
+                  {{systemForEstimate.jobItem===true ?  t('systems.addCategory') : t('systems.addPicklist') }}
+              </button>
+              <div class="system-add-buttons">
+                  <button type="button" id="btnRemoveSystemNew" [disabled]="systemUsed" (click)="removeSystemForEstimate()">
+                      <i class="ticons ticons-trash_outline"></i> {{ t('systems.removeSystem') }}
+                  </button>
+                  
+                  <button type="button" id="btnCancelSystem" class="t-button secondary-color" (click)="onCancel($event)"> {{ t('cancel') }}</button>
+                  
+                  <dx-button type="default" text="{{ t('save') }}" class="t-button" [useSubmitBehavior]="true" id="btnSaveSystem"></dx-button>
+              </div>
+          </div>
+          <dx-validation-summary id="summary"></dx-validation-summary>
       </div>
     </div>
+  </form>
 
-    <div class="system-add-controls">
-        <div>
-            <button id="btnAddPicklist" (click)="addPicklist($event)">
-                {{systemForEstimate.jobItem===true ? "+ Add category" : "+ Add picklist"}}
-            </button>
-            <div class="system-add-buttons">
-                <button type="button" id="btnRemoveSystemNew" [disabled]="systemUsed" (click)="removeSystemForEstimate()">
-                    <i class="ticons ticons-trash_outline"></i> Remove this system
-                </button>
-                
-                <button type="button" id="btnCancelSystem" class="t-button secondary-color" (click)="onCancel($event)">Cancel</button>
-                
-                <dx-button type="default" text="Save" class="t-button" [useSubmitBehavior]="true" id="btnSaveSystem"></dx-button>
-            </div>
+  <ng-template #isStatic>
+    <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
+      <div class="update-color-name">
+        <div [ngStyle]="{'background-color': systemForEstimate.color}" class="color-swatch">
         </div>
-        <dx-validation-summary id="summary"></dx-validation-summary>
-    </div>
-
-
-  </div>
-</form>
-
-<ng-template #isStatic>
-  <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
-    <div class="update-color-name">
-      <div [ngStyle]="{'background-color': systemForEstimate.color}" class="color-swatch">
+        <div class="static-estimate-name"> {{systemForEstimate.name}} </div>
+        <div *ngIf="!systemForEstimate.jobItem" [hidden]="!isHovering || anySystemUpdating" class="edit-pencil">
+            <img src="assets/images/pencil_icon.svg" id="editImage">&nbsp;&nbsp;{{ t('edit') }}
+        </div>
       </div>
-      <div class="static-estimate-name"> {{systemForEstimate.name}} </div>
-      <div *ngIf="!systemForEstimate.jobItem" [hidden]="!isHovering || anySystemUpdating" class="edit-pencil">
-          <img src="assets/images/pencil_icon.svg" id="editImage">&nbsp;&nbsp;Edit
+      <div *ngFor="let mj of systemForEstimate.pickLists" class="picklist-element">
+        {{mj.name}}
       </div>
     </div>
-    <div *ngFor="let mj of systemForEstimate.pickLists" class="picklist-element">
-      {{mj.name}}
-    </div>
-  </div>
-</ng-template>
+  </ng-template>
+</div>
