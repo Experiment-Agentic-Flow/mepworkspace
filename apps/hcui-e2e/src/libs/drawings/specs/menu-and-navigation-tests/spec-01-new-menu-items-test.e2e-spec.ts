@@ -11,7 +11,7 @@ import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigat
 import { browserWaitUntilElementIsClickable } from "../../../common/utils/browser-wait-helper.util";
 import { async } from "@angular/core/testing";
 
-fdescribe('New Menu Items', () => {
+describe('New Menu Items', () => {
   const drawingsPage = new DrawingsPage();
   const estimateName = generateUniqueName('RedirectToTicksheetTest');
   const estimatesPage = new EstimatesPage();
