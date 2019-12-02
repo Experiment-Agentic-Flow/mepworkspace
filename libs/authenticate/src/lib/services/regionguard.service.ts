@@ -16,10 +16,7 @@ export class RegionGuardService implements CanActivate {
       .pipe(
         take(1),
         map((customer: Customer) => {
-          //customer is undefined after the user logs in. Load Customer action is dispatched, but the customer details are not loaded yet
-          //it works fine if the users is logged and the user goes to /region
-          //how we should take the "accountId" of the logged in customer in order to check in the service if a region was saved already?
-          if (customer && customer.accountId) { 
+          if (customer && customer.accountId) {
             this.customerFacade.loadCustomerSettings(customer.accountId);
           }
         })
@@ -31,8 +28,8 @@ export class RegionGuardService implements CanActivate {
     return this.customerFacade.region$.pipe(
       map(region => {
         if (region && region.length > 0) {
-            return true;
-        } 
+          return true;
+        }
         this.router.navigate(['region']);
         return false;
       })
