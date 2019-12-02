@@ -32,6 +32,8 @@ export class EstimatesFacade {
 
   estimateLaborChangeSaving$ = this.store.select(estimatesQuery.getEstimateLaborChangeSaving);
 
+  estimateSetupUrlForEstimate$ = this.store.select(estimatesQuery.getEstimateSetupNavigationUrl);
+
   currency$ = this.store.select(estimatesQuery.getCurrency);
 
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
