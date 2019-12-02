@@ -1049,6 +1049,8 @@ describe('TakeoffTicksheetComponent', () => {
     component.takeoffItemChanged(event, ekp, () => {});
 
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(ekp.data.sizeId, ekp.rowIndex);
+  });
+
   it('should return formatted number when formatTotalValue is called', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
