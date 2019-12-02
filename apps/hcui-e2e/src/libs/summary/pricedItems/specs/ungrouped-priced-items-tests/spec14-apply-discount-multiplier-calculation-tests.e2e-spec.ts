@@ -10,7 +10,7 @@ import { calculateProjectTotal } from "../../utils/calculations-helper.util";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
-describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests', () => {
+describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculation Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const estimatesPage = new EstimatesPage();
     const takeoffPage = new TakeoffPage();
@@ -86,6 +86,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
+            vendor:'',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -189,6 +190,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
             dataArray[4].itemName,
             dataArray[4].sizeId,
             dataArray[4].manufacturerName,
+            dataArray[4].vendor,
             formatNumber(rolledUpQuantityForRow4, '' + localisation, '1.2-2')+' ',
             formatNumber(dataArray[4].unitPrice, '' + localisation, '1.2-2'),
             '',

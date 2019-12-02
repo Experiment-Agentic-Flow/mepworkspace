@@ -56,6 +56,7 @@ describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
         await drawingsPage.uploadSingleFile(drawingName);
         await secondaryNavigationPage.clickSystemsLink();
         await systemsPage.clickBeginTakeoffButton();
+        await browser.sleep(2000);
 
         expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
     });

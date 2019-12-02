@@ -14,13 +14,27 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    // './src/**/spec06-labor-column-tests.e2e-spec.ts'
+    // './src/**/drawings/specs/spec01*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec02*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec03*.e2e-spec.ts',
+    //'./src/**/drawings/specs/spec04*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec05*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec06*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec07*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec08*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec09*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec10*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec11*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec12*.e2e-spec.ts',
+    // './src/**/drawings/specs/spec13*.e2e-spec.ts',
     //'./src/**/spec-2-assigning-takeoff-item-to-a-drawing-tests.e2e-spec.ts',
     // './src/**/spec-4-delete-drawing-tests.e2e-spec.ts'
     //'./src/**/spec1-select-group-box-tests.e2e-spec.ts'
     //'./src/**/spec0-renaming-drawing-and-summary-tests.e2e-spec.ts',
     //'./src/**/drawings/specs/physical-drawings-tests/*.e2e-spec.ts'
     // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec27*.e2e-spec.ts',
-    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec29*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec25*.e2e-spec.ts',
     // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec30*.e2e-spec.ts',
     // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec31*.e2e-spec.ts',
     //  './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec2-*.e2e-spec.ts',
@@ -58,9 +72,9 @@ exports.config = {
   suites: {
     // Common: './src/**/common/specs/*.e2e-spec.ts',
     //MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
-    Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
+   Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
     UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
-    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+   GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
     // Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
 
 
@@ -135,7 +149,7 @@ exports.config = {
       args: [
         "--disable-gpu",
         '--start-maximized',
-        'lang=en-US'
+        'lang=' + process.env.E2E_BROWSER_LOCALE
         //'--headless'
       ]
     },

@@ -22,9 +22,9 @@ export class SecondaryNavigationPage {
         return await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
     }
 
-    async clickDrawingsLink(waitForLoad = true) {
+    async clickDrawingsLink() {
         await this.drawingsLink.click();
-        if (waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
     }
 
     async clickSystemsLink() {

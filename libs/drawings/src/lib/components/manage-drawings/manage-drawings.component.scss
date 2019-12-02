@@ -95,3 +95,15 @@
 ::ng-deep #physicalDrawingsGrid .dx-datagrid-rowsview .dx-row > td {
   white-space: pre;
 }
+
+::ng-deep .dx-popup-inherit-height {
+  padding: 0px;
+}
+
+::ng-deep .dx-revert-button {
+  height: 33px;
+}
+
+::ng-deep .dx-error-row .dx-closebutton {
+  visibility: hidden;
+}

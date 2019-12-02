@@ -93,7 +93,7 @@ export async function createNewUKEstimate(estimateName) {
     await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }
 
-export async function editEstimate(estimateName) { 
+export async function editEstimate(estimateName) {
     const estimatesPage = new EstimatesPage();
     const createEstimatePage = new CreateEstimatePopUpPage();
 
@@ -128,7 +128,7 @@ export async function deleteAllEstimates() {
 
 export async function deleteEstimate(...estimateNames) {
     const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-   await browser.waitForAngularEnabled(true);
+    await browser.waitForAngularEnabled(true);
 
     const estimatesPage = new EstimatesPage();
     await estimatesPage.navigate();
@@ -144,5 +144,5 @@ export async function deleteEstimate(...estimateNames) {
         await browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
     }
 
-   await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }

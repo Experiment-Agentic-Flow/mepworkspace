@@ -2,13 +2,12 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/
 import { PricedItemsPage} from "../../pages/priced-items.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 
-describe('Ungrouped Priced Items - Roll up same items tests', () => {
+describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
     const estimateName = generateUniqueName('PricedItemsRollUpSameItemsTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -198,6 +197,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray[2].itemName,
             dataArray[2].sizeId,
             dataArray[2].manufacturerName,
+            dataArray[2].vendor,
             formatNumber(rolledUpQuantity, '' + localisation, '1.2-2') + ' ',
             formatNumber(dataArray[2].unitPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[2].discountMultiplier, '' + localisation, '1.3-3'),
@@ -218,6 +218,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray[5].itemName,
             dataArray[5].sizeId,
             dataArray[5].manufacturerName,
+            dataArray[5].vendor,
             formatNumber(dataArray[5].quantity, '' + localisation, '1.2-2') + ' ',
             formatNumber(dataArray[5].unitPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[5].discountMultiplier, '' + localisation, '1.3-3'),
@@ -238,6 +239,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray[4].itemName,
             dataArray[4].sizeId,
             dataArray[4].manufacturerName,
+            dataArray[4].vendor,
             formatNumber(dataArray[4].quantity, '' + localisation, '1.2-2') + ' ',
             formatNumber(dataArray[4].unitPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[4].discountMultiplier, '' + localisation, '1.3-3'),
@@ -259,6 +261,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray[6].itemName,
             dataArray[6].sizeId,
             dataArray[6].manufacturerName,
+            dataArray[6].vendor,
             formatNumber(rolledUpQuantity, '' + localisation, '1.2-2') + ' ',
             formatNumber(dataArray[6].unitPrice, '' + localisation, '1.2-2'),
             '',

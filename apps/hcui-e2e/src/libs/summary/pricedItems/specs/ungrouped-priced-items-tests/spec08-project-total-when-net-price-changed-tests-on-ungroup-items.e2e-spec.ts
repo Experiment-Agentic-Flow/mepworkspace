@@ -10,7 +10,7 @@ import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
-describe('Ungrouped Priced Items - Project total when net price changed Tests', () => {
+describe('Spec08 - Ungrouped Priced Items - Project total when net price changed Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const estimateName = generateUniqueName('PricedItemsProjectTotalTests');
     const takeoffPage = new TakeoffPage();

@@ -10,7 +10,7 @@ import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
 
-describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () => {
+describe('Spec21 - Ungrouped Priced Items - Adding priced items from takeoff tests', () => {
     const estimateName = generateUniqueName('PricedItemsAddingNewItemFromTakeOffTests');
     const pricedItemsPage = new PricedItemsPage();
     const drawingsPage = new DrawingsPage();
@@ -56,7 +56,7 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
-            vendor: null,
+            vendor: '',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '4',

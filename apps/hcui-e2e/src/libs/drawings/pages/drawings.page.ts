@@ -187,15 +187,24 @@ export class DrawingsPage {
         return names;
     }
 
-    async getNumberOfDrawingsInTheList() {
-        return await <any>this.allDrawings.count();
+    async getNumberOfDrawingsInTheList(): Promise<number> {
+        return await this.allDrawings.count();
+    }
+
+    async isDrawingDisplayed(rowNumber: number): Promise<boolean> {
+        return await this.getDrawingRowElement(rowNumber).isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
     }
 
     async getDisplayedDrawingsNumber(): Promise<number> {
         const noOfDrawings = await this.getNumberOfDrawingsInTheList();
         let noOfDrawingsDisplayed = 0;
         for (let i = 0; i <= noOfDrawings - 1; i++) {
-            if (await this.getDrawingRowElement(i).isDisplayed().then(() => true, () => false)) {
+            const drawingIsDisplayed = await this.isDrawingDisplayed(i);
+            if (drawingIsDisplayed === true) {
                 noOfDrawingsDisplayed = noOfDrawingsDisplayed + 1;
             }
         }
@@ -215,8 +224,8 @@ export class DrawingsPage {
     }
 
     async uploadSingleFile(drawingName: string, numberOfpages = 1, retryCount = 1): Promise<void> {
-        const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-        await browser.waitForAngularEnabled(false);
+        // const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+        // await browser.waitForAngularEnabled(false);
 
         const drawingsCountBeforeUpload = await this.allUploadedDrawings.count();
         const drawingFilePath = path.resolve(__dirname, pathToDrawings + this.ensureFileExtension(drawingName));
@@ -232,7 +241,7 @@ export class DrawingsPage {
             await this.uploadSingleFile(drawingName, numberOfpages, --retryCount);
         }
 
-        await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+        //await browser.waitForAngularEnabled(isWaitForAngularEnabled);
     }
 
     async uploadMultipleFiles(...fileNames): Promise<void> {

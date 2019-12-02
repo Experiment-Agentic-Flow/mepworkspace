@@ -10,7 +10,6 @@ describe('Spec02 - Search drawings tests', () => {
     const estimateName = generateUniqueName('Search drawings tests');
 
     beforeAll(async (done) => {
-        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
 
