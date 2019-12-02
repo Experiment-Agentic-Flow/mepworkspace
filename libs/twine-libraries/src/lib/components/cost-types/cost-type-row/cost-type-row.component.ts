@@ -1,8 +1,8 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter, SimpleChanges, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy, HostListener } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { CostTypeDto } from '../../../../../../../apps/twineui/src/app/dto/costtype';
-import { CostTypeVM as CostType, EditingCostTypeRow } from '../../../../../../../apps/twineui/src/app/viewModel/costtype';
+import { CostTypeVM as CostType } from '../../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
@@ -17,6 +17,7 @@ import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/c
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { EditingCostTypeRow } from './editing-cost-type-row';
 
 @Component({
   selector: 'hcworkspace-cost-type-row',
@@ -45,7 +46,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   @Output() onUpdatedRow = new EventEmitter<CostType>();
   @Output() onEscNewRow = new EventEmitter<CostType>();
   @Output() onMoreMenu = new EventEmitter<string>();
-  @Input() moreMenuItems: DropdownItem[];
+  moreMenuItems: DropdownItem[] = [];
   @Input() isDisabled: boolean;
   @Output() hasError = new EventEmitter<Boolean>()
 
@@ -80,9 +81,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     this.costType.nameLogic.validateKey = () => this.validateNameKey();
     this.costType.nameLogic.validateBlur = () => this.validateNameBlur();
 
-
-    this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType.costType);
-
     this.costTypesFacade.updateError$.subscribe(error => {
       if (error != null && this.costType != null && error.costType != null && error.costType.id === this.costType.costType.id) {
         let statusCode: string;
@@ -108,6 +106,14 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
         this.costTypesFacade.clearCostTypeEditError();
       }
     });
+
+    let moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    moreMenuItems.key = MoreKeys.Delete;
+    this.moreMenuItems.push(moreMenuItems);
+
+    moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
+    moreMenuItems.key = MoreKeys.Duplicate;
+    this.moreMenuItems.push(moreMenuItems);
   }
 
   ngOnDestroy(): void {
@@ -117,7 +123,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   }
 
   ngOnChanges(): void {
-    this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType.costType);
+    this.costTypeTemplate = this.costType.costTypeTemplate;
   }
 
   get toolTipCostTypeName() {
@@ -145,7 +151,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
   }
 
-  validateDataBlur(bsComboBoxComponent: BsComboBoxComponent) {
+  validateDataBlur(event, bsComboBoxComponent: BsComboBoxComponent) {
     if (!(this.costType.nameLogic.hasError && bsComboBoxComponent.hasError)) {
       bsComboBoxComponent.isError = false;
       bsComboBoxComponent.focused = false;
@@ -188,7 +194,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       this.costTypeService.getExisitingCostTypeData(this.costType.nameText).pipe(takeUntil(this.unsubscribe)).subscribe(data => {
         if (data) {
           this.costType.costType.loadFromDto(data);
-          this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType.costType);
+          this.costTypeTemplate = this.costType.costTypeTemplate;
           this.costTypesFacade.restoreCostType(data);
           this.costType.costType.isInEditState = false;
         }
@@ -254,7 +260,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     if (costField == undefined && trim == '')
       return;
 
-    if (costField == trim && this.costTypeTemplate === CostTypeTemplates.matchTemplate(this.costType.costType)) {
+    if (costField == trim && this.costTypeTemplate === this.costType.costTypeTemplate) {
       return;
     }
 
@@ -281,7 +287,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   templateComboBoxChanged(key: string) {
     let selectedTemplate = this.costTypesTemplates.find(x => x.id === key);
     if (selectedTemplate) {
-      this.costTypeTemplate = selectedTemplate;
+      this.costType.costTypeTemplate = selectedTemplate;
       if (!this.validateChanges()) {
         return;
       }
@@ -291,25 +297,29 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
-    const canDelete = !(this.costType.costType.pendingDelete || this.costType.costType.pendingDuplicate);
-    const canDuplicate = !(
-      this.costType.costType.isInEditState ||
-      this.costType.costType.pendingDelete ||
-      this.costType.costType.pendingDuplicate
-    );
 
-    if (canDuplicate) {
-      const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
-      available.push(duplicateEntry);
-    }
+    if (this.moreMenuItems != null && this.moreMenuItems.length > 0) {
+      const canDelete = !(this.costType.costType.pendingDelete || this.costType.costType.pendingDuplicate);
+      const canDuplicate = !(
+        this.costType.costType.isInEditState ||
+        this.costType.costType.pendingDelete ||
+        this.costType.costType.pendingDuplicate
+      );
 
-    const newResults = this.allCostTypes.filter(x => x.costType.isDeleted === null || x.costType.isDeleted === undefined || x.costType.isDeleted === false);
-    if (newResults.length > 1 || this.costType.costType.isInEditState) {
-      if (canDelete) {
-        const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-        available.push(deleteEntry);
+      if (canDuplicate) {
+        const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
+        available.push(duplicateEntry);
+      }
+
+      const newResults = this.allCostTypes.filter(x => x.costType.isDeleted === null || x.costType.isDeleted === undefined || x.costType.isDeleted === false);
+      if (newResults.length > 1 || this.costType.costType.isInEditState) {
+        if (canDelete) {
+          const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+          available.push(deleteEntry);
+        }
       }
     }
+
     return available;
   }
 
