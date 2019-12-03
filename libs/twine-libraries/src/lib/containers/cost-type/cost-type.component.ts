@@ -33,14 +33,10 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   isSidePanel = false;
   showSettingsPanel = false;
 
-
-
   duplicatedCostTypeId: string;
 
   disableRowsExceptEditRow(costType: CostTypeVM) {
-    if (costType.isInEditState) return false;
-
-    return this.allCostTypes.any(ct => ct.costType.isInEditState && ct.costType.id !== costType.id)
+    return this.allCostTypes.any(ct => ct.costType.id !== costType.id)
   }
 
   @ViewChild('costTypeSettingsPanel', { static: false }) costTypeSettingsPanel: SidePanelComponent;
@@ -60,6 +56,40 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
     this.costtypefacade.duplicatedCostTypeId$.subscribe(result => {
       this.duplicatedCostTypeId = result;
+    });
+
+    this.costtypefacade.deletedCostType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
+      if (id) {
+        let costType = this.allCostTypes.find(costType => costType.costType.id === id);
+
+        if (costType) {
+          costType.pendingDelete = false;
+
+          this.showSnackbar(
+            'CostTypeComponent_CostTypeDeleted',
+            [],
+            SnackbarEntryMessageType.Success,
+            SnackbarEntryActionType.Undo,
+            costType,
+            this.onUndoDelete.bind(this)
+          );
+        }
+
+        this.costtypefacade.clearDeletedCostType();
+      }
+    });
+
+
+    this.costtypefacade.restoredCostType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
+      if (id) {
+        let costType = this.allCostTypes.find(costType => costType.costType.id === id);
+
+        if (costType && !costType.costType.isDeleted) {
+          costType.pendingRestore = false;
+          costType.applyVMChanges(true);
+        }
+        this.costtypefacade.clearRestoredCostType();
+      }
     });
 
     this.costtypefacade.loadAllCostTypes();
@@ -124,7 +154,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
         if (costTypes.length > 0) {
           costTypes.forEach(u => {
-            let costType = this.allCostTypes.find(ec => ec.nameText === u.name && ec.isNewCostType && ec.costType.isDeleted !== true);
+            let costType = this.allCostTypes.find(ec => ec.name === u.name && ec.isNewCostType && ec.costType.isDeleted !== true);
             if (costType) {
               costType.isCreateSave = false;
               costType.costType.loadFromDto(u);
@@ -132,16 +162,17 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
                 costType.applyVMChanges();
               }
 
-              setTimeout(() => {
-                if (costType.lastFocusElement && costType.divCostTypeRow.contains(costType.lastFocusElement)) {
-                  costType.lastFocusElement.focus();
-                } else {
-                  costType.isRowSelected = true;
-                  setTimeout(() => {
-                    costType.nameInput.input.nativeElement.focus();
-                  }, 0);
-                }
-              }, 0);
+              // setTimeout(() => {
+              //   if (costType.lastFocusElement && costType.divCostTypeRow.contains(costType.lastFocusElement)) {
+              //     costType.lastFocusElement.focus();
+              //   } else {
+              //     costType.isRowSelected = true;
+              //     setTimeout(() => {
+              //       costType.nameInput.input.nativeElement.focus();
+              //     }, 0);
+              //   }
+              // }, 0);
+
             } else {
               let costTypeVM = new CostTypeVM();
               costTypeVM.loadFromDto(u);
@@ -174,7 +205,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       let costType = this.allCostTypes.find(costType => costType.costType.id === data.costType.id);
       costType.costType.isDeleted = false;
       costType.pendingRestore = true;
-     this.costtypefacade.restoreCostType(data);
+      this.costtypefacade.restoreCostType(data.costType.id);
     }
   }
 
@@ -225,6 +256,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   costTypeAdded(id: string) {
     // TODO: Snack Bar.
   }
+
   moreClicked(key: string, costType: CostTypeVM) {
     if (key == 'delete') {
       this.deleteCostType(costType);
@@ -245,10 +277,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   duplicateCostType(costType: CostTypeVM) {
-
-    if (costType.isInEditState)
-      return;
-
     // prevent duplicating while a duplicate already in progress
     if (costType.pendingDuplicate || costType.pendingDelete) {
       console.log("skipped duplicating costtype: " + costType.name);
@@ -266,11 +294,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   public deleteCostType(costType: CostTypeVM) {
     if (costType.pendingDelete) {
       console.log("skipped deleting costtype: " + costType.name);
-      return;
-    }
-    if (costType.isInEditState) {
-      costType.pendingDelete = true;
-      this.costTypeDeleted(costType);
       return;
     }
     const id = Object.throwIfUndefined(costType.id);
@@ -308,20 +331,17 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
   private _keyCantUpdateModal: string = '#cantUpdateModal';
 
-  closePopup() {
-    $(this._keyCantUpdateModal).hide();
-  }
+  // uncomment it when settings panel in scope
+  // openSettings() {
+  //   if (this.costTypeSettingsPanel) {
+  //     this.showSettingsPanel = true;
+  //     this.costTypeSettingsPanel.show();
+  //   }
+  // }
 
-  openSettings() {
-    if (this.costTypeSettingsPanel) {
-      this.showSettingsPanel = true;
-      this.costTypeSettingsPanel.show();
-    }
-  }
-
-  onCloseSettings() {
-    this.showSettingsPanel = false;
-  }
+  // onCloseSettings() {
+  //   this.showSettingsPanel = false;
+  // }
 
   onNewRowDelete(costType: EditingCostTypeRow) {
     this.allCostTypes.remove(costType);
