@@ -244,7 +244,7 @@ export const getProductsState = createFeatureSelector<ProductsState>(
  * products state interface
  */
 export interface ProductsState {
-  products: Product[];
+  lastLoadedProducts: Product[];
   selectedProduct: Product;
 
   error: any;
@@ -254,7 +254,7 @@ export interface ProductsState {
  * products initial state
  */
 export const initialProductsState: ProductsState = {
-  products: [],
+  lastLoadedProducts: [],
   selectedProduct: null,
 
   error: null
@@ -267,9 +267,9 @@ const productsReducer = createReducer(
   initialProductsState,
   on(
     PSActions.loadProductsSuccess,
-    (state, { products }): ProductsState => ({
+    (state, { lastLoadedProducts }): ProductsState => ({
       ...state,
-      products
+      lastLoadedProducts
     })
   ),
   on(
@@ -299,7 +299,7 @@ export function reducerProducts(
  */
 export const getProducts = createSelector(
   getProductsState,
-  (state: ProductsState) => state.products
+  (state: ProductsState) => state.lastLoadedProducts
 );
 
 /**
@@ -311,6 +311,11 @@ export const getSelectedProduct = createSelector(
 );
 
 // -------------------------------ERROR--------------------------------------------
+
+/**
+ * error state feature selector
+ */
+export const getErrorState = createFeatureSelector<ErrorState>('Error');
 
 /**
  * error state interface
@@ -327,17 +332,35 @@ export const initialErrorState: ErrorState = {
 };
 
 /**
- * error state selector
+ * error reducer
  */
-export const getFiltersError = createSelector(
-  getFiltersState,
-  (state: FiltersState) => state.error
+const errorsReducer = createReducer(
+  initialErrorState,
+  on(
+    PSActions.displayError,
+    (state, { newError }): ErrorState => ({
+      ...state,
+      error: newError
+    })
+  )
 );
 
 /**
- * products error selector
+ * Reduces errors
+ * @param state state
+ * @param action action
  */
-export const getProductsError = createSelector(
-  getProductsState,
-  (state: ProductsState) => state.error
+export function reducerErrors(
+  state: ErrorState | undefined,
+  action: Action
+): ErrorState {
+  return errorsReducer(state, action);
+}
+
+/**
+ * error selector
+ */
+export const getError = createSelector(
+  getErrorState,
+  (state: ErrorState) => state.error
 );

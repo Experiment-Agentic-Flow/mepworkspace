@@ -50,7 +50,8 @@ describe('PSShell reducer', () => {
           // unknown action
           {} as any,
           {
-            products: PsShellReducer.initialProductsState.products,
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
             error: PsShellReducer.initialProductsState.error
@@ -59,10 +60,10 @@ describe('PSShell reducer', () => {
         [
           // loadProductsSuccess with null products
           PSActions.loadProductsSuccess({
-            products: null
+            lastLoadedProducts: null
           }),
           {
-            products: null,
+            lastLoadedProducts: null,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
             error: PsShellReducer.initialProductsState.error
@@ -71,10 +72,10 @@ describe('PSShell reducer', () => {
         [
           // loadProductsSuccess
           PSActions.loadProductsSuccess({
-            products: [StateMocks.product]
+            lastLoadedProducts: [StateMocks.product]
           }),
           {
-            products: [StateMocks.product],
+            lastLoadedProducts: [StateMocks.product],
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
             error: PsShellReducer.initialProductsState.error
@@ -86,7 +87,8 @@ describe('PSShell reducer', () => {
             selectedProduct: null
           }),
           {
-            products: PsShellReducer.initialProductsState.products,
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct: null,
             error: PsShellReducer.initialProductsState.error
           }
@@ -94,10 +96,10 @@ describe('PSShell reducer', () => {
         [
           // loadProductsSuccess
           PSActions.loadProductsSuccess({
-            products: [StateMocks.product]
+            lastLoadedProducts: [StateMocks.product]
           }),
           {
-            products: [StateMocks.product],
+            lastLoadedProducts: [StateMocks.product],
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
             error: PsShellReducer.initialProductsState.error
@@ -504,20 +506,13 @@ describe('PSShell reducer', () => {
     });
     it('getProducts()', () => {
       const results = PsShellReducer.getProducts(StateMocks.storeState);
-      expect(results).toEqual(StateMocks.storeState.Products.products);
+      expect(results).toEqual(
+        StateMocks.storeState.Products.lastLoadedProducts
+      );
     });
     it('getSelectedProduct()', () => {
       const results = PsShellReducer.getSelectedProduct(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Products.selectedProduct);
-    });
-    it('getFiltersError()', () => {
-      const results = PsShellReducer.getFiltersError(StateMocks.storeState);
-      expect(results).toEqual(StateMocks.storeState.Filters.error);
-    });
-
-    it('getProductsError()', () => {
-      const results = PsShellReducer.getProductsError(StateMocks.storeState);
-      expect(results).toEqual(StateMocks.storeState.Products.error);
     });
   });
 });
