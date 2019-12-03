@@ -115,6 +115,26 @@ describe('PSShell reducer', () => {
       });
   });
 
+  describe('Error', () => {
+    using
+      .cases([
+        // displayError - the only action, was put in cases like all the other feature states have
+        PSActions.displayError({
+          newError: StateMocks.errorValue
+        }),
+        {
+          error: StateMocks.errorValue
+        }
+      ])
+      .it('actions', (errorsAction, expectedErrors) => {
+        const result = PsShellReducer.reducerErrors(
+          PsShellReducer.initialErrorState,
+          errorsAction
+        );
+        expect(result).toEqual(expectedErrors);
+      });
+  });
+
   describe('Filters', () => {
     using
       .cases(
