@@ -6,7 +6,6 @@
     </div>
     <div id="items-list" class="flex-grow-1 item-list">
         <item-row-container
-            [useOptimize]="useOptimize"
             [class.d-none]="!expanded.isExpanded"
             [library]="library"
             [selectedChipWbsTypes]="selectedChipWbsTypes"
@@ -33,7 +32,6 @@
             <!-- Don't use size-to-parent, but above, or layout may have subtle problem which adding more chips pushes the container across the bottom -->
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
-                    [useOptimize]="useOptimize"
                     [library]="library"
                     [selectedChipWbsTypes]="selectedChipWbsTypes"
                     [expanded]="expanded"
