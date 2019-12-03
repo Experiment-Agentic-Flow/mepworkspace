@@ -26,12 +26,12 @@ export async function addPhysicalDrawings(...drawingNames): Promise<void> {
   await browserWaitUntilElementIsClickable(ticksheetPage.drawingDropDown, 120000);
 }
 
-export async function selectPhysicalDrawingInGrid(drawing): Promise<void> {
+export async function selectPhysicalDrawingInGrid(drawing: string): Promise<void> {
   const manageDrawingListPage = new ManageDrawingListPage();
 
   const requiredDrawing = await manageDrawingListPage.allDrawings.filter(async (drawings) => {
     const drawingName = await drawings.getText();
-    return drawing === drawingName;
+    return drawingName === drawing;
   }).first();
 
   await requiredDrawing.click();

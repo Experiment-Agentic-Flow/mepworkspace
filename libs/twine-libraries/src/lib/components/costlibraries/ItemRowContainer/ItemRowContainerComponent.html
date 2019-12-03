@@ -3,19 +3,17 @@
     <div class="item-row centerVertical" [style.background-color]="bgColor" [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
         <!-- 37 = 40 - 3-->
         <div [id]="id + ':expand-collapse'" style="font-size: 24px; margin-left: 2px; margin-top: 3px; cursor: pointer; width: 37px" class="centerVertical" tabindex="0"
-            (click)="onExpandCollapseClick()" (keyup)="onExpandKeyUp($event)" (focus)="active=true" [style.cursor]="itemRow.item.isNewRow? 'default' : 'pointer'">
+            (click)="onExpandCollapseClick()" (keyup)="onExpandKeyUp($event)" [style.cursor]="itemRow.item.isNewRow? 'default' : 'pointer'">
             <i [ngClass]="'ticons ticons-' + (isExpanded ? 'chevron_down' : 'chevron_right')" style="color: #7B7A86"></i>
         </div>
                     
         <item-form-item-row 
-            [useOptimize]="useOptimize"
             style="width: 100%"
             [itemRow]="itemRow" 
             [itemColumnInfos]="itemColumnInfos" 
             [testItemUniqueItemCode]="testItemUniqueItemCode" 
             [updated$]="itemRow.itemUpdated$"
             [isExpanded]="isExpanded"
-            [active]="active"
             (fieldChanged)="itemFieldChanged(itemRow, $event)" 
             (focusChanged)="focusChanged(itemRow, $event)"
             (window:resize)="onResize()">

@@ -1,4 +1,4 @@
-import { browser, by, promise } from 'protractor';
+import { browser, by, promise, protractor } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 
@@ -14,7 +14,15 @@ export class TakeoffPage {
     setScaleButton = browser.element(by.id('btnSetScale2'));
     setScaleDropdownEditorIcon = browser.element.all(by.css('[class="dx-dropdowneditor-icon"]')).first();
     lastScaleInSetScaleDropDownList = browser.element.all(by.css('[class="dx-item-content dx-list-item-content"]')).last();
+    fullScreenLink = browser.element(by.id('pnlTicksheet')).element(by.css('div[class="row ticksheetfooter"]')).all(by.tagName('div')).get(2).element(by.tagName('span')).element(by.css('a[href="/ticksheet"]'))
     startTakeoffButton = browser.element(by.id('btnAddItem'));
+    selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
+
+    async enterDrawingName(drawingName: string): Promise<void> {
+        await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
+        await this.selectDrawingComboBox.click();
+        await this.selectDrawingComboBox.sendKeys(drawingName + protractor.Key.ENTER);
+    }
 
     async clickSetScaleEditorIcon(): Promise<void> {
         await this.setScaleDropdownEditorIcon.click();
@@ -30,7 +38,7 @@ export class TakeoffPage {
         await this.setScaleButton.click();
         await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
     }
-    
+
     async hasPageLoaded() {
         const ec = browser.ExpectedConditions;
         await <any>browser.wait(ec.or(ec.urlIs(TakeoffPage.pageUrl), ec.urlContains('ticksheet')), 120000);
@@ -45,7 +53,7 @@ export class TakeoffPage {
     }
 
     async clickMenuButton(): Promise<void> {
-        await this.menuButton.click();        
+        await this.menuButton.click();
     }
 
     async clickDrawingsLink(waitForLoad = true) {
@@ -65,9 +73,14 @@ export class TakeoffPage {
         await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
     }
 
-    async navigateToSummaryPage() { 
+    async navigateToSummaryPage(): Promise<void> {
         await this.clickMenuButton();
         await this.clickSummaryLink();
+    }
+
+    async navigateToDrawingsPage(): Promise<void> {
+        await this.clickMenuButton();
+        await this.clickDrawingsLink();
     }
 }
 

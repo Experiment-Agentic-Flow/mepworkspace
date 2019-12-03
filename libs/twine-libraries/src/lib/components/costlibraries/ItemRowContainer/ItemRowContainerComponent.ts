@@ -97,10 +97,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         return this._flatWbses;
     }
 
-    // Experiment
-    public active = false;
-    @Input() useOptimize: boolean;
-
     constructor(private rowHelper: RowHelper) {//}, private itemRowService: ItemRowService){}
     }
 
@@ -512,13 +508,11 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
 
     onMouseEnter() {
-        this.active = true;
         if ( ! this.isExpanded)
             this.rowHelper.hoveringRow = this.item;
     }
 
     onMouseLeave() {
-        this.active = false;
         if ( ! this.isExpanded)
             this.rowHelper.hoveringRow = undefined;
     }
