@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency, Region, CustomSizeAdded, CustomerFacade } from '@hcworkspace/persist';
 import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -51,6 +51,10 @@ describe('NewestimateComponent', () => {
       langChanges$: of()
     }
 
+    const customerFacadeStub = {
+     region$: of(Region.US)
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule, TranslocoTestingModule],
       declarations: [NewestimateComponent],
@@ -61,7 +65,8 @@ describe('NewestimateComponent', () => {
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: logsFacade },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -92,7 +97,8 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: false
+      mcaaLaborChosen: false,
+      region: Region.US
     };
 
     const allEstimates = [est];
@@ -132,7 +138,8 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: false
+      mcaaLaborChosen: false,
+      region: Region.US
     };
 
     const allEstimates = [est];
@@ -179,8 +186,8 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: false
-
+      mcaaLaborChosen: false,
+      region: Region.US
     };
     const allEstimates = [est];
 
@@ -225,7 +232,8 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: false
+      mcaaLaborChosen: false,
+      region: Region.US
     };
 
     const allEstimates = [est];
@@ -276,7 +284,8 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: false
+      mcaaLaborChosen: false,
+      region: Region.US
     };
 
     const allEstimates = [est];
@@ -374,6 +383,22 @@ describe('NewestimateComponent', () => {
 
     expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
     expect(component.estimateViewModel.laborUnits).not.toEqual(LaborUnits.UKLabour);
+  });
+
+  it('should set Region on Form Submit', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+     const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    }
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(Region.US).toEqual(component.estimateViewModel.region);
   });
 
 

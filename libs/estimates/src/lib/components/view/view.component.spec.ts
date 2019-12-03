@@ -1,5 +1,5 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel, Currency } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel, Currency, Region } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -276,7 +276,8 @@ describe('ViewComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: true
+      mcaaLaborChosen: true,
+      region: Region.US
     };
     const index = 1;
 
@@ -297,7 +298,7 @@ describe('ViewComponent', () => {
     const confirmSpy = spyOn(dialog, "custom").and.callThrough();
     const translocoService: TranslocoService = TestBed.get(TranslocoService);
     const translateSpy = spyOn(translocoService, "translate");
-    
+
     component.deleteEstimate(estimateModel);
 
     expect(confirmSpy).toHaveBeenCalled();

@@ -1,3 +1,5 @@
+import { Region } from "@hcworkspace/persist";
+
 export enum MeasurementSystem {
   UsScale = "US customary units (feet, inches)",
   MetricScale = "Metric (centimeters, meters)"
@@ -38,6 +40,7 @@ export interface Estimate {
   physicalDrawings: PhysicalDrawing[];
   currency: Currency;
   mcaaLaborChosen: boolean;
+  region: Region;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -64,6 +67,7 @@ export class EstimateViewModel implements Estimate {
   physicalDrawings: PhysicalDrawing[] = [];
   currency: Currency;
   mcaaLaborChosen: boolean = false;
+  region: Region;
 }
 
 export class DuplicateEstimateViewModel {
