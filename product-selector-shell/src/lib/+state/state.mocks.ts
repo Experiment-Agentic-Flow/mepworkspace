@@ -77,11 +77,12 @@ export class StateMocks {
 
   static get storeState() {
     return {
-      Products: {
-        products: [StateMocks.product],
-        selectedProduct: StateMocks.product,
-
+      Error: {
         error: StateMocks.errorValue
+      },
+      Products: {
+        lastLoadedProducts: [StateMocks.product],
+        selectedProduct: StateMocks.product
       },
       Filters: {
         categories: StateMocks.categories,
@@ -92,9 +93,7 @@ export class StateMocks {
         selectedCategory: StateMocks.categories[0],
         selectedManufacturers: StateMocks.selectedManufacturers,
         selectedDiameter: StateMocks.diameters[0],
-        searchedWord: StateMocks.searchedWord,
-
-        error: StateMocks.errorValue
+        searchedWord: StateMocks.searchedWord
       },
       TrimbleId: {
         trimbleId: 'test_trimbleId'

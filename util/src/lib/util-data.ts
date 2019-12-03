@@ -82,7 +82,7 @@ export const noTopMarginDropdown = 'no-top-margin';
 export const noPropValue = '-';
 export const stringEmpty = '';
 export const inchType = 'Inch';
-export const mmType = 'Millimeter';
+export const mmType = 'Milimeter';
 export const dnType = 'DN';
 
 export const inchesDataBaseExtension = '\'\'';

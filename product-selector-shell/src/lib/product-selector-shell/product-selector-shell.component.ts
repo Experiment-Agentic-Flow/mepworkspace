@@ -7,6 +7,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -23,10 +24,13 @@ export class ProductSelectorShellComponent implements OnInit {
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
   parsedValue: string;
+  currentError: string;
 
   constructor(
     private readonly translateService: TranslateService,
-    private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>
+    private readonly handlerService: ErrorHandlerService,
+    private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
+    private readonly storeError: Store<fromPSState.ErrorState>
   ) {
     translateService.addLangs(['en']);
     translateService.setDefaultLang('en');
@@ -51,6 +55,21 @@ export class ProductSelectorShellComponent implements OnInit {
           error_code: null
         });
       });
+
+    this.storeError.pipe(select(fromPSState.getError)).subscribe(data => {
+      this.currentError = JSON.stringify(data);
+      this.parsedValue = JSON.stringify({
+        trimble_id: this.foundTrimbleId,
+        error_code: this.currentError
+      });
+      const boundObjectSetErrorMethod = 'setErrorCode';
+      if (window[this.boundObjectName]) {
+        window[this.boundObjectName][boundObjectSetErrorMethod](
+          this.currentError
+        );
+      }
+      this.handlerService.handleError(data);
+    });
   }
 
   /**
