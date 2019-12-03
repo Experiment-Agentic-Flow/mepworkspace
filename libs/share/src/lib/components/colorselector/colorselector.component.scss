@@ -8,12 +8,17 @@ border: 1px solid #ddd;
 }
 
 .color-square{
-   
     border-radius: 2px;
-    /* min-width: 7px; */
-    
-    /* min-height: 6px; */
-   
+}
+
+.check{
+    color: white; 
+    text-align: center; 
+    margin: 5px;
+}
+
+.pointer{
+    cursor: pointer;
 }
 
 #trigger {
