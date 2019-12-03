@@ -1,6 +1,7 @@
 import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, Currency } from './models/estimate';
+import { Region } from '../../license/customer.reducer';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
@@ -25,7 +26,8 @@ describe('Estimates Reducer', () => {
         datePriceUpdateAvailable: new Date(),
         physicalDrawings: [],
         currency: Currency.USD,
-        mcaaLaborChosen: false
+        mcaaLaborChosen: false,
+        region: Region.US
       });
   });
 
@@ -49,8 +51,8 @@ describe('Estimates Reducer', () => {
       it('SelectDrawing - should set the selectedId', () => {
         const state = <any>{ selectedPhysicalDrawingId: null};
         const result = estimatesReducer(<any>state, new SelectPhysicalDrawing('drawing-id'));
-      
-        expect(result).toEqual(<any>{ 
+
+        expect(result).toEqual(<any>{
           selectedPhysicalDrawingId: "drawing-id"
         });
       });
@@ -66,9 +68,9 @@ describe('Estimates Reducer', () => {
             { id: 'estimate-4' }
           ]
         };
-  
+
         const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: 'http://www.example.com/image.jpg', rotation: 0 }))
-  
+
         expect(result.estimateList.length).toBe(4);
         expect(result.estimateList).toEqual(jasmine.arrayContaining(<any[]>[
           { id: 'estimate-1' },

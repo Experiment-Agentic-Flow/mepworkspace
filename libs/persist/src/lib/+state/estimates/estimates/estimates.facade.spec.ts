@@ -20,9 +20,10 @@ import {
 } from './estimates.reducer';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { estimatesQuery } from './estimates.selectors';
-import { of, EMPTY, Observable } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Currency } from './models/estimate';
+import { Region } from '../../license/customer.reducer';
 
 
 interface TestSchema {
@@ -55,7 +56,8 @@ describe('EstimatesFacade', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
           currency: null,
-      mcaaLaborChosen: false
+      mcaaLaborChosen: false,
+      region: Region.US
     });
   });
 
