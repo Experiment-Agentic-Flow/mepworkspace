@@ -26,7 +26,8 @@ import {
   DxTabPanelModule,
   DxCheckBoxModule,
   DxTemplateModule,
-  DxAutocompleteModule
+  DxAutocompleteModule,
+  DxScrollViewModule
 } from 'devextreme-angular';
 import { PsUtilModule } from '@contentselectorworkspacenew/ps/util';
 import { StoreModule } from '@ngrx/store';
@@ -66,6 +67,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     DxTabPanelModule,
     DxCheckBoxModule,
     DxTemplateModule,
+    DxScrollViewModule,
     DxAutocompleteModule,
     SharedUtilsPipesMarkTextModule,
     StoreModule.forFeature('Filters', reducerFilters),
@@ -89,4 +91,4 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   ],
   exports: [ProductSelectorShellComponent]
 })
-export class PsProductSelectorShellModule { }
+export class PsProductSelectorShellModule {}

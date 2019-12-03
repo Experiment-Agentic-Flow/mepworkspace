@@ -47,74 +47,83 @@
     }
 
     .prod-container {
+      width: 100%;
       height: 100%;
-      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+
       background-color: $col_white;
       margin: 0;
 
       color: $col_black;
       border: 1px solid $col_gray_1;
 
-      .container-width {
+      .border-b-1 {
+        border-bottom: 1px solid $col_gray_1;
+      }
+
+      .no-margin {
+        margin: 0;
+      }
+
+      .no-selection-container {
         width: 100%;
-        .border-b-1 {
-          border-bottom: 1px solid $col_gray_1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-left: 15px;
+        padding-right: 15px;
+        margin-bottom: 16px;
+        margin-top: 16px;
+        height: 33.39vh;
+        min-height: 200px;
+        .no-select-text {
+          color: $col_gray_3;
+          font-family: Arial, 'Segoe UI', sans-serif;
+          font-size: 12px;
+          font-style: italic;
         }
+      }
 
-        .no-margin {
-          margin: 0;
-        }
+      .wrapper {
+        width: 100%;
+        margin: 0;
+        margin-bottom: 15px;
+        margin-top: 15px;
+        padding: 0;
+        border: 0;
+        background-color: $col_white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
 
-        .no-selection-container {
-          width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding-left: 15px;
-          padding-right: 15px;
-          margin-bottom: 16px;
-          margin-top: 16px;
-          height: 33.39vh;
-          min-height: 200px;
-          .no-select-text {
-            color: $col_gray_3;
-            font-family: Arial, 'Segoe UI', sans-serif;
-            font-size: 12px;
-            font-style: italic;
+        td {
+          vertical-align: middle;
+          text-align: center;
+
+          .component-view {
+            min-height: 200px;
+            min-width: 200px;
+            height: 200px;
+            width: 200px;
+            overflow: auto;
+            resize: vertical;
+          }
+
+          .w-100 {
+            width: 100%;
+          }
+
+          .img-div {
+            height: 200px;
+            width: 200px;
           }
         }
+      }
 
-        .wrapper {
-          width: 100%;
-          margin: 0;
-          margin-bottom: 15px;
-          margin-top: 15px;
-          padding: 0;
-          border: 0;
-          background-color: $col_white;
-
-          td {
-            vertical-align: middle;
-            text-align: center;
-
-            .component-view {
-              min-height: 200px;
-              min-width: 200px;
-              height: 33.39vh;
-              overflow: auto;
-              resize: vertical;
-            }
-
-            .w-100 {
-              width: 100%;
-            }
-
-            .img-div {
-              height: 33.39vh;
-            }
-          }
-        }
-
+      .properties-scroll {
+        height: 80%;
+        width: 100%;
         .properties-div {
           padding-top: 10px;
           padding-left: 10px;
@@ -153,6 +162,7 @@
       }
     }
   }
+
   .dx-tabpanel {
     .dx-multiview-wrapper {
       border: none;
