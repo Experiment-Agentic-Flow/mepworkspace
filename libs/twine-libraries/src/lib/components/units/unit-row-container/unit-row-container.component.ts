@@ -263,12 +263,12 @@ export class UnitRowContainerComponent implements OnInit {
       return false;
     }
 
-    if (this.unit.unitLogic.value.startsWithNonNumber()) {
+    if (this.unit.unitLogic.value.trim().startsWithNonNumber()) {
       this.unit.unitLogic.errorCode = 'FieldDataError_UnitMustBeginWithNonNumber';
       return false;
     }
 
-    const res = this.unit.unitLogic.value.isAlphaNumericWithSpace1();
+    const res = this.unit.unitLogic.value.trim().isAlphaNumericWithSpace1();
     if (res) {
       this.unit.unitLogic.errorCode = 'FieldDataError_FieldMustBeSpecialUnit';
       return false;

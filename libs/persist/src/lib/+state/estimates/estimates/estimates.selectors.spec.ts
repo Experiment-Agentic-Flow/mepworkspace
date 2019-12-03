@@ -47,7 +47,11 @@ describe('Estimates Selectors', () => {
         error: ERROR_MSG,
         loaded: true,
         selectedEstimateLoaded: true,
-        selectedPhysicalDrawingId: 'drawing2'
+        selectedPhysicalDrawingId: 'drawing2',
+        estimatesNavigationList: {
+          estimate1: 'estimate1-id',
+          estimate2: 'estimate2-id'
+        }
       }
     };
   });
@@ -59,6 +63,49 @@ describe('Estimates Selectors', () => {
 
       expect(results.length).toBe(3);
       expect(selId).toBe('PRODUCT-BBB');
+    });
+
+    it('getEstimateSetupNavigationList() should return the list of estimate set up navigation urls, for each estimate', () => {
+      const result = estimatesQuery.getEstimateSetupNavigationList(storeState);
+      expect(result).toEqual({
+        estimate1: 'estimate1-id',
+        estimate2: 'estimate2-id'
+      });
+    });
+
+
+    describe('getEstimateSetupNavigationUrl()', () => {
+      it(' should return the url for the selected estimate', () => {
+        const updatedState = {
+            estimates: {
+              loaded: true,
+              selectedId: 'estimate2',
+              estimatesNavigationList: {
+                estimate1: 'estimate1-id',
+                estimate2: '/urlforselectedestimate'
+              }
+            }
+        };
+        
+        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
+        expect(result).toEqual('/urlforselectedestimate');
+      });
+
+      it('should return /estimate-setup/drawings if not url has been saved', () => {
+        const updatedState = {
+            estimates: {
+              loaded: true,
+              selectedId: 'estimate1-id',
+              estimatesNavigationList: {
+                estimate1: 'estimate1-id',
+                estimate2: ''
+              }
+            }
+        };
+        
+        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
+        expect(result).toEqual('/estimate-setup/drawings');
+      });
     });
 
     it('getSelectedPhysicalDrawing() should return the selected physical drawing', () => {
