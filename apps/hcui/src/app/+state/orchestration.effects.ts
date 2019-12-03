@@ -3,8 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, combineLatest } from 'rxjs/operators';
 import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LoadEstimate, 
-         CloseoutActionTypes, TakeoffActionTypes } from '@hcworkspace/persist';
-import { Action } from '@ngrx/store';
+         CloseoutActionTypes, TakeoffActionTypes, LicenseFacade } from '@hcworkspace/persist';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
@@ -12,13 +11,24 @@ import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 
 @Injectable()
 export class OrchestrationEffects {
+  constructor(private actions$: Actions, private router: Router,
+    private authFacade: AuthFacade, 
+    private credentialsService: MepCredentialService,
+    private licenseFacade: LicenseFacade) { }
+
 
   @Effect({ dispatch: false })
   navigateToDrawings$ = this.actions$.pipe(
-    filter((action: Action) => action.type === EstimatesActionTypes.EstimateSelected || action.type === EstimatesActionTypes.EstimateCreated),
-    tap((action: Action) => {
-      this.router.navigate(['drawings'], { state: { waitForResolver: action.type !== EstimatesActionTypes.EstimateCreated } })
-    })
+    combineLatest(this.licenseFacade.featureScheduleItems$),
+    filter(([action]) => action.type === EstimatesActionTypes.EstimateSelected || action.type === EstimatesActionTypes.EstimateCreated),
+    tap(([action,scheduleItemsFeatureFlag]) => {
+      if (scheduleItemsFeatureFlag === true){
+        this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: action.type !== EstimatesActionTypes.EstimateCreated } })
+      }
+      else{
+        this.router.navigate(['drawings'], { state: { waitForResolver: action.type !== EstimatesActionTypes.EstimateCreated } })
+      }
+    })   
   );
 
   @Effect({ dispatch: false })
@@ -87,9 +97,7 @@ export class OrchestrationEffects {
     map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload)))
 
  
-  constructor(private actions$: Actions, private router: Router,
-    private authFacade: AuthFacade, private credentialsService: MepCredentialService) { }
-
+ 
    navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
