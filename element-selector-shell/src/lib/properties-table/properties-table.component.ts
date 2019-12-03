@@ -602,7 +602,7 @@ export class PropertiesTableComponent implements OnInit {
     let noResultsMessage: string;
     this.translate.selectTranslate(util.noResults).subscribe((translatedText) => {
       noResultsMessage = translatedText;
-    })
+    });
 
     return !!(
       searchResult &&
