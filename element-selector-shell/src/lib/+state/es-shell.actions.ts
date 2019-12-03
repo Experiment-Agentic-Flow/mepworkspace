@@ -12,9 +12,9 @@ import {
 import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 
 /**
- * Initiliaze Filters action
+ * Initialize Filters action
  */
-export const initiliazeFilters = createAction('[Filters] Init filters');
+export const initializeFilters = createAction('[Filters] Init filters');
 
 /** Load Fail Action */
 export const displayError = createAction(
