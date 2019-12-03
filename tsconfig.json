@@ -42,6 +42,7 @@
       "@hcworkspace/mepfeature": ["libs/mepfeature/src/index.ts"],
       "@hcworkspace/ipaddress": ["libs/ipaddress/src/index.ts"],
       "@hcworkspace/gainsight": ["libs/gainsight/src/index.ts"],
+      "@hcworkspace/scheduleitems": ["libs/scheduleitems/src/index.ts"],
       "@hcworkspace/symbol-points": ["libs/symbol-points/src/index.ts"]
     }
   },

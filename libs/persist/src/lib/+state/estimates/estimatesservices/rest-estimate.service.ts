@@ -6,6 +6,7 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Estimate, DuplicateEstimateViewModel } from '../estimates/models/estimate';
+import { DrawingView } from '../estimates/models/thumbnail-model';
 
 @Injectable({
   providedIn: 'root'
@@ -28,6 +29,11 @@ export class RestEstimateService {
       map(drawings => drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null, rotation: null })
     );
   }
+
+  getThumbNails(payload: string[]) : Observable<DrawingView[]> {
+    return this.httpClient.post<DrawingView[]>(this.env.drawingsURI + '/drawing/list', payload  );
+  }
+
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
     return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate', estimate);

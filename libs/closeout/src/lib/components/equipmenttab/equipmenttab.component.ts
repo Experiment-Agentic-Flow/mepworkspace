@@ -4,7 +4,7 @@ import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspac
 import { Observable } from 'rxjs';
 import { take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
-
+import * as _ from 'lodash';
 @Component({
   selector: 'mep-equipmenttab',
   templateUrl: './equipmenttab.component.html',
@@ -12,7 +12,33 @@ import { DxDataGridComponent } from 'devextreme-angular';
 })
 export class EquipmenttabComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
-  @Input() updatedEquipmentPayload: EquipmentPayloadModel;
+
+
+  public _equipmentPayloadModel: EquipmentPayloadModel;
+
+  @Input() set equipmentPayloadModel(value: EquipmentPayloadModel) {
+    //devnote: if we don't do if/else logic here, the else condition would run continually
+    //as proven by clicking anywhere in the page will cause the for loop to get hit w/o the if/else
+    //because of the required if block/we handle the add with a push and a delete with a splice
+    //per if block won't be hit on add/delete row
+    if (!this._equipmentPayloadModel || this._equipmentPayloadModel == undefined) {
+      this._equipmentPayloadModel = value;
+    }
+    else {
+      for (let i = 0; i < this._equipmentPayloadModel.equipmentList.length; i++) {
+        if (this._equipmentPayloadModel.equipmentList[i].adjustedTotal !== value.equipmentList[i].adjustedTotal) {
+          this._equipmentPayloadModel.equipmentList[i].adjustedTotal = value.equipmentList[i].adjustedTotal;
+        }
+        if (this._equipmentPayloadModel.equipmentList[i].initialTotal !== value.equipmentList[i].initialTotal) {
+          this._equipmentPayloadModel.equipmentList[i].initialTotal = value.equipmentList[i].initialTotal;
+        }
+      }
+    }
+  }
+  get equipmentPayloadModel() {
+    return this._equipmentPayloadModel;
+  }
+
   @Output() saveEquipment: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
 
   currentDate = Date.now();
@@ -20,12 +46,12 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   equipmentAsync = this.closeoutFacade.equipment$;
   rateTypesData: string[] = [...Object.values(RateType)];
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
-   
+
   alive = true;
   added = false;
   gridRowLength: number;
- 
- 
+
+
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
   }
 
@@ -35,10 +61,10 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   onRowUpdating(event) {
     if (event.oldData && event.newData) {
       const newRecord = this.consolidateChanges(event.oldData, event.newData);
-      const equipmentUpdatedRecIndex = this.updatedEquipmentPayload.equipmentList.findIndex(x=>x.id === newRecord.id);
-      this.updatedEquipmentPayload.equipmentList[equipmentUpdatedRecIndex] = newRecord;
-      this.saveEquipment.emit(this.updatedEquipmentPayload);
-    }  
+      const equipmentUpdatedRecIndex = this._equipmentPayloadModel.equipmentList.findIndex(x => x.id === newRecord.id);
+      this._equipmentPayloadModel.equipmentList[equipmentUpdatedRecIndex] = newRecord;
+      this.saveEquipment.emit(this._equipmentPayloadModel);
+    }
   }
 
   consolidateChanges(oldData, newData) {
@@ -55,8 +81,10 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   }
 
   dataSourceDeleting(key: string) {
-    this.updatedEquipmentPayload.equipmentList.find(el => el.id === key).delete = true;
-    this.saveEquipment.emit(this.updatedEquipmentPayload);
+    const targetIndex = this._equipmentPayloadModel.equipmentList.findIndex(el => el.id === key);
+    this._equipmentPayloadModel.equipmentList[targetIndex].delete = true;
+    this.saveEquipment.emit(this._equipmentPayloadModel);
+    this.equipmentPayloadModel.equipmentList.splice(targetIndex, 1);
   }
 
   addEquipment() {
@@ -74,10 +102,10 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
       adjustedTotal: 0,
       delete: false
     };
-    this.updatedEquipmentPayload.equipmentList.push(newEquipment);
-    this.saveEquipment.emit(this.updatedEquipmentPayload);
+    this._equipmentPayloadModel.equipmentList.push(newEquipment);
+    this.saveEquipment.emit(this._equipmentPayloadModel);
     this.added = true;
-   
+
   }
 
   //devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor

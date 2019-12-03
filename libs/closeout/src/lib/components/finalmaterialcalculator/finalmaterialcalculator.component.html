@@ -9,7 +9,7 @@
     <div class="col-xl-2 col-2">
       <div class="final-pricing-subtotal">
         <div>Sub-Total</div>
-        <p> {{ materialPricingModel.subtotal | currency: (currencySymbol$ | async) }} </p>
+        <p> {{ _materialPricingModel.subtotal | currency: (currencySymbol$ | async) }} </p>
       </div>
     </div>
     <div class="col-xl-8 col-10">
@@ -17,7 +17,7 @@
         <div class="col-3 col-xl-3">
           <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="final-pricing-adjustment" id="material-tax-box">
             <div>Tax</div>
-            <dx-number-box id="tax" [(value)]="materialPricingModel.tax" format="#0.##%"  (onValueChanged)="onDataChange($event)" 
+            <dx-number-box id="tax" [(value)]="_materialPricingModel.tax" format="#0.##%"  (onValueChanged)="onDataChange($event)" 
               valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
             </dx-number-box>
           </div>
@@ -25,7 +25,7 @@
         <div class="col-3 col-xl-3">
           <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="final-pricing-adjustment" id="material-ovearhead-box">
             <div>Overhead</div>
-            <dx-number-box id="overhead" [(value)]="materialPricingModel.overhead" format="#0.##%" (onValueChanged)="onDataChange($event)"
+            <dx-number-box id="overhead" [(value)]="_materialPricingModel.overhead" format="#0.##%" (onValueChanged)="onDataChange($event)"
               valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
             </dx-number-box>
           </div>
@@ -33,7 +33,7 @@
         <div class="col-3 col-xl-3">
           <div class="final-pricing-adjustment">
             <div>Markup</div>
-            <dx-number-box id="markup" [(value)]="materialPricingModel.markup" format="#0.##%" (onValueChanged)="onDataChange($event)" 
+            <dx-number-box id="markup" [(value)]="_materialPricingModel.markup" format="#0.##%" (onValueChanged)="onDataChange($event)" 
               valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
             </dx-number-box>
           </div>
@@ -41,7 +41,7 @@
         <div class="col-3 col-xl-3">
           <div class="final-pricing-total">
             <div>Total</div>
-            <p> {{ materialPricingModel.total | currency: (currencySymbol$ | async) }} </p>
+            <p> {{ _materialPricingModel.total | currency: (currencySymbol$ | async) }} </p>
           </div>
         </div>
       </div>

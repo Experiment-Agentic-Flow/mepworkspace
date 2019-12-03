@@ -61,7 +61,7 @@
 
         <dxi-column type="selection" [allowReordering]="false" [allowResizing]="false"></dxi-column>
 
-        <dxi-column dataField="drawingName" caption="Drawing" headerCellTemplate="defaultHeaderCell"
+        <dxi-column dataField="drawingName" caption="Drawing" 
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false"
           [visible]="false">
         </dxi-column>
@@ -74,34 +74,34 @@
           groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
         </dxi-column>
 
-        <dxi-column dataField="itemType" caption ="{{ t('itemType') }}" cellTemplate="defaultCell"
+        <dxi-column dataField="itemType" caption ="{{ t('itemType') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100" [allowEditing]="false"
           [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" [sortIndex]="0"
           sortOrder="asc" [allowSorting]="true">
         </dxi-column>
 
-        <dxi-column dataField="itemDescription" caption ="{{ t('itemDescription') }}" cellTemplate="defaultCell"
+        <dxi-column dataField="itemDescription" caption ="{{ t('itemDescription') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="120" [allowEditing]="false" [allowGrouping]="false">
         </dxi-column>
 
-        <dxi-column dataField="size" caption ="{{ t('size') }}" cellTemplate="defaultCell"
+        <dxi-column dataField="size" caption="{{ t('size') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="120" [width]="120" [allowEditing]="false"
           [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc"
           calculateSortValue="sortableSize">
         </dxi-column>
 
-        <dxi-column dataField="manufacturer" caption ="{{ t('manufacturer') }}" cellTemplate="defaultCell"
+        <dxi-column dataField="manufacturer" caption ="{{ t('manufacturer') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="140" width="140" [allowEditing]="false">
         </dxi-column>
-  
-        <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" groupCellTemplate="groupedHeaderCell"   
-          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" 
+
+        <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" headerCellTemplate="defaultHeaderCell" groupCellTemplate="groupedHeaderCell"
+          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async"
           [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCellNoBold">
           <dxo-lookup [dataSource]="vendorList" displayExpr="vendor" valueExpr="vendor">
           </dxo-lookup>
         </dxi-column>
-   
-        <dxi-column dataField="quantity" caption ="{{ t('quantity') }}" cellTemplate="quantityCell"
+
+        <dxi-column dataField="quantity" caption ="{{ t('quantity') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="quantityCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100" [allowEditing]="false"
           [allowGrouping]="false" alignment="right">
         </dxi-column>
@@ -170,13 +170,13 @@
         <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">
             {{ t('net') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
 
-        <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('labor') }}<br>({{ ts('hrs') }})
+        <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'labor' | transloco }}<br>({{ ts('hrs') }})
         </div>
 
         <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-            {{ t('total') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
+            {{ 'total' | transloco }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
 
-        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('total') }}<br>{{ t('labor') }}
+        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'total' | transloco }}<br>{{ 'labor' | transloco }}
           ({{ ts('hrs') }})
         </div>
 
@@ -253,7 +253,7 @@
                 {{ t('summaryMaterial') }}
             </div>
             <div class="total-value" data-test="total-material">
-              {{ (totalMaterialCost$ | async) | currency: (currencySymbol$ | async) }}
+              {{ currencySymbol$ | async }}{{ (totalMaterialCost$ | async) | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
             </div>
           </div>
         </div>

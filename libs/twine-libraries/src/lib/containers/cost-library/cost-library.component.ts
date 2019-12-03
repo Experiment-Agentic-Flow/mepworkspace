@@ -289,6 +289,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.pendingAddWbsTypeIds.any(id => id === addMe.id)) {
+      return;
+    }
+    this.pendingAddWbsTypeIds.push(addMe.id);
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
@@ -306,13 +310,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           
           // we are making an assumption here that newly added chips are set to "selected" when added
           this.selectedChipWbsTypes.push(addMe);
+          this.pendingAddWbsTypeIds.remove(addMe.id)
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
           console.log(err) // TODO: Handle error correctly.
+          this.pendingAddWbsTypeIds.remove(addMe.id)
         }
       );
   }
+
+  private pendingAddWbsTypeIds: string[] = [];
 
   onRemoveWbsType(id: string) {
     const ids: string[] = [];
