@@ -29,8 +29,8 @@ export class ClickOnKeysDirective {
     @HostListener("keydown", ["$event"])
     onKeyDown(event: KeyboardEvent) {
         for (let i = 0; i < this._keys.length; i++) {
-            console.log(this._keys[i]);
             if (this._keys[i].isMatch(event)) {
+                console.log("click-on-keys", this._hostElement.nativeElement.id, this._keys[i]);
                 this._hostElement.nativeElement.click();
                 return;
             }
