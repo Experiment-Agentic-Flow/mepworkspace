@@ -79,6 +79,19 @@ export function estimatesReducer(
       break;
     };
 
+    case EstimatesActionTypes.ThumbNailsLoaded: {
+      const estimateList = [...state.estimateList];
+      action.payload.forEach(a => {
+        const target = estimateList.find(p => p.id == a.estimateId);
+        if (target) {
+          target.firstDrawingThumbUri = a.thumbnailPath;
+          target.firstDrawingRotation = a.rotation;
+        }
+      });
+      state = {...state, estimateList};
+      break;
+    };
+
     case EstimatesActionTypes.EstimateCreated: {
       state = {
         ...state,
