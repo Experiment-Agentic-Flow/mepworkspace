@@ -3,14 +3,14 @@
     [ngClass]="{ 'trigger-border' : systemColor == null }"></div>
 </div>
 <dx-popup [height]="133" [width]="200" [(visible)]="isPopupVisible" [closeOnOutsideClick]="true" [shading]="false"
-  [showCloseButton]="false" [showTitle]="false">
+  [showCloseButton]="false" [showTitle]="false"> 
   <div *dxTemplate="let data of 'content'" >
 <div class="flexContainer">
-    <div *ngFor="let color of colors; let i = index" class="color-square" id={{color}} [ngStyle]="{'background-color': color}" (click)="setColor(color)">
-        <i  *ngIf="systemColor == color" class="fa fa-check 30x" style="color: white; text-align: center; margin: 5px" aria-hidden="true" ></i>
+    <div *ngFor="let color of colors; let i = index" class="color-square" id={{color}} [ngStyle]="{'background-color': color}" (click)="setColor(color)" [ngClass]="{'pointer': systemColor != color}" >
+        <i  *ngIf="systemColor == color" class="check fa fa-check 30x"  aria-hidden="true" ></i>
     </div>
   </div>
 </div>
 
-  <dxo-position my="top" at="bottom" of="#trigger"></dxo-position>
+<dxo-position my="top left" at="left bottom" of="#outerBox"></dxo-position>
 </dx-popup>
