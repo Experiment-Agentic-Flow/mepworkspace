@@ -70,12 +70,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.rowHelper.reset();
     }
 
-    // Experiment; remove when done
-    @Input() useOptimize = false;
-    private padDigits(num: number, digits: number) {
-        return Array(Math.max(digits - String(num).length + 1, 0)).join('0') + num;
-    }
-
     private initializeForNewLibrary() {
         const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
         
@@ -94,17 +88,21 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.padContentWrapper();
     }
 
+    public libraryLoaded(library: LibraryDataVM) {
+        this.currentCostCentersSelected = [...library.costCenters];
+    }
+
     ngOnInit() {
         //this.initializeForNewLibrary();
         const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
         this.contentWrapper = elems[0] as HTMLDivElement;
 
         const holders: {[key: string]: string} = {};
-        holders['code'] = LocalizationManager.getElementText('IFIR_Code');
+        holders[ItemFieldNames.code] = LocalizationManager.getElementText('IFIR_Code');
         holders['description'] = LocalizationManager.getElementText('IFIR_Description');
         holders['formulaId'] = LocalizationManager.getElementText('IFIR_Formula');
-        holders['takeoffUnit'] = LocalizationManager.getElementText('IFIR_Unit');
-        holders['costTypes'] = LocalizationManager.getElementText('IFIR_CostTypes');
+        holders[ItemFieldNames.takeOffUnit] = LocalizationManager.getElementText('IFIR_Unit');
+        holders[ItemFieldNames.costTypes] = LocalizationManager.getElementText('IFIR_CostTypes');
         ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
     }
 
@@ -474,7 +472,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
  
          // send all the updates in one go.  The service should return success when it has saved everything successfully
          // TODO: Ask API to do it like it did for remove
-        this.itemService.update(item.id, patch).subscribe(nullReturned => {
+        this.itemService.update(item.id, patch).subscribe(() => {
             costTypesInUse.forEach(costType => {
                 const costKey = FieldUtils.composeCostKey(costType, costCenter);
                 const costItem = new CostItem();
@@ -483,6 +481,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 itemRow.item.costs[costKey] = costItem;
             });
                     
+            itemRow.addCostCenterToShow(costCenter);
             itemRow.loadItemRowCostItems();            
             itemRow.loadItemRowGrandCostItems();                        
         },

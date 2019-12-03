@@ -31,6 +31,8 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
 import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
+import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -72,6 +74,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private costTypeService: CosttypeService,
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
+    private unitService: UnitService,
     private chipPanelService: ChipPanelService) {
     this.library = new LibraryDataVM();
 
@@ -92,9 +95,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.costLibraryService.getLibraryForSpreadsheet(costLibraryId),  // Can pipe to catch error here if desired.
           this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
           this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
-          this.costTypeService.getAllCostTypes()
+          this.costTypeService.getAllCostTypes(),
+          this.unitService.get<UnitDto[]>()
         ]).subscribe(
-          ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes]) =>
+          ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes, units]) =>
           {
             const systemWbsTypes = systemWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
             WbsTypeVM.buildHierarchy(systemWbsTypes);
@@ -104,7 +108,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
             const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
-            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
+            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes, units);
+            this.itemsContainerComponent.libraryLoaded(instance.library);
             this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(instance.library.name);
           }),
@@ -284,6 +289,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.pendingAddWbsTypeIds.any(id => id === addMe.id)) {
+      return;
+    }
+    this.pendingAddWbsTypeIds.push(addMe.id);
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
@@ -301,13 +310,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           
           // we are making an assumption here that newly added chips are set to "selected" when added
           this.selectedChipWbsTypes.push(addMe);
+          this.pendingAddWbsTypeIds.remove(addMe.id)
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
           console.log(err) // TODO: Handle error correctly.
+          this.pendingAddWbsTypeIds.remove(addMe.id)
         }
       );
   }
+
+  private pendingAddWbsTypeIds: string[] = [];
 
   onRemoveWbsType(id: string) {
     const ids: string[] = [];

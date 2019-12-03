@@ -33,22 +33,29 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   hasError: Boolean;
   showSettingsPanel = false;
   readonly breadcrumbItems: [string, string][] = [];
+  duplicatedCostTypeId: string;
 
-  get disableExistingRowsExceptNewRow() {
-    if (this.costTypeData) {
-      var isNewRowExists = this.costTypeData.find(x => x.isNewCostType);
-      if (isNewRowExists) {
-        return true;
-      }
-    }
-    return false;
+  disableRowsExceptEditRow(costType: CostType) {
+    if (costType.isInEditState) return false;
+
+    return this.costTypeData.any(ct => ct.isInEditState && ct.id !== costType.id)
   }
+
+  // get disableRowsExceptEditRow() {
+  //   if (this.costTypeData) {
+  //     var isEditRowExists = this.costTypeData.find(x => x.isInEditState);
+  //     if (isEditRowExists) {
+  //       return true;
+  //     }
+  //   }
+  //   return false;
+  // }
 
   public focusHelper = new FocusHelper();
 
   @ViewChild('costTypeSettingsPanel', { static: false }) costTypeSettingsPanel: SidePanelComponent;
-  
-  constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade, 
+
+  constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade,
     private readonly _snackbarService: SnackbarService) {
     this.dateModified = new Date();
     this.recentModifiedDate = new Date();
@@ -67,6 +74,10 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
           this.costTypeData.push(costType);
         }
       });
+      this.costtypefacade.duplicatedCostTypeId$.subscribe(result => {
+        this.duplicatedCostTypeId = result;
+        this.focusHelper.requestFocusOnId("costcategory-name-" + this.duplicatedCostTypeId);
+      });
     });
 
     this.costtypes$ = this.costtypefacade.allCosttypes$;
@@ -84,7 +95,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   get adding() {
-    return this.costTypeData && this.costTypeData.any(r => r.isNewCostType);
+    return this.costTypeData && this.costTypeData.any(r => r.isInEditState);
   }
 
   addCostType() {
@@ -133,12 +144,14 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     this.costTypeData.remove(costType);
     this.scrollToBottom();
     costType.isDeleted = true;
+    if(costType.id !== undefined){
     this.showSnackbar("CosttypeTableComponent_CostTypeDeleted", [costType.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: costType });
+    }
   }
 
   duplicateCostType(costType: CostType) {
 
-    if (costType.isNewCostType)
+    if (costType.isInEditState)
       return;
 
     // prevent duplicating while a duplicate already in progress
@@ -161,7 +174,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
       console.log("skipped deleting costtype: " + costType.name);
       return;
     }
-    if (costType.isNewCostType) {
+    if (costType.isInEditState) {
       costType.pendingDelete = true;
       this.costTypeDeleted(costType);
       return;
@@ -181,8 +194,8 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   escapeNewRow(costType: CostType) {
-    let data = this.costTypeData && this.costTypeData.any(r => r.isNewCostType);
-    if(data){
+    let data = this.costTypeData && this.costTypeData.any(r => r.id == undefined);
+    if (data) {
       costType.pendingDelete = false;
       this.costTypeData.remove(costType);
       this.scrollToBottom();
@@ -200,8 +213,8 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  private _keyCantUpdateModal:string ='#cantUpdateModal';
-  
+  private _keyCantUpdateModal: string = '#cantUpdateModal';
+
   closePopup() {
     $(this._keyCantUpdateModal).hide();
   }
@@ -212,11 +225,12 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   private onSnackbarUndo(data: any) {
-    if (data.action == MoreKeys.Delete){
+    if (data.action == MoreKeys.Delete) {
       this.costtypefacade.restoreCostType(data.item);
       // Clear its flag and add CT back
       data.item.isDeleted = undefined;
       this.costTypeData.push(data.item);
+      data.item.isInEditState = false;
       this.scrollToBottom();
     }
   }

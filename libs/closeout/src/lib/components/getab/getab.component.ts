@@ -10,7 +10,34 @@ import { take } from 'rxjs/operators';
 })
 export class GetabComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
-  @Input() updatedGeneralExpensePayload: GeneralExpensePayloadModel;
+
+
+  public _generalExpensePayloadModel: GeneralExpensePayloadModel;
+
+  @Input() set generalExpensePayloadModel(value: GeneralExpensePayloadModel) {
+    //devnote: if we don't do if/else logic here, the else condition would run continually
+    //as proven by clicking anywhere in the page will cause the for loop to get hit w/o the if/else
+    //because of the required if block/we handle the add with a push and a delete with a splice
+    //per if block won't be hit on add/delete row
+    if (!this._generalExpensePayloadModel || this._generalExpensePayloadModel == undefined) {
+      this._generalExpensePayloadModel = value;
+    }
+    else {
+      for (let i = 0; i < this._generalExpensePayloadModel.generalExpenseList.length; i++) {
+        if (this._generalExpensePayloadModel.generalExpenseList[i].adjustedTotal !== value.generalExpenseList[i].adjustedTotal) {
+          this._generalExpensePayloadModel.generalExpenseList[i].adjustedTotal = value.generalExpenseList[i].adjustedTotal;
+        }
+        if (this._generalExpensePayloadModel.generalExpenseList[i].initialTotal !== value.generalExpenseList[i].initialTotal) {
+          this._generalExpensePayloadModel.generalExpenseList[i].initialTotal = value.generalExpenseList[i].initialTotal;
+        }
+      }
+    }
+  }
+
+  get generalExpensePayloadModel() {
+    return this._generalExpensePayloadModel;
+  }
+
   @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
 
   currentDate = Date.now();
@@ -18,7 +45,7 @@ export class GetabComponent implements OnInit, OnDestroy {
   generalExpenseAsync = this.closeoutFacade.generalExpense$;
   alive = true;
 
-  
+
   @ViewChild('gridContainerGeneralExpense', { static: true }) generalExpenseDataGrid;
   added = false;
   gridRowLength: number;
@@ -31,10 +58,10 @@ export class GetabComponent implements OnInit, OnDestroy {
   onRowUpdating(event) {
     if (event.oldData && event.newData) {
       const newRecord = this.consolidateChanges(event.oldData, event.newData);
-      const equipmentUpdatedRecIndex = this.updatedGeneralExpensePayload.generalExpenseList.findIndex(x=>x.id === newRecord.id);
-      this.updatedGeneralExpensePayload.generalExpenseList[equipmentUpdatedRecIndex] = newRecord;
-      this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
-    }  
+      const equipmentUpdatedRecIndex = this._generalExpensePayloadModel.generalExpenseList.findIndex(x => x.id === newRecord.id);
+      this._generalExpensePayloadModel.generalExpenseList[equipmentUpdatedRecIndex] = newRecord;
+      this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
+    }
   }
 
   consolidateChanges(oldData, newData) {
@@ -51,8 +78,10 @@ export class GetabComponent implements OnInit, OnDestroy {
   }
 
   dataSourceDeleting(key: string) {
-    this.updatedGeneralExpensePayload.generalExpenseList.find(ep => ep.id === key).delete = true;
-    this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
+    const targetIndex = this._generalExpensePayloadModel.generalExpenseList.findIndex(ep => ep.id === key);
+    this._generalExpensePayloadModel.generalExpenseList[targetIndex].delete = true;
+    this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
+    this._generalExpensePayloadModel.generalExpenseList.splice(targetIndex, 1);
   }
 
   addGeneralExpense() {
@@ -69,8 +98,8 @@ export class GetabComponent implements OnInit, OnDestroy {
       adjustedTotal: 0,
       delete: false
     };
-    this.updatedGeneralExpensePayload.generalExpenseList.push(newGeneralExpense);
-    this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
+    this._generalExpensePayloadModel.generalExpenseList.push(newGeneralExpense);
+    this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
     this.added = true;
   }
 
@@ -117,7 +146,7 @@ export class GetabComponent implements OnInit, OnDestroy {
           this.generalExpenseDataGrid.instance.columnOption("tax", "visible", false);
           this.generalExpenseDataGrid.instance.columnOption("overhead", "visible", false);
         }
-    });
+      });
   }
 
   ngOnDestroy() {
