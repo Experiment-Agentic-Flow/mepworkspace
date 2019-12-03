@@ -183,7 +183,10 @@ export class ItemRow {
         return gci;
     }
 
-
+    addCostCenterToShow(costCenter: CostCenter) {
+        this._showTheseCostCenters.push(costCenter);
+    }
+    
     // pass in an array of costCenters to limit what the item row displays
     public showTheseCostCenters(costCenters: CostCenter[] | undefined) {
         this._showTheseCostCenters = costCenters;

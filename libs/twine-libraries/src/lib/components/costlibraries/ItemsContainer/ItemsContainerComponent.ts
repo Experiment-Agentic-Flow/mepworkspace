@@ -472,7 +472,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
  
          // send all the updates in one go.  The service should return success when it has saved everything successfully
          // TODO: Ask API to do it like it did for remove
-        this.itemService.update(item.id, patch).subscribe(nullReturned => {
+        this.itemService.update(item.id, patch).subscribe(() => {
             costTypesInUse.forEach(costType => {
                 const costKey = FieldUtils.composeCostKey(costType, costCenter);
                 const costItem = new CostItem();
@@ -481,6 +481,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 itemRow.item.costs[costKey] = costItem;
             });
                     
+            itemRow.addCostCenterToShow(costCenter);
             itemRow.loadItemRowCostItems();            
             itemRow.loadItemRowGrandCostItems();                        
         },
