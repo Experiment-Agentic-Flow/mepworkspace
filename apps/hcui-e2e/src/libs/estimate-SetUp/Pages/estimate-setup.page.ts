@@ -10,10 +10,9 @@ export class EstimateSetUp {
   systemsLink = browser.element(by.id('Systems'));
   backToEstimateLink = browser.element(by.id('btnBackEstimates'));
 
-  async clickEstimateSetUpLink(waitForLoad = true) {
+  async clickEstimateSetUpLink() {
     await this.estimateSetUpLink.click();
-    if (waitForLoad) return browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/scheduleitems', 12000);
-
+    return browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/scheduleitems', 12000);
   }
 
   async clickDrawingsLink() {

@@ -1,5 +1,6 @@
 import { browser, by, ExpectedConditions, protractor } from 'protractor';
-import { browserWaitUntilUrlIs } from '../../../libs/common/utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable } from '../../../libs/common/utils/browser-wait-helper.util';
+import { EstimatesPage } from '../../estimates/pages/estimates.page';
 
 export class SecondaryNavigationPage {
     estimateLink = browser.element(by.id('btnBackEstimates'));
@@ -25,14 +26,15 @@ export class SecondaryNavigationPage {
         await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
     }
 
-    async clickEstimateLink(waitForLoad = true) {
+    async clickEstimateLink(estimateName: string) {
+        const estimatesPage = new EstimatesPage();
         await this.estimateLink.click();
-        if (waitForLoad) return browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
+        return await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
     }
 
-    async clickDrawingsLink(waitForLoad = true) {
+    async clickDrawingsLink() {
         await this.drawingsLink.click();
-        if (waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
     }
 
     async clickSystemsLink() {
@@ -51,6 +53,5 @@ export class SecondaryNavigationPage {
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
         await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 120000);
-
     }
 }
