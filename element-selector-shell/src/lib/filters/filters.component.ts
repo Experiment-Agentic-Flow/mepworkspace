@@ -47,7 +47,7 @@ export class FiltersComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.filtersStore.dispatch(fromESShellAction.initiliazeFilters());
+    this.filtersStore.dispatch(fromESShellAction.initializeFilters());
 
     this.filtersStore
       .pipe(select(fromESShellReducer.getFittings))
