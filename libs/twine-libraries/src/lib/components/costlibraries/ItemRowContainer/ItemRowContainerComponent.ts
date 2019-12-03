@@ -51,7 +51,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     collapseChildWbsLists: Subject<any> = new Subject();
 
     public menuItems: DropdownItem[] = [];
-    public unitSearchProvider; // TODO
     private _updatedSubscription: Subscription;
 
     private _flatWbses: WbsTypeVM[] = [];
