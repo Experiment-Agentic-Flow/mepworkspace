@@ -17,6 +17,7 @@ import { NxModule } from '@nrwl/nx';
 import { using } from 'jasmine-test-cases';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TranslateModule } from '@ngx-translate/core';
+import { FiltersService } from '../filters/filters.service';
 
 describe('ESEfects', () => {
   let esEffects: ESEffects;
@@ -92,6 +93,7 @@ describe('ESEfects', () => {
       providers: [
         ESEffects,
         UtilsService,
+        FiltersService,
         provideMockStore({ initialState }),
         provideMockActions(() => actions$),
         {
@@ -147,24 +149,19 @@ describe('ESEfects', () => {
       }
     );
 
-  // TO DO: DDU
-  // it('loadManufacturers$ - throw error', () => {
-  //   actions$ = hot('-a', {
-  //     a: actions.changeFitting({ newFitting: 'test' })
-  //   });
+  it('loadManufacturers$ - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.changeFitting({ newFitting: 'test' })
+    });
 
-  //   const service = TestBed.get(DataAccessMsdsService);
-  //   spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
-  //     cold('#', {}, 'error!')
-  //   );
-  //   expect(esEffects.loadManufacturers$).toBeObservable(
-  //     hot('-a', {
-  //       a: actions.displayError({
-  //         newError: 'error!'
-  //       })
-  //     })
-  //   );
-  // });
+    const service = TestBed.get(DataAccessMsdsService);
+
+    spyOn(service, 'getManufacturersAndProductLines').and.throwError('Error');
+
+    esEffects.loadManufacturers$.subscribe(expectedResult => {
+      expect((expectedResult as any).newError.message).toEqual('Error');
+    });
+  });
 
   using
     .cases(
@@ -276,25 +273,54 @@ describe('ESEfects', () => {
       }
     );
 
-  // TODO: DDU
-  // it('loadSelectablePropertiesContent - throw error', () => {
-  //   actions$ = hot('-a', {
-  //     a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
-  //   });
+  it('loadSelectablePropertiesContent - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
+    });
 
-  //   const service = TestBed.get(UtilsService);
-  //   spyOn(service, 'getSelectableProperties').and.returnValue(
-  //     cold('#', {}, 'error!')
-  //   );
+    const service = TestBed.get(UtilsService);
+    spyOn(service, 'getSelectableProperties').and.throwError('Error');
 
-  //   expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
-  //     hot('-a', {
-  //       a: actions.displayError({
-  //         newError: 'error!'
-  //       })
-  //     })
-  //   );
-  // });
+    esEffects.loadSelectablePropertiesContent$.subscribe(expectedResult => {
+      expect((expectedResult as any).newError.message).toEqual('Error');
+    });
+  });
+
+  it('loadFittings$', () => {
+    actions$ = hot('-a', {
+      a: actions.initializeFilters()
+    });
+
+    const service = TestBed.get(FiltersService);
+    spyOn(service, 'loadCategories').and.returnValue(
+      of({
+        categoriesList: ['Bend', 'Double Tee'],
+        defaultFitting: 'Tee'
+      })
+    );
+
+    expect(esEffects.loadFittings$).toBeObservable(
+      hot('-a', {
+        a: actions.loadFittingsSuccess({
+          fittingsList: ['Bend', 'Double Tee'],
+          newFitting: 'Tee'
+        })
+      })
+    );
+  });
+
+  it('loadFittings - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.initializeFilters()
+    });
+
+    const service = TestBed.get(FiltersService);
+    spyOn(service, 'loadCategories').and.throwError('Error');
+
+    esEffects.loadFittings$.subscribe(expectedResult => {
+      expect((expectedResult as any).newError.message).toEqual('Error');
+    });
+  });
 
   it('loadSelectablePropertiesHeader$', () => {
     actions$ = hot('a', {
@@ -310,14 +336,13 @@ describe('ESEfects', () => {
     );
   });
 
-  // TODO: DDU
-  // it('loadSelectablePropertiesHeader$ -throw error', () => {
-  //   actions$ = of(actions.changeFitting({ newFitting: 'coupling' }));
+  it('loadSelectablePropertiesHeader$ -throw error', () => {
+    actions$ = of(actions.changeFitting({ newFitting: 'coupling' }));
 
-  //   spyOn(categories, 'get').and.throwError('err');
+    spyOn(categories, 'get').and.throwError('err');
 
-  //   esEffects.loadSelectablePropertiesHeader$.subscribe(expectedResult => {
-  //     expect((expectedResult as any).newError.message).toEqual('err');
-  //   });
-  // });
+    esEffects.loadSelectablePropertiesHeader$.subscribe(expectedResult => {
+      expect((expectedResult as any).newError.message).toEqual('err');
+    });
+  });
 });

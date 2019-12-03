@@ -30,9 +30,9 @@ export class ESEffects {
   /**
    * Load categories$ of pseffects
    */
-  loadFittingsSuccess$ = createEffect(() =>
+  loadFittings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.initiliazeFilters),
+      ofType(actions.initializeFilters),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.filtersService.loadCategories().pipe(
