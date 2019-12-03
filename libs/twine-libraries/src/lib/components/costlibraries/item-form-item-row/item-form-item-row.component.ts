@@ -1,15 +1,9 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, OnDestroy } from "@angular/core"
 import { Observable, Subscription } from "rxjs";
-import { TextInputLogic, TextInputLogicMode } from "../../../common/textinput/TextInputLogic"
-//import { AutoCompleteComponent } from "common/components/AutoCompleteComponent"
-//import { ComboBoxComponent } from "common/components/ComboBoxComponent"
-//import { TextInputComponent } from "../common/TextInputComponent"
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
-//import { ItemRowService } from '../../../utils/row-helper/row-helper';
 import { ItemRow } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { ItemDto, ItemFieldNames } from "apps/twineui/src/app/dto/item";
@@ -44,7 +38,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() testItemUniqueItemCode: {isUnique: (item: Item, value: string) => boolean}; 
     @Input() updated$: Observable<ItemUpdate<Item>>;    
     @Input() isExpanded: boolean; // in case someone needs this someday
-    @Input() active: boolean;
     @Output() fieldChanged = new EventEmitter<object>();
     //@Output() costItemAdded = new EventEmitter<CostType>();
     //@Output() costItemRemoved = new EventEmitter<CostType>();
@@ -216,8 +209,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                         logic.textInputRestoreFocusOnError = false;
                     } else if (entry.fieldName === this.nameof<Item>("formulaId")) {
                         this.setupFormulaLogic(logic);
-                    } else {
-
+                    } else if (entry.fieldName === this.nameof<Item>("takeOffUnit")) {
+                        logic.setupUints(this.itemRow.collections.units);
                     }
                 }
 
@@ -400,11 +393,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     // Also send others to CL for last modified
                     this.emitFieldChanged(fieldName);
                 }
-               this.itemRow.itemUpdated(fieldName);                
+                this.itemRow.itemUpdated(fieldName);
             },
             error => {
                 // TODO: show error state
-                console.log("itemService patch failed: " + error);
+                console.log("itemService patch failed: ", error);
                 console.log("     Patch data: " + JSON.stringify(patch));
             });
         }
@@ -764,8 +757,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 */
-    // Experiment
-    @Input() useOptimize: boolean;
 }
 
 interface ColumnInfo {
@@ -786,7 +777,7 @@ class ItemFormRowColumns {
         //{ fieldDisplayName: "id", fieldName: "id", dataType: DataType.String, format: "", align: "left", width: "150", dataEntryMode: DataEntryMode.TextInput },
         { fieldDisplayName: "Code", fieldName: "code", "dataType": DataType.String, format: "", align: "left", width: "12%", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength), required: true },//150
         { fieldDisplayName: "Description", fieldName: "description", dataType: DataType.String, format: "", align: "left", width: "38%", dataEntryMode: DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength) }, //500
-        { fieldDisplayName: "Unit", fieldName: ItemFieldNames.takeOffUnit, dataType: DataType.String, format: "", align: "center", width: "12%", "dataEntryMode": DataEntryMode.AutoComplete, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
+        { fieldDisplayName: "Unit", fieldName: ItemFieldNames.takeOffUnit, dataType: DataType.String, format: "", align: "center", width: "12%", "dataEntryMode": DataEntryMode.AutoComplete, rules: new TextInputRules(ItemDto.constraints.takeOffUnit.minLength, ItemDto.constraints.takeOffUnit.maxLength) },
         { fieldDisplayName: "Formula", fieldName: "formulaId", dataType: DataType.Number, format: "", align: "left", width: "19%", "dataEntryMode": DataEntryMode.ComboBox },//250
         /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
         { fieldDisplayName: "Cost Types", fieldName: ItemFieldNames.costTypes, dataType: DataType.Object, format: "", align: "left", width: "19%", "dataEntryMode": DataEntryMode.CheckboxComboBox },

@@ -10,7 +10,7 @@
   </div>
 
   <div class="expenses-grid-holder">
-    <dx-data-grid #gridContainerGeneralExpense id="gridContainerGeneralExpense" [dataSource]="updatedGeneralExpensePayload.generalExpenseList"
+    <dx-data-grid #gridContainerGeneralExpense id="gridContainerGeneralExpense" [dataSource]="_generalExpensePayloadModel.generalExpenseList"
       showRowLines="true" [showBorders]="true" [allowColumnResizing]="true"
       (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)"  (onRowUpdating)="onRowUpdating($event)">
 
