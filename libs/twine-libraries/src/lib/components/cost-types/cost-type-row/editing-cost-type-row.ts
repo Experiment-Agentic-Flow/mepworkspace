@@ -8,7 +8,6 @@ import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 export class EditingCostTypeRow {
   costType: CostTypeVM;
   nameLogic: TextInputLogic = new TextInputLogic();
-  iconName: string;
   nameInput: TextInputComponent;
   isCreateSave: boolean = false;
   lastFocusElement: HTMLElement;
@@ -16,14 +15,8 @@ export class EditingCostTypeRow {
   isRowSelected: boolean = false;
   pendingDelete: boolean = false;
   pendingRestore: boolean = false;
-  costTypeTemplate:CostTypeDto;
-  public costTypesTemplates: CostTypeTemplate[] = [];
-
-  showCantDeleteModal: () => void;
-
-  constructor() {
-    this.costTypesTemplates = CostTypeTemplates.getTemplates();
-  }
+  originalCostTypeTemplate: CostTypeDto;
+  costTypeTemplate: CostTypeDto;
 
   get name(): string {
     if (this.nameLogic.hasValue) {
@@ -53,8 +46,8 @@ export class EditingCostTypeRow {
 
   toCostTypeVM(): CostTypeVM {
     let costType = new CostTypeVM();
-    costType = this.costType;
-    costType.name = this.nameText;
+    costType.id = this.costType.id;
+    costType.name = this.name;
     costType.quantityAdjustmentMethod = this.costTypeTemplate.quantityAdjustmentMethod;
     costType.costAdjustmentMethod = this.costTypeTemplate.costAdjustmentMethod;
     Object.keys(this.costTypeTemplate).forEach(key => {
@@ -69,16 +62,17 @@ export class EditingCostTypeRow {
       if (forced) {
         this.nameLogic.errorCode = '';
         this.nameLogic.setInitialValue(this.costType.name);
-        this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
+        this.costTypeTemplate = this.originalCostTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
       }
       else {
-        if (this.nameText === this.costType.name) {
+        if (this.name === this.costType.name) {
           this.nameLogic.setInitialValue(this.costType.name);
         }
 
-        let costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
-        if(costTypeTemplate === this.costTypeTemplate){
-          this.costTypeTemplate = costTypeTemplate;
+        this.originalCostTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
+
+        if (this.originalCostTypeTemplate === this.costTypeTemplate) {
+          this.costTypeTemplate = this.originalCostTypeTemplate;
         }
       }
     }
