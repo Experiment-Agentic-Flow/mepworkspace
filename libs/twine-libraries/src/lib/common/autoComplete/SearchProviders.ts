@@ -181,7 +181,7 @@ export class NameSearchProvider<T> extends SearchProvider {
 }
 
 export class UnitSearchType implements ISearchType {
-    constructor(public readonly namedValue: UnitDto, private text: string, public fontWeight: string = undefined) {
+    constructor(public readonly namedValue: UnitDto, private text: string) {
         this.namedValue = namedValue;
     }
 
@@ -202,7 +202,7 @@ export class UnitSearchProvider extends SearchProvider {
         // Sort units (by unit:() here; may sort here by type/system
         value.sort((a, b)=> a.unit.localeCompare(b.unit));
         value.forEach(v => {
-            let nst = new UnitSearchType(v, v.unit, "bold");
+            let nst = new UnitSearchType(v, v.unit);
             this.items.push(nst);
             this.suggestions.push(nst);
 

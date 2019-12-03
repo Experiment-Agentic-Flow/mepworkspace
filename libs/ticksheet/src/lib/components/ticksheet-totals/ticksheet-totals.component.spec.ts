@@ -3,6 +3,8 @@ import { empty, of } from 'rxjs';
 import { TicksheetTotalsComponent } from './ticksheet-totals.component';
 import { Store } from '@ngrx/store';
 import { EstimatesFacade } from '@hcworkspace/persist';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('TicksheetTotalsComponent', () => {
   let component: TicksheetTotalsComponent;
@@ -23,6 +25,7 @@ describe('TicksheetTotalsComponent', () => {
     };
     TestBed.configureTestingModule({
       declarations: [TicksheetTotalsComponent],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: Store, useValue: storeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
