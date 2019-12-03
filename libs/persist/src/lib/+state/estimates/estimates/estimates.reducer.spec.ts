@@ -1,6 +1,7 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, Currency } from './models/estimate';
+import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
@@ -45,6 +46,27 @@ describe('Estimates Reducer', () => {
       });
     });
 
+    it('should copy drawing data to estimate when thumbnail loaded', () => {
+
+      const estimates = [
+        createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+        createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date())
+      ];
+
+      const action = new EstimatesLoaded(estimates);
+      const result: EstimatesState = estimatesReducer(initialStateEst, action);
+      expect(result.loaded).toBe(true);
+      expect(result.estimateList.length).toBe(2);
+
+      const drawData = [{'estimateId': 'PRODUCT-AAA', 'rotation': 0, 'thumbnailPath': 'a'}, {'estimateId': 'PRODUCT-BBB', 'rotation': 0, 'thumbnailPath': 'b'}];
+      const nextAction = new ThumbNailsLoaded( <any>drawData );
+
+      const nextResult = estimatesReducer(result, nextAction);
+
+      expect(nextResult.estimateList[0].firstDrawingThumbUri).toBe('a');
+      expect(nextResult.estimateList[1].firstDrawingThumbUri).toBe('b');
+    });
+
     describe('SelectPhysicalDrawing', () => {
       it('SelectDrawing - should set the selectedId', () => {
         const state = <any>{ selectedPhysicalDrawingId: null};
@@ -55,6 +77,40 @@ describe('Estimates Reducer', () => {
         });
       });
     });
+
+
+    describe('ROUTER_NAVIGATED', () => {
+      it('Should add the current estimates estimate setup url when the router navigates to a link which starts with /estimate-setup', () => {
+        const state = <any>{ selectedId: 'selectedEstimateId', estimatesNavigationList: []};
+        const result = estimatesReducer(<any>state, <any>{type: ROUTER_NAVIGATED, 
+          payload: {
+            routerState: {url: '/estimate-setup/testurl'}
+          }
+        });
+      
+        expect(result).toEqual(<any>{ 
+          selectedId: 'selectedEstimateId',
+          estimatesNavigationList: {selectedEstimateId: '/estimate-setup/testurl' }
+        });
+      });
+   
+      it('Should not add the current estimates estimate setup url when the router navigates to a link which doesnt start with /estimate-setup', () => {
+        const state = <any>{ selectedId: 'selectedEstimateId', estimatesNavigationList: []};
+        const result = estimatesReducer(<any>state, <any>{type: ROUTER_NAVIGATED, 
+          payload: {
+            routerState: {url: '/otherStartValue/testurl'}
+          }
+        });
+      
+        expect(result).toEqual(<any>{ 
+          selectedId: 'selectedEstimateId',
+          estimatesNavigationList: []
+
+        });
+      });
+    });
+
+
 
     describe('EstimateFirstDrawingLoaded', () => {
       it('should set the firstDrawingThumbUri on the correct estimate', () => {
