@@ -63,9 +63,6 @@
 
       &.dx-state-focused:not(.dx-dropdowneditor-active) {
         border: 1px solid $col_trimble_blue_mid;
-        .dx-icon {
-          opacity: 1 !important;
-        }
       }
 
       &.dx-dropdowneditor-active {
