@@ -7,6 +7,11 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ScheduleItemsListComponent } from './components/scheduleitems-list/scheduleitems-list.component';
 import { DxDataGridModule, DxButtonModule } from 'devextreme-angular';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import * as fromScheduleitems from './+state/scheduleitems/scheduleitems.reducer';
+import { ScheduleitemsEffects } from './+state/scheduleitems/scheduleitems.effects';
+import { ScheduleitemsFacade } from './+state/scheduleitems/scheduleitems.facade';
 
 export const scheduleItemsRoutes: Route[] = [
   { path: '', component: ScheduleItemsComponent, canActivate: [MepAuthGuard] }
@@ -18,12 +23,11 @@ export const scheduleItemsRoutes: Route[] = [
     TranslocoModule,
     UtilsCommonModule,
     DxButtonModule,
-    DxDataGridModule
+    DxDataGridModule,
+    StoreModule.forFeature(fromScheduleitems.SCHEDULEITEMS_FEATURE_KEY, fromScheduleitems.reducer),
+    EffectsModule.forFeature([ScheduleitemsEffects])
   ],
-  declarations: [
-    ScheduleItemsComponent,
-    ScheduleItemsListComponent
-  ]  
+  declarations: [ScheduleItemsComponent, ScheduleItemsListComponent],
+  providers: [ScheduleitemsFacade]
 })
-export class ScheduleItemsModule {
-}
+export class ScheduleItemsModule {}
