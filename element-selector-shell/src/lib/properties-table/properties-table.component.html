@@ -56,7 +56,7 @@
         [searchValue]="searchValuesMap[prop.propertyName]"
         displayExpr="displayValue"
         [searchExpr]="['value', 'displayValue']"
-        [noDataText]="t(setPlaceholder())"
+        [noDataText]="setPlaceholder()"
         pageLoadMode="scrollBottom"
         (onItemClick)="selectDeselectEvent($event, prop, i)"
         showScrollbar="always"

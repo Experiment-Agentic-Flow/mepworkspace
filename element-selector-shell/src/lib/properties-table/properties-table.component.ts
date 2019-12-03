@@ -16,7 +16,6 @@ import {
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { noResults } from '@contentselectorworkspacenew/es/util';
 
 @Component({
   selector: 'app-properties-table',
@@ -105,13 +104,22 @@ export class PropertiesTableComponent implements OnInit {
    * Set placeholder for lists
    */
   setPlaceholder(): string {
-    return this.showLoadingScreenOnSelectableProperties
+    let message = this.showLoadingScreenOnSelectableProperties
       ? util.emptyString
       : !this.selectedProductLineId
         ? util.noProductLinesMessage
         : this.dataExist
           ? util.noResults
           : util.noDataToDisplay;
+
+    if (message === util.emptyString) {
+      return message;
+    }
+    this.translate.selectTranslate(message).subscribe((translatedMessage) => {
+      message = translatedMessage;
+    });
+
+    return message;
   }
 
   /**
