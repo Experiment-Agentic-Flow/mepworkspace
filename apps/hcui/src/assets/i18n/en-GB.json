@@ -181,7 +181,7 @@
     "symbolPlaceholder": "Enter a symbol",
     "descriptionPlaceholder": "Enter a description",
     "itemTypePlaceholder": "Enter an item type"
- },
+  },
   "closeout": {
     "totalHours": "Total Hours",
     "header": {
