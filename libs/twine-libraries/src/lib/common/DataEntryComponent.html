@@ -1,9 +1,6 @@
 <div *ngIf="isTextInput" [style.width]="logic.width" class="data-ctrl">
-    <span *ngIf="useOptimize && !active" class="data-span" [ngClass]="{'data-holder': !logic.textInputLogic.value}">
-        {{logic.textInputLogic.hasValue? logic.textInputLogic.value : logic.label}}
-    </span>
     <!-- Text inputs no longer retain focus upon error to avoid "fighting" for focus -->
-    <text-input id="{{id}}" *ngIf="!useOptimize || active"
+    <text-input id="{{id}}" 
                 [textInput]="logic.textInputLogic"
                 [alwaysShowLabel]="logic.alwaysShowLabel"
                 [disabled]="disabled"
@@ -40,41 +37,36 @@
     </div>
 </div>
 <div *ngIf="isComboBox" [style.width]="logic.width" class="data-ctrl">
-    <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.comboBoxSelectedId}">{{logic.comboBoxText}}</span>
-    <ng-container *ngIf="!useOptimize || active">
-        <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
-        <div [ngClass]="'combo-box-no-border'">
-            <bs-combo-box [id]="id"
-                        [fontSize]="'14px'"
-                        [placeholder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
-                        [disabled]="disabled"
-                        [isCssNoBorder]="logic.noBorder"
-                        fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
-                        height="37px" width="100%" menuWidth="100%"
-                        [itemsSource]="logic.comboBoxSource" 
-                        [selectedValue]="logic.comboBoxSelectedId"
-                        (onItem)="logic.onComboChanged({'id': $event})">
-                        <!-- Example of using BS4 template
-                            References:
-                            https://stackoverflow.com/questions/25016848/bootstrap-putting-checkbox-in-a-dropdown
-                            https://codepen.io/bseth99/pen/fboKH
-                        <ng-template let-item="item">
-                            <a class="centerVertical dropdown-item" tabindex="-1" style="text-decoration: none" href="javascript:void(0)">
-                                <input type="checkbox">
-                                <span class="useEllipses" (click)="onItemClicked($event)">{{item.text}}</span>
-                            </a>
-                        </ng-template>
-                         -->
-            </bs-combo-box>
-        </div>
-    </ng-container>
+    <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
+    <div [ngClass]="'combo-box-no-border'">
+        <bs-combo-box [id]="id"
+                    [fontSize]="'14px'"
+                    [placeholder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
+                    [disabled]="disabled"
+                    [isCssNoBorder]="logic.noBorder"
+                    fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+                    height="37px" width="100%" menuWidth="100%"
+                    [itemsSource]="logic.comboBoxSource" 
+                    [selectedValue]="logic.comboBoxSelectedId"
+                    (onItem)="logic.onComboChanged({'id': $event})">
+                    <!-- Example of using BS4 template
+                        References:
+                        https://stackoverflow.com/questions/25016848/bootstrap-putting-checkbox-in-a-dropdown
+                        https://codepen.io/bseth99/pen/fboKH
+                    <ng-template let-item="item">
+                        <a class="centerVertical dropdown-item" tabindex="-1" style="text-decoration: none" href="javascript:void(0)">
+                            <input type="checkbox">
+                            <span class="useEllipses" (click)="onItemClicked($event)">{{item.text}}</span>
+                        </a>
+                    </ng-template>
+                        -->
+        </bs-combo-box>
+    </div>
 </div>
 <!--When we have a checkboxComboBox, change this component out-->
 <div *ngIf="isCheckBoxComboBox" [style.width]="logic.width" class="data-ctrl">
     <!--<label *ngIf="includeMagicLabel" id="{{id}}-Label" for="{{id}}" class="field-name">{{logic.label}}</label> -->
-    <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.checkBoxComboBoxSelectedIds.length}">{{logic.checkBoxComboBoxTexts}}</span>
-    
-    <div [ngClass]="'combo-box-no-border'" *ngIf="!useOptimize || active">
+    <div [ngClass]="'combo-box-no-border'">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
         <bs-check-box-combo-box id="{{id}}"
                    fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" [fontSize]="'14px'"
