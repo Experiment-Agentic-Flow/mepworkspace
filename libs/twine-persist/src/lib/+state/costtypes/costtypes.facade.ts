@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { CosttypesPartialState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
-import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, CostTypeHardDelete } from './costtypes.actions';
+import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType } from './costtypes.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 //import { CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
@@ -20,6 +20,8 @@ export class CosttypesFacade {
   createdId$ = this.store.pipe(select(costtypesQuery.getCreatedId));
   updateError$ = this.store.pipe(select(costtypesQuery.getUpdatedError));
   duplicatedCostTypeId$ = this.store.pipe(select(costtypesQuery.getDuplicatedCostTypeId));
+  restoredCostType$ = this.store.pipe(select(costtypesQuery.getRestoredCostType));
+  deletedCostType$ = this.store.pipe(select(costtypesQuery.getDeletedCostType));
 
   constructor(private store: Store<CosttypesPartialState>) { }
 
@@ -36,7 +38,7 @@ export class CosttypesFacade {
     this.store.dispatch(new CostTypeEdit(dto, patch));
   }
 
-  deleteCostType(id: string){
+  deleteCostType(id: string) {
     this.store.dispatch(new CostTypeDelete(id))
   }
 
@@ -44,15 +46,23 @@ export class CosttypesFacade {
     this.store.dispatch(new DuplicateCostType(costType));
   }
 
-  restoreCostType(costType: CostTypeDto) {
-    this.store.dispatch(new RestoreCostType(costType));
+  restoreCostType(id: string) {
+    this.store.dispatch(new RestoreCostType(id));
   }
 
-  clearCostTypeEditError(){
+  clearCostTypeEditError() {
     this.store.dispatch(new ClearCostTypeEditError());
   }
 
-  hardDeleteCostType(id: string){
+  hardDeleteCostType(id: string) {
     this.store.dispatch(new CostTypeHardDelete(id));
+  }
+
+  clearRestoredCostType() {
+    this.store.dispatch(new ClearRestoredCostType());
+  }
+
+  clearDeletedCostType() {
+    this.store.dispatch(new ClearDeletedCostType());
   }
 }

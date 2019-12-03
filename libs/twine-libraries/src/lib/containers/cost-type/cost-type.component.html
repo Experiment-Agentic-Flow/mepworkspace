@@ -21,7 +21,7 @@
                 -->
                 <span id="costtype-add-button" class="mr-5 new-library-text">
                     <primary-button charIcon="+" text="ADD" [rightIcon]="false" height="2.5em"
-                        (onButton)="addCostType()">
+                        (onButton)="addCostType()" [disabled]="snackBarIsOpen || hasCostTypeError">
                     </primary-button>
                 </span>
             </div>
@@ -49,9 +49,10 @@
                 </hcworkspace-cost-type-row>
             </div>
         </div>
-        <side-panel #costTypeSettingsPanel id="costTypeSettingsPanel" class="drop-shadow-left" (close)="onCloseSettings()" style="top: 0; right: 0;z-index: 1;margin-top: 65px;">
+        <!-- uncomment it when settings panel in scope
+          <side-panel #costTypeSettingsPanel id="costTypeSettingsPanel" class="drop-shadow-left" (close)="onCloseSettings()" style="top: 0; right: 0;z-index: 1;margin-top: 65px;">
                 <hcworkspace-costtypesettings *ngIf="showSettingsPanel" ></hcworkspace-costtypesettings>
-        </side-panel>
+        </side-panel> -->
     </div>
 </div>
 
@@ -59,8 +60,8 @@
     <span hidden id="Generic_Add" i18n="@@Generic_Add">ADD</span>
     <span hidden id="Generic_Cost_Types" i18n="@@Generic_Cost_Types">COST TYPES</span>
     <span hidden id="Cost_Types_List" i18n="@@Cost_Types_List">Cost Type Table</span>
-    <span hidden id="CosttypeTableComponent_CostTypeDeleted"
-        i18n="Snackbar message for cost type deletion@@CosttypeTableComponent_CostTypeDeleted">Cost type successfully deleted</span>
+    <span hidden id="CostTypeComponent_CostTypeDeleted"
+        i18n="Snackbar message for cost type deletion@@CostTypeComponent_CostTypeDeleted">Cost type successfully deleted</span>
     <span hidden id="CostTypeCantChangeWarning_Title" i18n="CostTypeCantChangeWarning@@Title">Unable to Change Cost Type</span>
     <span hidden id="CostCategoryCantChangeWarning_Title" i18n="CostCategoryCantChangeWarning@@Title">Unable to Change Cost Category</span>
     <span hidden id="CostCategoryCantChangeWarning_Paragraph" i18n="CostCategoryCantChangeWarning@@Paragraph">Changing the
