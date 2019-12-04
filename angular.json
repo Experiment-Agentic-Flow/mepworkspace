@@ -1420,6 +1420,7 @@
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/apps/livecount-custom-elements",
+            "deleteOutputPath": false,
             "index": "",
             "main": "apps/livecount-custom-elements/src/main.ts",
             "polyfills": "apps/livecount-custom-elements/src/polyfills.ts",
@@ -1431,6 +1432,7 @@
           },
           "configurations": {
             "production": {
+              "outputPath": "dist/apps/livecount-custom-elements/prod",
               "fileReplacements": [
                 {
                   "replace": "apps/livecount-custom-elements/src/environments/environment.ts",
@@ -1438,13 +1440,13 @@
                 }
               ],
               "optimization": true,
-              "outputHashing": "all",
+              "outputHashing": "none",
               "sourceMap": false,
-              "extractCss": true,
+              "extractCss": false,
               "namedChunks": false,
               "aot": true,
               "extractLicenses": true,
-              "vendorChunk": false,
+              "vendorChunk": true,
               "buildOptimizer": true,
               "budgets": [
                 {
