@@ -1,79 +1,58 @@
-import { Component, Output, EventEmitter, Input, ViewChild } from '@angular/core';
-import { LicenseFacade, CloseoutFacade } from '@hcworkspace/persist';
+import { Component, Output, EventEmitter, Input, ViewChild, SimpleChanges } from '@angular/core';
+import { LicenseFacade, CloseoutFacade, EquipmentViewModel } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, RateType } from '@hcworkspace/persist';
 import { Observable, timer } from 'rxjs';
-import { take, filter, map, switchMapTo, takeWhile, delay } from "rxjs/operators";
+import { take, filter, map, switchMapTo, takeWhile, delay, tap } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
+import * as _ from 'lodash';
 @Component({
   selector: 'mep-equipmenttab',
   templateUrl: './equipmenttab.component.html',
   styleUrls: ['./equipmenttab.component.scss']
 })
-export class EquipmenttabComponent {
+export class EquipmenttabComponent
+  {
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
-  @Output() saveEquipment: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
   @Input() currencySymbol$: Observable<string>;
-  _equipmentPayloadModel: EquipmentPayloadModel;
-  @Input() 
-  set equipmentPayloadModel(value: EquipmentPayloadModel) {
-    if(!this._equipmentPayloadModel) {
-      this._equipmentPayloadModel = value;
-    }
-    else if(this._equipmentPayloadModel.equipmentList.some(x=> !x.id) && !value.equipmentList.some(x=> !x.id)) {
-      this._equipmentPayloadModel = value;
-    }
-  }
-  get equipmentPayloadModel() {
-    return this._equipmentPayloadModel;
-  }
+  @Input() payloadModel: EquipmentPayloadModel;
+  @Output() save: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
 
   currentFilter = { key: 'auto', name: 'Immediately' };
-  equipmentAsync = this.closeoutFacade.equipment$;
+  equipment$ = this.closeoutFacade.equipment$;
   rateTypesData: string[] = [...Object.values(RateType)];
-  isWaitingForInsertsFromServer$: Observable<boolean>;
-  hasLocallyAddedRows$: Observable<boolean>;
-  
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
-    this.hasLocallyAddedRows$ = timer(0, 100).pipe(
-      map(() => this._equipmentPayloadModel.equipmentList.some(x=> !x.id)),
-      takeWhile(isLocallyAddedExist => isLocallyAddedExist, true)
-    );
-    this.isWaitingForInsertsFromServer$ = this.saveEquipment.pipe(
-                      filter(value => value.equipmentList.some(x=> !x.id)),
-                      switchMapTo(this.hasLocallyAddedRows$)
-    );
+
+  _localItems: EquipmentViewModel[] = [];
+  public get localItems() { return this._localItems; }
+
+  constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade) { }
+
+  emitPayload() {
+    const payload: EquipmentPayloadModel = _.cloneDeep(_.omit(this.payloadModel, ['equipmentList']));
+    payload.equipmentList = _.cloneDeep(this._localItems);
+
+    this.save.emit(payload);
   }
 
-  onRowUpdating = (e) => {
-    if (e.oldData && e.newData) {
-      const newRecord = this.consolidateChanges(e.oldData, e.newData);
-      const equipmentUpdatedRecIndex = this._equipmentPayloadModel.equipmentList.findIndex(x => x.id === newRecord.id);
-      this._equipmentPayloadModel.equipmentList[equipmentUpdatedRecIndex] = newRecord;
-      
-      this.saveEquipment.emit(this._equipmentPayloadModel);
-    }
-  }
+  ngOnChanges(changes: any) {
 
-  consolidateChanges(oldData, newData) {
-    for (const property in oldData) {
-      if (!newData.hasOwnProperty(property)) {
-        newData[property] = oldData[property];
-      }
-    }
-    return newData;
-  }
-
-  dataSourceDeleting(key: string) {
-    const targetIndex = this._equipmentPayloadModel.equipmentList.findIndex(el => el.id === key);
-    this._equipmentPayloadModel.equipmentList[targetIndex].delete = true;
+    if (!changes.payloadModel) return;
     
-    this.saveEquipment.emit(this._equipmentPayloadModel);
-    this.equipmentPayloadModel.equipmentList.splice(targetIndex, 1);
-  }
-
-  onKeyPress(e) {
-    if (e.event.keyCode === 46) {
-      e.event.preventDefault();
+    if (changes.payloadModel.firstChange) {
+      this._localItems = _.cloneDeep(this.payloadModel.equipmentList);
+    }
+    /**
+     * This has the potential to lose data when working in a multi-user environment, we need to have a strategy in place to handle. 
+     * Currently 2 users editing the same list of items will keep overwiting each others changes as we only ever publish our local state.
+     * Additionally we could end up with the inconsistent totals, an item is edited by 1 user would be applied to the second users totals 
+     * even though they have not made a change to that particular item.
+     * */
+    else if (this.payloadModel.equipmentList.length === this._localItems.length &&
+      this.payloadModel.equipmentList.every(latest => this._localItems.map(existing => existing.id).indexOf(latest.id) >= 0)) {
+      
+        this.payloadModel.equipmentList.forEach(latest => {
+          this._localItems.find(x => x.id == latest.id).adjustedTotal = latest.adjustedTotal;
+          this._localItems.find(x => x.id == latest.id).initialTotal = latest.initialTotal;
+      });
     }
   }
 
@@ -88,25 +67,8 @@ export class EquipmenttabComponent {
       });
   }
 
-  onRowValidating =(e) => {
-    if(!e.isValid) {
-      this.dataGrid.instance.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
-    }
-
-    console.log("validating");
-  }
-
-  addEquipment() {
-    this.hasLocallyAddedRows$.pipe(
-      filter(locallyAddedExists => !locallyAddedExists), 
-      delay(100),
-      take(1)
-    )
-    .subscribe(()=> this.dataGrid.instance.addRow());
-  }
-
   onInitNewRow(e) {
-    e.data.id = null,
+    e.data.id = e.data['__KEY__'];
     e.data.quantity = 0,
     e.data.rentalLength = 0,
     e.data.rateType = RateType.Hourly,
@@ -115,13 +77,14 @@ export class EquipmenttabComponent {
     e.data.tax = 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
     e.data.overhead = 0,
     e.data.markup = 0,
-    e.data.adjustedTotal =  0,
+    e.data.adjustedTotal = 0,
     e.data.delete = false
   }
 
-  onRowInserted = (e) => {
-    this._equipmentPayloadModel.equipmentList[this._equipmentPayloadModel.equipmentList.length - 1] = e.data;
-    this.saveEquipment.emit(this._equipmentPayloadModel);
+  onKeyPress(e) {
+    if (e.event.keyCode === 46) {
+      e.event.preventDefault();
+    }
   }
 
   onEditorPreparing(e) {
@@ -132,12 +95,44 @@ export class EquipmenttabComponent {
     }
   }
 
+  onRowUpdating = (e) => {
+    if (e.oldData && e.newData) {
+      const update = { ...e.oldData };
+
+      for (const property in e.newData) {
+        update[property] = e.newData[property]
+      }
+
+      const updateIndex = this._localItems.findIndex(x => x.id === update.id);
+      this._localItems[updateIndex] = update;
+      this.emitPayload();
+    }
+  }
+
+  onRowInserted = (e) => {
+    this._localItems[this._localItems.length - 1] = e.data;
+    this.emitPayload();
+  }
+
+  onRowValidating = (e) => {
+    if (!e.isValid) {
+      this.dataGrid.instance.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
+    }
+  }
+
+  addNewRow() {
+    this.dataGrid.instance.addRow();
+  }
+
   deleteRow = (e) => {
-    if(e.row.inserted) {
+    if (e.row.inserted) {
       this.dataGrid.instance.cancelEditData();
     }
     else {
-      this.dataSourceDeleting(e.row.key.id);
+      const targetIndex = this._localItems.findIndex(item => item.id === e.row.key.id);
+      this._localItems[targetIndex].delete = true;
+      this.emitPayload();
+      this._localItems.splice(targetIndex, 1);
     }
   }
 }

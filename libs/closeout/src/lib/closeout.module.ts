@@ -15,7 +15,6 @@ import { EquipmenttabComponent} from './components/equipmenttab/equipmenttab.com
 import { CrewrateComponent } from './components/crewrate/crewrate.component';
 import { IndirectlaborComponent } from './components/indirectlabor/indirectlabor.component';
 import { BlendedrateComponent } from './components/blendedrate/blendedrate.component'
-//import { TwoDigitDecimaNumberDirective } from './directives/two-digit-decimal-number.directive';
 import { SwitchRateComponent } from './components/switch-rate/switch-rate.component';
 import { SubgroupComponent } from './components/subgroup/subgroup.component';
 import { SubquotelistComponent } from './components/subquotelist/subquotelist.component';
@@ -48,7 +47,6 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-
 
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [MepAuthGuard]}
@@ -114,7 +112,6 @@ export const closeoutRoutes: Route[] = [
     BreakdrawingComponent,
     BreakswitchComponent,
     DirectlaborComponent
-
   ]
 })
 export class CloseoutModule {

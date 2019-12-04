@@ -22,7 +22,7 @@ class TestBannerLocationProvider extends BannerLocationProvider {
   }
 }
 
-fdescribe('UiVersionBannerComponent', () => {
+describe('UiVersionBannerComponent', () => {
   let component: UiVersionBannerComponent;
   let fixture: ComponentFixture<UiVersionBannerComponent>;
   let httpMock: HttpTestingController;
