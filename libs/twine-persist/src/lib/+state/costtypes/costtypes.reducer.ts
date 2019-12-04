@@ -202,6 +202,13 @@ export function costtypesReducer(
       }
       break;
     }
+
+    case CosttypesActionTypes.ClearCostType: {
+      state = {
+        ...initialCostTypeState
+      }
+      break;
+    }
   }
   return state;
 }

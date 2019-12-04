@@ -33,6 +33,8 @@ export enum CosttypesActionTypes {
   ClearRestoredCostType = '[CostType] Clear Restored CostType',
   ClearDeletedCostType = '[CostType] Clear Deleted CostType',
   ClearCostTypeEditError = '[CostType] Clear CostType Edit Error',
+  ClearCostType = '[CostType] Clear CostType',
+  ClearCostTypeError = '[CostType] Clear CostType Error',
 
   CostTypeHardDelete = "[Costtypes] Costtypes Hard Delete",
   CostTypeHardDeleted = "[Costtypes] Costtypes Hard Deleted",
@@ -141,6 +143,14 @@ export class ClearCostTypeEditError implements Action {
   readonly type = CosttypesActionTypes.ClearCostTypeEditError;
 }
 
+export class ClearCostType implements Action {
+  readonly type = CosttypesActionTypes.ClearCostType;
+}
+
+export class ClearCostTypeError implements Action {
+  readonly type = CosttypesActionTypes.ClearCostTypeError;
+}
+
 //Hard Delete costtype
 export class CostTypeHardDelete implements Action {
   readonly type = CosttypesActionTypes.CostTypeHardDelete;
@@ -159,7 +169,7 @@ export class CostTypeHardDeleteError implements Action {
 
 export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeEditError
   | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError
-  | RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType
+  | RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearCostTypeError
 
 export const fromCosttypesActions = {
   LoadCosttypes,
@@ -184,5 +194,7 @@ export const fromCosttypesActions = {
   CostTypeHardDeleted,
   CostTypeHardDeleteError,
   ClearRestoredCostType,
-  ClearDeletedCostType
+  ClearDeletedCostType,
+  ClearCostType,
+  ClearCostTypeError
 };

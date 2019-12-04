@@ -110,7 +110,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.costTypesFacade.clearCostTypeEditError();
+    this.costTypesFacade.clearCostType();
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }
@@ -122,7 +122,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     if (this.costType.isNewCostType) {
       this.costTypeService.getExisitingCostTypeData(this.costType.name).pipe(takeUntil(this.unsubscribe)).subscribe(data => {
         if (data) {
-          this.costType.costType.loadFromDto(data); 
+          this.costType.costType.loadFromDto(data);
           this.costType.applyVMChanges(true);
           this.allCostTypes.findAndRemove(ct => ct.costType.id === data.id);
           this.costTypesFacade.restoreCostType(data.id);
@@ -138,8 +138,8 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       if (this.costType.name !== this.costType.costType.name) {
         this.costTypeService.getExisitingCostTypeData(this.costType.name, this.costType.costType.id).pipe(takeUntil(this.unsubscribe)).subscribe(result => {
           if (result) {
-            this.costTypesFacade.restoreCostType(result.id);
             this.costTypesFacade.hardDeleteCostType(this.costType.costType.id);
+            this.costTypesFacade.restoreCostType(result.id);
           } else {
             this.applyChanges();
           }
