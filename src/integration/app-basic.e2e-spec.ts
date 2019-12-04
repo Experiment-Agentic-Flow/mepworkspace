@@ -330,7 +330,7 @@ describe('Product Selector', () => {
   });
 });
 
-fdescribe('Product Selector - pump category', () => {
+describe('Product Selector - pump category', () => {
   let page: AppPage;
   const sleepTime = 500;
   const pumpUrl = 'http://localhost:4200/?category=pump';

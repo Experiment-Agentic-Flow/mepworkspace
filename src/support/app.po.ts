@@ -106,6 +106,12 @@ export class AppPage {
     return this.getProductDetailContainer().all(by.className('label-text'));
   }
 
+  getLabelGroupsFromDetailArea() {
+    return this.getProductDetailContainer().all(
+      by.className('grouped-properties')
+    );
+  }
+
   getPropertyValuesFromDetailArea() {
     // align-to-bottom is a specific class for the label values
     return this.getProductDetailContainer().all(
@@ -197,6 +203,12 @@ export class AppPage {
   getBorderFromDetailArea() {
     return element(by.className('product-details')).element(
       by.className('border-b-1')
+    );
+  }
+
+  getScrollFromDetailArea() {
+    return this.getProductDetailContainer().element(
+      by.className('dx-scrollable-scroll-content')
     );
   }
 }
