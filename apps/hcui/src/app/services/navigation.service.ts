@@ -21,7 +21,7 @@ export class NavigationService {
             const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
 
             const otherMenuItems = [
-              { text: menu.systems, link: '/picklist', dataTest: 'systems-link' },
+              { text: menu.systems, link: '/systems', dataTest: 'systems-link' },
               { text: menu.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' },
               { text: menu.summary, link: '/summary', dataTest: 'summary-link' },
               { text: menu.closeout, link: '/closeout', dataTest: 'closeout-link' }
