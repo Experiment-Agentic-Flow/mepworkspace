@@ -15,6 +15,7 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { CostTypeSettingsComponent } from '../../cost-types/cost-type-settings/cost-type-settings.component'
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
+import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 
 xdescribe('CostTypeRowComponent', () => {
   let component: CostTypeRowComponent;
@@ -124,5 +125,28 @@ xdescribe('CostTypeRowComponent', () => {
     expect(costTypesEle.textContent).toContain(component.costTypesTemplates[2].name);
     expect(costTypesEle.textContent).toContain(component.costTypesTemplates[3].name);
     expect(costTypesEle.textContent).toContain(component.costTypesTemplates[4].name);
+  });
+
+   it('should call deleteCostType with the object in the facade that a cost type should be deleted', () => {
+    const costtype = new CostTypeVM();
+    costtype.name = 'ABCD';
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+
+    spyOn(costTypesFacadeStub, 'deleteCostType').and.callFake((costType: CostTypeVM) => expect(costType === costtype));
+    component.deleteCostType();
+  });
+
+  it('duplicate cost types', () => {
+    const costtype = new CostTypeVM();
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+
+    spyOn(costTypesFacadeStub, 'duplicateCostType').and.callFake((costType: CostTypeVM) => expect(costType === costtype));
+    component.duplicateCostType(costtype);
+
+    const testFixture = TestBed.createComponent(CostTypeTableComponent);
+    const subject = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    expect(costtype.pendingDuplicate).toBeFalsy();
   });
 });
