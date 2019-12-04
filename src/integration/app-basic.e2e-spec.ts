@@ -4,6 +4,7 @@
 
 import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
+import { async } from 'q';
 
 describe('Product Selector', () => {
   let page: AppPage;
@@ -326,5 +327,60 @@ describe('Product Selector', () => {
           .getAttribute(ariaExpanded)
       ).toEqual('true');
     }
+  });
+});
+
+fdescribe('Product Selector - pump category', () => {
+  let page: AppPage;
+  const sleepTime = 500;
+  const pumpUrl = 'http://localhost:4200/?category=pump';
+  const searchPumps = 'Search pumps';
+  const availablePumps = 'Available pumps';
+  const selectedPump = 'Selected pump';
+  const wrongString = 'testTestTest';
+  const noPumpsFound = 'No pumps found';
+
+  beforeAll(() => {
+    page = new AppPage();
+  });
+
+  beforeEach(async () => {
+    await page.navigateTo();
+    await browser.waitForAngular();
+    await browser.driver.sleep(sleepTime);
+    await browser.get(pumpUrl);
+  });
+
+  it('Test if "Search pumps" label is displayed', async () => {
+    expect(await page.getFiltersLabel(0).isDisplayed()).toBe(true);
+  });
+
+  it('Test if "Search pumps" label is correctly translated', async () => {
+    expect(await page.getFiltersLabel(0).getText()).toBe(searchPumps);
+  });
+
+  it('Test if "Available pumps" label is displayed', async () => {
+    expect(await page.getFiltersLabel(4).isDisplayed()).toBe(true);
+  });
+
+  it('Test if "Available pumps" label is correctly translated', async () => {
+    expect(await page.getFiltersLabel(4).getText()).toBe(availablePumps);
+  });
+
+  it('Test if "Selected pump" label is displayed', async () => {
+    expect(await page.getSelectedLabel().isDisplayed()).toBe(true);
+  });
+
+  it('Test if "Selected pump" label is correctly translated', async () => {
+    expect(await page.getSelectedLabel().getText()).toEqual(selectedPump);
+  });
+
+  it('Test if "No pumps found" text displays if try to search a non-existing item', async () => {
+    await page
+      .getTexteditorInputs()
+      .get(0)
+      .sendKeys(wrongString);
+    await browser.driver.sleep(sleepTime);
+    expect(await page.getDatagridNodata().getText()).toEqual(noPumpsFound);
   });
 });
