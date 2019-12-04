@@ -67,16 +67,17 @@ exports.config = {
     // './src/**/spec6-changing-mcaa-labor-unit-to-trimble-labor-unit-test.e2e-spec.ts',
     // './src/**/spec7-changing-trimble-labor-unit-to-mcaa-labor-unit-test.e2e-spec.ts'
     // './src/**/spec5-estimate-with-mcaa-labour-unit-and-takeoff-items-tests.e2e-spec.ts'
-     //   './src/**/spec-01-new-menu-items-test.e2e-spec.ts',
-     //  './src/**/Navigation-changes-last-chosen-tab.spec.ts'
+    //   './src/**/spec-01-new-menu-items-test.e2e-spec.ts',
+    //  './src/**/Navigation-changes-last-chosen-tab.spec.ts'
+    './src/**/spec02-new-menu-items-test.e2e-spec.ts'
   ],
 
   suites: {
     // Common: './src/**/common/specs/*.e2e-spec.ts',
     //MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
-   Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
+    Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
     UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
-   GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
     // Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
 
 
