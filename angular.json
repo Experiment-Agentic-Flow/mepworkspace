@@ -1300,7 +1300,10 @@
             "tsConfig": "apps/testing/tsconfig.app.json",
             "aot": false,
             "assets": ["apps/testing/src/favicon.ico", "apps/testing/src/assets"],
-            "styles": ["apps/testing/src/styles.scss"],
+            "styles": [
+              "apps/testing/src/styles.scss",
+              "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
+            ],
             "scripts": [
               "node_modules/jquery/dist/jquery.min.js",
               "node_modules/lodash/lodash.min.js",

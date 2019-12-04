@@ -1,6 +1,7 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule, Injector, DoBootstrap } from '@angular/core';
 import { createCustomElement } from '@angular/elements';
+import { HotkeyModule } from 'angular2-hotkeys';
 
 import {
   SymbolPointsModule,
@@ -13,6 +14,7 @@ import {
   ],
   imports: [
     BrowserModule,
+    HotkeyModule.forRoot(),
     SymbolPointsModule,
   ],
 })
