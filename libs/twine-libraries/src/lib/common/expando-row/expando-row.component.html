@@ -10,7 +10,7 @@
         style="height:100%">
         <ng-content></ng-content>
     </div>
-    <div class="col-auto d-flex align-items-center expando-row-btn-container" tabindex="0" (click)="isExpanded = !isExpanded" click-on-enter 
+    <div class="col-auto d-flex align-items-center expando-row-btn-container" tabindex="0" (click)="isExpanded = !isExpanded" click-on-enter-or-space 
         [hidden]="shouldHideExpandCollapse()">
         <i id="{{id}}-expandoRowButton"
             class="ticons expando-row-btn"
