@@ -1,10 +1,10 @@
 import { browser } from "protractor";
-import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
-import { generateUniqueName } from "../../../common/utils/name-helper.util";
-import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
-import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { browserWaitUntilElementIsClickable } from "../../../common/utils/browser-wait-helper.util";
+import { createNewEstimate, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
+import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
+import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
 
 describe('New Menu Items', () => {
   const estimateName = generateUniqueName('RedirectToTicksheetTest');
