@@ -56,4 +56,11 @@ export class SendQuoteComponent implements OnInit {
     this.sendQuotePanel.emit(this.sendQuoteModel);
   }
 
+  addVendor() {
+    this.sendQuoteModel.vendors.push(
+      { vendorName: "",
+        vendorEmail: "" }
+    );
+  }
+
 }
