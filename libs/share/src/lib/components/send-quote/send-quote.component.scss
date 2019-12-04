@@ -60,6 +60,11 @@ div.field-label:not(:first-of-type){
   padding-bottom: 16px;
 }
 
+.single-vendor:not(:first-of-type) {
+  border-top: 1px solid $col_gray_1;
+  padding-top: 16px;
+}
+
 .add-vendor {
   border-top: 1px solid $col_gray_1;
   font-size: 14px;
@@ -73,6 +78,10 @@ div.field-label:not(:first-of-type){
   color: $col_blue_dark;
   font-size: 18px;
   padding-right: 8px;
+}
+
+.add-vendor:hover {
+  cursor: pointer;
 }
 
 
