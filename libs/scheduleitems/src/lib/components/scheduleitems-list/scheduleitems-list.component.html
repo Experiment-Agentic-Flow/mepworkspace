@@ -54,9 +54,9 @@
           message="{{ t('priceRangeValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" cellTemplate="quantityTypeTemplate"
+      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" cellTemplate="defaultCell"
         [cssClass]="'editable-cell'">
-        <dxo-lookup [dataSource]="quantityTypes"></dxo-lookup>
+        <dxo-lookup [dataSource]="quantityTypes" valueExpr="id" displayExpr="description"></dxo-lookup>
         <dxi-validation-rule type="required" message="{{ t('quantityTypeRequiredValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
@@ -82,10 +82,6 @@
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
-      </div>
-
-      <div *dxTemplate="let cell of 'quantityTypeTemplate'" [attr.data-test-field]="cell.column.dataField">
-        {{t(cell.data.quantityType)}}
       </div>
     </dx-data-grid>
   </div>
