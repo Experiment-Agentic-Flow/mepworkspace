@@ -22,11 +22,11 @@
           [selectedValue]="costType.costTypeTemplate ? costType.costTypeTemplate.id : undefined"
           (onItem)="templateComboBoxChanged($event)" height="40px" width="100%" menuWidth="100%" menuHeight="187px"
           bind-placeholder="'Select a cost type...'" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#363545"
-          iconSize="24px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled" (focusout)="onCostTypeFocusOut($event)">
+          iconSize="24px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled" (focusout)="onCostTypeFocusOut($event)" isCssNoBorder="true">
         </bs-combo-box>
       </div>
     </div>
-    <div class="centerVertical col-2 pr-2" style=" width: 328px; cursor: pointer; padding-left: 4px;"
+    <div class="centerVertical col-2 pr-2" style=" width: 328px; padding-left: 4px;"
       [ngClass]="isDisabled?'disabledExistingRows':'enabledExistingDiv'">
       {{ costType?.costType?.lastModified | date: 'MMM dd y h:mm a' }}
     </div>

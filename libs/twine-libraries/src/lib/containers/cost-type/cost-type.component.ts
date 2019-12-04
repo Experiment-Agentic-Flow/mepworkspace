@@ -55,7 +55,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     });
 
     this.costtypefacade.duplicatedCostTypeId$.subscribe(result => {
-      this.duplicatedCostTypeId = result;
+      if (result) {
+        this.duplicatedCostTypeId = result;
+      }
     });
 
     this.costtypefacade.deletedCostType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
@@ -241,73 +243,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     // if (costType) {
     //   costType.setFocusOnErrorElement();
     // }
-  }
-
-
-  costTypeUpdated(costType: CostTypeVM) {
-    this.recentModifiedDate = costType.lastModified;
-    // this.costTypeData.forEach(costData => {
-    //   if (costData.id === _costTypes.id) {
-    //     costData = _costTypes;
-    // }
-    // });
-  }
-
-  costTypeAdded(id: string) {
-    // TODO: Snack Bar.
-  }
-
-  moreClicked(key: string, costType: CostTypeVM) {
-    if (key == 'delete') {
-      this.deleteCostType(costType);
-    }
-    if (key == 'duplicate') {
-      this.duplicateCostType(costType);
-    }
-  }
-
-  private costTypeDeleted(costType: CostTypeVM) {
-
-    costType.pendingDelete = false;
-    // this.allCostTypes.remove(costType);
-    costType.isDeleted = true;
-    if (costType.id !== undefined) {
-      this.showSnackbar("CostTypeTableComponent_CostTypeDeleted", [costType.code], SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, costType, this.onUndoDelete.bind(this));
-    }
-  }
-
-  duplicateCostType(costType: CostTypeVM) {
-    // prevent duplicating while a duplicate already in progress
-    if (costType.pendingDuplicate || costType.pendingDelete) {
-      console.log("skipped duplicating costtype: " + costType.name);
-      return;
-    }
-    console.log("begin duplicating costtype: " + costType.name);
-    let data = this.allCostTypes.any(i => i.costType.id === costType.id);
-    console.log("success duplicating: " + costType.name);
-    if (data) {
-      costType.pendingDuplicate = false;
-      this.costtypefacade.duplicateCostType(costType);
-    }
-  }
-
-  public deleteCostType(costType: CostTypeVM) {
-    if (costType.pendingDelete) {
-      console.log("skipped deleting costtype: " + costType.name);
-      return;
-    }
-    const id = Object.throwIfUndefined(costType.id);
-    costType.pendingDelete = true;
-
-    for (let i = 0; i < this.allCostTypes.length; i++) {
-      if (id === this.allCostTypes[i].costType.id) {
-        costType.pendingDelete = false;
-        // costType = this.allCostTypes[i];
-        console.log(costType);
-        this.costtypefacade.deleteCostType(id);
-        this.costTypeDeleted(costType);
-      }
-    }
   }
 
   escapeNewRow(costType: CostTypeVM) {
