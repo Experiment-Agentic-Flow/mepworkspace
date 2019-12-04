@@ -1,4 +1,3 @@
-import { SummaryService } from './../../services/summary.service';
 import { Component, ViewChild, OnDestroy } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
@@ -91,8 +90,7 @@ export class PricedItemsComponent implements OnDestroy {
     private stateService: StateService,
     private itemTypeOrderService: PricedItemsOrderService,
     private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade,
-    private summaryService: SummaryService) {
+    private licenseFacade: LicenseFacade) {
 
     this.summaryFacade.summary$.pipe(takeWhile(() => this.alive),
       skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
