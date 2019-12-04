@@ -8,17 +8,17 @@
                 <div style="padding: 15px 0 0 0" *ngFor="let para of paragraphs">{{para}}</div>
             </div>
 
-            <div class="centerVertical modal-input-outer-div" style="margin: auto; height: 70px">
+            <div class="centerVertical modal-input-outer-div">
                 <div id="label-{{id}}" class="modal-input-div">{{inputLabel}}</div>
                 <div id="name-text-{{id}}" style="margin-right: 5px">
                     <input type="text" id="logic-{{id}}" 
-                        class="delete-textinput" [style.border-bottom]="borderBottom" [(ngModel)]="value" [title]="inputTooltip" [maxlength]="inputLength"
+                        class="delete-textinput useEllipses" [style.border-bottom]="borderBottom" [(ngModel)]="value" [title]="inputTooltip" [maxlength]="inputLength"
                         (keydown)="onKeyDown($event)" (focus)="focused=true" (focusout)="onFocusOut()">
                     <text-input-error id="{{id}}Error" [code]="errorCode" [args]="errorArgs"></text-input-error>
                 </div>
             </div>
 
-            <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between">
+            <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 10px">
                 <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()"
                     isButtonMedium="true" width="112px" height="32px" borderRadius="2px"
                     isColorChanged="true" [id]="'cancel-' + id"></primary-button>

@@ -76,7 +76,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         if (jobCostCategoryWbsType)
             this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
 
-        // TODO: remove this mock data a some point
+        // TODO: remove this mock data at some point
         if ( ! this.library.formulas || this.library.formulas.length === 0) {
             this.library.formulas = [];
             this.library.formulas.push({id: "1", name: "Coming Soon..."});
