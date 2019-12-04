@@ -110,7 +110,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.costTypesFacade.clearCostType();
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }
