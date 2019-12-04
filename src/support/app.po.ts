@@ -4,7 +4,6 @@
 import { browser, element, by } from 'protractor';
 
 export class AppPage {
-
   readonly stringEmpty = '';
   navigateTo() {
     return browser.get(browser.baseUrl) as Promise<any>;
@@ -30,7 +29,9 @@ export class AppPage {
   }
 
   getSelectedLabelText() {
-    return element(by.className('selected-label')).element(by.tagName('label')).getText();
+    return element(by.className('selected-label'))
+      .element(by.tagName('label'))
+      .getText();
   }
 
   getSelectedLabel() {
@@ -42,7 +43,9 @@ export class AppPage {
   }
 
   getTabTitleText() {
-    return element(by.id('tab-title')).element(by.tagName('span')).getText();
+    return element(by.id('tab-title'))
+      .element(by.tagName('span'))
+      .getText();
   }
 
   getOkButton() {
@@ -77,19 +80,25 @@ export class AppPage {
   }
 
   getPropertiesFromGridContainer() {
-    return this.getGridContainer().all(by.className('dx-row')).all(by.tagName('td'));
+    return this.getGridContainer()
+      .all(by.className('dx-row'))
+      .all(by.tagName('td'));
   }
 
   getElementFromGridContainer() {
-    return  this.getGridContainer().all(by.className('dx-row'));
+    return this.getGridContainer().all(by.className('dx-row'));
   }
 
   getNoSelectionText() {
-    return this.getNoSelectionContainer().element(by.className('no-select-text')).getText();
+    return this.getNoSelectionContainer()
+      .element(by.className('no-select-text'))
+      .getText();
   }
 
   getProductDetailContainer() {
-    return element(by.className('product-details')).element(by.className('row prod-container'));
+    return element(by.className('product-details')).element(
+      by.className('prod-container')
+    );
   }
 
   getLabelsFromDetailArea() {
@@ -99,23 +108,30 @@ export class AppPage {
 
   getPropertyValuesFromDetailArea() {
     // align-to-bottom is a specific class for the label values
-    return this.getProductDetailContainer().all(by.className('align-to-bottom'));
+    return this.getProductDetailContainer().all(
+      by.className('align-to-bottom')
+    );
   }
 
   getImageTab() {
-    return element(by.className('product-details')).element(by.className('dx-tabpanel-tabs')).getText();
+    return element(by.className('product-details'))
+      .element(by.className('dx-tabpanel-tabs'))
+      .getText();
   }
 
-
   getImageFromDetailArea() {
-    return element(by.className('product-details')).element(by.className('row border-b-1 no-margin')).element(by.tagName('img'));
+    return element(by.className('product-details'))
+      .element(by.className('row border-b-1 no-margin'))
+      .element(by.tagName('img'));
   }
   getSelectBoxs() {
     return element.all(by.className('dx-selectbox'));
   }
 
   getSelectBoxInput(i: number) {
-    return this.getSelectBoxs().get(i).element(by.className('dx-texteditor-input'));
+    return this.getSelectBoxs()
+      .get(i)
+      .element(by.className('dx-texteditor-input'));
   }
 
   getResetButtons() {
@@ -165,7 +181,10 @@ export class AppPage {
   }
 
   getSelectBoxSelectedValueDiameters() {
-    return this.getSelectBoxs().get(2).element(by.tagName('input')).getAttribute('value');
+    return this.getSelectBoxs()
+      .get(2)
+      .element(by.tagName('input'))
+      .getAttribute('value');
   }
 
   getPlaceholderText(i: number) {
