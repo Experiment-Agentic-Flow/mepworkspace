@@ -1,4 +1,4 @@
-import { browser, by, promise, protractor } from 'protractor';
+import { browser, by, promise, protractor, element } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 
@@ -17,6 +17,7 @@ export class TakeoffPage {
     fullScreenLink = browser.element(by.id('pnlTicksheet')).element(by.css('div[class="row ticksheetfooter"]')).all(by.tagName('div')).get(2).element(by.tagName('span')).element(by.css('a[href="/ticksheet"]'))
     startTakeoffButton = browser.element(by.id('btnAddItem'));
     selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
+    takeoffMaterial = browser.element.all(by.css('.total-value')).last();
 
     async enterDrawingName(drawingName: string): Promise<void> {
         await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
@@ -82,5 +83,9 @@ export class TakeoffPage {
         await this.clickMenuButton();
         await this.clickDrawingsLink();
     }
+
+    async getTakeoffMaterial(): Promise<string> {
+        return await this.takeoffMaterial.getText();
+      }
 }
 

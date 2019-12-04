@@ -365,6 +365,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.selectedChipWbsTypes.push(wt);
       }
     }
+    
+    // For expanded row to resize tabs
+    if (this.itemsContainerComponent.expanded.isExpanded) {
+      window.dispatchEvent(new Event('resize'));
+    }
   }
 
   wbsTypeToStringFormatter(wbsType: WbsTypeVM): string {
@@ -431,6 +436,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
 
     this.itemsContainerComponent.filterCostCenters(newSelection);
+    // For expanded row to resize tabs
+    if (this.itemsContainerComponent.expanded.isExpanded) {
+      window.dispatchEvent(new Event('resize'));
+    }
   }
 
   removeCostCenter(id: string) {
