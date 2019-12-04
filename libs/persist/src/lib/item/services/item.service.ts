@@ -205,7 +205,7 @@ export class ItemService {
       take(1),
       switchMap( isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURIv2 + '/system/systemsetup/'+ discriminator).pipe(
+        return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/'+ discriminator).pipe(
           catchError(this.handleError('get estimate system setup, context is tenant', null)
         ));
       })
@@ -217,7 +217,7 @@ export class ItemService {
       take(1),
       switchMap(isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURIv2 + '/system/systemsetup/' + id + '/' + discriminator).pipe(
+        return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator).pipe(
           catchError(this.handleError('get estimate system setup, context is estimate', null)
         ));
       })
@@ -229,7 +229,7 @@ export class ItemService {
       take(1),
       switchMap(isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURIv2 + '/picklist/estimatelist/' + id + '/' + discriminator).pipe(
+        return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator).pipe(
           catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
         ));
       })
@@ -241,7 +241,7 @@ export class ItemService {
       take(1),
       switchMap(isUKLicense => {
         systems.discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.post<SystemSetupPayload>(this.config.estimateURIv2 + '/system/systemsetup', systems).pipe(
+        return this.httpClient.post<SystemSetupPayload>(this.config.estimateURI + '/system/systemsetup', systems).pipe(
           catchError(this.handleError('save estimate systems setup', null))
         );
       })

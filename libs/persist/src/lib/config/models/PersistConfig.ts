@@ -2,7 +2,6 @@ export interface PersistConfig {
 
     production: boolean;
     estimateURI: string;
-    estimateURIv2: string;
     toolsURI: string;
     takeoffURI: string;
     tpassUrl: string;
