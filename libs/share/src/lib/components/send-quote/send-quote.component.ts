@@ -13,6 +13,7 @@ export class SendQuoteComponent implements OnInit {
   @Output() sendQuotePanel = new EventEmitter<any>();
   @Input() showSendQuotePanel: boolean;
   @Input() sendQuoteModel: MantaEmailRequest;
+  @Input() numSelected: number;
   vendorList;
 
   constructor() { }
