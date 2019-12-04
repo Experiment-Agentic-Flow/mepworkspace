@@ -54,7 +54,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   @Output() onNewRowDelete: EventEmitter<EditingCostTypeRow> = new EventEmitter();
 
   // ED: Added to fix prod compile error.
-  @ViewChild('comboBoxCostType', { static: false }) comboBoxCostType: ComboBoxComponent;
+  @ViewChild('bsComboBoxCostType', { static: false }) comboBoxCostType: BsComboBoxComponent;
   @ViewChild('costTypeCantChangeModal', { static: true }) costTypeCantChangeModal: BsSimpleModalComponent;
   @ViewChild('costCategoryCantChangeModal', { static: true }) costCategoryCantChangeModal: BsSimpleModalComponent;
 
@@ -226,12 +226,12 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       this.costType.nameLogic.setValueDirect(this.costType.name);
     }
 
-    if (!this.costType.costTypeHasError && this.costType.nameLogic.dirty) {
-      if (!this.costType.nameLogic.hasValue || this.costType.nameLogic.value.trim() == '') {
-        this.costType.nameLogic.errorCode = 'FieldDataError_FieldIsRequired';
-        return false;
-      }
+    if (!this.costType.nameLogic.hasValue || this.costType.nameLogic.value.trim() == '') {
+      this.costType.nameLogic.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
 
+    if (!this.costType.costTypeHasError && this.costType.nameLogic.dirty) {
       // better to check min length on Blur rather than Key
       if (this.costType.name.length < this.costTypeNameMinLength) {
         this.costType.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
@@ -346,5 +346,11 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
 
     return this.allCostTypes.any(ct => ct.costType.id !== this.costType.costType.id && (ct.isNewCostType || ct.costTypeHasError || ct.pendingDelete || ct.pendingRestore));
+  }
+
+  onCostTypeFocusOut(event){
+    if(!this.costType.costTypeTemplate){
+      this.comboBoxCostType.isError = true;
+    }
   }
 }
