@@ -2,6 +2,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import { of, BehaviorSubject } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
+import { SendQuoteComponent } from "../../../../../share/src/lib/components/send-quote/send-quote.component"
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
 import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
@@ -96,13 +97,14 @@ describe('Priced items component', () => {
         LocaleFormatterPipeStub,
         MepGroupingTestDoubleComponent,
         PriceUpdateTestDoubleComponent,
-        BusyStubDirective
+        BusyStubDirective,
+        SendQuoteComponent
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
-        { provide: StateService, useValue: { userId$: of() } },
+        { provide: StateService, useValue: { userId$: of(), sessionToken$: of({name: "test", email: "test@test.test"}) } },
         { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
