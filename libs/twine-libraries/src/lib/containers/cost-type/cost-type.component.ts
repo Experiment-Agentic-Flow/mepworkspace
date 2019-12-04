@@ -106,7 +106,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
   get hasCostTypeError(): boolean {
     return this.allCostTypes.any(
-      costType => !costType.costType.isDeleted && (costType.isNewCostType || costType.costTypeHasError || costType.pendingDelete || costType.pendingRestore)
+      costType => costType.pendingRestore || (!costType.costType.isDeleted && (costType.isNewCostType || costType.costTypeHasError || costType.pendingDelete))
     );
   }
 
@@ -206,7 +206,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   onUndoDelete(data: EditingCostTypeRow) {
     if (data) {
       let costType = this.allCostTypes.find(costType => costType.costType.id === data.costType.id);
-      costType.costType.isDeleted = false;
       costType.pendingRestore = true;
       this.costtypefacade.restoreCostType(data.costType.id);
     }
