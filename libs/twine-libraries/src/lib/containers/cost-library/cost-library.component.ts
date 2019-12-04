@@ -259,10 +259,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private _chipCostCenters: CostCenterVM[];
 
   getChipCostCenters(): CostCenterVM[] {
-      if (this.library && this.library.costCenters && ! this._chipCostCenters)
-          this._chipCostCenters = this.library.costCenters.slice();
+    if (this.library && this.library.costCenters && ! this._chipCostCenters){
+      // Make a shallow copy
+      this._chipCostCenters = this.library.costCenters.slice();
+    }
 
-      return this._chipCostCenters;
+    return this._chipCostCenters;
   }
 
   private _chipWbsTypes: WbsTypeVM[];
@@ -417,6 +419,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costCenterAdded(dto: CostCenterDto){
     let vm = CostCenterVM.fromDto(dto);
     this.library.costCenters.push(vm);
+    // Required for update
     this._chipCostCenters = undefined;
 
     this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: vm});
@@ -449,7 +452,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterService.delete(id).subscribe(
         () => {
           this.library.costCenters.remove(cc);
-          this._chipCostCenters = undefined;
+          // Don't update here; subtle bug happened: Last chip "a" is displayed instead of "b" when re-enabling pricing
+          //this._chipCostCenters = undefined;
           this.itemsContainerComponent.costCenterDeleted(cc.name);
 
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
@@ -462,6 +466,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterService.delete(id).subscribe(
         () => {
           this.library.costCenters.remove(cc);
+          // But update here
+          this._chipCostCenters = undefined;
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
           this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
           this.getLastModified();
