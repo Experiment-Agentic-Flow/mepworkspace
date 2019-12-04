@@ -81,6 +81,11 @@ div.field-label:not(:first-of-type){
   overflow-y: auto;
 }
 
+.send-quote-scrollable {
+  height: calc(100% - 96px);
+  overflow-y: auto;
+}
+
 .estimator-info{
   padding: 16px;
   border-top: 1px solid $col_gray_1;
