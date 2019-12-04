@@ -58,8 +58,15 @@
     height: 36px;
 }
 
+::ng-deep #priced-items-grid .dx-command-select {
+    width: 40px;
+    max-width: 40px;
+    min-width: 40px;
+}
+
 #send-quote-button {
     align-self: center;
+    margin-left: 16px;
 }
 // ::ng-deep .dx-revert-button {
 //     display: none !important;
