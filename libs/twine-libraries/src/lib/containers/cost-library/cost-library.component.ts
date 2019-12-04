@@ -313,7 +313,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           
           // we are making an assumption here that newly added chips are set to "selected" when added
           this.selectedChipWbsTypes.push(addMe);
-          this.pendingAddWbsTypeIds.remove(addMe.id)
+          this.pendingAddWbsTypeIds.remove(addMe.id);
+
+          // Focus on Add WBS
+          document.getElementById("panelWbsTypesAddButton").focus();
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
