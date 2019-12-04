@@ -1,18 +1,17 @@
-<div class="scheduleitems-list" data-test="scheduleitems-list">
+<div class="scheduleitems-list" data-test="scheduleitems-list" *transloco="let t; read:'scheduleitems'">
 
   <dx-button id="btnAddItem" data-test="add-item" template="buttonTemplate" (onClick)="addNewRow()">
     <div *dxTemplate="let itemData of 'buttonTemplate'">
-      <i class="ticons ticons-add_circle_outline" style="font-size: 20px; display: block;"></i>{{ 'scheduleitems.addScheduleItem' | transloco }}
+      <i class="ticons ticons-add_circle_outline" style="font-size: 20px; display: block;"></i>{{ t('addScheduleItem') }}
     </div>
   </dx-button>
   
   <div class="scheduleitems-list-grid-holder" [mepBusy]="showBusy$ | async" mepBusySize="large">
     <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid [dataSource]="dataSource$ | async"
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" keyExpr="id"
-      [columnMinWidth]="40" noDataText="{{ 'scheduleitems.noItems' | transloco }}"
+      [columnMinWidth]="40" noDataText="{{ t('noItems') }}"
       (onInitNewRow)="onInitNewRow($event)"
       (onContentReady)="onContentReady($event)"
-      (onEditorPreparing)="onEditorPreparing($event)"
       >
 
       <dxo-scrolling mode="virtual"></dxo-scrolling>
@@ -22,39 +21,43 @@
 
       <!-- Column Definitions -->
       <dxi-column dataField="symbol" headerCellTemplate="symbolHeader" cellTemplate="defaultCell"
-        [cssClass]="'editable-cell'" [width]="150">
-        <dxi-validation-rule type="required" message="{{ 'scheduleitems.symbolRequiredValidation' | transloco }}"></dxi-validation-rule>
+        [cssClass]="'editable-cell'" [width]="150"
+        [editorOptions]="{maxLength: 20, placeholder: t('symbolPlaceholder') }">
+        <dxi-validation-rule type="required" message="{{ t('symbolRequiredValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="description" headerCellTemplate="descHeader" cellTemplate="defaultCell"
-        [cssClass]="'editable-cell'" [width]="300">
-        <dxi-validation-rule type="required" message="{{ 'scheduleitems.descriptionRequiredValidation' | transloco }}"></dxi-validation-rule>
+        [cssClass]="'editable-cell'" [width]="300"
+        [editorOptions]="{maxLength: 100, placeholder: t('descriptionPlaceholder') }">
+        <dxi-validation-rule type="required" message="{{ t('descriptionRequiredValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="itemType" headerCellTemplate="itemTypeHeader" cellTemplate="defaultCell"
-        [cssClass]="'editable-cell'" [width]="150" [allowEditing]="true">
+        [cssClass]="'editable-cell'" [width]="150"
+        [editorOptions]="{maxLength: 100, placeholder: t('itemTypePlaceholder') }">
         <dxo-lookup [dataSource]="itemTypes"></dxo-lookup>
-        <dxi-validation-rule type="required" message="{{ 'scheduleitems.itemTypeRequiredValidation' | transloco }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('itemTypeRequiredValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="defaultCell"
-        [cssClass]="'editable-cell'" [width]="100" [editorOptions]="{format: '#0.000', step:0 }">
+        [cssClass]="'editable-cell'" [width]="100"
+        [editorOptions]="{format: '#0.000', step:0 }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         <dxi-validation-rule type="range" min="0.000" max="1000000000.000" ignoreEmptyValue="false"
-          message="{{ 'scheduleitems.laborRangeValidation' | transloco }}"></dxi-validation-rule>
+          message="{{ t('laborRangeValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="defaultCell"
         [cssClass]="'editable-cell'" [width]="100" [editorOptions]="{format: '#0.00', step:0 }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
         <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-          message="{{ 'scheduleitems.priceRangeValidation' | transloco }}"></dxi-validation-rule>
+          message="{{ t('priceRangeValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" cellTemplate="quantityTypeTemplate"
         [cssClass]="'editable-cell'">
         <dxo-lookup [dataSource]="quantityTypes"></dxo-lookup>
-        <dxi-validation-rule type="required" message="{{ 'scheduleitems.quantityTypeRequiredValidation' | transloco }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('quantityTypeRequiredValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
@@ -62,19 +65,19 @@
         <div *dxTemplate="let data of 'trashTemplate'">
           <div class="grid-icons">
             <i class="ticons ticons-trash_outline" id="delete-item-{{data.rowIndex}}"
-              title="{{ 'scheduleitems.deleteItem' | transloco }}" (click)="deleteRow(data, $event)">
+              title="{{ t('deleteItem') }}" (click)="deleteRow(data, $event)">
             </i>
           </div>
         </div>
       </dxi-column>
       
       <!-- Column Header Templates -->
-      <div *dxTemplate="let cell of 'symbolHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.symbol' | transloco }}</b></div>
-      <div *dxTemplate="let cell of 'descHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.description' | transloco }}</b></div>
-      <div *dxTemplate="let cell of 'itemTypeHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.itemType' | transloco }}</b></div>
-      <div *dxTemplate="let cell of 'laborHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.labor' | transloco }}</b></div>
-      <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.price' | transloco }}</b></div>
-      <div *dxTemplate="let cell of 'quantityIsHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ 'scheduleitems.quantityIs' | transloco }}</b></div>
+      <div *dxTemplate="let cell of 'symbolHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ t('symbol') }}</b></div>
+      <div *dxTemplate="let cell of 'descHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ t('description') }}</b></div>
+      <div *dxTemplate="let cell of 'itemTypeHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ t('itemType') }}</b></div>
+      <div *dxTemplate="let cell of 'laborHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ t('labor') }}</b></div>
+      <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ t('price') }}</b></div>
+      <div *dxTemplate="let cell of 'quantityIsHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ t('quantityIs') }}</b></div>
 
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
@@ -82,7 +85,7 @@
       </div>
 
       <div *dxTemplate="let cell of 'quantityTypeTemplate'" [attr.data-test-field]="cell.column.dataField">
-        {{'scheduleitems.' + cell.data.quantityType | transloco}}
+        {{t(cell.data.quantityType)}}
       </div>
     </dx-data-grid>
   </div>
