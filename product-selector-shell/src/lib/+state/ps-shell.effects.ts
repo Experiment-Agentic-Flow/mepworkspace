@@ -52,11 +52,7 @@ export class PSEffects {
    */
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        actions.loadCategoriesSuccess,
-        actions.changeCategory,
-        actions.changeDiameter
-      ),
+      ofType(actions.loadCategoriesSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
@@ -86,11 +82,7 @@ export class PSEffects {
    */
   loadDiameters$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        actions.loadCategoriesSuccess,
-        actions.changeCategory,
-        actions.changeManufacturers
-      ),
+      ofType(actions.loadCategoriesSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
@@ -137,6 +129,61 @@ export class PSEffects {
         if (!(error instanceof HttpErrorResponse)) {
           error = { message: error.message, stack: error.stack };
         }
+        return of(actions.displayError({ newError: error }));
+      })
+    )
+  );
+
+  /**
+   * Disable manufacturers$ of pseffects
+   */
+  disableManufacturers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeCategory),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.filtersService
+          .disableManufacturers(store.manufacturers, store.selectedCategory)
+          .pipe(
+            map(manufacturersQueryResult =>
+              actions.disableManufacturersSuccess({
+                manufacturers: manufacturersQueryResult
+              })
+            )
+          )
+      ),
+      catchError(error => {
+        error = { message: error.message, stack: error.stack };
+        return of(actions.displayError({ newError: error }));
+      })
+    )
+  );
+
+  /**
+   * Disable diameters$ of pseffects
+   */
+  disableDiameters$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeManufacturers, actions.changeCategory),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.filtersService
+          .disableDiameters(
+            store.diameters,
+            store.selectedCategory,
+            store.selectedManufacturers
+          )
+          .pipe(
+            map(diametersQueryResult =>
+              actions.disableDiametersSuccess({
+                diameters: diametersQueryResult
+              })
+            )
+          )
+      ),
+      catchError(error => {
+        error = { message: error.message, stack: error.stack };
+
         return of(actions.displayError({ newError: error }));
       })
     )

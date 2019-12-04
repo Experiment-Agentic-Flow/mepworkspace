@@ -6,7 +6,11 @@ import { Injectable } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
-import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  FilterItem,
+  Manufacturer,
+  Value
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import {
   pumpsCategories,
   pumpCategory,
@@ -18,15 +22,45 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) { }
+  constructor(private readonly translateService: TranslateService) {}
 
   loadCategories(): Observable<Array<string>> {
     const categories =
-      UserConfig.category === pumpCategory
-        ? pumpsCategories
-        : valvesCategories;
+      UserConfig.category === pumpCategory ? pumpsCategories : valvesCategories;
 
     return of(categories);
+  }
+
+  disableManufacturers(
+    manufacturers: Manufacturer[],
+    selectedCategory: string
+  ) {
+    manufacturers.forEach(manufacturer => {
+      manufacturer.disabled =
+        !!selectedCategory &&
+        !manufacturer.categories.some(category =>
+          category.includes(selectedCategory)
+        );
+    });
+    return of(manufacturers);
+  }
+
+  disableDiameters(
+    diameters: Set<Value>,
+    selectedCategory: string,
+    selectedManufacturers: string[]
+  ) {
+    diameters.forEach(diameter => {
+      if (!!selectedManufacturers) {
+        diameter.disabled = !selectedManufacturers.every(selManufacturer =>
+          diameter.manufacturers.has(selManufacturer)
+        );
+      }
+      if (!!selectedCategory && diameter.disabled === false) {
+        diameter.disabled = !diameter.categories.has(selectedCategory);
+      }
+    });
+    return of(diameters);
   }
 
   translateCategories(rawCategories: Array<string>): Array<FilterItem> {
@@ -47,8 +81,8 @@ export class FiltersService {
         return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
           ? 1
           : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-            ? -1
-            : 0;
+          ? -1
+          : 0;
       });
     });
 
