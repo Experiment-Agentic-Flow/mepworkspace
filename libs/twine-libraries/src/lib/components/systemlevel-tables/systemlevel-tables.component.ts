@@ -140,7 +140,7 @@ export class SystemlevelTablesComponent implements OnInit {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.loading = true;
 
-    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
+    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure'));
     item.action = () => {
       this.systemWbsesFacade.clearSelectedWbsTypes();
       this.router.navigate([`/libraries/wbs/create`]);
