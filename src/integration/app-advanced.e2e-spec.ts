@@ -3,7 +3,8 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser } from 'protractor';
+import { browser, by } from 'protractor';
+import { async } from 'q';
 
 describe('Product Selector Advanced - valve category', async () => {
   let page: AppPage;
@@ -22,6 +23,7 @@ describe('Product Selector Advanced - valve category', async () => {
   const noSelectTextForValve = 'Select a valve to preview';
   const sleepTime = 500;
   const ariaChecked = 'aria-checked';
+  const labelText = 'label-text';
 
   const valveProperties = [
     'Category',
@@ -188,7 +190,7 @@ describe('Product Selector Advanced - valve category', async () => {
     ).toBe(true);
   });
 
-  it('Test should check Manufacturers remove button for item works', async () => {
+  fit('Test should check Manufacturers remove button for item works', async () => {
     await page
       .getSelectBoxs()
       .get(1)
@@ -543,6 +545,101 @@ describe('Product Selector Advanced - valve category', async () => {
       }
     }
   });
+
+  it('Test the number of groups in the detail area', async () => {
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    expect(await page.getLabelGroupsFromDetailArea().count()).toBe(4);
+  });
+
+  it('Test if properties from first group in the detail area are correct', async () => {
+    const beginIndex = 0;
+    const endIndex = 4;
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    const properties = await page
+      .getLabelGroupsFromDetailArea()
+      .get(0)
+      .all(by.className('label-text'))
+      .getText();
+    const expectedProperties = valveProperties.slice(beginIndex, endIndex);
+    for (let i = 0; i < expectedProperties.length; i++) {
+      expect(properties[i]).toBe(expectedProperties[i]);
+    }
+  });
+
+  it('Test if properties from second group in the detail area are correct', async () => {
+    const beginIndex = 4;
+    const endIndex = 8;
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    const properties = await page
+      .getLabelGroupsFromDetailArea()
+      .get(1)
+      .all(by.className(labelText))
+      .getText();
+    const expectedProperties = valveProperties.slice(beginIndex, endIndex);
+    for (let i = 0; i < expectedProperties.length; i++) {
+      expect(properties[i]).toBe(expectedProperties[i]);
+    }
+  });
+
+  it('Test if properties from third group in the detail area are correct', async () => {
+    const beginIndex = 8;
+    const endIndex = 11;
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    const properties = await page
+      .getLabelGroupsFromDetailArea()
+      .get(2)
+      .all(by.className(labelText))
+      .getText();
+    const expectedProperties = valveProperties.slice(beginIndex, endIndex);
+    for (let i = 0; i < expectedProperties.length; i++) {
+      expect(properties[i]).toBe(expectedProperties[i]);
+    }
+  });
+
+  it('Test if properties from fourth group in the detail area are correct', async () => {
+    const beginIndex = 11;
+    const endIndex = 14;
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    const properties = await page
+      .getLabelGroupsFromDetailArea()
+      .get(3)
+      .all(by.className(labelText))
+      .getText();
+    const expectedProperties = valveProperties.slice(beginIndex, endIndex);
+    for (let i = 0; i < expectedProperties.length; i++) {
+      expect(properties[i]).toBe(expectedProperties[i]);
+    }
+  });
+
+  it('Test if scroll displays in the detail area when window is resized', async () => {
+    const width = 1087;
+    const height = 636;
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    browser.driver
+      .manage()
+      .window()
+      .setSize(width, height);
+    browser.driver.sleep(sleepTime);
+    expect(await page.getScrollFromDetailArea().isDisplayed()).toBe(true);
+  });
 });
 
 describe('Product Selector Advanced - pump category', async () => {
@@ -563,6 +660,7 @@ describe('Product Selector Advanced - pump category', async () => {
   const color = 'Color';
   const unknownLabelColor = 'rgb(191, 191, 198)';
   const detailAreaBorderCss = '1px solid rgb(226, 226, 231)';
+  const labelText = 'label-text';
 
   const pumpProperties = [
     'Category',
@@ -812,5 +910,85 @@ describe('Product Selector Advanced - pump category', async () => {
     expect(await page.getLabelsFromDetailArea().count()).toBe(
       numberOfPumpLabels
     );
+  });
+
+  it('Test the number of groups in the detail area', async () => {
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    expect(await page.getLabelGroupsFromDetailArea().count()).toBe(4);
+  });
+
+  it('Test if properties from first group in the detail area are correct', async () => {
+    const beginIndex = 0;
+    const endIndex = 4;
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    const properties = await page
+      .getLabelGroupsFromDetailArea()
+      .get(0)
+      .all(by.className(labelText))
+      .getText();
+    const expectedProperties = pumpProperties.slice(beginIndex, endIndex);
+    for (let i = 0; i < expectedProperties.length; i++) {
+      expect(properties[i]).toBe(expectedProperties[i]);
+    }
+  });
+
+  it('Test if properties from second group in the detail area are correct', async () => {
+    const beginIndex = 4;
+    const endIndex = 8;
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    const properties = await page
+      .getLabelGroupsFromDetailArea()
+      .get(1)
+      .all(by.className(labelText))
+      .getText();
+    const expectedProperties = pumpProperties.slice(beginIndex, endIndex);
+    for (let i = 0; i < expectedProperties.length; i++) {
+      expect(properties[i]).toBe(expectedProperties[i]);
+    }
+  });
+
+  it('Test if properties from third group in the detail area are correct', async () => {
+    const beginIndex = 8;
+    const endIndex = 11;
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    const properties = await page
+      .getLabelGroupsFromDetailArea()
+      .get(2)
+      .all(by.className(labelText))
+      .getText();
+    const expectedProperties = pumpProperties.slice(beginIndex, endIndex);
+    for (let i = 0; i < expectedProperties.length; i++) {
+      expect(properties[i]).toBe(expectedProperties[i]);
+    }
+  });
+
+  it('Test if properties from fourth group in the detail area are correct', async () => {
+    const beginIndex = 11;
+    const endIndex = 17;
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    const properties = await page
+      .getLabelGroupsFromDetailArea()
+      .get(3)
+      .all(by.className(labelText))
+      .getText();
+    const expectedProperties = pumpProperties.slice(beginIndex, endIndex);
+    for (let i = 0; i < expectedProperties.length; i++) {
+      expect(properties[i]).toBe(expectedProperties[i]);
+    }
   });
 });
