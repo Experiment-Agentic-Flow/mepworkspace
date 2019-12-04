@@ -172,7 +172,7 @@
       "totalCost": "Total Cost",
       "review": "Review",
       "useToAverageCrewRate": "Use this table to enter your average crew rate per man hour.",
-      "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. Then, enter their cost plus burden and fringe if applicable.  TruEst will calculate your average rate per man hour based on this crew mix.",
+      "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. TruEst will calculate your average rate per man hour based on this crew mix.",
       "rateTable": "Rate table",
       "averageCrewRate": "Average crew rate",
       "calculatedCrewRate": "Calculated crew rate",

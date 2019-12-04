@@ -216,75 +216,74 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
           this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
           this.costTypesFacade.restoreCostType(data);
           this.costType.isInEditState = false;
-        } else {
-          if (!this.validateChanges()) {
-            return;
-          }
-          const costTypeDto = this.costType.toDto();
-
-          costTypeDto.name = name;
-          CostTypeTemplates.copyTemplate(costTypeDto, this.costTypeTemplate);
-
-          // commented this out - template order in not the order that should be used when saving
-          /*
-          costTypeDto.order = this.costTypeTemplate.order;
-          */
-          // not sure why this was here
-          /*
-          costTypeDto.displayNameCode = this.costTypeTemplate.displayNameCode;
-          */
-
-          // commented this out - copyTemplate above is used to accomplish this
-          /*
-          const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
-          Object.keys(this.costTypeTemplate).forEach(key => {
-            if (!dontMatch.includes(key)) {
-              costTypeDto[key] = this.costTypeTemplate[key];
-            }
-          });
-          */
-
-          this.costTypesFacade.createCostType(costTypeDto);
-
-          // we need more than just the id that was created, server may have made other changes
-          /*
-          this.costTypesFacade.createdId$.subscribe(createdId => {
-            if (createdId && this.costType.id == null)
-              this.costType.id = createdId.toString();
-          });
-          */
-          this.costTypesFacade.getCreated$.subscribe(created => {
-            if (created && this.costType.id == null) {
-              Object.assign(this.costType, created);
-              this.onNewRow.emit(this.costType.id);
-            }
-          });
         }
       });
 
-    } else {
       if (!this.validateChanges()) {
         return;
       }
+      const costTypeDto = this.costType.toDto();
+      costTypeDto.name = name;
+      CostTypeTemplates.copyTemplate(costTypeDto, this.costTypeTemplate);
 
-      this.costTypeService.getExisitingCostTypeData(name, this.costType.id).subscribe(result => {
-        if (result) {
-          this.costTypesFacade.restoreCostType(result);
-          this.costTypesFacade.hardDeleteCostType(this.costType.id);
-          this.costTypesFacade.loadAllCostTypes();
-          this.costType.isInEditState = false;
-        } else {
-          const nameof = <T>(name: keyof T) => name;
-          this.applyChanges(this.name, nameof<CostTypeDto>('name'));
-        }
-      }, error => {
-        if (error) {
-          this.name.setInitialValue(this.costType.name);
-          this.showCostCategoryCantChangeModal();
-          return;
+
+      // commented this out - template order in not the order that should be used when saving
+      /*
+      costTypeDto.order = this.costTypeTemplate.order;
+      */
+      // not sure why this was here
+      /*
+      costTypeDto.displayNameCode = this.costTypeTemplate.displayNameCode;
+      */
+
+      // commented this out - copyTemplate above is used to accomplish this
+      /*
+      const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
+      Object.keys(this.costTypeTemplate).forEach(key => {
+        if (!dontMatch.includes(key)) {
+          costTypeDto[key] = this.costTypeTemplate[key];
         }
       });
-    }
+      */
+
+      this.costTypesFacade.createCostType(costTypeDto);
+
+      // we need more than just the id that was created, server may have made other changes
+      /*
+      this.costTypesFacade.createdId$.subscribe(createdId => {
+        if (createdId && this.costType.id == null)
+          this.costType.id = createdId.toString();
+      });
+      */
+      this.costTypesFacade.getCreated$.subscribe(created => {
+        if (created && this.costType.id == null) {
+          Object.assign(this.costType, created);
+          this.onNewRow.emit(this.costType.id);
+        }
+      });
+    
+    } else { 
+      if (!this.validateChanges()) {
+        return;
+      }
+    this.costTypeService.getExisitingCostTypeData(name, this.costType.id).subscribe(result => {
+      if (result) {
+        this.costTypesFacade.restoreCostType(result);
+        this.costTypesFacade.hardDeleteCostType(this.costType.id);
+        this.costTypesFacade.loadAllCostTypes();
+        this.costType.isInEditState = false;
+      } else {
+        const nameof = <T>(name: keyof T) => name;
+        this.applyChanges(this.name, nameof<CostTypeDto>('name'));
+      }
+    }, error => {
+      if (error) {
+        this.name.setInitialValue(this.costType.name);
+        this.showCostCategoryCantChangeModal();
+        return;
+      }
+    });
+  }
     //this.onUpdatedRow.emit(this.costtype)
   }
 
@@ -447,12 +446,12 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
         }
       }
 
-      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name.toLowerCase() === this.name.value.toLowerCase() && !r.isDeleted)
-      if (nameInUse) {
-        this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
-        this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostType }
-      }
-    }
+        const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name.toLowerCase() === this.name.value.toLowerCase() && !r.isDeleted)
+        if (nameInUse) {
+          this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
+          this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostType }
+        }
+      }    
     if (this.name.hasError) {
       this.costType.isInEditState = true;
       return false;
@@ -485,7 +484,6 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
       return null;
     }
   }
-
 
   @HostListener('document:keyup', ['$event.key'])
   onTabEsc(key: string) {
@@ -526,7 +524,7 @@ export class CosttypeRowComponent implements OnInit, OnDestroy {
       this.costTypeCantChangeModal.show();
     }
   }
-  
+
   private showCostCategoryCantChangeModal() {
     if (this.costCategoryCantChangeModal) {
       const data = new BaseModalData();
