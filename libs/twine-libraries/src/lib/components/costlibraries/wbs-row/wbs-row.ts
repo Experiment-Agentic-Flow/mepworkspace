@@ -19,8 +19,7 @@ import { LocalizationManager } from "../../../common/localization/LocalizationMa
 })
 export class WbsRowComponent {
 
-    // If you comment out library, remember to comment it out in .spec
-    @Input() library: LibraryDataVM;
+    //@Input() library: LibraryDataVM;
     @Input() wbsType: WbsTypeVM;
     @Input() item: ItemVM;
     @Output() collapseLists = new EventEmitter<any>();
