@@ -3,12 +3,11 @@
  */
 
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { LoadingScreenComponent } from './loading-screen/loading-screen.component';
+import { TreeViewListLoadingScreenComponent } from './trew-view-simple-list-loading-screen/trew-view-simple-list-loading-screen';
 
 @NgModule({
   imports: [],
-  declarations: [LoadingScreenComponent],
-  exports: [LoadingScreenComponent]
+  declarations: [TreeViewListLoadingScreenComponent],
+  exports: [TreeViewListLoadingScreenComponent]
 })
 export class SharedLoadingScreenModule {}
