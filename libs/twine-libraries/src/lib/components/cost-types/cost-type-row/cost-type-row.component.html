@@ -1,4 +1,5 @@
-<div [ngClass]="costType?.isNewCostType ? 'row-header-new' : 'row-header'">
+<div [ngClass]="costType?.isNewCostType ? 'row-header-new' : 'row-header'" (focusout)="costTypeRowFocusOut($event)"
+  tabindex="-1">
   <div class="row align-items-center w-100 ml-0"
     style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
     <div class="col-1" style="width: 56px; text-align: center; font-size:24px; padding-top: 10px;">
@@ -22,7 +23,8 @@
           [selectedValue]="costType.costTypeTemplate ? costType.costTypeTemplate.id : undefined"
           (onItem)="templateComboBoxChanged($event)" height="40px" width="100%" menuWidth="100%" menuHeight="187px"
           bind-placeholder="'Select a cost type...'" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#363545"
-          iconSize="24px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled" (focusout)="onCostTypeFocusOut($event)" isCssNoBorder="true">
+          iconSize="24px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled"
+          (focusout)="onCostTypeFocusOut($event)">
         </bs-combo-box>
       </div>
     </div>

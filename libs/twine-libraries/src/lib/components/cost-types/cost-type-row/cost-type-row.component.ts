@@ -122,7 +122,9 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     if (this.costType.isNewCostType) {
       this.costTypeService.getExisitingCostTypeData(this.costType.name).pipe(takeUntil(this.unsubscribe)).subscribe(data => {
         if (data) {
-          this.costType.costType.loadFromDto(data);
+          this.costType.costType.loadFromDto(data); 
+          this.costType.applyVMChanges(true);
+          this.allCostTypes.findAndRemove(ct => ct.costType.id === data.id);
           this.costTypesFacade.restoreCostType(data.id);
         }
         else {
@@ -363,9 +365,18 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     return this.allCostTypes.any(ct => ct.costType.id !== this.costType.costType.id && (ct.isNewCostType || ct.costTypeHasError || ct.pendingDelete || ct.pendingRestore));
   }
 
-  onCostTypeFocusOut(event){
-    if(!this.costType.costTypeTemplate){
+  onCostTypeFocusOut(event) {
+    if (!this.costType.costTypeTemplate) {
       this.comboBoxCostType.isError = true;
+    }
+  }
+
+  costTypeRowFocusOut(event: FocusEvent) {
+    let element = (event.relatedTarget as HTMLElement);
+
+    if (!element || !this.costType.divCostTypeRow.contains(element) || element !== this.costType.nameInput.input.nativeElement && !document.getElementById('costtype-' + this.costType.costType.id).contains(element)) {
+      this.costType.nameLogic.validateBlur();
+      this.onCostTypeFocusOut(undefined);
     }
   }
 }
