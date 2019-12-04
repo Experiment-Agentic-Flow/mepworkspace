@@ -99,7 +99,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.costTypesFacade.clearCostType();
+    this.costtypefacade.clearCostType();
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }
