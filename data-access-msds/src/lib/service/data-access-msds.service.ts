@@ -10,6 +10,7 @@ import { map, reduce, concatMap, startWith, catchError } from 'rxjs/operators';
 import { Manufacturer } from '../models/manufacturer';
 import { ProductLine } from '../models/productline';
 import { EType } from '../enums/eType';
+import { Value } from '../set-extend/value.entity';
 
 @Injectable({
   providedIn: 'root'
@@ -37,6 +38,10 @@ export class DataAccessMsdsService {
   private readonly idAttr = 'id';
   private readonly nameAttr = 'name';
   private readonly manufacturerAttr = 'manufacturer';
+  private readonly d1Description =
+    'attributeSets.catalogArticle.data.Diameter1Description';
+  private readonly D1 = 'attributeSets.catalogArticle.data.Diameter1';
+  private readonly category = 'item.data.category';
 
   private currentPage = 1;
 
@@ -58,13 +63,13 @@ export class DataAccessMsdsService {
   private readonly manufacturerUrl = (
     baseUrl: string
   ) => `${baseUrl}ManufacturerCollections/list?CurrentPage=
-                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`
+                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Product line url of msds service
    */
   private readonly productLineUrl = (baseUrl: string) =>
-    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`
+    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Sheet url of msds service
@@ -75,7 +80,7 @@ export class DataAccessMsdsService {
     categories: string[]
   ) => {
     let newUrl = `${baseUrl}SheetCollections/list?CurrentPage=${this.firstPage}
-                  &&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer`;
+                  &&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer,MEPInformation.data.category`;
 
     let filterUrl = this.stringEmpty;
     if (categories && categories.length > 0) {
@@ -115,7 +120,7 @@ export class DataAccessMsdsService {
       this.getBatchData(this.productLineUrl(this.baseUrl))
     ]).pipe(
       map(resultColection => ({
-        sheets: resultColection[0].map(item => item[this.manufacturerItemData]),
+        sheets: resultColection[0],
         manufacturers: this.mapManufacturers(resultColection[1]),
         productLines: this.mapProductLines(resultColection[2])
       })),
@@ -123,14 +128,24 @@ export class DataAccessMsdsService {
         // filter the manufacturers by discipline and fitting (using the sheets)
         const manufacturers = resultColection.manufacturers.filter(
           (manufacturer: { id: string }) =>
-            resultColection.sheets.includes(manufacturer.id)
+            resultColection.sheets
+              .map(item => item[this.manufacturerItemData])
+              .includes(manufacturer.id)
         );
 
         // add the coresponding productlines to the manufacturers
         manufacturers.forEach(manufacturer => {
+          manufacturer.categories = new Array<string>();
           manufacturer.productLineList = resultColection.productLines.filter(
             m => m.manufacturerId === manufacturer.id
           );
+          resultColection.sheets.forEach(sheet => {
+            if (manufacturer.id === sheet[this.manufacturerItemData]) {
+              manufacturer.categories.push(
+                sheet['MEPInformation.data.category']
+              );
+            }
+          });
         });
 
         return manufacturers;
@@ -186,7 +201,9 @@ export class DataAccessMsdsService {
         const element: Manufacturer = {
           id: this.getJsonProperty(entry, this.idAttr),
           name: this.getJsonProperty(itemData, this.nameAttr),
-          productLineList: []
+          productLineList: [],
+          disabled: false,
+          categories: []
         };
         if (
           element.id !== this.noPropValue &&
@@ -292,7 +309,7 @@ export class DataAccessMsdsService {
       );
     }
     return `${this.baseUrl}ComponentCollections/list`;
-  }
+  };
 
   /**
    * Gets data from MS DS
@@ -326,7 +343,7 @@ export class DataAccessMsdsService {
   getDiameters(
     categories: string[],
     manufacturers: string[]
-  ): Observable<Array<any>> {
+  ): Observable<Set<Value>> {
     let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}
     &Fields=attributeSets.catalogArticle.data.Diameter1,attributeSets.catalogArticle.data.Diameter1Description,item.data.category,item.data.manufacturer,item.data.productLine&Filters=`;
 
@@ -355,7 +372,50 @@ export class DataAccessMsdsService {
 
     url += encodeURIComponent(filters);
 
-    return this.getBatchData(url);
+    const diameters = this.getBatchData(url).pipe(
+      map(queryResult => {
+        return this.mapDiameters(queryResult);
+      })
+    );
+
+    return diameters;
+  }
+
+  mapDiameters(queryResult: any): Set<Value> {
+    const list: Array<Value> = new Array<Value>();
+    const diameterSet: Set<Value> = new Set<Value>();
+    if (!queryResult || queryResult.length < 1) {
+      return diameterSet;
+    }
+
+    queryResult.forEach(entry => {
+      const element: Value = {
+        sortingValue: entry[this.D1],
+        value: entry[this.d1Description],
+        disabled: false,
+        categories: new Set([entry[this.category]]),
+        manufacturers: new Set([entry[this.manufacturerItemData]])
+      };
+      list.push(element);
+    });
+
+    list.forEach(diam => {
+      diameterSet.addValue(diam);
+    });
+
+    diameterSet.forEach(diameter => {
+      list.forEach(d => {
+        if (d.value === diameter.value) {
+          d.categories.forEach(category => {
+            diameter.categories.add(category);
+          });
+          d.manufacturers.forEach(manufacturer => {
+            diameter.manufacturers.add(manufacturer);
+          });
+        }
+      });
+    });
+    return diameterSet;
   }
 
   /**
