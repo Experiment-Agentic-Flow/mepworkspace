@@ -10,9 +10,8 @@ import { NxModule } from '@nrwl/angular';
 import { ScheduleitemsEffects } from './scheduleitems.effects';
 import { ScheduleitemsFacade } from './scheduleitems.facade';
 
-import { scheduleitemsQuery } from './scheduleitems.selectors';
-import { LoadScheduleitems, ScheduleitemsLoaded } from './scheduleitems.actions';
-import { ScheduleitemsState, Entity, initialState, reducer } from './scheduleitems.reducer';
+import { ScheduleitemsLoaded } from './scheduleitems.actions';
+import { ScheduleitemsState, initialState, reducer } from './scheduleitems.reducer';
 
 interface TestSchema {
   scheduleitems: ScheduleitemsState;
@@ -24,7 +23,7 @@ describe('ScheduleitemsFacade', () => {
   let createScheduleitems;
 
   beforeEach(() => {
-    createScheduleitems = (id: string, name = ''): Entity => ({
+    createScheduleitems = (id: string, name = '') => ({
       id,
       name: name || `name-${id}`
     });

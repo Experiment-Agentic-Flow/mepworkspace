@@ -1,8 +1,10 @@
 import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest, pipe } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/scheduleitem.model';
+import { ScheduleitemsFacade } from '../../+state/scheduleitems/scheduleitems.facade';
+import { map } from 'rxjs/operators';
 
 export class LocalizedQuantityType {
   id: string;
@@ -23,17 +25,22 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
   isValid = true;
 
   showBusy$ = new BehaviorSubject(false);
-  public dataSource$: BehaviorSubject<ScheduleItem[]>;
+  public dataSource$: Observable<ScheduleItem[]>;
   itemTypes: string[] = ['Equipment'];
   quantityTypes: LocalizedQuantityType[] = [];
 
   @ViewChild('scheduleItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
-  constructor(private translocoService: TranslocoService) {
+  constructor(private scheduleitemsFacade: ScheduleitemsFacade, private translocoService: TranslocoService) {
     this.translator = translocoService.translateObject('scheduleitems');
 
-    const emptySi: ScheduleItem[] = [];
-    this.dataSource$ = new BehaviorSubject(emptySi);
+    this.showBusy$ = new BehaviorSubject(true);
+    this.dataSource$ = combineLatest(this.scheduleitemsFacade.allScheduleitems$).pipe(map(([allItems]) => {
+        setTimeout(() => {
+        this.showBusy$.next(false);
+      });
+      return [...allItems];
+    }));
 
     this.quantityTypes = this.getQuantityTypes();
   }

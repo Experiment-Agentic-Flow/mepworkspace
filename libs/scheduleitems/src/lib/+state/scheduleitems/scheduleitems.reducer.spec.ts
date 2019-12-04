@@ -1,12 +1,12 @@
 import { ScheduleitemsLoaded } from './scheduleitems.actions';
-import { ScheduleitemsState, Entity, initialState, reducer } from './scheduleitems.reducer';
+import { ScheduleitemsState, initialState, reducer } from './scheduleitems.reducer';
 
 describe('Scheduleitems Reducer', () => {
   const getScheduleitemsId = it => it['id'];
   let createScheduleitems;
 
   beforeEach(() => {
-    createScheduleitems = (id: string, name = ''): Entity => ({
+    createScheduleitems = (id: string, name = '') => ({
       id,
       name: name || `name-${id}`
     });
@@ -17,10 +17,10 @@ describe('Scheduleitems Reducer', () => {
       const scheduleitemss = [createScheduleitems('PRODUCT-AAA'), createScheduleitems('PRODUCT-zzz')];
       const action = new ScheduleitemsLoaded(scheduleitemss);
       const result: ScheduleitemsState = reducer(initialState, action);
-      const selId: string = getScheduleitemsId(result.list[1]);
+      const selId: string = getScheduleitemsId(result.scheduleItems[1]);
 
       expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
+      expect(result.scheduleItems.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
   });

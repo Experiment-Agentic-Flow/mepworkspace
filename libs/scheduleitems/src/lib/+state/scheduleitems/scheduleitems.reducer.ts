@@ -1,22 +1,13 @@
 import { ScheduleitemsAction, ScheduleitemsActionTypes } from './scheduleitems.actions';
+import { ScheduleItem, newScheduleItem } from '../../models/scheduleitem.model';
 
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
-/**
- * Interface for the 'Scheduleitems' data used in
- *  - ScheduleitemsState, and the reducer function
- *
- *  Note: replace if already defined in another module
- */
-
-/* tslint:disable:no-empty-interface */
-export interface Entity {}
-
 export interface ScheduleitemsState {
-  list: Entity[]; // list of Scheduleitems; analogous to a sql normalized table
-  selectedId?: string | number; // which Scheduleitems record has been selected
-  loaded: boolean; // has the Scheduleitems list been loaded
-  error?: any; // last none error (if any)
+  scheduleItems: ScheduleItem[];
+  selectedId?: string;
+  loaded: boolean; // Has the Scheduleitems list been loaded?
+  error?: any; // Last none error (if any)
 }
 
 export interface ScheduleitemsPartialState {
@@ -24,7 +15,7 @@ export interface ScheduleitemsPartialState {
 }
 
 export const initialState: ScheduleitemsState = {
-  list: [],
+  scheduleItems: [newScheduleItem],
   loaded: false
 };
 
@@ -33,7 +24,7 @@ export function reducer(state: ScheduleitemsState = initialState, action: Schedu
     case ScheduleitemsActionTypes.ScheduleitemsLoaded: {
       state = {
         ...state,
-        list: action.payload,
+        scheduleItems: action.payload,
         loaded: true
       };
       break;

@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Entity } from './scheduleitems.reducer';
+import { ScheduleItem } from '../../models/scheduleitem.model';
 
 export enum ScheduleitemsActionTypes {
   LoadScheduleitems = '[Scheduleitems] Load Scheduleitems',
@@ -18,7 +18,7 @@ export class ScheduleitemsLoadError implements Action {
 
 export class ScheduleitemsLoaded implements Action {
   readonly type = ScheduleitemsActionTypes.ScheduleitemsLoaded;
-  constructor(public payload: Entity[]) {}
+  constructor(public payload: ScheduleItem[]) {}
 }
 
 export type ScheduleitemsAction = LoadScheduleitems | ScheduleitemsLoaded | ScheduleitemsLoadError;

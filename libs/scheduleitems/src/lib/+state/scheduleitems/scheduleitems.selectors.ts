@@ -17,13 +17,15 @@ const getAllScheduleitems = createSelector(
   getScheduleitemsState,
   getLoaded,
   (state: ScheduleitemsState, isLoaded) => {
-    return isLoaded ? state.list : [];
+    return isLoaded ? state.scheduleItems : [];
   }
 );
+
 const getSelectedId = createSelector(
   getScheduleitemsState,
   (state: ScheduleitemsState) => state.selectedId
 );
+
 const getSelectedScheduleitems = createSelector(
   getAllScheduleitems,
   getSelectedId,
