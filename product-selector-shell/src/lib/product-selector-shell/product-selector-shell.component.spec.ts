@@ -23,8 +23,13 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { PropertyPipe } from '../product-details/product-property.pipe';
 import { provideMockStore } from '@ngrx/store/testing';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { ErrorHandler } from '@angular/core';
 
 const initialState = {
+  Error: {
+    error: null
+  },
   Filters: {
     categories: [],
     manufacturers: [],
@@ -32,15 +37,11 @@ const initialState = {
 
     selectedCategory: null,
     selectedManufacturers: null,
-    selectedDiameter: null,
-
-    error: null
+    selectedDiameter: null
   },
   Products: {
     products: [],
-    selectedProduct: null,
-
-    error: null
+    selectedProduct: null
   },
   TrimbleId: {
     trimbleId: ''
@@ -75,6 +76,8 @@ describe('ProductSelectorShellComponent', () => {
         SharedUtilsPipesMarkTextModule
       ],
       providers: [
+        ErrorHandlerService,
+        { provide: ErrorHandler, useClass: ErrorHandlerService },
         {
           provide: 'msdsApiUrl',
           useValue: ''

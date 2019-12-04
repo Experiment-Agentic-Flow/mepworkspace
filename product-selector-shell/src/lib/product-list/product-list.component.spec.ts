@@ -18,6 +18,9 @@ import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { PropertyPipe } from '../product-details/product-property.pipe';
+import * as actions from '../+state/ps-shell.actions';
+import { cold, hot } from 'jasmine-marbles';
+import { HttpErrorResponse } from '@angular/common/http';
 
 const initialState = {
   Filters: {
@@ -27,14 +30,13 @@ const initialState = {
 
     selectedCategory: null,
     selectedManufacturers: null,
-    selectedDiameter: null,
-
-    error: null
+    selectedDiameter: null
   },
   Products: {
     products: [],
-    selectedProduct: null,
-
+    selectedProduct: null
+  },
+  Error: {
     error: null
   }
 };
@@ -137,7 +139,7 @@ describe('ProductListComponent', () => {
         ['Belimo, Danfoss'],
         20,
         '',
-        false
+        [{ productLineList: [] }]
       );
       component.customStore.load();
 
@@ -150,7 +152,7 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: component.selectedRowItem
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
 
     component.selectItem(event);
 
@@ -166,9 +168,9 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: { classList: list }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
-    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => { });
-    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
 
     component.selectItem(event);
 
@@ -185,7 +187,7 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
 
     component.selectItem(event);
 
@@ -194,4 +196,33 @@ describe('ProductListComponent', () => {
       event.rowElement.classList
     );
   });
+
+  // Unable to test results
+  // using
+  //   .cases(
+  //     [new HttpErrorResponse({ error: 'Error', status: 500 })],
+  //     [{ message: 'message', stack: 'stack' }]
+  //   )
+  //   .it('setCustomeStore - throw error', error => {
+  //     const dataService = (component as any).dataService;
+  //     spyOn(dataService, 'getProductListWithPagination').and.returnValue(
+  //       cold('#', {}, error)
+  //     );
+  //     spyOn((component as any).productsStore, 'dispatch').and.callFake(
+  //       () => {}
+  //     );
+
+  //     (component as any).setCustomStore(
+  //       dataService,
+  //       ['VALVE'],
+  //       ['Belimo, Danfoss'],
+  //       20,
+  //       '',
+  //       [{ productLineList: [] }]
+  //     );
+
+  //     component.customStore.load();
+
+  //     // was trying to expect that displayError action is dispatched; dispatch method is called before expect
+  //   });
 });
