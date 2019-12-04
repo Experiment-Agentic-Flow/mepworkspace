@@ -41,7 +41,7 @@
           </div>
           <div class="col-md-6">
             <span class="float-right sidebar-controls">
-              <a target="_blank" routerLink="detached-ticksheet" routerLinkActive="active">
+              <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
                 Fullscreen <i class="fas fa-external-link-alt" title="Open in new window"></i>
               </a></span>
           </div>
@@ -131,7 +131,7 @@
     </div>
   </div>
   <div class="pricing-button">
-    <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
+    <mep-ticksheet-totals [currencyCode$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
     <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> Next: Summary
     </button>
   </div>

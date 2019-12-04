@@ -1,8 +1,11 @@
 <div class="crumb-bar useEllipses">
-    <div *ngFor="let item of items; let i = index;" class="crumb-title"
-         [style.font-weight]="(items.length > 1 && i === items.length - 1)? 500 : 300">
-      <a *ngIf="i !== items.length - 1" style="cursor: pointer" (click)="navigateTo(item)" (keyup)="onTabKey($event,item)" tabindex="0" id="bcrumb{{i}}">{{((i==0 && item0TextOverride) ? item0TextOverride : item[0]) | uppercase}}</a>
-      <span *ngIf="i !== items.length - 1">&nbsp;>&nbsp;</span>
-      <div *ngIf="i === items.length - 1" id="bcrumb{{i}}">{{((i==0 && item0TextOverride) ? item0TextOverride : item[0]) | uppercase}}</div>
-    </div>
+  <div *ngFor="let item of items; let i = index;" class="crumb-title pl-1"
+    [style.font-weight]="(items.length > 1 && i === items.length - 1)? 500 : 300">
+    <a *ngIf="i !== items.length - 1" style="cursor: pointer;" (click)="navigateTo(item)"
+      (keyup)="onTabKey($event,item)" tabindex="0"
+      id="bcrumb{{i}}">{{((i==0 && item0TextOverride) ? item0TextOverride : item[0]) | uppercase}}</a>
+    <span *ngIf="i !== items.length - 1">&nbsp;>&nbsp;</span>
+    <div *ngIf="i === items.length - 1" id="bcrumb{{i}}">
+      {{((i==0 && item0TextOverride) ? item0TextOverride : item[0]) | uppercase}}</div>
+  </div>
 </div>

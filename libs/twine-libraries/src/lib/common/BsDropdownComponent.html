@@ -4,7 +4,7 @@
     <!-- Button size is independent from its class -->
     <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown"
         [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height" data-placement="top"
-        [title]="toolTipTextForButton">
+        [title]="toolTipTextForButton" (focus)="onFocus($event)">
         <div class="centerVertical">
             <span *ngIf="charIcon" class="char-icon mr-2" id="{{id}}CharIcon">{{charIcon}}</span>
             <span *ngIf="text" class="flex-grow-1" style="margin-right: 8px" id="{{id}}Text">{{text}}</span>
@@ -24,12 +24,12 @@
                 <a [id]="'bsdropdown-route-item-' +item.text" *ngIf="item.url" class="dropdown-item useEllipses"
                     [ngClass]="item.disabled? 'disabled' : ''" [ngClass]="allignItems ? '': 'dropdown-item-padding'"
                     [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [routerLink]="item.url"
-                    [title]="item.text" (keyup)="onKeyUp($event, item)">{{item.text}}</a>
+                    [title]="item.text" (keyup)="onKeyUp($event, item)" (keypress)="onKeyPress($event)">{{item.text}}</a>
 
                 <a [id]="'bsdropdown-noroute-item-' +item.text" *ngIf="!item.url" class="dropdown-item useEllipses"
                     [ngClass]="item.disabled? 'disabled' : ''" [ngClass]="allignItems ? '': 'dropdown-item-padding'"
                     [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" href="javascript:void(0)"
-                    [title]="item.text" (click)="itemClicked(item)" (keyup)="onKeyUp($event, item)">{{item.text}}</a>
+                    [title]="item.text" (click)="itemClicked(item)" (keyup)="onKeyUp($event, item)" (keypress)="onKeyPress($event)">{{item.text}}</a>
             </ng-container>
 
             <!-- Custom implementation -->

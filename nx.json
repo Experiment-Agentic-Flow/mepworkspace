@@ -97,6 +97,18 @@
     },
     "meplicense": {
       "tags": []
+    },
+    "mepfeature": {
+      "tags": []
+    },
+    "ipaddress": {
+      "tags": []
+    },
+    "gainsight": {
+      "tags": []
+    },
+    "scheduleitems": {
+      "tags": []
     }
   }
 }

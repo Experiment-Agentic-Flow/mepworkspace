@@ -8,7 +8,10 @@ import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { PlusMinusTextInputComponent } from 'libs/twine-libraries/src/lib/common/PlusMinusTextInputComponent';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { WbsCreationComponentConsts } from '../../costlibraries/wbs-create/wbs-create.component';
-
+import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
+import { BaseModalData } from '../../../common/modals/bs-base-modal';
+import { LocalizationManager } from '../../../common/localization/LocalizationManager';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
 @Component({
   selector: 'hcworkspace-wbssettings',
@@ -18,6 +21,8 @@ import { WbsCreationComponentConsts } from '../../costlibraries/wbs-create/wbs-c
 export class WbsSettingsComponent implements OnInit {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @ViewChild('wbsTypeNameInput', { static: false }) wbsTypeNameInput: TextInputComponent;
+  @ViewChild('wbsTypeCantChangeOnlineModal', { static: true }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
+
   wbsType: WbsTypeVM;
   wbsHierarchies: WbsTypeVM[] = [];
   @Input('wbsSettingsData') set setWbsSettingsData(value: WbsSettingsVM) {
@@ -53,11 +58,12 @@ export class WbsSettingsComponent implements OnInit {
   lastModifiedBy: string;
 
   public consts = WbsCreationComponentConsts;
- 
+
   constructor(
     public readonly dateTimeFormats: DateTimeFormats,
     public systemWbsesFacade: SystemwbsesFacade,
-    public wbsItemsFacade: WbsItemsFacade
+    public wbsItemsFacade: WbsItemsFacade,
+    private costLibraryService: CostLibraryService
   ) {}
 
   ngOnInit() {
@@ -177,15 +183,46 @@ export class WbsSettingsComponent implements OnInit {
     this.saveSettings();
   }
 
-  toggleOnline(event) {
-    this.wbsType.isOnline = event;
-    this.saveSettings();
+  toggleOnline($event) {
+    this.wbsType.isOnline = $event;
+    if (!this.wbsType.isOnline) {
+      this.costLibraryService.checkWbsTypeIsInUseAndOnline(this.wbsType.id).subscribe(result => {
+        if (result) {
+          setTimeout(() => {
+            this.wbsType.isOnline = !$event;
+          }, 0);
+
+          this.showCantChangeOnlineModal();
+        } else {
+          //this.wbsType.isOnline = $event;
+          this.saveSettings();
+        }
+      });
+    }
+    else{
+      this.saveSettings();
+    }
   }
 
   onKeyUpOnline(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter) {
-      this.wbsType.isOnline = !this.wbsType.isOnline;
-      this.saveSettings();
+      this.toggleOnline(!this.wbsType.isOnline);
+    }
+  }
+
+  private showCantChangeOnlineModal() {
+    if (this.wbsTypeCantChangeOnlineModal) {
+      const data = new BaseModalData();
+      data.modalClass = 'modal-lg';
+      data.width = '560px';
+
+      data.title = LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Title');
+      data.paragraphs = [LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Paragraph')];
+
+      data.okText = LocalizationManager.getElementText('Generic_OK');
+
+      this.wbsTypeCantChangeOnlineModal.init(data);
+      this.wbsTypeCantChangeOnlineModal.show();
     }
   }
 

@@ -7,7 +7,7 @@ import { TwinePersistConfigService } from '../../config/services/twine-persist-c
 describe(WbsTypeService.name, () => {
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientModule],
-    providers: [{ provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
+    providers: [{ provide: TwinePersistConfigService, useValue: {wbsURI:"http://localhost:60888/workbreakdowns"}}]
   }));
 
   it('should be created', () => {

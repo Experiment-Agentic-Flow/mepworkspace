@@ -1,20 +1,18 @@
 import { TestBed, async } from '@angular/core/testing';
 import { of, Observable } from 'rxjs';
-
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
-
 import { LicenseEffects } from './license.effects';
 import { LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
+import { RestFeatureService } from '@hcworkspace/mepfeature';
 
 const loggerConfig: LoggerConfig = <any>{};
 
@@ -30,9 +28,14 @@ describe('LicenseEffects', () => {
     const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getLicense']);
     mockRestLicenseService.getLicense.and.returnValue(of({ licenseId: '', userId: '', email: '', customerId: '', sku: '' }));
 
-    const mockRestConfigService = jasmine.createSpyObj('RestConfigureService', ['saveConfigureMaterialsandItemsSeed']);
-    mockRestConfigService.saveConfigureMaterialsandItemsSeed.and.returnValue(of({}));
-
+    const mockRestFeatureService = jasmine.createSpyObj('RestFeatureService', ['requestFeatureFlags']);
+    mockRestFeatureService.requestFeatureFlags.and.returnValue(of({ priceSummary: true,
+      indirectLabor: true,
+      breakdownFactor: true,
+      truEst_UKLicense: true,
+      truEst_Drawings_PhysicalDrawingList: true,
+      truEst_MCAA_Labor: true,
+      truEst_Schedule_Items: true }));
 
     TestBed.configureTestingModule({
       imports: [
@@ -48,6 +51,7 @@ describe('LicenseEffects', () => {
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
         { provide: RestLicenseService, useValue: mockRestLicenseService },
+        { provide: RestFeatureService, useValue: mockRestFeatureService },
         provideMockActions(() => actions)
       ]
     });

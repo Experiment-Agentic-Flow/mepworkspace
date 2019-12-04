@@ -3,9 +3,8 @@ import { TextInputLogic } from "./textinput/TextInputLogic";
 import { DataType } from 'wijmo/wijmo';
 import { TextInputRules, TextInputRulesCharacterTest } from "../utils/textinputrules/textinputrules"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-//TODO: add autocomplete stuff back
-//import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
-
+import { SearchProvider, UnitSearchProvider, SuggestionSelection } from "./autoComplete/SearchProviders"
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 //TODO: restore this at some point
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 
@@ -23,7 +22,7 @@ export class DataEntryLogic {
     textInputLogic: TextInputLogic;
     textInputEscapeKeyReverts: boolean;
     textInputRestoreFocusOnError: boolean;
-    //autoCompleteProvider: SearchProvider;
+    autoCompleteProvider: SearchProvider;
     comboBoxSource: { id: string }[];
     comboBoxSelectedId: string = undefined;
     checkBoxComboBoxSelectedIds: string[] = [];
@@ -72,10 +71,6 @@ export class DataEntryLogic {
         this.alwaysShowLabel = true;
         this.noBorder = false;
         this.showPlaceHolders = true;
-
-        //if (dataEntryMode === DataEntryMode.AutoComplete) {
-        //    this.autoCompleteProvider = new SearchProvider();
-        //}
 
         if (dataEntryMode === DataEntryMode.ComboBox) {
             this.comboBoxSource = [];
@@ -204,25 +199,39 @@ export class DataEntryLogic {
         return errorCode === "";
     }
 
+    setupUints(units: UnitDto[]) {
+        const provider = new UnitSearchProvider();
+        this.autoCompleteProvider = provider;
 
-    /* TODO: restore autocomplete
-    onSuggestionSelected(selected: SuggestionSelection) {
-        let entry = (selected.suggestion as NameSearchType<{ id: number, name: string }>).getValue();
-        this.textInputLogic.value = Object.throwIfUndefined(entry.name);
-        this.dataChanged(this.id, this.dataEntryInfo.fieldName, entry.name);
+        if (units) {
+            provider.setItems(units);
+            provider.reloadSuggestions();
+        }
     }
 
-    onSuggestionEntered(id: string) {
-        if (this.textInputLogic.hasValue) {
-            if (this.dataEntryInfo.dataType == DataType.Number) {
-                this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.floatingPointValue);
+    onSuggestionSelected(selected: SuggestionSelection) {
+        const value = this.autoCompleteProvider.getSelectedValue(selected);
+        this.textInputLogic.value = value;
+        this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, value);
+    }
+
+    onSuggestionEntered(acId: string) {
+        if (this.dataEntryInfo.dataType == DataType.Number) {
+            if (this.textInputLogic.hasValue) {
+                //this.dataChanged(acId, this.dataEntryInfo.fieldName, this.textInputLogic.floatingPointValue);
             }
-            else {
-                this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.value);
+        }
+        else {
+            if (this.textInputLogic.hasValue) {
+                const value = this.autoCompleteProvider.getEnteredValue(this.textInputLogic.value);
+                if (value) {
+                    this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, value);
+                }
+            } else {
+                this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, '');
             }
         }
     }
-    */
 
     onComboChanged(selected: { id: string, name: string }) {
         this.comboBoxSelectedId = selected.id;
@@ -343,6 +352,3 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
         this.textInputRules = textInputRules;
     }
 }
-
-
-

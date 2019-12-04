@@ -1,11 +1,11 @@
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { async, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 
 import { ParentnavComponent } from './parentnav.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
-import { Routes, Router, UrlTree, NavigationEnd } from '@angular/router';
+import { Routes, Router } from '@angular/router';
 import { Component } from '@angular/core';
-import { Observable, of, BehaviorSubject } from 'rxjs';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -23,8 +23,9 @@ describe('ParentnavComponent', () => {
     ];
 
     TestBed.configureTestingModule({
-      imports:[ 
-        RouterTestingModule.withRoutes(routes) 
+      imports:[
+        RouterTestingModule.withRoutes(routes) ,
+        TranslocoTestingModule
       ],
       declarations: [ ParentnavComponent, FakeComponent ],
       providers: [

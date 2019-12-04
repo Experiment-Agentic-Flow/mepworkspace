@@ -5,7 +5,7 @@
       <text-input #wbsTypeNameInput [id]="'name-'" [textInput]="name" bind-placeHolder="'Enter a name...'"
         i18n-bind-placeHolder="Placeholder for Header Name@@WbsSettingsComponent_WbsNamePlaceholder"
         [isCssMedium]="true" [maxLength]="consts.maxLengths.wbsHierarchyName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
-        [escapeKeyReverts]="true" (editingComplete)="changeName()" [restoreFocusOnError]="false">
+        [escapeKeyReverts]="true" (editingComplete)="changeName()" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
       </text-input>
     </h1>
   </div>
@@ -89,3 +89,4 @@
     </div>
   </div>
 </div>
+<bs-simple-modal #wbsTypeCantChangeOnlineModal [id]="'wbsTypeCantChangeOnlineModal' + wbsType?.id"></bs-simple-modal>

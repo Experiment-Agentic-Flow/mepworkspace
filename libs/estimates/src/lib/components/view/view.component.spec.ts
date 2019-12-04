@@ -14,6 +14,7 @@ import { MockComponent } from 'ng-mocks';
 import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -63,6 +64,18 @@ describe('ViewComponent', () => {
       saveEstimates() { },
     };
 
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() { return <any>{} },
+      translate(){},
+      getActiveLang() {return ""},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false
+      },
+      langChanges$: of()
+    }
+
 
     TestBed.configureTestingModule({
       imports: [
@@ -70,14 +83,16 @@ describe('ViewComponent', () => {
         HttpClientTestingModule,
         RouterTestingModule,
         DevextremeTestDoublesModule,
-        UiCommonModule
+        UiCommonModule,
+        TranslocoTestingModule
       ],
       declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub}
       ]
     }).compileComponents();
   }));
@@ -280,8 +295,13 @@ describe('ViewComponent', () => {
     const estimateModel = <any>{ id: "estimate.id", name: "estimate.name"};
 
     const confirmSpy = spyOn(dialog, "custom").and.callThrough();
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translateSpy = spyOn(translocoService, "translate");
+    
     component.deleteEstimate(estimateModel);
+
     expect(confirmSpy).toHaveBeenCalled();
+    expect(translateSpy).toHaveBeenCalled();
   });
 
 });
