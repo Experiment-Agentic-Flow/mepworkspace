@@ -105,27 +105,4 @@ xdescribe('CostTypeTableComponent', () => {
       expect(subject.costTypes$).toBeTruthy();
     });
   });
-
-  it('should call deleteCostType with the object in the facade that a cost type should be deleted', () => {
-    const costtype = new CostType();
-    costtype.name = 'ABCD';
-    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
-
-    spyOn(costTypesFacadeStub, 'deleteCostType').and.callFake((costType: CostType) => expect(costType === costtype));
-    component.deleteCostType(costtype);
-  });
-
-  it('duplicate cost types', () => {
-    const costtype = new CostType();
-    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
-
-    spyOn(costTypesFacadeStub, 'duplicateCostType').and.callFake((costType: CostType) => expect(costType === costtype));
-    component.duplicateCostType(costtype);
-
-    const testFixture = TestBed.createComponent(CostTypeTableComponent);
-    const subject = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    expect(costtype.pendingDuplicate).toBeFalsy();
-  });
 });
