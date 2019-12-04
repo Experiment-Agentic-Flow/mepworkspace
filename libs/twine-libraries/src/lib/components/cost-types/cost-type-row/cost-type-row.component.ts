@@ -1,5 +1,4 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy, HostListener } from '@angular/core';
-import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
+import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { CostTypeDto } from '../../../../../../../apps/twineui/src/app/dto/costtype';
 import { CostTypeVM as CostType } from '../../../../../../../apps/twineui/src/app/viewModel/costtype';
@@ -8,8 +7,6 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostTypeTemplates, CostTypeTemplate } from "./cost-type-templates";
-import { ComboBoxComponent } from '../../../common/combobox/ComboBoxComponent';
-import { Key } from "wijmo/wijmo"
 import { BsComboBoxComponent } from '../../../common/BsComboBoxComponent';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 import { BaseModalData } from '../../../common/modals/bs-base-modal';
@@ -18,6 +15,7 @@ import { TextInputComponent } from '../../../common/textinput/TextInputComponent
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EditingCostTypeRow } from './editing-cost-type-row';
+import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 
 @Component({
   selector: 'hcworkspace-cost-type-row',
@@ -67,7 +65,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   public costTypeNameMaxLength = CostTypeDto.constraints.name.maxLength;
   public costTypeNameMinLength = CostTypeDto.constraints.name.minLength;
 
-  constructor(private costTypesFacade: CosttypesFacade, private costTypeService: CosttypeService) {
+  constructor(private costTypesFacade: CosttypesFacade, private costTypeService: CosttypeService, private readonly _snackbarService: SnackbarService) {
     this.costTypesTemplates = CostTypeTemplates.getTemplates();
   }
 
@@ -78,17 +76,14 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     this.costTypesFacade.updateError$.subscribe(error => {
       if (error != null && this.costType != null && error.costType != null && error.costType.id === this.costType.costType.id) {
         let statusCode: string;
-        let errorMessage: string;
 
         let e: string[] = error.error.split('-');
 
         if (e.length > 1) {
           statusCode = e[0];
-          errorMessage = e[1];
         }
         else {
           statusCode = '';
-          errorMessage = e[0];
         }
 
         if (statusCode === '424') {
@@ -119,12 +114,15 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       return;
 
     if (this.costType.isNewCostType) {
+      this.costType.isCreateSave = true;
       this.costTypeService.getExisitingCostTypeData(this.costType.name).pipe(takeUntil(this.unsubscribe)).subscribe(data => {
         if (data) {
           this.costType.costType.loadFromDto(data);
+          this.costType.isCreateSave = false;
           this.costType.applyVMChanges(true);
           this.allCostTypes.findAndRemove(ct => ct.costType.id === data.id);
           this.costTypesFacade.restoreCostType(data.id);
+          this.costType.pendingRestore = true;
         }
         else {
           const costTypeDto = this.costType.toCostTypeVM().toDto();
@@ -353,6 +351,10 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   }
 
   get isDisabled(): boolean {
+    if (this.costType.pendingDelete || this._snackbarService.entry != undefined) {
+      return true;
+    }
+
     if (this.costType.costTypeHasError) {
       return false;
     }
@@ -364,7 +366,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     return this.allCostTypes.any(ct => ct.costType.id !== this.costType.costType.id && (ct.isNewCostType || ct.costTypeHasError || ct.pendingDelete || ct.pendingRestore));
   }
 
-  onCostTypeFocusOut(event) {
+  onCostTypeFocusOut() {
     if (!this.costType.costTypeTemplate) {
       this.comboBoxCostType.isError = true;
     }
@@ -375,7 +377,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
     if (!element || !this.costType.divCostTypeRow.contains(element) || element !== this.costType.nameInput.input.nativeElement && !document.getElementById('costtype-' + this.costType.costType.id).contains(element)) {
       this.costType.nameLogic.validateBlur();
-      this.onCostTypeFocusOut(undefined);
+      this.onCostTypeFocusOut();
     }
   }
 }

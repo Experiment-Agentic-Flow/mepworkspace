@@ -3,7 +3,7 @@
   <div class="row align-items-center w-100 ml-0"
     style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
     <div class="col-1" style="width: 56px; text-align: center; font-size:24px; padding-top: 10px;">
-      <i class="ticons ticons-{{costType?.costType?.iconName}}"></i>
+      <i class="ticons ticons-{{costType?.costTypeTemplate?.iconName}}"></i>
     </div>
     <div class="col-4" style="width: 294px; padding-right:20px"
       [ngClass]="isDisabled?'disabledExistingRows':'enabledExistingDiv'">
@@ -24,7 +24,7 @@
           (onItem)="templateComboBoxChanged($event)" height="40px" width="100%" menuWidth="100%" menuHeight="187px"
           bind-placeholder="'Select a cost type...'" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#363545"
           iconSize="24px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled"
-          (focusout)="onCostTypeFocusOut($event)" isCssNoBorder="true">
+          (focusout)="onCostTypeFocusOut()" isCssNoBorder="true">
         </bs-combo-box>
       </div>
     </div>
