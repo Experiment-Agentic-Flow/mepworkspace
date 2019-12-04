@@ -9,6 +9,7 @@ export class SecondaryNavigationPage {
     takeoffLink = browser.element(by.id('Takeoff'));
     summaryLink = browser.element(by.id('Summary'));
     ticksheetLink = browser.element(by.id('Ticksheet'));
+    closeoutLink = browser.element(by.id('Closeout'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
 
     async clickSummaryLink() {
@@ -43,5 +44,10 @@ export class SecondaryNavigationPage {
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
         await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 120000);
+    }
+
+    async clickCloseoutLink() {
+        await this.closeoutLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/closeout', 120000);
     }
 }
