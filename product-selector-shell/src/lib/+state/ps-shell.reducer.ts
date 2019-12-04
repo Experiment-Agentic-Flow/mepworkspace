@@ -89,6 +89,10 @@ export interface FiltersState {
   selectedDiameter: number;
   searchedWord: string;
 
+  showCategoriesLoadingScreen: boolean;
+  showManufacturersLoadingScreen: boolean;
+  showDiametersLoadingScreen: boolean;
+
   error: any;
 }
 
@@ -105,6 +109,10 @@ export const initialFiltersState: FiltersState = {
   selectedManufacturers: null,
   selectedDiameter: null,
   searchedWord: null,
+
+  showCategoriesLoadingScreen: false,
+  showManufacturersLoadingScreen: false,
+  showDiametersLoadingScreen: false,
 
   error: null
 };
@@ -169,6 +177,27 @@ const filtersReducer = createReducer(
       ...state,
       searchedWord: newSearchedWord
     })
+  ),
+  on(
+    PSActions.showHideCategoriesLoadingScreen,
+    (state, { showCategoriesLoading }): FiltersState => ({
+      ...state,
+      showCategoriesLoadingScreen: showCategoriesLoading
+    })
+  ),
+  on(
+    PSActions.showHideManufacturersLoadingScreen,
+    (state, { showManufacturersLoading }): FiltersState => ({
+      ...state,
+      showManufacturersLoadingScreen: showManufacturersLoading
+    })
+  ),
+  on(
+    PSActions.showHideDiametersLoadingScreen,
+    (state, { showDiametersLoading }): FiltersState => ({
+      ...state,
+      showDiametersLoadingScreen: showDiametersLoading
+    })
   )
 );
 
@@ -229,6 +258,30 @@ export const getDiameters = createSelector(
 export const getSuggestions = createSelector(
   getFiltersState,
   (state: FiltersState) => state.suggestions
+);
+
+/**
+ * loading screen bool for categories
+ */
+export const getCategoriesLoadingScreen = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.showCategoriesLoadingScreen
+);
+
+/**
+ * loading screen bool for manufacturers
+ */
+export const getManufacturersLoadingScreen = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.showManufacturersLoadingScreen
+);
+
+/**
+ * loading screen bool for diameters
+ */
+export const getDiametersLoadingScreen = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.showDiametersLoadingScreen
 );
 
 // -----------------------------------------PRODUCTS------------------------------------
