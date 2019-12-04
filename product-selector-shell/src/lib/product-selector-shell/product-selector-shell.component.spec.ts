@@ -15,7 +15,8 @@ import {
   DxDataGridModule,
   DxTagBoxModule,
   DxTabPanelModule,
-  DxAutocompleteModule
+  DxAutocompleteModule,
+  DxScrollViewModule
 } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
@@ -67,6 +68,7 @@ describe('ProductSelectorShellComponent', () => {
         DxSelectBoxModule,
         DxDataGridModule,
         DxTabPanelModule,
+        DxScrollViewModule,
         DxAutocompleteModule,
         SharedButtonsModule,
         SharedUtilsPipesMarkTextModule

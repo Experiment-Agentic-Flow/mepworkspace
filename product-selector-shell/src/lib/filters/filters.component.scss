@@ -30,8 +30,8 @@
             .dx-icon {
               height: 12px;
               width: 12px;
-              opacity: 0.5;
-              color: $col_trimble_gray;              
+              opacity: 1;
+              color: $col_trimble_gray;
             }
           }
         }
@@ -63,9 +63,6 @@
 
       &.dx-state-focused:not(.dx-dropdowneditor-active) {
         border: 1px solid $col_trimble_blue_mid;
-        .dx-icon{
-          opacity: 1 !important;
-        }
       }
 
       &.dx-dropdowneditor-active {
@@ -341,10 +338,6 @@
           .dx-checkbox-checked .dx-checkbox-icon {
             font-size: 10px;
             line-height: 16px;
-          }
-
-          &.dx-state-focused.dx-icon{
-            opacity: 1;
           }
         }
       }
