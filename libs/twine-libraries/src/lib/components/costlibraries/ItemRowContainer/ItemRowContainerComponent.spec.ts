@@ -23,7 +23,7 @@ import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { RowHelperColors } from '../../../utils/row-helper/row-helper';
 
-fdescribe(ItemRowContainerComponent.name, () => {
+describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
   let fixture: ComponentFixture<ItemRowContainerComponent>;
   const descriptionText = "Concrete Slab";
@@ -132,8 +132,7 @@ fdescribe(ItemRowContainerComponent.name, () => {
     expect(comp.tabsComp.tabs[1].disabled).toBeFalsy()
   });
 
-  // TODO: Revisit
-  xit("should reflect cost type and center selection", () => {
+  it("should reflect cost type and center selection", () => {
     // Init cost types and 2 centers
     comp.library.systemCostTypes = CostTypeTemplates.getMockCostTypes();
 
@@ -160,7 +159,7 @@ fdescribe(ItemRowContainerComponent.name, () => {
     // Select 1 cost type
     let costType = comp.library.systemCostTypes[0];
 
-    let costItems = new Array<CostItem>();
+    let costItems: CostItem[] = [];
     comp.library.costCenters.forEach(costCenter =>{
       const costItem = new CostItem();
       costItem.costType = costType;
@@ -177,10 +176,13 @@ fdescribe(ItemRowContainerComponent.name, () => {
       grandItems.push(grandItem);
     });*/
 
+    comp.itemRow.showTheseCostCenters(comp.library.costCenters);
     // and it should have 2 cost rows
     comp.itemRow.loadItemRowCostItems(costItems);
     //comp.itemRow.loadItemRowGrandCostItems(grandItems);
     fixture.detectChanges();
+
+    expect(comp.itemRow.costItems.length).toBe(comp.library.costCenters.length);
 
     helper.cantHaveIds([`${comp.id}-nocost`]);
     helper.mustHaveIds(["crow-0", "crow-1"]); // TODO: , "grow-0", "grow-1"
