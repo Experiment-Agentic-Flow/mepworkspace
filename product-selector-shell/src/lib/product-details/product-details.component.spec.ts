@@ -18,8 +18,9 @@ import { provideMockStore } from '@ngrx/store/testing';
 const initialState = {
   Products: {
     products: [],
-    selectedProduct: null,
-
+    selectedProduct: null
+  },
+  Error: {
     error: null
   }
 };

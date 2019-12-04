@@ -17,6 +17,7 @@
     ::ng-deep .search-container {
       .dx-texteditor-buttons-container {
         cursor: text;
+        user-select: none;
         .dx-button {
           margin: 0;
           padding: 0;

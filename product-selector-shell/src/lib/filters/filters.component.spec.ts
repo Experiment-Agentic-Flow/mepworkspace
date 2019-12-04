@@ -55,8 +55,9 @@ describe('FiltersComponent', () => {
 
       selectedCategory: null,
       selectedManufacturers: null,
-      selectedDiameter: null,
-
+      selectedDiameter: null
+    },
+    Error: {
       error: null
     }
   };
