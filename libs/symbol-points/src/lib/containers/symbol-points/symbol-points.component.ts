@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { CanvasCommand, CANVAS_CALLBACK, CanvasCommandRequest, COMMAND, ToolsService, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
+import { CanvasCommand, CANVAS_CALLBACK, CanvasCommandRequest, COMMAND, ToolsService, KEY_BINDING_ACTION, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/canvas';
+import { Guid } from 'guid-typescript';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-symbol-points',
@@ -8,7 +10,8 @@ import { CanvasCommand, CANVAS_CALLBACK, CanvasCommandRequest, COMMAND, ToolsSer
 })
 export class SymbolPointsComponent implements OnInit {
   activeCommand: CanvasCommand = null;
-  tools: Array<CanvasCommand> = null;
+  toolsPrimary: Array<CanvasCommand> = null;
+  toolsSecondary: Array<CanvasCommand> = null;
   activeUserSettings = null;
   appSettings = null;
   activeAnnotations = null;
@@ -26,9 +29,20 @@ export class SymbolPointsComponent implements OnInit {
   loading = false;
   activeRun: any;
 
-  constructor(private toolsService: ToolsService) {}
+  content: SafeHtml;
+
+  private systemColor = 'rgba(20, 20, 60)';
+
+  constructor(private toolsService: ToolsService, private sanitizer: DomSanitizer) {}
 
   ngOnInit() {
+    this.setContent(`<svg></svg>`);
+
+    this.toolsPrimary = this.getToolsPrimary();
+    this.toolsPrimary.forEach(x => x.enabled = true);
+    this.toolsSecondary = this.getToolsSecondary();
+    this.toolsSecondary.forEach(x => x.enabled = false);
+
     //default app settings
     this.appSettings = {
       drawingId: '',
@@ -53,9 +67,81 @@ export class SymbolPointsComponent implements OnInit {
     }
 
     this.activeUserSettings = this.getDefaultUserSettings('userId');
-
-
   }
+
+  private setContent(content: string) {
+    this.content = this.sanitizer.bypassSecurityTrustHtml(`<svg>${content}</svg>`);
+  }
+
+  private getToolsPrimary(): CanvasCommand[] {
+    return [
+      {
+        id: 'symbol-point_brush',
+        type: TOOL_TYPE.simple,
+        category: TOOL_CATEGORY.commands,
+        cssIcon: 'fa fa-paint-brush',
+        tool: 'brush',
+      },
+      {
+        id: 'symbol-point_connectedLine',
+        type: TOOL_TYPE.simple,
+        category: TOOL_CATEGORY.commands,
+        cssIcon: 'fa fa-share-alt',
+        tool: 'connectedLine',
+      },
+    ];
+  }
+
+  private getToolsSecondary(): CanvasCommand[] {
+    return [
+      {
+        id: 'symbol-point_undo',
+        type: TOOL_TYPE.simple,
+        category: TOOL_CATEGORY.commands,
+        cssIcon: 'fa fa-rotate-left',
+        command: null, //TODO: undo
+      },
+      {
+        id: 'symbol-point_redo',
+        type: TOOL_TYPE.simple,
+        category: TOOL_CATEGORY.commands,
+        cssIcon: 'fa fa-rotate-right',
+        command: null, //TODO: redo
+      },
+    ];
+  }
+
+  onPrimaryToolSelected(activeCommand: CanvasCommand) {
+    this.onToolSelected(activeCommand, this.toolsPrimary);
+  }
+
+  onSecondaryToolSelected(activeCommand: CanvasCommand) {
+    this.onToolSelected(activeCommand, this.toolsSecondary);
+  }
+
+  private onToolSelected(activeCommand: CanvasCommand, toolset: CanvasCommand[]) {
+    console.log('Tool selected; command:', activeCommand);
+
+    const found: CanvasCommand = toolset.find(x => x.id === activeCommand.id);
+    if (!found) {
+      // TODO: handle without console
+      console.warn('Active command not found', activeCommand);
+      return;
+    }
+
+    const commandRequest: CanvasCommandRequest = {
+      command: COMMAND.startRun,
+      commandArgs: {
+        systemColor: this.systemColor,
+        id: Guid.create().toString(),
+        name: found.tool,
+        takeoffId: Guid.create().toString(),
+      },
+      message: 'start symbol point run',
+    };
+    this.processCommandRequest(commandRequest);
+  }
+
 //TODO MOVE DEFAULTS TO THE CANVAS
   getDefaultKeybindings() {
     const bindings = {};
@@ -116,7 +202,7 @@ export class SymbolPointsComponent implements OnInit {
 
   onInputRequired(event: any) {}
 
-  onNotifyUser(event: any) {
+  onNotifyUser(event: { name: CANVAS_CALLBACK; data: any }) {
     if (!event) return;
 
     switch (event.name) {
@@ -141,12 +227,29 @@ export class SymbolPointsComponent implements OnInit {
         console.log('loading ended');
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
+        this.svgExport();
         this.activeRun = event.data.currentRun;
+        break;
+      case CANVAS_CALLBACK.svgExportedCallback:
+        if (event.data && event.data.svg) {
+          this.setContent(event.data.svg);
+        }
+        break;
+      case CANVAS_CALLBACK.displayTooltipCallBack:
+        // ignored
         break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
         break;
     }
+  }
+
+  private svgExport() {
+    this.setActiveCommand({
+      type: TOOL_TYPE.simple,
+      category: TOOL_CATEGORY.commands,
+      command: COMMAND.svgExport,
+    }, 'export svg for symbol point');
   }
 
   handleToolChanged(event) {
@@ -164,29 +267,6 @@ export class SymbolPointsComponent implements OnInit {
     this.displayContext = false;
   }
 
-  startDraw() {
-    let commandRequest: CanvasCommandRequest = {
-      command: COMMAND.startRun,
-      commandArgs: {
-        systemColor: '#000000',
-        takeoffId: 'NA',
-        id: 'NA',
-        type: 'connectedLine'
-      },
-      message: 'Draw SVG Icon'
-    }
-    this.processCommandRequest(commandRequest);
-  }
-
-  endDraw() {
-    let commandRequest: CanvasCommandRequest = {
-      command: COMMAND.endRun,
-      commandArgs: null,
-      message: 'End Draw SVG Icon'
-    }
-    this.processCommandRequest(commandRequest);
-  }
-
   onContextMenuEvent(request: CanvasCommandRequest) {
     this.processCommandRequest(request);
   }
@@ -196,20 +276,24 @@ export class SymbolPointsComponent implements OnInit {
 
     switch (request.command) {
       case COMMAND.startRun:
-        command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
-
+        command = this.toolsService.buildSimpleCommand(
+          COMMAND.changeTool,
+          request.commandArgs
+        );
         break;
+
       case COMMAND.endRun:
         command = this.toolsService.buildEndTakeoffCommand();
-
         break;
+
       case COMMAND.cancelRun:
         command = this.toolsService.buildCancelTakeoffCommand();
-
         break;
+
       case COMMAND.deleteByTakeoffId:
         command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
         break;
+
       default:
         console.log('No handler for ticksheet canvas event' + request.command);
         break;

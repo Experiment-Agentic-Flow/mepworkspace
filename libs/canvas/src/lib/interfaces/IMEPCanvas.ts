@@ -22,6 +22,11 @@ interface IMEPCanvas {
   endRun: (externalRequest: boolean) => void;
   clearAnnotations: () => void;
   rotateDrawing: (drawing: any) => void;
+  /**
+   * Exports svg markup of all annotations on canvas.
+   * @fires CANVAS_CALLBACK.svgExported
+   */
+  svgExport: () => void;
 }
 
 const MEPCanvas: InjectionToken<IMEPCanvas> = new InjectionToken<IMEPCanvas>('MEPCanvas');
