@@ -85,22 +85,7 @@ export class FiltersComponent implements OnInit {
         return;
       }
 
-      data.forEach(diam => {
-        const d1SortingValue = diam[util.readD1];
-        const d1Value = diam[util.readD1Description];
-
-        if (d1SortingValue && d1Value) {
-          const value = {
-            value: d1Value,
-            sortingValue: d1SortingValue
-          };
-          this.diametersSet.addValue(value);
-        }
-      });
-
-      this.groupedDiameters = this.groupDiameters(
-        Array.from(this.diametersSet.sort())
-      );
+      this.groupedDiameters = this.groupDiameters(Array.from(data.sort()));
     });
   }
 

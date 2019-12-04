@@ -11,7 +11,10 @@ import {
 } from '@ngrx/store';
 
 import * as PSActions from './ps-shell.actions';
-import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  Manufacturer,
+  Value
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Product } from '@contentselectorworkspacenew/ps/util';
 
 // -------------------------------TRIMBLE ID--------------------------------------------
@@ -81,7 +84,7 @@ export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
 export interface FiltersState {
   categories: string[];
   manufacturers: Manufacturer[];
-  diameters: number[];
+  diameters: Set<Value>;
   suggestions: string[];
 
   selectedCategory: string;
@@ -98,7 +101,7 @@ export interface FiltersState {
 export const initialFiltersState: FiltersState = {
   categories: [],
   manufacturers: [],
-  diameters: [],
+  diameters: new Set<Value>(),
   suggestions: [],
 
   selectedCategory: null,
@@ -122,6 +125,13 @@ const filtersReducer = createReducer(
     })
   ),
   on(
+    PSActions.disableManufacturersSuccess,
+    (state, { manufacturers }): FiltersState => ({
+      ...state,
+      manufacturers: manufacturers ? manufacturers : []
+    })
+  ),
+  on(
     PSActions.loadCategoriesSuccess,
     (state, { categories }): FiltersState => ({
       ...state,
@@ -132,7 +142,14 @@ const filtersReducer = createReducer(
     PSActions.loadDiametersSuccess,
     (state, { diameters }): FiltersState => ({
       ...state,
-      diameters: diameters ? diameters : []
+      diameters: diameters ? diameters : new Set<Value>()
+    })
+  ),
+  on(
+    PSActions.disableDiametersSuccess,
+    (state, { diameters }): FiltersState => ({
+      ...state,
+      diameters: diameters ? diameters : new Set<Value>()
     })
   ),
   on(
