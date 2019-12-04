@@ -110,9 +110,9 @@ export class PricedItemsComponent implements OnDestroy {
       fromAddress: "",
       //numItems: 69,
       vendors: [
-        // { vendorName: "",
-        //   vendorEmail: ""
-        // }
+        { vendorName: "",
+          vendorEmail: ""
+        }
       ],
       //documentType: "excel",
       textContent: "",
