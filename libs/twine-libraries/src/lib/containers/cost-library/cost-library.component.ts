@@ -246,8 +246,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Filter out children of hierarchical types
       .filter(swt => ! swt.parent);
 
-      if(suggestions.length > 0)
-        return suggestions;
+      if(suggestions.length > 0) {
+        return suggestions.sort((a, b) => a.name.localeCompare(b.name));
+      }
 
       var noResults = new WbsTypeVM();
       noResults.id = undefined;
