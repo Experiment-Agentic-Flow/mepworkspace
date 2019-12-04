@@ -1,11 +1,11 @@
 import { Component, Renderer2, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
-import { filter } from 'rxjs/operators';
+import { filter, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Key } from 'wijmo/wijmo';
-import { CredentialService } from '@hcworkspace/persist';
+import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'twine-root',
@@ -23,6 +23,11 @@ export class AppComponent implements OnInit {
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
 
+  alive = true;
+
+  userName: string;
+  userEmail: string;
+
   clickMenuExpandCollapse() {
     //toggle menu width
     this.isMenuExpanded = !this.isMenuExpanded;
@@ -34,6 +39,7 @@ export class AppComponent implements OnInit {
   }
 
   constructor(
+    private authFacade: AuthFacade,
     private readonly credentialsService: CredentialService,
     private router: Router,
     private readonly renderer: Renderer2,
@@ -56,6 +62,30 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
 
+    this.authFacade.sessionToken$.pipe(
+      takeWhile(() => this.alive),
+      filter(token => token !== null)
+    ).subscribe(  (x) => {
+
+        this.userName = x.name;
+        this.userEmail = x.email;
+
+        //register logged in user's name and email with gainsight
+        if (window['aptrinsic']) {
+          window['aptrinsic']('identify',
+          {
+            id: this.userEmail,  // Required for logged in app users
+            email: this.userEmail,
+            signupDate: 1516234662215,  //UTC in milliseconds
+          },
+          {
+            id: 'Trimble - TWINE',  //Required
+            name: 'Trimble - TWINE',
+          });
+        }
+      }
+    );
+
     this.showBusy$ = this.store.select(state => state.isBusy);
 
     this.renderer.listen('window', 'storage', event => {
@@ -73,6 +103,10 @@ export class AppComponent implements OnInit {
     this.menuData = [
       { text: 'Dashboard', link: '/dashboard', dataTest : 'dashboard-link' }
     ];
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
   clickMenu(menuText) {

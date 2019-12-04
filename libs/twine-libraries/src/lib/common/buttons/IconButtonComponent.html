@@ -1,4 +1,4 @@
-<div class="icon-button centerVertical" id="{{id}}Button" tabindex="0" [title]="title" (focus)="onFocus()" (focusout)="onFocusOut()"
+<div class="icon-button centerVertical" id="{{id}}Button" [tabindex]="disabled ? -1 : 0" [title]="title" (focus)="onFocus()" (focusout)="onFocusOut()"
      (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked()" (keyup)="onKeyUp($event)">
     <div *ngIf="showCircle" class="hover-circle" [style.background-color]="circleColor" [style.opacity]="circleOpacity"></div>
     <div class="icon-div" [style.color]="showColor" id="{{id}}Svg">

@@ -1,8 +1,6 @@
-// TODO: disabled style
 import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef } from "@angular/core"
 import { Key } from "wijmo/wijmo";
 import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
-import { BaseInputLogic } from "./textinput/BaseInputLogic"
 
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
