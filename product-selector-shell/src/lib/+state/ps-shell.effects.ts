@@ -160,4 +160,94 @@ export class PSEffects {
       })
     )
   );
+
+  /**
+   * Categories show loading screen effect
+   */
+  categoriesShowLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.initializeFilters),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideCategoriesLoadingScreen({
+          showCategoriesLoading: true
+        });
+      })
+    )
+  );
+
+  /**
+   * Categories hide loading screen effect
+   */
+  categoriesHideLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadCategoriesSuccess),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideCategoriesLoadingScreen({
+          showCategoriesLoading: false
+        });
+      })
+    )
+  );
+
+  /**
+   * Manufacturers show loading screen effect
+   */
+  manufacturersShowLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.initializeFilters),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideManufacturersLoadingScreen({
+          showManufacturersLoading: true
+        });
+      })
+    )
+  );
+
+  /**
+   * Manufacturers hide loading screen effect
+   */
+  manufacturersHideLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadManufacturersSuccess),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideManufacturersLoadingScreen({
+          showManufacturersLoading: false
+        });
+      })
+    )
+  );
+
+  /**
+   * Diameters show loading screen effect
+   */
+  diametersShowLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.initializeFilters),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideDiametersLoadingScreen({
+          showDiametersLoading: true
+        });
+      })
+    )
+  );
+
+  /**
+   * Diameters hide loading screen effect
+   */
+  diametersHideLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadDiametersSuccess),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideDiametersLoadingScreen({
+          showDiametersLoading: false
+        });
+      })
+    )
+  );
 }

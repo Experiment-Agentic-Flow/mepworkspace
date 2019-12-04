@@ -119,3 +119,21 @@ export const suggestionsList = createAction(
   '[Filters] Suggestions',
   props<{ suggestions: Array<string> }>()
 );
+
+/** Show/hide Categories Loading Screen Action */
+export const showHideCategoriesLoadingScreen = createAction(
+  '[Filters] Show/hide categories loading screen',
+  props<{ showCategoriesLoading: boolean }>()
+);
+
+/** Show/hide Manufacturers Loading Screen Action */
+export const showHideManufacturersLoadingScreen = createAction(
+  '[Filters] Show/hide manufacturers loading screen',
+  props<{ showManufacturersLoading: boolean }>()
+);
+
+/** Show/hide Diameters Loading Screen Action */
+export const showHideDiametersLoadingScreen = createAction(
+  '[Filters] Show/hide diameters loading screen',
+  props<{ showDiametersLoading: boolean }>()
+);

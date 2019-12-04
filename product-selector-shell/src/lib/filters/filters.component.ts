@@ -47,6 +47,10 @@ export class FiltersComponent implements OnInit {
   searchTimeoutOption = 200;
   minSearchLengthOption = 0;
 
+  showCategoriesLoadingScreen: boolean;
+  showManufacturersLoadingScreen: boolean;
+  showDiametersLoadingScreen: boolean;
+
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly filterService: FiltersService
@@ -61,6 +65,24 @@ export class FiltersComponent implements OnInit {
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === util.pumpCategory;
     this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
+
+    this.filtersStore
+      .pipe(select(fromPSState.getCategoriesLoadingScreen))
+      .subscribe(showState => {
+        this.showCategoriesLoadingScreen = showState;
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getManufacturersLoadingScreen))
+      .subscribe(showState => {
+        this.showManufacturersLoadingScreen = showState;
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getDiametersLoadingScreen))
+      .subscribe(showState => {
+        this.showDiametersLoadingScreen = showState;
+      });
 
     this.filtersStore
       .pipe(select(fromPSState.getCategories))
