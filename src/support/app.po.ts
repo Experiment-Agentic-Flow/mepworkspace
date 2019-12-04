@@ -97,7 +97,7 @@ export class AppPage {
 
   getProductDetailContainer() {
     return element(by.className('product-details')).element(
-      by.className('row prod-container')
+      by.className('prod-container')
     );
   }
 
