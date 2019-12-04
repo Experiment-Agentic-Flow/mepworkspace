@@ -1,32 +1,5 @@
 import { ScheduleitemsAction, ScheduleitemsActionTypes } from './scheduleitems.actions';
 
-
-export enum QuantityType {
-  countBased = "countBased",
-  lengthBased = "lengthBased"
-}
-
-export interface ScheduleItem {
-  id: string;
-  symbol: string;
-  description: string;
-  itemType: string;
-  labor: number;
-  price: number;
-  quantityType: QuantityType;
-}
-
-export const initialScheduleItemState: ScheduleItem = {
-  id: '',
-  symbol: '',
-  description: '',
-  itemType: '',
-  labor: 0.000,
-  price: 0.00,
-  quantityType: QuantityType.countBased
-}
-
-
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
 /**

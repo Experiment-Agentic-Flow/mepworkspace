@@ -2,23 +2,7 @@ import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
-
-// TODO: Move to models folder
-export enum QuantityType {
-  countBased = "countBased",
-  lengthBased = "lengthBased"
-}
-
-// TODO: Move to models folder (or extend AuditTrailRecord interface?)
-export interface ScheduleItem {
-  id: string;
-  symbol: string;
-  description: string;
-  itemType: string;
-  labor: number;
-  price: number;
-  quantityType: QuantityType;
-}
+import { ScheduleItem, QuantityType } from '../../models/scheduleitem.model';
 
 @Component({
   selector: 'mep-scheduleitems-list',
@@ -74,27 +58,6 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
           this.dataGrid.instance.focus(cell);
           this.dataGrid.instance.editCell(this.gridRowLength, 'symbol');
         }, 700);
-      }
-    }
-  }
-
-  onEditorPreparing(e) {
-    if (e.parentType === 'dataRow') {
-      switch (e.dataField) {
-        case 'symbol':
-          e.editorOptions.maxLength = 20;
-          e.editorOptions.placeholder = this.translocoService.translate('scheduleitems.symbolPlaceholder');
-          break;
-
-        case 'description':
-          e.editorOptions.maxLength = 100;
-          e.editorOptions.placeholder = this.translocoService.translate('scheduleitems.descriptionPlaceholder');
-          break;
-
-        case 'itemType':
-          e.editorOptions.maxLength = 100;
-          e.editorOptions.placeholder = this.translocoService.translate('scheduleitems.itemTypePlaceholder');
-          break;
       }
     }
   }
