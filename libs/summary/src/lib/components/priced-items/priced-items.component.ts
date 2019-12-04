@@ -1,4 +1,3 @@
-import { SummaryService } from './../../services/summary.service';
 import { Component, ViewChild, OnDestroy } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
@@ -91,8 +90,7 @@ export class PricedItemsComponent implements OnDestroy {
     private stateService: StateService,
     private itemTypeOrderService: PricedItemsOrderService,
     private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade,
-    private summaryService: SummaryService) {
+    private licenseFacade: LicenseFacade) {
 
     this.summaryFacade.summary$.pipe(takeWhile(() => this.alive),
       skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
@@ -110,9 +108,9 @@ export class PricedItemsComponent implements OnDestroy {
       fromAddress: "",
       //numItems: 69,
       vendors: [
-        // { vendorName: "",
-        //   vendorEmail: ""
-        // }
+        { vendorName: "",
+          vendorEmail: ""
+        }
       ],
       //documentType: "excel",
       textContent: "",
@@ -121,7 +119,7 @@ export class PricedItemsComponent implements OnDestroy {
       tenantName: "",
       summary: null,
       attachments: []
-    }
+    };
 
     this.stateService.sessionToken$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       this.sendQuoteModel.fromName = x.name;
@@ -499,7 +497,6 @@ export class PricedItemsComponent implements OnDestroy {
       //datapoints: quotegroup and vendor email
       //use data persistence for now assuming we'll need some sort of reducing on summary contents
       this.summaryFacade.sendQuoteRequest(_sendQuoteModel);
-      //this.summaryService.postVendorQuote(_sendQuoteModel);
     }
   }
 

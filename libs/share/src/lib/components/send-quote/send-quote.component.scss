@@ -6,9 +6,9 @@
   right: 0;
   top:48px;
   background-color: white;
-  height: calc(100% - 120px);
+  height: calc(100% - 48px);
   border-left: 1px solid $col_gray_1;
-  z-index: 1050;
+  z-index: 1550;
   display: block;
 }
 
@@ -46,6 +46,11 @@ div.field-label:not(:first-of-type){
   margin-left: auto;
 }
 
+.send-quote-scrollable {
+  height: calc(100% - 96px);
+  overflow-y: auto;
+}
+
 .estimator-info{
   padding: 16px;
   border-top: 1px solid $col_gray_1;
@@ -58,6 +63,11 @@ div.field-label:not(:first-of-type){
 
 .single-vendor {
   padding-bottom: 16px;
+}
+
+.single-vendor:not(:first-of-type) {
+  border-top: 1px solid $col_gray_1;
+  padding-top: 16px;
 }
 
 .add-vendor {
@@ -73,6 +83,10 @@ div.field-label:not(:first-of-type){
   color: $col_blue_dark;
   font-size: 18px;
   padding-right: 8px;
+}
+
+.add-vendor:hover {
+  cursor: pointer;
 }
 
 
@@ -132,6 +146,9 @@ div.field-label:not(:first-of-type){
   border-top: 1px solid #E3DECF;
   padding: 8px;
   display: flex;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
 }
 
 .send-quote-buttons button {
