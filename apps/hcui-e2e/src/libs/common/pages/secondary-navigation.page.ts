@@ -29,7 +29,7 @@ export class SecondaryNavigationPage {
 
     async clickSystemsLink() {
         await this.systemsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/systems', 120000);
     }
 
     async clickTicksheetLink() {
