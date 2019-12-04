@@ -1,4 +1,3 @@
-import { Entity, ScheduleitemsState } from './scheduleitems.reducer';
 import { scheduleitemsQuery } from './scheduleitems.selectors';
 
 describe('Scheduleitems Selectors', () => {
@@ -8,13 +7,13 @@ describe('Scheduleitems Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createScheduleitems = (id: string, name = ''): Entity => ({
+    const createScheduleitems = (id: string, name = '') => ({
       id,
       name: name || `name-${id}`
     });
     storeState = {
       scheduleitems: {
-        list: [
+        scheduleitems: [
           createScheduleitems('PRODUCT-AAA'),
           createScheduleitems('PRODUCT-BBB'),
           createScheduleitems('PRODUCT-CCC')
@@ -35,7 +34,7 @@ describe('Scheduleitems Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
-    it('getSelectedScheduleitems() should return the selected Entity', () => {
+    it('getSelectedScheduleitems() should return the selected item', () => {
       const result = scheduleitemsQuery.getSelectedScheduleitems(storeState);
       const selId = getScheduleitemsId(result);
 
