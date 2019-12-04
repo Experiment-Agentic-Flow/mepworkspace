@@ -330,10 +330,25 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
         this.deleteCostType();
       }
     }
+
+    if (key === MoreKeys.Duplicate) {
+      this.duplicateCostType(this.costType.costType);
+    }
   }
 
   deleteCostType() {
     this.costTypesFacade.deleteCostType(this.costType.costType.id);
+  }
+
+  duplicateCostType(costType: CostType) {
+    // prevent duplicating while a duplicate already in progress
+    if (costType.pendingDuplicate || costType.pendingDelete) {
+      return;
+    }
+    let data = this.allCostTypes.any(i => i.costType.id === costType.id);
+    if (data) {
+      this.costTypesFacade.duplicateCostType(costType);
+    }
   }
 
   get isDisabled(): boolean {
