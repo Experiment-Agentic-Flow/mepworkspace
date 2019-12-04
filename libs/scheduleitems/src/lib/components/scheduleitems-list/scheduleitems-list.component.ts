@@ -4,6 +4,11 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/scheduleitem.model';
 
+export class LocalizedQuantityType {
+  id: string;
+  description: string;
+}
+
 @Component({
   selector: 'mep-scheduleitems-list',
   templateUrl: './scheduleitems-list.component.html',
@@ -20,17 +25,17 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
   showBusy$ = new BehaviorSubject(false);
   public dataSource$: BehaviorSubject<ScheduleItem[]>;
   itemTypes: string[] = ['Equipment'];
-  quantityTypes: string[];
+  quantityTypes: LocalizedQuantityType[] = [];
 
   @ViewChild('scheduleItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
   constructor(private translocoService: TranslocoService) {
     this.translator = translocoService.translateObject('scheduleitems');
 
-    this.buildLocalizedQuantityTypes();
-
     const emptySi: ScheduleItem[] = [];
     this.dataSource$ = new BehaviorSubject(emptySi);
+
+    this.quantityTypes = this.getQuantityTypes();
   }
 
   ngOnInit() {
@@ -40,11 +45,17 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
     this.addNewRow(undefined);
   }
 
-  buildLocalizedQuantityTypes() {
-    this.quantityTypes = [];
-    Object.values(QuantityType).forEach(qt => {
-      this.quantityTypes.push(this.translator[qt]);
-    });
+  getQuantityTypes(): LocalizedQuantityType[] {
+    return [
+      {
+        id: QuantityType.countBased,
+        description: this.translator[QuantityType.countBased]
+      },
+      {
+        id: QuantityType.lengthBased,
+        description: this.translator[QuantityType.lengthBased]
+      },
+    ]
   }
 
   onContentReady(e) {
