@@ -1,73 +1,16 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { IndirectlaborComponent } from './indirectlabor.component';
 import { CloseoutFacade, LaborPayloadModel, IndirectLaborCrewItemModel, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
-class  LaborMock implements LaborPayloadModel {
-  id: string;      estimateId: string;
-  rateType: import("../../../../../persist/src").LaborRateType;
-  crewItemList: import("../../../../../persist/src").LaborCrewItemModel[];
-  indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
-  blended: import("../../../../../persist/src").LaborBlendedModel;
-  crewCostPerHour: number;
-  directLaborTotalHours: number;
-  directLaborCostTotal: number;
-  indirectLaborCostTotal: number;
-  indirectLaborHoursTotal: number;
-  totalHours: number;
-  laborCostTotal: number;
-  directStarted: boolean;
-  indirectStarted: boolean;
-  breakdownStarted: boolean;
-  factoredHours: number;
-  totalCost: number;
-}
-
-class IndirectLaborCrewItemListMock implements IndirectLaborCrewItemModel{
-  id: string;
-  description: string;
-  hours: number;
-  cost: number;
-  burden: number;
-  fringe: number;
-  hourlyCost: number;
-  total: number;
-  delete: boolean;
-}
-
 describe('IndirectlaborComponent', () => {
   let component: IndirectlaborComponent;
   let fixture: ComponentFixture<IndirectlaborComponent>;
   let closeoutFacadeStub: CloseoutFacade;
 
-
-  const dummyPayload: LaborPayloadModel = {
-
-    id: 'a',
-    estimateId: '',
-    rateType: 0,
-    crewItemList: [],
-    indirectLaborCrewItemList: [],
-
-    blended: {cost: 0, fringe: 0, burden: 0, total: 0},
-    crewCostPerHour: 0,
-    directLaborTotalHours: 0,
-    directLaborCostTotal: 0,
-    indirectLaborCostTotal: 0,
-    indirectLaborHoursTotal: 0,
-
-    totalHours: 0,
-    laborCostTotal: 0,
-    directStarted: false,
-    indirectStarted: false,
-    breakdownStarted: false
-
-  }
-
   closeoutFacadeStub = <any> {
-    labor$: of(dummyPayload),
     LaborLandingShow(x: boolean) {},
     DirectLaborTotalsShow(x: boolean) {}
   }
@@ -80,7 +23,7 @@ describe('IndirectlaborComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ IndirectlaborComponent ],
+      declarations: [IndirectlaborComponent],
       imports: [DevextremeTestDoublesModule],
       providers: [IndirectlaborComponent,
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
@@ -105,238 +48,6 @@ describe('IndirectlaborComponent', () => {
     expect(component).toBeTruthy();
   });
 
- xit('should populate the datasource for indirect labor grid on init', () => {
-    const closeoutFacade = TestBed.get(CloseoutFacade);
-    const indirectLaborCrewItemListVar = [{ id: 'indirectLaborCrewItemList 1' }];
-    const indirectLabor = { id: 'indirectLaborCrewItemListVar 1', indirectLaborCrewItemList: indirectLaborCrewItemListVar };
-    const closeoutFacadeSpy = spyOnProperty(closeoutFacade, 'labor$').and.returnValue(of(indirectLabor));
-
-    const subject: IndirectlaborComponent = TestBed.get(IndirectlaborComponent);
-
-    subject.ngOnInit();
-    expect(closeoutFacadeSpy).toHaveBeenCalled();
-    expect(subject.updatedLaborPayload.id.startsWith('indirectLaborCrewItemListVar 1'));
-  });
-
-  it('should call deleteRow when deleteRow is clicked', () => {
-    const subject: IndirectlaborComponent = TestBed.get(IndirectlaborComponent);
-    const spy = spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
-    const data = { row: { rowIndex: 1, key: 'id-1' } };
-    subject.deleteRow(data);
-    expect(subject.dataSourceDeleting).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith('id-1');
-  });
-
-  it('should emit save of equipment payload when the description value is changed in the grid', () => {
-    const foo = new LaborMock();
-
-    foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-
-    component.updatedLaborPayload = foo;
-    component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
-
-    const spy = spyOn(component.saveLabor, 'emit');
-
-    component.updatedLaborPayload.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    component.updatedLaborPayload.indirectLaborCrewItemList.push({
-       id: 'id',
-       description:'test',
-       hours: 1,
-       cost: 1,
-       burden: 1,
-       fringe: 1,
-       hourlyCost: 1,
-       total: 1,
-       delete: false
-    });
-    const update = { description: 'test'};
-    component.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const indirectLaborCrewItemListIndex = component.updatedLaborPayload.indirectLaborCrewItemList.findIndex(x => x.id === key);
-    component.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborCrewItemListIndex].description = update.description;
-    Object.keys(update)[0] = 'description';
-
-    expect(spy).toHaveBeenCalledWith(component.updatedLaborPayload);
-
-  })
-
-  it('should emit save of equipment payload when the hours value is changed in the grid', () => {
-
-    const foo = new LaborMock();
-
-    foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-
-    component.updatedLaborPayload = foo;
-    component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
-
-    const spy = spyOn(component.saveLabor, 'emit');
-
-    component.updatedLaborPayload.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    component.updatedLaborPayload.indirectLaborCrewItemList.push({
-       id: 'id',
-       description:'test',
-       hours: 1,
-       cost: 1,
-       burden: 1,
-       fringe: 1,
-       hourlyCost: 1,
-       total: 1,
-       delete: false
-    });
-    const update = { hours: 1};
-    component.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const indirectLaborCrewItemListIndex = component.updatedLaborPayload.indirectLaborCrewItemList.findIndex(x => x.id === key);
-    component.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborCrewItemListIndex].hours = update.hours;
-    Object.keys(update)[0] = 'hours';
-
-    expect(spy).toHaveBeenCalledWith(component.updatedLaborPayload);
-
-  })
-
-
-  it('should emit save of equipment payload when the cost value is changed in the grid', () => {
-    const foo = new LaborMock();
-
-    foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-
-    component.updatedLaborPayload = foo;
-    component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
-
-    const spy = spyOn(component.saveLabor, 'emit');
-
-    component.updatedLaborPayload.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    component.updatedLaborPayload.indirectLaborCrewItemList.push({
-       id: 'id',
-       description:'test',
-       hours: 1,
-       cost: 1,
-       burden: 1,
-       fringe: 1,
-       hourlyCost: 1,
-       total: 1,
-       delete: false
-    });
-    const update = { cost: 1};
-    component.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const indirectLaborCrewItemListIndex = component.updatedLaborPayload.indirectLaborCrewItemList.findIndex(x => x.id === key);
-    component.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborCrewItemListIndex].cost = update.cost;
-    Object.keys(update)[0] = 'cost';
-
-    expect(spy).toHaveBeenCalledWith(component.updatedLaborPayload);
-
-  })
-
-  it('should emit save of equipment payload when the burden value is changed in the grid', () => {
-
-    const foo = new LaborMock();
-
-    foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-
-    component.updatedLaborPayload = foo;
-    component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
-
-    const spy = spyOn(component.saveLabor, 'emit');
-
-    component.updatedLaborPayload.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    component.updatedLaborPayload.indirectLaborCrewItemList.push({
-       id: 'id',
-       description:'test',
-       hours: 1,
-       cost: 1,
-       burden: 1,
-       fringe: 1,
-       hourlyCost: 1,
-       total: 1,
-       delete: false
-    });
-    const update = { burden: 1};
-    component.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const indirectLaborCrewItemListIndex = component.updatedLaborPayload.indirectLaborCrewItemList.findIndex(x => x.id === key);
-    component.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborCrewItemListIndex].burden = update.burden;
-    Object.keys(update)[0] = 'burden';
-
-    expect(spy).toHaveBeenCalledWith(component.updatedLaborPayload);
-
-  })
-
-
-  it('should emit save of equipment payload when the fringe value is changed in the grid', () => {
-
-    const foo = new LaborMock();
-    foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-
-    component.updatedLaborPayload = foo;
-    component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
-
-    const spy = spyOn(component.saveLabor, 'emit');
-
-    component.updatedLaborPayload.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-    component.updatedLaborPayload.indirectLaborCrewItemList.push({
-       id: 'id',
-       description:'test',
-       hours: 1,
-       cost: 1,
-       burden: 1,
-       fringe: 1,
-       hourlyCost: 1,
-       total: 1,
-       delete: false
-    });
-    const update = { fringe: 1};
-    component.dataSourceUpdating('id', update);
-    const key = 'id';
-
-    const indirectLaborCrewItemListIndex = component.updatedLaborPayload.indirectLaborCrewItemList.findIndex(x => x.id === key);
-    component.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborCrewItemListIndex].fringe = update.fringe;
-    Object.keys(update)[0] = 'fringe';
-
-    expect(spy).toHaveBeenCalledWith(component.updatedLaborPayload);
-
-  })
-
-  it('should update component and emit on addLabor call', () => {
-    const foo = new LaborMock();
-
-    foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
-
-    component.updatedLaborPayload = foo;
-    //component.updatedLaborPayload.indirectLaborCrewItemList = foo.indirectLaborCrewItemList;
-    spyOn(component.saveLabor, 'emit');
-
-    component.addLabor();
-    expect(component.updatedLaborPayload.indirectLaborCrewItemList.length).toEqual(1);
-    expect(component.saveLabor.emit).toHaveBeenCalled();
-  });
-
-  //retired this method but keeping for reference
-  // it('should change cell background color with onCellPrepared call', () => {
-  //   var fakeEl = {
-  //     rowType: 'data',
-  //     column: { dataField: 'hourlyCost' },
-  //     cellElement: { bgColor: '#000000' }
-  //   };
-
-  //   component.onCellPrepared(fakeEl);
-  //   expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
-  // });
-
-  it('should add function to editorOptions.onFocusIn with onEditorPreparing call', () => {
-    var fakeEl = {
-      parentType: 'dataRow',
-      editorOptions: { onFocusIn: null }
-    };
-
-    component.onEditorPreparing(fakeEl);
-    expect(fakeEl.editorOptions).toBeTruthy();
-  });
-
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
     const fakeEvent = {
       event: {
@@ -353,7 +64,7 @@ describe('IndirectlaborComponent', () => {
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
 
-  describe('ngAfterViewInit', () => {
+  describe('licensing', () => {
     it('should hide "Burden" column for UK license', () => {
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
@@ -386,5 +97,181 @@ describe('IndirectlaborComponent', () => {
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
+  });
+
+  describe('Add labor item', () => {
+    it('should add a new row when the "add" button is clicked', fakeAsync(() => {
+      // Arrange
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow') } };
+      subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: 1 }]};
+      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
+
+      // Act
+      subject.addNewRow();
+      tick(10);
+
+      // Assert
+      expect(subject.dataGrid.instance.addRow).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should add the new row with default values including an id when the "add" button is clicked', fakeAsync(() => {
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow') } }
+      subject.payloadModel = <any>{ indirectLaborCrewItemList: []}
+      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
+
+      // Act
+      const newRowArgs = <any>{ data: { '__KEY__': '1' } }
+      subject.onInitNewRow(newRowArgs);
+
+      // Assert
+      expect(newRowArgs).toEqual({
+        data: {
+          '__KEY__': '1',
+          id: '1', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false
+        }
+      });
+    }));
+
+    it('should emit all items including the new item when added succesfully', fakeAsync(() => {
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      subject.payloadModel = <any>{ indirectLaborCrewItemList: [
+        { id: '1', description: 'existing item', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false },
+        { // underlying data for the new row with default values.
+          id: '2', description: undefined, hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false
+        }]
+      };
+      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
+
+      const emitSpy = jasmine.createSpy('emit')
+      subject.save = <any>{ emit: emitSpy };
+
+      // Act
+      const newRowArgs = {
+        data: { // the new row with modified values
+          id: '2', description: 'new item', hours: 1, cost: 2, burden: 3, fringe: 4, hourlyCost: 5, total: 6, delete: false
+        }
+      }
+      subject.onRowInserted(newRowArgs);
+      tick(1);
+
+      // Assert
+      expect(emitSpy.calls.argsFor(0)[0]).toEqual({
+        indirectLaborCrewItemList: [
+          { id: '1', description: 'existing item', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false },
+          { id: '2', description: 'new item', hours: 1, cost: 2, burden: 3, fringe: 4, hourlyCost: 5, total: 6, delete: false }
+        ]
+      });
+    }));
+  });
+
+  describe('Edit labor item', () => {
+    it('should select all text when you start editing', () => {
+      var editorArgs = {
+        parentType: 'dataRow',
+        editorOptions: { onFocusIn: null }
+      };
+
+      component.onEditorPreparing(editorArgs);
+      expect(editorArgs.editorOptions.onFocusIn).toBeTruthy();
+    });
+
+    it('should emit all items when an item is modified', () => {
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      subject.payloadModel = <any>{ indirectLaborCrewItemList:[
+          { id: '1', description: 'item a', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false }
+        ]
+      };
+      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
+
+      const emitSpy = jasmine.createSpy('emit')
+      subject.save = <any>{ emit: emitSpy };
+
+      // Act
+      const updateRowArgs = {
+        oldData: {
+           id: '1', description: 'item a', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false
+        },
+        newData: {
+          id: '1', description: 'item a edit', hours: 1, cost: 2, burden: 3, fringe: 4, hourlyCost: 5, total: 6, delete: false
+        }
+      }
+      subject.onRowUpdating(updateRowArgs);
+
+      // Assert
+      expect(emitSpy.calls.argsFor(0)[0]).toEqual({
+        indirectLaborCrewItemList: [
+          {
+            id: '1', description: 'item a edit', hours: 1, cost: 2, burden: 3, fringe: 4, hourlyCost: 5, total: 6, delete: false
+          }
+        ]
+      });
+    });
+  });
+
+  describe('Delete labor item', ()=> {
+    it('should flag an existing record as being deleted and emit the changes', fakeAsync(() => {
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      const emitSpy = jasmine.createSpy('emit')
+      subject.save = <any>{ emit: emitSpy };
+
+      subject.payloadModel = <any>{ indirectLaborCrewItemList: [
+          { id: '1', description: 'item a', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false }
+        ]
+      };
+      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
+  
+      // Act
+      subject.deleteRow({ row: { key: { id: '1'} } });
+      tick(1);
+
+      // Assert
+      expect(emitSpy.calls.argsFor(0)[0]).toEqual({
+        indirectLaborCrewItemList: [
+          { id: '1', description: 'item a', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: true }
+        ]
+      });
+    }));
+
+    it('should remove the inserted row and NOT emit any changes', () => {
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { cancelEditData: jasmine.createSpy('cancelEditData') } }
+      subject.save = <any>{ emit: jasmine.createSpy('emit') };
+
+      // Act
+      const deleteArgs = { row: { inserted: true } };
+      subject.deleteRow(deleteArgs);
+      
+      // Assert
+      expect(subject.dataGrid.instance.cancelEditData).toHaveBeenCalled();
+      expect(subject.save.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('datasource updates', ()=> {
+    it('should set the local datasource on first load', fakeAsync(() => {
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
+
+      // Act
+      subject.payloadModel = <any> {
+        indirectLaborCrewItemList: [
+          { id: '1', description: 'item a' },
+          { id: '2', description: 'item b' }] 
+      }
+      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
+
+      // Assert
+      expect(subject.localItems.length).toBe(2);
+
+    }));
   });
 });

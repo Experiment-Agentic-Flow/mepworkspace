@@ -1,81 +1,34 @@
-import { Component, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDestroy, ViewChild } from '@angular/core';
-import { GeneralExpensePayloadModel, CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { Component, Output, EventEmitter, LOCALE_ID, Inject, Input, ViewChild, SimpleChanges, ɵConsole } from '@angular/core';
+import { GeneralExpensePayloadModel, CloseoutFacade, LicenseFacade, GeneralExpenseViewModel } from '@hcworkspace/persist';
 import { Observable, timer } from 'rxjs';
 import { take, filter, map, takeWhile, switchMapTo, delay } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-getab',
   templateUrl: './getab.component.html',
-  styleUrls: ['./getab.component.scss']
+  styleUrls: ['./getab.component.scss'],
 })
 export class GetabComponent {
-  @ViewChild('gridContainerGeneralExpense', { static: true }) generalExpenseDataGrid : DxDataGridComponent;
-  @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
+  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
+  @Input() payloadModel: GeneralExpensePayloadModel;
+  @Output() save: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
 
-  _generalExpensePayloadModel: GeneralExpensePayloadModel;
-  @Input() 
-  set generalExpensePayloadModel(value: GeneralExpensePayloadModel) {
-
-    if(!this._generalExpensePayloadModel) {
-      this._generalExpensePayloadModel = value;
-    }
-    else if(this._generalExpensePayloadModel.generalExpenseList.some(x=> !x.id) && !value.generalExpenseList.some(x=> !x.id)) {
-      this._generalExpensePayloadModel = value;
-    }
-  }
-  get generalExpensePayloadModel() {
-    return this._generalExpensePayloadModel;
-  }
-
-  currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
-  generalExpenseAsync = this.closeoutFacade.generalExpense$;
-  isWaitingForInsertsFromServer$: Observable<boolean>;
-  hasLocallyAddedRows$: Observable<boolean>;
+  equipment$ = this.closeoutFacade.equipment$;
+  generalExpense$ = this.closeoutFacade.generalExpense$;
 
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string,private licenseFacade: LicenseFacade) { 
-    this.hasLocallyAddedRows$ = timer(0, 100).pipe(
-      map(() => this._generalExpensePayloadModel.generalExpenseList.some(x=> !x.id)),
-      takeWhile(isLocallyAddedExist => isLocallyAddedExist, true)
-    );
-    this.isWaitingForInsertsFromServer$ = this.saveGeneralExpense.pipe(
-                      filter(value => value.generalExpenseList.some(x=> !x.id)),
-                      switchMapTo(this.hasLocallyAddedRows$)
-    );
-  }
+  _localItems: GeneralExpenseViewModel[] = [];
+  public get localItems() { return this._localItems; }
 
-  onRowUpdating(event) {
-    if (event.oldData && event.newData) {
-      const newRecord = this.consolidateChanges(event.oldData, event.newData);
-      const equipmentUpdatedRecIndex = this._generalExpensePayloadModel.generalExpenseList.findIndex(x => x.id === newRecord.id);
-      this._generalExpensePayloadModel.generalExpenseList[equipmentUpdatedRecIndex] = newRecord;
-      this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
-    }
-  }
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade) { }
 
-  consolidateChanges(oldData, newData) {
-    for (const property in oldData) {
-      if (!newData.hasOwnProperty(property)) {
-        newData[property] = oldData[property];
-      }
-    }
-    return newData;
-  }
-
-  dataSourceDeleting(key: string) {
-    const targetIndex = this._generalExpensePayloadModel.generalExpenseList.findIndex(ep => ep.id === key);
-    this._generalExpensePayloadModel.generalExpenseList[targetIndex].delete = true;
-    this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
-    this._generalExpensePayloadModel.generalExpenseList.splice(targetIndex, 1);
-  }
-  
-  onKeyPress(e) {
-    
-    if (e.event.keyCode === 46 /* period/decimal sign */) { //allows for integer only value
-      e.event.preventDefault();
-    }
+  emitPayload() {
+    const payload: GeneralExpensePayloadModel = _.cloneDeep(_.omit(this.payloadModel, ['generalExpenseList']));
+    payload.generalExpenseList = _.cloneDeep(this._localItems);
+    this.save.emit(payload);
   }
 
   ngAfterViewInit() {
@@ -83,29 +36,37 @@ export class GetabComponent {
       take(1))
       .subscribe(isUkFlag => {
         if (isUkFlag) {
-          this.generalExpenseDataGrid.instance.columnOption("tax", "visible", false);
-          this.generalExpenseDataGrid.instance.columnOption("overhead", "visible", false);
+          this.dataGrid.instance.columnOption("tax", "visible", false);
+          this.dataGrid.instance.columnOption("overhead", "visible", false);
         }
       });
   }
 
-  onRowValidating =(e) => {
-    if(!e.isValid) {
-      this.generalExpenseDataGrid.instance.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
+  ngOnChanges(changes: SimpleChanges) {
+
+    if (!changes.payloadModel) return;
+
+    if (changes.payloadModel.firstChange) {
+      this._localItems = _.cloneDeep(this.payloadModel.generalExpenseList);
+    }
+    /**
+     * This has the potential to lose data when working in a multi-user environment, we need to have a strategy in place to handle. 
+     * Currently 2 users editing the same list of items will keep overwiting each others changes as we only ever publish our local state.
+     * Additionally we could end up with the inconsistent totals, an item is edited by 1 user would be applied to the second users totals 
+     * even though they have not made a change to that particular item.
+     * */
+    else if (this.payloadModel.generalExpenseList.length === this._localItems.length &&
+      this.payloadModel.generalExpenseList.every(latest => this._localItems.map(existing => existing.id).indexOf(latest.id) >= 0)) {
+
+      this.payloadModel.generalExpenseList.forEach(latest => {
+        this._localItems.find(x => x.id == latest.id).adjustedTotal = latest.adjustedTotal;
+        this._localItems.find(x => x.id == latest.id).initialTotal = latest.initialTotal;
+      });
     }
   }
 
-  addGeneralExpense() {
-    this.hasLocallyAddedRows$.pipe(
-      filter(locallyAddedExists => !locallyAddedExists),
-      delay(100),
-      take(1)
-    )
-    .subscribe(()=> this.generalExpenseDataGrid.instance.addRow());
-  }
-
   onInitNewRow = (e) => {
-    e.data.id = null,
+    e.data.id = e.data['__KEY__'];
     e.data.quantity = 0,
     e.data.cost = 0,
     e.data.initialTotal = 0,
@@ -116,13 +77,14 @@ export class GetabComponent {
     e.data.delete = false
   }
 
-  onRowInserted = (e) => {
-    this._generalExpensePayloadModel.generalExpenseList[this._generalExpensePayloadModel.generalExpenseList.length - 1] = e.data;
-    this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
+  onKeyPress(e) {
+    
+    if (e.event.keyCode === 46 /* period/decimal sign */) { //allows for integer only value
+      e.event.preventDefault();
+    }
   }
 
-  onEditorPreparing = (e) => {
-    
+  onEditorPreparing(e) {
     if (e.parentType === "dataRow") {
       e.editorOptions.onFocusIn = (args) => {
         args.element.querySelector('.dx-texteditor-input').select();
@@ -130,12 +92,47 @@ export class GetabComponent {
     }
   }
 
-  deleteRow = (e) => {
-    if(e.row.inserted) {
-      this.generalExpenseDataGrid.instance.cancelEditData();
-    }
-    else {
-      this.dataSourceDeleting(e.row.key.id);
+  onRowUpdating = (e) => {
+    if (e.oldData && e.newData) {
+      const update = { ...e.oldData };
+
+      for (const property in e.newData) {
+        update[property] = e.newData[property]
+      }
+
+      const updateIndex = this._localItems.findIndex(x => x.id === update.id);
+      this._localItems[updateIndex] = update;
+
+      this.emitPayload();
     }
   }
+
+  onRowInserted = (e) => {
+    this._localItems[this._localItems.length - 1] = e.data;
+    this.emitPayload();
+  }
+
+  onRowValidating = (e) => {
+    if (!e.isValid) {
+      this.dataGrid.instance.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
+    }
+  }
+
+  addNewRow() {
+   this.dataGrid.instance.addRow()
+  }
+
+  deleteRow = (e) => {
+    if (e.row.inserted) {
+      this.dataGrid.instance.cancelEditData();
+    }
+    else {
+      const targetIndex = this._localItems.findIndex(item => item.id === e.row.key.id);
+      this._localItems[targetIndex].delete = true;
+
+      this.emitPayload();
+      this._localItems.splice(targetIndex, 1);
+    }
+  }
+  
 }
