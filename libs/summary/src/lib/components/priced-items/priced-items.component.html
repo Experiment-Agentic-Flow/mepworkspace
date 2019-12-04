@@ -231,7 +231,9 @@
 
       <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center"></mep-apply-discount>
 
-      <button id="send-quote-button" class="t-button --small specialty-color" (click)="showSendGroupPanel()">Send for quote</button>
+      <button id="send-quote-button" class="t-button --small specialty-color" (click)="showSendGroupPanel()" *ngIf="(selectedPricedItems$ | async)?.length > 0" >
+        Send for quote
+      </button>
 
       <div class="pricing-button">
         <div class="footer-totals">
@@ -261,5 +263,6 @@
     </div>
   </div>
 
-  <mep-send-quote [showSendQuotePanel]="showSendQuote" [sendQuoteModel]="sendQuoteModel" (closeSendQuotePanel)="closeSendQuotePanel()" (sendQuotePanel)="onSendQuotePanel($event)"></mep-send-quote>
+  <mep-send-quote [showSendQuotePanel]="showSendQuote" [sendQuoteModel]="sendQuoteModel" [numSelected]="(selectedPricedItems$ | async)?.length"
+    (closeSendQuotePanel)="closeSendQuotePanel()" (sendQuotePanel)="onSendQuotePanel($event)"></mep-send-quote>
 </div>
