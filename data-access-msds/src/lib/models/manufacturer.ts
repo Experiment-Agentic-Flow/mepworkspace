@@ -7,4 +7,6 @@ import { ProductLine } from './productline';
 
 export class Manufacturer extends FilterItem {
   productLineList: Array<ProductLine>;
+  categories: Array<string>;
+  disabled = false;
 }
