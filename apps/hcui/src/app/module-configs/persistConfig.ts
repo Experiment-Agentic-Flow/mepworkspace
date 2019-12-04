@@ -5,7 +5,6 @@ import { environment } from "../../environments/environment";
 export const persistConfig: PersistConfig = {
     production : environment.production,
     estimateURI: environment.estimateURI,
-    estimateURIv2: environment.estimateURIv2,
     toolsURI: environment.toolsURI,
     takeoffURI: environment.takeoffURI,
     tpassUrl: environment.tpassUrl,
