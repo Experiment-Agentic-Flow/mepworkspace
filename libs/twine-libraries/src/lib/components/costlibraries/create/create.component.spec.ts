@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { CreateComponent } from './create.component';
-import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from "rxjs/testing";
 import { MatIconModule } from '@angular/material/icon';
@@ -14,7 +13,7 @@ import { TextInputErrorComponent } from '../../../common/textinput/TextInputErro
 import { FormsModule } from '@angular/forms';
 import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
 import { ErrorMessagesComponent } from '../../../common/errormessages/ErrorMessagesComponent';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { CostLibrariesFacade, CostLibraryCreateDto, CostCenter } from '@hcworkspace/twine-persist';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
@@ -39,6 +38,10 @@ describe(CreateComponent.name, () => {
       loadAllSystemWbses() { },
     }
 
+    const costLibraryServiceStub = <any>{
+      createCostLibrary(costLibrary: any) { return of([]); }
+    }
+
     const costLibrariesFacadestub = <any>{
       get allCostlibraries$() { return of([]); },
       loadAll() { },
@@ -46,20 +49,18 @@ describe(CreateComponent.name, () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
-      declarations: [CreateComponent, NewCostLibraryComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
+      declarations: [CreateComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
         TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent],
       providers: [{ provide: Store },
-      { provide: CostLibraryService },
+      { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
       { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub },
-      { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-      { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costlibraries" } }
+      { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
       ]
     })
       .compileComponents();
   }));
 
   beforeEach(() => {
-    costLibraryService = TestBed.get(CostLibraryService);
     fixture = TestBed.createComponent(CreateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -93,29 +94,6 @@ describe(CreateComponent.name, () => {
     });
   });
 
-  /* 2-Screen
-  it("should have default values", () => {
-    expect(component.step).toBe(1);
-    expect(component.enableOrDisableButtons).toBeFalsy();
-  });
-   
-  it("should go to steps 1", () => {
-    component.next();
-    component.previous();
-    expect(component.step).toBe(1);
-  
-    component.currentStepIsFirst == true;
-    expect(component.step).toBe(1);
-  });
-  
-  it("shouyld go to steps 2", () => {
-    component.next();
-    expect(component.step).toBe(2);
-  
-    component.currentStepIsLast == true;
-    expect(component.step).toBe(2);
-  });*/
-
   it("enable or disable cost center field", () => {
     component.enableOrDisableButtons = false;
     fixture.detectChanges();
@@ -129,21 +107,18 @@ describe(CreateComponent.name, () => {
 
   it("should create cost library with any alphanumeric chars", () => {
     const alphaNumeric = "abcdefghijklmnopqrstuvwxyz0123456789~!@#$%^&*()_+|}{:?><"
-    //component.next();
     component.name.value = alphaNumeric;
     component.validateNameKey();
     expect(component.name.errorCode).toBeFalsy();
   });
 
   it("should not create cost library w/o name", () => {
-    //component.next();
     component.name.value = "";
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
   });
 
   it("should not create cost library with less than 3 char length", () => {
-    //component.next();
     component.name.value = "AB";
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
@@ -151,33 +126,30 @@ describe(CreateComponent.name, () => {
 
   it("should not create cost library with more than 100 char length", () => {
     const maxLength = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqrs"
-    //  component.next();
     component.name.value = maxLength;
     component.validateNameKey();
     expect(component.name.errorCode).toBeTruthy();
   });
 
-  /* 2-Screen
-   it("should check form view radio button by default", () => {
-     component.next();
-     fixture.detectChanges();
-     component.setSwitchRadioOn();
-     expect(component.enableOrDisableRadioButton).toBeFalsy();
- 
-     component.setSwitchRadioOff();
-     expect(component.enableOrDisableRadioButton).toBeTruthy();
-   });
- 
-   it("should disabled next button", () => {
-     // Does this make sense?
-     component.nextDisabled;
-     fixture.detectChanges();
-     expect(component.enableOrDisableButtons).toBeFalsy();
- 
-     component.createButtonDisabled;
-     fixture.detectChanges();
-     expect(component.name.hasError).toBeFalsy();
-   });*/
+  it("should create cost library", () => {
+    component.name.value = 'test';
+
+    component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
+    component.costCenters.push({ id: '2', name: 'west' } as CostCenter);
+
+    component.selectedSystemWbses({ id: '1', isSelected: true } as ChipItem);
+    component.selectedSystemWbses({ id: '2', isSelected: true } as ChipItem);
+
+    costLibraryService = TestBed.get(CostLibraryService);
+    console.log(JSON.stringify(costLibraryService));
+    const newService = spyOn(costLibraryService, 'createCostLibrary').and.callThrough();
+
+    component.createCostLibrary();
+    fixture.detectChanges();
+
+    expect(newService).toHaveBeenCalled();
+  });
+
 
   it('on Tab by esc key should navigate back to libraries page', () => {
     component.onKeyUp({ keyCode: Key.Escape } as KeyboardEvent);
@@ -212,30 +184,50 @@ describe(CreateComponent.name, () => {
   });
 
   it("choose available system wbses to create for cost library", () => {
-    component.selectedSystemWbses({id: '1', isSelected: true} as ChipItem);
+    component.selectedSystemWbses({ id: '1', isSelected: true } as ChipItem);
   });
- 
+
   it("unselect the selected system wbses to create for cost library", () => {
-    component.selectedSystemWbses({id: '1', isSelected: false} as ChipItem);
+    component.selectedSystemWbses({ id: '1', isSelected: false } as ChipItem);
   });
 
   it("create button should be disabled when cost center field has error", () => {
     component.enableOrDisableButtons = true;
     component.hasCostCenterError = true;
-    component.costCenters.push({id: '1', name: 'east'} as CostCenter);
+    component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
     component.createButtonDisabled;
     fixture.detectChanges();
 
     expect(component.createButtonDisabled).toBe(true);
   });
 
-  // TODO
-  // it("should not create cost library with duplicate name", () => {
-    
-  // });
+  it("remove cost center", () => {
+    component.enableOrDisableButtons = true;
+    component.hasCostCenterError = true;
+    component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
+    component.removeCostCenter('1');
+    fixture.detectChanges();
 
+    expect(component.costCenters).toBeFalsy;
+  });
 
-  // it('should create cost library after clicking CREATE button in creation wizard', () => {
-   
-  // });
+  it("should remove while editing cost center", () => {
+    component.enableOrDisableButtons = true;
+    component.hasCostCenterError = true;
+    component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
+    component.removeEditCostCenter('1');
+    fixture.detectChanges();
+
+    expect(component.costCenters).toBeFalsy;
+  });
+
+  it("can update cost center", () => {
+    component.enableOrDisableButtons = true;
+    component.hasCostCenterError = true;
+    component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
+    component.updateCostCenter({ id: '1' } as ChipItem);
+    fixture.detectChanges();
+
+    expect(component.costCenters).toBeTruthy;
+  });
 });
