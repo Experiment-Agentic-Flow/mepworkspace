@@ -243,7 +243,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
         return false;
       }
 
-      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.costType.id !== this.costType.costType.id && r.costType.name.toLowerCase() === this.costType.name.toLowerCase() && !r.costType.isDeleted)
+      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => !r.costType.isDeleted && r.costType.id !== this.costType.costType.id && r.costType.name.toLowerCase() === this.costType.name.toLowerCase())
       if (nameInUse) {
         this.costType.nameLogic.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         this.costType.nameLogic.errorArgs = { assetType: 'CostCategory' }
@@ -368,7 +368,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       return this.costType.isCreateSave;
     }
 
-    return this.allCostTypes.any(ct => ct.costType.id !== this.costType.costType.id && (ct.isNewCostType || ct.costTypeHasError || ct.pendingDelete || ct.pendingRestore));
+    return this.allCostTypes.any(ct => ct.pendingRestore || (!ct.costType.isDeleted && ct.costType.id !== this.costType.costType.id && (ct.isNewCostType || ct.costTypeHasError || ct.pendingDelete)));
   }
 
   onCostTypeFocusOut() {
