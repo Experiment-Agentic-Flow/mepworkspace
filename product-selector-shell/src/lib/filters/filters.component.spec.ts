@@ -227,7 +227,7 @@ describe('FiltersComponent', () => {
           return inputElement;
         });
 
-        component.inputValueChangeForDropwdowns(event, testCategories);
+        component.inputValueChangeForDropdowns(event, testCategories);
 
         const expectedLength = initialClassListLength + adjustEventClassList;
         expect(component.currentEvent.length).toEqual(expectedLength);
