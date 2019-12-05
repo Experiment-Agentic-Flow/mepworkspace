@@ -22,10 +22,10 @@
             </text-input>
             <ng-template #nonSelectedRowUnit>
               <div class="row">
-                  <div class="col text-truncate">
-                      <span class="unit-row-label text-truncate" [title]="toolTipUnitName"> {{ unit?.unitText }} </span>
-                  </div>
+                <div class="col text-truncate">
+                  <span class="unit-row-label text-truncate" [title]="toolTipUnitName"> {{ unit?.unitText }} </span>
                 </div>
+              </div>
             </ng-template>
           </div>
           <div class="col-4 text-left pl-2">
@@ -37,12 +37,12 @@
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
             </text-input>
             <ng-template #nonSelectedRowAliases>
-                <div class="row">
-                    <div class="col text-truncate">
-                        <span class="unit-row-label text-truncate" [title]="toolTipAliasName">
-                          {{ unit?.aliasesLogic?.hasValue ? unit?.aliasesLogic?.value : '' }} </span>
-                    </div>
-                  </div>
+              <div class="row">
+                <div class="col text-truncate">
+                  <span class="unit-row-label text-truncate" [title]="toolTipAliasName">
+                    {{ unit?.aliasesLogic?.hasValue ? unit?.aliasesLogic?.value : '' }} </span>
+                </div>
+              </div>
             </ng-template>
           </div>
           <div class="col-2 text-left pl-2">
@@ -55,10 +55,10 @@
             </text-input>
             <ng-template #nonSelectedRowName>
               <div class="row">
-                  <div class="col text-truncate">
-                      <span class="unit-row-label text-truncate" [title]="toolTipName"> {{ unit?.name }} </span>
-                  </div>
+                <div class="col text-truncate">
+                  <span class="unit-row-label text-truncate" [title]="toolTipName"> {{ unit?.name }} </span>
                 </div>
+              </div>
             </ng-template>
           </div>
           <div class="col-2 pl-2">
@@ -71,13 +71,16 @@
             </bs-combo-box>
             <ng-template #nonSelectedRowUnitType>
               <div class="row">
-                <div class="col text-truncate">
+                <div class="col">
                   <div class="row align-items-center unit-row-type-label" [title]="unitType?.typeName">
                     <div class="col-auto pr-2 unit-row-label" style="padding-top: 7px;">
                       <i [ngClass]="'ticons ticons-'+ unitType?.iconName"></i>
                     </div>
-                    <div class="col text-left">
+                    <div class="col text-left text-truncate">
                       <span>{{  unitType?.typeName }}</span>
+                    </div>
+                    <div class="col-auto" style="padding-top: 9px; font-size: 24px; padding-right: 6px;">
+                      <i class="ticons ticons-arrow_drop_down"></i>
                     </div>
                   </div>
                 </div>
@@ -93,9 +96,12 @@
               [cssBorderBottom]="borderBottom" (onItem)="onChangeSystem($event)">
             </bs-combo-box>
             <ng-template #nonSelectedRowUnitSystem>
-              <div class="row">
+              <div class="row align-items-center">
                 <div class="col text-truncate">
                   <span class="unit-row-label" [title]="unitSystemName"> {{ unitSystemName }} </span>
+                </div>
+                <div class="col-auto" style="padding-top: 9px; font-size: 24px; padding-right: 6px;">
+                  <i class="ticons ticons-arrow_drop_down"></i>
                 </div>
               </div>
             </ng-template>
