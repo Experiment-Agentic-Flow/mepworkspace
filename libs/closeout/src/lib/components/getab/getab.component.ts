@@ -4,6 +4,7 @@ import { Observable, timer } from 'rxjs';
 import { take, filter, map, takeWhile, switchMapTo, delay } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import * as _ from 'lodash';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-getab',
@@ -66,7 +67,7 @@ export class GetabComponent {
   }
 
   onInitNewRow = (e) => {
-    e.data.id = e.data['__KEY__'];
+    e.data.id = Guid.create().toString(),
     e.data.quantity = 0,
     e.data.cost = 0,
     e.data.initialTotal = 0,
@@ -74,7 +75,8 @@ export class GetabComponent {
     e.data.overhead = 0,
     e.data.markup = 0,
     e.data.adjustedTotal =  0,
-    e.data.delete = false
+    e.data.delete = false,
+    e.data.isInserted = true
   }
 
   onKeyPress(e) {
@@ -93,6 +95,8 @@ export class GetabComponent {
   }
 
   onRowUpdating = (e) => {
+
+    console.log("row update");
     if (e.oldData && e.newData) {
       const update = { ...e.oldData };
 
@@ -108,11 +112,13 @@ export class GetabComponent {
   }
 
   onRowInserted = (e) => {
+    console.log("row insert");
     this._localItems[this._localItems.length - 1] = e.data;
     this.emitPayload();
   }
 
   onRowValidating = (e) => {
+    console.log("row validating");
     if (!e.isValid) {
       this.dataGrid.instance.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
     }
@@ -134,5 +140,5 @@ export class GetabComponent {
       this._localItems.splice(targetIndex, 1);
     }
   }
-  
+
 }
