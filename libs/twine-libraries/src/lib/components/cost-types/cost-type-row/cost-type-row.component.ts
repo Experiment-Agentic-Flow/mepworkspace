@@ -114,23 +114,25 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       return;
 
     if (this.costType.isNewCostType) {
-      this.costType.isCreateSave = true;
-      this.costTypeService.getExisitingCostTypeData(this.costType.name).pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-        if (data) {
-          this.costType.costType.loadFromDto(data);
-          this.costType.isCreateSave = false;
-          this.costType.applyVMChanges(true);
-          this.allCostTypes.findAndRemove(ct => ct.costType.id === data.id);
-          this.costTypesFacade.restoreCostType(data.id);
-          this.costType.pendingRestore = true;
-        }
-        else {
-          const costTypeDto = this.costType.toCostTypeVM().toDto();
-          CostTypeTemplates.copyTemplate(costTypeDto, this.costType.costTypeTemplate);
+      if (!this.costType.isCreateSave) {
+        this.costType.isCreateSave = true;
+        this.costTypeService.getExisitingCostTypeData(this.costType.name).pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          if (data) {
+            this.costType.costType.loadFromDto(data);
+            this.costType.isCreateSave = false;
+            this.costType.applyVMChanges(true);
+            this.allCostTypes.findAndRemove(ct => ct.costType.id === data.id);
+            this.costTypesFacade.restoreCostType(data.id);
+            this.costType.pendingRestore = true;
+          }
+          else {
+            const costTypeDto = this.costType.toCostTypeVM().toDto();
+            CostTypeTemplates.copyTemplate(costTypeDto, this.costType.costTypeTemplate);
 
-          this.costTypesFacade.createCostType(costTypeDto);
-        }
-      });
+            this.costTypesFacade.createCostType(costTypeDto);
+          }
+        });
+      }
     } else {
       if (this.costType.name !== this.costType.costType.name) {
         this.costTypeService.getExisitingCostTypeData(this.costType.name, this.costType.costType.id).pipe(takeUntil(this.unsubscribe)).subscribe(result => {
@@ -165,6 +167,9 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     if (this.costType.costTypeTemplate !== this.costType.originalCostTypeTemplate) {
       let costTypeTemplate = {};
       CostTypeTemplates.copyTemplate(costTypeTemplate, this.costType.costTypeTemplate);
+
+      //TODO: Need to do some changes on the server side
+      //patch.replace('iconName', costTypeDto.iconName)
 
       Object.keys(costTypeTemplate).forEach(key => {
         patch.replace(key, costTypeTemplate[key]);
