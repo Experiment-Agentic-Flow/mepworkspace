@@ -93,7 +93,7 @@ xdescribe('CostTypeTableComponent', () => {
     expect(dateModifiedEle.textContent).toContain('Date Modified');
   });
 
-   describe('onInit', () => {
+  describe('onInit', () => {
     it('should assign cost types observables.', () => {
       const costTypesFacadeStub = TestBed.get(CosttypesFacade);
       spyOnProperty(costTypesFacadeStub, 'allCosttypes$').and.returnValue(of([]));

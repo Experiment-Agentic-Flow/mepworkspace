@@ -50,7 +50,7 @@ xdescribe('CostTypeRowComponent', () => {
         CostTypeTableComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({}), TwineCommonModule],
-      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }, { provide: CosttypeService}]
+      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }, { provide: CosttypeService }]
     }).compileComponents();
   }));
 
@@ -127,7 +127,7 @@ xdescribe('CostTypeRowComponent', () => {
     expect(costTypesEle.textContent).toContain(component.costTypesTemplates[4].name);
   });
 
-   it('should call deleteCostType with the object in the facade that a cost type should be deleted', () => {
+  it('should call deleteCostType with the object in the facade that a cost type should be deleted', () => {
     const costtype = new CostTypeVM();
     costtype.name = 'ABCD';
     const costTypesFacadeStub = TestBed.get(CosttypesFacade);

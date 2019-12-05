@@ -12,403 +12,403 @@ export type CostTypeTemplate = CostTypeDto;
 // TODO: someday provide users a way to edit these
 // TODO: localize
 export class CostTypeTemplates {
-    static templates: CostTypeTemplate[] = [
-        {
-            id: "1",
-            code: "",
-            name: "Labor",
-            order: 1,
-            iconName: "user",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.multiply,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "Crew",
-            displayNameConversion: "Productivity",
-            displayNameConversionAdjusted: "Productivity - Adjusted",
-            displayNameQuantity: "Hours",
-            displayNameQuantityAdjustment: "Factor",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Hours - Adjusted",
-            displayNameUnit: "Productivity Unit",
-            displayNameRate: "Rate",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "Rate - Adjusted",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-        {
-            id: "2",
-            code: "",
-            name: "Equipment",
-            order: 2,
-            iconName: "equipment_cost",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.multiply,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "Fleet",
-            displayNameConversion: "Productivity",
-            displayNameConversionAdjusted: "Productivity - Adjusted",
-            displayNameQuantity: "Hours",
-            displayNameQuantityAdjustment: "Factor",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Hours - Adjusted",
-            displayNameUnit: "Productivity Unit",
-            displayNameRate: "Rate",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "Rate - Adjusted",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-        {
-            id: "3",
-            code: "",
-            name: "Material",
-            order: 3,
-            iconName: "material_cost",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.markupPercent,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "Price Link",
-            displayNameConversion: "Conversion",
-            displayNameConversionAdjusted: "Conversion - Adjusted",
-            displayNameQuantity: "Quantity",
-            displayNameQuantityAdjustment: "Waste",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Quantity - Adjusted",
-            displayNameUnit: "Unit",
-            displayNameRate: "Price",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "Price - Adjusted",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-        {
-            id: "4",
-            code: "",
-            name: "Subcontractor",
-            order: 4,
-            iconName: "hard_hat",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.multiply,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "",
-            displayNameConversion: "Productivity",
-            displayNameConversionAdjusted: "Productivity - Adjusted",
-            displayNameQuantity: "Hours",
-            displayNameQuantityAdjustment: "Factor",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Hours - Adjusted",
-            displayNameUnit: "Productivity Unit",
-            displayNameRate: "",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-        {
-            id: "5",
-            code: "",
-            name: "Other",
-            order: 5,
-            iconName: "other_cost",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.multiply,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "",
-            displayNameConversion: "",
-            displayNameConversionAdjusted: "",
-            displayNameQuantity: "",
-            displayNameQuantityAdjustment: "",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "",
-            displayNameUnit: "",
-            displayNameRate: "",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
+  static templates: CostTypeTemplate[] = [
+    {
+      id: "1",
+      code: "",
+      name: "Labor",
+      order: 1,
+      iconName: "user",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.multiply,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "Crew",
+      displayNameConversion: "Productivity",
+      displayNameConversionAdjusted: "Productivity - Adjusted",
+      displayNameQuantity: "Hours",
+      displayNameQuantityAdjustment: "Factor",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "Hours - Adjusted",
+      displayNameUnit: "Productivity Unit",
+      displayNameRate: "Rate",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "Rate - Adjusted",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
+    {
+      id: "2",
+      code: "",
+      name: "Equipment",
+      order: 2,
+      iconName: "equipment_cost",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.multiply,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "Fleet",
+      displayNameConversion: "Productivity",
+      displayNameConversionAdjusted: "Productivity - Adjusted",
+      displayNameQuantity: "Hours",
+      displayNameQuantityAdjustment: "Factor",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "Hours - Adjusted",
+      displayNameUnit: "Productivity Unit",
+      displayNameRate: "Rate",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "Rate - Adjusted",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
+    {
+      id: "3",
+      code: "",
+      name: "Material",
+      order: 3,
+      iconName: "material_cost",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.markupPercent,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "Price Link",
+      displayNameConversion: "Conversion",
+      displayNameConversionAdjusted: "Conversion - Adjusted",
+      displayNameQuantity: "Quantity",
+      displayNameQuantityAdjustment: "Waste",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "Quantity - Adjusted",
+      displayNameUnit: "Unit",
+      displayNameRate: "Price",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "Price - Adjusted",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
+    {
+      id: "4",
+      code: "",
+      name: "Subcontractor",
+      order: 4,
+      iconName: "hard_hat",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.multiply,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "",
+      displayNameConversion: "Productivity",
+      displayNameConversionAdjusted: "Productivity - Adjusted",
+      displayNameQuantity: "Hours",
+      displayNameQuantityAdjustment: "Factor",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "Hours - Adjusted",
+      displayNameUnit: "Productivity Unit",
+      displayNameRate: "",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
+    {
+      id: "5",
+      code: "",
+      name: "Other",
+      order: 5,
+      iconName: "other_cost",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.multiply,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "",
+      displayNameConversion: "",
+      displayNameConversionAdjusted: "",
+      displayNameQuantity: "",
+      displayNameQuantityAdjustment: "",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "",
+      displayNameUnit: "",
+      displayNameRate: "",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
 
-    ];
+  ];
 
 
-    static templates2: CostTypeTemplate[] = [
-        {
-            id: "",
-            code: "",
-            name: "Field Labor",
-            order: 1,
-            iconName: "",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.multiply,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "Crew",
-            displayNameConversion: "Productivity",
-            displayNameConversionAdjusted: "Productivity - Adjusted",
-            displayNameQuantity: "Hours",
-            displayNameQuantityAdjustment: "Factor",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Hours - Adjusted",
-            displayNameUnit: "Productivity Unit",
-            displayNameRate: "Rate",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "Rate - Adjusted",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-        {
-            id: "",
-            code: "",
-            name: "Office Labor",
-            order: 1,
-            iconName: "",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.multiply,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "Crew",
-            displayNameConversion: "Productivity",
-            displayNameConversionAdjusted: "Productivity - Adjusted",
-            displayNameQuantity: "Hours",
-            displayNameQuantityAdjustment: "Factor",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Hours - Adjusted",
-            displayNameUnit: "Productivity Unit",
-            displayNameRate: "Rate",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "Rate - Adjusted",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-        {
-            id: "",
-            code: "",
-            name: "Material",
-            order: 2,
-            iconName: "",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.markupPercent,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "Price Link",
-            displayNameConversion: "Conversion",
-            displayNameConversionAdjusted: "Conversion - Adjusted",
-            displayNameQuantity: "Quantity",
-            displayNameQuantityAdjustment: "Waste",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Quantity - Adjusted",
-            displayNameUnit: "Unit",
-            displayNameRate: "Price",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "Price - Adjusted",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-        {
-            id: "",
-            code: "",
-            name: "Temp Material",
-            order: 2,
-            iconName: "",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.markupPercent,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "Price Link",
-            displayNameConversion: "Conversion",
-            displayNameConversionAdjusted: "Conversion - Adjusted",
-            displayNameQuantity: "Quantity",
-            displayNameQuantityAdjustment: "Waste",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Quantity - Adjusted",
-            displayNameUnit: "Unit",
-            displayNameRate: "Price",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "Price - Adjusted",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-        {
-            id: "",
-            code: "",
-            name: "Equipment",
-            order: 3,
-            iconName: "",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.multiply,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "Fleet",
-            displayNameConversion: "Productivity",
-            displayNameConversionAdjusted: "Productivity - Adjusted",
-            displayNameQuantity: "Hours",
-            displayNameQuantityAdjustment: "Factor",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Hours - Adjusted",
-            displayNameUnit: "Productivity Unit",
-            displayNameRate: "Rate",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "Rate - Adjusted",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-        {
-            id: "",
-            code: "",
-            name: "Subcontractor",
-            order: 4,
-            iconName: "",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.multiply,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "",
-            displayNameConversion: "Productivity",
-            displayNameConversionAdjusted: "Productivity - Adjusted",
-            displayNameQuantity: "Hours",
-            displayNameQuantityAdjustment: "Factor",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Hours - Adjusted",
-            displayNameUnit: "Productivity Unit",
-            displayNameRate: "",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Total - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-    ];
+  static templates2: CostTypeTemplate[] = [
+    {
+      id: "",
+      code: "",
+      name: "Field Labor",
+      order: 1,
+      iconName: "",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.multiply,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "Crew",
+      displayNameConversion: "Productivity",
+      displayNameConversionAdjusted: "Productivity - Adjusted",
+      displayNameQuantity: "Hours",
+      displayNameQuantityAdjustment: "Factor",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "Hours - Adjusted",
+      displayNameUnit: "Productivity Unit",
+      displayNameRate: "Rate",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "Rate - Adjusted",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
+    {
+      id: "",
+      code: "",
+      name: "Office Labor",
+      order: 1,
+      iconName: "",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.multiply,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "Crew",
+      displayNameConversion: "Productivity",
+      displayNameConversionAdjusted: "Productivity - Adjusted",
+      displayNameQuantity: "Hours",
+      displayNameQuantityAdjustment: "Factor",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "Hours - Adjusted",
+      displayNameUnit: "Productivity Unit",
+      displayNameRate: "Rate",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "Rate - Adjusted",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
+    {
+      id: "",
+      code: "",
+      name: "Material",
+      order: 2,
+      iconName: "",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.markupPercent,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "Price Link",
+      displayNameConversion: "Conversion",
+      displayNameConversionAdjusted: "Conversion - Adjusted",
+      displayNameQuantity: "Quantity",
+      displayNameQuantityAdjustment: "Waste",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "Quantity - Adjusted",
+      displayNameUnit: "Unit",
+      displayNameRate: "Price",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "Price - Adjusted",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
+    {
+      id: "",
+      code: "",
+      name: "Temp Material",
+      order: 2,
+      iconName: "",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.markupPercent,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "Price Link",
+      displayNameConversion: "Conversion",
+      displayNameConversionAdjusted: "Conversion - Adjusted",
+      displayNameQuantity: "Quantity",
+      displayNameQuantityAdjustment: "Waste",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "Quantity - Adjusted",
+      displayNameUnit: "Unit",
+      displayNameRate: "Price",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "Price - Adjusted",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
+    {
+      id: "",
+      code: "",
+      name: "Equipment",
+      order: 3,
+      iconName: "",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.multiply,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "Fleet",
+      displayNameConversion: "Productivity",
+      displayNameConversionAdjusted: "Productivity - Adjusted",
+      displayNameQuantity: "Hours",
+      displayNameQuantityAdjustment: "Factor",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "Hours - Adjusted",
+      displayNameUnit: "Productivity Unit",
+      displayNameRate: "Rate",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "Rate - Adjusted",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
+    {
+      id: "",
+      code: "",
+      name: "Subcontractor",
+      order: 4,
+      iconName: "",
+      lastModified: undefined,
+      quantityAdjustmentMethod: AdjustmentMethod.multiply,
+      costAdjustmentMethod: AdjustmentMethod.multiply,
+      displayNameCode: "",
+      displayNameConversion: "Productivity",
+      displayNameConversionAdjusted: "Productivity - Adjusted",
+      displayNameQuantity: "Hours",
+      displayNameQuantityAdjustment: "Factor",
+      displayNameQuantityAdjustmentMethod: "",
+      displayNameQuantityAdjusted: "Hours - Adjusted",
+      displayNameUnit: "Productivity Unit",
+      displayNameRate: "",
+      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustmentMethod: "",
+      displayNameRateAdjusted: "",
+      displayNameUnitCost: "Unit Cost",
+      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+      displayNameTotal: "Total",
+      displayNameTotalAdjusted: "Total - Adjusted",
+      displayNameGrossUnitCost: "Gross Unit Cost",
+      displayNameGrossTotal: "Gross Total",
+    },
+  ];
 
-    static getTemplates(): CostTypeTemplate[] {
-        return CostTypeTemplates.templates;
-    }
+  static getTemplates(): CostTypeTemplate[] {
+    return CostTypeTemplates.templates;
+  }
 
-    static getTemplates2(): CostTypeTemplate[] {
-        return CostTypeTemplates.templates;
-    }
+  static getTemplates2(): CostTypeTemplate[] {
+    return CostTypeTemplates.templates;
+  }
 
-    static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
-        const dontMatch: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
+  static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
+    const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
 
-        for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
-            const costTypeTemplate = CostTypeTemplates.templates[index];
-            let match = true;
-            Object.keys(costTypeTemplate).forEach(key => {
-                if (! dontMatch.includes(key)) {
-                    // treat undefined and "" as being the same
-                    let value1 = costType[key] || "";
-                    let value2 = costTypeTemplate[key] || "";
+    for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
+      const costTypeTemplate = CostTypeTemplates.templates[index];
+      let match = true;
+      Object.keys(costTypeTemplate).forEach(key => {
+        if (!dontMatch.includes(key)) {
+          // treat undefined and "" as being the same
+          let value1 = costType[key] || "";
+          let value2 = costTypeTemplate[key] || "";
 
-                    if (value1 != value2) {
-                        match = false;
-                    }
-                }
-            });
-
-            if (match) {
-                return costTypeTemplate;
-            }
+          if (value1 != value2) {
+            match = false;
+          }
         }
+      });
 
-        return undefined;
+      if (match) {
+        return costTypeTemplate;
+      }
     }
 
-    static getMockCostTypes(): CostType[] {
-        const mock: CostType[] = [];
-        let order = 1;
-        CostTypeTemplates.templates.forEach(costTypeTemplate => {
-            const costType = new CostType();
-            CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
-            costType.name = costTypeTemplate.name;
-            costType.code = costType.name.toIdentifier();
-            costType.id = "~" + `${order}${order}${order}`; // dummy id
-            costType.order = order++;
-            mock.push(costType);
-        });
+    return undefined;
+  }
 
-        return mock;
-    }
+  static getMockCostTypes(): CostType[] {
+    const mock: CostType[] = [];
+    let order = 1;
+    CostTypeTemplates.templates.forEach(costTypeTemplate => {
+      const costType = new CostType();
+      CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
+      costType.name = costTypeTemplate.name;
+      costType.code = costType.name.toIdentifier();
+      costType.id = "~" + `${order}${order}${order}`; // dummy id
+      costType.order = order++;
+      mock.push(costType);
+    });
 
-    static getMockCostTypes2(): CostType[] {
-        const mock: CostType[] = [];
-        let order = 1;
-        CostTypeTemplates.templates2.forEach(costTypeTemplate => {
-            const costType = new CostType();
-            CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
-            costType.name = costTypeTemplate.name;
-            costType.code = costType.name.toIdentifier();
-            costType.id = "~" + `${order}${order}${order}`; // dummy id
-            costType.order = order++;
-            mock.push(costType);
-        });
+    return mock;
+  }
 
-        return mock;
-    }
+  static getMockCostTypes2(): CostType[] {
+    const mock: CostType[] = [];
+    let order = 1;
+    CostTypeTemplates.templates2.forEach(costTypeTemplate => {
+      const costType = new CostType();
+      CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
+      costType.name = costTypeTemplate.name;
+      costType.code = costType.name.toIdentifier();
+      costType.id = "~" + `${order}${order}${order}`; // dummy id
+      costType.order = order++;
+      mock.push(costType);
+    });
 
-    static copyTemplate (costType: Object, costTypeTemplate: CostTypeTemplate) {
-        const dontCopy: string[] = [ "code" , "name" , "order", "id", "iconName", "lastModified"];
-        Object.keys(costTypeTemplate).forEach(key => {
-            const value = costTypeTemplate[key];
-            let copy = true;
-            if (dontCopy.includes(key))
-                copy = false;
-            else {
-                const type = typeof value;
-                if ( ! (type === "number" || type === "boolean" || type === "string"))
-                    copy = false;
-            }
+    return mock;
+  }
 
-            if (copy)
-                costType[key] = value;
-        });
-    }
+  static copyTemplate(costType: Object, costTypeTemplate: CostTypeTemplate) {
+    const dontCopy: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
+    Object.keys(costTypeTemplate).forEach(key => {
+      const value = costTypeTemplate[key];
+      let copy = true;
+      if (dontCopy.includes(key))
+        copy = false;
+      else {
+        const type = typeof value;
+        if (!(type === "number" || type === "boolean" || type === "string"))
+          copy = false;
+      }
+
+      if (copy)
+        costType[key] = value;
+    });
+  }
 }

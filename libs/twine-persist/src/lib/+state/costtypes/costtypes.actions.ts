@@ -169,7 +169,7 @@ export class CostTypeHardDeleteError implements Action {
 
 export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeEditError
   | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError
-  | RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearCostTypeError
+  | RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearCostTypeError;
 
 export const fromCosttypesActions = {
   LoadCosttypes,

@@ -26,20 +26,20 @@ describe(CostTypeSettingsComponent.name, () => {
           lastmodifiedby: 'Labor'
         });
       },
-      loadAll() {},
-      editCosttypeSettings: () => {}
+      loadAll() { },
+      editCosttypeSettings: () => { }
     };
     TestBed.configureTestingModule({
       declarations:
-      [ CostTypeSettingsComponent,
-        TextInputComponent,
-        ErrorMessagesComponent,
-        InputLabelComponent,
-        TextInputErrorComponent ],
-        imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
-        providers: [{ provide: Store }, { provide: CosttypesettingsFacade, useFactory: () => costtypeSettingsFacadeStub }]
+        [CostTypeSettingsComponent,
+          TextInputComponent,
+          ErrorMessagesComponent,
+          InputLabelComponent,
+          TextInputErrorComponent],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
+      providers: [{ provide: Store }, { provide: CosttypesettingsFacade, useFactory: () => costtypeSettingsFacadeStub }]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

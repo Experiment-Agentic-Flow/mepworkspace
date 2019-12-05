@@ -7,7 +7,6 @@ import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
-import * as $ from 'jquery';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
