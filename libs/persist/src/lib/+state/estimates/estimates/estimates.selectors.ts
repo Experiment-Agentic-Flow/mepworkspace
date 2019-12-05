@@ -101,6 +101,23 @@ const getSelectedPhysicalDrawing = createSelector(
   }
 );
 
+const getEstimateSetupNavigationList = createSelector(
+  getEstimatesState,
+  getLoaded,
+  (state: EstimatesState, isLoaded) => {
+    return isLoaded ? state.estimatesNavigationList : {};
+  }
+);
+
+const getEstimateSetupNavigationUrl = createSelector(
+  getEstimateSetupNavigationList,
+  getSelectedId,
+  (estimatesNavigationList, estimateId) => {
+    const result = estimatesNavigationList[estimateId];
+    return result ? result : '/estimate-setup/drawings';
+  }
+);
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -114,5 +131,7 @@ export const estimatesQuery = {
   getEstimateLaborChangeSaving,
   getCurrency,
   getSelectedPhysicalDrawingId,
-  getSelectedPhysicalDrawing
+  getSelectedPhysicalDrawing,
+  getEstimateSetupNavigationList,
+  getEstimateSetupNavigationUrl
 };

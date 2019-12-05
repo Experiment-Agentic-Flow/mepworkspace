@@ -16,6 +16,7 @@ import { MockComponent } from 'ng-mocks';
 import * as helper from '@angular/common';
 import { TakeoffTicksheetComponent } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent { }
@@ -144,7 +145,8 @@ describe('DetachedTicksheetComponent', () => {
       imports: [
         HttpClientTestingModule,
         DevextremeTestDoublesModule,
-        RouterTestingModule.withRoutes(routes)
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule
       ],
       declarations: [DetachedTicksheetComponent, MepDrawingSelectTestDoubleComponent,
         MepTicksheetTotalsTestDoubleComponent,
