@@ -48,6 +48,7 @@ export class EditingCostTypeRow {
     let costType = new CostTypeVM();
     costType.id = this.costType.id;
     costType.name = this.name;
+    costType.iconName = this.costTypeTemplate.iconName;
     costType.quantityAdjustmentMethod = this.costTypeTemplate.quantityAdjustmentMethod;
     costType.costAdjustmentMethod = this.costTypeTemplate.costAdjustmentMethod;
     Object.keys(this.costTypeTemplate).forEach(key => {
