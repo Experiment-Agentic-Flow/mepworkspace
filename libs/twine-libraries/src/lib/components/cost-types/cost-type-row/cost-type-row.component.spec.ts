@@ -1,24 +1,25 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CosttypeRowComponent } from './costtype-row.component';
-import { MoreKeys } from '../../common/MoreMenuComponent';
+import { CostTypeRowComponent } from './cost-type-row.component';
+import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
-import { CosttypeTableComponent } from '../costtypes/costtypes.component';
-import { TestHelper } from '../../../test/TestHelper';
-import { DropdownItem } from '../../common/BaseDropdown';
-import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { CosttypesettingsComponent } from '../costtypesettings/costtypesettings.component'
+import { CostTypeTableComponent } from '../../../containers/cost-type/cost-type.component';
+import { TestHelper } from '../../../../test/TestHelper';
+import { DropdownItem } from '../../../common/BaseDropdown';
+import { LocalizationManager } from '../../../common/localization/LocalizationManager';
+import { CostTypeSettingsComponent } from '../../cost-types/cost-type-settings/cost-type-settings.component'
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
+import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 
-xdescribe('CosttypeRowComponent', () => {
-  let component: CosttypeRowComponent;
-  let fixture: ComponentFixture<CosttypeRowComponent>;
+xdescribe('CostTypeRowComponent', () => {
+  let component: CostTypeRowComponent;
+  let fixture: ComponentFixture<CostTypeRowComponent>;
 
   beforeEach(async(() => {
     const costtypeFacadeStub = <any>{
@@ -44,17 +45,17 @@ xdescribe('CosttypeRowComponent', () => {
     };
     TestBed.configureTestingModule({
       declarations: [
-        CosttypeRowComponent,
-        CosttypesettingsComponent,
-        CosttypeTableComponent
+        CostTypeRowComponent,
+        CostTypeSettingsComponent,
+        CostTypeTableComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({}), TwineCommonModule],
-      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }, { provide: CosttypeService}]
+      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }, { provide: CosttypeService }]
     }).compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CosttypeRowComponent);
+    fixture = TestBed.createComponent(CostTypeRowComponent);
     component = fixture.componentInstance;
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
@@ -68,17 +69,17 @@ xdescribe('CosttypeRowComponent', () => {
   });
 
   it('should not create cost category w/o name', () => {
-    component.name.value = '';
+    component.costType.nameLogic.value = '';
     component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toBe('FieldDataError_FieldIsRequired');
+    expect(component.costType.nameLogic.errorCode).toBeTruthy();
+    expect(component.costType.nameLogic.errorCode).toBe('FieldDataError_FieldIsRequired');
   });
 
   it('should not create cost category with less than 3 char length', () => {
-    component.name.value = 'AB';
+    component.costType.nameLogic.value = 'AB';
     component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
+    expect(component.costType.nameLogic.errorCode).toBeTruthy();
+    expect(component.costType.nameLogic.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
   });
 
   it('should have required UI items', () => {
@@ -88,11 +89,11 @@ xdescribe('CosttypeRowComponent', () => {
 
   it('should not create cost category name with more than 35 characters', () => {
     // Entered 36 characters
-    component.name.value = 'abcdefghijklmnopqrstuvwxyz1234567abc';
+    component.costType.nameLogic.value = 'abcdefghijklmnopqrstuvwxyz1234567abc';
     component.validateNameKey();
     fixture.detectChanges();
-    expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
+    expect(component.costType.nameLogic.errorCode).toBeTruthy();
+    expect(component.costType.nameLogic.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
   });
 
   // it('should create cost type with valid name', () => {
@@ -124,5 +125,28 @@ xdescribe('CosttypeRowComponent', () => {
     expect(costTypesEle.textContent).toContain(component.costTypesTemplates[2].name);
     expect(costTypesEle.textContent).toContain(component.costTypesTemplates[3].name);
     expect(costTypesEle.textContent).toContain(component.costTypesTemplates[4].name);
+  });
+
+  it('should call deleteCostType with the object in the facade that a cost type should be deleted', () => {
+    const costtype = new CostTypeVM();
+    costtype.name = 'ABCD';
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+
+    spyOn(costTypesFacadeStub, 'deleteCostType').and.callFake((costType: CostTypeVM) => expect(costType === costtype));
+    component.deleteCostType();
+  });
+
+  it('duplicate cost types', () => {
+    const costtype = new CostTypeVM();
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+
+    spyOn(costTypesFacadeStub, 'duplicateCostType').and.callFake((costType: CostTypeVM) => expect(costType === costtype));
+    component.duplicateCostType(costtype);
+
+    const testFixture = TestBed.createComponent(CostTypeTableComponent);
+    const subject = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    expect(costtype.pendingDuplicate).toBeFalsy();
   });
 });

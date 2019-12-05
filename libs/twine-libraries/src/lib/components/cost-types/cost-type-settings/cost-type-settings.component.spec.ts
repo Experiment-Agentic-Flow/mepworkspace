@@ -1,10 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { CosttypesettingsComponent } from './costtypesettings.component';
-import { TextInputComponent } from '../../common/textinput/TextInputComponent';
-import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
-import { InputLabelComponent } from '../../common/inputlabel/InputLabelComponent';
-import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorComponent';
+import { CostTypeSettingsComponent } from './cost-type-settings.component';
+import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
+import { ErrorMessagesComponent } from '../../../common/errormessages/ErrorMessagesComponent';
+import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
+import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { Store, StoreModule } from '@ngrx/store';
@@ -12,9 +11,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 
-describe(CosttypesettingsComponent.name, () => {
-  let component: CosttypesettingsComponent;
-  let fixture: ComponentFixture<CosttypesettingsComponent>;
+describe(CostTypeSettingsComponent.name, () => {
+  let component: CostTypeSettingsComponent;
+  let fixture: ComponentFixture<CostTypeSettingsComponent>;
 
   beforeEach(async(() => {
     const costtypeSettingsFacadeStub = {
@@ -27,24 +26,24 @@ describe(CosttypesettingsComponent.name, () => {
           lastmodifiedby: 'Labor'
         });
       },
-      loadAll() {},
-      editCosttypeSettings: () => {}
+      loadAll() { },
+      editCosttypeSettings: () => { }
     };
     TestBed.configureTestingModule({
-      declarations: 
-      [ CosttypesettingsComponent,
-        TextInputComponent,
-        ErrorMessagesComponent,
-        InputLabelComponent,
-        TextInputErrorComponent ],
-        imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
-        providers: [{ provide: Store }, { provide: CosttypesettingsFacade, useFactory: () => costtypeSettingsFacadeStub }]
+      declarations:
+        [CostTypeSettingsComponent,
+          TextInputComponent,
+          ErrorMessagesComponent,
+          InputLabelComponent,
+          TextInputErrorComponent],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
+      providers: [{ provide: Store }, { provide: CosttypesettingsFacade, useFactory: () => costtypeSettingsFacadeStub }]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CosttypesettingsComponent);
+    fixture = TestBed.createComponent(CostTypeSettingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -64,7 +63,7 @@ describe(CosttypesettingsComponent.name, () => {
         lastmodifiedby: 'Labor'
       }));
 
-      const testFixture = TestBed.createComponent(CosttypesettingsComponent);
+      const testFixture = TestBed.createComponent(CostTypeSettingsComponent);
       const subject = testFixture.componentInstance;
       testFixture.detectChanges();
 
