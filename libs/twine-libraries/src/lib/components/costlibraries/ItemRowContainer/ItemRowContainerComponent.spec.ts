@@ -18,7 +18,7 @@ import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { ItemRow, ItemRowCollections } from "../ItemRowContainer/item-row";
 import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
+import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { RowHelperColors } from '../../../utils/row-helper/row-helper';
@@ -51,7 +51,7 @@ describe(ItemRowContainerComponent.name, () => {
   }));
 
   beforeEach(() => {
- 
+
     // NOTE: This doesn't quite work yet.  The icon collections use webpack inline
     // loader to get the SVG, but that doesn't run in karma so the icons are empty.
     // This results in some logged errors getting an icon by name.  Not sure how
@@ -59,26 +59,26 @@ describe(ItemRowContainerComponent.name, () => {
     WizardSvgIconCollection.register(
         TestBed.get(MatIconRegistry) as MatIconRegistry,
         TestBed.get(DomSanitizer) as DomSanitizer);
- 
+
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
- 
+
     comp.library = new LibraryDataVM();
     comp.expanded = new Expanded();
 
     const item = new ItemVM();
     item.id = "1";
- 
+
     const wbsTypes = [];
     // TODO: Finish
     const collections = {} as ItemRowCollections;
     comp.itemRow = new ItemRow(item, collections, wbsTypes);
- 
+
     comp.item.description = descriptionText;
- 
-    fixture.detectChanges(); 
+
+    fixture.detectChanges();
   });
-  
+
   it("should have right id for existing row", () => {
     // Collapsed by default
     expect(comp.id).toBe(`irc${comp.item.id}`);
@@ -104,7 +104,7 @@ describe(ItemRowContainerComponent.name, () => {
     //comp.itemRow.isExpanded = true;
     comp.expanded.itemRow = comp.itemRow;
     fixture.detectChanges();
-    
+
     // Must have these
     helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
     // Right tab states: Disabled since item is new
@@ -193,7 +193,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     helper.mustHaveIds([`${comp.id}-nocost`]);
     helper.cantHaveIds(["crow-0", "crow-1"]); // TODO:, "grow-0", "grow-1"
-    
+
     // Reselect the type but deselect centers
     comp.itemRow.loadItemRowCostItems(costItems);
     comp.itemRow.showTheseCostCenters(undefined);
