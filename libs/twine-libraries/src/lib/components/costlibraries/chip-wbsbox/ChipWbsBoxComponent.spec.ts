@@ -279,11 +279,10 @@ describe(ChipWbsBoxComponent.name, () => {
         expect(elem.focus).toBeTruthy();
     });
 
-    it('onfocusout', () => {
+    it('should on focus out of chip-wbs box', () => {
         component.textInput.value = '';
         component.validateNameBlur();
         const spy = spyOn(component.onFocusOutEvent, 'emit');
-
         component.onFocusOut();
         expect(spy).toHaveBeenCalled();
     });
@@ -313,24 +312,24 @@ describe(ChipWbsBoxComponent.name, () => {
         component.checkClearDuplicateError();
         expect(component.textInput.errorCode).toBeTruthy();
     });
-    it('editCompleted', () => {
+    it('should call edit completed', () => {
         const spy = spyOn(component.onEditingCompletedEvent, 'emit');
         component.editCompleted();
         fixture.detectChanges();
         expect(spy).toHaveBeenCalled();
     });
-    it('disableEditWhileAdding', () => {
+    it('should disable existing chip while adding', () => {
         component.textInput.value = 'test'
         component.disableEditWhileAdding(false);
         fixture.detectChanges();
     });
-    it('getNextInputControl', () => {
+    it('should get next input control', () => {
         component.textInput.value = 'test';
         let me = document.activeElement as HTMLInputElement;
         component.getNextInputControl(me, false);
         fixture.detectChanges();
     });
-    it(' onTabKeyAddCostCenter', () => {
+    it(' should create cost center on tab focus', () => {
         component.textInput.value = 'test';
         component.onTabKeyAddCostCenter({ keyCode: 13 } as KeyboardEvent);
         fixture.detectChanges();
