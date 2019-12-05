@@ -4,27 +4,26 @@
 
 import { AppPage } from '../support/app.po';
 import { browser, by } from 'protractor';
-import { async } from 'q';
+
+const sleepTime = 500;
+const unknown = 'Unknown';
+const type = 'Type';
+const manufacturer = 'Manufacturer';
+const specification = 'Specification';
+const articleNumber = 'Article number';
+const backgroundColor = 'background-color';
+const color = 'color';
+const clickColor = 'rgba(0, 95, 158, 1)'; // dark blue
+const hoverColor = 'rgba(0, 154, 217, 1)'; // light blue
+const unknownLabelColor = 'rgba(191, 191, 198, 1)'; // gray
+const whiteColor = 'rgba(0, 0, 0, 0)';
+const labelText = 'label-text';
 
 describe('Product Selector Advanced - valve category', async () => {
   let page: AppPage;
 
-  const color = 'color';
-  const unknown = 'Unknown';
-  const type = 'Type';
-  const manufacturer = 'Manufacturer';
-  const specification = 'Specification';
-  const articleNumber = 'Article number';
-  const clickColor = 'rgba(0, 95, 158, 1)'; // dark blue
-  const hoverColor = 'rgba(0, 154, 217, 1)'; // light blue
-  const unknownLabelColor = 'rgba(191, 191, 198, 1)'; // gray
-  const whiteColor = 'rgba(0, 0, 0, 0)';
-  const backgroundColor = 'background-color';
   const noSelectTextForValve = 'Select a valve to preview';
-  const sleepTime = 500;
   const ariaChecked = 'aria-checked';
-  const labelText = 'label-text';
-
   const valveProperties = [
     'Category',
     'Manufacturer',
@@ -49,7 +48,6 @@ describe('Product Selector Advanced - valve category', async () => {
   beforeEach(async () => {
     await page.navigateTo();
     await browser.waitForAngular();
-    await browser.driver.sleep(sleepTime);
   });
 
   // FILTERS
@@ -190,7 +188,7 @@ describe('Product Selector Advanced - valve category', async () => {
     ).toBe(true);
   });
 
-  fit('Test should check Manufacturers remove button for item works', async () => {
+  it('Test should check Manufacturers remove button for item works', async () => {
     await page
       .getSelectBoxs()
       .get(1)
@@ -384,8 +382,8 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if it turns light blue when mouse is over', async () => {
-    const gridElement = page.getElementFromGridContainer().get(0);
-    browser
+    const gridElement = await page.getElementFromGridContainer().get(0);
+    await browser
       .actions()
       .mouseMove(gridElement)
       .perform();
@@ -394,14 +392,14 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if it turns dark blue after we click on the element', async () => {
-    const gridElement = page.getElementFromGridContainer().get(0);
+    const gridElement = await page.getElementFromGridContainer().get(0);
     await gridElement.click();
     await browser.driver.sleep(sleepTime);
     expect(await gridElement.getCssValue(backgroundColor)).toEqual(clickColor);
   });
 
   it('Test if it turns light blue when deselect an element', async () => {
-    const gridElement = page.getElementFromGridContainer().get(0);
+    const gridElement = await page.getElementFromGridContainer().get(0);
     await gridElement.click();
     await browser.driver.sleep(sleepTime);
     await gridElement.click();
@@ -409,8 +407,8 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if background color turns back to white after clicking on another element', async () => {
-    const firstElement = page.getElementFromGridContainer().get(0);
-    const secondElement = page.getElementFromGridContainer().get(1);
+    const firstElement = await page.getElementFromGridContainer().get(0);
+    const secondElement = await page.getElementFromGridContainer().get(1);
     await firstElement.click();
     await secondElement.click();
     expect(await firstElement.getCssValue(backgroundColor)).toEqual(whiteColor);
@@ -423,7 +421,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if deselect an element Select valve to preview message will apper in detail area', async () => {
-    const gridElement = page.getElementFromGridContainer().get(0);
+    const gridElement = await page.getElementFromGridContainer().get(0);
     await gridElement.click();
     await browser.driver.sleep(sleepTime);
     await gridElement.click();
@@ -431,8 +429,8 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if the correct properties show on the detail part after clicking on a valve', async () => {
-    const gridElement = page.getElementFromGridContainer().get(0);
-    gridElement.click();
+    const gridElement = await page.getElementFromGridContainer().get(0);
+    await gridElement.click();
     const index = await page.getLabelsFromDetailArea().count();
     for (let i = 0; i < index; i++) {
       expect(
@@ -449,7 +447,7 @@ describe('Product Selector Advanced - valve category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
-
+    await browser.driver.sleep(sleepTime);
     // Type
     expect(
       await page
@@ -469,7 +467,7 @@ describe('Product Selector Advanced - valve category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
-
+    await browser.driver.sleep(sleepTime);
     // Manufacturer
     expect(
       await page
@@ -489,7 +487,7 @@ describe('Product Selector Advanced - valve category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
-
+    await browser.driver.sleep(sleepTime);
     // Specification
     expect(
       await page
@@ -509,7 +507,7 @@ describe('Product Selector Advanced - valve category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
-
+    await browser.driver.sleep(sleepTime);
     // Article number
     expect(
       await page
@@ -633,12 +631,16 @@ describe('Product Selector Advanced - valve category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
-    browser.driver
+    await browser.driver
       .manage()
       .window()
       .setSize(width, height);
-    browser.driver.sleep(sleepTime);
+    await browser.driver.sleep(sleepTime);
     expect(await page.getScrollFromDetailArea().isDisplayed()).toBe(true);
+    await browser.driver
+      .manage()
+      .window()
+      .maximize();
   });
 });
 
@@ -646,21 +648,8 @@ describe('Product Selector Advanced - pump category', async () => {
   let page: AppPage;
   const pumpUrl = 'http://localhost:4200/?category=pump';
   const numberOfPumpLabels = 17;
-  const sleepTime = 500;
-  const backgroundColor = 'background-color';
-  const hoverColor = 'rgba(0, 154, 217, 1)';
-  const clickColor = 'rgba(0, 95, 158, 1)';
-  const whiteColor = 'rgba(0, 0, 0, 0)';
-  const type = 'Type';
-  const manufacturer = 'Manufacturer';
-  const specification = 'Specification';
-  const articleNumber = 'Article number';
   const noSelectTextForPump = 'Select a pump to preview';
-  const unknown = 'Unknown';
-  const color = 'Color';
-  const unknownLabelColor = 'rgb(191, 191, 198)';
   const detailAreaBorderCss = '1px solid rgb(226, 226, 231)';
-  const labelText = 'label-text';
 
   const pumpProperties = [
     'Category',
@@ -689,7 +678,6 @@ describe('Product Selector Advanced - pump category', async () => {
   beforeEach(async () => {
     await page.navigateTo();
     await browser.waitForAngular();
-    await browser.driver.sleep(sleepTime);
     await browser.get(pumpUrl);
   });
 
@@ -709,8 +697,8 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if it turns light blue when mouse is over', async () => {
-    const gridElement = page.getElementFromGridContainer().get(0);
-    browser
+    const gridElement = await page.getElementFromGridContainer().get(0);
+    await browser
       .actions()
       .mouseMove(gridElement)
       .perform();
@@ -719,14 +707,14 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if it turns dark blue after we click on the element', async () => {
-    const gridElement = page.getElementFromGridContainer().get(0);
+    const gridElement = await page.getElementFromGridContainer().get(0);
     await gridElement.click();
     await browser.driver.sleep(sleepTime);
     expect(await gridElement.getCssValue(backgroundColor)).toEqual(clickColor);
   });
 
   it('Test if it turns light blue when deselect an element', async () => {
-    const gridElement = page.getElementFromGridContainer().get(0);
+    const gridElement = await page.getElementFromGridContainer().get(0);
     await gridElement.click();
     await browser.driver.sleep(sleepTime);
     await gridElement.click();
@@ -734,8 +722,8 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if background color turns back to white after clicking on another element', async () => {
-    const firstElement = page.getElementFromGridContainer().get(0);
-    const secondElement = page.getElementFromGridContainer().get(1);
+    const firstElement = await page.getElementFromGridContainer().get(0);
+    const secondElement = await page.getElementFromGridContainer().get(1);
     await firstElement.click();
     await secondElement.click();
     expect(await firstElement.getCssValue(backgroundColor)).toEqual(whiteColor);
@@ -789,7 +777,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
-
+    await browser.driver.sleep(sleepTime);
     // Type
     expect(
       await page
@@ -809,7 +797,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
-
+    await browser.driver.sleep(sleepTime);
     // Manufacturer
     expect(
       await page
@@ -829,7 +817,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
-
+    await browser.driver.sleep(sleepTime);
     // Specification
     expect(
       await page
@@ -845,11 +833,12 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if Article number from available area matches the one from the detail area - pumps', async () => {
+    await browser.driver.sleep(7 * sleepTime);
     await page
       .getElementFromGridContainer()
       .get(0)
       .click();
-
+    await browser.driver.sleep(sleepTime);
     // Article number
     expect(
       await page
@@ -869,6 +858,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
+    await browser.driver.sleep(sleepTime);
     const index = await page.getLabelsFromDetailArea().count();
     for (let i = 0; i < index; i++) {
       expect(
@@ -885,6 +875,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(3)
       .click();
+    await browser.driver.sleep(sleepTime);
     const index = await page.getPropertyValuesFromDetailArea().count();
     const valueArray = await page.getPropertyValuesFromDetailArea();
     for (let i = 0; i < index; i++) {
@@ -899,6 +890,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(2)
       .click();
+    await browser.driver.sleep(sleepTime);
     expect(await page.getImageFromDetailArea()).toBeTruthy();
   });
 
@@ -907,6 +899,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(4)
       .click();
+    await browser.driver.sleep(sleepTime);
     expect(await page.getLabelsFromDetailArea().count()).toBe(
       numberOfPumpLabels
     );
@@ -917,6 +910,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
+    await browser.driver.sleep(sleepTime);
     expect(await page.getLabelGroupsFromDetailArea().count()).toBe(4);
   });
 
@@ -927,6 +921,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
+    await browser.driver.sleep(sleepTime);
     const properties = await page
       .getLabelGroupsFromDetailArea()
       .get(0)
@@ -945,6 +940,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
+    await browser.driver.sleep(sleepTime);
     const properties = await page
       .getLabelGroupsFromDetailArea()
       .get(1)
@@ -963,6 +959,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
+    await browser.driver.sleep(sleepTime);
     const properties = await page
       .getLabelGroupsFromDetailArea()
       .get(2)
@@ -981,6 +978,7 @@ describe('Product Selector Advanced - pump category', async () => {
       .getElementFromGridContainer()
       .get(0)
       .click();
+    await browser.driver.sleep(sleepTime);
     const properties = await page
       .getLabelGroupsFromDetailArea()
       .get(3)
