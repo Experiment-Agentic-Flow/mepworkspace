@@ -235,7 +235,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    if (!this.costType.costTypeHasError && this.costType.nameLogic.dirty) {
+    if (!this.costType.nameLogic.hasError && this.costType.nameLogic.dirty) {
       // better to check min length on Blur rather than Key
       if (this.costType.name.length < this.costTypeNameMinLength) {
         this.costType.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
