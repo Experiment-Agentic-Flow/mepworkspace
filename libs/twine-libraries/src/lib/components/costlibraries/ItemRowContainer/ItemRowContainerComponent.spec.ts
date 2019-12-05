@@ -159,7 +159,7 @@ describe(ItemRowContainerComponent.name, () => {
     // Select 1 cost type
     let costType = comp.library.systemCostTypes[0];
 
-    let costItems = new Array<CostItem>();
+    let costItems: CostItem[] = [];
     comp.library.costCenters.forEach(costCenter =>{
       const costItem = new CostItem();
       costItem.costType = costType;
@@ -176,10 +176,13 @@ describe(ItemRowContainerComponent.name, () => {
       grandItems.push(grandItem);
     });*/
 
+    comp.itemRow.showTheseCostCenters(comp.library.costCenters);
     // and it should have 2 cost rows
     comp.itemRow.loadItemRowCostItems(costItems);
     //comp.itemRow.loadItemRowGrandCostItems(grandItems);
     fixture.detectChanges();
+
+    expect(comp.itemRow.costItems.length).toBe(comp.library.costCenters.length);
 
     helper.cantHaveIds([`${comp.id}-nocost`]);
     helper.mustHaveIds(["crow-0", "crow-1"]); // TODO: , "grow-0", "grow-1"
