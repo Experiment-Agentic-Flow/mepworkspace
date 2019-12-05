@@ -90,12 +90,12 @@
                     <div *ngIf="(selectedHierWbsTypes && selectedHierWbsTypes.length) || (selectedFlatWbsTypes && selectedFlatWbsTypes.length); else noWbs" id="{{id}}-tab2content" class="tab-div" (click)="collapseWbsLists()">
                         <div style="padding-bottom: 8px; margin-left: 16px">
                             <ng-container *ngFor="let wbsType of selectedHierWbsTypes">
-                                <wbs-row *ngIf="!wbsType.isJobCostCategory" [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
+                                <wbs-row [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
                             </ng-container>
                         </div>
                         <div style="padding-bottom: 8px; margin-left: 16px">
                             <ng-container *ngFor="let wbsType of selectedFlatWbsTypes">
-                                <wbs-row *ngIf="!wbsType.isJobCostCategory" [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
+                                <wbs-row [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
                             </ng-container>
                         </div>
                     </div>
