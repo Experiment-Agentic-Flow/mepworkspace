@@ -13,7 +13,7 @@ describe('Scheduleitems Selectors', () => {
     });
     storeState = {
       scheduleitems: {
-        scheduleitems: [
+        scheduleItems: [
           createScheduleitems('PRODUCT-AAA'),
           createScheduleitems('PRODUCT-BBB'),
           createScheduleitems('PRODUCT-CCC')
