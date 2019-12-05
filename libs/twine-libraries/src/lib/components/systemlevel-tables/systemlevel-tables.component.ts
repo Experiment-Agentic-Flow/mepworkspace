@@ -23,7 +23,6 @@ export class SystemlevelTablesComponent implements OnInit {
   @ViewChild('scroll', { static: true }) set setScrollContainer(value: ElementRef) {
     if (value) {
       this.myScrollContainer = value;
-      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener('scroll', this.onScroll);
     }
   }
   @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
@@ -141,7 +140,7 @@ export class SystemlevelTablesComponent implements OnInit {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.loading = true;
 
-    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
+    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure'));
     item.action = () => {
       this.systemWbsesFacade.clearSelectedWbsTypes();
       this.router.navigate([`/libraries/wbs/create`]);
@@ -380,9 +379,9 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
-  onScroll() {
-    TwineCommon.hideDropdownOnScroll();
-  }
+  // onScroll() {
+  //   TwineCommon.hideDropdownOnScroll();
+  // }
 
   onKeyPress(event: KeyboardEvent) {
     if (event.keyCode === Key.Space) {

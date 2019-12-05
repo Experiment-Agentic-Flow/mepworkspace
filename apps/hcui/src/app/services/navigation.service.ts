@@ -13,15 +13,15 @@ export class NavigationService {
   constructor(estimateFacade: EstimatesFacade, drawingsFacade: DrawingsFacade, licenseFacade: LicenseFacade, translocoService: TranslocoService) {
 
     this.menuItems$ = combineLatest(translocoService.selectTranslateObject('menu'), estimateFacade.selectedEstimates$, drawingsFacade.allDrawings$, 
-      licenseFacade.featurePhysicalDrawings$, licenseFacade.featureScheduleItems$).pipe(
-        map(([menu, estimate, drawings, physicalDrawingsFeature, scheduleItemsFeature]) => {
+      licenseFacade.featurePhysicalDrawings$, licenseFacade.featureScheduleItems$,estimateFacade.estimateSetupUrlForEstimate$).pipe(
+        map(([menu, estimate, drawings, physicalDrawingsFeature, scheduleItemsFeature, estimateSetupUrlForEstimate]) => {
 
           if (!scheduleItemsFeature) {
             // User does NOT have TruEst_Schedule_Items feature flag
             const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
             
             const otherMenuItems = [
-              { text: menu.systems, link: '/picklist', dataTest: 'systems-link' },
+              { text: menu.systems, link: '/systems', dataTest: 'systems-link' },
               { text: menu.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' },
               { text: menu.summary, link: '/summary', dataTest: 'summary-link' },
               { text: menu.closeout, link: '/closeout', dataTest: 'closeout-link' }
@@ -40,7 +40,7 @@ export class NavigationService {
             const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
             
             const otherMenuItems = [
-              { text: menu.estimateSetup, link: '/estimate-setup', dataTest: 'estimate-setup-link' },
+              { text: menu.estimateSetup, link: estimateSetupUrlForEstimate, dataTest: 'estimate-setup-link' },
               { text: menu.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' },
               { text: menu.summary, link: '/summary', dataTest: 'summary-link' },
               { text: menu.closeout, link: '/closeout', dataTest: 'closeout-link' }
