@@ -26,7 +26,7 @@ import { map, switchMap, catchError, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { RemoveCustomerClaim } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
-import { FeatureToggleData } from './../../license/models/featureToggle-model'
+import { FeatureToggleData, RestFeatureService } from '@hcworkspace/mepfeature'
 
 @Injectable()
 export class LicenseEffects {
@@ -105,7 +105,7 @@ export class LicenseEffects {
   requestFeaturFlags$ = this.actions$.pipe(
     ofType(LicenseActionTypes.RequestFeatureFlags),
     map( (action: RequestFeatureFlags) => action  ),
-    switchMap( (action) => this.restlicenseService.requestFeatureFlags().pipe(
+    switchMap( (action) => this.restfeatureService.requestFeatureFlags().pipe(
       map( data => {
         const featureData = new FeatureToggleData();
         data.forEach( function(item) {
@@ -116,13 +116,12 @@ export class LicenseEffects {
       catchError(  () => of (new FeatureFlagError()))
     ) )
   )
-
-
-
+  
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<LicenseState>,
     private restlicenseService: RestLicenseService,
-    private restestimateService: RestEstimateService 
+    private restestimateService: RestEstimateService,
+    private restfeatureService: RestFeatureService 
   ) { }
 }

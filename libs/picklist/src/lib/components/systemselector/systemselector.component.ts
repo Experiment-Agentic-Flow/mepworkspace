@@ -8,6 +8,7 @@ import { DxFormComponent } from 'devextreme-angular';
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '@hcworkspace/content-data';
 import { Discriminator } from '@hcworkspace/adminpicklist';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-systemselector',
@@ -25,15 +26,19 @@ export class SystemselectorComponent implements OnInit {
   popupVisible = false;
   newSystem: any;
   uoms: string[];
+  translationSystems: { saveSystem: any, selectSystem: any, createSystem: any };
+
   submitButtonOptions: any = {
-    text: "Save System",
     type: 'default',
     width: '100%',
     elementAttr: { id: 'btnSave' },
     useSubmitBehavior: true
   }
 
-  constructor(private route: ActivatedRoute, private itemsService: ItemService, private contentDataStateService: StateService) { }
+  constructor(private route: ActivatedRoute, private itemsService: ItemService, private contentDataStateService: StateService, private translocoService: TranslocoService) {
+    this.translationSystems = translocoService.translateObject('systems');
+    this.submitButtonOptions.text = this.translationSystems.saveSystem;
+   }
 
   ngOnInit() {
     this.initUomOptions();

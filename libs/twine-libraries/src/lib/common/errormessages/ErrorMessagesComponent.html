@@ -30,6 +30,12 @@
     <span hidden id="FieldDataError_FieldMustBeSpecial" i18n="Field Data Error Must Be Special2@@FieldDataError_FieldMustBeSpecial">
         This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*^
     </span>
+    <span hidden id="FieldDataError_FieldMustBeSpecialAlias" i18n="Field Data Error Must Be SpecialAlias@@FieldDataError_FieldMustBeSpecialAlias">
+        {{'Alias contains an unsupported character (+-/^*;<>(){}[])'}}
+    </span>
+    <span hidden id="FieldDataError_FieldMustBeSpecialUnit" i18n="Field Data Error Must Be SpecialUnit@@FieldDataError_FieldMustBeSpecialUnit">
+        {{'Unit contains an unsupported character (+-/^*,;<>(){}[])'}}
+    </span>
     <span hidden id="FieldDataError_FieldMustBeSpecial2" i18n="Field Data Error Must Be Special2@@FieldDataError_FieldMustBeSpecial2">
         This field must only have letters, numbers, space, or any of -.,_~:#@()
     </span>
@@ -90,21 +96,33 @@
         Maximum supported levels 7 reached
     </span>
     <span hidden id="FieldDataError_WbsAlreadyExists" i18n="Field Data Error Field Cannot Be Blank@@FieldDataError_WbsAlreadyExists">
-        Duplicate WBS names not permitted
+        Duplicate WBS hierarchy names not permitted
     </span>
     <span hidden id="FieldDataError_WbsHierarchyLevelAlreadyExists" i18n="Field Data Error Field Cannot Be Blank@@FieldDataError_WbsHierarchyLevelAlreadyExists">
-        Duplicate WBS level not permitted
+        Duplicate WBS level names not permitted
     </span>
-    <span hidden id="FieldDataError_MustBeginWithNonNumber" i18n="Field Data Error Field Cannot Be Blank@@FieldDataError_MustBeginWithNonNumber">
-        Must begin with Non Number
+    <span hidden id="FieldDataError_MustBeginWithNonNumber" i18n="Field Data Error Field Cannot Begin with a Number@@FieldDataError_MustBeginWithNonNumber">
+        Cannot begin with a number
+    </span>
+    <span hidden id="FieldDataError_UnitMustBeginWithNonNumber" i18n="Field Data Error Field Cannot Begin with a Number Unit@@FieldDataError_UnitMustBeginWithNonNumber">
+        Unit must begin with a non-number
+    </span>
+    <span hidden id="FieldDataError_MustBeginWithNonNumberAlias" i18n="Field Data Error Field Cannot Begin with a Number Alias@@FieldDataError_MustBeginWithNonNumberAlias">
+        Alias must begin with a non-number
     </span>
     <span hidden id="FieldDataError_UnitAlreadyExists" i18n="Field Data Error Unit Already Exists@@FieldDataError_UnitAlreadyExists">
         Duplicate Units not permitted
     </span>
     <span hidden id="FieldDataError_UnitAliasMaxCharacter" i18n="Field Data Error Unit Alias Max Character@@FieldDataError_UnitAliasMaxCharacter">
-        An Alias Cannot be more than 15 characters
+        Alias exceeds the maximum supported character (15) limit
     </span>
     <span hidden id="FieldDataError_UnitAliasAlreadyExists" i18n="Field Data Error Unit Alias Already Exists@@FieldDataError_UnitAliasAlreadyExists">
-        Duplicate Alias not Permitted
+       Alias is already defined in another unit
     </span>
+    <span hidden id="FieldDataError_UnitAliasAlreadyExistsinUnit" i18n="Field Data Error Unit Alias Already Exists In Unit@@FieldDataError_UnitAliasAlreadyExistsinUnit">
+        Unit is already defined as an alias for Unit [[assetType]]
+     </span>
+     <span hidden id="FieldDataError_AliasAlreadyExistsinUnit" i18n="Field Data Error Alias Already Exists In Unit@@FieldDataError_AliasAlreadyExistsinUnit">
+        Unit is already listed as an alias in another Unit of Measure
+     </span>
 </div>

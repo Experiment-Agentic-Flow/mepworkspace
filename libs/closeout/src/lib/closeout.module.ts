@@ -45,7 +45,9 @@ import { BreakswitchComponent } from './components/breakswitch/breakswitch.compo
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DirectlaborComponent } from './components/directlabor/directlabor.component';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
- 
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+
 
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [MepAuthGuard]}
@@ -71,7 +73,9 @@ export const closeoutRoutes: Route[] = [
     ReactiveFormsModule,
     ShareModule,
     RouterModule,
-    FeatureToggleModule 
+    FeatureToggleModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
     CloseoutComponent,
@@ -109,7 +113,7 @@ export const closeoutRoutes: Route[] = [
     BreakswitchComponent,
     DirectlaborComponent
 
-  ]  
+  ]
 })
 export class CloseoutModule {
 

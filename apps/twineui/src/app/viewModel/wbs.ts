@@ -69,12 +69,12 @@ export class WbsVM {
       if (wbs.workBreakDownTypeId) {
         wbs.wbsType = wbsTypes.firstOrDefault(wt => wt.id === wbs.workBreakDownTypeId);
         if (wbs.wbsType) {
-            if ( ! wbs.wbsType.wbses)
-              wbs.wbsType.wbses = [];
-            
-            wbs.wbsType.wbses.push(wbs);
+          if (!wbs.wbsType.wbses)
+            wbs.wbsType.wbses = [];
+
+          wbs.wbsType.wbses.push(wbs);
         } else {
-          console.log("non-existent wbsTypeId " + wbs.workBreakDownTypeId + " referenced by wbsItem with id " + wbs.id);
+          //console.log("non-existent wbsTypeId " + wbs.workBreakDownTypeId + " referenced by wbsItem with id " + wbs.id);
         }
       }
     });
@@ -89,12 +89,13 @@ export class EditingWbsRow {
   codeInput: TextInputComponent;
   nameInput: TextInputComponent;
   levelNo: number;
-  isExpanded: boolean;
+  isExpanded: boolean = false;
   isRowSelected: boolean;
   dirty: boolean = false;
   children: EditingWbsRow[] = [];
   isCreateSave: boolean;
-  onExpandOrCollapse: (isAutomatic: boolean, focusLevel?: EditingWbsRow) => void;
+  lastFocusElement: HTMLElement;
+  static errorId: string = '';
 
   get code(): string {
     if (this.codeLogic.hasValue) {
@@ -145,9 +146,16 @@ export class EditingWbsRow {
     }
 
     return wbs;
-  } 
-  
-  get getDisableText(): string {
-    return (this.isNewParentWbs ? 'new' : (this.wbsHasError ? this.wbs.id : ''));
+  }
+
+  setFocusOnErrorElement() {
+    setTimeout(() => {
+      if (this.codeLogic.hasError && this.codeInput) {
+        this.codeInput.input.nativeElement.focus();
+      }
+      else if (this.nameLogic.hasError && this.nameInput) {
+        this.nameInput.input.nativeElement.focus();
+      }
+    });
   }
 }

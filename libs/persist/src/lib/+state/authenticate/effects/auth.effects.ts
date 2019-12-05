@@ -4,7 +4,6 @@ import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map, catchError, take, switchMapTo } from "rxjs/operators";
 import { DataPersistence } from '@nrwl/nx';
 import { AuthState, AUTH_FEATURE_KEY } from '../reducers/auth.reducer';
-import { GainsightUser, GainsightAccount } from '../models/gainsight-models';
 import { LICENSE_FEATURE_KEY } from '../../license/license.reducer';
 import { CUSTOMER_FEATURE_KEY } from '../../license/customer.reducer';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
@@ -13,6 +12,7 @@ import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { LicenseActionTypes } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
+import { GainsightUser, GainsightAccount } from '@hcworkspace/gainsight';
 
 
 @Injectable({
@@ -76,7 +76,7 @@ export class AuthEffects {
       switchMapTo(this.licenseFacade.featureMCAALabor$),
       filter(flag => flag === true),
       take(1),
-      switchMap(() => {   
+      switchMap(() => {
         const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
 
         if (mcaaAuthDetailsAsCookieString) {
@@ -84,55 +84,58 @@ export class AuthEffects {
 
           if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
             //Existing Auth details will be undefined otherwise would be passing the same value twice
-            return this.isTokenValid$(mcaaAuthDetails,undefined,true);
+            return this.isTokenValid$(mcaaAuthDetails, undefined, true);
           }
         }
-       
+
         return of();
-        
-    }));
+
+      }));
 
   @Effect()
   authenticateMcaaToken$ = this.actions$
     .pipe(
       ofType(AuthActionTypes.AuthenticateMcaaToken),
       switchMap((action: AuthenticateMcaaToken) => {
-        return this.isTokenValid$(action.mcaaAuthDetails,action.existingMcaaAuthDetails,action.isAtLogonCheck);
-    }));
-     
-     
-  isTokenValid$ = (mcaaAuthDetails,existingMcaaAuthDetails ,isAtLogonCheck ) => {
-    return this.mcaaAuthService.isTokenValid(mcaaAuthDetails.mcaaToken).pipe(
-    map(tokenValid => {
-      
-      const mcaaAuthDetailsToSave = {
-        mcaaToken: mcaaAuthDetails.mcaaToken,
-        mcaaLinkDate: mcaaAuthDetails.mcaaLinkDate ? mcaaAuthDetails.mcaaLinkDate : new Date(),
-        mcaaTokenExpired: false,
-      };
-      
-      if (tokenValid === true) {
-        this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
-        return new SaveMcaaDetails(mcaaAuthDetailsToSave);
-      }
+        return this.isTokenValid$(action.mcaaAuthDetails, action.existingMcaaAuthDetails, action.isAtLogonCheck);
+      }));
 
-      
-      if (isAtLogonCheck) {
-        //Can assume the token has expired
-        mcaaAuthDetailsToSave.mcaaTokenExpired = true;
-        this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
-        return new ExpireMcaaToken(mcaaAuthDetailsToSave);
-      }
-      else {
-        return new FailedMcaaAuthentication(existingMcaaAuthDetails);
-      }
-    }),
+
+  isTokenValid$ = (mcaaAuthDetails, existingMcaaAuthDetails, isAtLogonCheck) => {
+    return this.mcaaAuthService.isTokenValid(mcaaAuthDetails.mcaaToken).pipe(
+      map(tokenValid => {
+        const mcaaAuthDetailsToSave = {
+          mcaaToken: mcaaAuthDetails.mcaaToken,
+          mcaaLinkDate: mcaaAuthDetails.mcaaLinkDate ? mcaaAuthDetails.mcaaLinkDate : new Date(),
+          mcaaTokenExpired: false,
+        };
+
+        if (tokenValid === true) {
+          this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
+          return new SaveMcaaDetails(mcaaAuthDetailsToSave);
+        }
+
+        if (isAtLogonCheck) {
+          // Can assume the token has expired
+          mcaaAuthDetailsToSave.mcaaTokenExpired = true;
+          this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
+          return new ExpireMcaaToken(mcaaAuthDetailsToSave);
+        }
+
+        if (existingMcaaAuthDetails && existingMcaaAuthDetails.mcaaToken) {
+          mcaaAuthDetailsToSave.mcaaTokenExpired = true;
+          this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
+          return new ExpireMcaaToken(mcaaAuthDetailsToSave);
+        }
+
+        return new FailedMcaaAuthentication();
+      }),
       catchError(_ => {
         // this.toastService.error('An error has occurred during MCAA authentication.');
         // return of(new FailedMcaaAuthentication(action.existingMcaaAuthDetails));
         // HON-2040 MW 01/10/19 : [MCAA] Backstop for WebLem service unavailability
         //                        The commented lines above can be reinstated once MCAA services are stabilised.
-      
+
         const mcaaAuthDetailsToSave = {
           mcaaToken: mcaaAuthDetails.mcaaToken,
           mcaaLinkDate: mcaaAuthDetails.mcaaLinkDate ? mcaaAuthDetails.mcaaLinkDate : new Date(),

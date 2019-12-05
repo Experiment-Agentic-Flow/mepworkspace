@@ -30,7 +30,8 @@ export class TestHelper {
         ids.forEach(id => {
             var res = TestHelper.findElement(this.debugElement, nl => nl.id === id) as HTMLElement;
             expect(res).toBeTruthy(`Id element ${id} not found`);
-            expect(res.hidden).toBeFalsy(`Id element ${id} not visible`);
+            if (res)
+                expect(res.hidden).toBeFalsy(`Id element ${id} not visible`);
         });
     }
 

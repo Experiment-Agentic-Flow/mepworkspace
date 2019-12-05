@@ -12,9 +12,9 @@ import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/Chip
 import { CostLibrariesComponent } from './components/costlibraries/costlibraries.component';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { CostLibrarySettingsComponent } from './components/costlibraries/cost-library-settings/cost-library-settings.component';
-import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
-import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
-import { CosttypesettingsComponent } from './components/costtypesettings/costtypesettings.component';
+import { CostTypeRowComponent } from './components/cost-types/cost-type-row/cost-type-row.component';
+import { CostTypeTableComponent } from './containers/cost-type/cost-type.component';
+import { CostTypeSettingsComponent } from './components/cost-types/cost-type-settings/cost-type-settings.component';
 import { CreateComponent } from './components/costlibraries/create/create.component';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
@@ -36,21 +36,24 @@ import { WbsItemsContainerComponent } from './components/wbses/wbs-items-contain
 import { WbsItemRowComponent } from './components/wbses/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from './components/wbses/wbs-settings/wbs-settings.component';
 import { WbsSettingsLevelComponent } from './components/wbses/wbs-settings/wbs-settings-level/wbs-settings-level.component';
-import { UnitsComponent } from './containers/units/units.component';
-import { UnitsRowContainerComponent } from './components/units/units-row-container/units-row-container.component';
-import { UnitsRowExpandedComponent } from './components/units/units-row-expanded/units-row-expanded.component';
+import { UnitComponent } from './containers/units/unit.component';
+import { UnitRowContainerComponent } from './components/units/unit-row-container/unit-row-container.component';
+import { UnitRowExpandedComponent } from './components/units/unit-row-expanded/unit-row-expanded.component';
+
+import { NonDeletedPipe } from 'apps/twineui/src/app/viewModel/unit';
+import { NonCostTypesDeletedPipe } from './components/cost-types/cost-type-row/editing-cost-type-row';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'cost', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService] },
-  { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService] },
+  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [AuthguardService] },
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [AuthguardService] },
   { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService] },
   { path: 'wbsType', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'units', component: LibrariesComponent, canActivate: [AuthguardService] },
-  { path: 'units/unitstable', component: UnitsComponent, canActivate: [AuthguardService] }
+  { path: 'units/unitstable', component: UnitComponent, canActivate: [AuthguardService] }
 ];
 
 @NgModule({
@@ -70,9 +73,9 @@ export const librariesRoutes: Route[] = [
     CostLibrariesComponent,
     CostLibraryComponent,
     CostLibrarySettingsComponent,
-    CosttypeRowComponent,
-    CosttypeTableComponent,
-    CosttypesettingsComponent,
+    CostTypeRowComponent,
+    CostTypeTableComponent,
+    CostTypeSettingsComponent,
     CreateComponent,
     ItemFormCostRowComponent,
     ItemFormGrandRowComponent,
@@ -89,9 +92,11 @@ export const librariesRoutes: Route[] = [
     WbsItemRowComponent,
     WbsSettingsComponent,
     WbsSettingsLevelComponent,
-    UnitsComponent,
-    UnitsRowContainerComponent,
-    UnitsRowExpandedComponent
+    UnitComponent,
+    UnitRowContainerComponent,
+    UnitRowExpandedComponent,
+    NonDeletedPipe,
+    NonCostTypesDeletedPipe
   ],
   providers: [CreateComponent]
 })
