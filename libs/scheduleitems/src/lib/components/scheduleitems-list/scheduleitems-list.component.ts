@@ -67,7 +67,7 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
     ]
   }
 
-  onContentReady = (e)=> {
+  onContentReady = (e) => {
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {  // Don't do this twice as onContentReady fires multiple times
@@ -78,6 +78,16 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
           this.dataGrid.instance.focus(cell);
           this.dataGrid.instance.editCell(this.gridRowLength, 'symbol');
         }, 700);
+      }
+    }
+  }
+
+  onEditorPreparing = (e) => {
+    if (e.parentType === 'dataRow') {
+      e.editorOptions.onFocusIn = (args) => {
+        if (e.dataField !== 'itemType' && e.dataField !== 'quantityType') {
+          args.element.querySelector('.dx-texteditor-input').select();
+        }
       }
     }
   }
