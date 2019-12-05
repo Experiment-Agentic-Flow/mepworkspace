@@ -95,7 +95,7 @@
   box-shadow: 0 0 black;
 }
 
-.date-modified1{
+.date-modified1 {
   margin-left: 40px;
 }
 .container {
@@ -112,20 +112,19 @@
 }
 
 ::-webkit-scrollbar-track {
-  background-color: #F9F9FB;
+  background-color: #f9f9fb;
   width: 8px;
   height: 8px;
   border-width: 0px;
 }
 
-  ::-webkit-scrollbar-track:hover {
-      background-color: #eee;
-  }
+::-webkit-scrollbar-track:hover {
+  background-color: #eee;
+}
 
 ::-webkit-scrollbar-thumb {
   background-color: #7b7a86;
   border-radius: 4px;
-  
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -144,12 +143,12 @@
   font-weight: 600;
   color: #363545;
 }
-.modal-content{
+.modal-content {
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 0px;
 }
 
-.modal-footer{
+.modal-footer {
   padding: 0px !important;
   border-top: none;
   margin-bottom: 5px;
@@ -158,8 +157,8 @@
 #cantRemoveModal button {
   height: 32px;
   width: 112px;
-  color: #FFFFFF;
-  background-color: #005F9E;
+  color: #ffffff;
+  background-color: #005f9e;
   font-size: 12px;
   font-weight: 600;
   text-align: center;
