@@ -330,4 +330,9 @@ describe(ChipWbsBoxComponent.name, () => {
         component.getNextInputControl(me, false);
         fixture.detectChanges();
     });
+    it(' onTabKeyAddCostCenter', () => {
+        component.textInput.value = 'test';
+        component.onTabKeyAddCostCenter({ keyCode: 13 } as KeyboardEvent);
+        fixture.detectChanges();
+    });
 });
