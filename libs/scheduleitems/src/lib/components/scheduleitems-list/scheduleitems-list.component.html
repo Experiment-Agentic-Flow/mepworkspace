@@ -12,6 +12,7 @@
       [columnMinWidth]="40" noDataText="{{ t('noItems') }}"
       (onInitNewRow)="onInitNewRow($event)"
       (onContentReady)="onContentReady($event)"
+      (onEditorPreparing)="onEditorPreparing($event)"
       >
 
       <dxo-scrolling mode="virtual"></dxo-scrolling>
