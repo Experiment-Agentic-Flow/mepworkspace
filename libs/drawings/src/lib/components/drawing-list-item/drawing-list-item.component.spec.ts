@@ -1,14 +1,13 @@
-import { async, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { DrawingListItemComponent} from './drawing-list-item.component';
-import { Component, Input, Directive, forwardRef } from '@angular/core';
+import { Input, Directive, forwardRef } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
-import * as dialog from 'devextreme/ui/dialog';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
-import { UniqueDrawingNameValidatorDirective } from './unique-drawing-name.directive';
 import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -40,7 +39,7 @@ describe('DrawingListItemComponent', () => {
 
 
     TestBed.configureTestingModule({
-      imports: [FormsModule, DevextremeTestDoublesModule],
+      imports: [FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
         DrawingListItemComponent,
         UniqueDrawingNameValidatorStubDirective
@@ -73,14 +72,14 @@ describe('DrawingListItemComponent', () => {
     expect(rootElement.attributes.getNamedItem('id').value).toBe('drawing_23');
   });
 
-  describe('Preview drawing',async () => { 
+  describe('Preview drawing',async () => {
     it('should emit the drawing model on the preview event when the drawing thumbnail has been selected', async () => {
-      
+
       component.drawing = <any>{ name: 'drawing-name', createdDate: '01-01-1971', isConverting:false };
       fixture.detectChanges();
       await fixture.whenStable();
 
-      const emits=[];    
+      const emits=[];
       const thumbnail = fixture.debugElement.query(By.css("[data-test='preview-container']")).nativeElement;
       await fixture.whenStable();
 
@@ -106,7 +105,7 @@ describe('DrawingListItemComponent', () => {
       component.deleteDrawing.subscribe(drawing => {
         emits.push(drawing.id);
       });
-      
+
       deleteButton.dispatchEvent(new Event('click'));
 
       expect(emits[0]).toEqual('drawing-id');
@@ -117,9 +116,9 @@ describe('DrawingListItemComponent', () => {
     it('should display a loading spinner when the drawing is marked as converting', () => {
       component.drawing = <any> { name: 'drawing-name', index: 1, isConverting: true,  };
       fixture.detectChanges();
-  
+
       const loadingElement: HTMLElement = fixture.nativeElement.querySelector("[data-test='drawing-converting-indicator']");
-      
+
       expect(loadingElement).not.toBeNull();
     });
   });
@@ -129,7 +128,7 @@ describe('DrawingListItemComponent', () => {
       it('the begin edit button should be displayed', () => {
         const drawingModel: DrawingListModel = <any>{createdDate:'01/01/2019'};
         component.drawing = drawingModel;
-        
+
         fixture.detectChanges();
         const input = fixture.nativeElement.querySelector("[data-test='drawing-begin-edit-button']");
         expect(input).not.toBeNull();
@@ -138,25 +137,25 @@ describe('DrawingListItemComponent', () => {
       it('clicking the begin edit button should emit a beginEdit event', (done) => {
         const drawingModel: DrawingListModel = <any>{createdDate:'01/01/2019'};
         component.drawing = drawingModel;
-  
+
         fixture.detectChanges();
         component.beginEdit.subscribe(event => {
           expect(event).toBe(drawingModel);
           done();
         });
-  
+
         fixture.nativeElement.querySelector("[data-test='drawing-begin-edit-button']").dispatchEvent(new Event('click'));
       });
 
       it('clicking the drawing name should emit a beginEdit event', (done) => {
         const drawingModel: DrawingListModel = <any>{};
         component.drawing = drawingModel;
-  
+
         component.beginEdit.subscribe(event => {
           expect(event).toBe(drawingModel);
           done();
         });
-  
+
         fixture.nativeElement.querySelector("[data-test='drawing-name']").dispatchEvent(new Event('click'));
       });
     });
@@ -172,7 +171,7 @@ describe('DrawingListItemComponent', () => {
         const input: HTMLInputElement = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
         expect(input).not.toBeNull();
         expect(input.value).toBe('drawing name');
-      });  
+      });
 
       it('name input should have a data-save attr set to false', () => {
         component.isEditing = true;
@@ -180,7 +179,7 @@ describe('DrawingListItemComponent', () => {
 
         const input = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
         expect(input.attributes.getNamedItem('data-save').value).toBe('false');
-      }); 
+      });
 
       it('drawing name span should NOT be displayed', () => {
         component.isEditing = true;
@@ -189,9 +188,9 @@ describe('DrawingListItemComponent', () => {
         const input = fixture.nativeElement.querySelector("[data-test='drawing-name']");
         expect(input).toBeNull();
       });
-    }); 
+    });
   });
-  
+
   it('should produce a validation error if the drawing name is not entered', async() => {
     component.isEditing = true;
     component.drawing = <DrawingListModel>{ name: 'drawing' };
@@ -228,7 +227,7 @@ describe('DrawingListItemComponent', () => {
     component.drawing = <DrawingListModel>{ name: 'drawing' };
     fixture.detectChanges();
     await fixture.whenStable();
-    
+
     component.acceptEdit.emit = jasmine.createSpy('emit');
 
     const acceptEdit: HTMLElement = fixture.nativeElement.querySelector("[data-test='accept-edit-tick']")
@@ -244,7 +243,7 @@ describe('DrawingListItemComponent', () => {
     fixture.detectChanges();
     component.ngAfterViewInit();
     await fixture.whenStable();
-    
+
     component.acceptEdit.emit = jasmine.createSpy('emit');
 
     const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
@@ -281,7 +280,7 @@ describe('DrawingListItemComponent', () => {
     fixture.detectChanges();
     component.ngAfterViewInit();
     await fixture.whenStable();
-    
+
     component.cancelEdit.emit = jasmine.createSpy('emit');
 
     const nameInput: HTMLInputElement = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
@@ -303,7 +302,7 @@ describe('DrawingListItemComponent', () => {
     fixture.detectChanges();
     component.ngAfterViewInit();
     await fixture.whenStable();
-    
+
     component.cancelEdit.emit = jasmine.createSpy('emit');
 
     const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
@@ -319,7 +318,7 @@ describe('DrawingListItemComponent', () => {
     fixture.detectChanges();
     component.ngAfterViewInit();
     await fixture.whenStable();
-    
+
     component.acceptEdit.emit = jasmine.createSpy('emit');
     component.cancelEdit.emit = jasmine.createSpy('emit');
 

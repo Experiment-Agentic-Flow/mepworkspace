@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { EstimatesFacade, AuthFacade, Estimate } from '@hcworkspace/persist';
-import { map, filter, switchMapTo, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { map, filter, switchMapTo, takeWhile, withLatestFrom, combineLatest } from 'rxjs/operators';
+import { Observable} from 'rxjs';
+import { watch } from 'rxjs-watcher';
 
 @Component({
   selector: 'mep-estimates',
@@ -32,6 +33,16 @@ export class EstimatesComponent implements OnInit, OnDestroy {
             return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
           })
         }
+      });
+
+      this.estimatesFacade.loaded$.pipe(
+        takeWhile(() => this.alive),
+        filter(loaded => loaded),
+        withLatestFrom(this.estimatesFacade.allEstimates$),
+        watch('launch thumbnails', 100)
+      ).subscribe( ([loaded, allEstimates]) => {
+        const estimateIdList = allEstimates.map(a => a.id);
+        this.estimatesFacade.fetchThumbNails(estimateIdList);
       });
   }
 

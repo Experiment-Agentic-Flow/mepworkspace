@@ -1,3 +1,4 @@
+import { provideMockStore } from '@ngrx/store/testing';
 import { TestBed, async } from '@angular/core/testing';
 
 import { Observable, of, throwError } from 'rxjs';
@@ -25,6 +26,30 @@ describe('SummaryEffects', () => {
   let actions$: Observable<any>;
 
 
+  const initialState = {
+    auth: {
+        authenticated: true,
+        token: {
+            uuid: 'abc',
+            email: 'email',
+            name: 'name'
+        },
+        mcaaAuthDetails: {
+            mcaaToken: undefined,
+            mcaaLinkDate: undefined,
+            mcaaTokenExpired: undefined
+        }
+    },
+    license: {
+        productSku: 'sku'
+    },
+    customer: {
+        accountId: '123',
+        accountName: 'accname',
+        sku: 'sku'
+    }
+}
+
   beforeEach(() => {
 
     const summaryService: SummaryService = <any>{
@@ -44,6 +69,7 @@ describe('SummaryEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: StateService, useValue: {} },
         { provide: LogsFacade, useValue: { saveLog: () => { } } },
+        provideMockStore({ initialState }),
         DataPersistence,
         provideMockActions(() => actions$)]
     });

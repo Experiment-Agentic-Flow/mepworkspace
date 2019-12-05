@@ -7,8 +7,6 @@ import { LaborPayloadModel } from './models/labor';
 import { BreakdownPayloadModel } from './models/breakdown';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
-export type UpdatablePropertyNamesEquipment = 'equipment' |  'quantity' | 'rentalLength' | 'rateType' | 'rentalRate'  | 'tax' | 'overhead' | 'markup';
-export type UpdatablePropertyNamesGeneralExpense = 'generalExpense' |  'quantity' | 'cost' | 'tax' | 'overhead' | 'markup';
 export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';
 export type UpdatablePropertyNamesGlobalFactors = 'globalFactor';
 export type UpdatablePropertyNamesBreakdown = 'factor';

@@ -25,11 +25,11 @@ export class SummaryEffects {
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
     run: (action: LoadSummary, state: SummaryPartialState) => {
-        return this.stateService.selectedEstimateId$.pipe(
-          take(1),
-          concatMap(estimateId => this.summaryService.getSummary(estimateId)),
-          map(data => new SummaryLoaded(data))
-        );
+      return this.stateService.selectedEstimateId$.pipe(
+        take(1),
+        concatMap(estimateId => this.summaryService.getSummary(estimateId)),
+        map(data => new SummaryLoaded(data))
+      );
     },
 
     onError: (action: LoadSummary, error) => {
@@ -40,10 +40,14 @@ export class SummaryEffects {
 
   @Effect()
   saveSummary$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveSummary, {
-    run: (action: SaveSummary, state: SummaryPartialState) => {
-      return this.summaryService.putSummary(action.payload).pipe(
-        mapTo(new SummarySaved())
-      );
+    run: (action: SaveSummary, state: any) => {
+      //devnote: ation dispatched on logout from summary page
+      //thus authenticated check to avoid toast
+      if (state.auth.authenticated) {
+        return this.summaryService.putSummary(action.payload).pipe(
+          mapTo(new SummarySaved())
+        );
+      }
     },
     undoAction: (action: SaveSummary, error) => {
       this.toastService.error('Unable to save summary information');
@@ -54,11 +58,11 @@ export class SummaryEffects {
   @Effect()
   applyPricingUpdate$ = this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdate, {
     run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
-        return this.stateService.selectedEstimateId$.pipe(
-          take(1),
-          concatMap((estimateId) => this.summaryService.applyPricingUpdate(estimateId).pipe(mapTo(estimateId))),
-          mergeMap((estimateId) => [ new ApplyPricingUpdateSuccess(estimateId), new LoadSummary()])
-        );
+      return this.stateService.selectedEstimateId$.pipe(
+        take(1),
+        concatMap((estimateId) => this.summaryService.applyPricingUpdate(estimateId).pipe(mapTo(estimateId))),
+        mergeMap((estimateId) => [new ApplyPricingUpdateSuccess(estimateId), new LoadSummary()])
+      );
     },
     onError: (action: ApplyPricingUpdate, error) => {
       this.logsFacade.saveLog('Error applying price updates', 'error');

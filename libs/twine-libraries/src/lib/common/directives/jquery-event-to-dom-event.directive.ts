@@ -24,7 +24,6 @@ import {
     constructor(private _host: ElementRef) {}
   
     private eventHandler = (e: any): any => {
-      console.log(e);
       var ce = new CustomEvent(this.eventName, {
         bubbles: true,
         cancelable: true,
@@ -36,7 +35,6 @@ import {
       //console.log(ce.detail);
 
       var result = this._host.nativeElement.dispatchEvent(ce);
-      console.log(result);
       return result;
     }
     
