@@ -300,6 +300,8 @@ export interface ProductsState {
   lastLoadedProducts: Product[];
   selectedProduct: Product;
 
+  showHideProductListLoadingScreen: boolean;
+
   error: any;
 }
 
@@ -310,6 +312,7 @@ export const initialProductsState: ProductsState = {
   lastLoadedProducts: [],
   selectedProduct: null,
 
+  showHideProductListLoadingScreen: false,
   error: null
 };
 
@@ -330,6 +333,13 @@ const productsReducer = createReducer(
     (state, { selectedProduct }): ProductsState => ({
       ...state,
       selectedProduct
+    })
+  ),
+  on(
+    PSActions.showHideProductListLoadingScreen,
+    (state, { showProductListLoading }): ProductsState => ({
+      ...state,
+      showHideProductListLoadingScreen: showProductListLoading
     })
   )
 );
@@ -361,6 +371,14 @@ export const getProducts = createSelector(
 export const getSelectedProduct = createSelector(
   getProductsState,
   (state: ProductsState) => state.selectedProduct
+);
+
+/**
+ * show loading screen for product list
+ */
+export const getProductListLoadingScreen = createSelector(
+  getProductsState,
+  (state: ProductsState) => state.showHideProductListLoadingScreen
 );
 
 // -------------------------------ERROR--------------------------------------------
