@@ -1,57 +1,58 @@
 <feature-toggle-provider [features]="featureFlags$ | async">
 
   <div *ngIf="!(hasPhysicalDrawings$ | async)">
+    <div *transloco="let t; read: 'takeoff'">
 
-    <ng-select [items]="sortedDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id"
-      id="drawingSelect" (change)="onDrawingChanged($event)" [disabled]="isDisabled" [ngModel]="selectedId$ | async"
-      data-test="select-drawings" [clearable]="false">
+      <ng-select [items]="sortedDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id"
+        id="drawingSelect" (change)="onDrawingChanged($event)" [disabled]="isDisabled" [ngModel]="selectedId$ | async"
+        data-test="select-drawings" [clearable]="false">
 
-      <ng-template ng-option-tmp let-item="item">
-        <div title="{{item.name}}">{{item.name}}</div>
-        <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
-      </ng-template>
+        <ng-template ng-option-tmp let-item="item">
+          <div title="{{item.name}}">{{item.name}}</div>
+          <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
+        </ng-template>
 
-      <ng-template ng-footer-tmp data-test="footer-template">
-        <div *ngIf="showUploadDrawing$ | async" style="text-align: left" data-test="upload-drawing" id="upload-drawing">
-          <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
-        </div>
-
-        <div *featureToggle="'TruEst_Drawings_PhysicalDrawingList'">
-          <div *ngIf="manageDrawings" style="text-align: left">
-            <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-drawings-option">Manage Drawing List</a>
+        <ng-template ng-footer-tmp data-test="footer-template">
+          <div *ngIf="showUploadDrawing$ | async" style="text-align: left" data-test="upload-drawing" id="upload-drawing">
+            <a [routerLink]="" (click)="onUploadNewDrawing($event)">{{ t('uploadNewDrawing') }}</a>
           </div>
-        </div>
-      </ng-template>
-    </ng-select>
 
-    <dx-popup [width]="670" [height]="600" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true"
-      [(visible)]="popupVisible">
+          <div *featureToggle="'TruEst_Drawings_PhysicalDrawingList'">
+            <div *ngIf="manageDrawings" style="text-align: left">
+              <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-drawings-option">{{ t('manageDrawingList') }}</a>
+            </div>
+          </div>
+        </ng-template>
+      </ng-select>
 
-      <div *dxTemplate="let data of 'content'" class="fill-modal-space">
-        <dx-scroll-view [useNative]='true'>
-          <div class="card upload-card">
-            <div class="card-body">
-              <div class="row">
-                <div class="col text-center upload-title">Upload your drawings</div>
-              </div>
-              <div class="uploader-holder">
-                <mep-file-upload [uploadUrl]="uploadUrl" [httpHeaders]="headers$ | async"
-                  (uploaded)="fileUploadComplete($event)" (uploadError)="fileUploadError($event)">
-                </mep-file-upload>
-              </div>
-              <div class="row search-list-holder">
-                <div class="col">
-                  <mep-drawings-list [drawings]="sortedDigitalDrawings$ | async" [mepBusy]="loadDrawingsBusy$ | async"
-                    mepBusySize="large" mepBusyPosition="top">
-                  </mep-drawings-list>
+      <dx-popup [width]="670" [height]="600" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true"
+        [(visible)]="popupVisible">
+
+        <div *dxTemplate="let data of 'content'" class="fill-modal-space">
+          <dx-scroll-view [useNative]='true'>
+            <div class="card upload-card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col text-center upload-title">{{ t('drawingPopup.uploadYourDrawings') }}</div>
+                </div>
+                <div class="uploader-holder">
+                  <mep-file-upload [uploadUrl]="uploadUrl" [httpHeaders]="headers$ | async"
+                    (uploaded)="fileUploadComplete($event)" (uploadError)="fileUploadError($event)">
+                  </mep-file-upload>
+                </div>
+                <div class="row search-list-holder">
+                  <div class="col">
+                    <mep-drawings-list [drawings]="sortedDigitalDrawings$ | async" [mepBusy]="loadDrawingsBusy$ | async"
+                      mepBusySize="large" mepBusyPosition="top">
+                    </mep-drawings-list>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </dx-scroll-view>
-      </div>
-    </dx-popup>
-
+          </dx-scroll-view>
+        </div>
+      </dx-popup>
+    </div>
   </div>
 
 
