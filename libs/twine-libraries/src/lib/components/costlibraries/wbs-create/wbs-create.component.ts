@@ -123,7 +123,11 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
         let parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
 
         if (parentWbsType != null) {
-          this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]);
+          let delay = 0;
+          if (this.isAutoGenerateName(parentWbsType.name))
+            delay = 5000;
+
+          setTimeout (() => this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]), delay);
         }
       }
     });
@@ -134,6 +138,22 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       }
     });
   }
+
+  private isAutoGenerateName(name: string): boolean {
+    let index = name.indexOf("@");
+    if (index > 0) {
+      let parts = name.split("@");
+      if (parts.length > 1) {
+        let afterAmperand = parts[1];
+        let char = afterAmperand[0];
+        if (char >= "0" && char <= "9")
+          return true;
+      }
+    }
+
+    return false;
+  }
+
 
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
