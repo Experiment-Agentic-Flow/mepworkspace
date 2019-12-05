@@ -312,9 +312,6 @@ export class ChipWbsBoxComponent {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.addingCostCenter();
     }
-
-    //this.calculateWidth();
-    event.preventDefault();
   }
 
   editCompleted() {
