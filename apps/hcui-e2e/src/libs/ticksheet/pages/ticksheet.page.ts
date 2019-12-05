@@ -96,7 +96,9 @@ export class TicksheetPage {
     await this.getGridCell(rowNumber, TicksheetGridColumns.Quantity).click();
     await this.quantityInputBox.click();
     await this.quantityInputBox.clear();
-    await this.quantityInputBox.sendKeys(newQuantity + protractor.Key.ENTER);
+    await this.quantityInputBox.sendKeys(newQuantity);
+    await browserWaitUntilElementIsClickable(this.checkButtonToAcceptTakeoffItem,120000);
+    await this.checkButtonToAcceptTakeoffItem.click();
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
 
