@@ -164,7 +164,7 @@ export class ChipWbsBoxComponent {
     this.onCostCenterRemove.emit(item.id);
   }
 
-  private checkClearDuplicateError() {
+  checkClearDuplicateError() {
     if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists') {
       if (this.items.length > 1) {
         const first = this.items[0];
@@ -290,12 +290,7 @@ export class ChipWbsBoxComponent {
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
       this.onErrorValidator.emit(this.textInput.hasError);
       return false;
-    }
-    if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == '') {
-      this.textInput.errorCode = 'FieldDataError_ChipNameCannotBeBlank';
-      this.onErrorValidator.emit(this.textInput.hasError);
-      return false;
-    }
+    }   
     this.textInput.errorCode = '';
     return true;
   }
@@ -322,7 +317,7 @@ export class ChipWbsBoxComponent {
     event.preventDefault();
   }
 
-  private editCompleted() {
+  editCompleted() {
     if (this.onEditingCompletedEvent) this.onEditingCompletedEvent.emit();
   }
 
@@ -456,14 +451,7 @@ export class ChipWbsBoxComponent {
     //this.calculateWidth();
   }
 
-  private simulateTabToNextInputControl(activeElement: HTMLInputElement): boolean {
-    let next = this.getNextInputControl(activeElement);
-    if (next) next.focus();
-
-    return next != undefined;
-  }
-
-  private getNextInputControl(
+  getNextInputControl(
     activeElement: HTMLInputElement,
     reverseDirection: boolean = false
   ): HTMLInputElement | undefined {
