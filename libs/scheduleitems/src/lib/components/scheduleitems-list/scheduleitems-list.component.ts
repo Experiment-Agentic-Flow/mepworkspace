@@ -49,7 +49,9 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.addNewRow(undefined);
+    if (this.dataGrid) {
+      this.addNewRow(undefined);
+    }
   }
 
   getQuantityTypes(): LocalizedQuantityType[] {
@@ -65,7 +67,7 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
     ]
   }
 
-  onContentReady(e) {
+  onContentReady = (e)=> {
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {  // Don't do this twice as onContentReady fires multiple times
@@ -89,7 +91,7 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
     e.data.quantityType = QuantityType.countBased;
   }
 
-  addNewRow(e) {
+  addNewRow = (e) => {
     if (e) {
       e.stopPropagation();
     }
