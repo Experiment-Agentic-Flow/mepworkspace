@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DxTabPanelModule } from 'devextreme-angular';
+import { DxTabPanelModule, DxScrollViewModule } from 'devextreme-angular';
 import { TranslateModule } from '@ngx-translate/core';
 import {
   ControlType,
@@ -35,6 +35,7 @@ describe('ProductDetailsComponent', () => {
       imports: [
         HttpClientTestingModule,
         DxTabPanelModule,
+        DxScrollViewModule,
         TranslateModule.forRoot({})
       ],
       providers: [provideMockStore({ initialState })]
