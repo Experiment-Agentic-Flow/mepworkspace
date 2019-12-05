@@ -1,26 +1,36 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-let SpecReporter = require('jasmine-spec-reporter').SpecReporter;
-let Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
+//let SpecReporter = require('jasmine-spec-reporter').SpecReporter;
+//let Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 let HtmlReporter = require('protractor-beautiful-reporter');
 let path = require('path');
 exports.config = {
     seleniumAddress: 'http://localhost:4444/wd/hub',
     edgeDriver: "C:/Users/Prajan/Desktop/Edge/mepworkspace/node_modules/protractor/node_modules/webdriver-manager/selenium/MicrosoftWebDriver.exe",
     getPageTimeout: 90000,
+    //baseUrl: 'https://dev-twine.trimbleplatform.ninja/',
     directConnect: true,
     params: {
         username: 'poovinraj_rajan@trimble.com',
         password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        // baseUrl: 'https://staging.stimating.com/twine/'
+        // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
-    multiCapabilities: [
-        { 'browserName': 'chrome' },
-        // { 'browserName' : 'MicrosoftEdge'},
-        // { 'browserName': 'firefox' }
-    ],
+    capabilities: {
+        'browserName': 'chrome',
+        'shardTestFiles': true,
+        'maxInstances': 1,
+        'goog:chromeOptions': {
+          w3c: false,
+          //w3c: true,
+          args: [
+            "--disable-gpu",
+            '--start-maximized'
+            //'--headless'
+          ]
+        },
+    },    
     framework: 'jasmine',
     specs: [
 
@@ -48,6 +58,11 @@ exports.config = {
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts',
     ],
+
+    suites: {
+        testSuiteTwineUI: './sampleScripts/**/spec1-create-cost-library-test.e2e-spec.ts',
+    },
+
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000
     },
@@ -64,12 +79,13 @@ exports.config = {
         // browser.get("https://staging.stimating.com/twine/");
         browser.manage().window().maximize();
         browser.manage().timeouts().implicitlyWait(20000);
+        /*
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,
             displaySuiteNumber: true,
             displaySpecDuration: true
-        }));
+        }));        
         jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({
             savePath: './reports/',
             screenshotsFolder: 'images',
@@ -82,13 +98,10 @@ exports.config = {
             takeScreenshotsOnlyOnFailures: false,
             consolidate: false
         }));
-        jasmine.getEnv().addReporter(new HtmlReporter({
-            preserveDirectory: false,
-            baseDirectory: './testreport',
-            screenshotsSubfolder: 'images',
-            docTitle: 'Twine - Black Panther',
-            docName: 'index.html',
-            displayStacktrace: 'all'
+        */
+        jasmine.getEnv().addReporter(new HtmlReporter( {
+            baseDirectory: './apps/twineui-e2e/reports',
+            displayStacktrace: 'all'      
         }).getJasmine2Reporter());
     }
 };
