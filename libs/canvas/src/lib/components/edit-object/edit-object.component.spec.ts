@@ -12,6 +12,7 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '../../interfaces/canvasObjects';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 
 
@@ -84,7 +85,7 @@ describe('EditObjectComponent', () => {
         EditTextComponent,
         EditTakeoffComponent
       ],
-      imports: [DxColorBoxModule, FormsModule, DxTextBoxModule, DxSelectBoxModule, HttpClientModule],
+      imports: [DxColorBoxModule, FormsModule, DxTextBoxModule, DxSelectBoxModule, HttpClientModule, TranslocoTestingModule],
       providers:[
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade},

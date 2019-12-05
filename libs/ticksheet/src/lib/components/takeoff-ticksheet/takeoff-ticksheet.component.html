@@ -333,7 +333,7 @@
                 </dxi-column>
                 <dxi-column
                   dataField="quantity"
-                  [caption]="enableOST ? 'Qty' :  t('grid.quantity')"
+                  [caption]="enableOST ? ('takeoff.grid.qty' | transloco) :  t('grid.quantity')"
                   cellTemplate="quantityTemplate"
                   editCellTemplate="quantityEditTemplate"
                   [cssClass]="'editable-cell'"

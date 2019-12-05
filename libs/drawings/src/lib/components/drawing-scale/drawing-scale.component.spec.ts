@@ -9,6 +9,7 @@ import { PersistConfigService, EstimatesFacade } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;
@@ -71,7 +72,7 @@ describe('DrawingScaleComponent', () => {
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     TestBed.configureTestingModule({
       declarations: [ DrawingScaleComponent ],
-      imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule, HttpClientTestingModule],
+      imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},

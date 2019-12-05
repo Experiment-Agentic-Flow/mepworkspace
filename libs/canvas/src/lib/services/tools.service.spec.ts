@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 
 import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ToolsService', () => {
   const logsFacade: LogsFacade = <any> {
@@ -15,7 +16,7 @@ describe('ToolsService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports:[],
+      imports:[TranslocoTestingModule],
       providers: [
         ToolsService,
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
