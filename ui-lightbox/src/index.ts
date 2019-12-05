@@ -3,3 +3,5 @@
  */
 
 export * from './lib/shared-ui-lightbox.module';
+
+export * from './lib/models/album.model';
