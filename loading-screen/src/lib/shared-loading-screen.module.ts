@@ -5,13 +5,19 @@
 import { NgModule } from '@angular/core';
 import { TreeViewListLoadingScreenComponent } from './trew-view-simple-list-loading-screen/trew-view-simple-list-loading-screen';
 import { DropdownLoadingScreenComponent } from './dropdown-loading-screen/dropdown-loading-screen.component';
+import { InfiniteScrollListLoadingScreenComponent } from './infinite-scroll-list-loading-screen/infinite-scroll-list-loading-screen.component';
 
 @NgModule({
   imports: [],
   declarations: [
     TreeViewListLoadingScreenComponent,
-    DropdownLoadingScreenComponent
+    DropdownLoadingScreenComponent,
+    InfiniteScrollListLoadingScreenComponent
   ],
-  exports: [TreeViewListLoadingScreenComponent, DropdownLoadingScreenComponent]
+  exports: [
+    TreeViewListLoadingScreenComponent,
+    DropdownLoadingScreenComponent,
+    InfiniteScrollListLoadingScreenComponent
+  ]
 })
 export class SharedLoadingScreenModule {}
