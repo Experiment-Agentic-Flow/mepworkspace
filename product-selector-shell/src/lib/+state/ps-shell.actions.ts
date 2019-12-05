@@ -137,3 +137,9 @@ export const showHideDiametersLoadingScreen = createAction(
   '[Filters] Show/hide diameters loading screen',
   props<{ showDiametersLoading: boolean }>()
 );
+
+/** Show/hide Diameters Loading Screen Action */
+export const showHideProductListLoadingScreen = createAction(
+  '[Products] Show/hide product list loading screen',
+  props<{ showProductListLoading: boolean }>()
+);
