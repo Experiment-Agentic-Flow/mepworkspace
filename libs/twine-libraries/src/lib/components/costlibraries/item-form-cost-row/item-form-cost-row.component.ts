@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, SimpleChange } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
@@ -185,6 +185,14 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
             const costPath = FieldUtils.composeCostPath(this.costType, this.costItem.costCenter, fieldName);
             // TODO: Double check any missing props
             patch.replace(costPath, newValue);
+
+            let changes = Recalc.recalcCostItem(fieldName, this.costItem, newValue);
+            Object.keys(changes).forEach(key => {
+                let change = changes[key];
+                const costPath = FieldUtils.composeCostPath(this.costType, this.costItem.costCenter, key);
+                patch.replace(costPath, change.currentValue);
+            });
+
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
                 console.log("itemService patch succeeded: " + JSON.stringify(patch));
                 
@@ -193,6 +201,14 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
                  // we still tell the parent of this component about change in case it is interested (and it is)
                  const values = {};
                  values[fieldName] = newValue;
+
+                 Object.keys(changes).forEach(key => {
+                    let change = changes[key];
+                    FieldUtils.setFieldValue(this.costItem, key, change.currentValue);
+                    values[key] = change.currentValue;
+                 });
+  
+
                  this.fieldChanged.emit(values);
             },
             error => {
@@ -392,5 +408,51 @@ class ItemFormCostRowColumns {
 export class ProductivityUnits {
     // TODO: this is temp hack, if we support this we will find a place for this
     static list = [{id: "qty/time", name: "qty/time"}, {id: "time/qty", name: "time/qty"}, ];
+}
+
+
+export class Recalc {
+
+  static recalcCostItem(fieldName: string, costItem: CostItem, newValue: number): SimpleChanges {
+    let nameof = <T>(name: keyof T) => name;
+    let changes: SimpleChanges = {};
+
+      switch (fieldName) {
+          case nameof<CostItem>("rate"):
+          {
+              let newUnitCost = costItem.rate * Object.defaultIfUndefined<number>(costItem.conversion, 0);
+              let oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
+              if (newUnitCost != oldUnitCost)
+                  changes.unitCost = new SimpleChange(oldUnitCost, newUnitCost, false);
+
+              break;
+          }
+
+          case nameof<CostItem>("conversion"):
+          {
+              if (costItem.rate != 0 && costItem.rate != undefined) {
+                  let newUnitCost = costItem.rate * Object.defaultIfUndefined<number>(costItem.conversion, 0);
+                  let oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
+                  if (newUnitCost != oldUnitCost)
+                    changes.unitCost = new SimpleChange(oldUnitCost, newUnitCost, false);
+              }
+
+              break;
+          }
+  
+          case nameof<CostItem>("unitCost"):
+          {
+              if (costItem.rate != 0 && costItem.rate != undefined) {
+                  let newConversion = costItem.unitCost / costItem.rate;
+                  let oldConversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
+                  if (newConversion != oldConversion)
+                      changes.conversion = new SimpleChange(oldConversion, newConversion, false);
+              }
+              break;
+          }
+      }
+
+      return changes;
+  }
 }
 
