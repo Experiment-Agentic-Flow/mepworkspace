@@ -13,7 +13,7 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
     // Rich new
-    './src/**/spec-1-redirect-to-ticksheet-with-drawing-url-tests.e2e-spec.ts'
+    //'./src/**/spec-1-redirect-to-ticksheet-with-drawing-url-tests.e2e-spec.ts'
     //'./specs/logon.e2e-spec.ts'
     //'./specs/create-estimate.e2e-spec.ts'
     //'./specs/edit-estimate.e2e-spec.ts'
@@ -61,6 +61,9 @@ exports.config = {
     //'./specs/closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts'
+
+    './performanceTests/sample-protractor-performance-test.e2e-spec.ts'
+    //'./performanceTests/sample-API-performance-test.e2e-spec.ts'
 
 
     // Shubhada
