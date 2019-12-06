@@ -1,13 +1,11 @@
 /*
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
-import { using } from 'jasmine-test-cases';
-import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('OkCancelButtonsComponent', () => {
   let component: OkCancelButtonsComponent;
