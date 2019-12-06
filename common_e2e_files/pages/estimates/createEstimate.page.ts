@@ -53,10 +53,10 @@ export class CreateEstimatePage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.estimateNameTextbox);
 
         await this.estimateNameTextbox.clear();
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
 
         await this.sendKeysOneCharAtATime(estimateName, this.estimateNameTextbox);
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
 
     };
 
@@ -66,10 +66,10 @@ export class CreateEstimatePage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.estimateIDTextbox);
 
         await this.estimateIDTextbox.clear();
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
 
         await this.sendKeysOneCharAtATime(estimateId, this.estimateIDTextbox);
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
 
     };
 
@@ -109,7 +109,7 @@ export class CreateEstimatePage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.usCustomaryUnitsRadioButton);
 
         await this.usCustomaryUnitsRadioButton.click();
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
 
     };
 
@@ -129,7 +129,7 @@ export class CreateEstimatePage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createEstimateButtonOnPopup);
 
         await this.createEstimateButtonOnPopup.click();
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
         
     };
 
@@ -148,7 +148,7 @@ export class CreateEstimatePage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createEstimateButton);
 
         await this.createEstimateButton.click();
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
 
     };
  
