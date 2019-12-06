@@ -49,7 +49,7 @@ export class ChipPanelComponent {
     constructor(private panelService: ChipPanelService) {
         this.panelService.chipAdded.subscribe(
             (data: {panelId: string, vm: any}) => {
-                if (data.panelId === this.id) {
+                if (data.panelId === this.id && !this.items.any(i => i.text === name)) {
                     this.addChipNoNameCheck(data.vm);
                 }
             }

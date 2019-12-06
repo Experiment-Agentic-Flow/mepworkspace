@@ -7,6 +7,20 @@
 border: 1px solid #ddd; 
 }
 
+.color-square{
+    border-radius: 2px;
+}
+
+.check{
+    color: white; 
+    text-align: center; 
+    margin: 5px;
+}
+
+.pointer{
+    cursor: pointer;
+}
+
 #trigger {
     position: absolute;
     top: 50%;
@@ -20,4 +34,27 @@ border: 1px solid #ddd;
 
 #trigger.trigger-border {
     border: 1px solid #ddd;
+}
+
+::ng-deep .dx-popup-normal{
+    padding: 0px;
+}
+
+::ng-deep .dx-popup-content{
+    padding: 24px 24px 24px 28px;
+}
+
+.container{
+    flex-wrap: wrap;
+}
+
+.flexContainer {
+    white-space: normal;
+    display: grid;  
+    grid-row-gap: 12px;
+    grid-column-gap: 10px;
+    height: 100%;
+    grid-template-columns: 20px 20px 20px 20px 20px;
+    grid-template-rows: 20px 20px 20px;
+
 }
