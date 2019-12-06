@@ -21,8 +21,8 @@ export async function browserWaitUntilElementIsClickable(elementName, timeout) {
     await browser.wait(until.elementToBeClickable(elementName), timeout);
 }
 
-export function browserIsElementVisible(element) {
-    return browser.wait(until.visibilityOf(element), 20).then(()=> true, ()=>false).catch(()=>false)
+export async function browserIsElementVisible(element) {
+    await browser.wait(until.visibilityOf(element), 20).then(()=> true, ()=>false).catch(()=>false)
 }
 
 export async function browserWaitUntilExpression(predicate: ()=> Promise<boolean>, timeoutMilliseconds: number = 30000) {

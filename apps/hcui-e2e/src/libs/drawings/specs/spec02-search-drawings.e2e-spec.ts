@@ -1,9 +1,10 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { protractor } from 'protractor/built/ptor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { browser } from 'protractor';
+import { EstimateLaborUnits, MeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
 describe('Spec02 - Search drawings tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -11,7 +12,7 @@ describe('Spec02 - Search drawings tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimates(estimateName);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
 
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO');
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO');
