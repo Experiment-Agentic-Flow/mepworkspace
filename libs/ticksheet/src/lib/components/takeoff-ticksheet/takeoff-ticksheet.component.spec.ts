@@ -939,4 +939,21 @@ describe('TakeoffTicksheetComponent', () => {
     expect(result).toEqual('');
 
   });
+
+
+
+
+  describe('add new takeoff', () => {
+    it('should have a default blank newTakeoff object', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.enableOST = true;
+      subject.ngOnInit();
+      expect(subject.newTakeoff).toBeTruthy();
+      expect(subject.newTakeoff.takeoffId).toBe('');
+    });
+
+
+  });
+
+
 });
