@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { CustomerState } from './customer.reducer';
-import { map, switchMap, take, catchError } from 'rxjs/operators';
+import { map, switchMap} from 'rxjs/operators';
 
 import {
   LoadCustomer,
@@ -19,7 +19,6 @@ import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
 import { CompanySettingsService } from '../../license/services/company-settings.service';
 import { CompanySettings } from '../../license/models/CompanySettings';
-import { of } from 'rxjs';
 
 @Injectable()
 export class CustomerEffects {

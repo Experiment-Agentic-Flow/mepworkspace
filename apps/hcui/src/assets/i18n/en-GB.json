@@ -8,6 +8,7 @@
   "quantity": "Quantity",
   "labor": "Labour",
   "start": "Start",
+  "continue": "Continue",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -197,5 +198,11 @@
       "totalLaborHours": "Total Labour Hours",
       "projectTotal": "Estimate Total"
     }
+  },
+  "region": {
+    "selectBoxText": "Please select your region",
+    "title": "Please select where you're localised",
+    "description": "This impacts the way that you will be using TruEst.",
+    "validationMessage": "You need to select a region before starting!"
   }
 }
