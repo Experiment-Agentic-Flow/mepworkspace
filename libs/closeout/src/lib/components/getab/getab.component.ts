@@ -68,6 +68,7 @@ export class GetabComponent {
 
   onInitNewRow = (e) => {
     e.data.id = Guid.create().toString(),
+    e.data.generalExpense = null,
     e.data.quantity = 0,
     e.data.cost = 0,
     e.data.initialTotal = 0,
@@ -96,7 +97,6 @@ export class GetabComponent {
 
   onRowUpdating = (e) => {
 
-    console.log("row update");
     if (e.oldData && e.newData) {
       const update = { ...e.oldData };
 

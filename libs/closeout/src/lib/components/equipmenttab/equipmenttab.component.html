@@ -9,7 +9,7 @@
   </div>
 
   <div class="equipment-grid-holder" (focusout)="gridFocusLost()">
-    <dx-data-grid id="gridRentalEquipment"  showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40" 
+    <dx-data-grid id="gridRentalEquipment" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40"
       [dataSource]="localItems"
       (onEditorPreparing)="onEditorPreparing($event)"
       (onRowUpdating)="onRowUpdating($event)"
@@ -17,19 +17,20 @@
       (onOptionChanged)="onOptionChanged($event)"
       (onKeyDown)="onKeyDown($event)"
       (onCellPrepared)="onCellPrepared($event)">
-      
+
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
       <dxo-scrolling mode="virtual"></dxo-scrolling>
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
       <!-- Column Definitions-->
-      <dxi-column dataField="isInserted" [visible]="false" sortOrder="asc" [sortIndex]="0" [allowSorting]="true"></dxi-column>
+      <dxi-column dataField="isInserted" [visible]="false" sortOrder="desc" [sortIndex]="0" [allowSorting]="true"></dxi-column>
 
       <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [editorOptions]="{ placeholder: 'Enter description' }" [cssClass]="'editable-cell'" width="150">
-        <dxi-validation-rule type="custom"  
+        <dxi-validation-rule 
+          type="custom"  
           message="Description is a required value" [validationCallback]="validateDescription">
-      </dxi-validation-rule>
+        </dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"

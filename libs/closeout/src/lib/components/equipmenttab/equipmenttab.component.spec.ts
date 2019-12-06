@@ -7,7 +7,7 @@ import { By } from '@angular/platform-browser';
 import { Directive, Input } from '@angular/core';
 import { DxDataGridModule, DxButtonModule, DxDataGridComponent } from 'devextreme-angular';
 
-fdescribe('EquipmenttabComponent', () => {
+describe('EquipmenttabComponent', () => {
   let component: EquipmenttabComponent;
   let fixture: ComponentFixture<EquipmenttabComponent>;
 
@@ -81,20 +81,69 @@ fdescribe('EquipmenttabComponent', () => {
     expect(subject.dataGrid.instance.editCell).toHaveBeenCalled();
   });
 
-  it('should maintain the "inserted" sort order as the primary sort when the sort order is modified so that inserted rows always appear at the top of the grid', () => {
-    const fixture = TestBed.createComponent(EquipmenttabComponent);
-    const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } }
-    subject.payloadModel = <any>{};
+  describe('New Row Sorting', ()=> {
+    it('should maintain the "inserted" column as the primary sort column when the sort order is modified so that inserted rows maintain there grid position', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } }
+      subject.payloadModel = <any>{};
+  
+      subject.onOptionChanged({ fullName: 'quantity.sortOrder'});
+  
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("isInserted", { sortOrder: "desc", sortIndex: 0 });
+    });
 
-   
-        //sortOrder: "asc",
-        //sortIndex: 0
-    subject.onOptionChanged({ fullName: 'quantity.sortOrder'});
+    it('should ONLY sort the new row once editing of the new row has finished (i.e focus lost) so that it appears in the correct grid position based on the current sort', (done) => {
+      
+      // Arrange
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), refresh: jasmine.createSpy('refresh'), columnOption: () => { } } }
+      subject.payloadModel = <any>{ equipmentList: [
+          { id: '1', equipment: 'item-a', quantity: 1, rentalLength: 2, rateType: RateType.Daily, rentalRate: 3,
+            initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal: 8, delete: false }
+      ]};
+      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
+      fixture.detectChanges();
+      subject.addNewRow();
+      subject.onRowValidating({ data: { isInserted: true }, isValid: true });
+      
+      // Act
+      const editorArgs = {
+        parentType: "dataRow",
+        index: 1, 
+        row: { data: { isInserted: true } },
+        editorOptions: {
+          onFocusIn: null,
+          onFocusOut: null
+        }
+      }
+      subject.onEditorPreparing(editorArgs);
+      editorArgs.editorOptions.onFocusIn({element: { querySelector: ()=> { return { select(){}}}}});
+      subject.gridFocusLost();
 
-    expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("asc", 0);
+      // Adding wait of 1 second before evaluating results as focus lost delays the removal or flag in-case the focus loss was due to tabing to another edit row cell.
+      setTimeout(() => {
+        expect(subject.localItems[1]['isInserted']).toBeTruthy(); // maintains grid position.
+        editorArgs.editorOptions.onFocusOut();
+        
+        subject.gridFocusLost();
+        setTimeout(() => {
+          expect(subject.localItems[1]['isInserted']).toBeFalsy(); // will be sorted in grid.
+          expect(subject.dataGrid.instance.refresh).toHaveBeenCalled();
+          done();
+        }, 1100);
+
+      }, 1001);
+      
+      // setTimeout(() => {
+      //   expect(subject.localItems[1]['isInserted']).toBeFalsy(); // sorted in grid.
+      //   expect(subject.dataGrid.instance.refresh).toHaveBeenCalled();
+      //   done();
+      // }, 2100);
+    });
   });
-
+  
   describe('Licensing', () => {
     it('should hide `tax` column for UK license', () => {
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
@@ -149,44 +198,6 @@ fdescribe('EquipmenttabComponent', () => {
       expect(subject.localItems.length).toEqual(2);
     });
 
-    it('should add the new row to the top of the grid by flagging the item as "inserted" when the "add" button is clicked', () => {
-      // Arrange
-      const fixture = TestBed.createComponent(EquipmenttabComponent);
-      const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
-      subject.payloadModel = <any>{ equipmentList: [
-          { id: '1', equipment: 'item-a', quantity: 1, rentalLength: 2, rateType: RateType.Daily, rentalRate: 3,
-            initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal: 8, delete: false }
-      ]};
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
-      fixture.detectChanges();
-
-      // Act
-      subject.addNewRow();
-    
-      // Assert
-      expect(subject.localItems[1]['isInserted']).toBeTruthy();
-    });
-
-    it('should ONLY have a single row marked as inserted so that the correct row will be displayed at the top of the grid when the "add" button is clicked', () => {
-      // Arrange
-      const fixture = TestBed.createComponent(EquipmenttabComponent);
-      const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
-      subject.payloadModel = <any>{ equipmentList: [
-          { id: '1', equipment: 'item-a', quantity: 1, rentalLength: 2, rateType: RateType.Daily, rentalRate: 3,
-            initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal: 8, delete: false, isInserted: true }
-      ]};
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
-      fixture.detectChanges();
-
-      // Act
-      subject.addNewRow();
-    
-      // Assert
-      expect(subject.localItems[0]['isInserted']).toBeFalsy();
-    });
-
     it('should add the new row with an id and default values when the "add" button is clicked', () => {
       const fixture = TestBed.createComponent(EquipmenttabComponent);
       const subject = fixture.componentInstance;
@@ -206,6 +217,46 @@ fdescribe('EquipmenttabComponent', () => {
         }
       ));
     });
+
+    it('should add the new row to the top of the grid by flagging the item as "inserted" when the "add" button is clicked', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
+      subject.payloadModel = <any>{ equipmentList: [
+          { id: '1', equipment: 'item-a', quantity: 1, rentalLength: 2, rateType: RateType.Daily, rentalRate: 3,
+            initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal: 8, delete: false }
+      ]};
+      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
+      fixture.detectChanges();
+
+      // Act
+      subject.addNewRow();
+    
+      // Assert
+      expect(subject.localItems[1]['isInserted']).toBeTruthy();
+    });
+
+    it('should ONLY ever have a single row marked as inserted so that the correct row will be displayed at the top of the grid when the "add" button is clicked', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
+      subject.payloadModel = <any>{ equipmentList: [
+          { id: '1', equipment: 'item-a', quantity: 1, rentalLength: 2, rateType: RateType.Daily, rentalRate: 3,
+            initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal: 8, delete: false, isInserted: true }
+      ]};
+      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
+      fixture.detectChanges();
+
+      // Act
+      subject.addNewRow();
+    
+      // Assert
+      expect(subject.localItems[0]['isInserted']).toBeFalsy();
+    });
+
+    
 
     it('should add the new row with the first cell focused and in edit mode when the "add" button is clicked', async() => {
       const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -302,7 +353,36 @@ fdescribe('EquipmenttabComponent', () => {
   });
 
   describe('Delete Rental Equipment', ()=> {
-    it('should flag the record as being deleted and emit the changes when deleting a pre-existing row', () => {
+    it('should remove the row when and emit the changes when the "delete" icon is clicked', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+      const emitSpy = jasmine.createSpy('emit')
+      subject.save = <any>{ emit: emitSpy };
+
+      subject.payloadModel = <any>{ equipmentList: [
+          {
+            id: '1', quantity: 0, rentalLength: 0, rateType: RateType.Hourly, rentalRate: 0,
+            initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal: 0, delete: false
+          }]
+      };
+      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
+  
+      // Act
+      subject.deleteRow({ row: { key: { id: '1'} } });
+
+      // Assert
+      expect(subject.localItems.length).toBe(0);
+      expect(emitSpy.calls.argsFor(0)[0]).toEqual({
+        equipmentList: [
+          {
+            id: '1', quantity: 0, rentalLength: 0, rateType: RateType.Hourly, rentalRate: 0,
+            initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal: 0, delete: true
+          }
+        ]
+      });
+    });
+
+    it('should remove the row and emit the changes when deleting a pre-existing row', () => {
       const fixture = TestBed.createComponent(EquipmenttabComponent);
       const subject = fixture.componentInstance;
       const emitSpy = jasmine.createSpy('emit')
@@ -330,7 +410,7 @@ fdescribe('EquipmenttabComponent', () => {
       });
     });
 
-    it('should remove the inserted row and NOT emit any changes when deleting a new row that has not yet been saved', () => {
+    it('should remove the row and NOT emit any changes when deleting a new row that has not yet been saved when the "delete" icon is clicked', () => {
       const fixture = TestBed.createComponent(EquipmenttabComponent);
       const subject = fixture.componentInstance;
       subject.dataGrid = <any>{ instance: { cancelEditData: jasmine.createSpy('cancelEditData') } }
@@ -340,6 +420,22 @@ fdescribe('EquipmenttabComponent', () => {
       subject.addNewRow();
       const deleteArgs = { data: { isInserted: true } } ;
       subject.deleteRow(deleteArgs);
+      
+      // Assert
+      expect(subject.localItems.length).toBe(0);
+      expect(subject.save.emit).not.toHaveBeenCalled();
+    });
+
+    it('should remove the row and NOT emit any changes when deleting a new row that has not yet been saved when the "Escape" key is pressed', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { cancelEditData: jasmine.createSpy('cancelEditData') } }
+      subject.save = <any>{ emit: jasmine.createSpy('emit') };
+
+      // Act
+      subject.addNewRow();
+      const args = { event: { key: 'Escape'} } ;
+      subject.onKeyDown(args);
       
       // Assert
       expect(subject.localItems.length).toBe(0);
