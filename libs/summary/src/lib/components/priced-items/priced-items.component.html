@@ -153,6 +153,10 @@
           [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right">
         </dxi-column>
 
+        <dxi-column dataField="sendQuoteModelSubject" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="true">
+        </dxi-column>
+
         <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
           {{cell.column.caption}}
         </div>
