@@ -79,13 +79,13 @@ export class FiltersComponent implements OnInit {
       });
 
     this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
-      this.diametersSet = new Set<Value>();
-
       if (!data) {
         return;
       }
-
-      this.groupedDiameters = this.groupDiameters(Array.from(data.sort()));
+      this.diametersSet = data.sort();
+      this.groupedDiameters = this.groupDiameters(
+        Array.from(this.diametersSet)
+      );
     });
   }
 

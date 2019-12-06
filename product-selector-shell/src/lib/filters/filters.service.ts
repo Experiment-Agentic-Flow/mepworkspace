@@ -36,29 +36,46 @@ export class FiltersService {
     selectedCategory: string
   ) {
     manufacturers.forEach(manufacturer => {
-      manufacturer.disabled =
-        !!selectedCategory &&
-        !manufacturer.categories.some(category =>
-          category.includes(selectedCategory)
-        );
+      this.setDisableManufacturerProperty(manufacturer, selectedCategory);
     });
     return of(manufacturers);
   }
 
-  disableDiameters(
+  setDisableManufacturerProperty(
+    manufacturer: Manufacturer,
+    selectedCategory: string
+  ) {
+    if (manufacturer && manufacturer.categories) {
+      manufacturer.disabled =
+        !!selectedCategory && !manufacturer.categories.has(selectedCategory);
+    }
+  }
+
+  setDisableDiameters(
     diameters: Set<Value>,
     selectedCategory: string,
     selectedManufacturers: string[]
   ) {
     diameters.forEach(diameter => {
-      if (!!selectedManufacturers) {
-        diameter.disabled = !selectedManufacturers.every(selManufacturer =>
-          diameter.manufacturers.has(selManufacturer)
-        );
+      if (!!selectedManufacturers && !!selectedCategory) {
+        //   diameter.disabled = !selectedManufacturers.every(selManufacturer =>
+        //     diameter.dictionary[diameter.value].has(
+        //     )
+        //   );
+        // }
+        // if (!!selectedCategory && !diameter.disabled) {
+        //   diameter.disabled = !diameter.dictionary[diameter.value].some(
+        //     property => property.category === selectedCategory
+        //   );
       }
-      if (!!selectedCategory && diameter.disabled === false) {
-        diameter.disabled = !diameter.categories.has(selectedCategory);
-      }
+      // if (!!selectedManufacturers) {
+      //   diameter.disabled = !selectedManufacturers.every(selManufacturer =>
+      //     diameter.manufacturers.has(selManufacturer)
+      //   );
+      // }
+      // if (!!selectedCategory && !diameter.disabled) {
+      //   diameter.disabled = !diameter.categories.has(selectedCategory);
+      // }
     });
     return of(diameters);
   }

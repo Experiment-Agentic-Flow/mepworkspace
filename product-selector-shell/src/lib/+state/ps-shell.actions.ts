@@ -43,8 +43,8 @@ export const loadManufacturersSuccess = createAction(
   props<{ manufacturers: Manufacturer[] }>()
 );
 
-export const disableManufacturersSuccess = createAction(
-  '[Filters] Disable manufacturers success',
+export const setDisablePropertyOnManufacturersSuccess = createAction(
+  '[Filters] Set disable property on manufacturers success',
   props<{ manufacturers: Manufacturer[] }>()
 );
 
@@ -56,8 +56,8 @@ export const loadDiametersSuccess = createAction(
   props<{ diameters: Set<Value> }>()
 );
 
-export const disableDiametersSuccess = createAction(
-  '[Filters] Disable diameters success',
+export const setDisablePropertyOnDiametersSuccess = createAction(
+  '[Filters] Set disable property on diameters success',
   props<{ diameters: Set<Value> }>()
 );
 

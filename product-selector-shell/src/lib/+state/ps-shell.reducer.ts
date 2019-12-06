@@ -125,7 +125,7 @@ const filtersReducer = createReducer(
     })
   ),
   on(
-    PSActions.disableManufacturersSuccess,
+    PSActions.setDisablePropertyOnManufacturersSuccess,
     (state, { manufacturers }): FiltersState => ({
       ...state,
       manufacturers: manufacturers ? manufacturers : []
@@ -146,7 +146,7 @@ const filtersReducer = createReducer(
     })
   ),
   on(
-    PSActions.disableDiametersSuccess,
+    PSActions.setDisablePropertyOnDiametersSuccess,
     (state, { diameters }): FiltersState => ({
       ...state,
       diameters: diameters ? diameters : new Set<Value>()

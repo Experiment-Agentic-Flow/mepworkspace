@@ -48,12 +48,16 @@ describe('ProductListHelper', () => {
         {
           name: 'Danfoss',
           id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
-          productLineList: []
+          productLineList: [],
+          categories: new Set<string>(),
+          disabled: false
         },
         {
           name: 'IMI Hydronic Engineering',
           id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-          productLineList: []
+          productLineList: [],
+          categories: new Set<string>(),
+          disabled: false
         }
       ],
       dataService
@@ -66,7 +70,7 @@ describe('ProductListHelper', () => {
   using
     .cases(
       ['12', '12 mm'],
-      ['12\'\'', '12 in'],
+      ["12''", '12 in'],
       ['DN12', 'DN 12'],
       [undefined, noPropValue],
       [stringEmpty, noPropValue],

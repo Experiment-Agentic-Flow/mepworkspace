@@ -43,8 +43,22 @@ describe('FiltersComponent', () => {
   ];
 
   const testDiameters: Set<Value> = new Set<Value>([
-    { type: 'DN', value: 'DN15', sortingValue: 12 },
-    { type: 'Milimeters', value: '40', sortingValue: 40 }
+    {
+      type: 'DN',
+      value: 'DN15',
+      sortingValue: 12,
+      categories: new Set<string>(['PUMP']),
+      manufacturers: new Set<string>(['Wilo']),
+      disabled: false
+    },
+    {
+      type: 'Milimeters',
+      value: '40',
+      sortingValue: 40,
+      categories: new Set<string>(['DOUBLEPUMP']),
+      manufacturers: new Set<string>(['Grundfos']),
+      disabled: true
+    }
   ]);
 
   const initialState = {
@@ -346,6 +360,7 @@ describe('FiltersComponent', () => {
         component.selectCategory(event);
 
         expect((component as any).filtersStore).toBeTruthy();
+
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
           expectedNumberOfCalls
         );

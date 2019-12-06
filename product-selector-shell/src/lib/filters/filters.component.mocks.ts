@@ -27,7 +27,9 @@ export class FiltersComponentDataMocks {
           name: 'Danfoss',
           manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
         }
-      ]
+      ],
+      categories: new Set<string>(),
+      disabled: false
     },
     {
       id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
@@ -38,7 +40,9 @@ export class FiltersComponentDataMocks {
           name: 'IMI Hydronic Engineering',
           manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
         }
-      ]
+      ],
+      categories: new Set<string>(),
+      disabled: true
     }
   ];
 
@@ -46,7 +50,7 @@ export class FiltersComponentDataMocks {
     {
       id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
       'attributeSets.catalogArticle.data.Diameter1': 26.9,
-      'attributeSets.catalogArticle.data.Diameter1Description': '3/4\'\'',
+      'attributeSets.catalogArticle.data.Diameter1Description': "3/4''",
       'item.data.category': 'VALVE',
       'item.data.manufacturer': '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
       'item.data.productLine': 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac'
@@ -54,7 +58,7 @@ export class FiltersComponentDataMocks {
     {
       id: '4dd3db8a-416f-46d7-8103-4fdcc337b7d8',
       'attributeSets.catalogArticle.data.Diameter1': 26.9,
-      'attributeSets.catalogArticle.data.Diameter1Description': '3/4\'\'',
+      'attributeSets.catalogArticle.data.Diameter1Description': "3/4''",
       'item.data.category': 'VALVE',
       'item.data.manufacturer': '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
       'item.data.productLine': 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac'
@@ -83,7 +87,7 @@ export class FiltersComponentDataMocks {
         {
           sortingValue: 26.9,
           type: 'Inches',
-          value: '3/4\'\''
+          value: "3/4''"
         },
         {
           sortingValue: 139.7,
