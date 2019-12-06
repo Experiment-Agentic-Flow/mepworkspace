@@ -62,6 +62,10 @@ describe('Product Selector Advanced', async () => {
 
   beforeAll(async () => {
     page = new AppPage();
+    await browser.driver
+      .manage()
+      .window()
+      .maximize();
   });
 
   beforeEach(async () => {
