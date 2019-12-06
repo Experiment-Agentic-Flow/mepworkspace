@@ -8,7 +8,7 @@
       "
     >
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
-        <div *transloco="let t; read:'ticksheet'">
+        <div *transloco="let t; read: 'ticksheet'">
           <div class="row" *ngIf="!enableOST">
             <div class="col-md-8">
               <div class="drawing-select-holder">
@@ -56,7 +56,7 @@
                   [showClearButton]="true"
                   class="searchAuditTextBoxFullScreen"
                   id="searchAuditTxtNoOST"
-                  [placeholder]=" t('searchTakeoff') "
+                  [placeholder]="t('searchTakeoff')"
                   (onValueChanged)="onSearchChanged($event)"
                   [visible]="!enableOST"
                   mode="search"
@@ -120,12 +120,150 @@
               'sidebar-grid': enableOST
             }"
           >
+            <!-- ADD NEW TAKEOFF -->
+            <div style="background-color: grey;" *transloco="let t; read: 'ticksheet'">
+              <dx-select-box
+                #groupedSystemsSelectBox
+                id="groupedSystemsSelectBoxNewTakeoff"
+                [width]="250"
+                [dataSource]="groupedSystems"
+                [value]="newTakeoff.flatId"
+                valueExpr="id"
+                [grouped]="true"
+                displayExpr="name"
+                [readOnly]="newTakeoff.quantity > 0"
+                groupTemplate="group"
+                itemTemplate="item"
+                fieldTemplate="field"
+                (onContentReady)="onSysSelContentReady($event, sys)"
+                (onValueChanged)="systemChanged($event, sys, sys.setValue)"
+              >
+                >
+                <!--sys.setValue sets the materialId column value!!-->
+
+                <!-- edit mode primary field -->
+                <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
+                  <div *ngIf="data">
+                    <i [ngStyle]="{ color: newTakeoff.systemColor }" class="fas fa-circle"></i> &nbsp;
+                    <div title="{{ data.picklistName + '-' + data.systemName }}">
+                      {{ data.picklistName }}
+                    </div>
+                  </div>
+                  <i class="fas fa-caret-down fa-lg"></i>
+                  <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
+                  <!--dummy textbox is required here for dx requirement-->
+                </div>
+                <!-- group section header -->
+                <div *dxTemplate="let data of 'group'">
+                  <i [ngStyle]="{ color: data.items[0].color }" class="fas fa-circle"></i> &nbsp;
+                  <span [ngStyle]="{ color: data.items[0].color }">{{ data.key }}</span>
+                </div>
+                <!-- individual list item-->
+                <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
+                  <div title="{{ data.picklistName + '-' + data.systemName }}" style="display:inline-block">
+                    {{ data.picklistName }}
+                  </div>
+                </div>
+              </dx-select-box>
+              <ng-select
+                      class="ticksheetItemSelect"
+                      [disabled]="newTakeoff.quantity > 0"
+                      #groupedItemsSelectBoxNewTakeoff
+                      [items]="configureMaterialParts$ | async"
+                      bindLabel="itemName"
+                      bindValue="fittingEntryId"
+                      groupBy="product"
+                      [(ngModel)]="newTakeoff.fittingEntryId"
+                      appendTo="dx-data-grid"
+                      (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
+                      [placeholder]="t('enterItem')"
+                      [searchFn]="itemCustomSearch"
+                      (keydown.enter)="itemSearchEnterClick()"
+                    >
+                      <ng-template ng-option-tmp let-item="item">
+                        {{ item.itemName }}
+                      </ng-template>
+                      <ng-template ng-footer-tmp let-search="searchTerm">
+                        <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
+                        <div
+                          class="ng-tag-label"
+                          id="createNewItemDivNewTakeoff"
+                          (click)="createCustomItem(search || '', newTakeoff.picklistId)"
+                        >
+                          {{ t('searchAndCreateItem')
+                          }}<span *ngIf="search != null && search.length > 0">: "{{ t('search') }}"</span>
+                        </div>
+                      </ng-template>
+                    </ng-select>
+                    <div *ngIf="newTakeoff.customItem === false">
+                      <dx-select-box
+                        #sizesSelectBoxNewTakeoff
+                        [dataSource]="sizes$ | async"
+                        [value]="newTakeoff.sizeId"
+                        [searchEnabled]="true"
+                        (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)"
+                      >
+                      </dx-select-box>
+                    </div>
+                    <div *ngIf="newTakeoff.customItem" style="width: 120px">
+                      <ng-select
+                        class="ticksheetItemSelect"
+                        #sizesSelectBoxNgNewTakeoff
+                        [items]="sizes$ | async"
+                        [addTag]="false"
+                        addTagText="t('createNewSize')"
+                        appendTo="dx-data-grid"
+                        [(ngModel)]="newTakeoff.sizeId"
+                        (change)="itemSizeChanged($event, ekp, ekp.setValue)"
+                        (keydown.enter)="sizeSearchEnterClick()"
+                      >
+                        <ng-template ng-footer-tmp let-search="searchTerm">
+                          <div class="ng-tag-label" id="createNewSizeDiv" (click)="showCreateNewSize()">
+                            {{ t('createNewSize') }}
+                          </div>
+                        </ng-template>
+                      </ng-select>
+                    </div>
+
+                    <dx-number-box
+                    #tbNewTakeoffQuantity
+                    id="tbQuantity"
+                    value="{{
+                      newTakeoff.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                    }}"
+                    (onValueChanged)="onQuantityChanged(data, this.tbQuantity.value)"
+                    valueChangeEvent="change"
+                    [step]="0"
+                    dataType="number"
+                    (onFocusIn)="onFocusInAction($event)"
+                  >
+                  </dx-number-box>
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <!-- END ADD NEW TAKEOFF -->
+
             <dx-data-grid
               #ticksheetGridView
               id="ticksheetGridView"
               [dataSource]="activeAuditTrail"
               keyExpr="id"
               [columnAutoWidth]="true"
+              [showColumnHeaders]="false"
               [showBorders]="true"
               [hoverStateEnabled]="true"
               (onCellPrepared)="onCellPrepared($event)"
@@ -137,7 +275,7 @@
               [allowColumnResizing]="false"
               (onRowClick)="rowClicked($event)"
             >
-              <div *transloco="let t; read:'ticksheet'">
+              <div *transloco="let t; read: 'ticksheet'">
                 <dxo-sorting mode="none"> </dxo-sorting>
                 <!-- <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling> -->
                 <dxo-scrolling mode="virtual"></dxo-scrolling>
@@ -262,7 +400,7 @@
                       [(ngModel)]="ekp.data.fittingEntryId"
                       appendTo="dx-data-grid"
                       (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
-                      [placeholder]=" t('enterItem')  "
+                      [placeholder]="t('enterItem')"
                       [searchFn]="itemCustomSearch"
                       (keydown.enter)="itemSearchEnterClick()"
                     >
@@ -276,9 +414,8 @@
                           id="createNewItemDiv"
                           (click)="createCustomItem(search || '', ekp.data.picklistId)"
                         >
-                        {{t('searchAndCreateItem')}}<span *ngIf="search != null && search.length > 0"
-                            >: "{{t('search')}}"</span
-                          >
+                          {{ t('searchAndCreateItem')
+                          }}<span *ngIf="search != null && search.length > 0">: "{{ t('search') }}"</span>
                         </div>
                       </ng-template>
                     </ng-select>
@@ -324,7 +461,7 @@
                       >
                         <ng-template ng-footer-tmp let-search="searchTerm">
                           <div class="ng-tag-label" id="createNewSizeDiv" (click)="showCreateNewSize()">
-                              {{t('createNewSize')}}
+                            {{ t('createNewSize') }}
                           </div>
                         </ng-template>
                       </ng-select>
@@ -333,7 +470,7 @@
                 </dxi-column>
                 <dxi-column
                   dataField="quantity"
-                  [caption]="enableOST ? 'Qty' :  t('grid.quantity')"
+                  [caption]="enableOST ? 'Qty' : t('grid.quantity')"
                   cellTemplate="quantityTemplate"
                   editCellTemplate="quantityEditTemplate"
                   [cssClass]="'editable-cell'"
@@ -341,12 +478,11 @@
                 >
                   <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                   <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
-                    <!-- <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
-                  class="fas fa-circle"></i>
-                <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
-                  class="fas fa-minus"></i> -->
+
                     <!-- &nbsp; -->
-                    <label>{{ data.data.quantity | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</label>
+                    <label>{{
+                      data.data.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                    }}</label>
                     <div div *ngIf="enableOST" class="delete-row-button">
                       <button
                         style="padding:0;color:#b2b2b7;height:40px;"
@@ -369,7 +505,9 @@
                     <dx-number-box
                       #tbQuantity
                       id="tbQuantity"
-                      value="{{data.data.quantity | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}"
+                      value="{{
+                        data.data.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                      }}"
                       (onValueChanged)="onQuantityChanged(data, this.tbQuantity.value)"
                       valueChangeEvent="change"
                       [step]="0"
@@ -422,7 +560,7 @@
                     [attr.data-test-row]="mkc.rowIndex"
                     [attr.data-test-field]="mkc.column.dataField"
                   >
-                    <label> {{ formatTotalValue(mkc.data.unitPrice, mkc.data.quantity, 2)}} </label>
+                    <label> {{ formatTotalValue(mkc.data.unitPrice, mkc.data.quantity, 2) }} </label>
                   </div>
                 </dxi-column>
 
@@ -471,19 +609,19 @@
 
                 <!-- Column Header Templates -->
                 <div *dxTemplate="let cell of 'unitPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-                  {{t('grid.price')}} ({{ currencyCode$ | async }})
+                  {{ t('grid.price') }} ({{ currencyCode$ | async }})
                 </div>
 
                 <div *dxTemplate="let cell of 'priceTotalHeader'" [attr.data-test-header]="cell.column.dataField">
-                    {{t('grid.totalPrice')}} ({{ currencyCode$ | async }})
+                  {{ t('grid.totalPrice') }} ({{ currencyCode$ | async }})
                 </div>
 
                 <div *dxTemplate="let cell of 'unitLaborHeader'" [attr.data-test-header]="cell.column.dataField">
-                    {{t('grid.labor')}} (Hrs)
+                  {{ t('grid.labor') }} (Hrs)
                 </div>
 
                 <div *dxTemplate="let cell of 'laborTotalHeader'" [attr.data-test-header]="cell.column.dataField">
-                    {{t('grid.totalLabor')}} (Hrs)
+                  {{ t('grid.totalLabor') }} (Hrs)
                 </div>
 
                 <!-- Cell Templates-->
@@ -492,23 +630,23 @@
                   [attr.data-test-row]="cell.rowIndex"
                   [attr.data-test-field]="cell.column.dataField"
                 >
-                  {{ cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
+                  {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
                 </div>
                 <div
                   *dxTemplate="let cell of 'precisionThreeCell'"
                   [attr.data-test-row]="cell.rowIndex"
                   [attr.data-test-field]="cell.column.dataField"
                 >
-                  {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
+                  {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
                 </div>
 
                 <div
-                *dxTemplate="let cell of 'precisionThreeCell'"
-                [attr.data-test-row]="cell.rowIndex"
-                [attr.data-test-field]="cell.column.dataField"
-              >
-                {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
-              </div>
+                  *dxTemplate="let cell of 'precisionThreeCell'"
+                  [attr.data-test-row]="cell.rowIndex"
+                  [attr.data-test-field]="cell.column.dataField"
+                >
+                  {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+                </div>
               </div>
             </dx-data-grid>
 
@@ -542,13 +680,13 @@
 
     <div *ngIf="!(ticksheetCollapsed$ | async)" class="row" style="position: absolute; bottom: 0px;">
       <div class="row" *ngIf="enableOST">
-        <div id="input_container" *transloco="let t; read:'ticksheet'">
+        <div id="input_container" *transloco="let t; read: 'ticksheet'">
           <dx-text-box
             valueChangeEvent="keyup"
             [showClearButton]="true"
             class="searchAuditTextBox"
             id="searchAuditTxt"
-            [placeholder]=" t('searchTakeoff') "
+            [placeholder]="t('searchTakeoff')"
             (onValueChanged)="onSearchChanged($event)"
             [visible]="enableOST"
             mode="search"

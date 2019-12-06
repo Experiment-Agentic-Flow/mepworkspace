@@ -83,6 +83,38 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   createJobItem: NewJobItemViewModel;
   customSizeItem: CustomSizeViewModel;
   newCustomSizeItem: CustomSizeViewModel;
+
+  newTakeoff: AuditTrailRecord = {
+    takeoffId: '',
+    id: '',
+    quantity: 0,
+    isValid: false,
+    systemColor: '',
+    systemId: '',
+    systemName: '',
+    picklistId: '',
+    picklistName: '',
+    jobItem: false,
+    itemId: '',
+    flatId: '',
+    fittingEntryId: '',
+    type: '',
+    customItem: false,
+    sizeId: '',
+    unitPrice: 0,
+    unitLabor: 0,
+    itemName: '',
+    materialName: '',
+    itemType: '',
+    manufacturerName: '',
+    userQuantityEdit: false,
+    drawingName: '',
+    estimateId: '',
+    priceTotal: 0,
+    laborTotal: 0,
+    sortOrder: null,
+    version: 0
+  };
   appendExistingTakeoff = true;
   initNewRun = false;
   newRunInfo = null;
