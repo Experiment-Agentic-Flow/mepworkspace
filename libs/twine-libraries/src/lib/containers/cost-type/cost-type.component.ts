@@ -163,18 +163,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
               if (!costType.costTypeHasError) {
                 costType.applyVMChanges();
               }
-
-              // setTimeout(() => {
-              //   if (costType.lastFocusElement && costType.divCostTypeRow.contains(costType.lastFocusElement)) {
-              //     costType.lastFocusElement.focus();
-              //   } else {
-              //     costType.isRowSelected = true;
-              //     setTimeout(() => {
-              //       costType.nameInput.input.nativeElement.focus();
-              //     }, 0);
-              //   }
-              // }, 0);
-
             } else {
               let costTypeVM = new CostTypeVM();
               costTypeVM.loadFromDto(u);
