@@ -112,8 +112,13 @@
   outline: 0;
 }
 .user-icon-button:hover, .user-icon-button:focus {
-  background-color: rgb(23, 125, 134, 0.15);
   border-radius: 50%;
+}
+.user-icon-button:hover {
+  background-color: rgb(23, 125, 134, 0.15);
+}
+.user-icon-button:focus {
+  background-color: rgb(226, 226, 231, 0.5);
 }
 
 .user-dropdown {
