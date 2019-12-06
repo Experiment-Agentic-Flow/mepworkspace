@@ -12,6 +12,7 @@ import { TestHelper } from '../../../../test/TestHelper';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { Router } from '@angular/router';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
@@ -23,6 +24,10 @@ export const costLibrariesFacadeStub = <any>{
   loadAll() { }
 };
 
+const routerMock = {
+  navigate: () => { }
+}
+
 describe(ViewCostLibrariesComponent.name, () => {
   let component: ViewCostLibrariesComponent;
   let fixture: ComponentFixture<ViewCostLibrariesComponent>;
@@ -32,7 +37,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [ViewCostLibrariesComponent],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({}), TwineCommonModule],
-      providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
+      providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }, { provide: Router, useFactory: () => routerMock }]
     }).compileComponents();
   }));
 
