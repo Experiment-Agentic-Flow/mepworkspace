@@ -35,12 +35,7 @@ export class SummaryService {
     }
   }
 
-  postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel): Observable<boolean> {
-   // let idval = "123;"
-    return this.httpClient.post<boolean>(`${this.summaryConfig.summaryURI}`, mantaEmailRequestModel);
-    //return this.httpClient.put<void>(this.summaryConfig.summaryURI+'/sendemail', mantaEmailRequestModel); }
-    // return this.httpClient.put<void>(`${this.summaryConfig.summaryURI}/sendemail/${mantaEmailRequestModel.summary.id}`, mantaEmailRequestModel);
-    //return this.httpClient.post<boolean>(`${this.summaryConfig.summaryURI}/sendemail/${mantaEmailRequestModel.summary.id}`, mantaEmailRequestModel.summary.id);
-    //return this.httpClient.post<boolean>(this.summaryConfig.summaryURI, "123");
+  postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel): Observable<TakeoffSummary> {
+    return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryURI}`, mantaEmailRequestModel);  
   }
 }
