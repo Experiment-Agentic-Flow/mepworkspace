@@ -276,7 +276,8 @@ describe('ViewComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: true
+      mcaaLaborChosen: true,
+      status: 'string'
     };
     const index = 1;
 
@@ -297,7 +298,7 @@ describe('ViewComponent', () => {
     const confirmSpy = spyOn(dialog, "custom").and.callThrough();
     const translocoService: TranslocoService = TestBed.get(TranslocoService);
     const translateSpy = spyOn(translocoService, "translate");
-    
+
     component.deleteEstimate(estimateModel);
 
     expect(confirmSpy).toHaveBeenCalled();
