@@ -160,20 +160,10 @@ describe('FiltersComponent', () => {
   });
 
   using
-    .cases(
-      ['Danfoss', 'Danfos', 1, null, null, null],
-      ['Dan', 'Dan', 0, undefined, [], undefined]
-    )
+    .cases(['Danfoss', 'Danfos', 1], ['Dan', 'Dan', 0])
     .it(
       'test TextBox value changed event',
-      (
-        value,
-        previousValue,
-        expectedNumberOfCalls,
-        expectedCurrentCategory,
-        expectedCurrentManufacturers,
-        expectedCurrentDiameter
-      ) => {
+      (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
           () => {}
         );
@@ -188,11 +178,9 @@ describe('FiltersComponent', () => {
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
           expectedNumberOfCalls
         );
-        expect(component.currentCategory).toEqual(expectedCurrentCategory);
-        expect(component.currentManufacturers).toEqual(
-          expectedCurrentManufacturers
-        );
-        expect(component.currentDiameter).toEqual(expectedCurrentDiameter);
+        expect(component.currentCategory).toBeUndefined();
+        expect(component.currentManufacturers).toEqual([]);
+        expect(component.currentDiameter).toBeUndefined();
       }
     );
 
@@ -227,7 +215,7 @@ describe('FiltersComponent', () => {
           return inputElement;
         });
 
-        component.inputValueChangeForDropwdowns(event, testCategories);
+        component.inputValueChangeForDropdowns(event, testCategories);
 
         const expectedLength = initialClassListLength + adjustEventClassList;
         expect(component.currentEvent.length).toEqual(expectedLength);
@@ -345,6 +333,8 @@ describe('FiltersComponent', () => {
         };
         component.selectCategory(event);
 
+        expect(component.currentManufacturers).toEqual([]);
+        expect(component.currentDiameter).toBeUndefined();
         expect((component as any).filtersStore).toBeTruthy();
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
           expectedNumberOfCalls
@@ -383,6 +373,7 @@ describe('FiltersComponent', () => {
         };
         component.selectManufacturers(event);
 
+        expect(component.currentDiameter).toBeUndefined();
         expect((component as any).filtersStore).toBeTruthy();
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
           expectedNumberOfCalls
