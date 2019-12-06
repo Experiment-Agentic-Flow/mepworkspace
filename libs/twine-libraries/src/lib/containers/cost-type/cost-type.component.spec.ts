@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { CosttypeTableComponent } from './costtypes.component';
-import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
+import { CostTypeTableComponent } from './cost-type.component';
+import { CostTypeRowComponent } from '../../components/cost-types/cost-type-row/cost-type-row.component';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonComponent';
 import { ComboTitleComponent } from '../../common/combotitle/combo-title.component';
@@ -26,9 +26,9 @@ import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 
 //Can't measure the dynamic height using get property 'gridContainerHeight' in spec
 //TODO: Remove x after fixing tests to pass
-xdescribe('CosttypeTableComponent', () => {
-  let component: CosttypeTableComponent;
-  let fixture: ComponentFixture<CosttypeTableComponent>;
+xdescribe('CostTypeTableComponent', () => {
+  let component: CostTypeTableComponent;
+  let fixture: ComponentFixture<CostTypeTableComponent>;
 
   beforeEach(async(() => {
     const costtypeFacadeStub = <any>{
@@ -39,15 +39,15 @@ xdescribe('CosttypeTableComponent', () => {
       deleteCostType(costType: CostType) { },
       duplicateCostType(costType: CostType) { }
     };
-    
+
     TestBed.configureTestingModule({
       declarations: [
-        CosttypeTableComponent,
+        CostTypeTableComponent,
         IconButtonComponent,
         ComboBoxComponent,
         PrimaryButtonComponent,
         ComboTitleComponent,
-        CosttypeRowComponent,
+        CostTypeRowComponent,
         TextInputComponent,
         MoreMenuComponent,
         InputLabelComponent,
@@ -60,7 +60,7 @@ xdescribe('CosttypeTableComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CosttypeTableComponent);
+    fixture = TestBed.createComponent(CostTypeTableComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -93,39 +93,16 @@ xdescribe('CosttypeTableComponent', () => {
     expect(dateModifiedEle.textContent).toContain('Date Modified');
   });
 
-   describe('onInit', () => {
+  describe('onInit', () => {
     it('should assign cost types observables.', () => {
       const costTypesFacadeStub = TestBed.get(CosttypesFacade);
       spyOnProperty(costTypesFacadeStub, 'allCosttypes$').and.returnValue(of([]));
 
-      const testFixture = TestBed.createComponent(CosttypeTableComponent);
+      const testFixture = TestBed.createComponent(CostTypeTableComponent);
       const subject = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      expect(subject.costtypes$).toBeTruthy();
+      expect(subject.costTypes$).toBeTruthy();
     });
-  });
-
-  it('should call deleteCostType with the object in the facade that a cost type should be deleted', () => {
-    const costtype = new CostType();
-    costtype.name = 'ABCD';
-    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
-
-    spyOn(costTypesFacadeStub, 'deleteCostType').and.callFake((costType: CostType) => expect(costType === costtype));
-    component.deleteCostType(costtype);
-  });
-
-  it('duplicate cost types', () => {
-    const costtype = new CostType();
-    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
-
-    spyOn(costTypesFacadeStub, 'duplicateCostType').and.callFake((costType: CostType) => expect(costType === costtype));
-    component.duplicateCostType(costtype);
-
-    const testFixture = TestBed.createComponent(CosttypeTableComponent);
-    const subject = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    expect(costtype.pendingDuplicate).toBeFalsy();
   });
 });
