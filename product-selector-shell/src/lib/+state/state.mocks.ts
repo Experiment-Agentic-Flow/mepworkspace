@@ -6,6 +6,7 @@ import {
   ControlType,
   ConnectionType
 } from '@contentselectorworkspacenew/ps/util';
+import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class StateMocks {
   static get product() {
@@ -47,7 +48,9 @@ export class StateMocks {
     return {
       id: 'manufacturer_id',
       name: 'manufacturer_name',
-      productLineList: []
+      productLineList: [],
+      categories: new Set<string>(),
+      disabled: false
     };
   }
 
@@ -56,7 +59,24 @@ export class StateMocks {
   }
 
   static get diameters() {
-    return [22, 80];
+    return new Set<Value>([
+      {
+        sortingValue: 22,
+        type: 'mm',
+        value: '22',
+        categories: new Set<string>(),
+        manufacturers: new Set<string>(),
+        disabled: false
+      },
+      {
+        sortingValue: 80,
+        type: 'mm',
+        value: '80',
+        categories: new Set<string>(),
+        manufacturers: new Set<string>(),
+        disabled: false
+      }
+    ]);
   }
 
   static get suggestions() {
@@ -99,5 +119,50 @@ export class StateMocks {
         trimbleId: 'test_trimbleId'
       }
     };
+  }
+
+  static get diametersSet() {
+    return new Set<Value>([
+      {
+        sortingValue: 10,
+        type: 'mm',
+        value: '10',
+        categories: new Set<string>(),
+        manufacturers: new Set<string>(),
+        disabled: false
+      },
+      {
+        sortingValue: 12,
+        type: 'mm',
+        value: '12',
+        categories: new Set<string>(),
+        manufacturers: new Set<string>(),
+        disabled: false
+      },
+      {
+        sortingValue: 15.3,
+        type: 'mm',
+        value: '15.3',
+        categories: new Set<string>(),
+        manufacturers: new Set<string>(),
+        disabled: false
+      },
+      {
+        sortingValue: 32.8,
+        type: 'mm',
+        value: '32.8',
+        categories: new Set<string>(),
+        manufacturers: new Set<string>(),
+        disabled: false
+      },
+      {
+        sortingValue: 65.5,
+        type: 'mm',
+        value: '65.5',
+        categories: new Set<string>(),
+        manufacturers: new Set<string>(),
+        disabled: false
+      }
+    ]);
   }
 }

@@ -135,9 +135,9 @@ export class PSEffects {
   );
 
   /**
-   * Disable manufacturers$ of pseffects
+   * Disable property on manufacturers$ of pseffects
    */
-  disableManufacturers$ = createEffect(() =>
+  setDisableMPropertyOnManufacturersSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeCategory),
       withLatestFrom(this.store$.select(store => store.Filters)),
@@ -146,7 +146,7 @@ export class PSEffects {
           .disableManufacturers(store.manufacturers, store.selectedCategory)
           .pipe(
             map(manufacturersQueryResult =>
-              actions.disableManufacturersSuccess({
+              actions.setDisablePropertyOnManufacturersSuccess({
                 manufacturers: manufacturersQueryResult
               })
             )
@@ -160,22 +160,22 @@ export class PSEffects {
   );
 
   /**
-   * Disable diameters$ of pseffects
+   * Set disable property on diameters$ of pseffects
    */
-  disableDiameters$ = createEffect(() =>
+  setDisableMPropertyOnDiametersSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeManufacturers, actions.changeCategory),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.filtersService
-          .disableDiameters(
+          .setDisableDiameters(
             store.diameters,
             store.selectedCategory,
             store.selectedManufacturers
           )
           .pipe(
             map(diametersQueryResult =>
-              actions.disableDiametersSuccess({
+              actions.setDisablePropertyOnDiametersSuccess({
                 diameters: diametersQueryResult
               })
             )

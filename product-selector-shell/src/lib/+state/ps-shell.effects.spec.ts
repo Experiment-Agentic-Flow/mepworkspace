@@ -15,8 +15,12 @@ import { using } from 'jasmine-test-cases';
 
 import { PSEffects } from './ps-shell.effects';
 import * as actions from '../+state/ps-shell.actions';
-import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  DataAccessMsdsService,
+  Value
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import { FiltersService } from '../filters/filters.service';
+import { StateMocks } from './state.mocks';
 
 describe('PSEfects', () => {
   let psEffects: PSEffects;
@@ -123,14 +127,14 @@ describe('PSEfects', () => {
           categories: ['VALVE', 'THREEWAYVALVE']
         }),
         null
-      ],
-      [actions.changeCategory({ newCategory: 'VALVE' }), null],
-      [
-        actions.changeManufacturers({
-          newManufacturers: ['Belimo', 'Spirax', 'Danfoss']
-        }),
-        'VALVE'
       ]
+      // [actions.changeCategory({ newCategory: 'VALVE' }), null],
+      // [
+      //   actions.changeManufacturers({
+      //     newManufacturers: ['Belimo', 'Spirax', 'Danfoss']
+      //   }),
+      //   'VALVE'
+      // ]
     )
     .it('loadDiameters', (actionDispatched, selectedCategory) => {
       state = {
@@ -141,13 +145,13 @@ describe('PSEfects', () => {
         a: actionDispatched
       });
       spyOn((psEffects as any).dataService, 'getDiameters').and.returnValue(
-        of([10, 12, 15.3, 32.8, 65.5])
+        of(StateMocks.diametersSet)
       );
 
       expect(psEffects.loadDiameters$).toBeObservable(
         hot('-a', {
           a: actions.loadDiametersSuccess({
-            diameters: [10, 12, 15.3, 32.8, 65.5]
+            diameters: StateMocks.diametersSet
           })
         })
       );
@@ -160,14 +164,14 @@ describe('PSEfects', () => {
           categories: ['VALVE', 'THREEWAYVALVE']
         }),
         null
-      ],
-      [actions.changeCategory({ newCategory: 'VALVE' }), null],
-      [
-        actions.changeDiameter({
-          newDiameter: 12
-        }),
-        'VALVE'
       ]
+      // [actions.changeCategory({ newCategory: 'VALVE' }), null],
+      // [
+      //   actions.changeDiameter({
+      //     newDiameter: 12
+      //   }),
+      //   'VALVE'
+      // ]
     )
     .it('loadManufacturers', (actionDispatched, selectedCategory) => {
       state = {
@@ -185,21 +189,27 @@ describe('PSEfects', () => {
           id: 'id2',
           productLineList: [
             { id: 'idpl1', name: 'Belimo', manufacturerId: 'id1' }
-          ]
+          ],
+          categories: new Set<string>(),
+          disabled: false
         },
         {
           name: 'Spirax',
           id: 'id2',
           productLineList: [
             { id: 'idpl1', name: 'Spirax Sarco', manufacturerId: 'id2' }
-          ]
+          ],
+          categories: new Set<string>(),
+          disabled: false
         },
         {
           name: 'Danfoss',
           id: 'id3',
           productLineList: [
             { id: 'idpl1', name: 'Danfoss', manufacturerId: 'id3' }
-          ]
+          ],
+          categories: new Set<string>(),
+          disabled: false
         }
       ];
 
