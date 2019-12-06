@@ -9,7 +9,7 @@ import { DrawingsPage } from "../../drawings/pages/drawings.page";
 export async function navigateToSystemsPage(): Promise<void> {
   const systemsPage = new SystemsPage();
   
-  await browser.get(browser.baseUrl+'/picklist');
+  await browser.get(browser.baseUrl+'/systems');
   await browserWaitUntilElementIsClickable(systemsPage.addSystemButton, 120000);
 }
 

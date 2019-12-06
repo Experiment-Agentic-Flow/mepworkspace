@@ -37,7 +37,7 @@ export class SidePanelComponent {
       if (elem) {
         elem.focus();
       }
-    }, 300);
+    }, 0);
   }
 
   /**
