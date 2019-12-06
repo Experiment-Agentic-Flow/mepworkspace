@@ -3,25 +3,36 @@
     <div class="col-2"></div>
     <div class="col-8">
       <div class="card text-center">
-        <div class="card-body">
-          <h1>Please select where you're localized</h1>
-          <h3>This impacts the way that you will be using TruEst.</h3>  
+        <div class="card-body" *transloco="let t; read: 'region'">
+          <h1>{{ t('title') }}</h1>
+          <h3>{{ t('description') }}</h3>
           <div class="row pb-5 pt-3">
-              <div class="col-2"></div>        
-              <div class="col-8">
-                <form (submit)="submitRegion($event)">
-                    <dx-form [formData]="regionModel" [showValidationSummary]="true" validationGroup="regionData">                
-                        <dxi-item #regionSelectBox dataField="region" cssClass="form-row" editorType="dxSelectBox"                       
-                        [editorOptions]="{ items: regions, displayExpr:'text', valueExpr:'key', placeholder: 'Please select your region' }">
-                          <dxo-label [visible]="false"></dxo-label> 
-                        </dxi-item>
-                      </dx-form>  
-                    <dx-button itemType="button" text="Continue" [useSubmitBehavior]="true" class="btn btn-primary">
-                    </dx-button>                   
-                </form>                      
-              </div>  
-              <div class="col-2"></div>
-           </div>          
+            <div class="col-2"></div>
+            <div class="col-8">
+              <form (submit)="onRegionSelectionFormSubmit($event)">
+                <dx-form [formData]="regionModel" [showValidationSummary]="true" validationGroup="regionData">
+                  <dxi-item
+                    #regionSelectBox
+                    dataField="region"
+                    cssClass="form-row"
+                    editorType="dxSelectBox"
+                    [editorOptions]="{
+                      items: regions,
+                      displayExpr: 'value',
+                      valueExpr: 'key',
+                      placeholder: 'region.selectBoxText' | transloco
+                    }"
+                  >
+                    <dxo-label [visible]="false"></dxo-label>
+                    <dxi-validation-rule type="required" message="{{ t('validationMessage') }}"></dxi-validation-rule>
+                  </dxi-item>
+                  <dxi-item itemType="button" [buttonOptions]="buttonOptions" horizontalAlignment="center"></dxi-item>
+                  <dx-validation-summary [elementAttr]="{ id: 'summaryRegionSelection' }"></dx-validation-summary>
+                </dx-form>
+              </form>
+            </div>
+            <div class="col-2"></div>
+          </div>
         </div>
       </div>
     </div>

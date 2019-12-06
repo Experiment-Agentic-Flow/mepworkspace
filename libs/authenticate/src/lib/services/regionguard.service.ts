@@ -11,8 +11,7 @@ import { map, take, filter } from 'rxjs/operators';
 })
 export class RegionGuardService implements CanActivate {
   currentCustomer$ = this.customerFacade.selectedCustomer$;
-  constructor(private customerFacade: CustomerFacade, private router: Router) {
-    console.log(router.getCurrentNavigation().finalUrl.toString());
+  constructor(private customerFacade: CustomerFacade, private router: Router) {    
   }
 
   canActivate(): Observable<boolean> {
@@ -20,25 +19,17 @@ export class RegionGuardService implements CanActivate {
       take(1),
       filter(customer => customer != null && customer.accountId != null),
       switchMap((customer: Customer) => {
-        if (customer.accountId && customer.accountId.length > 0) { //todo
-          console.log('region guard call');
-          this.customerFacade.loadCustomerSettings(customer.accountId);
-          return this.customerFacade.region$.pipe(
-            filter(region => {
-              console.log(region);
-              return region != null;
-            }),
-            map(region => {
-              if (region && region.length > 0) {
-                return true;
-              }
-              this.router.navigate(['region']);
-              return false;
-            })
-          );         
-        } else {
-          return of(false);
-        }
+        this.customerFacade.loadCustomerSettings(customer.accountId);
+        return this.customerFacade.region$.pipe(
+          filter(region => region !== undefined),
+          map(region => {
+            if (region && region.length > 0) {
+              return true;
+            }
+            this.router.navigate(['region']);
+            return false;
+          })
+        );
       })
     );
   }
