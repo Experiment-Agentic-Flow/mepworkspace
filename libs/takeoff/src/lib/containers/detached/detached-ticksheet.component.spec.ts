@@ -24,7 +24,7 @@ class MepDrawingSelectTestDoubleComponent { }
 @Component({ selector: 'mep-ticksheet-totals', template: '' })
 class MepTicksheetTotalsTestDoubleComponent {
   @Input() align;
-  @Input() currencyCode$;
+  @Input() currencySymbol$;
 }
 
 @Component({ template: '' })
@@ -264,9 +264,9 @@ describe('DetachedTicksheetComponent', () => {
     expect(emits.length).toBe(1);
     expect(expectedCurrency).toEqual(emits[0]);
 
-    expect(component.currencyCode$).toBeDefined;
+    expect(component.currencySymbol$).toBeDefined;
     const emitsSymbol = [];
-    component.currencyCode$.subscribe(data => {
+    component.currencySymbol$.subscribe(data => {
       emitsSymbol.push(data);
     });
 
@@ -298,9 +298,9 @@ describe('DetachedTicksheetComponent', () => {
     expect(emits.length).toBe(1);
     expect(expectedCurrency).toEqual(emits[0]);
 
-    expect(component.currencyCode$).toBeDefined;
+    expect(component.currencySymbol$).toBeDefined;
     const emitsSymbol = [];
-    component.currencyCode$.subscribe(data => {
+    component.currencySymbol$.subscribe(data => {
       emitsSymbol.push(data);
     });
 
