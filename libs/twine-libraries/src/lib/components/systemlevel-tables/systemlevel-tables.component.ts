@@ -98,7 +98,6 @@ export class SystemlevelTablesComponent implements OnInit {
   //wbs: any;
   deleteWbsTypeDto: WbsTypeDto;
   loading: boolean = false;
-  allWbsTypes: (WbsTypeDto | WbsTypeEntity)[] = [];
   private unsubscribe = new Subject<void>();
 
   constructor(
@@ -115,7 +114,6 @@ export class SystemlevelTablesComponent implements OnInit {
         let libraryType = this.libraryTypes.find(element => element.type === 'wbsType');
         if (libraryType) {
           let elements: LibraryElement[] = [];
-          this.allWbsTypes = [...data];
           data.forEach(wbsType => {
             elements.push({
               id: wbsType.id,
