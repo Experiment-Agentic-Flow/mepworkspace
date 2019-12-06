@@ -4,7 +4,6 @@
 
 import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
-import { async } from 'q';
 
 describe('Product Selector - valve category', () => {
   let page: AppPage;
