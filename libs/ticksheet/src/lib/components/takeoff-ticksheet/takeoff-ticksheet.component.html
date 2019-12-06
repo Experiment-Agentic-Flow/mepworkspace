@@ -471,11 +471,11 @@
 
                 <!-- Column Header Templates -->
                 <div *dxTemplate="let cell of 'unitPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-                  {{t('grid.price')}} ({{ currencyCode$ | async }})
+                  {{t('grid.price')}} ({{ currencySymbol$ | async }})
                 </div>
 
                 <div *dxTemplate="let cell of 'priceTotalHeader'" [attr.data-test-header]="cell.column.dataField">
-                    {{t('grid.totalPrice')}} ({{ currencyCode$ | async }})
+                    {{t('grid.totalPrice')}} ({{ currencySymbol$ | async }})
                 </div>
 
                 <div *dxTemplate="let cell of 'unitLaborHeader'" [attr.data-test-header]="cell.column.dataField">
@@ -597,6 +597,7 @@
       (createItem)="onCreateJobItem($event)"
       (cancelItem)="onCancelJobItem($event)"
       [sizeLov]="sizeLov"
+      [currencySymbol$]="currencySymbol$"
     ></mep-job-item>
   </div>
   <div *dxTemplate="let data of 'titleTemp'">
