@@ -2,6 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { Value } from '../set-extend/value.entity';
+
 export class DataAccessMSDSServiceMocks {
   static mepSchemaBaseUrl =
     'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/';
@@ -504,7 +506,37 @@ export class DataAccessMSDSServiceMocks {
             name: 'Danfoss',
             manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
           }
-        ]
+        ],
+        categories: new Set<string>(),
+        disabled: false
+      }
+    ];
+  }
+
+  static get sheetWithMepInformationCategoryQueryResult() {
+    return [
+      {
+        id: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+        'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        'MEPInformation.data.category': 'BALLVALVE'
+      }
+    ];
+  }
+
+  static get getManufacturersAndProductLinesWithCategoryResult() {
+    return [
+      {
+        id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        name: 'Danfoss',
+        productLineList: [
+          {
+            id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
+            name: 'Danfoss',
+            manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+          }
+        ],
+        categories: new Set<string>(['BALLVALVE']),
+        disabled: false
       }
     ];
   }
@@ -516,7 +548,7 @@ export class DataAccessMSDSServiceMocks {
         id: 'fc9eb459-b5ad-430a-abd4-6db97d1c19a4',
         'item.data.category': 'THREEWAYVALVE',
         'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
-        ' item.data.productLine': '18c3912b-e437-41d2-8566-5e6d654ee1df'
+        'item.data.productLine': '18c3912b-e437-41d2-8566-5e6d654ee1df'
       },
       {
         'attributeSets.catalogArticle.data.Diameter1': 20,
@@ -526,6 +558,29 @@ export class DataAccessMSDSServiceMocks {
         'item.data.productLine': '18c3912b-e437-41d2-8566-5e6d6543ee1df'
       }
     ];
+  }
+
+  static get returnedDiametersQueryResult() {
+    return new Set<Value>([
+      {
+        sortingValue: 48.3,
+        value: undefined,
+        categories: new Set<string>(['THREEWAYVALVE']),
+        manufacturers: new Set<string>([
+          '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+        ]),
+        disabled: false
+      },
+      {
+        sortingValue: 20,
+        value: undefined,
+        categories: new Set<string>(['THREEWAYVALVE']),
+        manufacturers: new Set<string>([
+          '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99'
+        ]),
+        disabled: false
+      }
+    ]);
   }
 
   static get productLineEmptyItemQueryResult() {
