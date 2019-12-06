@@ -12,11 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class ToolsService {
 
-  addTakeoffText: string;
-
-  constructor(private translocoService: TranslocoService) {
-    this.addTakeoffText = this.translocoService.translate('takeoff.addTakeoffText');
-  }
+  constructor(private translocoService: TranslocoService) { }
 
   // // not ideal, move to somewhere else (utils) or use a third party
   // newGuid() {
@@ -70,7 +66,7 @@ export class ToolsService {
       toolArgs,
       {displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: false, blocking: true}
     );
-    command.instructions = this.addTakeoffText
+    command.instructions = this.translocoService.translate('takeoff.addTakeoffText');
     return command;
   }
 

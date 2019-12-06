@@ -4,9 +4,7 @@
       <i class="ticons ticons-rotate_left_alt"></i>
     </button>
     <dx-tooltip *ngIf="!canRotate" showEvent="mouseenter" hideEvent="mouseleave" position="top" target="#btnRotateLeftHolder">
-      <div *dxTemplate="let data = data of 'content'">
-        {{ t('footer.unableToRotate') }}
-      </div>
+      <span>{{ t('footer.unableToRotate') }}</span>
     </dx-tooltip>
   </div>
   <div id="btnRotateRightHolder">
@@ -14,9 +12,7 @@
       <i class="ticons ticons-rotate_right_alt"></i>
     </button>
     <dx-tooltip *ngIf="!canRotate" showEvent="mouseenter" hideEvent="mouseleave" position="top" target="#btnRotateRightHolder">
-      <div *dxTemplate="let data = data of 'content'">
-        {{ t('footer.unableToRotate') }}
-      </div>
+      <span>{{ t('footer.unableToRotate') }}</span>
     </dx-tooltip>
   </div>
 </div>
