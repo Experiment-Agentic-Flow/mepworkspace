@@ -23,4 +23,5 @@ export class PricedItem {
   subProductName = 'default';
   drawingName: string;
   vendor: string;
+  sendQuoteModelSubject: string;
 }
