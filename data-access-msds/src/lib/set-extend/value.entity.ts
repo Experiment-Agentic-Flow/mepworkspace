@@ -4,9 +4,13 @@
 
 export class Value {
   value: any;
+  disabled = false;
+  dictionary: Set<Properties> = new Set<Properties>();
   sortingValue?: any;
   type?: any;
-  disabled = false;
-  categories: Set<string>;
-  manufacturers: Set<string>;
+}
+
+export class Properties {
+  category: string;
+  manufacturer: string;
 }

@@ -107,8 +107,14 @@ describe('DataAccessMsdsService', () => {
       spyOn(service as any, 'getBatchData').and.returnValue(
         hot('(a|)', { a: DataAccessMSDSServiceMocks.diametersQueryResult })
       );
+
+      spyOn(service, 'mapDiameters').and.returnValue(
+        DataAccessMSDSServiceMocks.returnedDiametersQueryResult
+      );
       expect(service.getDiameters(categories, manufacturers)).toBeObservable(
-        hot('(a|)', { a: DataAccessMSDSServiceMocks.diametersQueryResult })
+        hot('(a|)', {
+          a: DataAccessMSDSServiceMocks.returnedDiametersQueryResult
+        })
       );
     });
 
@@ -161,6 +167,12 @@ describe('DataAccessMsdsService', () => {
       [
         DataAccessMSDSServiceMocks.sheetQueryResult,
         DataAccessMSDSServiceMocks.getManufacturersAndProductLinesResult,
+        'piping',
+        ['']
+      ],
+      [
+        DataAccessMSDSServiceMocks.sheetWithMepInformationCategoryQueryResult,
+        DataAccessMSDSServiceMocks.getManufacturersAndProductLinesWithCategoryResult,
         'piping',
         ['']
       ],
