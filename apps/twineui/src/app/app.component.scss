@@ -108,26 +108,14 @@
   padding: 12px;
   padding-bottom: 0px;
   display: inline-block;
-}
-
-.sign-out-button {
-  width: 160px;
-  height: 40px;
-  background-color: #00437B;
-  color: white;
-  border: none;
-  font-family: "Open Sans", Arial, sans-serif;
-  font-size: 16px;
-  font-weight: 100;
-  margin: 8px;
-  position: absolute;
-  bottom: 0;
-  left: 62px;
+  border: 0;
+  outline: 0;
 }
 
 .user-dropdown {
   width: 300px;
-  height: 150px;
+  height: 190px; /*=78+3*24+40*/
+  padding: 24px;
   background-color: white;
   box-shadow: 2px 2px 8px rgba(0,0,0,.2);
 }
