@@ -9,6 +9,7 @@ import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-hel
 import { EstimatesPage } from "../../../estimates/pages/estimates.page";
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { browser } from "protractor";
+import { EstimateLaborUnits, MeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
   const estimateName = generateUniqueName('AssignTakeoffItemToDrawingTest');
@@ -19,7 +20,7 @@ describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
 
   beforeAll(async (done) => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewEstimate(estimateName);
+    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
     await drawingsPage.clickContinueWithoutDrawingLink();
     await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();

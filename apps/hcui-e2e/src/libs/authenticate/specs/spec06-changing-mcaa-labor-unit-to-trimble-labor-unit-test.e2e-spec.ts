@@ -1,9 +1,9 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../utils/login-helper.util";
 import { browser } from "protractor";
 import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
-import { editEstimate, deleteEstimate, createNewEstimateWithMCAALabor } from "../../estimates/utils/create-view-delete-estimates-helper.util";
+import { editEstimate, deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
-import { CreateEstimatePopUpPage } from "../../estimates/pages/create-estimate-pop-up.page";
+import { CreateEstimatePopUpPage, EstimateLaborUnits, MeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../summary/pricedItems/pages/priced-items.page";
@@ -16,7 +16,7 @@ import { addSystems } from "../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
 
-describe('Authenticate - Changing mcaa labor unit to Trimble labor and update to labor value test', () => {
+describe('Spec06 - Authenticate - Changing mcaa labor unit to Trimble labor and update to labor value test', () => {
   const mcaaAuthenticationPassPage = new McaaAuthenticationPassPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   const ticksheetPage = new TicksheetPage();
@@ -30,7 +30,7 @@ describe('Authenticate - Changing mcaa labor unit to Trimble labor and update to
 
   beforeAll(async (done) => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await mcaaAuthenticateUser('7D628005BCF44F56A3D6EFC201CDD3C9');
+    await mcaaAuthenticateUser('56A3D6EFC7D3D75F0C99E68688888888');
     await mcaaAuthenticationPassPage.clickBackToEstimating();
     done();
   })
@@ -40,8 +40,8 @@ describe('Authenticate - Changing mcaa labor unit to Trimble labor and update to
     done();
   })
 
-  it('Test 1 - ensure that takeoff items with correct labor unit and values are created for an estimate with mcaa labor unit', async () => {
-    await createNewEstimateWithMCAALabor(estimateName);
+  it('Test01 - ensure that takeoff items with correct labor unit and values are created for an estimate with mcaa labor unit', async () => {
+    await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, MeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
     await drawingsPage.clickSelectSystemButton();
     await addSystems(['Chilled Water (Return)']);
@@ -51,7 +51,7 @@ describe('Authenticate - Changing mcaa labor unit to Trimble labor and update to
     await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', ' Type L Hard Copper Tube PE', '1', 189);
     await ticksheetPage.clickBackToEstimateButton(estimateName);
     await editEstimate(estimateName);
-    await createEstimatePopUpPage.selectLaborUnit('Trimble Labor');
+    await createEstimatePopUpPage.selectLaborUnit(EstimateLaborUnits.TrimbleLabor);
     await createEstimatePopUpPage.saveEstimateAfterEdit(estimateName);
     await estimatesPage.clickOnEstimate(estimateName);
     await takeoffPage.navigateToSummaryPage();

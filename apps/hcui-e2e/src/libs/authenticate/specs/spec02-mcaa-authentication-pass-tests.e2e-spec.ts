@@ -5,8 +5,8 @@ import { UserSettingsPage } from "../pages/user-settings.page";
 import { EnterMcaaTokenPopUpPage } from "../pages/enter-MCAA-token.page";
 import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
 import { McaaAuthenticationFailPage } from "../pages/mcaa-authentication-fail.page";
-import { clickCreateEstimateOrCreateFirstEstimateButton, createNewEstimateWithMCAALabor, editEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
-import { CreateEstimatePopUpPage } from "../../estimates/pages/create-estimate-pop-up.page";
+import { clickCreateEstimateOrCreateFirstEstimateButton, editEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
+import { CreateEstimatePopUpPage, EstimateLaborUnits, MeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 
@@ -37,7 +37,7 @@ describe('Spec02 - MCAA Authentication Pass Tests', () => {
   it('Test01 ensure that user is authenticated successfully when correct key is entered', async () => {
     await indexPage.clickUserSettingsButton();
     await userSettingsPage.clickMcaaTokenButton();
-    await enterMcaaTokenPopUpPage.enterMcaaToken('7D628005BCF44F56A3D6EFC201CDD3C9');
+    await enterMcaaTokenPopUpPage.enterMcaaToken('56A3D6EFC7D3D75F0C99E68688888888');
     await enterMcaaTokenPopUpPage.saveMcaaAuthentication();
     expect(await mcaaAuthenticationPassPage.isMcaaAuthenticatedTitleDisplayed()).toBeTruthy();
   });
@@ -64,7 +64,7 @@ describe('Spec02 - MCAA Authentication Pass Tests', () => {
   });
 
   it('Test05 ensure that new estimate with mcaa labor is saved successfully', async () => {
-    await createNewEstimateWithMCAALabor(estimateName);
+    await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, MeasurementUnits.USCustomaryUnit);
     await drawingsPage.clickBackToEstimatesLink(estimateName);
     await editEstimate(estimateName);
     expect(await createEstimatePopUpPage.getSelectedLaborUnit()).toEqual('MCAA Labor');

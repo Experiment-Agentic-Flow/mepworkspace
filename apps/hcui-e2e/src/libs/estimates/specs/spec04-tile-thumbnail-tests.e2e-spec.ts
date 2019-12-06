@@ -1,21 +1,21 @@
-import { createNewEstimates, deleteAllEstimates, deleteEstimate } from '../utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteAllEstimates, deleteEstimate, createNewEstimate } from '../utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { browser } from 'protractor';
+import { EstimateLaborUnits, MeasurementUnits } from '../pages/create-estimate-pop-up.page';
 
-describe('TileThumbnailTests:', ()=>{
+describe('Spec04 - TileThumbnailTests:', ()=>{
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('TileThumbnailTests');
     
     beforeAll(async (done)=>{
-        await browser.waitForAngularEnabled(true);
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimates(estimateName);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.USCustomaryUnit);
         done();
     })
 
@@ -24,13 +24,13 @@ describe('TileThumbnailTests:', ()=>{
         done();
     });
 
-    it('Test 1 - ensure that construction helmet is displayed on an empty estimate', async()=> {
+    it('Test01 ensure that construction helmet is displayed on an empty estimate', async()=> {
         await drawingsPage.clickBackToEstimatesLink(estimateName);
         
-        expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBe(true);
+        expect(await estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBe(true);
     });
 
-    it('Test 2 - ensure that construction helmet is not displayed on an estimate with drawings', async () => {
+    it('Test02 ensure that construction helmet is not displayed on an estimate with drawings', async () => {
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
@@ -38,20 +38,20 @@ describe('TileThumbnailTests:', ()=>{
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');
         await drawingsPage.clickBackToEstimatesLink(estimateName);
 
-        expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBe(false);
+        expect(await estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBe(false);
     });
 
-    it('Test 3 - ensure that correct image is displayed as tile thumbnail on an estimate with drawings', async ()=>{
+    it('Test03 ensure that correct image is displayed as tile thumbnail on an estimate with drawings', async ()=>{
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
         const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
         await drawingsPage.clickBackToEstimatesLink(estimateName);
 
-        expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
+        expect(await estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
 
-    it('Test 4 - ensure that correct image is displayed as tile thumbnail on an estimate after drawings are reordered', async () =>{
+    it('Test04 ensure that correct image is displayed as tile thumbnail on an estimate after drawings are reordered', async () =>{
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
@@ -59,10 +59,10 @@ describe('TileThumbnailTests:', ()=>{
         const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
         await drawingsPage.clickBackToEstimatesLink(estimateName);
 
-        expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
+        expect(await estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
 
-    it('Test 5 - ensure that correct image is displayed as tile thumbnail on an estimate after first drawing is deleted', async () => {
+    it('Test05 ensure that correct image is displayed as tile thumbnail on an estimate after first drawing is deleted', async () => {
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
@@ -73,13 +73,13 @@ describe('TileThumbnailTests:', ()=>{
         expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
 
-    it('Test 6 - ensure that construction helmet is displayed on an estimate when all drawings are deleted', async () =>{
+    it('Test06 ensure that construction helmet is displayed on an estimate when all drawings are deleted', async () =>{
         await estimatesPage.clickOnEstimate(estimateName);        
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.deleteAllDrawings();
         await drawingsPage.clickBackToEstimatesLink(estimateName);
         
-        expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBeTruthy();
+        expect(await estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBeTruthy();
     })
 })

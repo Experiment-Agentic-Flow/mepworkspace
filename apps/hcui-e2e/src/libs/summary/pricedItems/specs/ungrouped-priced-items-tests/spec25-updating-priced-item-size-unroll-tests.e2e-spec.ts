@@ -10,6 +10,7 @@ import { addTakeoffItem } from "../../../../ticksheet/utils/upload-takeoff-item-
 import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { TicksheetPage } from "../../../../ticksheet/pages/ticksheet.page";
+import { EstimateLaborUnits, MeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec25 - Ungrouped Priced Items - Updating priced item size from takeoff tests', () => {
     const estimateName = generateUniqueName('PricedItemsUpdatingItemFromTakeOffTests');
@@ -56,7 +57,7 @@ describe('Spec25 - Ungrouped Priced Items - Updating priced item size from takeo
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
         await addSystems(['Chilled Water (Return)']);

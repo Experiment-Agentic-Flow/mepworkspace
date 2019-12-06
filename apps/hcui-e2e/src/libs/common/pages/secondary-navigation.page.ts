@@ -20,7 +20,7 @@ export class SecondaryNavigationPage {
     async clickEstimateLink(estimateName: string) {
         const estimatesPage = new EstimatesPage();
         await this.estimateLink.click();
-        return await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
+        await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
     }
 
     async clickDrawingsLink() {

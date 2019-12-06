@@ -3,10 +3,9 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
-import { browser } from 'protractor';
-import { browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
+import { EstimateLaborUnits, MeasurementUnits } from '../pages/create-estimate-pop-up.page';
 
-describe('Filtering estimates tests', () => {
+describe('Spec01 - Filtering estimates tests', () => {
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
 
@@ -17,10 +16,9 @@ describe('Filtering estimates tests', () => {
     const estimateName5 = generateUniqueName('FilteringEstimates123');
 
     beforeAll(async (done) => {
-        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
-        await deleteAllEstimates(); // We should use a login that is known to have no estimates instead of deleting all here.
-        await createNewEstimates(estimateName1, estimateName2, estimateName3, estimateName4, estimateName5);
+        await deleteAllEstimates(); 
+        await createNewEstimates([estimateName1, estimateName2, estimateName3, estimateName4, estimateName5], EstimateLaborUnits.TrimbleLabor, MeasurementUnits.USCustomaryUnit);
         await drawingsPage.clickBackToEstimatesLink(estimateName5);
         done();
     })
@@ -30,32 +28,32 @@ describe('Filtering estimates tests', () => {
         done();
     });
 
-    it('Test 1 - ensure that real time filter is applied and correct number of estimates are displayed', async () => {
+    it('Test01 ensure that real time filter is applied and correct number of estimates are displayed', async () => {
         await estimatesPage.inputTextInEstimateSearchBox('FilteringEstimates1');
-        expect(estimatesPage.getDisplayedEstimateCount()).toEqual(3);
+        expect(await estimatesPage.getDisplayedEstimateCount()).toEqual(3);
     });
 
-    it('Test 2 - ensure that real time filter is applied and filtered estimate names are correct', async () => {
-        expect(estimatesPage.getDisplayedEstimateNames()).toEqual([estimateName5, estimateName4, estimateName3]);
+    it('Test02 ensure that real time filter is applied and filtered estimate names are correct', async () => {
+        expect(await estimatesPage.getDisplayedEstimateNames()).toEqual([estimateName5, estimateName4, estimateName3]);
     });
 
-    it('Test 3 - ensure that further real time filter is applied and filtered estimate names are correct', async () => {
+    it('Test03 ensure that further real time filter is applied and filtered estimate names are correct', async () => {
         await estimatesPage.inputTextInEstimateSearchBox('2');
-        expect(estimatesPage.getDisplayedEstimateCount()).toEqual(2);
+        expect(await estimatesPage.getDisplayedEstimateCount()).toEqual(2);
     });
 
-    it('Test 4 - ensure that further real time filter is applied and filtered estimate names are correct', async () => {
-        expect(estimatesPage.getDisplayedEstimateNames()).toEqual([estimateName5, estimateName4]);
+    it('Test04 ensure that further real time filter is applied and filtered estimate names are correct', async () => {
+        expect(await estimatesPage.getDisplayedEstimateNames()).toEqual([estimateName5, estimateName4]);
     });
 
-    it('Test 5 - ensure that clearing the filter is also applied automatically', async () => {
+    it('Test05 ensure that clearing the filter is also applied automatically', async () => {
         await estimatesPage.sendBackspaceInEstimateNameSearchBox();
-        expect(estimatesPage.getDisplayedEstimateCount()).toEqual(5);
-        expect(estimatesPage.getDisplayedEstimateNames()).toEqual([estimateName5, estimateName4, estimateName3, estimateName2, estimateName1]);
+        expect(await estimatesPage.getDisplayedEstimateCount()).toEqual(5);
+        expect(await estimatesPage.getDisplayedEstimateNames()).toEqual([estimateName5, estimateName4, estimateName3, estimateName2, estimateName1]);
     });
 
-    it('Test 6 - esnures that estimates can be filtered using sub-string', async () => {
+    it('Test06 esnures that estimates can be filtered using sub-string', async () => {
         await estimatesPage.inputTextInEstimateSearchBox('1');
-        expect(estimatesPage.getDisplayedEstimateCount()).toEqual(4);
+        expect(await estimatesPage.getDisplayedEstimateCount()).toEqual(4);
     })
 })
