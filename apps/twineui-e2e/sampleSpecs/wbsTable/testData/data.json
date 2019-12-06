@@ -8,5 +8,9 @@
 
   "colourCode": {
     "levelRowEditStatus": "rgba(255, 255, 255, 1)"
+  },
+
+  "errorString": {
+    "requiredField": "Either code or description is required"
   }
 }

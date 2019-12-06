@@ -1,0 +1,60 @@
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../wbsTable/utils/login-helper.util"
+import { browser, protractor } from "protractor";
+import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
+import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
+import { WBSItemsPage } from "../pages/wbs-items.page";
+import { WBSGlobals } from "../../globals/wbs-global";
+import { async } from "q";
+import { browserWaitUntilElementIsClickable } from "common_e2e_files/utils/browser-wait-helper.util";
+
+const jsonCommon = require('../../common/testData/data.json');
+const jsonWBSItemsData = require('../testData/data.json');
+
+const params = browser.params;
+const systemLevelTablePage = new SystemLevelTablePage();
+const createNewWBSUtil = new CreateNewWBSUtil();
+const wbsItemsPage = new WBSItemsPage();
+
+describe("Either code or description is required", () => {
+
+  // beforeAll(async () => {
+
+  //   await loginIfUserIsNotAlreadyLoggedIn();
+
+  //   // await systemLevelTablePage.selectWBSFromNewTable();
+
+  //   // await createNewWBSUtil.createNewWBS(7);
+
+  // });
+
+  // afterAll(async () => {
+
+  // });
+
+  it("Test 01 - User should not be allowed to tab out of the description field without entering either code or description", async () => {
+
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB);
+
+    expect(wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(true);
+
+  });
+
+  it("Test 02 - Verify the error string", async () => {
+
+    expect(wbsItemsPage.getDescriptionErrorString()).toBe(jsonWBSItemsData.errorString.requiredField);
+
+  });
+
+  it("Test 03 - Add level 1 button should not be accessible when there is an error in either code or description field", async () => {
+
+    expect(wbsItemsPage.isAddLevelButtonDisabled()).toBe(true);
+
+  });
+
+  it("Test 04 - Add child level button should be in the disabled state until the user defines either code or description", async () => {
+
+    expect(wbsItemsPage.isAddChildLevelButtonDisabled()).toBe(true);
+
+  });
+
+});

@@ -7,7 +7,7 @@ export async function waitForTextToBePresentInElement(ele, txt) {
 
   await browser.wait(EC.textToBePresentInElement(ele, txt), 30000);
 
-}
+};
 
 export async function waitForElementNotToBeClickable(ele) {
 
@@ -15,4 +15,4 @@ export async function waitForElementNotToBeClickable(ele) {
 
   await browser.wait(EC.not(EC.elementToBeClickable(ele)), 30000);
   
-}
+};
