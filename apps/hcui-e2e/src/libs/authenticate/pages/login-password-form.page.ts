@@ -1,10 +1,11 @@
 import { browser, by, ExpectedConditions } from 'protractor';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 export class LogInPasswordFormPage {
     password = browser.driver.findElement(by.id('password'));
     signInButton = browser.driver.findElement(by.css('input[value="Sign In"]'));
 
-    async enterPassword(password: string) {       
+    async enterPassword(password: string): Promise<void> {  
         await this.password.clear();
         await this.password.sendKeys(password);
 
@@ -17,6 +18,6 @@ export class LogInPasswordFormPage {
         await browser.wait(ExpectedConditions.or(
             ExpectedConditions.urlIs(browser.baseUrl + '/estimates'),
             ExpectedConditions.urlIs(browser.baseUrl + '/customers'),
-            ExpectedConditions.urlIs(browser.baseUrl + '/eula')), 12000);
+            ExpectedConditions.urlIs(browser.baseUrl + '/eula')), 120000);
     }
 }

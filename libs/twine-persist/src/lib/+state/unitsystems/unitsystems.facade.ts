@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { UnitsystemsPartialState } from './unitsystems.reducer';
 import { unitsystemsQuery } from './unitsystems.selectors';
-import { LoadUnitsystems } from './unitsystems.actions';
+import { LoadUnitsystems, ClearUnitSystems } from './unitsystems.actions';
 
 @Injectable()
 export class UnitsystemsFacade {
@@ -16,5 +16,9 @@ export class UnitsystemsFacade {
 
   loadAllUnitSystems() {
     this.store.dispatch(new LoadUnitsystems());
+  }
+
+  clearUnitSystems() {
+    this.store.dispatch(new ClearUnitSystems());
   }
 }

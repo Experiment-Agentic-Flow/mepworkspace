@@ -98,6 +98,7 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Vendor",
+      "quantity":"Quantity",
       "price": "Price",
       "discount": "Discount",
       "net": "Net"

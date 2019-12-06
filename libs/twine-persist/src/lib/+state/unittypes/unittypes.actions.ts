@@ -4,7 +4,9 @@ import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
 export enum UnittypesActionTypes {
   LoadUnittypes = '[Unittypes] Load Unittypes',
   UnittypesLoaded = '[Unittypes] Unittypes Loaded',
-  UnittypesLoadError = '[Unittypes] Unittypes Load Error'
+  UnittypesLoadError = '[Unittypes] Unittypes Load Error',
+
+  ClearUnitTypes = '[Unittypes] Clear Unittypes'
 }
 
 export class LoadUnittypes implements Action {
@@ -21,10 +23,15 @@ export class UnittypesLoaded implements Action {
   constructor(public payload: UnitTypeDto[]) {}
 }
 
-export type UnittypesAction = LoadUnittypes | UnittypesLoaded | UnittypesLoadError;
+export class ClearUnitTypes implements Action {
+  readonly type = UnittypesActionTypes.ClearUnitTypes;
+}
+
+export type UnittypesAction = LoadUnittypes | UnittypesLoaded | UnittypesLoadError | ClearUnitTypes;
 
 export const fromUnittypesActions = {
   LoadUnittypes,
   UnittypesLoaded,
-  UnittypesLoadError
+  UnittypesLoadError,
+  ClearUnitTypes
 };

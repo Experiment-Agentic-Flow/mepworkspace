@@ -40,12 +40,6 @@ export class ColorselectorComponent implements OnInit {
     this.isPopupVisible = true;
   }
 
-  showIcon(color: string) {
-    if (color === this.systemColor)
-      return true;
-    else return false;
-  }
-
   setColor(color: string) {
     this.systemColor = color;
     this.isPopupVisible = false;
