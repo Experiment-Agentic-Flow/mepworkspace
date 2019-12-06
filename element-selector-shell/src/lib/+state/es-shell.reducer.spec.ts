@@ -28,6 +28,7 @@ import {
   MeasureUnit,
   SelectableProperties
 } from '@contentselectorworkspacenew/es/util';
+import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 describe('ESShell Reducer', () => {
   const empty = '';
@@ -35,7 +36,13 @@ describe('ESShell Reducer', () => {
   const noDataWarning = false;
 
   const testManufacturers = [
-    { id: 'test_id', name: 'test_name', productLineList: [] }
+    {
+      id: 'test_id',
+      name: 'test_name',
+      productLineList: [],
+      categories: undefined,
+      disabled: false
+    }
   ];
 
   const testSelectablePropContent: SelectableProperties = {
