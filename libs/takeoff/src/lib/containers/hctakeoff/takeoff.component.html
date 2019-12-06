@@ -25,7 +25,8 @@
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()" (drawingSelectedEvent)="onDrawingSelected($event)"
           (loadingEvent)="onTicksheetLoadingEvent($event)" style="height: calc(100% - 40px);"
           [showTakeoffInstructions]="showTakeoffInstructions$ | async"
-          [showScaleInstructions]="showScaleInstructions$ | async">
+          [showScaleInstructions]="showScaleInstructions$ | async"
+          [currencySymbol$]="currencySymbol$">
         </mep-takeoff-ticksheet>
 
         <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px" *transloco="let t; read: 'takeoff.footer'">
@@ -131,7 +132,7 @@
     </div>
   </div>
   <div class="pricing-button">
-    <mep-ticksheet-totals [currencyCode$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
+    <mep-ticksheet-totals [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
     <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> {{ t('nextSummary') }}
     </button>
   </div>
