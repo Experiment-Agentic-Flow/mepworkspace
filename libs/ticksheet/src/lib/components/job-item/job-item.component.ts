@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { PicklistsFacade, NewJobItemViewModel, NewJobItemViewModelCopy } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 
 @Component({
@@ -12,16 +13,17 @@ export class JobItemComponent implements OnInit {
 
   allJobItemPicklists$ = this.picklistFacade.allJobItemPicklists$;
   //takeoffPicklistId$ = this.picklistFacade.takeoffPicklistId$;
-  
+
   @Input() jobItem: NewJobItemViewModel;
   @Input() sizeLov: [];
+  @Input() currencySymbol$: Observable<string>;
   @Output() createItem: EventEmitter<NewJobItemViewModelCopy> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
   jobItemCopy: NewJobItemViewModelCopy;
   @ViewChild(DxFormComponent, { static: true }) jobItemForm: DxFormComponent;
   @ViewChild("sizeTwoDDL", { static: true }) disableSizeTwoCb: DxSelectBoxComponent;
   @ViewChild("sizeThreeDDL", { static: true }) disableSizeThreeCb: DxSelectBoxComponent;
-  
+
   constructor(private picklistFacade: PicklistsFacade) {
     this.sizeOneChanged = this.sizeOneChanged.bind(this);
     this.sizeTwoChanged = this.sizeTwoChanged.bind(this);
@@ -52,13 +54,13 @@ export class JobItemComponent implements OnInit {
     let jobItemSizeCollapse = this.jobItem.sizeOne;
 
     if (this.jobItem.sizeTwo){
-      jobItemSizeCollapse = this.jobItem.sizeOne + 'x' + this.jobItem.sizeTwo; 
+      jobItemSizeCollapse = this.jobItem.sizeOne + 'x' + this.jobItem.sizeTwo;
     }
     if (this.jobItem.sizeThree){
-      jobItemSizeCollapse = this.jobItem.sizeOne + 'x' + this.jobItem.sizeTwo + 'x' + this.jobItem.sizeThree; 
+      jobItemSizeCollapse = this.jobItem.sizeOne + 'x' + this.jobItem.sizeTwo + 'x' + this.jobItem.sizeThree;
     }
 
-    this.jobItemCopy.size = jobItemSizeCollapse;    
+    this.jobItemCopy.size = jobItemSizeCollapse;
     this.createItem.emit(this.jobItemCopy);
     this.jobItemForm.instance.resetValues();
   }
