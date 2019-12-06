@@ -11,16 +11,16 @@
       <dxi-validation-rule type="required" message="Item name is required"></dxi-validation-rule>
     </dxi-item>
 
-    <dxi-item dataField="sizeOne" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'Size One'}"   
+    <dxi-item dataField="sizeOne" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'Size One'}"
       [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeOneChanged }"></dxi-item>
     <dxi-item [template]="'sizeOneTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
-    <dxi-item dataField="sizeTwo" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'Size Two'}" #sizeTwoDDL  
+    <dxi-item dataField="sizeTwo" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'Size Two'}" #sizeTwoDDL
       [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeTwoChanged  }"></dxi-item>
     <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
-    <dxi-item dataField="sizeThree" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'Size Three'}" #sizeThreeDDL  
+    <dxi-item dataField="sizeThree" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'Size Three'}" #sizeThreeDDL
       [editorOptions]="{ items: sizeLov, placeholder: '', width:'90'}"></dxi-item>
     <dxi-item dataField="unitPrice" [label]="{text: 'Price'}" editorType="dxNumberBox"
-      [editorOptions]="{format:'$#,##0.00;($#,##0.00)', placeholder: 'Enter price', onFocusIn: onFocusInAction, step:0 }" colSpan="5">
+      [editorOptions]="{format:( currencySymbol$ | async)+'#,##0.00;(#,##0.00)', placeholder: 'Enter price', onFocusIn: onFocusInAction, step:0 }" colSpan="5">
     </dxi-item>
     <dxi-item dataField="laborHours" [label]="{text: 'Labor (Hours)'}" colSpan="5" editorType="dxNumberBox"
       [editorOptions]="{  format: '#,##0.000', placeholder: 'Enter labor hours', onFocusIn: onFocusInAction, step:0 }">
@@ -33,7 +33,7 @@
     <div *dxTemplate="let data of 'sizeOneTemplate'" id="labelX1" class="labelX">
       <p>x</p>
     </div>
-    <div *dxTemplate="let data of 'sizeTwoTemplate'" id="labelX2" class="labelX"> 
+    <div *dxTemplate="let data of 'sizeTwoTemplate'" id="labelX2" class="labelX">
       <p>x</p>
     </div>
   </dx-form>
