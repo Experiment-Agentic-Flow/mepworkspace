@@ -2,7 +2,7 @@
   display: none;
 }
 
-#ui-version-banner {
+.ui-version-banner {
   padding: 0 10px;
   color: #fff;
   background: #00437b;
@@ -11,5 +11,6 @@
 }
 
 .highlight-text {
-  color: #ffbe00;
+  /*color: #ffbe00;*/
+  font-weight: 600;
 }
