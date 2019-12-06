@@ -3,7 +3,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxFormComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
-import { take, map } from 'rxjs/operators';
+import { take, map, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -58,12 +58,19 @@ export class RegionSelectionComponent implements OnInit {
     //TODO: change this with the identifier for the current customer
     this.companySettings.luckinsIdentifier = '94940055004600E4989D000059DF01070007B70037AAD559';
     this.companySettings.tenant = this.accountId;
-    this.companySettings.region = this.regionModel.region; 
+    this.companySettings.region = this.regionModel.region;
 
     this.customerFacade.addCustomerSettings(this.companySettings);
-    this.logsFacade.saveLog(
-      'Region ' + this.companySettings.region + '  was added for the current customer ' + this.accountId
-    );
-    this.router.navigate(['estimates']);
+    this.customerFacade.region$.pipe(      
+      filter(region => region != null),
+      map(region => {
+        if (region) {
+          this.logsFacade.saveLog(
+            'Region ' + this.companySettings.region + '  was added for the current customer ' + this.accountId
+          );
+          this.router.navigate(['estimates']);
+        }
+      })
+    ).subscribe();
   }
 }
