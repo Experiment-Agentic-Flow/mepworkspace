@@ -641,10 +641,6 @@ describe('Product Selector Advanced - valve category', async () => {
       .setSize(width, height);
     await browser.driver.sleep(sleepTime);
     expect(await page.getScrollFromDetailArea().isDisplayed()).toBe(true);
-    await browser.driver
-      .manage()
-      .window()
-      .maximize();
   });
 });
 
@@ -677,6 +673,10 @@ describe('Product Selector Advanced - pump category', async () => {
 
   beforeAll(async () => {
     page = new AppPage();
+    await browser.driver
+      .manage()
+      .window()
+      .maximize();
   });
 
   beforeEach(async () => {

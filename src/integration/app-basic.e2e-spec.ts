@@ -6,7 +6,7 @@ import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
 import { async } from 'q';
 
-describe('Product Selector', () => {
+describe('Product Selector - valve category', () => {
   let page: AppPage;
   let index = 0;
   const noValvesFound = 'No valves found';
@@ -18,8 +18,12 @@ describe('Product Selector', () => {
   const classAttribute = 'class';
   const ariaExpanded = 'aria-expanded';
 
-  beforeAll(() => {
+  beforeAll(async () => {
     page = new AppPage();
+    await browser.driver
+      .manage()
+      .window()
+      .maximize();
   });
 
   beforeEach(async () => {
@@ -340,8 +344,12 @@ describe('Product Selector - pump category', () => {
   const wrongString = 'testTestTest';
   const noPumpsFound = 'No pumps found';
 
-  beforeAll(() => {
+  beforeAll(async () => {
     page = new AppPage();
+    await browser.driver
+      .manage()
+      .window()
+      .maximize();
   });
 
   beforeEach(async () => {
