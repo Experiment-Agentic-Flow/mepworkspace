@@ -27,16 +27,17 @@ describe('Estimates Selectors', () => {
           datePriceUpdateAvailable: null,
           physicalDrawings: physicalDrawings,
           currency: Currency.USD,
-          mcaaLaborChosen: false
+          mcaaLaborChosen: false,
+          status: 'string'
         });
 
     storeState = {
       estimates: {
         estimateList: [
           createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), 
+          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(),
           <any>[
-            {id: 'drawing1', name: 'name-drawing1'}, 
+            {id: 'drawing1', name: 'name-drawing1'},
             {id: 'drawing2', name: 'name-drawing2' }
           ]),
           createEstimates('PRODUCT-CCC', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
@@ -84,7 +85,7 @@ describe('Estimates Selectors', () => {
               }
             }
         };
-        
+
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
         expect(result).toEqual('/urlforselectedestimate');
       });
@@ -100,7 +101,7 @@ describe('Estimates Selectors', () => {
               }
             }
         };
-        
+
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
         expect(result).toEqual('/estimate-setup/drawings');
       });
@@ -128,7 +129,7 @@ describe('Estimates Selectors', () => {
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
       expect(result).toEqual(<any>[
-        {id: 'drawing1', name: 'name-drawing1'}, 
+        {id: 'drawing1', name: 'name-drawing1'},
         {id: 'drawing2', name: 'name-drawing2' }
       ]);
     });
