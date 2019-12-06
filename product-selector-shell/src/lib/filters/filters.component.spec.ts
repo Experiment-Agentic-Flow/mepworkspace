@@ -161,7 +161,7 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      ['Danfoss', 'Danfos', 1, null, null, null],
+      ['Danfoss', 'Danfos', 1, undefined, undefined, undefined],
       ['Dan', 'Dan', 0, undefined, [], undefined]
     )
     .it(
