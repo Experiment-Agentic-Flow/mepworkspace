@@ -2,7 +2,7 @@ import { element, by, browser } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { browserWaitUntilElementIsClickable } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { WBSCreationPage } from "../../wbsCreationWizard/pages/wbs-creation.page";
-import { SystemLevelTables } from "apps/twineui-e2e/src/pageObjects/systemLevelTable";
+import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
 
 const wbsCreationPage = new WBSCreationPage();
 
@@ -15,6 +15,10 @@ export class SystemLevelTablePage {
   wbsOption = element(by.css("ul[id='system-new-tableList'] li a"));
 
   public async clickNewTableButton(): Promise<void> {
+
+    await pageScrollBottom();
+
+    await browser.actions().mouseMove(this.newTablebutton);
 
     await this.newTablebutton.click();
     

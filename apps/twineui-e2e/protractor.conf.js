@@ -1,66 +1,39 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-//let SpecReporter = require('jasmine-spec-reporter').SpecReporter;
-//let Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
+
+let SpecReporter = require('jasmine-spec-reporter').SpecReporter;
+let Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 let HtmlReporter = require('protractor-beautiful-reporter');
 let path = require('path');
 exports.config = {
     seleniumAddress: 'http://localhost:4444/wd/hub',
     edgeDriver: "C:/Users/Prajan/Desktop/Edge/mepworkspace/node_modules/protractor/node_modules/webdriver-manager/selenium/MicrosoftWebDriver.exe",
     getPageTimeout: 90000,
-    //baseUrl: 'https://dev-twine.trimbleplatform.ninja/',
     directConnect: true,
     params: {
         username: 'poovinraj_rajan@trimble.com',
-        password: 'Welcome@123',
+        password: 'Welcome@987',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
+        // baseUrl: 'https://staging.stimating.com/twine/'
     },
-    capabilities: {
-        'browserName': 'chrome',
-        'shardTestFiles': true,
-        'maxInstances': 1,
-        'goog:chromeOptions': {
-          w3c: false,
-          //w3c: true,
-          args: [
-            "--disable-gpu",
-            '--start-maximized'
-            //'--headless'
-          ]
-        },
-    },    
+    multiCapabilities: [
+        { 'browserName': 'chrome' },
+        // { 'browserName' : 'MicrosoftEdge'},
+        // { 'browserName': 'firefox' }
+    ],
     framework: 'jasmine',
     specs: [
-
-/**************** Mono Repo Converted Modules ************************/
-        
-        // './src/**/CostTypesTableSpec.ts',
-        //  './src/**/SystemLevelTableSpec.ts'
-        //'./src/**/CostLibraryCreationWizardSpec.ts',        
-        // './src/**/CostLibrarySectionSpec.ts',
-        // './src/**/WBSCreationWizardSpec.ts',        
-        //'./src/**/WBSLandingPageSpec.ts',
-        // './sampleScripts/**/spec1-create-cost-library-test.e2e-spec.ts',
-        // './sampleScripts/libraries/specs/spec1-create-cost-library-test.e2e-spec.ts',
-        './sampleSpecs/wbsTable/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts'
-
-
-/*****************Yet To Be Converted To Mono Repo*******************/
-
-        // './src/**/DashboardSpec.ts',
-        // './src/**/ProjectInventorySpec.ts'
-        // './src/**/EstimateLayoutSpec.ts'
-        // './src/**/CreateNewEstimateSpec.ts'
-        // './src/**/LeftNavigationPanelSpec.ts'
-        // './src/**/CreateNewProjectSpec.ts'
-        // './src/**/AdminDashboardSpec.ts',
-        // './src/**/UsersSpec.ts',
+        // './sampleSpecs/**/specs/spec1-verify-cost-library-creation-ux-test.e2e-spec.ts',
+        // './sampleSpecs/**/specs/spec2-name-min-length-test.e2e-spec.ts',
+        // './sampleSpecs/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
+        // './sampleSpecs/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
+        // './sampleSpecs/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
     ],
 
     suites: {
-        testSuiteTwineUI: './sampleScripts/**/spec1-create-cost-library-test.e2e-spec.ts',
+        CostLibraryCreation: './sampleSpecs/**/specs/*.e2e-spec.ts',
+        WBSTable: './sampleSpecs/**/specs/*.e2e-spec.ts',
     },
 
     jasmineNodeOpts: {
@@ -77,15 +50,12 @@ exports.config = {
         // browser.get("http://localhost:4200/");
         browser.get("https://dev-twine.trimbleplatform.ninja/")
         // browser.get("https://staging.stimating.com/twine/");
-        browser.manage().window().maximize();
-        browser.manage().timeouts().implicitlyWait(20000);
-        /*
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,
             displaySuiteNumber: true,
             displaySpecDuration: true
-        }));        
+        }));
         jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({
             savePath: './reports/',
             screenshotsFolder: 'images',
@@ -98,10 +68,13 @@ exports.config = {
             takeScreenshotsOnlyOnFailures: false,
             consolidate: false
         }));
-        */
-        jasmine.getEnv().addReporter(new HtmlReporter( {
-            baseDirectory: './apps/twineui-e2e/reports',
-            displayStacktrace: 'all'      
+        jasmine.getEnv().addReporter(new HtmlReporter({
+            preserveDirectory: false,
+            baseDirectory: './testreport',
+            screenshotsSubfolder: 'images',
+            docTitle: 'Twine - Black Panther',
+            docName: 'index.html',
+            displayStacktrace: 'all'
         }).getJasmine2Reporter());
     }
 };
