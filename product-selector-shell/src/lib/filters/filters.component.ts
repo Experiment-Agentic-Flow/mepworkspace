@@ -113,7 +113,7 @@ export class FiltersComponent implements OnInit {
     }
     if (event.value !== event.previousValue) {
       this.currentCategory = event.value;
-      this.currentManufacturers = undefined;
+      this.currentManufacturers = [];
       this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeCategory({
@@ -175,7 +175,7 @@ export class FiltersComponent implements OnInit {
     if (event.value !== event.previousValue) {
       this.searchInput = event.value;
       this.currentCategory = undefined;
-      this.currentManufacturers = undefined;
+      this.currentManufacturers = [];
       this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeTextSearch({
