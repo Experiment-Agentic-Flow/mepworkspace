@@ -1003,6 +1003,22 @@ describe('NewestimateComponent', () => {
         expect(component.estimateViewModel.mcaaLaborChosen).toEqual(true);
 
       });
+
+      it('should set Status on Form Submit', () => {
+        const fixture = TestBed.createComponent(NewestimateComponent);
+         const component = fixture.componentInstance;
+        component.estimateForm = <any>{
+          instance: {
+            resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+          }
+        }
+        fixture.detectChanges();
+
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        component.onFormSubmit({ preventDefault: function () { } });
+
+        expect("Draft").toEqual(component.estimateViewModel.status);
+      });
     });
   });
 

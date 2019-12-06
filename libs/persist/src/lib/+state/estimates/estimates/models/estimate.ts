@@ -14,8 +14,8 @@ export enum Currency {
    GBP = "GBP"
 }
 
-export type status = 'Draft' | 'Pending' | 'Won' | 'Lost';
-export type statusRecord = Record<status,string>;
+type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
+export type statusRecord = Record<estimateStatus,string>;
 
 export interface PhysicalDrawing {
   id: string;
