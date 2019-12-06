@@ -1,6 +1,5 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../costLibraryCreationWizard/utils/login-helper.util";
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
-import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 

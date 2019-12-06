@@ -1,5 +1,4 @@
 import { element, by } from "protractor";
-import { pageScrollTop } from "../../common/utils/page-scroll-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/cost-library-creation.page";
 
