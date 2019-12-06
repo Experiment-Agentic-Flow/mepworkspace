@@ -43,6 +43,10 @@ describe('Product Selector Advanced - valve category', async () => {
 
   beforeAll(async () => {
     page = new AppPage();
+    await browser.driver
+      .manage()
+      .window()
+      .maximize();
   });
 
   beforeEach(async () => {
