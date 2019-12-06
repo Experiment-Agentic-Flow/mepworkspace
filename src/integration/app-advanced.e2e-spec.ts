@@ -837,7 +837,6 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if Article number from available area matches the one from the detail area - pumps', async () => {
-    await browser.driver.sleep(7 * sleepTime);
     await page
       .getElementFromGridContainer()
       .get(0)
