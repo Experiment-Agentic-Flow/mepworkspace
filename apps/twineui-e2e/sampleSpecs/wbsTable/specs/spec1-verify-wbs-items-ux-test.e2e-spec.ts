@@ -1,14 +1,9 @@
-import { browser } from "protractor";
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../wbsTable/utils/login-helper.util"
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { WBSItemsPage } from "../pages/wbs-items.page";
 import { WBSGlobals } from "../../globals/wbs-global";
-
-const jsonCommon = require('../../common/testData/data.json');
 const jsonWBSItemsData = require('../testData/data.json');
 
-const params = browser.params;
 const systemLevelTablePage = new SystemLevelTablePage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const wbsItemsPage = new WBSItemsPage();
@@ -16,8 +11,6 @@ const wbsItemsPage = new WBSItemsPage();
 describe("Verify the UX of WBS Landing Page", () => {
 
   beforeAll(async () => {
-
-    // await loginIfUserIsNotAlreadyLoggedIn();
 
     await systemLevelTablePage.selectWBSFromNewTable();
 

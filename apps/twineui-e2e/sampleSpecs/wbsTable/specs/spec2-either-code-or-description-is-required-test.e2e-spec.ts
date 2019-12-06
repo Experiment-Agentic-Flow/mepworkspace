@@ -17,19 +17,15 @@ const wbsItemsPage = new WBSItemsPage();
 
 describe("Either code or description is required", () => {
 
-  // beforeAll(async () => {
+  beforeAll(async () => {
 
-  //   await loginIfUserIsNotAlreadyLoggedIn();
+    // await loginIfUserIsNotAlreadyLoggedIn();
 
-  //   // await systemLevelTablePage.selectWBSFromNewTable();
+  });
 
-  //   // await createNewWBSUtil.createNewWBS(7);
+  afterAll(async () => {
 
-  // });
-
-  // afterAll(async () => {
-
-  // });
+  });
 
   it("Test 01 - User should not be allowed to tab out of the description field without entering either code or description", async () => {
 

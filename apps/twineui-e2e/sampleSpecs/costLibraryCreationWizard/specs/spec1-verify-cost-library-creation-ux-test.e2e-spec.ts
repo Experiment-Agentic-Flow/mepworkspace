@@ -1,7 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../costLibraryCreationWizard/utils/login-helper.util"
 import { LibrariesPage } from "../../libraries/pages/libraries.page";
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
-import { async } from "q";
 
 const librariesPage = new LibrariesPage();
 const costLibraryCreationPage = new CostLibraryCreationPage();
