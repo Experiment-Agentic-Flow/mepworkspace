@@ -15,7 +15,10 @@ import { categories, MeasureUnit } from '@contentselectorworkspacenew/es/util';
 import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/nx';
 import { using } from 'jasmine-test-cases';
-import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  DataAccessMsdsService,
+  Value
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TranslateModule } from '@ngx-translate/core';
 
 describe('ESEfects', () => {
@@ -77,7 +80,15 @@ describe('ESEfects', () => {
   };
 
   const loadManufacturersResult = {
-    manufacturers: [{ id: 'id_test', name: 'test', productLineList: [] }],
+    manufacturers: [
+      {
+        id: 'id_test',
+        name: 'test',
+        productLineList: [],
+        categories: undefined,
+        disabled: false
+      }
+    ],
     noContent: false
   };
 
@@ -124,7 +135,15 @@ describe('ESEfects', () => {
       ],
       [
         actions.changeFitting({ newFitting: 'test' }),
-        [{ id: 'id_test', name: 'test', productLineList: [] }],
+        [
+          {
+            id: 'id_test',
+            name: 'test',
+            productLineList: [],
+            categories: undefined,
+            disabled: false
+          }
+        ],
         actions.loadManufacturersSuccess(loadManufacturersResult)
       ]
     )
