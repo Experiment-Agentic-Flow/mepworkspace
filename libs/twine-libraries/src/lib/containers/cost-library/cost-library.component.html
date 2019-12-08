@@ -17,7 +17,7 @@
             <!-- For some reason, section-header wrapps buttons when library name is long. Have to inline its content here -->
             <div class="row crumb-bar centerVertical">
               <!-- Breadcrumb -->
-              <div class="col-auto crumb-title pl-1">
+              <div class="col-auto crumb-title pl-1" id="bcrumb0">
                 <a style="cursor: pointer;" tabindex="0" 
                   (keyup)="onKeyUpBreadcrumb($event,'/libraries')" (click)="navigateTo('/libraries')"
                   i18n="@@Generic_CostLibraries">
@@ -25,8 +25,8 @@
                 </a>
                 &nbsp;&gt;&nbsp;
               </div>
-              <div class="col crumb-title pl-1 useEllipses" style="font-weight: 500;" [title]="library.name">
-                {{library.name | uppercase}}
+              <div class="col crumb-title pl-1 useEllipses" style="font-weight: 500;" [title]="library?.name" id="bcrumb1">
+                {{library?.name | uppercase}}
               </div>
               <!-- Buttons -->
               <div class="col-auto centerVertical" style="margin-left: 10px;">
