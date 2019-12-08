@@ -1,5 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
 // TODO: Add common to paths
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
@@ -50,7 +52,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   library: LibraryDataVM;
 
   // Tuple of [text, value]
-  readonly breadcrumbItems: [string, string][] = [];
+  //readonly breadcrumbItems: [string, string][] = [];
 
   costLibraryId: string;
   private sub: any;
@@ -69,6 +71,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private costLibraryService: CostLibraryService,
     private costCenterService: CostCenterService,
     private costTypeService: CosttypeService,
@@ -128,18 +131,28 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   setBreadcrumbs(libName: string) {
-    this.breadcrumbItems.clear();
+    /*this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
-    this.breadcrumbItems.push([libName, ""]);
+    this.breadcrumbItems.push([libName, ""]);*/
     this.setFilterSource();
+  }
+
+  navigateTo(url: string) {
+    this.router.navigate([url]);
+  }
+
+  onKeyUpBreadcrumb(event: KeyboardEvent, url: string) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.navigateTo(url);
+    }
   }
 
   // May not needed if receiving SignalR for ME
   onLibraryUpdated(value: {library: LibraryDataDto, fieldName: string, extra?: any}){
     switch (value.fieldName) {
       case nameof<LibraryDataDto>("name"):
-        this.library.name = this.breadcrumbItems[1][0] = value.library.name;
+        this.library.name = /*this.breadcrumbItems[1][0] =*/ value.library.name;
         break;
       case nameof<LibraryDataDto>("isOnline"):
         this.library.isOnline = value.library.isOnline;
