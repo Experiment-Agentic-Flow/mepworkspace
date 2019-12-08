@@ -1,11 +1,18 @@
-<div class="crumb-bar centerVertical">
-  <div *ngFor="let item of items; let i = index;" class="crumb-title pl-1"
+<div class="row crumb-bar centerVertical">
+  <div *ngFor="let item of items; let i = index;" 
+    id="bcrumb{{i}}" 
+    class="crumb-title pl-1 useEllipses"
+    [ngClass]="(items.length > 1 && i === items.length - 1)? 'col' : 'col-auto'"
     [style.font-weight]="(items.length > 1 && i === items.length - 1)? 500 : 300">
-    <a *ngIf="i !== items.length - 1" style="cursor: pointer;" class="useEllipses" (click)="navigateTo(item)"
-      (keyup)="onTabKey($event,item)" tabindex="0"
-      id="bcrumb{{i}}">{{((i==0 && item0TextOverride) ? item0TextOverride : item[0]) | uppercase}}</a>
-    <span *ngIf="i !== items.length - 1">&nbsp;>&nbsp;</span>
-    <div *ngIf="i === items.length - 1" id="bcrumb{{i}}" class="useEllipses">
-      {{((i==0 && item0TextOverride) ? item0TextOverride : item[0]) | uppercase}}</div>
+    <ng-container *ngIf="i !== items.length - 1; else last">
+      <a tabindex="0" id="bcrumb{{i}}" style="cursor: pointer;"
+        (click)="navigateTo(item)" (keyup)="onTabKey($event,item)">
+        {{((i==0 && item0TextOverride) ? item0TextOverride : item[0]) | uppercase}}
+      </a>
+      &nbsp;>&nbsp;
+    </ng-container>
+    <ng-template #last>
+      {{((i==0 && item0TextOverride) ? item0TextOverride : item[0]) | uppercase}}
+    </ng-template>
   </div>
 </div>
