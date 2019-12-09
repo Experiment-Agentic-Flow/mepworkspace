@@ -227,7 +227,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.estimateViewModel.mcaaLaborChosen = true;
     }
 
-    this.estimateViewModel.status = this.statusTypeRecord.Draft;
 
     // UPDATE
     if (result) {
