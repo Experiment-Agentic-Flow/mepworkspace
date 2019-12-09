@@ -18,22 +18,26 @@ exports.config = {
         // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
-        { 'browserName': 'chrome' },
+        {
+            'browserName': 'chrome',
+            'shardTestFiles': true,
+            'maxInstances': 5,
+        },
         // { 'browserName' : 'MicrosoftEdge'},
         // { 'browserName': 'firefox' }
     ],
     framework: 'jasmine',
     specs: [
-        // './sampleSpecs/**/specs/spec1-verify-cost-library-creation-ux-test.e2e-spec.ts',
-        // './sampleSpecs/**/specs/spec2-name-min-length-test.e2e-spec.ts',
-        // './sampleSpecs/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
-        // './sampleSpecs/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
-        // './sampleSpecs/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
+        './sampleSpecs/**/specs/spec1-verify-cost-library-creation-ux-test.e2e-spec.ts',
+        './sampleSpecs/**/specs/spec2-name-min-length-test.e2e-spec.ts',
+        './sampleSpecs/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
+        './sampleSpecs/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
+        './sampleSpecs/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
     ],
 
     suites: {
-        CostLibraryCreation: './sampleSpecs/**/specs/*.e2e-spec.ts',
-        WBSTable: './sampleSpecs/**/specs/*.e2e-spec.ts',
+        // CostLibraryCreation: './sampleSpecs/**/specs/*.e2e-spec.ts',
+        // WBSTable: './sampleSpecs/**/specs/*.e2e-spec.ts',
     },
 
     jasmineNodeOpts: {

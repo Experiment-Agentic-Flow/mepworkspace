@@ -2,15 +2,21 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { WBSItemsPage } from "../pages/wbs-items.page";
 import { WBSGlobals } from "../../globals/wbs-global";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+
 const jsonWBSItemsData = require('../testData/data.json');
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const wbsItemsPage = new WBSItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
 
 describe("Verify the UX of WBS Landing Page", () => {
 
   beforeAll(async () => {
+
+    await loginIfUserIsNotAlreadyLoggedIn();
 
     await systemLevelTablePage.selectWBSFromNewTable();
 
@@ -19,6 +25,8 @@ describe("Verify the UX of WBS Landing Page", () => {
   });
 
   afterAll(async () => {
+
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
 
   });
 

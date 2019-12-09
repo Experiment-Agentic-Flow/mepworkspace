@@ -15,6 +15,8 @@ export class SystemLevelTablePage {
 
   public async clickNewTableButton(): Promise<void> {
 
+    await browserWaitUntilVisibilityOf(this.newTablebutton, SystemLevelTablePage.timeout);
+
     await browser.actions().mouseMove(this.newTablebutton);
 
     await this.newTablebutton.click();
