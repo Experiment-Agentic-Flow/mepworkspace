@@ -24,6 +24,8 @@ import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffin
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContentDataModule } from '@hcworkspace/content-data';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 // export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetComponent, canActivate: [MepAuthGuard] }];
 
 @NgModule({
@@ -44,7 +46,9 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
     NgSelectModule,
     UtilsCommonModule,
     LuckinsModule,
-    ContentDataModule
+    ContentDataModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
     TakeoffTicksheetComponent,

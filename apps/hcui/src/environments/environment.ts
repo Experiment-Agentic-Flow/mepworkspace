@@ -35,6 +35,7 @@ export const environment = {
     //luckinsURI : "http://localhost:49792",
     companySettingsURI: "http://localhost:49793/companysettings",
     //summaryURI : "http://localhost:44074/summaries/summary",
+    //drawingsURI: "http://localhost:49791/drawings",
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
     productSKU : "SUB-TRUEST-12M",

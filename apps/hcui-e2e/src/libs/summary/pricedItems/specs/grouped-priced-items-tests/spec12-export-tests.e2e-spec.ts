@@ -1,19 +1,17 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { exportSelectedRows } from "../../utils/export-helper.util";
-import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { browser } from "protractor";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 const Excel = require('exceljs');
 
-describe('Grouped Priced Items - Export Tests', () => {
+describe('Spec12 - Grouped Priced Items - Export Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsExportTests');
     const groupingDropDownList = new GroupingDropDownList();
     let workbook = new Excel.Workbook();
@@ -22,14 +20,14 @@ describe('Grouped Priced Items - Export Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const drawingFileName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
+    const drawingName = 'E1.1 - Trimble WCO';
 
     const exportedColumnsArray = [
         "Item Type",
         "Item Description",
         "Size",
         "Manufacturer",
+        "Vendor",
         "Quantity",
         "Price",
         "Price Unit",
@@ -126,19 +124,9 @@ describe('Grouped Priced Items - Export Tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-
-        await seeder.login();
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            drawingFileName,
-            dataArray);
-
+        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [drawingName], [dataArray]);
         await browser.refresh();
-        await browser.executeScript(deleteLocalStorageGridUserStateKey);
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickSummaryLink();
+        await takeoffPage.navigateToSummaryPage();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 0);
         await pricedItemsPage.expandAllGroups(PricedItemsGridColumns.System);
 
@@ -153,29 +141,29 @@ describe('Grouped Priced Items - Export Tests', () => {
         done();
     })
 
-    it('Test01 - ensure that correct number of rows are displayed in exported file', () => {
-        browser.sleep(5000);
+    it('Test01 ensure that correct number of rows are displayed in exported file', async () => {
+        await browser.sleep(5000);
         expect(worksheet.rowCount).toEqual(6);
     })
 
-    it('Test02 - ensure that correct number of columns are displayed in exported file', () => {
-        expect(worksheet.columnCount).toEqual(12);
+    it('Test02 ensure that correct number of columns are displayed in exported file', async () => {
+        expect(worksheet.columnCount).toEqual(13);
     })
 
-    it('Test03 - ensure that correct column headings are displayed in exported file', () => {
+    it('Test03 ensure that correct column headings are displayed in exported file', async () => {
         for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {
-            expect(worksheet.getRow(1).getCell(cellIndex).value).toEqual(exportedColumnsArray[cellIndex-1]);
+            expect(await worksheet.getRow(1).getCell(cellIndex).value).toEqual(exportedColumnsArray[cellIndex-1]);
         }
     })
 
-    it('Test04 - ensure that correct group headings are displayed in exported file', () => {
-        expect(worksheet.getRow(2).getCell(1).value).toEqual(exportedColumnGroupHeadingsArray[0] + ': '+exportedColumnGroupHeadingsArray[1]);
-        expect(worksheet.getRow(5).getCell(1).value).toEqual(exportedColumnGroupHeadingsArray[0] + ': '+exportedColumnGroupHeadingsArray[2]);
+    it('Test04 ensure that correct group headings are displayed in exported file', async () => {
+        expect(await worksheet.getRow(2).getCell(1).value).toEqual(exportedColumnGroupHeadingsArray[0] + ': '+exportedColumnGroupHeadingsArray[1]);
+        expect(await worksheet.getRow(5).getCell(1).value).toEqual(exportedColumnGroupHeadingsArray[0] + ': '+exportedColumnGroupHeadingsArray[2]);
     })
 
-    it('Test05- ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
-        expect(worksheet.getRow(6).getCell(6).value).toEqual(dataArray[4].unitPrice);
-        expect(worksheet.getRow(6).getCell(8).value).toEqual(null);
+    it('Test05 ensure that discount multiplier in exported file is null when list price is 0 - row 3', async () => {
+        expect(await worksheet.getRow(6).getCell(7).value).toEqual(dataArray[4].unitPrice);
+        expect(await worksheet.getRow(6).getCell(9).value).toEqual(null);
     })
 
     const myReporter = {

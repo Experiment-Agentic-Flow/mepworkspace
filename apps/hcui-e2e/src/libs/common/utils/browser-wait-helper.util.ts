@@ -5,20 +5,20 @@ export function browserWaitUntilStalenessOf(elementName, timeout) {
     return browser.wait(until.stalenessOf(elementName), timeout).catch(()=>{ }) 
 }
 
-export function browserWaitUntilVisibilityOf(elementName, timeout) {
-    return browser.wait(until.visibilityOf(elementName), timeout).catch(()=>{ });
+export async function browserWaitUntilVisibilityOf(elementName, timeout) {
+    return await browser.wait(until.visibilityOf(elementName), timeout).catch(()=>{ });
 }
 
-export function browserWaitUntilInvisibilityOf(element, timeout) {
-    return browser.wait(until.invisibilityOf(element), timeout).catch((er)=>{ console.log("invisibilityOf threw error " + er); })
+export async function browserWaitUntilInvisibilityOf(element, timeout) {
+    return await browser.wait(until.invisibilityOf(element), timeout);
 }
 
-export function browserWaitUntilUrlIs(url, timeout) {
-    return browser.wait(until.urlIs(url), timeout).catch(()=>{ })
+export async function browserWaitUntilUrlIs(url, timeout) {
+    return await browser.wait(until.urlIs(url), timeout).catch(()=>{ })
 }
 
 export async function browserWaitUntilElementIsClickable(elementName, timeout) {
-    return await browser.wait(until.elementToBeClickable(elementName), timeout).catch(()=>{ })
+    await browser.wait(until.elementToBeClickable(elementName), timeout);
 }
 
 export function browserIsElementVisible(element) {
