@@ -23,7 +23,7 @@ import { changeCategory } from '../+state/ps-shell.actions';
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) { }
+  constructor(private readonly translateService: TranslateService) {}
 
   loadCategories(): Observable<Array<string>> {
     const categories =
@@ -58,35 +58,42 @@ export class FiltersService {
     selectedManufacturers: string[]
   ) {
     diameters.forEach(diameter => {
-      let manID = [];
-      let catId = [];
+      const manID = [];
+      const catId = [];
 
-      diameter.dictionary.forEach((man) => {
+      diameter.dictionary.forEach(man => {
         manID.push(man.manufacturer);
         catId.push(man.category);
       });
-      if (!!selectedCategory && !(!!selectedManufacturers) && !catId.includes(selectedCategory)) {
+      if (
+        !!selectedCategory &&
+        !!!selectedManufacturers &&
+        !catId.includes(selectedCategory)
+      ) {
         diameter.disabled = true;
       } else {
         diameter.disabled = false;
       }
-      if (!!selectedManufacturers && !(!!selectedCategory) && selectedManufacturers.filter(it => manID.includes(it)).length === 0) {
+      if (
+        !!selectedManufacturers &&
+        !!!selectedCategory &&
+        selectedManufacturers.filter(it => manID.includes(it)).length === 0
+      ) {
         diameter.disabled = true;
-      } else {
-        diameter.disabled = false;
       }
 
       if (selectedManufacturers && selectedCategory) {
-        diameter.disabled = selectedManufacturers.includes(diameter.dictionary.find(s => s.category === selectedCategory).manufacturer);
+        const properties = diameter.dictionary.find(
+          s => s.category === selectedCategory
+        );
+        if (properties) {
+          diameter.disabled = !selectedManufacturers.includes(
+            properties.manufacturer
+          );
+        } else {
+          diameter.disabled = true;
+        }
       }
-
-
-      // if (!!selectedCategory && !!selectedManufacturers && !catId.includes(selectedCategory) && selectedManufacturers.filter(it => manID.includes(it)).length === 0) {
-      //   diameter.disabled = true;
-      // } else {
-      //   diameter.disabled = false;
-      // }
-
     });
     return of(diameters);
   }
@@ -109,8 +116,8 @@ export class FiltersService {
         return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
           ? 1
           : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-            ? -1
-            : 0;
+          ? -1
+          : 0;
       });
     });
 
