@@ -1,9 +1,7 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter } from "@angular/core";
 //import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
 import { DataEntryLogic } from "./DataEntryLogic";
 import { DataEntryMode } from "./DataEntryLogic";
-import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { nameof } from "../utils/nameof"; 
 //import { AutoCompleteComponent } from "common/components/AutoCompleteComponent";
 
 //import { DataType } from 'wijmo/wijmo';
@@ -18,19 +16,12 @@ import { nameof } from "../utils/nameof";
         "./DataEntryComponent.css"
     ]
 })
-export class DataEntryComponent implements OnInit, OnChanges {
+export class DataEntryComponent {
     @Input() id: string;
     @Input() logic: DataEntryLogic;
     @Output() onFocusEvent = new EventEmitter();    
     @Output() onFocusOutEvent = new EventEmitter();
     @Input() isLocked: boolean = false;
-
-    ngOnChanges(changes: SimpleChanges) {
-        //console.log("DataEntryComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-    }
-
-    ngOnInit() {
-    }
 
     get label(): string {
         let value: string;
