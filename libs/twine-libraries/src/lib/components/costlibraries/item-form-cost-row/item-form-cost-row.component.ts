@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, S
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
-import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { ItemRow } from "../ItemRowContainer/item-row";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { throwError, Observable, Subscription } from "rxjs";
@@ -29,6 +29,7 @@ import { ItemUpdate } from "../ItemRowContainer/item-row";
 export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() item: Item; 
     @Input() costItem: CostItem;
+    @Input() itemRow: ItemRow;
     @Input() jobCostCategoryWbsItems: WbsItem[];
     @Input() updated$: Observable<ItemUpdate<CostItem>>;    
     //@Input() unitSearchProvider: SearchProvider; // for material types
@@ -131,7 +132,6 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
                 entries.push(entry);
             });
 
-
             // create the DataEntryLogic from each of the entries that describe a control
             entries.forEach(entry => {
                 const elementId = this.generateElementId(entry.fieldName);
@@ -140,22 +140,36 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
                 
                 if (addThisColumn) {
                     let value = FieldUtils.getFieldValue(this.costItem, entry.fieldName);
+
+                    const isLaborOrEquipmentCode = 
+                        (ItemFormCostRowColumns.isLaborCostType(this.costItem.costType) || ItemFormCostRowColumns.isEquipmentCostType(this.costItem.costType)) 
+                        && entry.fieldName === this.nameof<CostItem>("code");
+                    if (isLaborOrEquipmentCode) {
+                        // TODO: Remove when ready
+                        value = "Coming Soon...";
+                    }
                     
                     if (value == undefined) {
                         value = FieldUtils.defaultValueFromDataType(entry.dataType);
                     }
-                    
-                    const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
 
+                    const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
+                    
                     logic.noBorder = false;
 
                     if (isJcc)
                         this.setupJobCostCategory(logic);
                     else if (entry.fieldName === this.nameof<CostItem>("unit")) {
-                        if (this.hasProductivity) 
+                        if (ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType)) {
+                            logic.setupUints(this.itemRow.collections.units);
+                        }
+                        else if (this.hasProductivity) 
                             this.setupProdUnits(logic);
                         else
                             this.setupUnits(logic);
+                    } else if (isLaborOrEquipmentCode) {
+                        // TODO: Remove when ready
+                        logic.disabled = true;
                     }
                 
                     this.dataEntryLogics.push(logic);
@@ -265,7 +279,7 @@ class ItemFormCostRowColumns {
         { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
         { "fieldDisplayName": "", "fieldName": "quantityAdjustment", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
         { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },

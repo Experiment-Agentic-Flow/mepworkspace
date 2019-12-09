@@ -730,6 +730,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         if (formulaLogic && formulaLogic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
             formulaLogic.comboBoxSelectedId = "1"; //this.item.formulaId;
             formulaLogic.comboBoxSource = this.itemRow.collections.formulas;
+            formulaLogic.disabled = true;
         }
     }
 
