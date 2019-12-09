@@ -168,8 +168,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       let costTypeTemplate = {};
       CostTypeTemplates.copyTemplate(costTypeTemplate, this.costType.costTypeTemplate);
 
-      //TODO: Need to do some changes on the server side
-      //patch.replace('iconName', costTypeDto.iconName)
+      patch.replace('iconName', costTypeDto.iconName)
 
       Object.keys(costTypeTemplate).forEach(key => {
         patch.replace(key, costTypeTemplate[key]);
@@ -194,7 +193,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       const canDelete = !(this.costType.costType.pendingDelete || this.costType.costType.pendingDuplicate);
       const canDuplicate = !(
         this.costType.costType.pendingDelete ||
-        this.costType.costType.pendingDuplicate
+        this.costType.costType.pendingDuplicate || this.costType.isNewCostType || this.costType.costTypeHasError
       );
 
       if (canDuplicate) {

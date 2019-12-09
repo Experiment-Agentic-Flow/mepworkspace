@@ -25,11 +25,8 @@ import {
   DxTooltipModule
 } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
-import * as fromCanvas from './+state/canvas.reducer';
-import { CanvasEffects } from './+state/canvas.effects';
 import { ToolsService } from './services/tools.service';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
   imports: [
@@ -44,6 +41,7 @@ import { ToolsService } from './services/tools.service';
     DxDropDownBoxModule,
     DxTreeViewModule,
     DxTooltipModule,
+    TranslocoModule
   //  StoreModule.forFeature(fromCanvas.CANVAS_FEATURE_KEY, fromCanvas.canvasReducer)
   //  EffectsModule.forFeature([CanvasEffects])
   ],

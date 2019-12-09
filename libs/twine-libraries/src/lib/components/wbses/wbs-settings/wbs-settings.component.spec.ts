@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { WbsSettingsComponent } from './wbs-settings.component';
+import { WbsSettingsComponent, HierarchyLevel } from './wbs-settings.component';
 import { TwineCommonModule } from '../../../common/twine-common.module';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +15,9 @@ import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 import { Key } from 'wijmo/wijmo';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
@@ -28,7 +31,14 @@ describe('WbsSettingsComponent', () => {
       get getUpdated$() {
         return of([0]);
       },
-      loadAllSystemWbses() {}
+      loadAllSystemWbses() {},
+      updateWbsType(id: string, patch: JsonPatch) {}
+    };
+
+    const costLibraryServiceStub = <any>{
+      checkWbsTypeIsInUseAndOnline(wbsId: any) {
+        return of([]);
+      }
     };
 
     const wbsItemsFacadeStub = <any>{
@@ -55,6 +65,7 @@ describe('WbsSettingsComponent', () => {
       providers: [
         { provide: Store },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+        { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: TwinePersistConfigService, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } }
       ]
@@ -124,5 +135,34 @@ describe('WbsSettingsComponent', () => {
     component.name.value = maxLength;
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
+  });
+
+  it('should toggle online', () => {
+    let wbs = new EditingWbsRow();
+    wbs.wbs = new WbsVM();
+
+    component.wbsType.id = '1';
+    component.wbsType.name = 'name';
+    component.wbsType.isOnline = false;
+
+    const service = TestBed.get(CostLibraryService);
+    const spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline').and.callThrough();
+    // spyOn(component.wbsTypeCantChangeOnlineModal,'show');
+    // checkWbsTypeIsInUseAndOnline.and.returnValue(of(true));
+
+    component.toggleOnline(false);
+    fixture.detectChanges();
+    // expect(component.wbsTypeCantChangeOnlineModal.show).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should save settings', () => {
+    component.name.setInitialValue('qwerty');
+    component.wbsType.isOnline = false;
+    let level = new HierarchyLevel();
+    level.nameLogic.setInitialValue('Level 1');
+    level.nameLogic.dirty = true;
+    component.levels = [level];
+    component.saveSettings();
   });
 });

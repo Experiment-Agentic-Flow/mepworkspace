@@ -3,7 +3,7 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
-import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsTypeEntity } from '@hcworkspace/twine-persist';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
@@ -12,6 +12,10 @@ import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/b
 import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
+import { SnackbarService } from '../../common/snackbar/SnackbarService';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -27,7 +31,7 @@ export class SystemlevelTablesComponent implements OnInit {
   }
   @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('wbsTypeCantDeleteModal', { static: true }) wbsTypeCantDeleteModal: BsSimpleModalComponent;
-  @ViewChild('wbsTypeCantChangeOnlineModal', { static: true}) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
+  @ViewChild('wbsTypeCantChangeOnlineModal', { static: true }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
   /*
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
@@ -94,12 +98,14 @@ export class SystemlevelTablesComponent implements OnInit {
   //wbs: any;
   deleteWbsTypeDto: WbsTypeDto;
   loading: boolean = false;
+  private unsubscribe = new Subject<void>();
 
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
-    private costLibraryService: CostLibraryService
+    private costLibraryService: CostLibraryService,
+    private readonly _snackbarService: SnackbarService
   ) { }
 
   ngOnInit() {
@@ -137,6 +143,18 @@ export class SystemlevelTablesComponent implements OnInit {
       }
     });
 
+    this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
+      if (id) {
+        this.showSnackbar(
+          'SystemLevelTablesComponent_WbsTypeDeleted',
+          [],
+          SnackbarEntryActionType.None
+        );
+      }
+
+      this.systemWbsesFacade.clearDeletedWbsType();
+    });
+
     this.systemWbsesFacade.loadAllSystemWbses();
     this.loading = true;
 
@@ -152,17 +170,17 @@ export class SystemlevelTablesComponent implements OnInit {
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
- 
+
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_LaborDefinitionAndRates'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
- 
+
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_EquipmentDefinitionAndRates'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
- 
+
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
@@ -199,6 +217,10 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
 
   resetToSelectedWbs() {
     const path = this.route.snapshot.url.last().path;
@@ -255,14 +277,14 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
-  changeOnlineSettings(wbsType: WbsTypeDto, newValue: boolean){
+  changeOnlineSettings(wbsType: WbsTypeDto, newValue: boolean) {
     const patch = new JsonPatch();
     patch.replace('isOnline', newValue);
 
     this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
     // deal with success or failure on update
     this.systemWbsesFacade.getUpdated$.subscribe(result => {
-      // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want 
+      // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want
       if (result && result.id == wbsType.id)
         wbsType.isOnline = newValue;
     },
@@ -274,19 +296,19 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   changeWbsTypeOnlineStatus(wbsType: WbsTypeDto, newValue: boolean) {
-    if(!newValue){
-      this.costLibraryService.checkWbsTypeIsInUseAndOnline(wbsType.id).subscribe(result =>{
-      if(result){
-        this.showCantChangeOnlineModal();
-      }
-      else {
-        this.changeOnlineSettings(wbsType, newValue);
-      }
-    })      
-  }
-  else {
-    this.changeOnlineSettings(wbsType, newValue);
-  }
+    if (!newValue) {
+      this.costLibraryService.checkWbsTypeIsInUseAndOnline(wbsType.id).subscribe(result => {
+        if (result) {
+          this.showCantChangeOnlineModal();
+        }
+        else {
+          this.changeOnlineSettings(wbsType, newValue);
+        }
+      })
+    }
+    else {
+      this.changeOnlineSettings(wbsType, newValue);
+    }
   }
 
   //To display popup
@@ -296,7 +318,9 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   confirmOk() {
-    if (this.deleteWbsTypeDto) { this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id); }
+    if (this.deleteWbsTypeDto) {
+      this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id);
+    }
   }
 
   checkWbsTypeIsInUse(wbsType: WbsTypeDto) {
@@ -412,6 +436,24 @@ export class SystemlevelTablesComponent implements OnInit {
       this.wbsTypeDeleteConfirmModal.init(data);
       this.wbsTypeDeleteConfirmModal.show();
     }
+  }
+
+  // Also used as snackbar id
+  static readonly constRouter = 'WBS Type';
+
+  // Snackbar stuff
+  public showSnackbar(
+    messageId: string,
+    messageArgs: string[],
+    actionType: SnackbarEntryActionType,
+    messageType = SnackbarEntryMessageType.Success
+  ) {
+    this._snackbarService.show(
+      SystemlevelTablesComponent.constRouter,
+      messageType,
+      LocalizationManager.getElementText(messageId, messageArgs),
+      actionType
+    );
   }
 }
 

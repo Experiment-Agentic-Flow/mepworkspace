@@ -1,7 +1,15 @@
 <div id="ui-version-banner" [class.hide-banner]="hide">
-    <div class="d-inline pr-1 highlight-text">env:</div>
-    <div id="ui-env" class="d-inline">{{client?.Environment}}</div>
-    <div class="d-inline pl-2 pr-2"></div>
-    <div class="d-inline pr-1 highlight-text">ver:</div>
-    <div id="ui-ver" class="d-inline">{{client?.Version}}</div>
+  <div class="centerVertical" style="justify-content: center;">
+    <span class="highlight-text">Version:&nbsp;</span>
+    {{client?.Version}}
   </div>
+  <div class="centerVertical" style="justify-content: center;">
+    <span class="highlight-text">Environment:&nbsp;</span>
+    {{client?.Environment}}
+  </div>
+  <!--<div class="d-inline pr-1 highlight-text">Version:</div>
+  <div id="ui-env" class="d-inline">{{client?.Version}}</div>
+  <div class="d-inline pl-2 pr-2"></div>
+  <div class="d-inline pr-1 highlight-text">Environment:</div>
+  <div id="ui-ver" class="d-inline">{{client?.Environment}}</div>-->
+</div>
