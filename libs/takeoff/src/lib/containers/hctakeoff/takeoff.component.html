@@ -29,21 +29,21 @@
           [currencySymbol$]="currencySymbol$">
         </mep-takeoff-ticksheet>
 
-        <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px">
+        <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px" *transloco="let t; read: 'takeoff.footer'">
           <div *ngIf="collapseVisible" class="col-md-6 text-primary">
             <span (click)="collapsePanel()" class="sidebar-controls" style="float:left;">
-              Collapse <i class="fas fa-caret-up" title="Collapse panel"></i>
+              {{ t('collapse') }} <i class="fas fa-caret-up" title="Collapse panel"></i>
             </span>
           </div>
           <div *ngIf="!collapseVisible" class="col-md-6 text-primary">
             <span (click)="expandPanel()" class="sidebar-controls" style="float:left;">
-              Expand <i class="fas fa-caret-down" title="Expand panel"></i>
+              {{ t('expand') }} <i class="fas fa-caret-down" title="Expand panel"></i>
             </span>
           </div>
           <div class="col-md-6">
             <span class="float-right sidebar-controls">
               <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
-                Fullscreen <i class="fas fa-external-link-alt" title="Open in new window"></i>
+                {{ t('fullscreen') }} <i class="fas fa-external-link-alt" title="Open in new window"></i>
               </a></span>
           </div>
         </div>
@@ -97,25 +97,25 @@
 </div>
 
 
-<div class="footer" [ngClass]="{ 'left-panel-padding' : collapseVisible }">
+<div class="footer" [ngClass]="{ 'left-panel-padding' : collapseVisible }" *transloco="let t; read: 'takeoff.footer'">
   <div class="ticksheet-footer-controls">
     <div class="control-section">
       <div class="inner-container grey-border-right" style="height:100%;">
-        <div class="control-section-title">Scale</div>
+        <div class="control-section-title">{{ t('scale') }}</div>
         <strong>{{ activeScale?.name }}</strong>
         <div id="btnEditActiveScale" *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale"
           class="clickable-text scale-edit" (click)="editActiveScale = true">
-          Edit
+          {{ t('edit') }}
         </div>
         <div id="btnCancelActiveScaleEdit" *ngIf="activeDrawing?.scaleId && editActiveScale"
           class="clickable-text scale-edit" (click)="editActiveScale = false">
-          Cancel
+          {{ 'cancel' | transloco }}
         </div>
       </div>
     </div>
     <div class="control-section">
       <div class="inner-container grey-border-right">
-        <div class="control-section-title">Rotate</div>
+        <div class="control-section-title">{{ t('rotate') }}</div>
         <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChangedEvent($event)"
           [canRotate]="(auditTrail$ | async)?.length == 0 && (allTakeoffs$ | async)?.length == 0">
         </mep-drawing-rotation>
@@ -124,7 +124,7 @@
 
     <div class="control-section">
       <div class="inner-container grey-border-right">
-        <div class="control-section-title">Annotate</div>
+        <div class="control-section-title">{{ t('annotate') }}</div>
         <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
           (toolSelectedEvent)="onToolSelected($event)">
         </mep-toolbar>
@@ -133,7 +133,7 @@
   </div>
   <div class="pricing-button">
     <mep-ticksheet-totals [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
-    <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> Next: Summary
+    <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> {{ t('nextSummary') }}
     </button>
   </div>
 </div>

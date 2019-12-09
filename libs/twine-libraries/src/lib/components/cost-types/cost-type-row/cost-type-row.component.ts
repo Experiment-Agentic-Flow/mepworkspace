@@ -193,7 +193,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       const canDelete = !(this.costType.costType.pendingDelete || this.costType.costType.pendingDuplicate);
       const canDuplicate = !(
         this.costType.costType.pendingDelete ||
-        this.costType.costType.pendingDuplicate
+        this.costType.costType.pendingDuplicate || this.costType.isNewCostType
       );
 
       if (canDuplicate) {
