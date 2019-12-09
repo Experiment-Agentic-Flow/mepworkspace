@@ -5,7 +5,7 @@
 export class Value {
   value: any;
   disabled = false;
-  dictionary: Set<Properties> = new Set<Properties>();
+  dictionary = [];
   sortingValue?: any;
   type?: any;
 }
