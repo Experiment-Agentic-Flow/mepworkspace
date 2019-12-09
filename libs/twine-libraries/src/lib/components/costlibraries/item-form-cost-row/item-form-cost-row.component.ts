@@ -151,13 +151,12 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     if (isJcc)
                         this.setupJobCostCategory(logic);
                     else if (entry.fieldName === nameof<CostItem>("unit")) {
-                        if (ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType)) {
+                        if (ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType) || !this.hasProductivity) {
                             logic.setupUints(this.itemRow.collections.units);
                         }
-                        else if (this.hasProductivity) 
+                        else {
                             this.setupProdUnits(logic);
-                        else
-                            this.setupUnits(logic);
+                        }
                     } else if (isLaborOrEquipmentCode) {
                         // TODO: Remove when ready
                         logic.disabled = true;
@@ -245,13 +244,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             if (match)
                 puLogic.comboBoxSelectedId = match.id;
         }
-    }
-
-    // TODO when we have an seatrch provider for units
-    setupUnits(logic: DataEntryLogic) {
-        if (logic && logic.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete) {
-            //logic.autoCompleteProvider = this.unitSearchProvider;
-         }
     }
 
     setupJobCostCategory(jccLogic: DataEntryLogic) {
