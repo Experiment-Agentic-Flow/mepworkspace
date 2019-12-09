@@ -82,10 +82,10 @@ export class FiltersComponent implements OnInit {
       if (!data) {
         return;
       }
-      this.diametersSet = data.sort();
-      this.groupedDiameters = this.groupDiameters(
-        Array.from(this.diametersSet)
-      );
+      this.diametersSet = Query(data)
+        .sortBy(nameof<Value>('sortingValue'))
+        .toArray();
+      this.groupedDiameters = this.groupDiameters(this.diametersSet);
     });
   }
 
