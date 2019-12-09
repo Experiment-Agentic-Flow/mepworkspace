@@ -23,7 +23,7 @@ import { changeCategory } from '../+state/ps-shell.actions';
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) {}
+  constructor(private readonly translateService: TranslateService) { }
 
   loadCategories(): Observable<Array<string>> {
     const categories =
@@ -58,41 +58,36 @@ export class FiltersService {
     selectedManufacturers: string[]
   ) {
     diameters.forEach(diameter => {
-      const manID = [];
-      const catId = [];
-
-      diameter.dictionary.forEach(man => {
-        manID.push(man.manufacturer);
-        catId.push(man.category);
-      });
-      if (
-        !!selectedCategory &&
-        !!!selectedManufacturers &&
-        !catId.includes(selectedCategory)
-      ) {
-        diameter.disabled = true;
-      } else {
-        diameter.disabled = false;
-      }
-      if (
-        !!selectedManufacturers &&
-        !!!selectedCategory &&
-        selectedManufacturers.filter(it => manID.includes(it)).length === 0
-      ) {
-        diameter.disabled = true;
-      }
-
-      if (selectedManufacturers && selectedCategory) {
-        const properties = diameter.dictionary.find(
-          s => s.category === selectedCategory
-        );
-        if (properties) {
-          diameter.disabled = !selectedManufacturers.includes(
-            properties.manufacturer
-          );
-        } else {
-          diameter.disabled = true;
+      switch (true) {
+        case (!selectedCategory && !selectedManufacturers): {
+          diameter.disabled = false;
+          break;
         }
+        case (selectedCategory && !selectedManufacturers): {
+          diameter.disabled = diameter.dictionary.filter(d => d.category === selectedCategory).length === 0;
+          break;
+        }
+        case (!selectedCategory && selectedManufacturers.length > 0): {
+          diameter.disabled = diameter.dictionary.filter(d => selectedManufacturers.includes(d.manufacturer)).length === 0;
+          break;
+        }
+        case (selectedCategory && selectedManufacturers.length > 0): {
+          const ar = [];
+          selectedManufacturers.forEach((man) => {
+            ar.push({ category: selectedCategory, manufacturer: man });
+          });
+
+          // TODO: move this in shared
+          diameter.disabled = diameter.dictionary.filter((i) => {
+            return ar.some((j) => {
+              return !Object.keys(j).some((prop) => {
+                return i[prop] !== j[prop];
+              });
+            });
+          }).length === 0;
+          break;
+        }
+        default: diameter.disabled = false;
       }
     });
     return of(diameters);
@@ -116,8 +111,8 @@ export class FiltersService {
         return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
           ? 1
           : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : 0;
+            ? -1
+            : 0;
       });
     });
 
