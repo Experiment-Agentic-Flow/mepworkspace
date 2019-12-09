@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
   selector: 'contentselectorworkspacenew-infinite-scroll-list-loading-screen',
@@ -9,7 +9,7 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./infinite-scroll-list-loading-screen.component.scss']
 })
 export class InfiniteScrollListLoadingScreenComponent implements OnInit {
+  @Input() numberofApperence: number;
   constructor() {}
-
   ngOnInit() {}
 }
