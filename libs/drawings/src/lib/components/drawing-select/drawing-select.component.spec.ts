@@ -13,6 +13,7 @@ import { By } from '@angular/platform-browser';
 import { ManageDrawingsComponent } from '../manage-drawings/manage-drawings.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { take } from 'rxjs/operators';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -37,7 +38,8 @@ describe('DrawingSelectComponent', () => {
         FeatureToggleModule,
         FormsModule,
         DevextremeTestDoublesModule,
-        NgSelectModule
+        NgSelectModule,
+        TranslocoTestingModule
       ],
       declarations: [
         DrawingSelectComponent,

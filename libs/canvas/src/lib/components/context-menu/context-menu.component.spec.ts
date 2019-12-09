@@ -7,6 +7,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ContextMenuComponent', () => {
   let component: ContextMenuComponent;
@@ -22,7 +23,7 @@ describe('ContextMenuComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [ ContextMenuComponent ],
-      imports:[FormsModule, HttpClientTestingModule],
+      imports:[FormsModule, HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade},

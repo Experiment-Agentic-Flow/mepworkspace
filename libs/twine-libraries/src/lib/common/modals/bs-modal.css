@@ -20,6 +20,8 @@
   color: #6A6976;	
   font-size: 12px; 
   margin: 0px 18px;
+  white-space: nowrap;
+  text-align: right;
 }
 .modal-footer{
   padding: 0px !important;

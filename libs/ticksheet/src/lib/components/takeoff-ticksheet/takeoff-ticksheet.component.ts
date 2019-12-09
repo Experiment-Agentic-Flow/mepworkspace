@@ -876,7 +876,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       if (event.value) {
         value = event.value;
         ekp.data.isValid = true;
-      } else {
+      }
+      else if (event === 'No Size'){
+        value = event;
+        ekp.data.isValid = true;
+      }
+       else {
         ekp.data.isValid = false;
         // if no event.value they didn't select a valid size, reject
         return;
