@@ -93,8 +93,8 @@ export class DataEntryComponent implements OnInit, OnChanges {
     }
 
     get disabled(): boolean {
-        // TODO: Remove when ready
-        if (this.logic.dataEntryInfo.fieldName == nameof<Item>("formulaId")) {
+        // Forced disabled?
+        if (this.logic.disabled) {
             return true;
         }
         if (this.logic.isNewItem === true && ! this.isTextInput) {
