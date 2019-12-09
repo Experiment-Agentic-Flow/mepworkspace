@@ -1,3 +1,4 @@
+import { distinctUntilChanged, distinct, tap, distinctUntilKeyChanged } from 'rxjs/operators';
 import { switchMap } from 'rxjs/operators';
 import { Customer } from '../../../../meplicense/src/lib/models/customer-model';
 import { Injectable } from '@angular/core';
@@ -13,12 +14,26 @@ export class RegionGuardService implements CanActivate {
   currentCustomer$ = this.customerFacade.selectedCustomer$;
   constructor(private customerFacade: CustomerFacade, private router: Router) {    
   }
-
   canActivate(): Observable<boolean> {
     return this.customerFacade.selectedCustomer$.pipe(
-      take(1),
       filter(customer => customer != null && customer.accountId != null),
+      tap(customer => {
+        console.log(customer.accountId);
+      }),
+      //distinct(customer => customer.accountId),     
+      // distinctUntilKeyChanged("accountId"),
+      distinctUntilKeyChanged("accountId", (x:string, y:string) => {
+        console.log(x);
+        console.log(y);
+        return x == y;
+      }),
       switchMap((customer: Customer) => {
+        if(this.router.getCurrentNavigation()){
+          console.log(this.router.getCurrentNavigation());
+          console.log(this.router.getCurrentNavigation().finalUrl);
+          console.log(this.router.url);          
+        }
+        console.log("Load settings!");    
         this.customerFacade.loadCustomerSettings(customer.accountId);
         return this.customerFacade.region$.pipe(
           filter(region => region !== undefined),
