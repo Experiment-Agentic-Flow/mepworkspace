@@ -176,8 +176,8 @@
     "descriptionRequiredValidation": "Description is required",
     "itemTypeRequiredValidation": "Item type is required",
     "quantityTypeRequiredValidation": "Quantity type is required",
-    "laborRangeValidation": "Labour must be a number between 0.00 and 1,000,000,000.00",
-    "priceRangeValidation": "Price must be a number between 0.00 and 1,000,000,000.00",
+    "laborRangeValidation": "Labour must be a number greater than or equal to 0.000",
+    "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
     "symbolPlaceholder": "Enter a symbol",
     "descriptionPlaceholder": "Enter a description",
     "itemTypePlaceholder": "Enter an item type"
