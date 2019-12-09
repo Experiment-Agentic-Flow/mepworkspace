@@ -29442,7 +29442,7 @@ var MEPCanvas = (function(self) {
     strokeWidth: 3,
     vertexStroke: "#084a91",
     baseVertexStroke: "#084a91",
-    radius: 1.5,
+    radius: 2,
     smallRadius: 3,
     tinyRadius: 2,
     opacity: 1,
@@ -36395,7 +36395,7 @@ var MEPCanvas = (function(self) {
       groupType: "pointGroup",
       ordinal: 0,
       counted: true,
-      radius: 1.5
+      radius: 2
     };
 
     self.canvas.on("mouse:up", function(event) {
@@ -36564,7 +36564,7 @@ var MEPCanvas = (function(self) {
       options.baseVertexStroke = undefined;
       options.stroke = undefined;
       options.vertexStroke = undefined;
-      options.radius = 1.5;
+      options.radius = 2;
       additionStarts = 0;
       additionStarted = false;
       self.utils.resetActiveTool();
