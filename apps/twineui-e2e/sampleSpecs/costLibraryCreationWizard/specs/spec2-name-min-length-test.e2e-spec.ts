@@ -1,9 +1,11 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../costLibraryCreationWizard/utils/login-helper.util";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
+import { LibrariesPage } from "../../libraries/pages/libraries.page";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
+const librariesPage = new LibrariesPage();
 const jsonCommon = require('../../common/testData/data.json');
 
 describe("Cost library name min length validations", () => {
@@ -11,6 +13,8 @@ describe("Cost library name min length validations", () => {
   beforeAll(async () => {
 
     await loginIfUserIsNotAlreadyLoggedIn();
+
+    await librariesPage.clickAddCostLibraryButton();
 
   });
 

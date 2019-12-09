@@ -1,16 +1,16 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../wbsTable/utils/login-helper.util"
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { browser, protractor } from "protractor";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { WBSItemsPage } from "../pages/wbs-items.page";
 import { WBSGlobals } from "../../globals/wbs-global";
-import { async } from "q";
 import { browserWaitUntilElementIsClickable } from "common_e2e_files/utils/browser-wait-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonWBSItemsData = require('../testData/data.json');
 
-const params = browser.params;
+const leftNavigationPage = new LeftNavigationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const wbsItemsPage = new WBSItemsPage();
@@ -19,11 +19,17 @@ describe("Either code or description is required", () => {
 
   beforeAll(async () => {
 
-    // await loginIfUserIsNotAlreadyLoggedIn();
+    await loginIfUserIsNotAlreadyLoggedIn();
+
+    await systemLevelTablePage.selectWBSFromNewTable();
+
+    await createNewWBSUtil.createNewWBS(7);
 
   });
 
   afterAll(async () => {
+
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
 
   });
 

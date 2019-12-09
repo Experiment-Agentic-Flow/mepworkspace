@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../costLibraryCreationWizard/utils/login-helper.util"
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { LibrariesPage } from "../../libraries/pages/libraries.page";
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 
@@ -17,6 +17,8 @@ describe("Verify the UX of cost library creation wizard", () => {
   });
 
   afterAll(async () => {
+
+    await costLibraryCreationPage.clickOnEscButton();
 
   });
 
