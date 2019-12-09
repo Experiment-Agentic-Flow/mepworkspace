@@ -106,11 +106,11 @@ export class DataAccessMsdsService {
     // tslint:disable-next-line: semicolon
   };
 
-  mapDiameters(queryResult: any): Set<Value> {
+  mapDiameters(queryResult: any): Array<Value> {
     const list: Array<Value> = new Array<Value>();
     const diameterSet: Set<Value> = new Set<Value>();
     if (!queryResult || queryResult.length < 1) {
-      return diameterSet;
+      return [];
     }
 
     queryResult.forEach(entry => {
@@ -121,58 +121,32 @@ export class DataAccessMsdsService {
           sortingValue: d1SortingValue,
           value: d1Value,
           disabled: false,
-          dictionary: new Set<Properties>([
-            {
-              category: entry[this.category],
-              manufacturer: entry[this.manufacturerItemData]
-            }
-          ])
+          dictionary: [{
+            category: entry[this.category],
+            manufacturer: entry[this.manufacturerItemData]
+          }]
         };
         list.push(element);
       }
     });
-    console.log('mapDiameters1');
-    console.log(list);
 
     list.forEach(diam => {
       diameterSet.addValue(diam);
     });
 
-    console.log('mapDiameters2');
-    console.log(diameterSet);
-
     diameterSet.forEach(diameter => {
       list.forEach(d => {
         if (d.value && diameter.value && d.value === diameter.value) {
-          diameter.dictionary.add({
+          diameter.dictionary.push({
             category: d.dictionary.values().next().value.category,
             manufacturer: d.dictionary.values().next().value.manufacturer
           });
-          console.log('Keys');
-          console.log(diameter.dictionary.keys());
-          // d.categories.forEach(category => {
-          //   diameter.categories.add(category);
-          // });
-          // d.manufacturers.forEach(manufacturer => {
-          //   diameter.manufacturers.add(manufacturer);
-          // });
-
-          console.log('countries');
-          console.log(diameterSet);
-          let countries = Object.keys(diameter.dictionary).reduce((acc, k) => {
-            let country = diameter.dictionary[k];
-            acc[country] = acc[country] || [];
-            acc[country].push(k);
-            return acc;
-          }, {});
+          diameter.dictionary = diameter.dictionary.filter((value, index, array) =>
+            !array.filter((v, i) => JSON.stringify(value) === JSON.stringify(v) && i < index).length);
         }
       });
     });
-
-    console.log('mapDiameters3');
-    console.log(diameterSet);
-
-    return diameterSet;
+    return Array.from(diameterSet);
   }
 
   /**
@@ -415,7 +389,7 @@ export class DataAccessMsdsService {
   getDiameters(
     categories: string[],
     manufacturers: string[]
-  ): Observable<Set<Value>> {
+  ): Observable<Array<Value>> {
     let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}
     &Fields=attributeSets.catalogArticle.data.Diameter1,attributeSets.catalogArticle.data.Diameter1Description,item.data.category,item.data.manufacturer,item.data.productLine&Filters=`;
 
@@ -462,9 +436,9 @@ export class DataAccessMsdsService {
     if (searchedWord && searchedWord.length > 0) {
       const url = `${
         this.baseUrl
-      }ComponentCollections/suggestions?phrase=${encodeURIComponent(
-        searchedWord
-      )}`;
+        }ComponentCollections/suggestions?phrase=${encodeURIComponent(
+          searchedWord
+        )}`;
       return this.httpClient.get(url);
     }
     return EMPTY;
