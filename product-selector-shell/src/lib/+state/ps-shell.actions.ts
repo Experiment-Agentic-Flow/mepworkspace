@@ -53,12 +53,12 @@ export const setDisablePropertyOnManufacturersSuccess = createAction(
  */
 export const loadDiametersSuccess = createAction(
   '[Filters] Load diameters Success',
-  props<{ diameters: Set<Value> }>()
+  props<{ diameters: Array<Value> }>()
 );
 
 export const setDisablePropertyOnDiametersSuccess = createAction(
   '[Filters] Set disable property on diameters success',
-  props<{ diameters: Set<Value> }>()
+  props<{ diameters: Array<Value> }>()
 );
 
 /**

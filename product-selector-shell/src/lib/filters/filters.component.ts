@@ -31,7 +31,7 @@ export class FiltersComponent implements OnInit {
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
   groupedDiameters: DataSource;
-  diametersSet: Set<Value>;
+  diametersSet: Array<Value>;
 
   currentEvent: DOMTokenList;
   dropdownContent: DOMTokenList;
