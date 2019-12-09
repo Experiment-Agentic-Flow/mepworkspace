@@ -108,26 +108,23 @@
   padding: 12px;
   padding-bottom: 0px;
   display: inline-block;
+  border: 0;
+  outline: 0;
 }
-
-.sign-out-button {
-  width: 160px;
-  height: 40px;
-  background-color: #00437B;
-  color: white;
-  border: none;
-  font-family: "Open Sans", Arial, sans-serif;
-  font-size: 16px;
-  font-weight: 100;
-  margin: 8px;
-  position: absolute;
-  bottom: 0;
-  left: 62px;
+.user-icon-button:hover, .user-icon-button:focus {
+  border-radius: 50%;
+}
+.user-icon-button:hover {
+  background-color: rgb(23, 125, 134, 0.15);
+}
+.user-icon-button:focus {
+  background-color: rgb(226, 226, 231, 0.5);
 }
 
 .user-dropdown {
   width: 300px;
-  height: 150px;
+  height: 190px; /*=78+3*24+40*/
+  padding: 24px;
   background-color: white;
   box-shadow: 2px 2px 8px rgba(0,0,0,.2);
 }

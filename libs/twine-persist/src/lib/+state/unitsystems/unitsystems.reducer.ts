@@ -36,6 +36,11 @@ export function unitSystemReducer(state: UnitsystemsState = initialStateUnitSyst
       };
       break;
     }
+
+    case UnitsystemsActionTypes.ClearUnitSystems: {
+      state = initialStateUnitSystems;
+      break;
+    }
   }
   return state;
 }
