@@ -18,7 +18,7 @@
             class="dropdown-item dropdown-Row useEllipses" style="height: 100% !important; color: #363545;"
             [title]="suggestion.toString()" [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize"
             (click)="selectSuggestion(suggestion)" (keyup)="onTabSelectItem($event, suggestion)">
-                <span [style.font-weight]="suggestion.fontWeight">{{suggestion.toString()}}</span>
+            {{suggestion.toString()}}
         </li>
     </ul>
 </div>

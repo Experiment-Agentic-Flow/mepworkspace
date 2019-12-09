@@ -30,12 +30,11 @@
     [keysdown]="'Enter'" (keysdown)="input.blur()" />
   <ul id="{{id}}-input-suggestions" 
     class="dropdown-menu dropdown-menu-right float w-100" 
-    tabindex="0"
     attr.aria-labelledby="{{id}}-input">
     <li #option id="{{id}}-input-suggestions-option-{{i}}"
       class="dropdown-item useEllipses"
-      tabindex="0"
       *ngFor="let item of dropdownSource.items; index as i;"
+      [tabindex]="item.id? 0 : -1"
       click-on-enter-or-space
       (mousedown)="leaving = true"
       (click)="dropdownSource.selectedItem = item;" 
