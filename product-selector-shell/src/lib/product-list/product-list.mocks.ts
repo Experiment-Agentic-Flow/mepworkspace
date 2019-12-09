@@ -71,7 +71,7 @@ export class ProductListMocks {
 
   static get filterStoreMockWithNullSelectedCategory() {
     return {
-      selectedCategory: null,
+      selectedCategory: undefined,
       categories: ['VALVE, BALANCINGVALVE'],
       selectedManufacturers: [],
       selectedDiameter: 12,
