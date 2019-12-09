@@ -44,14 +44,14 @@
         [cssClass]="'editable-cell'" [width]="100"
         [editorOptions]="{format: '#0.000', step:0 }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
-        <dxi-validation-rule type="range" min="0.000" max="1000000000.000" ignoreEmptyValue="false"
+        <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false"
           message="{{ t('laborRangeValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="defaultCell"
         [cssClass]="'editable-cell'" [width]="100" [editorOptions]="{format: '#0.00', step:0 }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-        <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
+        <dxi-validation-rule type="range" min="0.00" max="99999.00" ignoreEmptyValue="false"
           message="{{ t('priceRangeValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
