@@ -11,7 +11,7 @@
     </contentselectorworkspacenew-infinite-scroll-list-loading-screen>
   </div>
   <dx-data-grid
-    [hidden]="showLoadingScreen"
+    *ngIf="!showLoadingScreen"
     id="gridContainer"
     [dataSource]="customStore"
     [columnAutoWidth]="true"

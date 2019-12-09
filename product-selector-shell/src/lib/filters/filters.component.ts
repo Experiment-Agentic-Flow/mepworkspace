@@ -67,24 +67,6 @@ export class FiltersComponent implements OnInit {
     this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
 
     this.filtersStore
-      .pipe(select(fromPSState.getCategoriesLoadingScreen))
-      .subscribe(showState => {
-        this.showCategoriesLoadingScreen = showState;
-      });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getManufacturersLoadingScreen))
-      .subscribe(showState => {
-        this.showManufacturersLoadingScreen = showState;
-      });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getDiametersLoadingScreen))
-      .subscribe(showState => {
-        this.showDiametersLoadingScreen = showState;
-      });
-
-    this.filtersStore
       .pipe(select(fromPSState.getCategories))
       .subscribe(data => {
         this.categories = this.filterService.translateCategories(data);
@@ -124,6 +106,24 @@ export class FiltersComponent implements OnInit {
         Array.from(this.diametersSet.sort())
       );
     });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getCategoriesLoadingScreen))
+      .subscribe(showState => {
+        this.showCategoriesLoadingScreen = showState;
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getManufacturersLoadingScreen))
+      .subscribe(showState => {
+        this.showManufacturersLoadingScreen = showState;
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getDiametersLoadingScreen))
+      .subscribe(showState => {
+        this.showDiametersLoadingScreen = showState;
+      });
   }
 
   /**

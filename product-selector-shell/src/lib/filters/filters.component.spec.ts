@@ -26,6 +26,7 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { keyCodes } from '@contentselectorworkspacenew/ps/util';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -55,7 +56,10 @@ describe('FiltersComponent', () => {
 
       selectedCategory: null,
       selectedManufacturers: null,
-      selectedDiameter: null
+      selectedDiameter: null,
+      showCategoriesLoadingScreen: false,
+      showManufacturersLoadingScreen: false,
+      showDiametersLoadingScreen: false
     },
     Error: {
       error: null
@@ -71,7 +75,8 @@ describe('FiltersComponent', () => {
         DxTextBoxModule,
         DxTagBoxModule,
         DxAutocompleteModule,
-        SharedUtilsPipesMarkTextModule
+        SharedUtilsPipesMarkTextModule,
+        SharedLoadingScreenModule
       ],
       declarations: [FiltersComponent],
       providers: [provideMockStore({ initialState })]
@@ -79,8 +84,9 @@ describe('FiltersComponent', () => {
 
     fixture = TestBed.createComponent(FiltersComponent);
     // Create the input element. Use a copy of it.
+    // TODO: will be refactored in red_margins fix
     inputElement = Object.assign(
-      fixture.debugElement.query(By.css('.input')).nativeElement
+      fixture.debugElement.query(By.css('.filters-container')).nativeElement
     );
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -115,7 +121,10 @@ describe('FiltersComponent', () => {
         spyOn((component as any).filtersStore, 'pipe').and.returnValues(
           of(categories),
           of(manufacturers),
-          of(diameters)
+          of(diameters),
+          of(false),
+          of(false),
+          of(false)
         );
         spyOn(
           (component as any).filterService,
@@ -140,7 +149,10 @@ describe('FiltersComponent', () => {
     spyOn((component as any).filtersStore, 'pipe').and.returnValues(
       of(FiltersComponentDataMocks.categoriesFromStore),
       of(FiltersComponentDataMocks.manufacturers),
-      of(FiltersComponentDataMocks.diameters)
+      of(FiltersComponentDataMocks.diameters),
+      of(false),
+      of(false),
+      of(false)
     );
 
     spyOn(
