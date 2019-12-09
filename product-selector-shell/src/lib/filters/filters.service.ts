@@ -17,12 +17,13 @@ import {
   valvesCategories
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { changeCategory } from '../+state/ps-shell.actions';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) {}
+  constructor(private readonly translateService: TranslateService) { }
 
   loadCategories(): Observable<Array<string>> {
     const categories =
@@ -52,30 +53,40 @@ export class FiltersService {
   }
 
   setDisableDiameters(
-    diameters: Set<Value>,
+    diameters: Array<Value>,
     selectedCategory: string,
     selectedManufacturers: string[]
   ) {
     diameters.forEach(diameter => {
-      if (!!selectedManufacturers && !!selectedCategory) {
-        //   diameter.disabled = !selectedManufacturers.every(selManufacturer =>
-        //     diameter.dictionary[diameter.value].has(
-        //     )
-        //   );
-        // }
-        // if (!!selectedCategory && !diameter.disabled) {
-        //   diameter.disabled = !diameter.dictionary[diameter.value].some(
-        //     property => property.category === selectedCategory
-        //   );
+      let manID = [];
+      let catId = [];
+
+      diameter.dictionary.forEach((man) => {
+        manID.push(man.manufacturer);
+        catId.push(man.category);
+      });
+      if (!!selectedCategory && !(!!selectedManufacturers) && !catId.includes(selectedCategory)) {
+        diameter.disabled = true;
+      } else {
+        diameter.disabled = false;
       }
-      // if (!!selectedManufacturers) {
-      //   diameter.disabled = !selectedManufacturers.every(selManufacturer =>
-      //     diameter.manufacturers.has(selManufacturer)
-      //   );
+      if (!!selectedManufacturers && !(!!selectedCategory) && selectedManufacturers.filter(it => manID.includes(it)).length === 0) {
+        diameter.disabled = true;
+      } else {
+        diameter.disabled = false;
+      }
+
+      if (selectedManufacturers && selectedCategory) {
+        diameter.disabled = selectedManufacturers.includes(diameter.dictionary.find(s => s.category === selectedCategory).manufacturer);
+      }
+
+
+      // if (!!selectedCategory && !!selectedManufacturers && !catId.includes(selectedCategory) && selectedManufacturers.filter(it => manID.includes(it)).length === 0) {
+      //   diameter.disabled = true;
+      // } else {
+      //   diameter.disabled = false;
       // }
-      // if (!!selectedCategory && !diameter.disabled) {
-      //   diameter.disabled = !diameter.categories.has(selectedCategory);
-      // }
+
     });
     return of(diameters);
   }
@@ -98,8 +109,8 @@ export class FiltersService {
         return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
           ? 1
           : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : 0;
+            ? -1
+            : 0;
       });
     });
 

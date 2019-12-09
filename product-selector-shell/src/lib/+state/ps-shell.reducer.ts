@@ -84,7 +84,7 @@ export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
 export interface FiltersState {
   categories: string[];
   manufacturers: Manufacturer[];
-  diameters: Set<Value>;
+  diameters: Array<Value>;
   suggestions: string[];
 
   selectedCategory: string;
@@ -101,7 +101,7 @@ export interface FiltersState {
 export const initialFiltersState: FiltersState = {
   categories: [],
   manufacturers: [],
-  diameters: new Set<Value>(),
+  diameters: new Array<Value>(),
   suggestions: [],
 
   selectedCategory: null,
@@ -142,14 +142,14 @@ const filtersReducer = createReducer(
     PSActions.loadDiametersSuccess,
     (state, { diameters }): FiltersState => ({
       ...state,
-      diameters: diameters ? diameters : new Set<Value>()
+      diameters: diameters ? diameters : new Array<Value>()
     })
   ),
   on(
     PSActions.setDisablePropertyOnDiametersSuccess,
     (state, { diameters }): FiltersState => ({
       ...state,
-      diameters: diameters ? diameters : new Set<Value>()
+      diameters: diameters ? diameters : new Array<Value>()
     })
   ),
   on(
