@@ -1,38 +1,35 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
 import { ItemRow } from "../ItemRowContainer/item-row";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { throwError, Observable, Subscription } from "rxjs";
-import { catchError } from "rxjs/operators";
+import { Observable, Subscription } from "rxjs";
 import { DataType } from 'wijmo/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "../common/components/autoComplete/SearchProviders"
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
-import { PropertyBindingType } from "@angular/compiler";
 import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
-import { map } from "rxjs-compat/operator/map";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
+import { nameof } from "../../../utils/nameof";
 
 @Component({
-    selector: "item-form-cost-row", // [] is required in selector for the component to be used as table row
+    selector: "item-form-cost-row",
     templateUrl: "./item-form-cost-row.component.html",
     styleUrls: [
         "./item-form-cost-row.component.css"
     ]
 })
-export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
+export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     @Input() item: Item; 
     @Input() costItem: CostItem;
     @Input() itemRow: ItemRow;
     @Input() jobCostCategoryWbsItems: WbsItem[];
-    @Input() updated$: Observable<ItemUpdate<CostItem>>;    
-    //@Input() unitSearchProvider: SearchProvider; // for material types
+    @Input() updated$: Observable<ItemUpdate<CostItem>>;
     @Output() fieldChanged = new EventEmitter<object>();
  
     public costType: CostType;
@@ -45,9 +42,6 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     public hasProductivity: boolean;
     public prodUnits:  {id: string, name: string}[]; 
     private _updatedSubscription: Subscription;
-    private _item: Item;
-    private _costItem: CostItem;
-    private nameof = <T>(name: keyof T) => name;
 
     constructor(private itemService: CostLibraryItemService) {
         this.prodUnits = ProductivityUnits.list;
@@ -60,14 +54,11 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     ngOnChanges(changes: SimpleChanges) {
         const keys = Object.keys(changes);
         //console.log("ItemFormCostRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-        if (keys.any(key => key == this.nameof<ItemFormCostRowComponent>("item") || key == this.nameof<ItemFormCostRowComponent>("costItem")))
+        if (keys.any(key => key == nameof<ItemFormCostRowComponent>("item") || key == nameof<ItemFormCostRowComponent>("costItem")))
             this.initFromInputs();
         
-        if (this.costItem && keys.any(key => key === this.nameof<ItemFormCostRowComponent>("updated$"))) 
+        if (this.costItem && keys.any(key => key === nameof<ItemFormCostRowComponent>("updated$"))) 
             this.initFromUpdated();
-    }
-
-    ngOnInit() {
     }
 
     ngOnDestroy() {
@@ -135,7 +126,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
             // create the DataEntryLogic from each of the entries that describe a control
             entries.forEach(entry => {
                 const elementId = this.generateElementId(entry.fieldName);
-                const isJcc = this.nameof<CostItem>("jobCostCategory") === entry.fieldName;
+                const isJcc = nameof<CostItem>("jobCostCategory") === entry.fieldName;
                 const addThisColumn = isJcc ? this.includeJcc : true; // we won't show JCC  combos if the user has no jcc defined
                 
                 if (addThisColumn) {
@@ -143,7 +134,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
 
                     const isLaborOrEquipmentCode = 
                         (ItemFormCostRowColumns.isLaborCostType(this.costItem.costType) || ItemFormCostRowColumns.isEquipmentCostType(this.costItem.costType)) 
-                        && entry.fieldName === this.nameof<CostItem>("code");
+                        && entry.fieldName === nameof<CostItem>("code");
                     if (isLaborOrEquipmentCode) {
                         // TODO: Remove when ready
                         value = "Coming Soon...";
@@ -159,7 +150,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
 
                     if (isJcc)
                         this.setupJobCostCategory(logic);
-                    else if (entry.fieldName === this.nameof<CostItem>("unit")) {
+                    else if (entry.fieldName === nameof<CostItem>("unit")) {
                         if (ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType)) {
                             logic.setupUints(this.itemRow.collections.units);
                         }
@@ -183,7 +174,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
      private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
 
         // is unit is a produnit, then newValue is id of combobox entries
-        if (fieldName === this.nameof<CostItem>("unit") && this.hasProductivity) {
+        if (fieldName === nameof<CostItem>("unit") && this.hasProductivity) {
             const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
             if (match)
                 newValue = match.name;
