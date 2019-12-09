@@ -27,7 +27,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   activeEstimate = null;
   activeCommand = null;
   alive = true;
-  currencyCode$: Observable<string>;
+  currencySymbol$: Observable<string>;
   currency: string;
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
@@ -62,7 +62,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
      }
 
   ngOnInit() {
-    this.currencyCode$ = this.currency$.pipe(
+    this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map( data => {
         return getCurrencySymbol(data.toString(),"narrow");
