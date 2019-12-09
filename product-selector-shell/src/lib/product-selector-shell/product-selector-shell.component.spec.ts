@@ -35,9 +35,9 @@ const initialState = {
     manufacturers: [],
     diameters: [],
 
-    selectedCategory: null,
-    selectedManufacturers: null,
-    selectedDiameter: null
+    selectedCategory: undefined,
+    selectedManufacturers: [],
+    selectedDiameter: undefined
   },
   Products: {
     products: [],
