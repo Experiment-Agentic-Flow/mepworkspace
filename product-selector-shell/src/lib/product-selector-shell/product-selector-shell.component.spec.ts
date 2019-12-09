@@ -15,7 +15,8 @@ import {
   DxDataGridModule,
   DxTagBoxModule,
   DxTabPanelModule,
-  DxAutocompleteModule
+  DxAutocompleteModule,
+  DxScrollViewModule
 } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
@@ -34,9 +35,9 @@ const initialState = {
     manufacturers: [],
     diameters: [],
 
-    selectedCategory: null,
-    selectedManufacturers: null,
-    selectedDiameter: null
+    selectedCategory: undefined,
+    selectedManufacturers: [],
+    selectedDiameter: undefined
   },
   Products: {
     products: [],
@@ -69,6 +70,7 @@ describe('ProductSelectorShellComponent', () => {
         DxSelectBoxModule,
         DxDataGridModule,
         DxTabPanelModule,
+        DxScrollViewModule,
         DxAutocompleteModule,
         SharedButtonsModule,
         SharedUtilsPipesMarkTextModule

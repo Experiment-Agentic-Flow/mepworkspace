@@ -2,26 +2,12 @@
   <div class="filter-label">
     {{ (isPumpSelector ? 'availablePumps' : 'availableValves') | translate }}
   </div>
-  <dx-data-grid
-    id="gridContainer"
-    [dataSource]="customStore"
-    [columnAutoWidth]="true"
-    [showBorders]="false"
-    rowTemplate="rowTemplateName"
-    [showRowLines]="true"
-    [showColumnHeaders]="false"
-    (onRowClick)="selectItem($event)"
-    [remoteOperations]="true"
-    [noDataText]="
+  <dx-data-grid id="gridContainer" [dataSource]="customStore" [columnAutoWidth]="true" [showBorders]="false"
+    rowTemplate="rowTemplateName" [showRowLines]="true" [showColumnHeaders]="false" (onRowClick)="selectItem($event)"
+    [remoteOperations]="true" [noDataText]="
       (isPumpSelector ? 'noPumpsFound' : 'noValvesFound') | translate
-    "
-  >
-    <dxi-column
-      dataField="data.image"
-      [allowFiltering]="false"
-      [allowSorting]="false"
-      cellTemplate="cellTemplate"
-    >
+    ">
+    <dxi-column dataField="data.image" [allowFiltering]="false" [allowSorting]="false" cellTemplate="cellTemplate">
     </dxi-column>
     <dxi-column dataField="Property"></dxi-column>
     <dxi-column dataField="Value"></dxi-column>
@@ -34,22 +20,18 @@
       </tr>
       <tr>
         <td>{{ 'type' | translate }}</td>
-        <td
-          [ngClass]="{
+        <td class="productListDetail" [ngClass]="{
             grayColor: (product.data.type | productproperty) === 'unknown'
-          }"
-        >
+          }">
           {{ product.data.type | productproperty }}
         </td>
       </tr>
       <tr>
         <td>{{ 'manufacturer' | translate }}</td>
-        <td
-          [ngClass]="{
+        <td class="productListDetail" [ngClass]="{
             grayColor:
               (product.data.manufacturerName | productproperty) === 'unknown'
-          }"
-        >
+          }">
           {{ product.data.manufacturerName | productproperty }}
         </td>
       </tr>
@@ -57,34 +39,26 @@
         <td>
           {{ 'specification' | translate }}
         </td>
-        <td
-          [ngClass]="{
+        <td class="productListDetail" [ngClass]="{
             grayColor:
               (product.data.specification | productproperty) === 'unknown'
-          }"
-        >
+          }">
           {{ product.data.specification | productproperty }}
         </td>
       </tr>
       <tr>
         <td>{{ 'articleNumber' | translate }}</td>
-        <td
-          [ngClass]="{
+        <td class="productListDetail" [ngClass]="{
             grayColor:
               (product.data.articleNumber | productproperty) === 'unknown'
-          }"
-        >
+          }">
           {{ product.data.articleNumber | productproperty }}
         </td>
       </tr>
     </tbody>
 
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
-    <dxo-scrolling
-      showScrollbar="always"
-      mode="infinite"
-      preloadEnabled="false"
-    ></dxo-scrolling>
+    <dxo-scrolling showScrollbar="always" mode="infinite" preloadEnabled="false"></dxo-scrolling>
     <dxo-sorting mode="none"></dxo-sorting>
     <dxo-paging [pageSize]="11"></dxo-paging>
   </dx-data-grid>
