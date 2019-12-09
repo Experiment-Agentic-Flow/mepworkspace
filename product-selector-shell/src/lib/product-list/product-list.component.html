@@ -2,7 +2,7 @@
   <div class="filter-label">
     {{ (isPumpSelector ? 'availablePumps' : 'availableValves') | translate }}
   </div>
-  <div>
+  <div class="list-content" *ngIf="showLoadingScreen">
     <contentselectorworkspacenew-infinite-scroll-list-loading-screen
       loadingPhrase="Loading"
       class="filter-loading-screen"
@@ -10,6 +10,7 @@
     </contentselectorworkspacenew-infinite-scroll-list-loading-screen>
   </div>
   <dx-data-grid
+    [hidden]="showLoadingScreen"
     id="gridContainer"
     [dataSource]="customStore"
     [columnAutoWidth]="true"

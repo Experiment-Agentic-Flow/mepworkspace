@@ -1,11 +1,16 @@
 @import '../../../../../shared/styles/colors.scss';
 .list-container {
-  height: auto;
   align-items: stretch;
   display: flex;
   flex-direction: column;
   position: relative;
+  width: 100%;
 
+  .list-content {
+    height: 100%;
+    width: 100%;
+    background-color: $col_white;
+  }
   .filter-label {
     height: 16px;
     color: $col_trimble_gray;
