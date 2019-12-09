@@ -13,6 +13,7 @@ import {
 import * as PSActions from './ps-shell.actions';
 import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Product } from '@contentselectorworkspacenew/ps/util';
+import { getSourceMetadata } from '@ngrx/effects/src/effects_metadata';
 
 // -------------------------------TRIMBLE ID--------------------------------------------
 
@@ -221,7 +222,6 @@ export const getCategories = createSelector(
   getFiltersState,
   (state: FiltersState) => state.categories
 );
-
 /**
  * manufacturers selector
  */
@@ -231,17 +231,61 @@ export const getManufacturers = createSelector(
 );
 
 /**
+ * selected category selector
+ */
+export const getSelectedCategory = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.selectedCategory
+);
+
+/**
+ * selected diameter selector
+ */
+export const getSelectedDiameter = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.selectedDiameter
+);
+
+/**
+ * selected manufacturer selector
+ */
+export const getSelectedManufacturers = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.selectedManufacturers
+);
+
+/**
+ * search word selector
+ */
+export const getSearchWord = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.searchedWord
+);
+
+/**
  * manufacturers selector
  */
 export const getFilters = createSelector(
-  getFiltersState,
-  (state: FiltersState) => ({
-    selectedCategory: state.selectedCategory,
-    selectedDiameter: state.selectedDiameter,
-    selectedManufacturers: state.selectedManufacturers,
-    searchedWord: state.searchedWord,
-    categories: state.categories
-  })
+  getCategories,
+  getSelectedCategory,
+  getSelectedDiameter,
+  getSelectedManufacturers,
+  getSearchWord,
+  (
+    categories: string[],
+    selectedCategory: string,
+    selectedDiameter: number,
+    selectedManufacturers: string[],
+    searchedWord: string
+  ) => {
+    return {
+      selectedCategory,
+      selectedDiameter,
+      selectedManufacturers,
+      searchedWord,
+      categories
+    };
+  }
 );
 
 /**
