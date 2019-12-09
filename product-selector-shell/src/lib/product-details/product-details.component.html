@@ -62,11 +62,13 @@
             <div class="col-12 no-padding">
               <div class="grouped-properties">
                 <div class="property-row-container">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'category' | translate }}
                   </div>
                   <div
-                    class="col-6 no-padding  text-overflow property-line-height align-to-bottom"
+                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                     [ngClass]="{
                       grayColor:
@@ -77,7 +79,9 @@
                   </div>
                 </div>
                 <div class="property-row-container">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'manufacturer' | translate }}
                   </div>
                   <div
@@ -93,7 +97,9 @@
                   </div>
                 </div>
                 <div class="property-row-container">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'specification' | translate }}
                   </div>
                   <div
@@ -108,7 +114,9 @@
                   </div>
                 </div>
                 <div class="property-row-container">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'type' | translate }}
                   </div>
                   <div
@@ -124,7 +132,9 @@
               </div>
               <div class="grouped-properties">
                 <div class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{
                       (isPumpSelector ? 'incomingDiameter' : 'diameter')
                         | translate
@@ -146,7 +156,9 @@
                   </div>
                 </div>
                 <div *ngIf="isPumpSelector" class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'outgoingDiameter' | translate }}
                   </div>
                   <div
@@ -161,7 +173,9 @@
                   </div>
                 </div>
                 <div class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'port to port' | translate }}
                   </div>
                   <div
@@ -181,7 +195,9 @@
                   </div>
                 </div>
                 <div class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'connectionType' | translate }}
                   </div>
                   <div
@@ -196,7 +212,9 @@
                   </div>
                 </div>
                 <div *ngIf="!isPumpSelector" class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'control type' | translate }}
                   </div>
                   <div
@@ -218,7 +236,9 @@
               </div>
               <div class="grouped-properties">
                 <div class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'articleNumber' | translate }}
                   </div>
                   <div
@@ -233,7 +253,9 @@
                   </div>
                 </div>
                 <div class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'gtin' | translate }}
                   </div>
                   <div
@@ -247,7 +269,9 @@
                   </div>
                 </div>
                 <div class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'etim' | translate }}
                   </div>
                   <div
@@ -263,7 +287,9 @@
               </div>
               <div class="grouped-properties">
                 <div class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'pressureStage' | translate }}
                   </div>
                   <div
@@ -283,7 +309,7 @@
                 <div *ngIf="isPumpSelector">
                   <div class="property-row-container ">
                     <div
-                      class="col-6 no-padding label-text property-line-height"
+                      class="col-6 property-label-padding label-text property-line-height"
                     >
                       {{ 'nominalVolumeFlowRate' | translate }}
                     </div>
@@ -300,7 +326,7 @@
                   </div>
                   <div class="property-row-container ">
                     <div
-                      class="col-6 no-padding label-text property-line-height"
+                      class="col-6 property-label-padding label-text property-line-height"
                     >
                       {{ 'dischargeHeadAtNominalFlowRate' | translate }}
                     </div>
@@ -315,11 +341,13 @@
                   </div>
                 </div>
                 <div class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'temperatureRange' | translate }}
                   </div>
                   <div
-                    class="col-6 no-padding property-line-height align-to-bottom"
+                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     [ngClass]="{
                       grayColor:
                         (entity.minimumMediumTemperature | productproperty) ===
@@ -342,11 +370,13 @@
                   </div>
                 </div>
                 <div class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'mdpAt' | translate | productproperty: ' 20&#8451;' }}
                   </div>
                   <div
-                    class="col-6 no-padding property-line-height align-to-bottom"
+                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     [ngClass]="{
                       grayColor:
                         (entity.maximumPressureDifference | productproperty) ===
@@ -361,11 +391,13 @@
                   </div>
                 </div>
                 <div *ngIf="isPumpSelector" class="property-row-container ">
-                  <div class="col-6 no-padding label-text property-line-height">
+                  <div
+                    class="col-6 property-label-padding label-text property-line-height"
+                  >
                     {{ 'motorPower' | translate }}
                   </div>
                   <div
-                    class="col-6 no-padding +text-overflow property-line-height align-to-bottom"
+                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                   >
                     {{
