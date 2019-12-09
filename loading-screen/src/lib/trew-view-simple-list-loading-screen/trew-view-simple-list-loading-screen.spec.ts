@@ -26,6 +26,10 @@ describe('LoadingScreenComponent', () => {
     TestBed.resetTestingModule();
   });
 
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
