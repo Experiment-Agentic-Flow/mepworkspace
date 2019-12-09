@@ -24,7 +24,7 @@ describe('Spec03 - Next select system button tests', ()=>{
 
     it('Test01 ensure that correct url is displayed when button is clicked - no files uploaded', async ()=> {
         await drawingsPage.clickSelectSystemButton();
-        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
+        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/systems');
         await secondaryNavigationPage.clickDrawingsLink();
     });
 
@@ -32,7 +32,7 @@ describe('Spec03 - Next select system button tests', ()=>{
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         
         await drawingsPage.clickSelectSystemButton();
-        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
+        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/systems');
         
         await secondaryNavigationPage.clickDrawingsLink();
     });

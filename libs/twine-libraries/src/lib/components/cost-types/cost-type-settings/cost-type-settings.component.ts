@@ -1,11 +1,11 @@
 import { Component, OnInit, Input, Output, EventEmitter, NgModule } from '@angular/core';
 import { Estimate } from '@hcworkspace/persist';
 //import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
-import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { TextInputLogic } from '../../common/textinput/TextInputLogic';
+import { LocalizationManager } from '../../../common/localization/LocalizationManager';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import 'rxjs/add/operator/map';
 import { Guid } from 'guid-typescript';
-import { FocusHelper } from '../../utils/focus-helper/focus-helper';
+import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
 import { Key } from 'wijmo/wijmo';
@@ -23,10 +23,10 @@ export const costTypeHeaderConsts = {
 
 @Component({
   selector: 'hcworkspace-costtypesettings',
-  templateUrl: './costtypesettings.component.html',
-  styleUrls: ['./costtypesettings.component.scss']
+  templateUrl: './cost-type-settings.component.html',
+  styleUrls: ['./cost-type-settings.component.scss']
 })
-export class CosttypesettingsComponent implements OnInit {
+export class CostTypeSettingsComponent implements OnInit {
   //dateModifiedSettings: Date;
   createdOn: Date;
   isSidePanel: boolean = false;
