@@ -104,9 +104,9 @@ export const initialFiltersState: FiltersState = {
   diameters: new Array<Value>(),
   suggestions: [],
 
-  selectedCategory: null,
-  selectedManufacturers: null,
-  selectedDiameter: null,
+  selectedCategory: undefined,
+  selectedManufacturers: [],
+  selectedDiameter: undefined,
   searchedWord: null,
 
   error: null

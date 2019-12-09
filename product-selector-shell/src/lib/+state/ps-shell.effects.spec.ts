@@ -86,6 +86,19 @@ describe('PSEfects', () => {
     );
   });
 
+  it('loadCategories - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.initializeFilters()
+    });
+    spyOn((psEffects as any).filtersService, 'loadCategories').and.throwError(
+      'Error'
+    );
+
+    psEffects.loadCategories$.subscribe(expectedResult => {
+      expect((expectedResult as any).newError.message).toEqual('Error');
+    });
+  });
+
   using
     .cases(
       [actions.changeCategory({ newCategory: 'newCategory' })],
@@ -118,6 +131,19 @@ describe('PSEfects', () => {
         })
       })
     );
+  });
+
+  it('loadSuggestions - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.changeTextSearch({ newSearchedWord: 'va' })
+    });
+    spyOn((psEffects as any).dataService, 'getSuggestionsList').and.throwError(
+      'Error'
+    );
+
+    psEffects.loadSuggestions$.subscribe(expectedResult => {
+      expect((expectedResult as any).newError.message).toEqual('Error');
+    });
   });
 
   using
@@ -155,6 +181,33 @@ describe('PSEfects', () => {
           })
         })
       );
+    });
+
+  using
+    .cases(
+      [
+        actions.loadCategoriesSuccess({
+          categories: ['VALVE', 'THREEWAYVALVE']
+        })
+      ],
+      [actions.changeCategory({ newCategory: 'VALVE' })],
+      [
+        actions.changeManufacturers({
+          newManufacturers: ['Belimo', 'Spirax', 'Danfoss']
+        })
+      ]
+    )
+    .it('loadDiameters - throw error', actionDispatched => {
+      actions$ = hot('-a', {
+        a: actionDispatched
+      });
+      spyOn((psEffects as any).dataService, 'getDiameters').and.throwError(
+        'Error'
+      );
+
+      psEffects.loadDiameters$.subscribe(expectedResult => {
+        expect((expectedResult as any).newError.message).toEqual('Error');
+      });
     });
 
   using
@@ -225,5 +278,33 @@ describe('PSEfects', () => {
           })
         })
       );
+    });
+
+  using
+    .cases(
+      [
+        actions.loadCategoriesSuccess({
+          categories: ['VALVE', 'THREEWAYVALVE']
+        })
+      ],
+      [actions.changeCategory({ newCategory: 'VALVE' })],
+      [
+        actions.changeDiameter({
+          newDiameter: 12
+        })
+      ]
+    )
+    .it('loadManufacturers - throw error', actionDispatched => {
+      actions$ = hot('-a', {
+        a: actionDispatched
+      });
+      spyOn(
+        (psEffects as any).dataService,
+        'getManufacturersAndProductLines'
+      ).and.throwError('Error');
+
+      psEffects.loadManufacturers$.subscribe(expectedResult => {
+        expect((expectedResult as any).newError.message).toEqual('Error');
+      });
     });
 });

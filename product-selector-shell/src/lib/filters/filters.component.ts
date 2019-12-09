@@ -98,8 +98,8 @@ export class FiltersComponent implements OnInit {
     }
     if (event.value !== event.previousValue) {
       this.currentCategory = event.value;
-      this.currentManufacturers = null;
-      this.currentDiameter = null;
+      this.currentManufacturers = [];
+      this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeCategory({
           newCategory: event.value
@@ -117,7 +117,7 @@ export class FiltersComponent implements OnInit {
     }
     if (event.value !== event.previousValue) {
       this.currentManufacturers = event.value;
-      this.currentDiameter = null;
+      this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeManufacturers({
           newManufacturers: event.value
@@ -145,7 +145,7 @@ export class FiltersComponent implements OnInit {
       ? event.value.sortingValue
         ? event.value.sortingValue
         : event.value.value
-      : null;
+      : undefined;
     this.filtersStore.dispatch(
       fromPSShellAction.changeDiameter({
         newDiameter
@@ -159,9 +159,9 @@ export class FiltersComponent implements OnInit {
   onSearch(event: any) {
     if (event.value !== event.previousValue) {
       this.searchInput = event.value;
-      this.currentCategory = null;
-      this.currentManufacturers = null;
-      this.currentDiameter = null;
+      this.currentCategory = undefined;
+      this.currentManufacturers = [];
+      this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeTextSearch({
           newSearchedWord: event.value
@@ -176,7 +176,7 @@ export class FiltersComponent implements OnInit {
   /**
    * Input value change for dropdowns (categories and manufacturers)
    */
-  inputValueChangeForDropwdowns(event: any, items: any[]) {
+  inputValueChangeForDropdowns(event: any, items: any[]) {
     this.currentEvent = event.element.classList;
     this.dropdownContent = document.querySelector(
       util.dropdownContent
