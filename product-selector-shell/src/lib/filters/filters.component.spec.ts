@@ -54,9 +54,9 @@ describe('FiltersComponent', () => {
       manufacturers: [],
       diameters: [],
 
-      selectedCategory: null,
-      selectedManufacturers: null,
-      selectedDiameter: null,
+      selectedCategory: undefined,
+      selectedManufacturers: [],
+      selectedDiameter: undefined,
       showCategoriesLoadingScreen: false,
       showManufacturersLoadingScreen: false,
       showDiametersLoadingScreen: false
