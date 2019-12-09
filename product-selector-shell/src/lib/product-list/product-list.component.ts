@@ -92,11 +92,6 @@ export class ProductListComponent implements OnInit {
    */
   private getEntities() {
     this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
-      this.productsStore.dispatch(
-        fromPSShellAction.showHideProductListLoadingScreen({
-          showProductListLoading: true
-        })
-      );
       this.setCustomStore(
         this.dataService,
         store.selectedCategory ? [store.selectedCategory] : store.categories,
@@ -124,7 +119,6 @@ export class ProductListComponent implements OnInit {
     resetPage: boolean = false,
     store = this.productsStore
   ) {
-    this.showLoadingScreen = true;
     this.customStore = new CustomStore({
       load() {
         return dataService
@@ -153,11 +147,6 @@ export class ProductListComponent implements OnInit {
             store.dispatch(
               fromPSShellAction.loadProductsSuccess({
                 lastLoadedProducts: entities
-              })
-            );
-            store.dispatch(
-              fromPSShellAction.showHideProductListLoadingScreen({
-                showProductListLoading: false
               })
             );
             return entities;

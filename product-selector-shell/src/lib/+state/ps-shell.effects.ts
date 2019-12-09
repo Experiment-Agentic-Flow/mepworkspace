@@ -250,4 +250,40 @@ export class PSEffects {
       })
     )
   );
+
+  /**
+   * Products show loading screen effect
+   */
+  productsShowLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        actions.initializeFilters,
+        actions.changeCategory,
+        actions.changeDiameter,
+        actions.changeManufacturers,
+        actions.changeTextSearch
+      ),
+      withLatestFrom(this.store$.select(store => store.Products)),
+      map(([action, store]) => {
+        return actions.showHideProductListLoadingScreen({
+          showProductListLoading: true
+        });
+      })
+    )
+  );
+
+  /**
+   * Products hide loading screen effect
+   */
+  productsHideLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadProductsSuccess),
+      withLatestFrom(this.store$.select(store => store.Products)),
+      map(([action, store]) => {
+        return actions.showHideProductListLoadingScreen({
+          showProductListLoading: false
+        });
+      })
+    )
+  );
 }
