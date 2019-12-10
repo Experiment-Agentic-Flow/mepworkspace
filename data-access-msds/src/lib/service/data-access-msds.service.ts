@@ -121,10 +121,12 @@ export class DataAccessMsdsService {
           sortingValue: d1SortingValue,
           value: d1Value,
           disabled: false,
-          dictionary: [{
-            category: entry[this.category],
-            manufacturer: entry[this.manufacturerItemData]
-          }]
+          dictionary: [
+            {
+              category: entry[this.category],
+              manufacturer: entry[this.manufacturerItemData]
+            }
+          ]
         };
         list.push(element);
       }
@@ -141,8 +143,13 @@ export class DataAccessMsdsService {
             category: d.dictionary.values().next().value.category,
             manufacturer: d.dictionary.values().next().value.manufacturer
           });
-          diameter.dictionary = diameter.dictionary.filter((value, index, array) =>
-            !array.filter((v, i) => JSON.stringify(value) === JSON.stringify(v) && i < index).length);
+          diameter.dictionary = diameter.dictionary.filter(
+            (value, index, array) =>
+              !array.filter(
+                (v, i) =>
+                  JSON.stringify(value) === JSON.stringify(v) && i < index
+              ).length
+          );
         }
       });
     });
@@ -420,8 +427,6 @@ export class DataAccessMsdsService {
 
     const diameters = this.getBatchData(url).pipe(
       map(queryResult => {
-        console.log('getDiameters');
-        console.log(queryResult);
         return this.mapDiameters(queryResult);
       })
     );
@@ -436,9 +441,9 @@ export class DataAccessMsdsService {
     if (searchedWord && searchedWord.length > 0) {
       const url = `${
         this.baseUrl
-        }ComponentCollections/suggestions?phrase=${encodeURIComponent(
-          searchedWord
-        )}`;
+      }ComponentCollections/suggestions?phrase=${encodeURIComponent(
+        searchedWord
+      )}`;
       return this.httpClient.get(url);
     }
     return EMPTY;

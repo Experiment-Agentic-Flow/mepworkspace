@@ -413,4 +413,16 @@ describe('DataAccessMsdsService', () => {
         expect(result).toEqual(suggestionsList);
       }
     );
+
+  using
+    .cases(
+      [
+        DataAccessMSDSServiceMocks.diametersQueryResult,
+        DataAccessMSDSServiceMocks.returnedDiametersQueryResult
+      ],
+      [null, []]
+    )
+    .it('mapDiameters', (queryResult, expectedResult) => {
+      expect(expectedResult).toEqual(service.mapDiameters(queryResult));
+    });
 });

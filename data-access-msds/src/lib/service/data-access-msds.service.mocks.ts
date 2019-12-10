@@ -545,6 +545,7 @@ export class DataAccessMSDSServiceMocks {
     return [
       {
         'attributeSets.catalogArticle.data.Diameter1': 48.3,
+        'attributeSets.catalogArticle.data.Diameter1Description': '48.3',
         id: 'fc9eb459-b5ad-430a-abd4-6db97d1c19a4',
         'item.data.category': 'THREEWAYVALVE',
         'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
@@ -552,6 +553,7 @@ export class DataAccessMSDSServiceMocks {
       },
       {
         'attributeSets.catalogArticle.data.Diameter1': 20,
+        'attributeSets.catalogArticle.data.Diameter1Description': '20',
         id: 'fc9eb459-b5ad-430a-abd4-6db97d1c1934',
         'item.data.category': 'THREEWAYVALVE',
         'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99',
@@ -560,27 +562,31 @@ export class DataAccessMSDSServiceMocks {
     ];
   }
 
-  static get returnedDiametersQueryResult() {
-    return new Set<Value>([
+  static get returnedDiametersQueryResult(): Value[] {
+    return [
       {
         sortingValue: 48.3,
-        value: undefined,
-        categories: new Set<string>(['THREEWAYVALVE']),
-        manufacturers: new Set<string>([
-          '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
-        ]),
+        value: '48.3',
+        dictionary: [
+          {
+            category: 'THREEWAYVALVE',
+            manufacturer: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+          }
+        ],
         disabled: false
       },
       {
         sortingValue: 20,
-        value: undefined,
-        categories: new Set<string>(['THREEWAYVALVE']),
-        manufacturers: new Set<string>([
-          '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99'
-        ]),
+        value: '20',
+        dictionary: [
+          {
+            category: 'THREEWAYVALVE',
+            manufacturer: '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99'
+          }
+        ],
         disabled: false
       }
-    ]);
+    ];
   }
 
   static get productLineEmptyItemQueryResult() {
