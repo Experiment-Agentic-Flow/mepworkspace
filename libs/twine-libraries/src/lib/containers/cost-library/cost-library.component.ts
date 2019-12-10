@@ -1,5 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
 // TODO: Add common to paths
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
@@ -50,7 +52,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   library: LibraryDataVM;
 
   // Tuple of [text, value]
-  readonly breadcrumbItems: [string, string][] = [];
+  //readonly breadcrumbItems: [string, string][] = [];
 
   costLibraryId: string;
   private sub: any;
@@ -69,6 +71,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private costLibraryService: CostLibraryService,
     private costCenterService: CostCenterService,
     private costTypeService: CosttypeService,
@@ -128,18 +131,28 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   setBreadcrumbs(libName: string) {
-    this.breadcrumbItems.clear();
+    /*this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
-    this.breadcrumbItems.push([libName, ""]);
+    this.breadcrumbItems.push([libName, ""]);*/
     this.setFilterSource();
+  }
+
+  navigateTo(url: string) {
+    this.router.navigate([url]);
+  }
+
+  onKeyUpBreadcrumb(event: KeyboardEvent, url: string) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.navigateTo(url);
+    }
   }
 
   // May not needed if receiving SignalR for ME
   onLibraryUpdated(value: {library: LibraryDataDto, fieldName: string, extra?: any}){
     switch (value.fieldName) {
       case nameof<LibraryDataDto>("name"):
-        this.library.name = this.breadcrumbItems[1][0] = value.library.name;
+        this.library.name = /*this.breadcrumbItems[1][0] =*/ value.library.name;
         break;
       case nameof<LibraryDataDto>("isOnline"):
         this.library.isOnline = value.library.isOnline;
@@ -246,8 +259,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Filter out children of hierarchical types
       .filter(swt => ! swt.parent);
 
-      if(suggestions.length > 0)
-        return suggestions;
+      if(suggestions.length > 0) {
+        return suggestions.sort((a, b) => a.name.localeCompare(b.name));
+      }
 
       var noResults = new WbsTypeVM();
       noResults.id = undefined;
@@ -259,10 +273,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private _chipCostCenters: CostCenterVM[];
 
   getChipCostCenters(): CostCenterVM[] {
-      if (this.library && this.library.costCenters && ! this._chipCostCenters)
-          this._chipCostCenters = this.library.costCenters.slice();
+    if (this.library && this.library.costCenters && ! this._chipCostCenters){
+      // Make a shallow copy
+      this._chipCostCenters = this.library.costCenters.slice();
+    }
 
-      return this._chipCostCenters;
+    return this._chipCostCenters;
   }
 
   private _chipWbsTypes: WbsTypeVM[];
@@ -289,6 +305,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.pendingAddWbsTypeIds.any(id => id === addMe.id)) {
+      return;
+    }
+    this.pendingAddWbsTypeIds.push(addMe.id);
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
@@ -306,13 +326,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           
           // we are making an assumption here that newly added chips are set to "selected" when added
           this.selectedChipWbsTypes.push(addMe);
+          this.pendingAddWbsTypeIds.remove(addMe.id);
+
+          // Focus on Add WBS
+          document.getElementById("panelWbsTypesAddButton").focus();
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
           console.log(err) // TODO: Handle error correctly.
+          this.pendingAddWbsTypeIds.remove(addMe.id)
         }
       );
   }
+
+  private pendingAddWbsTypeIds: string[] = [];
 
   onRemoveWbsType(id: string) {
     const ids: string[] = [];
@@ -356,6 +383,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       if (wt) {
         this.selectedChipWbsTypes.push(wt);
       }
+    }
+    
+    // For expanded row to resize tabs
+    if (this.itemsContainerComponent.expanded.isExpanded) {
+      window.dispatchEvent(new Event('resize'));
     }
   }
 
@@ -404,6 +436,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costCenterAdded(dto: CostCenterDto){
     let vm = CostCenterVM.fromDto(dto);
     this.library.costCenters.push(vm);
+    // Required for update
     this._chipCostCenters = undefined;
 
     this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: vm});
@@ -423,6 +456,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
 
     this.itemsContainerComponent.filterCostCenters(newSelection);
+    // For expanded row to resize tabs
+    if (this.itemsContainerComponent.expanded.isExpanded) {
+      window.dispatchEvent(new Event('resize'));
+    }
   }
 
   removeCostCenter(id: string) {
@@ -432,7 +469,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterService.delete(id).subscribe(
         () => {
           this.library.costCenters.remove(cc);
-          this._chipCostCenters = undefined;
+          // Don't update here; subtle bug happened: Last chip "a" is displayed instead of "b" when re-enabling pricing
+          //this._chipCostCenters = undefined;
           this.itemsContainerComponent.costCenterDeleted(cc.name);
 
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
@@ -445,6 +483,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterService.delete(id).subscribe(
         () => {
           this.library.costCenters.remove(cc);
+          // But update here
+          this._chipCostCenters = undefined;
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
           this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
           this.getLastModified();

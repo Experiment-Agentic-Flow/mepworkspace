@@ -9,7 +9,8 @@ import { TakeoffPage } from '../../../src/libs/takeoff/pages/takeoff.page';
 import { TicksheetPage } from '../../../src/libs/ticksheet/pages/ticksheet.page';
 import { CreateEstimatePopUpPage } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 
-describe('Verify UK Login E2E', () => {
+
+describe('Verify UK Login Create Estimate,Systems and Search', () => {
   const estimatesPage = new EstimatesPage();
   const estimateName = generateUniqueName('UK login e2e');
   const drawingsPage = new DrawingsPage();
@@ -18,20 +19,20 @@ describe('Verify UK Login E2E', () => {
   const takeoffPage = new TakeoffPage();
   const ticksheetPage = new TicksheetPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
-
+  
   beforeAll(async (done) => {
     await loginIfUserIsNotAlreadyLoggedIn();
     done();
   });
 
-  it('Test 1 - Ensure labour units drop down not displayed in create estimate screen', async () => {
+  it('Test 01 Ensure labour units drop down not displayed in create estimate screen', async () => {
     await estimatesPage.navigate();
     await clickCreateEstimateOrCreateFirstEstimateButton();
     expect(await estimatesPage.isLabourUnitsDisplayed()).toBe(false);
+    await createEstimatePopUpPage.cancelEstimate();
   });
 
-  it('Test 2 - Ensure default US systems not displayed in systems screen', async () => {
-    await createEstimatePopUpPage.cancelEstimate();
+  it('Test 02 Ensure default US systems not displayed in systems screen', async () => {
     await createNewUKEstimate(estimateName);
     await drawingsPage.clickSelectSystemButton();
     expect(await systemsPage.isUSDefaultSystemsDisplayed()).toBe(false);

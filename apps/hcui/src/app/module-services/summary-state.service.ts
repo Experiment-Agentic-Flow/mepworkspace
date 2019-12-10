@@ -14,7 +14,7 @@ export class SummaryStateService extends StateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
   userEmail$: Observable<string>;
-
+ 
   constructor(estimatesFacade: EstimatesFacade, authFacade: AuthFacade) {
     super();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;

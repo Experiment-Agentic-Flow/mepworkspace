@@ -74,7 +74,7 @@ export class WbsVM {
 
           wbs.wbsType.wbses.push(wbs);
         } else {
-          console.log("non-existent wbsTypeId " + wbs.workBreakDownTypeId + " referenced by wbsItem with id " + wbs.id);
+          //console.log("non-existent wbsTypeId " + wbs.workBreakDownTypeId + " referenced by wbsItem with id " + wbs.id);
         }
       }
     });

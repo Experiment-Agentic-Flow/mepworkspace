@@ -6,6 +6,12 @@ import { HttpService } from './http.service';
 import { UserService } from './user.service';
 import { Estimate } from './models/estimate.model';
 import { Takeoff } from './models/takeoff.model';
+import { browser } from 'protractor';
+import { deleteLocalStorageGridUserStateKey } from './local-storage-helper.util';
+import { EstimatesPage } from '../../../estimates/pages/estimates.page';
+import { setDrawingScale } from '../../../takeoff/utils/set-drawing-scale-helper.util';
+import { navigateToSystemsPage, navigateToTakeoffPage } from '../../../common/utils/navigation-helper.util';
+import { addSystems } from '../../../systems/utils/add-system-helper.util';
 
 export class SeedDataUtils {
   private estimatesUrl = 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
@@ -28,20 +34,46 @@ export class SeedDataUtils {
   }
 
   async seedData(estimateName: string, estimateId: string, drawingName: string, data: Takeoff[]) {
+    const estimateDrawingIds: string[] = [];
     const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
     const estimate = await this.createEstimate(estimateName, estimateId);
+    estimateDrawingIds.push(estimate.id);
     const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 2);
-
-    await this.uploadTakeoff(estimate.id, uploadedDrawingId, path.basename(drawingName), data);
+    estimateDrawingIds.push(uploadedDrawingId);
+    return estimateDrawingIds;
+    //await this.uploadTakeoff(estimate.id, uploadedDrawingId, path.basename(drawingName), data);
   }
 
-  async seedDataForEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
-    //if (!this.isUserLoggedIn) { throw new Error('You must login first.'); }
+  async createEstimateUploadDrawings(estimateName: string, estimateId: string, drawingNames: string[]) {
+    const estimateDrawingIds: string[] = [];
 
-    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
-    const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 1);
+    const estimate = await this.createEstimate(estimateName, estimateId);
+    estimateDrawingIds.push(estimate.id);
 
-    await this.uploadTakeoff(estimate.estimateid, uploadedDrawingId, path.basename(drawingName), data);
+    for (let drawingIndex = 0; drawingIndex <= drawingNames.length - 1; drawingIndex++) {
+      const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingNames[drawingIndex]));
+      const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingNames[drawingIndex], absolutePathToDrawing, 2);
+      estimateDrawingIds.push(uploadedDrawingId);
+    }
+
+    return estimateDrawingIds;
+    //await this.uploadTakeoff(estimate.id, uploadedDrawingId, path.basename(drawingName), data);
+  }
+
+  async seedDataForEstimate(estimate: Estimate, estimateName:string, drawingNames: string[], systemNames: string[], data: Takeoff[]) {
+    const estimatesPage = new EstimatesPage();
+
+    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingNames[0]));
+    const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingNames[0], absolutePathToDrawing, 1);
+
+    await browser.refresh();
+    await browser.executeScript(deleteLocalStorageGridUserStateKey);
+    await estimatesPage.clickOnEstimate(estimateName);
+    await setDrawingScale(drawingNames);
+    await navigateToSystemsPage();
+    await addSystems(systemNames);
+
+    await this.uploadTakeoff(estimate.id, uploadedDrawingId, drawingNames[0], data);
   }
 
   async drawingUpload(estimateId, drawingName, absolutePathToDrawing, retryCount = 0) {
@@ -192,5 +224,24 @@ export class SeedDataUtils {
 
   private ensureFileExtension(filename: string) {
     return filename.indexOf('.pdf') > 0 ? filename : filename.concat('.pdf');
+  }
+
+  async setEstimateUpAndUploadTakeoff(estimateName: string, drawingNames: string[], dataArrays): Promise<void> {
+    const estimatesPage = new EstimatesPage();
+
+    await this.login();
+    const estimateDrawingIds = await this.createEstimateUploadDrawings(estimateName, '0001', drawingNames);
+
+    await browser.refresh();
+    await browser.executeScript(deleteLocalStorageGridUserStateKey);
+    await estimatesPage.clickOnEstimate(estimateName);
+    await navigateToSystemsPage();
+    //await addChilledWaterSupplySystem();
+    await navigateToTakeoffPage();
+    await setDrawingScale(drawingNames);
+
+    for (let drawingIndex = 0, estimateDrawingIdsIndex = 1, dataArrayIndex=0; drawingIndex <= drawingNames.length - 1; drawingIndex++ , estimateDrawingIdsIndex++,dataArrayIndex++) {
+      await this.uploadTakeoff(estimateDrawingIds[0], estimateDrawingIds[estimateDrawingIdsIndex], drawingNames[drawingIndex], dataArrays[dataArrayIndex]);
+    }
   }
 }

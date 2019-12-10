@@ -7,9 +7,9 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { DrawingsEffects } from './drawings.effects';
-import { 
-  LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError, 
-  ConvertDrawingSuccess, DeleteDrawing, DeleteDrawingSuccess, EditDrawingOrder, EditDrawingOrderError 
+import {
+  LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError,
+  ConvertDrawingSuccess, DeleteDrawing, DeleteDrawingSuccess, EditDrawingOrder, EditDrawingOrderError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
@@ -17,6 +17,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { ScalesService } from '../services/scales.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { StateService } from '../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -44,6 +45,16 @@ describe('DrawingsEffects', () => {
       estimateIdSelector() { return 'estimate-id'; }
     };
 
+    const translocoServiceStub: TranslocoService = <any> {
+      translate() {},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false
+      },
+      langChanges$: of()
+    };
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -60,6 +71,7 @@ describe('DrawingsEffects', () => {
         { provide: DrawingsConfig, useFactory: () => drawingsConfig },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: StateService, useValue: {} },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         provideMockActions(() => actions$)
       ]
     });
@@ -85,6 +97,8 @@ describe('DrawingsEffects', () => {
 
     it('should append the no drawing placeholder', () => {
       actions$ = of(new LoadDrawings());
+      const translocoService: TranslocoService = TestBed.get(TranslocoService);
+      const spy = spyOn(translocoService, 'translate')
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('estimate-id');
@@ -95,11 +109,12 @@ describe('DrawingsEffects', () => {
       const emissions = [];
       subject.loadDrawings$.subscribe(v => emissions.push(v));
 
+      expect(spy).toHaveBeenCalled();
       expect(emissions).toEqual([
         new DrawingsLoaded(<any>jasmine.arrayContaining([{
           id: 'estimate-id',
           estimateId: 'estimate-id',
-          name: 'No drawing',
+          name: translocoService.translate('ticksheet.noDrawing'),
           imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
           isDigitalDrawing: false,
 
@@ -127,7 +142,7 @@ describe('DrawingsEffects', () => {
   });
 
   describe('convertDrawing$', () => {
-    it('should emit LoadDrawings and ConvertDrawingSuccess actions with the payload of the converted drawing Id ', () => {    
+    it('should emit LoadDrawings and ConvertDrawingSuccess actions with the payload of the converted drawing Id ', () => {
       actions$ = hot('-a', { a: new ConvertDrawing('convert-id', 'filename', 'estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
@@ -138,7 +153,7 @@ describe('DrawingsEffects', () => {
       );
     });
 
-    it('should provide a message to the user when an error occurs', () => {  
+    it('should provide a message to the user when an error occurs', () => {
       actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);

@@ -4,7 +4,8 @@ import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
 export enum UnitsystemsActionTypes {
   LoadUnitsystems = '[Unitsystems] Load Unitsystems',
   UnitsystemsLoaded = '[Unitsystems] Unitsystems Loaded',
-  UnitsystemsLoadError = '[Unitsystems] Unitsystems Load Error'
+  UnitsystemsLoadError = '[Unitsystems] Unitsystems Load Error',
+  ClearUnitSystems = '[Unitsystems] Clear Unitsystems'
 }
 
 export class LoadUnitsystems implements Action {
@@ -21,10 +22,15 @@ export class UnitsystemsLoaded implements Action {
   constructor(public payload: UnitSystemDto[]) {}
 }
 
-export type UnitsystemsAction = LoadUnitsystems | UnitsystemsLoaded | UnitsystemsLoadError;
+export class ClearUnitSystems implements Action {
+  readonly type = UnitsystemsActionTypes.ClearUnitSystems;
+}
+
+export type UnitsystemsAction = LoadUnitsystems | UnitsystemsLoaded | UnitsystemsLoadError | ClearUnitSystems;
 
 export const fromUnitsystemsActions = {
   LoadUnitsystems,
   UnitsystemsLoaded,
-  UnitsystemsLoadError
+  UnitsystemsLoadError,
+  ClearUnitSystems
 };

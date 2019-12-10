@@ -73,13 +73,22 @@ export class SummaryEffects {
   @Effect()
   vendorQuoteRequest$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.RequestVendorQuote, {
     run: (action: RequestVendorQuote, state: any) => {
-      const selectedEstimate = state.estimates.estimateList.find(x=>x.id===state.estimates.selectedId);
+      const selectedEstimate = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId);
+      action.payload.id = state.estimates.selectedId;
       action.payload.estimateName = selectedEstimate.name;
       action.payload.tenantName = state.customer.customer.accountName;
-        return this.summaryService.postVendorQuote(action.payload).pipe(
-          mapTo(new RequestVendorQuoteSent(action.payload))
-        );
-       
+      action.payload.estimateId = selectedEstimate.estimateid;
+      action.payload.dueDate = selectedEstimate.dueDate;
+      return this.summaryService.postVendorQuote(action.payload).pipe(
+        map(data => {
+          if (data) {
+            return new RequestVendorQuoteSent(data)
+          }
+          else {
+            console.log("RequestVendorQuote failed for estimate name: " + action.payload.estimateName);
+          }
+        })
+      );
     },
     undoAction: (action: RequestVendorQuote, error) => {
       this.toastService.error('Unable to request vendor quote');

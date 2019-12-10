@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { systemwbsesQuery } from './systemwbses.selectors';
 import { SystemwbsesPartialState } from './systemwbses.reducer';
-import { LoadSystemwbses, CreateWbsType, SelectWbsTypes, ClearSelectedWbsTypes, UpdateWbsType, DeleteWbsType, ClearWbsTypeError } from './systemwbses.actions';
+import { LoadSystemwbses, CreateWbsType, SelectWbsTypes, ClearSelectedWbsTypes, UpdateWbsType, DeleteWbsType, ClearWbsTypeError, ClearDeletedWbsType } from './systemwbses.actions';
 import { WbsTypeDto } from '../../../../../../apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from '../../CrudService';
 
@@ -17,6 +17,8 @@ export class SystemwbsesFacade {
   error$ = this.store.pipe(select(systemwbsesQuery.getError))
   getSelectedWbsTypes$ = this.store.pipe(select(systemwbsesQuery.getSelectedWbsTypes));
   getUpdated$ = this.store.pipe(select(systemwbsesQuery.getUpdated));
+  deletedWbsType$ = this.store.pipe(select(systemwbsesQuery.getDeletedWbsType));
+
   constructor(private store: Store<SystemwbsesPartialState>) {}
 
   loadAllSystemWbses() {
@@ -45,5 +47,9 @@ export class SystemwbsesFacade {
 
   clearWbsTypeError(){
     this.store.dispatch(new ClearWbsTypeError());
+  }
+
+  clearDeletedWbsType(){
+    this.store.dispatch(new ClearDeletedWbsType());
   }
 }
