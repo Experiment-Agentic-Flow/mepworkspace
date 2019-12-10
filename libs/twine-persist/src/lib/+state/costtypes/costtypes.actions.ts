@@ -29,7 +29,13 @@ export enum CosttypesActionTypes {
   RestoreCostType = '[CostType] CostType Restore',
   CostTypeRestored = '[CostType] CostType Restored',
   CostTypeRestoreError = '[CostType] CostType Restore Error',
+
+  ClearRestoredCostType = '[CostType] Clear Restored CostType',
+  ClearDeletedCostType = '[CostType] Clear Deleted CostType',
   ClearCostTypeEditError = '[CostType] Clear CostType Edit Error',
+  ClearCostType = '[CostType] Clear CostType',
+  ClearCostTypeError = '[CostType] Clear CostType Error',
+  ClearDuplicatedCostType = '[CostType] Clear Duplicated CostType',
 
   CostTypeHardDelete = "[Costtypes] Costtypes Hard Delete",
   CostTypeHardDeleted = "[Costtypes] Costtypes Hard Deleted",
@@ -86,7 +92,7 @@ export class CostTypeDelete implements Action {
 
 export class CostTypeDeleted implements Action {
   readonly type = CosttypesActionTypes.CostTypeDeleted;
-  constructor(public id: string) { }
+  constructor(public payload: string) { }
 }
 
 export class CostTypeDeleteError implements Action {
@@ -110,10 +116,14 @@ export class CostTypeDuplicateError implements Action {
   constructor(public payload: any) { }
 }
 
+export class ClearDuplicatedCostType implements Action {
+  readonly type = CosttypesActionTypes.ClearDuplicatedCostType;
+}
+
 // Restore costtype
 export class RestoreCostType implements Action {
   readonly type = CosttypesActionTypes.RestoreCostType;
-  constructor(public payload: CostTypeDto) { }
+  constructor(public payload: string) { }
 }
 
 export class CostTypeRestored implements Action {
@@ -126,8 +136,24 @@ export class CostTypeRestoreError implements Action {
   constructor(public payload: any) { }
 }
 
+export class ClearRestoredCostType implements Action {
+  readonly type = CosttypesActionTypes.ClearRestoredCostType;
+}
+
+export class ClearDeletedCostType implements Action {
+  readonly type = CosttypesActionTypes.ClearDeletedCostType;
+}
+
 export class ClearCostTypeEditError implements Action {
   readonly type = CosttypesActionTypes.ClearCostTypeEditError;
+}
+
+export class ClearCostType implements Action {
+  readonly type = CosttypesActionTypes.ClearCostType;
+}
+
+export class ClearCostTypeError implements Action {
+  readonly type = CosttypesActionTypes.ClearCostTypeError;
 }
 
 //Hard Delete costtype
@@ -148,7 +174,7 @@ export class CostTypeHardDeleteError implements Action {
 
 export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeEditError
   | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError
-  | RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError;
+  | RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearCostTypeError | ClearDuplicatedCostType;
 
 export const fromCosttypesActions = {
   LoadCosttypes,
@@ -171,5 +197,10 @@ export const fromCosttypesActions = {
   ClearCostTypeEditError,
   CostTypeHardDelete,
   CostTypeHardDeleted,
-  CostTypeHardDeleteError
+  CostTypeHardDeleteError,
+  ClearRestoredCostType,
+  ClearDeletedCostType,
+  ClearCostType,
+  ClearCostTypeError,
+  ClearDuplicatedCostType
 };
