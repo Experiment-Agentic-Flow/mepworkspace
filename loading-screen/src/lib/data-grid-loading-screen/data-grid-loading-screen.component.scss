@@ -13,17 +13,15 @@
   max-width: none;
   display: flex;
   flex-direction: row;
-  height: 80px;
-  margin: 12px 0px 9px 0px;
+  height: 81px;
+  padding: 12px 0px 9px 0px;
   border-bottom: 1px solid $col_gray_1;
   .image-container {
-    margin: 0px 20px 0px 11px;
-    padding: 0;
-    width: 60px;
-    height: 60px;
+    padding: 0px 20px 0px 11px;
+    margin: 0;
     .image-element {
-      width: 100%;
-      height: 100%;
+      width: 60px;
+      height: 60px;
       border-radius: 5px;
     }
   }
