@@ -9,13 +9,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductListMocks } from './product-list.mocks';
 import { using } from 'jasmine-test-cases';
 import { stringEmpty, noPropValue } from '@contentselectorworkspacenew/ps/util';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 describe('ProductListHelper', () => {
   let dataService: DataAccessMsdsService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [HttpClientTestingModule, SharedLoadingScreenModule],
       providers: [
         {
           provide: 'msdsApiUrl',

@@ -92,6 +92,10 @@ export interface FiltersState {
   selectedDiameter: number;
   searchedWord: string;
 
+  showCategoriesLoadingScreen: boolean;
+  showManufacturersLoadingScreen: boolean;
+  showDiametersLoadingScreen: boolean;
+
   error: any;
 }
 
@@ -108,6 +112,10 @@ export const initialFiltersState: FiltersState = {
   selectedManufacturers: [],
   selectedDiameter: undefined,
   searchedWord: null,
+
+  showCategoriesLoadingScreen: true,
+  showManufacturersLoadingScreen: true,
+  showDiametersLoadingScreen: true,
 
   error: null
 };
@@ -186,6 +194,27 @@ const filtersReducer = createReducer(
       ...state,
       searchedWord: newSearchedWord
     })
+  ),
+  on(
+    PSActions.showHideCategoriesLoadingScreen,
+    (state, { showCategoriesLoading }): FiltersState => ({
+      ...state,
+      showCategoriesLoadingScreen: showCategoriesLoading
+    })
+  ),
+  on(
+    PSActions.showHideManufacturersLoadingScreen,
+    (state, { showManufacturersLoading }): FiltersState => ({
+      ...state,
+      showManufacturersLoadingScreen: showManufacturersLoading
+    })
+  ),
+  on(
+    PSActions.showHideDiametersLoadingScreen,
+    (state, { showDiametersLoading }): FiltersState => ({
+      ...state,
+      showDiametersLoadingScreen: showDiametersLoading
+    })
   )
 );
 
@@ -209,7 +238,6 @@ export const getCategories = createSelector(
   getFiltersState,
   (state: FiltersState) => state.categories
 );
-
 /**
  * manufacturers selector
  */
@@ -219,17 +247,61 @@ export const getManufacturers = createSelector(
 );
 
 /**
+ * selected category selector
+ */
+export const getSelectedCategory = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.selectedCategory
+);
+
+/**
+ * selected diameter selector
+ */
+export const getSelectedDiameter = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.selectedDiameter
+);
+
+/**
+ * selected manufacturer selector
+ */
+export const getSelectedManufacturers = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.selectedManufacturers
+);
+
+/**
+ * search word selector
+ */
+export const getSearchWord = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.searchedWord
+);
+
+/**
  * manufacturers selector
  */
 export const getFilters = createSelector(
-  getFiltersState,
-  (state: FiltersState) => ({
-    selectedCategory: state.selectedCategory,
-    selectedDiameter: state.selectedDiameter,
-    selectedManufacturers: state.selectedManufacturers,
-    searchedWord: state.searchedWord,
-    categories: state.categories
-  })
+  getCategories,
+  getSelectedCategory,
+  getSelectedDiameter,
+  getSelectedManufacturers,
+  getSearchWord,
+  (
+    categories: string[],
+    selectedCategory: string,
+    selectedDiameter: number,
+    selectedManufacturers: string[],
+    searchedWord: string
+  ) => {
+    return {
+      selectedCategory,
+      selectedDiameter,
+      selectedManufacturers,
+      searchedWord,
+      categories
+    };
+  }
 );
 
 /**
@@ -248,6 +320,30 @@ export const getSuggestions = createSelector(
   (state: FiltersState) => state.suggestions
 );
 
+/**
+ * loading screen bool for categories
+ */
+export const getCategoriesLoadingScreen = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.showCategoriesLoadingScreen
+);
+
+/**
+ * loading screen bool for manufacturers
+ */
+export const getManufacturersLoadingScreen = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.showManufacturersLoadingScreen
+);
+
+/**
+ * loading screen bool for diameters
+ */
+export const getDiametersLoadingScreen = createSelector(
+  getFiltersState,
+  (state: FiltersState) => state.showDiametersLoadingScreen
+);
+
 // -----------------------------------------PRODUCTS------------------------------------
 
 /**
@@ -264,6 +360,8 @@ export interface ProductsState {
   lastLoadedProducts: Product[];
   selectedProduct: Product;
 
+  showProductListLoadingScreen: boolean;
+
   error: any;
 }
 
@@ -274,6 +372,7 @@ export const initialProductsState: ProductsState = {
   lastLoadedProducts: [],
   selectedProduct: null,
 
+  showProductListLoadingScreen: true,
   error: null
 };
 
@@ -294,6 +393,13 @@ const productsReducer = createReducer(
     (state, { selectedProduct }): ProductsState => ({
       ...state,
       selectedProduct
+    })
+  ),
+  on(
+    PSActions.showHideProductListLoadingScreen,
+    (state, { showProductListLoading }): ProductsState => ({
+      ...state,
+      showProductListLoadingScreen: showProductListLoading
     })
   )
 );
@@ -325,6 +431,14 @@ export const getProducts = createSelector(
 export const getSelectedProduct = createSelector(
   getProductsState,
   (state: ProductsState) => state.selectedProduct
+);
+
+/**
+ * show loading screen for product list
+ */
+export const getProductListLoadingScreen = createSelector(
+  getProductsState,
+  (state: ProductsState) => state.showProductListLoadingScreen
 );
 
 // -------------------------------ERROR--------------------------------------------

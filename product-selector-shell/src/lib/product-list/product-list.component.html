@@ -2,20 +2,21 @@
   <div class="filter-label">
     {{ (isPumpSelector ? 'availablePumps' : 'availableValves') | translate }}
   </div>
-  <dx-data-grid
-    id="gridContainer"
-    [dataSource]="customStore"
-    [columnAutoWidth]="true"
-    [showBorders]="false"
-    rowTemplate="rowTemplateName"
-    [showRowLines]="true"
-    [showColumnHeaders]="false"
-    (onRowClick)="selectItem($event)"
-    [remoteOperations]="true"
-    [noDataText]="
-      (isPumpSelector ? 'noPumpsFound' : 'noValvesFound') | translate
-    "
-  >
+  <<<<<<< HEAD <dx-data-grid =======
+  <div class="loading-screen-container" *ngIf="showLoadingScreen">
+    <contentselectorworkspacenew-infinite-scroll-list-loading-screen
+      loadingPhrase="Loading"
+      class="filter-loading-screen"
+      [numberOfOccurences]="7"
+    >
+    </contentselectorworkspacenew-infinite-scroll-list-loading-screen>
+  </div>
+  <dx-data-grid [hidden]="showLoadingScreen"
+    >>>>>>> dev id="gridContainer" [dataSource]="customStore"
+    [columnAutoWidth]="true" [showBorders]="false" rowTemplate="rowTemplateName"
+    [showRowLines]="true" [showColumnHeaders]="false"
+    (onRowClick)="selectItem($event)" [remoteOperations]="true" [noDataText]="
+    (isPumpSelector ? 'noPumpsFound' : 'noValvesFound') | translate " >
     <dxi-column
       dataField="data.image"
       [allowFiltering]="false"
