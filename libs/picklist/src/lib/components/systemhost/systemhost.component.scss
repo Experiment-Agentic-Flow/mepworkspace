@@ -1,18 +1,18 @@
 ::ng-deep .system-select-holder input{
     color: #363545;
-}
-
-#pTag {
+  }
+  
+  #pTag {
    color: #1F7BB5;
    font: bolder;
-}
-
-.systemHostDiv{
+  }
+  
+  .systemHostDiv{
     background:#F5F5F5;
     padding-top: 16px;
     border-top: 1px solid #E2E2E7;
-    border-bottom: 1px solid #E2E2E7;
-}
+    border-bottom: 1px solid #E2E2E7;  
+  }
 
 #btnRemoveSystemNew{
     background-color: inherit;
@@ -21,13 +21,13 @@
     align-items: center;
     cursor: pointer;
     font-size: 14px;
-}
+  }
 
-#btnRemoveSystemNew i {
+  #btnRemoveSystemNew i {
     padding-right: 8px;
-}
-
-#btnAddMaterialNew{
+  }
+  
+  #btnAddMaterialNew{
     background-color: inherit;
     border: none;
     color: #005F9E;
@@ -41,13 +41,29 @@
     &:focus{
         outline: none;
     }
-}
+  }
+
+  #btnAddPicklistNew {
+    background-color: inherit;
+    border: none;
+    color: #005f9e;
+    font-size: 12px;
+    cursor: pointer;
+    padding-left: 32px;
+    padding-bottom: 24px;
+    &:hover {
+      text-decoration: underline;
+    }
+    &:focus {
+      outline: none;
+    }
+  }
 
  
 .system-color-type {
     padding-left: 16px;
-    display: flex;
-}
+    display: flex;   
+  }
 
 .system-color-holder{
     padding-right: 4px;
@@ -64,9 +80,10 @@
 
 #btnCancelSystem{
     margin-left: auto;
-    width: 80px;
-    margin-right: 8px;
-}
+    width: 77px;
+    height: 32px;
+    margin-right: 16px;
+  }
 
 #btnSaveSystem{
     width: 80px;
@@ -80,3 +97,40 @@ button:disabled{
 .system-color-holder-disabled{
     pointer-events: none;
 }
+
+
+#btnCreateNewSystem{
+    width: 143px;
+    height:32px;
+  }
+
+.button-font{
+    font-family: "Open Sans";	
+    font-size: 12px;	
+    font-weight: 600;	
+    line-height: 17px;	
+    text-align: center;
+  }
+
+.multi-col-container {
+    white-space: normal;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  
+#buttons-holder{
+    float: right;
+    margin-left: auto;
+    
+  }
+
+.system-color-holder{
+    padding-right: 9px;
+  }
+
+#add-system-div{
+  height:66px;
+  padding: 16px 24px;
+  display: flex;   
+}
+

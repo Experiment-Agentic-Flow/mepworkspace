@@ -61,6 +61,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.onSaveSystem(system);
   }
 
+  
   onSaveNewSystem(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
