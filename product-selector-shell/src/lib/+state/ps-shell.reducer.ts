@@ -13,7 +13,6 @@ import {
 import * as PSActions from './ps-shell.actions';
 import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Product } from '@contentselectorworkspacenew/ps/util';
-import { getSourceMetadata } from '@ngrx/effects/src/effects_metadata';
 
 // -------------------------------TRIMBLE ID--------------------------------------------
 
