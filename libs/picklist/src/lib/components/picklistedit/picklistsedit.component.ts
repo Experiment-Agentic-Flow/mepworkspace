@@ -17,17 +17,22 @@ export class PicklisteditComponent implements OnInit {
   constructor() { this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this); }
 
   ngOnInit() {
-
   }
 
-  removePicklist(e) {
-   this.removePicklistSelected.emit(e);
-   
+  onContentReady(e) {
+    if (!this.selectedPicklistId) {
+      e.component.focus();
+      e.component.open();
+    }
   }
 
   onPicklistChanged(e) {
-    const copyPicklistIndex = this.tenantPicklistsForEstimate.findIndex(x=>x.id === e.id);
+    const copyPicklistIndex = this.tenantPicklistsForEstimate.findIndex(x => x.id === e.id);
     this.picklistSelectedChanged.emit(this.tenantPicklistsForEstimate[copyPicklistIndex]);
+  }
+
+  removePicklist(e) {
+    this.removePicklistSelected.emit(e);
   }
 
   validateCallBackPicklistNotTaken(e) {

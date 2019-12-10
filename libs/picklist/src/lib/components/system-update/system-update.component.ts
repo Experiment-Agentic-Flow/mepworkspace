@@ -1,14 +1,13 @@
-
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
-import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
-import { confirm, custom } from 'devextreme/ui/dialog';
+import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
+import { custom } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-system-update',
   templateUrl: './system-update.component.html',
   styleUrls: ['./system-update.component.scss']
 })
-export class SystemUpdateComponent implements OnInit {
+export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   @Input() isUpdate: boolean;
   @Input() systemForEstimate: SystemSetupViewModel;
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
@@ -19,8 +18,8 @@ export class SystemUpdateComponent implements OnInit {
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
   isHovering: boolean;
   systemUsed = false;
-  isUpdatingSystem = false;
   trackPicklistSelects: PickListSetupViewModel[];
+  scrolledCancelBtn: boolean;
 
   constructor() {
     //devnote: neeeded so devextreme callback method can see the component properties
@@ -35,6 +34,15 @@ export class SystemUpdateComponent implements OnInit {
     this.determineSystemUsed();
   }
 
+  ngAfterContentChecked() {
+    if (this.isUpdate && !this.scrolledCancelBtn) {
+      const cancelBtn = document.getElementById('btnCancelSystem');
+      if (cancelBtn) {
+        this.scrolledCancelBtn = true;
+        cancelBtn.scrollIntoView();
+      }
+    }
+  }
 
   determineSystemUsed() {
     // if any of the materials are used then the system is used
@@ -49,7 +57,9 @@ export class SystemUpdateComponent implements OnInit {
     if (picklistRec) {
       this.trackPicklistSelects[index] = e;
     }
-    else {this.trackPicklistSelects.push(e); }
+    else {
+      this.trackPicklistSelects.push(e);
+    }
   }
 
   onRemovePicklistSelected(e, index) {
@@ -57,8 +67,9 @@ export class SystemUpdateComponent implements OnInit {
     this.trackPicklistSelects.splice(index, 1);
   }
 
-
   onFormSubmit(e) {
+    this.scrolledCancelBtn = false;
+
     if (this.systemForEstimate.jobItem) {
       this.systemForEstimate.pickLists.forEach(x =>
         x.jobItem = true
@@ -76,13 +87,15 @@ export class SystemUpdateComponent implements OnInit {
   onCancel(e) {
     e.stopPropagation();
     this.isHovering = true;
+    this.scrolledCancelBtn = false;
+
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
     this.cancelUpdate.emit(null);
     this.trackPicklistSelects = new Array<PickListSetupViewModel>();
   }
 
-  addPicklist(event) {
+  addMaterial(event) {
     //dev note...the values would be gathered through a form in a popup
     this.systemForEstimate.pickLists.push({
       id: null,
@@ -99,7 +112,6 @@ export class SystemUpdateComponent implements OnInit {
     });
     return false;
   }
-
 
   onColorChange(color: string) {
     this.systemForEstimate.color = color;
@@ -120,7 +132,7 @@ export class SystemUpdateComponent implements OnInit {
         onClick: (e) => {
           return true;
         }
-      } ],
+      }],
       showTitle: true
     }).show();
 
@@ -142,7 +154,6 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   isPicklistNameValid(picklistId: string): boolean {
-
     const picklistRecsCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
     this.trackPicklistSelects.forEach(x => {
       if (x.id === picklistId) {
@@ -156,7 +167,9 @@ export class SystemUpdateComponent implements OnInit {
     else {
       return true;
     }
-
   }
 
+  materialsCount(): number {
+    return this.systemForEstimate.pickLists.length;
+  }
 }
