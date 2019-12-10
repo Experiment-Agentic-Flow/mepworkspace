@@ -29,7 +29,6 @@ import {
   MeasureUnit,
   SelectableProperties
 } from '@contentselectorworkspacenew/es/util';
-import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 describe('ESShell Reducer', () => {
   const empty = '';
