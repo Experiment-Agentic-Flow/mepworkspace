@@ -1,5 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { MantaEmailRequest } from '../../models/send-quote.model';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'mep-send-quote',
@@ -14,6 +15,11 @@ export class SendQuoteComponent implements OnInit {
   @Input() showSendQuotePanel: boolean;
   @Input() sendQuoteModel: MantaEmailRequest;
   @Input() numSelected: number;
+
+  @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
+  @ViewChild('submitQuoteForm', {static:false}) submitQuoteForm: ElementRef;
+  editingSubject: boolean = false;
+
   vendorList;
 
   constructor() { }
@@ -53,7 +59,15 @@ export class SendQuoteComponent implements OnInit {
     this.closeSendQuotePanel.emit("close");
   }
 
-  sendQuote(){
+  submitForm(form: NgForm){
+    if(form.valid){
+      this.sendQuote();
+      return true;
+    }
+    return false; // Need to return false or else it submits anyways which leads to weird behavior
+  }
+
+  sendQuote() {
     this.sendQuotePanel.emit(this.sendQuoteModel);
   }
 
@@ -64,4 +78,27 @@ export class SendQuoteComponent implements OnInit {
     );
   }
 
+  deleteVendor(index) {
+    // Check for valid index, simply do nothing if index is invalid
+    if(index < 0 || index > this.sendQuoteModel.vendors.length - 1) {
+      return;
+    }
+
+    this.sendQuoteModel.vendors.splice(index, 1);
+  }
+
+  startEditSubject() {
+    this.editingSubject = true;
+    setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
+      this.titleEdit.nativeElement.getElementsByTagName('input')[0].select();
+    },0); 
+  }
+
+  endEditSubject() {
+    this.editingSubject = false;
+  }
+
+  selectVendorQuoteTitleInput() {
+    this.titleEdit.nativeElement.getElementsByTagName('input')[0].select();
+  }
 }

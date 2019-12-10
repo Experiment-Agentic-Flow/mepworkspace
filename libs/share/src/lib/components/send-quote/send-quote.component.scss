@@ -44,6 +44,21 @@ div.field-label:not(:first-of-type){
 
 .send-quote-header i {
   margin-left: auto;
+  cursor: pointer;
+}
+
+.send-quote-title {
+  display: flex;
+  width: 100%;
+}
+
+#send-quote-title-edit {
+  border: 1px solid $col_gray_1;
+  outline: none;
+  width: 100%;
+  height: 32px;
+  padding-left: 8px;
+  font-size: 18px;
 }
 
 .send-quote-scrollable {
@@ -63,6 +78,7 @@ div.field-label:not(:first-of-type){
 
 .single-vendor {
   padding-bottom: 16px;
+  display: flex;
 }
 
 .single-vendor:not(:first-of-type) {
@@ -70,25 +86,55 @@ div.field-label:not(:first-of-type){
   padding-top: 16px;
 }
 
+.single-vendor-fields {
+  width: 100%;
+}
+
+.delete-vendor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+}
+
+.delete-vendor i {
+  padding-top: 12px;
+  color: $col_gray_6;
+  cursor: pointer;
+}
+
 .add-vendor {
   border-top: 1px solid $col_gray_1;
   font-size: 14px;
-  padding: 8px 0px;
+  padding-top: 8px;
   height: 48px;
   display: flex;
   align-items: center;
 }
 
-.add-vendor i {
+.add-vendor-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed $col_gray_1;
+  border-radius: 8px;
+  color: $col_blue_dark;
+  width: 100%;
+  height: 100%;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.add-vendor-button:hover {
+  background-color: $col_blue_pale_2;
+  border-color: $col_blue_dark;
+}
+
+.add-vendor .add-vendor-button i {
   color: $col_blue_dark;
   font-size: 18px;
   padding-right: 8px;
 }
-
-.add-vendor:hover {
-  cursor: pointer;
-}
-
 
 .send-options {
   border-top: 1px solid $col_gray_1;
