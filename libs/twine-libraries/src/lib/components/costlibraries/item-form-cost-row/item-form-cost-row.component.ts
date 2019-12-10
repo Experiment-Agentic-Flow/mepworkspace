@@ -133,7 +133,8 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     let value = FieldUtils.getFieldValue(this.costItem, entry.fieldName);
 
                     const isLaborOrEquipmentCode = 
-                        (ItemFormCostRowColumns.isLaborCostType(this.costItem.costType) || ItemFormCostRowColumns.isEquipmentCostType(this.costItem.costType)) 
+                        (ItemFormCostRowColumns.isLaborCostType(this.costItem.costType) || ItemFormCostRowColumns.isEquipmentCostType(this.costItem.costType)
+                         || ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType)) 
                         && entry.fieldName === nameof<CostItem>("code");
                     if (isLaborOrEquipmentCode) {
                         // TODO: Remove when ready
@@ -152,6 +153,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                         this.setupJobCostCategory(logic);
                     else if (entry.fieldName === nameof<CostItem>("unit")) {
                         if (ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType) || !this.hasProductivity) {
+                            //console.log("setupUints", this.costItem.costType.code, entry.dataEntryMode)
                             logic.setupUints(this.itemRow.collections.units);
                         }
                         else {
