@@ -15,10 +15,7 @@ import { categories, MeasureUnit } from '@contentselectorworkspacenew/es/util';
 import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/nx';
 import { using } from 'jasmine-test-cases';
-import {
-  DataAccessMsdsService,
-  Value
-} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TranslateModule } from '@ngx-translate/core';
 import { FiltersService } from '../filters/filters.service';
 
