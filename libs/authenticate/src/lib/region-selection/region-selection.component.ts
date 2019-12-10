@@ -62,7 +62,7 @@ export class RegionSelectionComponent implements OnInit {
 
     this.customerFacade.addCustomerSettings(this.companySettings);
     this.customerFacade.region$.pipe(      
-      filter(region => region != null),
+      filter(region => region && region.length > 0),
       map(region => {
         if (region) {
           this.logsFacade.saveLog(

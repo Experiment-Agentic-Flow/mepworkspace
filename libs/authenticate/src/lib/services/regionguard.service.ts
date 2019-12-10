@@ -11,36 +11,24 @@ import { map, take, filter } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class RegionGuardService implements CanActivate {
-  currentCustomer$ = this.customerFacade.selectedCustomer$;
-  constructor(private customerFacade: CustomerFacade, private router: Router) {    
-  }
-  canActivate(): Observable<boolean> {
-    return combineLatest(this.customerFacade.selectedCustomer$,this.customerFacade.region$).pipe(
+  constructor(private customerFacade: CustomerFacade, private router: Router) {}
 
-      filter(([customer,_]) => customer != null && customer.accountId != null),
-      // distinctUntilChanged((x, y) => {
-      //   console.log(x);
-      //   console.log(y);
-      //   return (x.accountId === y.accountId);
-      // }),
-      // tap(customer => {
-      //   console.log(customer.accountId);
-      // }),
-      //distinct(customer => customer.accountId),     
-      // distinctUntilKeyChanged("accountId"),
+  canActivate(): Observable<boolean> {
+    return combineLatest(this.customerFacade.selectedCustomer$, this.customerFacade.region$).pipe(
+      filter(([customer, _]) => customer != null && customer.accountId != null),
       switchMap(([customer, region]) => {
-        if(this.router.getCurrentNavigation()){
+        if (this.router.getCurrentNavigation()) {
           console.log(this.router.getCurrentNavigation());
           console.log(this.router.getCurrentNavigation().finalUrl);
-          console.log(this.router.url);          
+          console.log(this.router.url);
         }
-        if (region !== undefined && region.length > 0) {
-          return of(true)
+        if (region && region.length > 0) {
+          return of(true);
         } else {
-          console.log("Load settings!");
+          console.log('Load settings!');
           this.customerFacade.loadCustomerSettings(customer.accountId);
           return this.customerFacade.region$.pipe(
-            filter(region => region !== undefined),
+            filter(region => region !== undefined), 
             map(region => {
               if (region && region.length > 0) {
                 return true;
@@ -48,8 +36,6 @@ export class RegionGuardService implements CanActivate {
               this.router.navigate(['region']);
               return false;
             })
-        
-          
           );
         }
       })
