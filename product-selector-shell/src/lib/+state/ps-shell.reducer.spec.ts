@@ -55,7 +55,7 @@ describe('PSShell reducer', () => {
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
             error: PsShellReducer.initialProductsState.error,
-            showHideProductListLoadingScreen: false
+            showProductListLoadingScreen: false
           }
         ],
         [
@@ -68,7 +68,7 @@ describe('PSShell reducer', () => {
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
             error: PsShellReducer.initialProductsState.error,
-            showHideProductListLoadingScreen: false
+            showProductListLoadingScreen: false
           }
         ],
         [
@@ -81,7 +81,7 @@ describe('PSShell reducer', () => {
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
             error: PsShellReducer.initialProductsState.error,
-            showHideProductListLoadingScreen: false
+            showProductListLoadingScreen: false
           }
         ],
         [
@@ -94,7 +94,7 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct: null,
             error: PsShellReducer.initialProductsState.error,
-            showHideProductListLoadingScreen: false
+            showProductListLoadingScreen: false
           }
         ],
         [
@@ -107,7 +107,7 @@ describe('PSShell reducer', () => {
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
             error: PsShellReducer.initialProductsState.error,
-            showHideProductListLoadingScreen: false
+            showProductListLoadingScreen: false
           }
         ]
       )
