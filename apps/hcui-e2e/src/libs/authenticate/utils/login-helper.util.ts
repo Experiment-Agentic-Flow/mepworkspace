@@ -8,8 +8,8 @@ import { LogInEmailFormPage } from '../pages/login-email-form.page';
 import { LogInPasswordFormPage } from '../pages/login-password-form.page';
 
 export async function loginIfUserIsNotAlreadyLoggedIn() {
-    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-    await browser.waitForAngularEnabled(false);
+    // const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    // await browser.waitForAngularEnabled(false);
 
     const honeycombIndexPage = new HoneycombIndexPage();
     const customersPage = new CustomersPage();
@@ -22,7 +22,8 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
     catch {
         await browser.driver.manage().window().maximize().catch(() => { });
         await browser.driver.get(browser.baseUrl);
-        await browser.manage().timeouts().implicitlyWait(5000);
+        await browser.driver.sleep(1500);
+
         const logInEmailFormPage = new LogInEmailFormPage();
         
         await logInEmailFormPage.enterEmail(browser.params.login.username);
@@ -43,7 +44,7 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
         await browserWaitUntilUrlIs(EstimatesPage.pageUrl, 60000);
     }
 
-    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+     //await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }
 
 

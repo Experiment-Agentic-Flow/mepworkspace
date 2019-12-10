@@ -1,21 +1,16 @@
 <div id="outerBox">
-  <div id="trigger" (click)="showPalette()" [ngStyle]="{'background-color': systemColor }" [ngClass]="{ 'trigger-border' : systemColor == null }"></div>
+  <div id="trigger" (click)="showPalette()" [ngStyle]="{'background-color': systemColor }"
+    [ngClass]="{ 'trigger-border' : systemColor == null }"></div>
 </div>
-<dx-popup [height]="225" [width]="400" [(visible)]="isPopupVisible" [closeOnOutsideClick]="true"
-  [shading]="false" [showCloseButton]="true">
-  <div *dxTemplate="let data of 'content'">
-    <div class="row">
-      <div class="col-md-3 col-md-offset-1" *ngFor="let color of colors; let i = index">
-        <div *ngIf="showIcon(color)">
-          <div [ngStyle]="{'background-color': color, 'height': '32px', 'width': '32px'}" (click)="setColor(color)">
-            <i class="fa fa-check 30x" style="color: white; text-align: center" aria-hidden="true"></i>
-          </div>
-        </div>
-        <div *ngIf="!showIcon(color)">
-          <dx-button id={{color}} [ngStyle]="{'background-color': color, 'height': '32px', 'width': '32px'}" (onClick)="setColor(color)"></dx-button>
-        </div>
-      </div>
+<dx-popup [height]="133" [width]="200" [(visible)]="isPopupVisible" [closeOnOutsideClick]="true" [shading]="false"
+  [showCloseButton]="false" [showTitle]="false"> 
+  <div *dxTemplate="let data of 'content'" >
+<div class="flexContainer">
+    <div *ngFor="let color of colors; let i = index" class="color-square" id={{color}} [ngStyle]="{'background-color': color}" (click)="setColor(color)" [ngClass]="{'pointer': systemColor != color}" >
+        <i  *ngIf="systemColor == color" class="check fa fa-check 30x"  aria-hidden="true" ></i>
     </div>
   </div>
-  <dxo-position my="top" at="bottom" of="#trigger"></dxo-position>
+</div>
+
+<dxo-position my="top left" at="left bottom" of="#outerBox"></dxo-position>
 </dx-popup>

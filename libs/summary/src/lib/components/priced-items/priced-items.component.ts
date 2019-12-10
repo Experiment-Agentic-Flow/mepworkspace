@@ -1,3 +1,5 @@
+import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
+import { SummaryService } from './../../services/summary.service';
 import { Component, ViewChild, OnDestroy } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
@@ -15,7 +17,7 @@ import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
-
+ 
 interface GroupRowInfo {
   key: string[],
   isExpanded: boolean,
@@ -46,7 +48,8 @@ export class PricedItemsComponent implements OnDestroy {
     { name: 'Material', dataField: 'material' },
     { name: 'Item Type', dataField: 'itemType' },
     { name: 'Manufacturer', dataField: 'manufacturer' },
-    { name: 'Vendor', dataField: 'vendor' }
+    { name: 'Vendor', dataField: 'vendor' },
+    { name: 'Quote', dataField: 'sendQuoteModelSubject' }
   ];
 
   vendors$ = this.summaryFacade.vendors$;
@@ -78,7 +81,8 @@ export class PricedItemsComponent implements OnDestroy {
 
   get allowEditing$(): Observable<boolean> {
     return this.pickedGroups$.pipe(takeWhile(() => this.alive),
-      map(groups => groups.length === 0));
+      map(groups => groups.length === 0 || (groups.length === 1 && groups[0] === "sendQuoteModelSubject")));
+   // map(groups => groups.length === 0));
   }
 
   get isEditableClass$(): Observable<string> {
@@ -103,30 +107,29 @@ export class PricedItemsComponent implements OnDestroy {
 
     this.sendQuoteModel = {
       subject: "Vendor Quote",
-      //estimatorName: "",
-      fromName: "",
-      fromAddress: "",
-      //numItems: 69,
+      fromName: null,
+      fromAddress: null,
       vendors: [
         { vendorName: "",
           vendorEmail: ""
         }
       ],
       //documentType: "excel",
-      textContent: "",
-      htmlContent: "",
-      estimateName: "",
-      tenantName: "",
+      textContent: null,
+      htmlContent: null,
+      estimateName: null,
+      tenantName:null,
       summary: null,
-      attachments: []
-    };
+      attachments: [],
+      id: null,
+      estimateId: null,//this is the loosely defined value that end user can provided
+      dueDate: null //estimate due date
+    }
 
     this.stateService.sessionToken$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       this.sendQuoteModel.fromName = x.name;
       this.sendQuoteModel.fromAddress = x.email;
     });
-
-
 
     this.stateService.userId$.pipe(takeWhile(() => this.alive),
       map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
@@ -191,6 +194,7 @@ export class PricedItemsComponent implements OnDestroy {
         this.countryCode = "en-US";
       }
     });
+
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
@@ -431,74 +435,22 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onSendQuotePanel(sendQuoteModel: MantaEmailRequestModel) {
-    {
-    //todo: subscrive to this.selectedPricedItems$ to send as summary payload
-
-      //todo: confirming we should retire toAddress toName to instead use  vendors: VendorInfo[] for mulltiple recipients?
+    
       //can sendgrid nuget handle sending one email out with private To recipients; other recipients don't see the list of to recipients?
+      let summarySelected = new TakeoffSummaryModel();
+      this.summaryFacade.selectedPricedItems$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
+        summarySelected = x;
+      })
 
-      //testing w/dummay payload for now
-      let _sendQuoteModel = new MantaEmailRequestModel();
-      _sendQuoteModel = {
-        // "toAddress": "karen_callaghan@trimble.com",
-        // "toName": "karen",
-        vendors: [
-          {
-            vendorName: "karen",
-            vendorEmail: "karen_callaghan@trimble.com"
-          }
-        ],
-        fromAddress: "testaddresssender@test.test",
-        fromName: "test sender",
-        subject: "test email attachment",
-        textContent: "This is a test email",
-        htmlContent: "string",
-        estimateName: "string",
-        tenantName: "string",
-        attachments: [],
-        summary: {
-          id: "string",
-          pricedItems: [ {
-            id: "string",
-            fittingId: "string",
-            system: "string",
-            material: "string",
-            materialImage: "string",
-            itemDescription: "string",
-            itemType: "string",
-            manufacturer: "string",
-            size: "string",
-            quantity: 0,
-            isPriceChanged: true,
-            price: 0,
-            drawingName: "string",
-            discountMultiplier: 0,
-            discountMultiplierManuallyChanged: true,
-            netPrice: 0,
-            netPriceManuallyChanged: true,
-            laborHours: 0,
-            laborHoursManuallyChanged: true,
-            laborFactor: 0,
-            vendor: "string",
-            quantityUnit: "",
-            priceUnit: "",
-            subProductName: ""
-          }]
-        }
-      }
-
+      //testing w/dummay vendor and textcontent payload for now
+      sendQuoteModel.subject = "vq6"
+      sendQuoteModel.textContent = "hi there!!"
+      sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
+      sendQuoteModel.vendors[0].vendorName =  "karen";
+      sendQuoteModel.summary = summarySelected;
        
-      //do we want to go through data persistence on this fire and forget email
-      //or just call into summary service api directly?
-      //note: have to address updating the summary datasource for both 1.) the vendor quote group 
-      //that they want to be a hidden column but groupable
-      //and 2.) how to handle the vendor email (top of stack..is it contented to vendor or a separate column in summary)
-      //and what piece of this vendor quote routine should handle the updates to the summary grid datasource for the new 
-      //datapoints: quotegroup and vendor email
-      //use data persistence for now assuming we'll need some sort of reducing on summary contents
-      this.summaryFacade.sendQuoteRequest(_sendQuoteModel);
+      this.summaryFacade.sendQuoteRequest(sendQuoteModel);
     }
-  }
 
   private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
 

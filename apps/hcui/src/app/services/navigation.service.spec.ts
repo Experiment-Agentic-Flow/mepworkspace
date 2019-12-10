@@ -17,7 +17,7 @@ describe('Navigation service', () => {
     const staticItems = emissions[0].filter(emission => emission.text !== setupTranslationsMenu.takeoff);
     expect(staticItems).toEqual([
       { text: setupTranslationsMenu.drawings, link: '/drawings', dataTest: 'drawings-link' },
-      { text: setupTranslationsMenu.systems, link: '/picklist', dataTest: 'systems-link' },
+      { text: setupTranslationsMenu.systems, link: '/systems', dataTest: 'systems-link' },
       { text: setupTranslationsMenu.summary, link: '/summary', dataTest: 'summary-link' },
       { text: setupTranslationsMenu.closeout, link: '/closeout', dataTest: 'closeout-link' }
     ]);
@@ -40,7 +40,7 @@ describe('Navigation service', () => {
     expect(emissions).toEqual(
       [[
         { text: setupTranslationsMenu.drawings, link: '/drawings', dataTest: 'drawings-link' },
-        { text: setupTranslationsMenu.systems, link: '/picklist', dataTest: 'systems-link' },
+        { text: setupTranslationsMenu.systems, link: '/systems', dataTest: 'systems-link' },
         { text: setupTranslationsMenu.takeoff, link: '/ticksheet', dataTest: 'takeoff-link' },
         { text: setupTranslationsMenu.summary, link: '/summary', dataTest: 'summary-link' },
         { text: setupTranslationsMenu.closeout, link: '/closeout', dataTest: 'closeout-link' }

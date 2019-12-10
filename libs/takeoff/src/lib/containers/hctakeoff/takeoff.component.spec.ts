@@ -39,7 +39,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { MockStore } from '@ngrx/store/testing';
 import * as helper from '@angular/common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -302,6 +302,17 @@ describe('TakeoffComponent', () => {
   const initialState= {
   };
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    getActiveLang() {},
+    langChanges$: of()
+  }
+
   beforeEach(async(() => {
 
     const logsFacade: LogsFacade = <any> {
@@ -366,7 +377,8 @@ describe('TakeoffComponent', () => {
         { provide: ContentDataService, useValue: contentDataServiceStub },
         { provide: TicksheetService, useFactory: () => ticksheetStub},
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
-        { provide: ToolsService, useFactory: () => toolsServiceStub }
+        { provide: ToolsService, useFactory: () => toolsServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     }).compileComponents();
   // store = TestBed.get(Store);
@@ -759,6 +771,15 @@ describe('TakeoffComponent', () => {
       expect(emitsSymbol.length).toBe(1);
       expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
       expect(helper.getCurrencySymbol).toHaveBeenCalled();
+    });
+
+    it('should translate drawing notification message', () => {
+      const translocoService: TranslocoService = TestBed.get(TranslocoService);
+      const translationSpy = spyOn(translocoService, 'translate');
+
+      component.onCalibrateScaleEvent(<any>{});
+
+      expect(translationSpy).toHaveBeenCalledTimes(1);
     });
   });
 });
