@@ -167,12 +167,14 @@
               </dx-select-box>
               <ng-select
                       class="ticksheetItemSelect"
+                      name="itemSelectNewTakeoff"
                       [disabled]="newTakeoff.quantity > 0"
                       #groupedItemsSelectBoxNewTakeoff
                       [items]="configureMaterialParts$ | async"
                       bindLabel="itemName"
                       bindValue="fittingEntryId"
                       groupBy="product"
+                      ngDefaultControl
                       [(ngModel)]="newTakeoff.fittingEntryId"
                       appendTo="dx-data-grid"
                       (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
@@ -208,6 +210,7 @@
                     <div *ngIf="newTakeoff.customItem" style="width: 120px">
                       <ng-select
                         class="ticksheetItemSelect"
+                        name="sizeSelectNewTakeoff"
                         #sizesSelectBoxNgNewTakeoff
                         [items]="sizes$ | async"
                         [addTag]="false"

@@ -953,6 +953,15 @@ describe('TakeoffTicksheetComponent', () => {
       expect(subject.newTakeoff.takeoffId).toBe('');
     });
 
+    it('should have a collection of grouped systems', ()=>{
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.enableOST = true;
+      subject.ngOnInit();
+
+
+      expect(subject.groupedSystems).toBeTruthy();
+    })
+
 
   });
 
