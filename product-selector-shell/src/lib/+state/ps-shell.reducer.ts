@@ -111,9 +111,9 @@ export const initialFiltersState: FiltersState = {
   selectedDiameter: undefined,
   searchedWord: null,
 
-  showCategoriesLoadingScreen: false,
-  showManufacturersLoadingScreen: false,
-  showDiametersLoadingScreen: false,
+  showCategoriesLoadingScreen: true,
+  showManufacturersLoadingScreen: true,
+  showDiametersLoadingScreen: true,
 
   error: null
 };
@@ -344,7 +344,7 @@ export interface ProductsState {
   lastLoadedProducts: Product[];
   selectedProduct: Product;
 
-  showHideProductListLoadingScreen: boolean;
+  showProductListLoadingScreen: boolean;
 
   error: any;
 }
@@ -356,7 +356,7 @@ export const initialProductsState: ProductsState = {
   lastLoadedProducts: [],
   selectedProduct: null,
 
-  showHideProductListLoadingScreen: false,
+  showProductListLoadingScreen: true,
   error: null
 };
 
@@ -383,7 +383,7 @@ const productsReducer = createReducer(
     PSActions.showHideProductListLoadingScreen,
     (state, { showProductListLoading }): ProductsState => ({
       ...state,
-      showHideProductListLoadingScreen: showProductListLoading
+      showProductListLoadingScreen: showProductListLoading
     })
   )
 );
@@ -422,7 +422,7 @@ export const getSelectedProduct = createSelector(
  */
 export const getProductListLoadingScreen = createSelector(
   getProductsState,
-  (state: ProductsState) => state.showHideProductListLoadingScreen
+  (state: ProductsState) => state.showProductListLoadingScreen
 );
 
 // -------------------------------ERROR--------------------------------------------
