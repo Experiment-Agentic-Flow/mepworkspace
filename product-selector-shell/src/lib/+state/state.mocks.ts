@@ -59,24 +59,22 @@ export class StateMocks {
   }
 
   static get diameters() {
-    return new Set<Value>([
+    return [
       {
         sortingValue: 22,
         type: 'mm',
         value: '22',
-        categories: new Set<string>(),
-        manufacturers: new Set<string>(),
+        dictionary: [],
         disabled: false
       },
       {
         sortingValue: 80,
         type: 'mm',
         value: '80',
-        categories: new Set<string>(),
-        manufacturers: new Set<string>(),
+        dictionary: [],
         disabled: false
       }
-    ]);
+    ];
   }
 
   static get suggestions() {
@@ -112,7 +110,7 @@ export class StateMocks {
 
         selectedCategory: StateMocks.categories[0],
         selectedManufacturers: StateMocks.selectedManufacturers,
-        selectedDiameter: StateMocks.diameters[0],
+        selectedDiameter: StateMocks.diameters[0].sortingValue,
         searchedWord: StateMocks.searchedWord
       },
       TrimbleId: {
@@ -122,47 +120,42 @@ export class StateMocks {
   }
 
   static get diametersSet() {
-    return new Set<Value>([
+    return [
       {
         sortingValue: 10,
         type: 'mm',
         value: '10',
-        categories: new Set<string>(),
-        manufacturers: new Set<string>(),
+        dictionary: [],
         disabled: false
       },
       {
         sortingValue: 12,
         type: 'mm',
         value: '12',
-        categories: new Set<string>(),
-        manufacturers: new Set<string>(),
+        dictionary: [],
         disabled: false
       },
       {
         sortingValue: 15.3,
         type: 'mm',
         value: '15.3',
-        categories: new Set<string>(),
-        manufacturers: new Set<string>(),
+        dictionary: [],
         disabled: false
       },
       {
         sortingValue: 32.8,
         type: 'mm',
         value: '32.8',
-        categories: new Set<string>(),
-        manufacturers: new Set<string>(),
+        dictionary: [],
         disabled: false
       },
       {
         sortingValue: 65.5,
         type: 'mm',
         value: '65.5',
-        categories: new Set<string>(),
-        manufacturers: new Set<string>(),
+        dictionary: [],
         disabled: false
       }
-    ]);
+    ];
   }
 }
