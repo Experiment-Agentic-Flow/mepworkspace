@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tslint.json",
+  "rules": {
+    "directive-selector": [false],
+    "no-output-on-prefix": false,
+    "use-host-property-decorator": false,
+    "no-host-metadata-property": false,
+    "component-selector": false
+  }
+}
