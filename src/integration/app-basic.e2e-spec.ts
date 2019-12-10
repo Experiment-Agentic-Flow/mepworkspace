@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, protractor } from 'protractor';
+import { browser, protractor, until } from 'protractor';
 import { AppPage } from '../support/app.po';
 
 describe('Product Selector - valve category', () => {
@@ -16,6 +16,7 @@ describe('Product Selector - valve category', () => {
   const borderRedClass = 'red-margins';
   const classAttribute = 'class';
   const ariaExpanded = 'aria-expanded';
+  const EC = protractor.ExpectedConditions;
 
   beforeAll(async () => {
     page = new AppPage();
@@ -342,6 +343,7 @@ describe('Product Selector - pump category', () => {
   const selectedPump = 'Selected pump';
   const wrongString = 'testTestTest';
   const noPumpsFound = 'No pumps found';
+  const EC = protractor.ExpectedConditions;
 
   beforeAll(async () => {
     page = new AppPage();
@@ -389,5 +391,37 @@ describe('Product Selector - pump category', () => {
       .sendKeys(wrongString);
     await browser.driver.sleep(sleepTime);
     expect(await page.getDatagridNodata().getText()).toEqual(noPumpsFound);
+  });
+
+  it('Test if Diameter is empty', async () => {
+    const diameterSelectBox = await page.getTexteditorInputs().get(3);
+    diameterSelectBox.sendKeys(wrongString);
+    const searchTextbox = await page.getTexteditorInputs().get(0);
+    searchTextbox.sendKeys(wrongString);
+
+    browser.wait(
+      EC.elementToBeClickable(page.getTexteditorInputs().get(1)),
+      sleepTime,
+      'Category SelectBox taking too long to appear in the DOM'
+    );
+    await page
+      .getTexteditorInputs()
+      .get(1)
+      .click();
+    browser.wait(
+      EC.elementToBeClickable(page.getItems().get(0)),
+      sleepTime,
+      'Category SelectBox item taking too long to appear in the DOM'
+    );
+    await page
+      .getItems()
+      .get(0)
+      .click();
+    expect(
+      await page
+        .getTexteditorInputs()
+        .get(3)
+        .getText()
+    ).toBe('');
   });
 });
