@@ -145,4 +145,4 @@ export const showHideProductListLoadingScreen = createAction(
 );
 
 /** No operation Action */
-export const noopAction = createAction('[General] No Operation Action');
+export const noOpAction = createAction('[General] No Operation Action');

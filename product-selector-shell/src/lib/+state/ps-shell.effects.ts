@@ -284,7 +284,7 @@ export class PSEffects {
           ? actions.showHideProductListLoadingScreen({
               showProductListLoading: false
             })
-          : actions.noopAction();
+          : actions.noOpAction();
       })
     )
   );
