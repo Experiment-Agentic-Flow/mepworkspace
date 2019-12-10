@@ -1,3 +1,4 @@
+import { distinctUntilChanged, distinct, tap, distinctUntilKeyChanged } from 'rxjs/operators';
 import { switchMap } from 'rxjs/operators';
 import { Customer } from '../../../../meplicense/src/lib/models/customer-model';
 import { Injectable } from '@angular/core';
@@ -11,34 +12,39 @@ import { map, take, filter } from 'rxjs/operators';
 })
 export class RegionGuardService implements CanActivate {
   currentCustomer$ = this.customerFacade.selectedCustomer$;
-  constructor(private customerFacade: CustomerFacade, private router: Router) {
-    console.log(router.getCurrentNavigation().finalUrl.toString());
+  constructor(private customerFacade: CustomerFacade, private router: Router) {    
   }
-
   canActivate(): Observable<boolean> {
     return this.customerFacade.selectedCustomer$.pipe(
-      take(1),
       filter(customer => customer != null && customer.accountId != null),
+      tap(customer => {
+        console.log(customer.accountId);
+      }),
+      //distinct(customer => customer.accountId),     
+      // distinctUntilKeyChanged("accountId"),
+      distinctUntilKeyChanged("accountId", (x:string, y:string) => {
+        console.log(x);
+        console.log(y);
+        return x == y;
+      }),
       switchMap((customer: Customer) => {
-        if (customer.accountId && customer.accountId.length > 0) { //todo
-          console.log('region guard call');
-          this.customerFacade.loadCustomerSettings(customer.accountId);
-          return this.customerFacade.region$.pipe(
-            filter(region => {
-              console.log(region);
-              return region != null;
-            }),
-            map(region => {
-              if (region && region.length > 0) {
-                return true;
-              }
-              this.router.navigate(['region']);
-              return false;
-            })
-          );         
-        } else {
-          return of(false);
+        if(this.router.getCurrentNavigation()){
+          console.log(this.router.getCurrentNavigation());
+          console.log(this.router.getCurrentNavigation().finalUrl);
+          console.log(this.router.url);          
         }
+        console.log("Load settings!");    
+        this.customerFacade.loadCustomerSettings(customer.accountId);
+        return this.customerFacade.region$.pipe(
+          filter(region => region !== undefined),
+          map(region => {
+            if (region && region.length > 0) {
+              return true;
+            }
+            this.router.navigate(['region']);
+            return false;
+          })
+        );
       })
     );
   }

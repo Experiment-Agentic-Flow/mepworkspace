@@ -71,7 +71,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
     else if (this.focused)
       return "2px solid #009AD9";
     else
-      return "none";
+      return "2px solid #DCDCDD";
   }
 
   init(data: ConfirmModalData) {

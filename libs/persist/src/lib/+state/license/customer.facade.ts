@@ -45,7 +45,14 @@ export class CustomerFacade {
   }
 
   loadCustomerSettings(accountId:string) {
-    this.store.dispatch(new LoadCustomerSettings(accountId));
+    this.region$.pipe(
+      take(1),
+      map(region => { 
+        if (region === undefined) {
+          this.store.dispatch(new LoadCustomerSettings(accountId));
+        }
+      })
+    ).subscribe();
   } 
 
   addCustomerSettings(regionSettings: CompanySettings) {

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { EulaComponent } from './eula/eula.component';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
-import { DxPopoverModule, DxPopupModule, DxButtonModule,DxTextBoxModule, DxFormModule } from 'devextreme-angular';
+import { DxPopoverModule, DxPopupModule, DxButtonModule,DxTextBoxModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { LoggerModule } from '@hcworkspace/logger';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -33,6 +33,7 @@ export const authenticateRoutes: Route[] = [
     DxTextBoxModule,
     DxFormModule,
     DxiItemModule,
+    DxValidationSummaryModule,
     LoggerModule,
     FeatureToggleModule,
     StoreModule.forFeature('auth', authreducer),
