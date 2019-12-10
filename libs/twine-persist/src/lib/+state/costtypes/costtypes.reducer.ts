@@ -52,6 +52,8 @@ export interface CosttypesState {
   createdId?: string | number;
   updatedError?: { costType: CostTypeDto, error: string };
   duplicatedId?: string;
+  restoredCostTypeId?: string;
+  deletedCostTypeId?: string;
 }
 
 export interface CosttypesPartialState {
@@ -60,7 +62,10 @@ export interface CosttypesPartialState {
 
 export const initialCostTypeState: CosttypesState = {
   list: [],
-  loaded: false
+  loaded: false,
+  restoredCostTypeId: undefined,
+  deletedCostTypeId: undefined,
+  duplicatedId: undefined
 };
 
 export function costtypesReducer(
@@ -117,18 +122,23 @@ export function costtypesReducer(
     }
 
     case CosttypesActionTypes.CostTypeDeleted: {
-      var index = state.list.findIndex(ct => ct.id === action.id);
-      if (index >= 0) {
-        // Since the list also has deleted ones, just turn on the flag instead of removing it
-        state.list[index].isDeleted = true;
-      }
+      var index = state.list.findIndex(ct => ct.id === action.payload);
+      const costType = state.list[index];
 
+      const updatedCostType = {
+        ...costType,
+        isDeleted: true
+      };
+
+      const costTypesList = [...state.list];
+      costTypesList[index] = updatedCostType;
       state = {
         ...state,
-        list: [...state.list],
-        selectedId: null
+        list: costTypesList,
+        deletedCostTypeId: action.payload
       };
       break;
+
     }
     case CosttypesActionTypes.CostTypeHardDeleted: {
       var index = state.list.findIndex(ct => ct.id === action.id);
@@ -145,10 +155,22 @@ export function costtypesReducer(
     }
     case CosttypesActionTypes.CostTypeRestored: {
       var index = state.list.findIndex(ct => ct.id === action.payload.id);
-      if (index >= 0) {
-        // Then clear the flag
-        state.list[index].isDeleted = undefined;
-      }
+      const costType = state.list[index];
+
+      const updatedCostType = {
+        ...costType,
+        ...action.payload,
+        isDeleted: false
+      };
+
+      const costTypesList = [...state.list];
+      costTypesList[index] = updatedCostType;
+
+      state = {
+        ...state,
+        list: costTypesList,
+        restoredCostTypeId: action.payload.id
+      };
       break;
     }
     case CosttypesActionTypes.CostTypeDuplicated: {
@@ -164,6 +186,37 @@ export function costtypesReducer(
         ...state,
         updatedError: null
       }
+    }
+
+    case CosttypesActionTypes.ClearRestoredCostType: {
+      state = {
+        ...state,
+        restoredCostTypeId: undefined
+      }
+      break;
+    }
+
+    case CosttypesActionTypes.ClearDeletedCostType: {
+      state = {
+        ...state,
+        deletedCostTypeId: undefined
+      }
+      break;
+    }
+
+    case CosttypesActionTypes.ClearCostType: {
+      state = {
+        ...initialCostTypeState
+      }
+      break;
+    }
+
+    case CosttypesActionTypes.ClearDuplicatedCostType: {
+      state = {
+        ...state,
+        duplicatedId: undefined
+      }
+      break;
     }
   }
   return state;

@@ -112,7 +112,7 @@ export class RequestVendorQuoteError implements Action {
 
 export class RequestVendorQuoteSent implements Action {
   readonly type = SummaryActionTypes.RequestVendorQuoteSent;
-  constructor(public MantaEmailRequestModel: MantaEmailRequestModel) {}
+  constructor(public payload: TakeoffSummary) {}
 }
 
 export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |

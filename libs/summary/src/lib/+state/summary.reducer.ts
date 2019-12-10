@@ -50,7 +50,14 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       };
       break;
     }
-
+    case SummaryActionTypes.RequestVendorQuoteSent: {
+      state = {
+        ...state,
+        summary: action.payload,
+        summaryLoaded: true
+      };
+      break;
+    }
     case SummaryActionTypes.SummaryLoaded: {
       state = {
         ...state,

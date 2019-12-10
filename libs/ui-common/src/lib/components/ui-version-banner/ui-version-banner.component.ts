@@ -34,14 +34,12 @@ export class UiVersionBannerComponent implements OnInit {
     private _locationProvider: BannerLocationProvider,
     private _httpClient: HttpClient,
     private _host: ElementRef) {
-
-      console.log("LocationProvider:" + this._locationProvider)
   }
 
   ngOnInit() {
-    
-    if(this._locationProvider.getLocation().hostname == "localhost") {
-      this.client = { Environment: "local", Version: "none"};
+    const loc = this._locationProvider.getLocation();
+    if (loc.hostname == "localhost") {
+      this.client = { Version: "none", Environment: "local"};
       return;
     }
 

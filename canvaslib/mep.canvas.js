@@ -29442,8 +29442,8 @@ var MEPCanvas = (function(self) {
     strokeWidth: 3,
     vertexStroke: "#084a91",
     baseVertexStroke: "#084a91",
-    radius: 10,
-    smallRadius: 5,
+    radius: 1.5,
+    smallRadius: 3,
     tinyRadius: 2,
     opacity: 1,
     fill: "#084a91",
@@ -29697,7 +29697,7 @@ var MEPCanvas = (function(self) {
       }
     }
 
-    if (objectsToUpdate.length > 0) self.data.saveObjects(objectsToUpdate, {isNew: false, unCount: false, notify:false});
+    if (objectsToUpdate.length > 0) self.data.saveObjects(objectsToUpdate, { isNew: false, unCount: false, notify: false });
 
     function updateToCurrentVersion(object) {
       //Null to V1 change: counted property on any takeoffable object is counted by default (ignoring items that have been linked to estimating client)
@@ -29874,7 +29874,7 @@ var MEPCanvas = (function(self) {
     self.bindPanMode();
     self.bindCrosshairMode();
 
-    self.utils.setCursors(self.CURSORS.default,self.CURSORS.hover);
+    self.utils.setCursors(self.CURSORS.default, self.CURSORS.hover);
     self.canvas.fireMiddleClick = true;
     self.endRun();
   }
@@ -29933,6 +29933,8 @@ var MEPCanvas = (function(self) {
   }
 
   function setViewport(viewport) {
+    let zoom = 1;
+
     if (self.canvas.backgroundImage) {
       if (self.canvas.backgroundImage.width < viewport.width) {
         zoom = viewport.height / self.canvas.backgroundImage.height;
@@ -29947,17 +29949,16 @@ var MEPCanvas = (function(self) {
           zoom = viewport.height / self.canvas.backgroundImage.height;
         }
       }
-
-      self.canvas.setDimensions({ width: viewport.width, height: viewport.height });
-
-      self.canvas.setZoom(zoom);
-      self.canvas.calcOffset();
-      self.canvas.forEachObject(function(o) {
-        o.setCoords();
-        o.isDirty = true;
-      });
-      self.canvas.requestRenderAll();
     }
+    self.canvas.setDimensions({ width: viewport.width, height: viewport.height });
+
+    self.canvas.setZoom(zoom);
+    self.canvas.calcOffset();
+    self.canvas.forEachObject(function(o) {
+      o.setCoords();
+      o.isDirty = true;
+    });
+    self.canvas.requestRenderAll();
   }
 
   function loadDrawing(drawing) {
@@ -29971,7 +29972,6 @@ var MEPCanvas = (function(self) {
   }
 
   function loadAnnotations(annotations, drawing, defaultSelectedId) {
-
     if (annotations) {
       self.processEvent.select = false;
       self.canvas.loadFromJSON(annotations);
@@ -30047,11 +30047,11 @@ var MEPCanvas = (function(self) {
     }
     if (tool !== "") {
       self.canvas.isDrawingMode = false;
-      self.utils.setCursors(self.CURSORS.activeTool,self.CURSORS.activeTool);
+      self.utils.setCursors(self.CURSORS.activeTool, self.CURSORS.activeTool);
       self.runInProgress = true;
       disableAll();
     } else {
-      self.utils.setCursors(self.CURSORS.default,self.CURSORS.hover);
+      self.utils.setCursors(self.CURSORS.default, self.CURSORS.hover);
       self.runInProgress = false;
       enableAll();
     }
@@ -30081,7 +30081,7 @@ var MEPCanvas = (function(self) {
       enableAll();
     }
 
-   // self.canvas.selection = self.mode.name !== "Pan" && self.mode.name !== "Align";
+    // self.canvas.selection = self.mode.name !== "Pan" && self.mode.name !== "Align";
     self.canvas.selection = false;
   }
 
@@ -30151,7 +30151,7 @@ var MEPCanvas = (function(self) {
       objectsToSave.push(object);
     }
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true});
+    self.data.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30177,7 +30177,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true});
+    self.data.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30202,7 +30202,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true});
+    self.data.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30235,7 +30235,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null});
+    self.data.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30263,7 +30263,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null});
+    self.data.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30291,7 +30291,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.requestRenderAll();
-    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null});
+    self.data.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30366,7 +30366,7 @@ var MEPCanvas = (function(self) {
       objectsToSave.push(object);
     }
 
-    self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:false, context: null});
+    self.data.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: false, context: null });
 
     objectsToSave.length = 0;
   }
@@ -30400,7 +30400,7 @@ var MEPCanvas = (function(self) {
         }
       }
     }
-    self.data.saveObjects(resultsToSave, {isNew: false, unCount: false, notify:true, context: null});
+    self.data.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
     self.canvas.requestRenderAll();
   }
 
@@ -30416,7 +30416,7 @@ var MEPCanvas = (function(self) {
         }
       }
     }
-    self.data.saveObjects(resultsToSave, {isNew: false, unCount: false, notify:true, context: null});
+    self.data.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
     self.canvas.requestRenderAll();
   }
 
@@ -30638,7 +30638,7 @@ var MEPCanvas = (function(self) {
   }
 
   function deleteAnnotation(deleteObject, removeGroup) {
-    self.data.deleteObject(deleteObject, {removeGroup:removeGroup});
+    self.data.deleteObject(deleteObject, { removeGroup: removeGroup });
   }
 
   function removeReviewAnnotations(reviewGroupId) {
@@ -30816,7 +30816,7 @@ var MEPCanvas = (function(self) {
           options.top = coord.y;
           options.width = 15;
           options.height = 15;
-          options.radius = 8;
+          options.radius = 3;
           options.ordinal += 1;
           // build a new shape and add to canvas for each object in results
           var newShape = getShape(shape, options);
@@ -30829,7 +30829,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.requestRenderAll();
 
-    if (resultsToSave.length > 0) self.data.saveObjects(resultsToSave, {isNew: true, unCount: false, notify:true, context: null});
+    if (resultsToSave.length > 0) self.data.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
 
     resultsToSave.length = 0;
 
@@ -34895,7 +34895,7 @@ var MEPCanvas = (function(self) {
       detailScaleMultiplier: null,
       workspaceId: "",
       elevation: 0,
-      radius: 2
+      radius: 1
     };
 
     var circle = null;
@@ -35585,7 +35585,7 @@ var MEPCanvas = (function(self) {
       options.baseVertexStroke = undefined;
       options.stroke = undefined;
       options.strokeWidth = undefined;
-      options.radius = 2;
+      options.radius = 1;
       options.vertexStroke = undefined;
       options.strokeDashArray = undefined;
       options.detailScaleMultiplier = null;
@@ -36395,7 +36395,7 @@ var MEPCanvas = (function(self) {
       groupType: "pointGroup",
       ordinal: 0,
       counted: true,
-      radius: 8
+      radius: 1.5
     };
 
     self.canvas.on("mouse:up", function(event) {
@@ -36564,7 +36564,7 @@ var MEPCanvas = (function(self) {
       options.baseVertexStroke = undefined;
       options.stroke = undefined;
       options.vertexStroke = undefined;
-      options.radius = undefined;
+      options.radius = 1.5;
       additionStarts = 0;
       additionStarted = false;
       self.utils.resetActiveTool();

@@ -30,6 +30,7 @@ export class GetabComponent implements OnInit, OnDestroy {
         if (this._generalExpensePayloadModel.generalExpenseList[i].initialTotal !== value.generalExpenseList[i].initialTotal) {
           this._generalExpensePayloadModel.generalExpenseList[i].initialTotal = value.generalExpenseList[i].initialTotal;
         }
+        this._generalExpensePayloadModel.generalExpenseList[i].id = value.generalExpenseList[i].id;
       }
     }
   }
