@@ -50,7 +50,7 @@ export class RestEstimateService {
   }
 
   saveConfigureMaterialsandItemsSeed() {
-    return this.httpClient.get(this.env.estimateURI + '/system/setupTenantSystems').pipe(
+    return this.httpClient.get(this.env.systemURI + '/system/setupTenantSystems').pipe(
       //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
       );
   }

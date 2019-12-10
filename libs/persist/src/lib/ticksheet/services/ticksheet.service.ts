@@ -85,7 +85,7 @@ export class TicksheetService {
       flatMap(uom => {
         //searchTerm.measurementSystem = !searchTerm.measurementSystem ? uom : searchTerm.measurementSystem;
         return this.httpClient
-          .post<SearchResultsViewModel[]>(this.env.estimateURI + '/consumer', searchTerm)
+          .post<SearchResultsViewModel[]>(this.env.consumerURI + '/consumer', searchTerm)
           .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
       }),
       map(data => {
@@ -102,17 +102,17 @@ export class TicksheetService {
       .pipe(take(1))
       .subscribe(flag => (this.discriminator = flag ? Discriminator.UK : Discriminator.US));
     return this.httpClient.get<FlatSystemsView[]>(
-      this.env.estimateURI + '/system/listflattenedsystems/' + selectedId + '/' + this.discriminator);
+      this.env.systemURI + '/system/listflattenedsystems/' + selectedId + '/' + this.discriminator);
   }
 
   getPicklistParts(takeoffPicklistId: string): Observable<TakeoffPartView[]> {
     return this.httpClient.get<TakeoffPartView[]>(
-      this.env.estimateURI + '/picklist/listpicklistparts/' + takeoffPicklistId
+      this.env.picklistURI + '/picklist/listpicklistparts/' + takeoffPicklistId
     );
   }
 
   addCustomItem(customItem: CreateJobItemModel): Observable<string> {
-    return this.httpClient.post<string>(this.env.estimateURI + '/picklist/addjobitem/', customItem, {
+    return this.httpClient.post<string>(this.env.picklistURI + '/picklist/addjobitem/', customItem, {
       responseType: 'text' as 'json'
     });
   }
@@ -123,7 +123,7 @@ export class TicksheetService {
       estimateId: estimateId,
       picklistId: picklistId
     };
-    return this.httpClient.post<string>(this.env.estimateURI + '/picklist/addcustombditem/', payload, {
+    return this.httpClient.post<string>(this.env.picklistURI + '/picklist/addcustombditem/', payload, {
       responseType: 'text' as 'json'
     });
   }
