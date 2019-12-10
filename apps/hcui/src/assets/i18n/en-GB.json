@@ -268,7 +268,7 @@
       "drawScale": "Draw Scale",
       "dimension": "Dimension",
       "unitOfMeasurement": "Unit of Measurement",
-      "meters": "Meters",
+      "meters": "Metre",
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
