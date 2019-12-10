@@ -45,13 +45,12 @@
 }
 
 .card-outer-body{
-    padding: 0px 24px 0px 24px;    
+  padding: 24px;
 }
 
 .card-inner-body {
   background-color: #f9f9fb;
 }
-
 
 ::ng-deep .card-body {
   border: 1px solid #e2e2e7;
@@ -73,7 +72,7 @@
 .card-large {  
   width: 754px;
   max-width: 754px;
-  display: inline-block;  
+  display: inline-block;
 }
 
 .systems-page {

@@ -105,7 +105,7 @@ const getEstimateSetupNavigationList = createSelector(
   getEstimatesState,
   getLoaded,
   (state: EstimatesState, isLoaded) => {
-    return isLoaded ? state.estimatesNavigationList : {};
+    return isLoaded && state.estimatesNavigationList ? state.estimatesNavigationList : {};
   }
 );
 

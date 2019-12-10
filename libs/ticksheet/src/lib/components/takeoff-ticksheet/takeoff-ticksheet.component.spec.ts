@@ -34,6 +34,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 class MepJobItemTestDoubleComponent {
   @Input() jobItem;
   @Input() sizeLov;
+  @Input() currencySymbol$;
 }
 
 @Component({ selector: 'mep-new-size', template: '' })

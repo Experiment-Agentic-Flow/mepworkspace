@@ -10,6 +10,14 @@ export class EnterMcaaTokenPopUpPage {
   buttonCancelMcaaAuthentication = browser.element(by.id('buttonCancelMcaaAuthentication'));
   buttonSaveMcaaAuthentication = browser.element(by.id('buttonSaveMcaaAuthentication'));
 
+  async isEnterMcaaPageTitleDisplayed(): Promise<boolean> {
+    return await this.enterMcaaPageTitle.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
   async clearMcaaTokenTextBox(): Promise<void> {
     const existingText = await this.mcaaAuthenticationCodeTextBox.getAttribute('value');
     for (let textLength = 0; textLength < existingText.length; textLength++) {

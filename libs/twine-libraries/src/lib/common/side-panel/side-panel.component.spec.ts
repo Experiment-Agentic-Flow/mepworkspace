@@ -3,12 +3,10 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TestHelper } from "../../../test/TestHelper"
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { By } from '@angular/platform-browser';
-import { TwineCommonModule } from '../twine-common.module';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
 import { IconButtonComponent } from '../buttons/IconButtonComponent';
-
 
 describe(SidePanelComponent.name, () => {
     let component: SidePanelComponent;
@@ -38,19 +36,19 @@ describe(SidePanelComponent.name, () => {
     });
 
     it('should show', () => {
-        component.isVisible = false;
-        component.show();
-
-        fixture.debugElement.nativeElement
+        component.show(false);
+        fixture.detectChanges();
 
         expect(component.isVisible).toBe(true);
 
-        fixture.detectChanges();
-
         let panel = fixture.debugElement.query(By.css('#panel'));
         expect(panel.classes['side-panel-show']).toBeTruthy();
-        let styles = window.getComputedStyle(panel.nativeElement);
-        expect(styles.width).toBe('360px');
+        expect(panel.styles['width']).toBe('360px');
+
+        // Close should have focus
+        const close = document.activeElement;
+        expect(close).toBeDefined();
+        expect(close.id).toBe("closeButton");
     });
 
     it('should hide', () => {

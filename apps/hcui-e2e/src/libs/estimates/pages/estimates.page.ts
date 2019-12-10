@@ -19,13 +19,13 @@ export class EstimatesPage {
     deleteButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Delete'));
     selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]'));
     labourUnitsDropDown = browser.element(by.css(".dx-selectbox"));
-    
-    getAllEstimateNameElements() { return browser.element.all(by.css('[data-test="estimate-name"]'))};
-    getEstimateCardElement(estimateName) : ElementFinder { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
-    getEstimateMenuLinkElement(estimateName){ return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
-    getDeleteEstimateButtonElement(estimateName){ return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
-    getEditEstimateButtonElement(estimateName){ return this.getEstimateCardElement(estimateName).element(by.id('editEstimateKebabMenu'))}
-    getImageElementDisplayedOnEstimateCard(estimateName){ return this.getEstimateCardElement(estimateName).element(by.css('img'))}
+
+    getAllEstimateNameElements() { return browser.element.all(by.css('[data-test="estimate-name"]')) };
+    getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
+    getEstimateMenuLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink')) }
+    getDeleteEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]')) }
+    getEditEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('editEstimateKebabMenu')) }
+    getImageElementDisplayedOnEstimateCard(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('img')) }
 
     async navigate() {
         await browser.get(EstimatesPage.pageUrl);
@@ -71,7 +71,7 @@ export class EstimatesPage {
         const estimateNames = await this.getAllEstimateNameElements().getText();
         for (let i = 0; i < estimateNames.length; i++) {
             const estimateCard = await this.getEstimateCardElement(estimateNames[i]);
-            if (estimateCard.isDisplayed().then(() => true, () => false).catch(() => false)) {
+            if (await estimateCard.isDisplayed().then(() => true, () => false).catch(() => false)) {
                 displayedEstimatesNames.push(estimateNames[i]);
             }
         }
@@ -107,12 +107,14 @@ export class EstimatesPage {
     }
 
     async clickOnEstimate(estimateName, waitForLoad = true) {
-        const indexPage = new HoneycombIndexPage();
+        const takeoffPage = new TakeoffPage();
+        const ticksheetPage = new TicksheetPage();
 
         await this.getEstimateCardElement(estimateName).click();
 
-        const until = protractor.ExpectedConditions;
-        if (waitForLoad) await browser.wait(until.presenceOf(indexPage.selectedEstimateName), 10000);
+        await browser.wait(ExpectedConditions.or(
+            ExpectedConditions.elementToBeClickable(takeoffPage.setScaleButton),
+            ExpectedConditions.elementToBeClickable(ticksheetPage.nextSummaryButton)), 120000);
     }
 
     async clickCreateYourFirstEstimateButton() {
@@ -130,10 +132,10 @@ export class EstimatesPage {
     }
 
     async isLabourUnitsDisplayed() {
-        return await this.labourUnitsDropDown.isDisplayed().then(()=>{
-        return true;
-        },()=>{
-        return false;
+        return await this.labourUnitsDropDown.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
         })
     }
 }
