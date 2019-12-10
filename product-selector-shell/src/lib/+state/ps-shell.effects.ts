@@ -280,9 +280,11 @@ export class PSEffects {
       ofType(actions.loadProductsSuccess),
       withLatestFrom(this.store$.select(store => store.Products)),
       map(([action, store]) => {
-        return actions.showHideProductListLoadingScreen({
-          showProductListLoading: false
-        });
+        return store.showProductListLoadingScreen
+          ? actions.showHideProductListLoadingScreen({
+              showProductListLoading: false
+            })
+          : actions.noopAction();
       })
     )
   );

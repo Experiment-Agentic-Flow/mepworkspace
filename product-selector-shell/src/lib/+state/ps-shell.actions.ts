@@ -143,3 +143,6 @@ export const showHideProductListLoadingScreen = createAction(
   '[Products] Show/hide product list loading screen',
   props<{ showProductListLoading: boolean }>()
 );
+
+/** No operation Action */
+export const noopAction = createAction('[General] No Operation Action');
