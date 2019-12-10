@@ -11,55 +11,47 @@ describe('Set extensions', () => {
     {
       value: 'aaa',
       sortingValue: '10inch',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: '1aaa',
       sortingValue: undefined,
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: '101',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: '',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'aaa',
       sortingValue: '10inches',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'aaa',
       sortingValue: '1aaaa',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'bbb',
       sortingValue: '10inch',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'aaa',
       sortingValue: '10',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     }
   ]);
@@ -67,55 +59,47 @@ describe('Set extensions', () => {
     {
       value: '1aaa',
       sortingValue: undefined,
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'aaa',
       sortingValue: '1aaaa',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'aaa',
       sortingValue: '10',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'aaa',
       sortingValue: '10inch',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'bbb',
       sortingValue: '10inch',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'aaa',
       sortingValue: '10inches',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: '101',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: '',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     }
   ]);
@@ -123,34 +107,29 @@ describe('Set extensions', () => {
     {
       value: '1aaa',
       sortingValue: undefined,
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'aaa',
       sortingValue: '10inches',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: 'bbb',
       sortingValue: '10inch',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: '101',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     },
     {
       value: '',
-      categories: new Set<string>(),
-      manufacturers: new Set<string>(),
+      dictionary: [],
       disabled: false
     }
   ]);
