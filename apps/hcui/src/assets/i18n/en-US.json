@@ -227,6 +227,51 @@
       "nextSummary": "Next: Summary",
       "hrs": "hrs"
     }
+  },  
+  "takeoff": {
+    "uploadNewDrawing": "Upload new drawing",
+    "manageDrawingList": "Manage drawing list",
+    "addTakeoffText": "Click the canvas to add item quantity or type at the right.",
+    "drawingScaleMessage": "You must set your drawing scale before you ",
+    "canBeginTakeoff": "can begin takeoff",
+    "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
+    "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
+    "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
+    "toBeginTakeoff": " to begin taking off items.",
+    "clickSummaryToReview": "After you are done with takeoff, click Summary to review a full bill of material.",
+    "grid": {
+      "qty": "Qty"
+    },
+    "footer": {
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "fullscreen": "Fullscreen",
+      "scale": "Scale",
+      "edit": "Edit",
+      "rotate": "Rotate",
+      "annotate": "Annotate",
+      "nextSummary":"Next: Summary",
+      "unableToRotate": "Unable to rotate after annotations added",
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "arrow": "Arrow",
+      "note": "Note",
+      "highlighter": "Highlighter"
+    },
+    "drawingPopup": {
+      "uploadYourDrawings": "Upload your drawings"
+    },
+    "drawingScale": {
+      "chooseAScale": "Choose a Scale",
+      "setScale": "Set Scale",
+      "or": "- OR -",
+      "drawScale": "Draw Scale",
+      "dimension": "Dimension",
+      "unitOfMeasurement": "Unit of Measurement",
+      "meters": "Meter",
+      "feet": "Feet",
+      "drawNotificationMessage": "Click to draw two points of a known distance."
+    }
   },
   "region": {
     "selectBoxText": "Please select your region",
