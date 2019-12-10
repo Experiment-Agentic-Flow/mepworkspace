@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { CosttypesPartialState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
-import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType, ClearCostType } from './costtypes.actions';
+import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType, ClearCostType, ClearDuplicatedCostType } from './costtypes.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { JsonPatch } from '../../CrudService';
@@ -65,5 +65,9 @@ export class CosttypesFacade {
 
   clearCostType() {
     this.store.dispatch(new ClearCostType());
+  }
+
+  clearDuplicatedCostType() {
+    this.store.dispatch(new ClearDuplicatedCostType());
   }
 }
