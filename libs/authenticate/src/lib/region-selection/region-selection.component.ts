@@ -1,9 +1,10 @@
-import { CustomerFacade, Region, CompanySettings, Customer } from '@hcworkspace/persist';
+import { CustomerFacade, CompanySettings, Customer, RegionRecord } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxFormComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
-import { take, map } from 'rxjs/operators';
+import { take, map, filter } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-region-selection',
@@ -14,12 +15,30 @@ export class RegionSelectionComponent implements OnInit {
   @ViewChild(DxFormComponent, { static: true }) regionForm: DxFormComponent;
   regionModel = <any>{ region: '' };
   companySettings: CompanySettings = <any>{};
-  regions = Object.entries(Region).map(([key, value]) => {
-    return { text: value, key: key };
-  });
   accountId: string;
+  buttonOptions: any = {
+    text: this.translocoService.translate('continue'),
+    type: 'default',
+    useSubmitBehavior: true,
+    elementAttr: { id: 'btnSelectRegion' },
+    width: '200px',
+    cssClass: 'btn btn-primary'
+  };
+  regionsRecord: RegionRecord = {
+    UK: 'United Kingdom',
+    US: 'United States',
+    CA: 'Canada'
+  };
+  regions = Object.entries(this.regionsRecord).map(([regionKey, regionValue]) => {
+    return { key: regionKey, value: regionValue };
+  });
 
-  constructor(private customerFacade: CustomerFacade, private logsFacade: LogsFacade, private router: Router) {
+  constructor(
+    private customerFacade: CustomerFacade,
+    private logsFacade: LogsFacade,
+    private router: Router,
+    private translocoService: TranslocoService
+  ) {
     this.customerFacade.selectedCustomer$
       .pipe(
         take(1),
@@ -34,16 +53,24 @@ export class RegionSelectionComponent implements OnInit {
 
   ngOnInit() {}
 
-  submitRegion(e) {
+  onRegionSelectionFormSubmit(e) {
     e.preventDefault();
-
     //TODO: change this with the identifier for the current customer
     this.companySettings.luckinsIdentifier = '94940055004600E4989D000059DF01070007B70037AAD559';
     this.companySettings.tenant = this.accountId;
     this.companySettings.region = this.regionModel.region;
-    this.customerFacade.addCustomerSettings(this.companySettings);
 
-    this.logsFacade.saveLog('New Region saved' + this.companySettings.region);
-    this.router.navigate(['']);
+    this.customerFacade.addCustomerSettings(this.companySettings);
+    this.customerFacade.region$.pipe(      
+      filter(region => region != null),
+      map(region => {
+        if (region) {
+          this.logsFacade.saveLog(
+            'Region ' + this.companySettings.region + '  was added for the current customer ' + this.accountId
+          );
+          this.router.navigate(['estimates']);
+        }
+      })
+    ).subscribe();
   }
 }

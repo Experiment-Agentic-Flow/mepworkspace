@@ -1,6 +1,7 @@
 // TODO: Rename file to reflect VM
 import { ItemVM } from "./item";
 import { WbsTypeVM } from "./wbstype";
+import { WbsHierarchyVM as WbsHierarchy } from "./wbshierarchy";
 import { CostCenterVM } from "./costcenter";
 import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
@@ -17,6 +18,7 @@ export class LibraryDataVM {
     wbsTypes: WbsTypeVM[];
     costCenters: CostCenterVM[];
     systemWbsTypes: WbsTypeVM[];
+    systemWbsHierarchies: WbsHierarchy[];
     systemWbses: WbsVM[];
     systemCostTypes: CostTypeVM[];
     formulas: {id: string, name: string}[]; // not sure it this will live here or not!
@@ -104,6 +106,9 @@ export class LibraryDataVM {
         vm.wbsTypes = dto.workBreakdownTypeIds 
             ? vm.systemWbsTypes.filter(swt => dto.workBreakdownTypeIds.includes(swt.id)).sort(wt => wt.order)
             : [];
+
+
+        vm.systemWbsHierarchies =  WbsHierarchy.getHierarchiesFromWbsTypes(systemWbsTypes);
 
         return vm;
     }

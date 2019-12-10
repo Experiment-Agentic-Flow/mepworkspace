@@ -1,7 +1,6 @@
 import { CustomerAction, CustomerActionTypes } from './customer.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 
-
 export const CUSTOMER_FEATURE_KEY = 'customer';
 
 export interface Customer {
@@ -13,12 +12,8 @@ export interface Customer {
 	uuid: string;
 }
 
-
-export enum Region {
-  US = 'United States',
-  UK = 'United Kingdom',
-  CA = 'Canada'
-}
+type region = 'UK' | 'US' | 'CA';
+export type RegionRecord =  Record<region, string>;
 
 export interface CustomerState {
   list: Customer[]; // list of Customer; analogous to a sql normalized table 
@@ -36,7 +31,7 @@ export const initialStateCust: CustomerState = {
   deletedUserIndex: -1,
   selectedId: null,
   customer: null,
-  region: null
+  region: undefined
 };
 
 export function customerReducer(
