@@ -32,6 +32,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
         if (this._equipmentPayloadModel.equipmentList[i].initialTotal !== value.equipmentList[i].initialTotal) {
           this._equipmentPayloadModel.equipmentList[i].initialTotal = value.equipmentList[i].initialTotal;
         }
+        this._equipmentPayloadModel.equipmentList[i].id = value.equipmentList[i].id;
       }
     }
   }
