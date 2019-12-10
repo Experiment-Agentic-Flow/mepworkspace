@@ -17,6 +17,8 @@ import { PSEffects } from './ps-shell.effects';
 import * as actions from '../+state/ps-shell.actions';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { FiltersService } from '../filters/filters.service';
+import { PropertyPipe } from '../product-details/product-property.pipe';
+import { ProductSelectorShellComponent } from '../product-selector-shell/product-selector-shell.component';
 
 describe('PSEfects', () => {
   let psEffects: PSEffects;
@@ -35,6 +37,9 @@ describe('PSEfects', () => {
     },
     Error: {
       error: null
+    },
+    Products: {
+      showHideProductListLoadingScreen: false
     }
   };
 
@@ -297,4 +302,137 @@ describe('PSEfects', () => {
         expect((expectedResult as any).newError.message).toEqual('Error');
       });
     });
+
+  using
+    .cases(
+      [actions.initializeFilters()],
+      [actions.changeCategory({ newCategory: 'newCategory' })],
+      [actions.changeDiameter({ newDiameter: 12 })],
+      [actions.changeManufacturers({ newManufacturers: ['Belimo'] })],
+      [actions.changeTextSearch({ newSearchedWord: 'Bel' })]
+    )
+    .it('productsShowLoading', action => {
+      actions$ = hot('-a', {
+        a: action
+      });
+
+      expect(psEffects.productsShowLoading$).toBeObservable(
+        hot('-a', {
+          a: actions.showHideProductListLoadingScreen({
+            showProductListLoading: true
+          })
+        })
+      );
+    });
+  using
+    .cases(
+      [
+        true,
+        actions.showHideProductListLoadingScreen({
+          showProductListLoading: false
+        })
+      ],
+      [false, actions.noOpAction()]
+    )
+    .it('productsHideLoading', (showLoading, action) => {
+      provideMockStore({
+        initialState: {
+          ...state,
+          Products: { ...state.Products, showProductListLoading: showLoading }
+        }
+      });
+      actions$ = hot('-a', {
+        a: actions.loadProductsSuccess({ lastLoadedProducts: [] })
+      });
+
+      expect(psEffects.productsHideLoading$).toBeObservable(
+        hot('-a', {
+          a: action
+        })
+      );
+    });
+
+  it('categoriesShowLoading', () => {
+    actions$ = hot('-a', {
+      a: actions.initializeFilters()
+    });
+
+    expect(psEffects.categoriesShowLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showHideCategoriesLoadingScreen({
+          showCategoriesLoading: true
+        })
+      })
+    );
+  });
+
+  it('categoriesHideLoading', () => {
+    actions$ = hot('-a', {
+      a: actions.loadCategoriesSuccess({ categories: [] })
+    });
+
+    expect(psEffects.categoriesHideLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showHideCategoriesLoadingScreen({
+          showCategoriesLoading: false
+        })
+      })
+    );
+  });
+
+  it('manufacturersShowLoading', () => {
+    actions$ = hot('-a', {
+      a: actions.initializeFilters()
+    });
+
+    expect(psEffects.manufacturersShowLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showHideManufacturersLoadingScreen({
+          showManufacturersLoading: true
+        })
+      })
+    );
+  });
+
+  it('manufacturersHideLoading', () => {
+    actions$ = hot('-a', {
+      a: actions.loadManufacturersSuccess({ manufacturers: [] })
+    });
+
+    expect(psEffects.manufacturersHideLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showHideManufacturersLoadingScreen({
+          showManufacturersLoading: false
+        })
+      })
+    );
+  });
+
+  it('diametersShowLoading', () => {
+    actions$ = hot('-a', {
+      a: actions.initializeFilters()
+    });
+
+    expect(psEffects.diametersShowLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showHideDiametersLoadingScreen({
+          showDiametersLoading: true
+        })
+      })
+    );
+  });
+
+  it('diametersHideLoading', () => {
+    actions$ = hot('-a', {
+      a: actions.loadDiametersSuccess({ diameters: [] })
+    });
+
+    expect(psEffects.diametersHideLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.showHideDiametersLoadingScreen({
+          showDiametersLoading: false
+        })
+      })
+    );
+  });
 });
