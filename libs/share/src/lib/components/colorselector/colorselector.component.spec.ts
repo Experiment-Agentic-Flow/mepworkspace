@@ -2,6 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ColorselectorComponent } from './colorselector.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { By } from '@angular/platform-browser';
 
 describe('ColorselectorComponent', () => {
   let component: ColorselectorComponent;
@@ -17,31 +18,71 @@ describe('ColorselectorComponent', () => {
   }));
 
   beforeEach(() => {
+   
+  });
+
+  it('should create', () => {
     fixture = TestBed.createComponent(ColorselectorComponent);
     component = fixture.componentInstance;
     component.systemColor = "red";
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should return true for red', () => {
-    const result = component.showIcon('red');
-    expect(result).toBe(true);
-  });
-
-  it('should return false for blue', () => {
-    const result = component.showIcon('blue');
-    expect(result).toBe(false);
-  });
-
+ 
   it('should return the color when selected', () => {
+    fixture = TestBed.createComponent(ColorselectorComponent);
+    component = fixture.componentInstance;
+    component.systemColor = "red";
+    fixture.detectChanges();
     let selectedColor: string;
     component.selectedColor.subscribe( (color: string) => selectedColor = color );
     component.setColor('red');
     expect(selectedColor).toBe('red');
   }); 
 
+  it('should not set the cursor to a pointer on the red square if red is the system colour', () => {
+    const fixture = TestBed.createComponent(ColorselectorComponent);
+    const component = fixture.componentInstance;
+    component.systemColor = "#DE1919";
+    component.showPalette();
+    fixture.detectChanges();
+    const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
+   
+    expect(colorSquare.classes.pointer).toEqual(false);
+  }); 
+
+  it('should set the cursor to a pointer on the red square if red is not the system colour', () => {
+    const fixture = TestBed.createComponent(ColorselectorComponent);
+    const component = fixture.componentInstance;
+    component.systemColor = "#6E0707";
+    component.showPalette();
+    fixture.detectChanges();
+    const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
+       
+    expect(colorSquare.classes.pointer).toEqual(true);
+  });
+
+  it('should add the tick to the red square if red is the system colour', () => {
+    const fixture = TestBed.createComponent(ColorselectorComponent);
+    const component = fixture.componentInstance;
+    component.systemColor = "#DE1919";
+    component.showPalette();
+    fixture.detectChanges();
+    const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
+  
+    expect(colorSquare.children.length).toBeGreaterThan(0);
+  }); 
+
+  it('should not add the tick to the red square if red is not the system colour', () => {
+    const fixture = TestBed.createComponent(ColorselectorComponent);
+    const component = fixture.componentInstance;
+    component.systemColor = "#6E0707";
+    component.showPalette();
+    fixture.detectChanges();
+    const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
+  
+    expect(colorSquare.children.length).toBeLessThan(1);
+  });
+ 
+  
 });

@@ -16,6 +16,9 @@ export interface MantaEmailRequest
         tenantName: string;
         attachments: AttachedFile[];
         summary: TakeoffSummary; //request for quote grid rows
+        id: string;//guid estimateid
+        estimateId: string; //end user defined value
+        dueDate: Date;
     }
 
     export class MantaEmailRequestModel implements MantaEmailRequest {
@@ -31,6 +34,9 @@ export interface MantaEmailRequest
         tenantName: string;
         attachments: AttachedFile[];
         summary: TakeoffSummary;
+        id: string;
+        estimateId: string;
+        dueDate: Date;
     }
 
 export interface AttachedFile

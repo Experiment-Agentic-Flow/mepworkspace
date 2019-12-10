@@ -1,3 +1,5 @@
+import { PricedItem } from './../models/priced-item.model';
+import { TakeoffSummary, TakeoffSummaryModel } from './../models/takeoff-summary.model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { SUMMARY_FEATURE_KEY, SummaryState } from './summary.reducer';
 import { VendorView, VendorModel } from '../models/vendor.model';
@@ -21,25 +23,41 @@ const getSelectedPricedItemIds = createSelector(getSummaryState, getSummaryLoade
   return isLoaded ? state.selectedPricedItemIds : []
 });
 
+const getSelectedPricedItems = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
+
+  let summary: TakeoffSummaryModel = new TakeoffSummaryModel();
+  let pricedItemList = new Array<PricedItem>();
+  state.summary.pricedItems.forEach(x => {
+    state.selectedPricedItemIds.forEach(y => {
+      if (x.id === y) {
+        let pricedItemTarget = state.summary.pricedItems.find(z => z.id === y);
+        pricedItemList.push(pricedItemTarget);
+        summary.id = state.summary.id;
+        summary.pricedItems = pricedItemList;
+      }
+    })
+  })
+  return summary? summary : null;
+});
 
 const getVendors = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
   let vendorViewArray = new Array<VendorView>();
-  if(isLoaded){ 
-    if(state.summary){
-      if(state.summary.pricedItems){
-  const summarRecs = state.summary.pricedItems;
-  
-  const vendorArray = [...new Set(summarRecs.map(pi => pi.vendor))];
-  vendorArray.sort();
-  
-  vendorArray.forEach(x => {
-    const venViewSingle = new VendorModel();
-    venViewSingle.vendor = x;
-    vendorViewArray.push(venViewSingle);
-  });
-}
-}
-}
+  if (isLoaded) {
+    if (state.summary) {
+      if (state.summary.pricedItems) {
+        const summarRecs = state.summary.pricedItems;
+
+        const vendorArray = [...new Set(summarRecs.map(pi => pi.vendor))];
+        vendorArray.sort();
+
+        vendorArray.forEach(x => {
+          const venViewSingle = new VendorModel();
+          venViewSingle.vendor = x;
+          vendorViewArray.push(venViewSingle);
+        });
+      }
+    }
+  }
   return isLoaded ? vendorViewArray : []
 });
 
@@ -50,5 +68,6 @@ export const summaryQuery = {
   getPricedItems,
   getSelectedPricedItemIds,
   getPriceUpdateStatus,
-  getVendors
+  getVendors,
+  getSelectedPricedItems
 };

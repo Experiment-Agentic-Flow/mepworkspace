@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, Currency } from './models/estimate';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
@@ -44,6 +44,27 @@ describe('Estimates Reducer', () => {
         expect(result.estimateList.length).toBe(2);
         expect(selId).toBe('PRODUCT-BBB');
       });
+    });
+
+    it('should copy drawing data to estimate when thumbnail loaded', () => {
+
+      const estimates = [
+        createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+        createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date())
+      ];
+
+      const action = new EstimatesLoaded(estimates);
+      const result: EstimatesState = estimatesReducer(initialStateEst, action);
+      expect(result.loaded).toBe(true);
+      expect(result.estimateList.length).toBe(2);
+
+      const drawData = [{'estimateId': 'PRODUCT-AAA', 'rotation': 0, 'thumbnailPath': 'a'}, {'estimateId': 'PRODUCT-BBB', 'rotation': 0, 'thumbnailPath': 'b'}];
+      const nextAction = new ThumbNailsLoaded( <any>drawData );
+
+      const nextResult = estimatesReducer(result, nextAction);
+
+      expect(nextResult.estimateList[0].firstDrawingThumbUri).toBe('a');
+      expect(nextResult.estimateList[1].firstDrawingThumbUri).toBe('b');
     });
 
     describe('SelectPhysicalDrawing', () => {

@@ -27,7 +27,8 @@ describe('EstimatesComponent', () => {
   beforeEach(async(() => {
     const estimateFacadeStub = <any>{ 
       get allEstimates$() { return of(); },
-      get loaded$() { return of(); } 
+      get loaded$() { return of(); },
+      fetchThumbNails(a)  {}
     };
 
     const authFacadeStub = <any>{ 
