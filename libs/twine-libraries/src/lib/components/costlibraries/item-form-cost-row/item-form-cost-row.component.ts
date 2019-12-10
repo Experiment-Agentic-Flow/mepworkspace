@@ -16,6 +16,7 @@ import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
+import { costtypesQuery } from "@hcworkspace/twine-persist";
 
 @Component({
     selector: "item-form-cost-row",
@@ -132,12 +133,10 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                 if (addThisColumn) {
                     let value = FieldUtils.getFieldValue(this.costItem, entry.fieldName);
 
-                    const isLaborOrEquipmentCode = 
-                        (ItemFormCostRowColumns.isLaborCostType(this.costItem.costType) || ItemFormCostRowColumns.isEquipmentCostType(this.costItem.costType)
-                         || ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType)) 
-                        && entry.fieldName === nameof<CostItem>("code");
-                    if (isLaborOrEquipmentCode) {
-                        // TODO: Remove when ready
+                    // Apply to all CT, even custom ones
+                    // TODO: Remove when not needed
+                    const isCode = entry.fieldName === nameof<CostItem>("code");
+                    if (isCode) {
                         value = "Coming Soon...";
                     }
                     
@@ -153,14 +152,12 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                         this.setupJobCostCategory(logic);
                     else if (entry.fieldName === nameof<CostItem>("unit")) {
                         if (ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType) || !this.hasProductivity) {
-                            //console.log("setupUints", this.costItem.costType.code, entry.dataEntryMode)
                             logic.setupUints(this.itemRow.collections.units);
-                        }
-                        else {
+                        } else {
                             this.setupProdUnits(logic);
                         }
-                    } else if (isLaborOrEquipmentCode) {
-                        // TODO: Remove when ready
+                    } else if (isCode) {
+                        // TODO: Remove when not needed
                         logic.disabled = true;
                     }
                 
@@ -232,7 +229,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         //    return true;
 
         // various hacks
-        if (costType.displayNameConversion && costType.displayNameConversion.indexOf("Prod"))
+        if (costType.displayNameConversion && costType.displayNameConversion.indexOf("Prod") != -1)
             return true;
 
         return ItemFormCostRowColumns.isLaborCostType(costType)  || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isSubcontractorCostType(costType); 

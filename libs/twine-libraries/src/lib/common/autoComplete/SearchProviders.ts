@@ -181,7 +181,7 @@ export class NameSearchProvider<T> extends SearchProvider {
 }
 
 export class UnitSearchType implements ISearchType {
-    constructor(public readonly namedValue: UnitDto, private text: string) {
+    constructor(public readonly namedValue: UnitDto, public readonly text: string) {
         this.namedValue = namedValue;
     }
 
@@ -219,8 +219,7 @@ export class UnitSearchProvider extends SearchProvider {
     }
 
     findItem(name: string): UnitSearchType {
-        const lower = name.toLowerCase();
-        return this.items.firstOrDefault(i => i.toString().toLowerCase() === lower);
+        return this.items.firstOrDefault(i => i.toString() === name);
     }
 
     // Reload suggestions for showing them all
@@ -234,12 +233,13 @@ export class UnitSearchProvider extends SearchProvider {
 
     getSelectedValue(selected: SuggestionSelection): string {
         // It stores unit's code, not id
-        return (selected.suggestion as UnitSearchType).getValue().unit;
+        // Can use aliases
+        return (selected.suggestion as UnitSearchType).text;
     }
 
     getEnteredValue(entered: string): string {
         const found = this.findItem(entered);
-        return found? found.getValue().unit : undefined;
+        return found? found.text : undefined;
     }
 
     suggest(input: string, id?: string): number {
@@ -253,10 +253,8 @@ export class UnitSearchProvider extends SearchProvider {
         if (!this.hasItems)
             return;
 
-        const lowerInput = input.toLowerCase();
         for (let i = 0; i < this.items.length; i++) {
-            const lowerName = this.items[i].toString().toLowerCase();
-            if (lowerName.indexOf(lowerInput) > -1) {
+            if (this.items[i].toString().indexOf(input) > -1) {
                 this.suggestions.push(this.items[i]);
             }
         }
