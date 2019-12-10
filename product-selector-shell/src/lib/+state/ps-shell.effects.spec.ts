@@ -154,6 +154,7 @@ describe('PSEfects', () => {
         }),
         null
       ]
+      // TODO ICS
       // [actions.changeCategory({ newCategory: 'VALVE' }), null],
       // [
       //   actions.changeManufacturers({
@@ -218,6 +219,7 @@ describe('PSEfects', () => {
         }),
         null
       ]
+      // TODO ICS
       // [actions.changeCategory({ newCategory: 'VALVE' }), null],
       // [
       //   actions.changeDiameter({

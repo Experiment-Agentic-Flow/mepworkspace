@@ -135,7 +135,7 @@ export class PSEffects {
   );
 
   /**
-   * Disable property on manufacturers$ of pseffects
+   * Set disable property on manufacturers$ of pseffects
    */
   setDisableMPropertyOnManufacturersSuccess$ = createEffect(() =>
     this.actions$.pipe(
@@ -143,7 +143,7 @@ export class PSEffects {
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.filtersService
-          .disableManufacturers(store.manufacturers, store.selectedCategory)
+          .setDisableManufacturers(store.manufacturers, store.selectedCategory)
           .pipe(
             map(manufacturersQueryResult =>
               actions.setDisablePropertyOnManufacturersSuccess({
@@ -164,7 +164,7 @@ export class PSEffects {
    */
   setDisableMPropertyOnDiametersSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.changeManufacturers, actions.changeCategory),
+      ofType(actions.changeCategory, actions.changeManufacturers),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.filtersService

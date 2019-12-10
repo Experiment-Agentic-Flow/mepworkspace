@@ -17,13 +17,12 @@ import {
   valvesCategories
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { changeCategory } from '../+state/ps-shell.actions';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) { }
+  constructor(private readonly translateService: TranslateService) {}
 
   loadCategories(): Observable<Array<string>> {
     const categories =
@@ -32,24 +31,17 @@ export class FiltersService {
     return of(categories);
   }
 
-  disableManufacturers(
+  setDisableManufacturers(
     manufacturers: Manufacturer[],
     selectedCategory: string
   ) {
     manufacturers.forEach(manufacturer => {
-      this.setDisableManufacturerProperty(manufacturer, selectedCategory);
+      if (manufacturer && manufacturer.categories) {
+        manufacturer.disabled =
+          !!selectedCategory && !manufacturer.categories.has(selectedCategory);
+      }
     });
     return of(manufacturers);
-  }
-
-  setDisableManufacturerProperty(
-    manufacturer: Manufacturer,
-    selectedCategory: string
-  ) {
-    if (manufacturer && manufacturer.categories) {
-      manufacturer.disabled =
-        !!selectedCategory && !manufacturer.categories.has(selectedCategory);
-    }
   }
 
   setDisableDiameters(
@@ -59,35 +51,42 @@ export class FiltersService {
   ) {
     diameters.forEach(diameter => {
       switch (true) {
-        case (!selectedCategory && !selectedManufacturers): {
+        case !selectedCategory && !!selectedManufacturers: {
           diameter.disabled = false;
           break;
         }
-        case (selectedCategory && !selectedManufacturers): {
-          diameter.disabled = diameter.dictionary.filter(d => d.category === selectedCategory).length === 0;
+        case selectedCategory && !!selectedManufacturers: {
+          diameter.disabled =
+            diameter.dictionary.filter(d => d.category === selectedCategory)
+              .length === 0;
           break;
         }
-        case (!selectedCategory && selectedManufacturers.length > 0): {
-          diameter.disabled = diameter.dictionary.filter(d => selectedManufacturers.includes(d.manufacturer)).length === 0;
+        case !selectedCategory && selectedManufacturers.length > 0: {
+          diameter.disabled =
+            diameter.dictionary.filter(d =>
+              selectedManufacturers.includes(d.manufacturer)
+            ).length === 0;
           break;
         }
-        case (selectedCategory && selectedManufacturers.length > 0): {
+        case selectedCategory && selectedManufacturers.length > 0: {
           const ar = [];
-          selectedManufacturers.forEach((man) => {
+          selectedManufacturers.forEach(man => {
             ar.push({ category: selectedCategory, manufacturer: man });
           });
 
           // TODO: move this in shared
-          diameter.disabled = diameter.dictionary.filter((i) => {
-            return ar.some((j) => {
-              return !Object.keys(j).some((prop) => {
-                return i[prop] !== j[prop];
+          diameter.disabled =
+            diameter.dictionary.filter(i => {
+              return ar.some(j => {
+                return !Object.keys(j).some(prop => {
+                  return i[prop] !== j[prop];
+                });
               });
-            });
-          }).length === 0;
+            }).length === 0;
           break;
         }
-        default: diameter.disabled = false;
+        default:
+          diameter.disabled = false;
       }
     });
     return of(diameters);
@@ -111,8 +110,8 @@ export class FiltersService {
         return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
           ? 1
           : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-            ? -1
-            : 0;
+          ? -1
+          : 0;
       });
     });
 
