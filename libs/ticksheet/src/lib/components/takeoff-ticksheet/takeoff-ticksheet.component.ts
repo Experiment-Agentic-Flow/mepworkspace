@@ -50,7 +50,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() enableOST = false;
   @Input() activeAuditTrail: AuditTrailRecord[];
   @Input() activeCommand: CanvasCommand;
-  @Input() currencyCode$: Observable<string>;
+  @Input() currencySymbol$: Observable<string>;
   @Input() activeRun: any;
   @Input() activeDrawing: any; //pre-existing condition
   @Input() showInstructions: boolean;
@@ -840,6 +840,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   takeoffItemChanged(event, ekp, setValueMethod) {
     if (event) {
       if (event.fittingEntryId) {
+        ekp.data.isValid = true;
         this.cancelRun();
         const itemType = event.type;
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
@@ -872,6 +873,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
       }
     }
+    else{
+      ekp.data.isValid = false;
+    }
   }
 
   itemSizeChanged(event, ekp, setValueMethod) {
@@ -885,7 +889,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       let value;
       if (event.value) {
         value = event.value;
-      } else {
+        ekp.data.isValid = true;
+      }
+      else if (event === 'No Size'){
+        value = event;
+        ekp.data.isValid = true;
+      }
+       else {
+        ekp.data.isValid = false;
         // if no event.value they didn't select a valid size, reject
         return;
       }

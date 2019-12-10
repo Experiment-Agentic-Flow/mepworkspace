@@ -333,7 +333,7 @@
                 </dxi-column>
                 <dxi-column
                   dataField="quantity"
-                  [caption]="enableOST ? 'Qty' :  t('grid.quantity')"
+                  [caption]="enableOST ? ('takeoff.grid.qty' | transloco) :  t('grid.quantity')"
                   cellTemplate="quantityTemplate"
                   editCellTemplate="quantityEditTemplate"
                   [cssClass]="'editable-cell'"
@@ -378,7 +378,7 @@
                     >
                     </dx-number-box>
 
-                    <div *ngIf="enableOST" class="delete-row-button">
+                    <div *ngIf="enableOST && data.data.isValid" class="delete-row-button">
                       <button
                         style="padding:7px;color:#b2b2b7;"
                         *ngIf="data.data.isValid"
@@ -471,11 +471,11 @@
 
                 <!-- Column Header Templates -->
                 <div *dxTemplate="let cell of 'unitPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-                  {{t('grid.price')}} ({{ currencyCode$ | async }})
+                  {{t('grid.price')}} ({{ currencySymbol$ | async }})
                 </div>
 
                 <div *dxTemplate="let cell of 'priceTotalHeader'" [attr.data-test-header]="cell.column.dataField">
-                    {{t('grid.totalPrice')}} ({{ currencyCode$ | async }})
+                    {{t('grid.totalPrice')}} ({{ currencySymbol$ | async }})
                 </div>
 
                 <div *dxTemplate="let cell of 'unitLaborHeader'" [attr.data-test-header]="cell.column.dataField">
@@ -597,6 +597,7 @@
       (createItem)="onCreateJobItem($event)"
       (cancelItem)="onCancelJobItem($event)"
       [sizeLov]="sizeLov"
+      [currencySymbol$]="currencySymbol$"
     ></mep-job-item>
   </div>
   <div *dxTemplate="let data of 'titleTemp'">
