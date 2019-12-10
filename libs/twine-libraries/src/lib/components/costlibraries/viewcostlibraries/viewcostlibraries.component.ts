@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
-import { CostLibrariesFacade, CostLibraryDto } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade, CostLibraryDto, SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
@@ -26,19 +26,28 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   public name: TextInputLogic;
   deleteCostLibraryDto: CostLibraryDto;
 
-  constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService, private readonly router: Router) {
+  constructor(private costLibraryFacade: CostLibrariesFacade,
+    private readonly _snackbarService: SnackbarService,
+    private readonly router: Router,
+    private systemWbsesFacade: SystemwbsesFacade) {
     this.name = new TextInputLogic();
   }
 
   ngOnInit() {
     this.newCostLibraries$ = this.costLibraryFacade.allCostlibraries$;
-    this.costLibraryFacade.loadAll();
+
+    this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
+      if (result) {
+        this.costLibraryFacade.loadAll();
+      }
+    });
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
       var data = <CostLibraryDto[]>results;
       this.costLibraryCollection = data.sort((a, b) => {
         return a === b ? 0 : a < b ? -1 : 1;
       });
     });
+
 
     let onlineItem = new DropdownItem(LocalizationManager.getElementText("Enable Library Sharing"));
     onlineItem.key = VclMoreKeys.statusOnline;
