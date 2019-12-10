@@ -962,6 +962,7 @@ describe('TakeoffTicksheetComponent', () => {
     const spyOnStartSpinnerForGettingPricing = spyOn(picklistsFacade, 'startSpinnerForGettingPricing');
 
     const contentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(contentDataFacade, 'takeOffItemPrice$').and.returnValue(of(null));
     const spyOnClearFetchedPrice = spyOn(contentDataFacade, 'clearFetchedPriceForLuckinsItems');
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
@@ -1010,6 +1011,7 @@ describe('TakeoffTicksheetComponent', () => {
     picklistsFacade.autoAssignedSize$ = of('29mm');
 
     const contentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(contentDataFacade, 'takeOffItemPrice$').and.returnValue(of(null));
     const spyOnClearFetchedPrice = spyOn(contentDataFacade, 'clearFetchedPriceForLuckinsItems');
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
