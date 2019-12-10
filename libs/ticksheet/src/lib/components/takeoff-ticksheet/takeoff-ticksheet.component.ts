@@ -12,9 +12,8 @@ import {
   ChangeDetectorRef
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, switchMap } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom, switchMap, filter, tap, take } from 'rxjs/operators';
 import { combineLatest, Observable, of } from 'rxjs';
-
 import {
   EstimatesFacade,
   TakeoffPartView,
@@ -1023,7 +1022,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   fetchPriceForLuckinsItems(id: string) {
     this.picklistFacade.startSpinnerForGettingPricing();
     this.contentDataFacade.clearFetchedPriceForLuckinsItems();
-    this.contentDataFacade.fetchPriceForLuckinsItems(id);
+    this.contentDataFacade.takeOffItemPrice$.pipe(
+      take(1),
+      filter(price => price == null),
+      tap(() =>
+        this.contentDataFacade.fetchPriceForLuckinsItems(id)
+      )
+    ).subscribe();
   }
 
   loadPriceBasedOnSize(sizeId: string, rowIndex: number, fittingEntryId: string) {

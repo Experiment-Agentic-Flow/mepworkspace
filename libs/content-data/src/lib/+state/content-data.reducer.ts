@@ -4,6 +4,10 @@ import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.mod
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
 
+function isLuckinsSearchViewModel(data: any[]): data is LuckinsSearchResultsViewModel[] {
+  return data[0].tsiItemCode !== undefined;
+}
+
 export const CONTENTDATA_FEATURE_KEY = 'contentData';
 
 /**
@@ -86,15 +90,14 @@ export function contentDataReducer(
     }
     //this is only applicable for UK
     case ContentDataActionTypes.DataSourceItemsLoaded: {
-      state = {
-        ...state,
-        list: [...state.list].map(
-          item =>
-            action.payload.find(
-              newItem => newItem.tsiItemCode === (item as LuckinsSearchResultsViewModel).tsiItemCode
-            ) || item
-        )
-      };
+      if (isLuckinsSearchViewModel(state.list)) {
+        state = {
+          ...state,
+          list: [...state.list].map(
+            item => action.payload.find(newItem => newItem.tsiItemCode === item.tsiItemCode) || item
+          )
+        };
+      }
       break;
     }
     case ContentDataActionTypes.PriceForLuckinsItemsLoaded: {
