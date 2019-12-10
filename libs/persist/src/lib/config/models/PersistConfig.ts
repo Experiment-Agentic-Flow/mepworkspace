@@ -2,6 +2,9 @@ export interface PersistConfig {
 
     production: boolean;
     estimateURI: string;
+    consumerURI: string;
+    picklistURI: string;
+    systemURI: string;
     toolsURI: string;
     takeoffURI: string;
     tpassUrl: string;
