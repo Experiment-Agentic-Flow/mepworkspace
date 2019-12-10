@@ -20,7 +20,8 @@ export class SystemhostComponent implements OnInit {
   @Output() deleteNewSystemForEstimate: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   systemSetupViewModel: SystemSetupViewModel;
   translationSystems: { removeSystemTitle: any; removeSystemQuestion: any; };
-
+  
+  saved = false;
   systemSelected = false;
   trackPicklistSelects: PickListSetupViewModel[];
   constructor(private route: ActivatedRoute, public sanitizer: DomSanitizer, private translocoService: TranslocoService) {
@@ -59,6 +60,7 @@ export class SystemhostComponent implements OnInit {
     //note: with custom/user entered systems, system will come from systemselector component onFormSubmit
     this.systemSetupViewModel = system;
     this.systemSelected = true;
+    this.saved = false;
   }
 
 
@@ -66,7 +68,7 @@ export class SystemhostComponent implements OnInit {
     this.systemSetupViewModel.color = color;
   }
 
-  addPicklist() {
+  addMaterial() {
     if (this.systemSetupViewModel.pickLists === null) {
       this.systemSetupViewModel.pickLists = new Array<PickListSetupViewModel>();
     }
@@ -132,8 +134,19 @@ export class SystemhostComponent implements OnInit {
     return e.isValid;
   }
 
+  onCreateNewSystem(e){
+    if (this.systemSetupViewModel.jobItem) {
+      this.systemSetupViewModel.pickLists.forEach(x =>
+        x.jobItem = true
+      );
+    }
 
-  onFormSubmit(e) {
+    this.saved = true;
+  }
+  
+
+
+  onSaveSystem(e) {
     if (this.systemSetupViewModel.jobItem) {
       this.systemSetupViewModel.pickLists.forEach(x =>
         x.jobItem = true
