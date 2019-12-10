@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { CompanySettings } from '../models/CompanySettings';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError, of } from 'rxjs';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { catchError } from 'rxjs/operators';
@@ -18,9 +18,14 @@ export class CompanySettingsService {
   ) {}
 
   getCompanySettings(accountId: string): Observable<CompanySettings> {
-    return this.httpClient
-      .get<CompanySettings>(this.env.companySettingsURI + '/companysettings/' + accountId)
-      .pipe(catchError(error => this.handleError('get Region Settings', error)));
+    return this.httpClient.get<CompanySettings>(this.env.companySettingsURI + '/companysettings/' + accountId).pipe(
+      catchError((error: Response) => {
+        if (error.status === 404) {
+          return of(<CompanySettings>{ region: '' });
+        }
+        this.handleError('get Company Settings', error);
+      })
+    );
   }
 
   addCompanySettings(settings: CompanySettings): Observable<CompanySettings> {
