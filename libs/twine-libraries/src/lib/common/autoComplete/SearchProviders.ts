@@ -219,8 +219,7 @@ export class UnitSearchProvider extends SearchProvider {
     }
 
     findItem(name: string): UnitSearchType {
-        const lower = name.toLowerCase();
-        return this.items.firstOrDefault(i => i.toString().toLowerCase() === lower);
+        return this.items.firstOrDefault(i => i.toString() === name);
     }
 
     // Reload suggestions for showing them all
@@ -254,10 +253,8 @@ export class UnitSearchProvider extends SearchProvider {
         if (!this.hasItems)
             return;
 
-        const lowerInput = input.toLowerCase();
         for (let i = 0; i < this.items.length; i++) {
-            const lowerName = this.items[i].toString().toLowerCase();
-            if (lowerName.indexOf(lowerInput) > -1) {
+            if (this.items[i].toString().indexOf(input) > -1) {
                 this.suggestions.push(this.items[i]);
             }
         }
