@@ -46,6 +46,8 @@ export class ProductListComponent implements OnInit {
   selectedDiameter: number;
   searchedWord: string;
 
+  showLoadingScreen: boolean;
+
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === pumpCategory;
     this.filtersStore
@@ -55,6 +57,12 @@ export class ProductListComponent implements OnInit {
         if (data && data.length > 0) {
           this.getEntities();
         }
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getProductListLoadingScreen))
+      .subscribe(showState => {
+        this.showLoadingScreen = showState;
       });
   }
 

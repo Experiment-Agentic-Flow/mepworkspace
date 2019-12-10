@@ -13,6 +13,18 @@
       line-height: 16px;
       margin-bottom: 4px;
     }
+    .filter-loading-screen-container {
+      height: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: white;
+      border: 1px solid #e2e2e7;
+      padding-left: 8px;
+      .filter-loading-screen {
+        font-size: 12px;
+      }
+    }
 
     ::ng-deep .search-container {
       .dx-texteditor-buttons-container {

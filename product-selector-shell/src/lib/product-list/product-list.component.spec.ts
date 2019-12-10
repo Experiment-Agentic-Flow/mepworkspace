@@ -21,6 +21,7 @@ import { PropertyPipe } from '../product-details/product-property.pipe';
 import * as actions from '../+state/ps-shell.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HttpErrorResponse } from '@angular/common/http';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 const initialState = {
   Filters: {
@@ -51,6 +52,7 @@ describe('ProductListComponent', () => {
       imports: [
         DxDataGridModule,
         HttpClientTestingModule,
+        SharedLoadingScreenModule,
         TranslateModule.forRoot({})
       ],
       providers: [
@@ -76,21 +78,30 @@ describe('ProductListComponent', () => {
 
   using
     .cases(
-      [valvesCategories[0], of(ProductListMocks.manufacturersList), 1, 1],
-      [pumpCategory, of(ProductListMocks.manufacturersList), 1, 1],
-      [valvesCategories[0], of([]), 1, 0]
+      [
+        valvesCategories[0],
+
+        of(ProductListMocks.manufacturersList),
+        of(false),
+        2,
+        1
+      ],
+      [pumpCategory, of(ProductListMocks.manufacturersList), of(false), 2, 1],
+      [valvesCategories[0], of([]), of(false), 2, 0]
     )
     .it(
       'ngOnInit method',
       (
         category,
         manufacturersList,
+        loadProductsLoading,
         numberOfCallsForPipe,
         numberOfCallsForGetEntities
       ) => {
         UserConfig.category = category;
         spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-          manufacturersList
+          manufacturersList,
+          loadProductsLoading
         );
         spyOn(component as any, 'getEntities');
         component.ngOnInit();
