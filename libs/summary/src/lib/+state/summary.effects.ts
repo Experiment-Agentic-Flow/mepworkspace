@@ -77,6 +77,8 @@ export class SummaryEffects {
       action.payload.id = state.estimates.selectedId;
       action.payload.estimateName = selectedEstimate.name;
       action.payload.tenantName = state.customer.customer.accountName;
+      action.payload.estimateId = selectedEstimate.estimateid;
+      action.payload.dueDate = selectedEstimate.dueDate;
       return this.summaryService.postVendorQuote(action.payload).pipe(
         map(data => {
           if (data) {
