@@ -490,6 +490,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
     if (this.name.dirty && this.name.value != undefined) {
       let trim = this.name.value.trim();
+      trim = trim.replace(/ +/g, " ");
       if (this.name.value != trim) this.name.value = trim;
 
       if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {

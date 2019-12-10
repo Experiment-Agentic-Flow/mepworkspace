@@ -1,10 +1,10 @@
 
     
-    <div class="estimate-setup-container flex-container">
-      <div  class="card card-large">
+    <div class="flex-container" [ngClass]="router.url.includes('scheduleitems') ? 'estimate-setup-container-large' : 'estimate-setup-container' " >
+      <div  class="card" [ngClass]="router.url.includes('scheduleitems') ? 'card-xlarge' : 'card-large'"  >
         <div id="estimateSetupNavigation">
             <div id="innerNavDiv">
-              <a routerLink="/{{item.link}}" *ngFor="let item of menuEstimateSetupDataItems$ | async" routerLinkActive="active" class="btn btn-link menu-item" id={{item.text}}>
+              <a routerLink="/{{item.link}}" *ngFor="let item of menuEstimateSetupDataItems$ | async" routerLinkActive="active"  class="btn btn-link menu-item" id={{item.text}}>
                 {{item.text}}
               </a>
             </div>
@@ -14,3 +14,4 @@
       </div>
     </div>
 
+    
