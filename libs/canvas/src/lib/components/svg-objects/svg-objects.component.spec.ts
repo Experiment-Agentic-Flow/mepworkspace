@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '../../models/canvasCommand';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('SvgObjectsComponent', () => {
   let component: SvgObjectsComponent;
@@ -24,7 +25,7 @@ describe('SvgObjectsComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [ SvgObjectsComponent ],
-      imports:[HttpClientTestingModule],
+      imports:[HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade},

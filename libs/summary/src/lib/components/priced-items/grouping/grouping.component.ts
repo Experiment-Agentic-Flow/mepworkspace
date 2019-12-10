@@ -20,7 +20,7 @@ interface SelectModel {
 })
 export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   @Input() availableColumns: { name: string, dataField: string }[];
-  @Input() selectedColumns: string[]=[];
+  @Input() selectedColumns: string[] = [];
   @Output() selectedColumnsChange: EventEmitter<string[]> = new EventEmitter<string[]>();
 
   availableColumns$ = new BehaviorSubject<Column[]>([]);
@@ -34,9 +34,24 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
     this.models$ = combineLatest([this.availableColumns$, this.selectedColumns$]).pipe(
       map(([available, selected]) => {
         selected = selected.length === available.length ? selected : [...selected, undefined];
+        const dummyArray = new Array<Column>()
+        dummyArray.push({
+          name: 'Disallowed',
+          dataField: 'Disallowed'
+        });
+
+        let useDummy: boolean = false;
+        selected.forEach(x => {
+          if (x) {
+            if (x.name === 'Quote') {
+              useDummy = true;
+            }
+          }
+        })
+
         return selected.map((col, i) => {
           const taken = selected.slice(0, i);
-          return { selectedColumn: col, availableColumns: available.filter(c => !taken.includes(c)) };
+          return { selectedColumn: col, availableColumns: useDummy ? dummyArray : available.filter(c => !taken.includes(c)) };
         })
       })
     );
@@ -52,20 +67,20 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnDestroy() {
-    if(this.selectedColumnsSubscription) {
+    if (this.selectedColumnsSubscription) {
       this.selectedColumnsSubscription.unsubscribe();
     }
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes['availableColumns']) {
+    if (changes['availableColumns']) {
       const change = changes['availableColumns'];
       this.availableColumns$.next(change.currentValue);
 
-      if(!change.isFirstChange) { this.selectedColumns$.next([]); }
+      if (!change.isFirstChange) { this.selectedColumns$.next([]); }
     }
 
-    if(changes['selectedColumns']) {
+    if (changes['selectedColumns']) {
       const newValue: string[] = changes['selectedColumns'].currentValue;
       const currentSelection = newValue
         .map(selected => this.availableColumns.find(available => available.dataField === selected))
@@ -77,7 +92,7 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   valueChange(index: number, newColumn: Column) {
     const selected = this.selectedColumns$.getValue();
 
-    if(selected[index] !== newColumn) {
+    if (selected[index] !== newColumn) {
       selected[index] = newColumn;
       this.selectedColumns$.next(selected.slice(0, index + 1));
     }
@@ -93,10 +108,10 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   private isArrayContentEqual(a: any[], b: any[]) {
-    if(a.length !== b.length) { return false; }
-    for(let i = 0; i < a.length; i++) {
-      if(a[i] !== b[i]) { return false; }
+    if (a.length !== b.length) { return false; }
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) { return false; }
     }
-    return true;   
+    return true;
   }
 }

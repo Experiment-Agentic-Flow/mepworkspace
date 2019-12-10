@@ -13,6 +13,7 @@ import { Key } from "wijmo/wijmo";
     ]
 })
 export class CustomCheckBoxComponent {
+    @Input() noFocus: boolean = false;
     @Output() onFocusEvent = new EventEmitter();
 
     id: string;

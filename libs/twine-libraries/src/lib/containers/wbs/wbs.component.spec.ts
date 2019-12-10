@@ -6,13 +6,15 @@ import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
-import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { WbsComponent } from './wbs.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { WbsItemsContainerComponent } from '../../components/wbses/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from '../../components/wbses/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-settings.component';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
+import { WbsSettingsLevelComponent } from '../../components/wbses/wbs-settings/wbs-settings-level/wbs-settings-level.component';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 //Can't measure the dynamic height using get property 'gridContainerHeight' in spec
 //TODO: Remove x after fixing test to pass
@@ -31,6 +33,18 @@ xdescribe('WbsComponent', () => {
       loadAllSystemWbses() {}
     };
 
+    const wbsItemsFacadeStub = <any>{
+      get allWbsItems$() {
+        return of([]);
+      },
+      get getUpdated$() {
+        return of([]);
+      },
+
+      loadAll() {},
+      clearUpdatedWbsItem() {}
+    };
+
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -40,15 +54,26 @@ xdescribe('WbsComponent', () => {
         TwineCommonModule,
         StoreModule.forRoot({})
       ],
-      declarations: [WbsComponent, WbsItemsContainerComponent, WbsItemRowComponent, WbsSettingsComponent],
+      declarations: [
+        WbsComponent,
+        WbsSettingsLevelComponent,
+        WbsItemsContainerComponent,
+        WbsItemRowComponent,
+        WbsSettingsComponent
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
+      providers: [
+        { provide: Store },
+        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+        { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub }
+      ]
     }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsComponent);
     component = fixture.componentInstance;
+
     fixture.detectChanges();
   });
 
