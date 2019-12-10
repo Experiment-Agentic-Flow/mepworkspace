@@ -654,6 +654,9 @@ describe('TakeoffTicksheetComponent', () => {
         dummy(p1) {}
       }
 
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
       const pick = TestBed.get(PicklistsFacade);
@@ -674,6 +677,9 @@ describe('TakeoffTicksheetComponent', () => {
       class Stub {
         dummy(p1) {}
       }
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
 
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
