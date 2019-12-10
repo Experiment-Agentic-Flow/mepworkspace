@@ -56,6 +56,12 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.costtypefacade.duplicatedCostTypeId$.subscribe(result => {
       if (result) {
         this.duplicatedCostTypeId = result;
+        let costType = this.allCostTypes.find(ct => ct.costType.id === this.duplicatedCostTypeId);
+        if (costType) {
+          setTimeout(() => {
+            costType.nameInput.input.nativeElement.focus();
+          }, 0)
+        }
       }
     });
 
