@@ -235,7 +235,7 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should set the discriminator for picklist based on parent system', () => {
-    component.addPicklist(null);
+    component.addMaterial(null);
     expect(component.systemForEstimate.pickLists[0].discriminator).toBe(component.systemForEstimate.discriminator);
     expect(component.systemForEstimate.pickLists[1].discriminator).toBe(component.systemForEstimate.discriminator);
   })

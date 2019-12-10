@@ -20,7 +20,6 @@
 
 .card-body-main {
   background-color: #f9f9fb;
-  min-height: 395px;
 }
 
 #txtSystemPicklists {
@@ -44,8 +43,8 @@
   text-align: center;
 }
 
-.card-outer-body{
-  padding: 24px;
+.card-outer-body {
+  padding: 24px 24px 0 24px;
 }
 
 .card-inner-body {
@@ -69,14 +68,14 @@
   height: 44px;
 }
 
-.card-large {  
-  width: 754px;
-  max-width: 754px;
+.card-large {
+  width: 770px;
+  max-width: 770px;
   display: inline-block;
 }
 
 .systems-page {
-  width: 754px;
+  width: 770px;
   margin: auto;
 }
 
@@ -102,8 +101,8 @@
   }
 }
 
-::ng-deep .card{
-    border: 0px;
+::ng-deep .card {
+  border: 0;
 }
 
 ::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {
