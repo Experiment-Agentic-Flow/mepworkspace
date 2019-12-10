@@ -6,7 +6,9 @@
     <contentselectorworkspacenew-infinite-scroll-list-loading-screen
       loadingPhrase="Loading"
       class="filter-loading-screen"
-      [numberOfOccurences]="7"
+      [numberOfOccurences]="
+        isPumpSelector ? pumpLoadingElementNumber : valveLoadingElementNumber
+      "
     >
     </contentselectorworkspacenew-infinite-scroll-list-loading-screen>
   </div>
