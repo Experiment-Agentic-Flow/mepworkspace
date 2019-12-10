@@ -6,6 +6,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Key } from 'wijmo/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'twine-root',
@@ -61,6 +62,8 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+    // TODO: Remove when done
+    console.log("ngOnInit", environment)
 
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
