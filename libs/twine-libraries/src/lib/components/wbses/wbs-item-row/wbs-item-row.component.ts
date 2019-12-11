@@ -375,6 +375,14 @@ export class WbsItemRowComponent implements OnInit {
     if (!this.isDisabled) {
       if (EditingWbsRow.errorId === '' || !this.childrenHasError(this.wbs)) {
         this.wbs.isExpanded = !this.wbs.isExpanded;
+        if(this.wbs.isExpanded){
+          setTimeout(() => {
+            let divWbsRow = this.wbsRowItem.nativeElement as HTMLElement;
+            if (divWbsRow) {
+              divWbsRow.scrollIntoView();
+            }
+          }, 0);
+        }
       }
     }
   }
