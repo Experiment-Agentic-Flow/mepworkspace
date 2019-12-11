@@ -6,6 +6,9 @@ const env = browserWindow['__environment'] || {}
 export const persistConfig: TwinePersistConfig = {
     production : env.production,
     estimateURI: env.estimateURI,
+    consumerURI: env.consumerURI,
+    picklistURI: env.picklistURI,
+    systemURI: env.systemURI,
     toolsURI: env.toolsURI,
     takeoffURI: env.takeoffURI,
     tpassUrl: env.tpassUrl,
