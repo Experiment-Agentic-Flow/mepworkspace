@@ -99,7 +99,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check if Manufacturers checkbox has aria checked after click on it', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -110,7 +110,7 @@ describe('Product Selector Advanced - valve category', async () => {
     await browser.driver.sleep(sleepTime);
     expect(
       await page
-        .getManufacturersCheckboxs()
+        .getManufacturersCheckboxes()
         .get(0)
         .getAttribute(ariaChecked)
     ).toEqual('true');
@@ -118,7 +118,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check if Manufacturers checkbox has not aria checked after click on it', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -134,7 +134,7 @@ describe('Product Selector Advanced - valve category', async () => {
     await browser.driver.sleep(sleepTime);
     expect(
       await page
-        .getManufacturersCheckboxs()
+        .getManufacturersCheckboxes()
         .get(0)
         .getAttribute(ariaChecked)
     ).toEqual('false');
@@ -142,7 +142,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check that manufacturer is added in the input', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -156,7 +156,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check that manufacturer is removed from the input', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -175,7 +175,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Manufacturers remove button per item appears', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -194,7 +194,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Manufacturers remove button for item works', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -213,7 +213,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Manufacturers multiple selection', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -231,7 +231,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Manufacturer focus on item', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -262,7 +262,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check if Diameters filter has 3 headers', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(2)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -271,7 +271,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check if Diameters filter first header is Milimeter', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(2)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -285,7 +285,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check if Diameters filter second header is Inch', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(2)
       .click();
     await browser.driver.sleep(sleepTime);
@@ -299,7 +299,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check if Diameters filter third header is DN', async () => {
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(1)
       .click();
     await page
@@ -307,14 +307,18 @@ describe('Product Selector Advanced - valve category', async () => {
       .get(2)
       .click();
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(1)
       .click();
     await page
-      .getSelectBoxs()
+      .getSelectBoxes()
       .get(2)
       .click();
-
+    // scroll to DN
+    browser
+      .actions()
+      .mouseMove(page.getDiameterHeaders().get(2))
+      .perform();
     expect(
       await page
         .getDiameterHeaders()
