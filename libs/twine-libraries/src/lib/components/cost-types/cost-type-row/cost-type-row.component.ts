@@ -16,6 +16,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EditingCostTypeRow } from './editing-cost-type-row';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
+import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 
 @Component({
   selector: 'hcworkspace-cost-type-row',
@@ -130,6 +131,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
             CostTypeTemplates.copyTemplate(costTypeDto, this.costType.costTypeTemplate);
 
             this.costTypesFacade.createCostType(costTypeDto);
+            this.showSnackbar('CostTypeComponent_CostTypeAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
           }
         });
       }
@@ -265,6 +267,12 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       return null;
     }
   }
+  
+  // Snackbar stuff
+  showSnackbar(message: string, messageArgs: string[], messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data?: any, action?: any) {
+    let localizationMessage = LocalizationManager.getElementText(message, messageArgs);
+    this._snackbarService.show("cost-types", messageType, localizationMessage, actionType);
+  }
 
   // @HostListener('document:keyup', ['$event.key'])
   // onTabEsc(key: string) {
@@ -288,7 +296,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   //   }
   // }
 
-  private showCostTypeCantChangeModal() {
+  showCostTypeCantChangeModal() {
     if (this.costTypeCantChangeModal) {
       const data = new BaseModalData();
       data.modalClass = "modal-lg";
@@ -306,7 +314,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
   }
 
-  private showCostCategoryCantChangeModal() {
+  showCostCategoryCantChangeModal() {
     if (this.costCategoryCantChangeModal) {
       const data = new BaseModalData();
       data.modalClass = "modal-lg";

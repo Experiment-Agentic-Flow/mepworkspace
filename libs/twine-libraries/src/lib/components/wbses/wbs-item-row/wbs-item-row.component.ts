@@ -141,6 +141,7 @@ export class WbsItemRowComponent implements OnInit {
     if (wbs.isNewParentWbs) {
       wbs.isCreateSave = true;
       this.wbsItemsFacade.createWbsItem(wbs.toWbsVM().toDto());
+      this.showSnackbar('WbsComponent_WbsItemAdded', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
     } else {
       this.applyChanges(wbs);
     }
