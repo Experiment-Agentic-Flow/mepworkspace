@@ -28,7 +28,7 @@ export class FiltersComponentDataMocks {
           manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
         }
       ],
-      categories: new Set<string>(),
+      categories: new Set<string>(['VALVE', 'BALLVALVE']),
       disabled: false
     },
     {
@@ -41,12 +41,12 @@ export class FiltersComponentDataMocks {
           manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
         }
       ],
-      categories: new Set<string>(),
-      disabled: true
+      categories: new Set<string>(['BALANCINGVALVE']),
+      disabled: false
     }
   ];
 
-  static readonly diameters = [
+  static readonly queryDiameters = [
     {
       id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
       'attributeSets.catalogArticle.data.Diameter1': 26.9,
@@ -104,4 +104,55 @@ export class FiltersComponentDataMocks {
     }),
     group: [{ getter: 'type', desc: true }]
   });
+
+  static readonly disabledDiameters = [
+    {
+      sortingValue: 26.9,
+      type: 'Inches',
+      value: '3/4\'\'',
+      disabled: true,
+      dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
+    },
+    {
+      sortingValue: 139.7,
+      type: 'DN',
+      value: 'DN125',
+      disabled: true,
+      dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
+    }
+  ];
+
+  static readonly activeDiameters = [
+    {
+      sortingValue: 26.9,
+      type: 'Inches',
+      value: '3/4\'\'',
+      disabled: false,
+      dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
+    },
+    {
+      sortingValue: 139.7,
+      type: 'DN',
+      value: 'DN125',
+      disabled: false,
+      dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
+    }
+  ];
+
+  static readonly activeDiameterWithValveCategory = [
+    {
+      sortingValue: 26.9,
+      type: 'Inches',
+      value: '3/4\'\'',
+      disabled: false,
+      dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
+    },
+    {
+      sortingValue: 139.7,
+      type: 'DN',
+      value: 'DN125',
+      disabled: true,
+      dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
+    }
+  ];
 }
