@@ -350,7 +350,7 @@ describe('PSEfects', () => {
       expect(psEffects.productsShowLoadingScreen$).toBeObservable(
         hot('-a', {
           a: actions.showHideProductListLoadingScreen({
-            showProductListLoading: true
+            showProductListLoadingScreen: true
           })
         })
       );
@@ -360,109 +360,109 @@ describe('PSEfects', () => {
       [
         true,
         actions.showHideProductListLoadingScreen({
-          showProductListLoading: false
+          showProductListLoadingScreen: false
         })
       ],
       [false, actions.noOpAction()]
     )
-    .it('productsHideLoading', (showLoading, action) => {
+    .it('productsHideLoadingScreen', (showLoadingScreen, action) => {
       store.setState({
         ...initialState,
         Products: {
           ...initialState.Products,
-          showProductListLoadingScreen: showLoading
+          showProductListLoadingScreen: showLoadingScreen
         }
       });
       actions$ = hot('-a', {
         a: actions.loadProductsSuccess({ lastLoadedProducts: [] })
       });
 
-      expect(psEffects.productsHideLoading$).toBeObservable(
+      expect(psEffects.productsHideLoadingScreen$).toBeObservable(
         hot('-a', {
           a: action
         })
       );
     });
 
-  it('categoriesShowLoading', () => {
+  it('categoriesShowLoadingScreen', () => {
     actions$ = hot('-a', {
       a: actions.initializeFilters()
     });
 
-    expect(psEffects.categoriesShowLoading$).toBeObservable(
+    expect(psEffects.categoriesShowLoadingScreen$).toBeObservable(
       hot('-a', {
         a: actions.showHideCategoriesLoadingScreen({
-          showCategoriesLoading: true
+          showCategoriesLoadingScreen: true
         })
       })
     );
   });
 
-  it('categoriesHideLoading', () => {
+  it('categoriesHideLoadingScreen', () => {
     actions$ = hot('-a', {
       a: actions.loadCategoriesSuccess({ categories: [] })
     });
 
-    expect(psEffects.categoriesHideLoading$).toBeObservable(
+    expect(psEffects.categoriesHideLoadingScreen$).toBeObservable(
       hot('-a', {
         a: actions.showHideCategoriesLoadingScreen({
-          showCategoriesLoading: false
+          showCategoriesLoadingScreen: false
         })
       })
     );
   });
 
-  it('manufacturersShowLoading', () => {
+  it('manufacturersShowLoadingScreen', () => {
     actions$ = hot('-a', {
       a: actions.initializeFilters()
     });
 
-    expect(psEffects.manufacturersShowLoading$).toBeObservable(
+    expect(psEffects.manufacturersShowLoadingScreen$).toBeObservable(
       hot('-a', {
         a: actions.showHideManufacturersLoadingScreen({
-          showManufacturersLoading: true
+          showManufacturersLoadingScreen: true
         })
       })
     );
   });
 
-  it('manufacturersHideLoading', () => {
+  it('manufacturersHideLoadingScreen', () => {
     actions$ = hot('-a', {
       a: actions.loadManufacturersSuccess({ manufacturers: [] })
     });
 
-    expect(psEffects.manufacturersHideLoading$).toBeObservable(
+    expect(psEffects.manufacturersHideLoadingScreen$).toBeObservable(
       hot('-a', {
         a: actions.showHideManufacturersLoadingScreen({
-          showManufacturersLoading: false
+          showManufacturersLoadingScreen: false
         })
       })
     );
   });
 
-  it('diametersShowLoading', () => {
+  it('diametersShowLoadingScreen', () => {
     actions$ = hot('-a', {
       a: actions.initializeFilters()
     });
 
-    expect(psEffects.diametersShowLoading$).toBeObservable(
+    expect(psEffects.diametersShowLoadingScreen$).toBeObservable(
       hot('-a', {
         a: actions.showHideDiametersLoadingScreen({
-          showDiametersLoading: true
+          showDiametersLoadingScreen: true
         })
       })
     );
   });
 
-  it('diametersHideLoading', () => {
+  it('diametersHideLoadingScreen', () => {
     actions$ = hot('-a', {
       a: actions.loadDiametersSuccess({ diameters: [] })
     });
 
-    expect(psEffects.diametersHideLoading$).toBeObservable(
+    expect(psEffects.diametersHideLoadingScreen$).toBeObservable(
       hot('-a', {
         a: actions.showHideDiametersLoadingScreen({
-          showDiametersLoading: false
+          showDiametersLoadingScreen: false
         })
       })
     );

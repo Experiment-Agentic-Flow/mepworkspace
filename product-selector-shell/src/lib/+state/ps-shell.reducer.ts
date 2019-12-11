@@ -197,23 +197,32 @@ const filtersReducer = createReducer(
   ),
   on(
     PSActions.showHideCategoriesLoadingScreen,
-    (state, { showCategoriesLoading }): FiltersState => ({
+    (
+      state,
+      { showCategoriesLoadingScreen: showCategoriesLoadingScreen }
+    ): FiltersState => ({
       ...state,
-      showCategoriesLoadingScreen: showCategoriesLoading
+      showCategoriesLoadingScreen
     })
   ),
   on(
     PSActions.showHideManufacturersLoadingScreen,
-    (state, { showManufacturersLoading }): FiltersState => ({
+    (
+      state,
+      { showManufacturersLoadingScreen: showManufacturersLoadingScreen }
+    ): FiltersState => ({
       ...state,
-      showManufacturersLoadingScreen: showManufacturersLoading
+      showManufacturersLoadingScreen
     })
   ),
   on(
     PSActions.showHideDiametersLoadingScreen,
-    (state, { showDiametersLoading }): FiltersState => ({
+    (
+      state,
+      { showDiametersLoadingScreen: showDiametersLoadingScreen }
+    ): FiltersState => ({
       ...state,
-      showDiametersLoadingScreen: showDiametersLoading
+      showDiametersLoadingScreen
     })
   )
 );
@@ -397,9 +406,12 @@ const productsReducer = createReducer(
   ),
   on(
     PSActions.showHideProductListLoadingScreen,
-    (state, { showProductListLoading }): ProductsState => ({
+    (
+      state,
+      { showProductListLoadingScreen: showProductListLoadingScreen }
+    ): ProductsState => ({
       ...state,
-      showProductListLoadingScreen: showProductListLoading
+      showProductListLoadingScreen
     })
   )
 );

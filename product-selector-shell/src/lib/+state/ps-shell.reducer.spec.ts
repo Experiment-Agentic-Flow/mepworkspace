@@ -113,7 +113,7 @@ describe('PSShell reducer', () => {
         [
           // hide ProductList loading screen
           PSActions.showHideProductListLoadingScreen({
-            showProductListLoading: false
+            showProductListLoadingScreen: false
           }),
           {
             lastLoadedProducts:
@@ -127,7 +127,7 @@ describe('PSShell reducer', () => {
         [
           // show ProductList loading screen
           PSActions.showHideProductListLoadingScreen({
-            showProductListLoading: true
+            showProductListLoadingScreen: true
           }),
           {
             lastLoadedProducts:
@@ -557,7 +557,7 @@ describe('PSShell reducer', () => {
         [
           // hideCategoriesLoading
           PSActions.showHideCategoriesLoadingScreen({
-            showCategoriesLoading: false
+            showCategoriesLoadingScreen: false
           }),
           {
             manufacturers: PsShellReducer.initialFiltersState.manufacturers,
@@ -580,7 +580,7 @@ describe('PSShell reducer', () => {
         [
           // showCategoriesLoading
           PSActions.showHideCategoriesLoadingScreen({
-            showCategoriesLoading: true
+            showCategoriesLoadingScreen: true
           }),
           {
             manufacturers: PsShellReducer.initialFiltersState.manufacturers,
@@ -603,7 +603,7 @@ describe('PSShell reducer', () => {
         [
           // hideManufacturersLoading
           PSActions.showHideManufacturersLoadingScreen({
-            showManufacturersLoading: false
+            showManufacturersLoadingScreen: false
           }),
           {
             manufacturers: PsShellReducer.initialFiltersState.manufacturers,
@@ -626,7 +626,7 @@ describe('PSShell reducer', () => {
         [
           // showManufacturersLoading
           PSActions.showHideManufacturersLoadingScreen({
-            showManufacturersLoading: true
+            showManufacturersLoadingScreen: true
           }),
           {
             manufacturers: PsShellReducer.initialFiltersState.manufacturers,
@@ -649,7 +649,7 @@ describe('PSShell reducer', () => {
         [
           // hideDiametersLoading
           PSActions.showHideDiametersLoadingScreen({
-            showDiametersLoading: false
+            showDiametersLoadingScreen: false
           }),
           {
             manufacturers: PsShellReducer.initialFiltersState.manufacturers,
@@ -672,7 +672,7 @@ describe('PSShell reducer', () => {
         [
           // showDiametersLoading
           PSActions.showHideDiametersLoadingScreen({
-            showDiametersLoading: true
+            showDiametersLoadingScreen: true
           }),
           {
             manufacturers: PsShellReducer.initialFiltersState.manufacturers,

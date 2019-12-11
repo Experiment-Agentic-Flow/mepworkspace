@@ -136,25 +136,25 @@ export const suggestionsList = createAction(
 /** Show/hide Categories Loading Screen Action */
 export const showHideCategoriesLoadingScreen = createAction(
   '[Filters] Show/hide categories loading screen',
-  props<{ showCategoriesLoading: boolean }>()
+  props<{ showCategoriesLoadingScreen: boolean }>()
 );
 
 /** Show/hide Manufacturers Loading Screen Action */
 export const showHideManufacturersLoadingScreen = createAction(
   '[Filters] Show/hide manufacturers loading screen',
-  props<{ showManufacturersLoading: boolean }>()
+  props<{ showManufacturersLoadingScreen: boolean }>()
 );
 
 /** Show/hide Diameters Loading Screen Action */
 export const showHideDiametersLoadingScreen = createAction(
   '[Filters] Show/hide diameters loading screen',
-  props<{ showDiametersLoading: boolean }>()
+  props<{ showDiametersLoadingScreen: boolean }>()
 );
 
 /** Show/hide Diameters Loading Screen Action */
 export const showHideProductListLoadingScreen = createAction(
   '[Products] Show/hide product list loading screen',
-  props<{ showProductListLoading: boolean }>()
+  props<{ showProductListLoadingScreen: boolean }>()
 );
 
 /** No operation Action */
