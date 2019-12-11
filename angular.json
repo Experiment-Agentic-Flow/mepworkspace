@@ -755,10 +755,6 @@
             "prod": {
               "fileReplacements": [
                 {
-                  "replace": "apps/twineui/src/index.html",
-                  "with": "apps/twineui/src/index.prod.html"
-                },
-                {
                   "replace": "apps/twineui/src/environments/environment.ts",
                   "with": "apps/twineui/src/environments/environment.prod.ts"
                 }
