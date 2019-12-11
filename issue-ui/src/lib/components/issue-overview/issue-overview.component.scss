@@ -1,7 +1,6 @@
-@import '../../styles/common-styles.scss';
 @import 'icons.scss';
 
-:host {
+mep-issue-overview {
   flex: 1 1 auto;
 }
 
@@ -10,194 +9,198 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-}
 
-::ng-deep dx-data-grid {
-  flex: 1 1 auto;
+  dx-data-grid {
+    flex: 1 1 auto;
 
-  &.dx-widget{
-    line-height: 23px;
-  }
-
-  // Icons
-  .dx-datagrid .dx-header-filter {
-    background-image: url(data:image/svg+xml;base64,#{$header-filter});
-    width: 10px;
-    height: 10px;
-
-    &.dx-header-filter-empty{
-      background-image: url(data:image/svg+xml;base64,#{$header-filter-empty});
+    &.dx-widget{
+      line-height: 23px;
     }
 
-    &::before {
-      content: none;
-    }
-  }
+    // Icons
+    .dx-datagrid .dx-header-filter {
+      background-image: url(data:image/svg+xml;base64,#{$header-filter});
+      width: 10px;
+      height: 10px;
 
-  .dx-datagrid .dx-datagrid-group-space div {
-    &:before {
-      content: none;
-    }
-
-    &.dx-datagrid-group-opened {
-      width: 8px;
-      height: 6px;
-      margin-left: 6px;
-      margin-top: 9px;
-      content: url(data:image/svg+xml;base64,#{$expanded-arrow});
-    }
-
-    &.dx-datagrid-group-closed {
-      width: 6px;
-      height: 8px;
-      margin-left: 7px;
-      margin-top: 8px;
-      content: url(data:image/svg+xml;base64,#{$collapsed-arrow});
-    }
-  }
-
-  .icon-issue {
-    margin-top:6px;
-    width: 14px;
-    height: 12px;
-  }
-
-  .icon-issue-error {
-    background-image: url(data:image/svg+xml;base64,#{$issue-error});
-  }
-
-  .dx-selection .icon-issue-error {
-    background-image: url(data:image/svg+xml;base64,#{$issue-error-empty});
-  }
-
-  .icon-issue-warning {
-    background-image: url(data:image/svg+xml;base64,#{$issue-warning});
-  }
-
-  .dx-selection .icon-issue-warning {
-    background-image: url(data:image/svg+xml;base64,#{$issue-warning-empty});
-  }
-
-  .icon-issue-info {
-    background-image: url(data:image/svg+xml;base64,#{$issue-info});
-  }
-
-  .dx-selection .icon-issue-info {
-    background-image: url(data:image/svg+xml;base64,#{$issue-info-empty});
-  }
-
-  .dx-datagrid.dx-gridbase-container  {
-    // Generic row styling
-    .dx-row {
-      td, td.dx-pointer-events-none {
-        border-left: 1px solid $col_gray_1;
-        border-right: 0px none;
-
-        padding-top: 0px;
-        padding-bottom: 0px;
+      &.dx-header-filter-empty{
+        background-image: url(data:image/svg+xml;base64,#{$header-filter-empty});
       }
 
-      .dx-group-cell {
-        padding-left: 0px;
-      }
-
-      .dx-command-expand.dx-datagrid-group-space {
-        padding-top: 0px;
-        padding-bottom: 0px;
-        width: 20px;
-        min-width: 20px;
-        max-width: 20px;
+      &::before {
+        content: none;
       }
     }
 
-    // Header/Grouping panel
-    .dx-datagrid-header-panel {
-      background-color: $col_gray_light;
-      border-bottom-style: none;
-
-      .dx-toolbar .dx-toolbar-items-container {
-        background-color: $col_gray_light;
-
-        .grouped-on-label {
-          padding-right: 10px;
-          padding-bottom: 5px;
-        }
-
-        .dx-group-panel-item, .dx-sort {
-          font-size: 12px;
-          color: black;
-          line-height: 24px;
-        }
-
-
-
-        .dx-group-panel-item {
-          &::before {
-            vertical-align: middle;
-            padding-right: 5px;
-            content: url(data:image/svg+xml;base64,#{$grip});
-          }
-
-          padding: 0px 10px 0px 10px;
-          border-color: $col_gray_3;
-          background-color: $col_gray_0;
-          cursor: move;
-
-          .dx-header-filter, .dx-sort {
-            cursor: pointer;
-          }
-        }
-      }
-    }
-  }
-
-  // Column header
-  .dx-datagrid-headers {
-    .dx-header-row {
-      background-color: $col_gray_0;
-    }
-    color: black;
-
-    border: 2px solid $col_gray_3;
-
-    border-bottom: 1px solid $col_gray_1;
-
-    +.dx-datagrid-rowsview {
-      border-top-style: none;
-    }
-  }
-
-  // Content
-  .dx-datagrid-rowsview {
-    border: 2px solid $col_gray_3;
-
-    // Groups rows
-    .dx-row.dx-group-row:not(.dx-row-focused) {
-      color: black;
-      background-color: $col_gray_light;
-      font-weight: normal;
-    }
-
-    // Data rows
-    .dx-row {
-      background-color: $col_gray_half;
-      border-bottom-style: solid;
-      border-bottom-width: 1px;
-      border-bottom-color: $col_gray_1;
-
-      &.dx-freespace-row {
-        border-bottom-width: 0px;
+    .dx-datagrid .dx-datagrid-group-space div {
+      &:before {
+        content: none;
       }
 
-      &.dx-state-hover:not(.dx-selection):not(.dx-group-row):not(.dx-freespace-row):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
-        background-color: $col_gray_1;
+      &.dx-datagrid-group-opened {
+        width: 8px;
+        height: 6px;
+        margin-left: 6px;
+        margin-top: 9px;
+        content: url(data:image/svg+xml;base64,#{$expanded-arrow});
       }
 
-      &.dx-selection, &.dx-selection.dx-state-hover {
-        >td, td.dx-pointer-events-none {
-          background-color: $col_trimble_blue_mid;
-          color: white;
+      &.dx-datagrid-group-closed {
+        width: 6px;
+        height: 8px;
+        margin-left: 7px;
+        margin-top: 8px;
+        content: url(data:image/svg+xml;base64,#{$collapsed-arrow});
+      }
+    }
+
+    .icon-issue {
+      margin-top:6px;
+      width: 14px;
+      height: 12px;
+    }
+
+    .icon-issue-error {
+      background-image: url(data:image/svg+xml;base64,#{$issue-error});
+    }
+
+    .dx-selection .icon-issue-error {
+      background-image: url(data:image/svg+xml;base64,#{$issue-error-empty});
+    }
+
+    .icon-issue-warning {
+      background-image: url(data:image/svg+xml;base64,#{$issue-warning});
+    }
+
+    .dx-selection .icon-issue-warning {
+      background-image: url(data:image/svg+xml;base64,#{$issue-warning-empty});
+    }
+
+    .icon-issue-info {
+      background-image: url(data:image/svg+xml;base64,#{$issue-info});
+    }
+
+    .dx-selection .icon-issue-info {
+      background-image: url(data:image/svg+xml;base64,#{$issue-info-empty});
+    }
+
+    .dx-datagrid.dx-gridbase-container  {
+      // Generic row styling
+      .dx-row {
+        td, td.dx-pointer-events-none {
           border-left: 0px;
+          border-right: 1px solid $col_gray_1;
+
+          padding-top: 0px;
+          padding-bottom: 0px;
+
+          &.dx-datagrid-group-space, &.dx-last-cell, &.dx-group-cell {
+            border-left: 0px;
+            border-right: 0px;
+          }
+        }
+
+        .dx-group-cell {
+          padding-left: 0px;
+        }
+
+        .dx-command-expand.dx-datagrid-group-space {
+          padding-top: 0px;
+          padding-bottom: 0px;
+          width: 20px;
+          min-width: 20px;
+          max-width: 20px;
+        }
+      }
+
+      // Header/Grouping panel
+      .dx-datagrid-header-panel {
+        background-color: $col_gray_light;
+        border-bottom-style: none;
+
+        .dx-toolbar .dx-toolbar-items-container {
+          background-color: $col_gray_light;
+
+          .grouped-on-label {
+            padding-right: 10px;
+            padding-bottom: 5px;
+          }
+
+          .dx-group-panel-item, .dx-sort {
+            font-size: 12px;
+            color: black;
+            line-height: 24px;
+          }
+
+          .dx-group-panel-item {
+            &::before {
+              vertical-align: middle;
+              padding-right: 5px;
+              content: url(data:image/svg+xml;base64,#{$grip});
+            }
+
+            padding: 0px 10px 0px 10px;
+            border-color: $col_gray_3;
+            background-color: $col_gray_0;
+            cursor: move;
+
+            .dx-header-filter, .dx-sort {
+              cursor: pointer;
+            }
+          }
+        }
+      }
+    }
+
+    // Column header
+    .dx-datagrid-headers {
+      .dx-header-row {
+        background-color: $col_gray_0;
+      }
+      color: black;
+
+      border: 2px solid $col_gray_3;
+
+      border-bottom: 1px solid $col_gray_1;
+
+      +.dx-datagrid-rowsview {
+        border-top-style: none;
+      }
+    }
+
+    // Content
+    .dx-datagrid-rowsview {
+      border: 2px solid $col_gray_3;
+      background-color: $col_gray_half;
+
+      // Groups rows
+      .dx-row.dx-group-row:not(.dx-row-focused) {
+        color: black;
+        background-color: $col_gray_light;
+        font-weight: normal;
+      }
+
+      // Data rows
+      .dx-row {
+        background-color: $col_gray_half;
+        border-bottom-style: solid;
+        border-bottom-width: 1px;
+        border-bottom-color: $col_gray_1;
+
+        &.dx-freespace-row {
+          border-bottom-width: 0px;
+        }
+
+        &.dx-state-hover:not(.dx-selection):not(.dx-group-row):not(.dx-freespace-row):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
+          background-color: $col_gray_1;
+        }
+
+        &.dx-selection, &.dx-selection.dx-state-hover {
+          >td, td.dx-pointer-events-none, td.dx-cell-focus-disabled, td.dx-command-expand.dx-datagrid-group-space, td:not(.dx-cell-focus-disabled) {
+            background-color: $col_trimble_blue_mid;
+            color: white;
+            border-right: 0px;
+          }
         }
       }
     }
@@ -229,7 +232,7 @@
   }
 
   .extended-info-box {
-    height: 70px;
+    min-height: 70px;
     padding: 5px;
     border: 2px solid $col_gray_3;
     background-color: $col_gray_half;
@@ -237,7 +240,7 @@
 }
 
 // Filter popup
-::ng-deep .dx-popup-wrapper > .dx-overlay-content {
+.dx-popup-wrapper > .dx-overlay-content {
   border-radius:0px;
   min-width: 206px;
 
@@ -337,7 +340,7 @@
   }
 }
 
-::ng-deep .dx-datagrid-drag-header {
+.dx-datagrid-drag-header {
   height: 16px !important;
   width: 150px !important;
 }

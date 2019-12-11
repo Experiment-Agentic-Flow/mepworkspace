@@ -7,8 +7,9 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HttpClient } from '@angular/common/http';
 import { hot, cold } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { DataAccessMSDSServiceMocks } from './data-access-msds.service.mocks';
+import { EType } from '../enums/eType';
 
 describe('DataAccessMsdsService', () => {
   let service: DataAccessMsdsService;
@@ -106,16 +107,72 @@ describe('DataAccessMsdsService', () => {
       spyOn(service as any, 'getBatchData').and.returnValue(
         hot('(a|)', { a: DataAccessMSDSServiceMocks.diametersQueryResult })
       );
+
+      spyOn(service, 'mapDiameters').and.returnValue(
+        DataAccessMSDSServiceMocks.returnedDiametersQueryResult
+      );
       expect(service.getDiameters(categories, manufacturers)).toBeObservable(
-        hot('(a|)', { a: DataAccessMSDSServiceMocks.diametersQueryResult })
+        hot('(a|)', {
+          a: DataAccessMSDSServiceMocks.returnedDiametersQueryResult
+        })
       );
     });
+
+  it('getProductsWithPagination', () => {
+    service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'productsUrl').and.returnValue('testUrl');
+    spyOn(service as any, 'batchGetOnePage').and.returnValue(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+
+    expect(
+      service.getProductListWithPagination(undefined, undefined, undefined, '')
+    ).toBeObservable(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+
+    expect((service as any).currentPage).toBe(2);
+  });
+
+  it('getProductsWithPagination', () => {
+    service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'productsUrl').and.returnValue('testUrl');
+    spyOn(service as any, 'batchGetOnePage').and.returnValue(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+
+    expect(
+      service.getProductListWithPagination(['bend'], ['generic'], 12, '', true)
+    ).toBeObservable(
+      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+    expect((service as any).currentPage).toBe(1);
+  });
+
+  it('getProductsWithPagination with undefined batch data', () => {
+    service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'productsUrl').and.returnValue('testUrl');
+    spyOn(service as any, 'batchGetOnePage').and.returnValue(
+      hot('(a|)', { a: undefined })
+    );
+
+    expect(
+      service.getProductListWithPagination(['bend'], ['generic'], 12, '', true)
+    ).toBeObservable(hot('(a|)', { a: { data: [] } }));
+    expect((service as any).currentPage).toBe(1);
+  });
 
   using
     .cases(
       [
         DataAccessMSDSServiceMocks.sheetQueryResult,
         DataAccessMSDSServiceMocks.getManufacturersAndProductLinesResult,
+        'piping',
+        ['']
+      ],
+      [
+        DataAccessMSDSServiceMocks.sheetWithMepInformationCategoryQueryResult,
+        DataAccessMSDSServiceMocks.getManufacturersAndProductLinesWithCategoryResult,
         'piping',
         ['']
       ],
@@ -296,6 +353,17 @@ describe('DataAccessMsdsService', () => {
     );
   });
 
+  it('batchGetOnePage', () => {
+    const param = { nextParams: { pageToken: 2 } };
+    expect(
+      (service as any).batchGetOnePage(getterFunction, param)
+    ).toBeObservable(
+      hot('(a|)', {
+        a: { nextParams: { pageToken: 2 } }
+      })
+    );
+  });
+
   it('getOnePage', () => {
     spyOn(httpClient, 'get').and.returnValue(
       hot('a', { a: { data: ['1', '2'], moreItems: 1 } })
@@ -322,4 +390,39 @@ describe('DataAccessMsdsService', () => {
       })
     );
   });
+
+  using
+    .cases([EType.String, '-'], [EType.Number, NaN])
+    .it('getNoPropertyValue', (type, expectedResult) => {
+      expect((service as any).getNoPropertyValue(type)).toEqual(expectedResult);
+    });
+
+  using
+    .cases(['', EMPTY, 0], ['Be', of(['Belimo']), 1])
+    .it(
+      'getSuggestionsList',
+      (searchedWord, suggestionsList, numberOfCalls) => {
+        spyOn((service as any).httpClient, 'get').and.returnValue(
+          suggestionsList
+        );
+        const result = service.getSuggestionsList(searchedWord);
+
+        expect((service as any).httpClient.get).toHaveBeenCalledTimes(
+          numberOfCalls
+        );
+        expect(result).toEqual(suggestionsList);
+      }
+    );
+
+  using
+    .cases(
+      [
+        DataAccessMSDSServiceMocks.diametersQueryResult,
+        DataAccessMSDSServiceMocks.returnedDiametersQueryResult
+      ],
+      [null, []]
+    )
+    .it('mapDiameters', (queryResult, expectedResult) => {
+      expect(expectedResult).toEqual(service.mapDiameters(queryResult));
+    });
 });

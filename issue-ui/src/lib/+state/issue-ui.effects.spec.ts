@@ -38,7 +38,6 @@ const initialState = {
     }
 };
 
-
 describe('EffectsTests', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -56,12 +55,11 @@ describe('EffectsTests', () => {
         expect(effects).toBeTruthy();
     });
 
-
     it('loadIssues should load issues from IssueController', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
         expectedIssues = [{ id: 'test', issueType: 'Error', affectedEntities: [] }];
 
-        const loadIssueAction = LoadIssues({ page: 0 });
+        const loadIssueAction = LoadIssues();
         actions = hot('-a', { a: loadIssueAction });
 
         expect(effects.loadIssues).toBeObservable(hot('-a',
@@ -76,7 +74,7 @@ describe('EffectsTests', () => {
         effects = TestBed.get<IssueUIEffects>(IssueUIEffects);
         expectedIssues = null;
 
-        const loadIssueAction = LoadIssues({ page: 0 });
+        const loadIssueAction = LoadIssues();
         actions = hot('-a', { a: loadIssueAction });
 
         expect(effects.loadIssues).toBeObservable(hot('-a',
@@ -218,7 +216,6 @@ export let expectedIssues: Issue[];
 export let expectedIssueDefinition: IssueDefinition;
 
 class IssueControllerMock extends IssueController {
-
     getIssues(page: number): Issue[] {
         return page === 0 ? expectedIssues : null;
     }
