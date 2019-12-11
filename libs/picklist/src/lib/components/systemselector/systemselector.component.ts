@@ -43,17 +43,17 @@ export class SystemselectorComponent implements OnInit {
     this.translationSystems = translocoService.translateObject('systems');
     this.submitButtonOptions.text = this.translationSystems.saveSystem;
 
-    this.systems$ = this.itemsService.getEstimateSystemSetup().pipe(map(x=>{
-      this.defaultMeasurementSystem = x[0].measurementSystem;
-      
-      return x;         
-    }));
+   
     
    }
 
   ngOnInit() {
     this.initUomOptions();
-
+    
+    this.systems$ = this.itemsService.getEstimateSystemSetup().pipe(tap(x=>{
+      this.defaultMeasurementSystem = x[0].measurementSystem;
+         this.selectBox.open();
+    }));
     
    //cold service so don't need to destroy
    //these are the NUD created systems context = 4/Tenant_Publish

@@ -67,8 +67,7 @@
     color: #005F9E;
     font-size: 12px;
     cursor: pointer;
-    padding-left: 32px;
-    padding-bottom: 24px;
+    padding: 15px 0 24px 44px;  
     &:hover{
         text-decoration: underline;
     }
@@ -95,7 +94,6 @@
 
  
 .system-color-type {
-    padding-left: 16px;
     display: flex;   
   }
 
@@ -118,7 +116,7 @@
   }
 
 #btnSaveSystem{
-    width: 80px;
+    width: 128px;
 }
 
 #btnAddMaterial {
