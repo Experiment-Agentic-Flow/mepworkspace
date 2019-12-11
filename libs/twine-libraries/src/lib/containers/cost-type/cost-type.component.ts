@@ -53,9 +53,16 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       this.allCostTypes = [...this.allCostTypes];
     });
 
-    this.costtypefacade.duplicatedCostTypeId$.subscribe(result => {
+    this.costtypefacade.duplicatedCostTypeId$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
       if (result) {
         this.duplicatedCostTypeId = result;
+        let costType = this.allCostTypes.find(ct => ct.costType.id === this.duplicatedCostTypeId);
+        if (costType) {
+          setTimeout(() => {
+            costType.nameInput.input.nativeElement.focus();
+          }, 0)
+        }
+        this.costtypefacade.clearDuplicatedCostType();
       }
     });
 
@@ -163,18 +170,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
               if (!costType.costTypeHasError) {
                 costType.applyVMChanges();
               }
-
-              // setTimeout(() => {
-              //   if (costType.lastFocusElement && costType.divCostTypeRow.contains(costType.lastFocusElement)) {
-              //     costType.lastFocusElement.focus();
-              //   } else {
-              //     costType.isRowSelected = true;
-              //     setTimeout(() => {
-              //       costType.nameInput.input.nativeElement.focus();
-              //     }, 0);
-              //   }
-              // }, 0);
-
             } else {
               let costTypeVM = new CostTypeVM();
               costTypeVM.loadFromDto(u);

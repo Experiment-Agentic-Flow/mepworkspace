@@ -37,7 +37,7 @@ exports.config = {
     // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec25*.e2e-spec.ts',
     // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec30*.e2e-spec.ts',
     // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec31*.e2e-spec.ts',
-    //  './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec2-*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec16-*.e2e-spec.ts',
     // './src/**/pricedItems/specs/grouped-priced-items-tests/spec7-*.e2e-spec.ts',
     // './src/**/pricedItems/specs/grouped-priced-items-tests/spec8-*.e2e-spec.ts',
     // './src/**/pricedItems/specs/grouped-priced-items-tests/spec9-*.e2e-spec.ts',
@@ -72,9 +72,9 @@ exports.config = {
   suites: {
     // Common: './src/**/common/specs/*.e2e-spec.ts',
     //MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
-   Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
+    Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
     UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
-   GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
     // Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
 
 

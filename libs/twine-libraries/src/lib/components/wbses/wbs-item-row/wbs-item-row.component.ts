@@ -390,7 +390,7 @@ export class WbsItemRowComponent implements OnInit {
   //Deleting Wbs item
   deleteWbs() {
     this.deleteWbsFromCollection();
-    this.showSnackbar('WbsItemsContainerComponent_WbsDeleted', [], SnackbarEntryActionType.None);
+    if (!this.wbs.isNewParentWbs) { this.showSnackbar('WbsItemsContainerComponent_WbsDeleted', [], SnackbarEntryActionType.None); }
   }
 
   deleteWbsFromCollection() {

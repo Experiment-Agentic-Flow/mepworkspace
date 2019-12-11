@@ -40,6 +40,7 @@
                                         id="crow-{{row}}"
                                         [item]="itemRow.item"
                                         [costItem]="costItem" 
+                                        [itemRow]="itemRow" 
                                         [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
                                         [updated$]="itemRow.costItemUpdated$"
                                         (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)">
