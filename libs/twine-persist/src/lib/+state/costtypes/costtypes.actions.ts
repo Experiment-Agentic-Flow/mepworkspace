@@ -36,6 +36,7 @@ export enum CosttypesActionTypes {
   ClearCostType = '[CostType] Clear CostType',
   ClearCostTypeError = '[CostType] Clear CostType Error',
   ClearDuplicatedCostType = '[CostType] Clear Duplicated CostType',
+  ClearCreatedCostType = '[CostType] Clear Created CostType',
 
   CostTypeHardDelete = "[Costtypes] Costtypes Hard Delete",
   CostTypeHardDeleted = "[Costtypes] Costtypes Hard Deleted",
@@ -156,6 +157,9 @@ export class ClearCostTypeError implements Action {
   readonly type = CosttypesActionTypes.ClearCostTypeError;
 }
 
+export class ClearCreatedCostType implements Action {
+  readonly type = CosttypesActionTypes.ClearCreatedCostType;
+}
 //Hard Delete costtype
 export class CostTypeHardDelete implements Action {
   readonly type = CosttypesActionTypes.CostTypeHardDelete;
@@ -173,8 +177,8 @@ export class CostTypeHardDeleteError implements Action {
 }
 
 export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeEditError
-  | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError
-  | RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearCostTypeError | ClearDuplicatedCostType;
+  | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError | ClearCreatedCostType |
+  RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearCostTypeError | ClearDuplicatedCostType;
 
 export const fromCosttypesActions = {
   LoadCosttypes,
@@ -202,5 +206,6 @@ export const fromCosttypesActions = {
   ClearDeletedCostType,
   ClearCostType,
   ClearCostTypeError,
-  ClearDuplicatedCostType
+  ClearDuplicatedCostType,
+  ClearCreatedCostType
 };
