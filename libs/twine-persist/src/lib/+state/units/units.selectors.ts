@@ -3,6 +3,8 @@ import { UNITS_FEATURE_KEY, UnitsState } from './units.reducer';
 
 // Lookup the 'Units' feature state managed by NgRx
 const getUnitsState = createFeatureSelector<UnitsState>(UNITS_FEATURE_KEY);
+const getCreatedId = createSelector(getUnitsState, (state: UnitsState) => state.createdId);
+const getCreated = createSelector(getUnitsState, (state: UnitsState) => state.created);
 
 const getLoaded = createSelector(
   getUnitsState,
@@ -37,5 +39,7 @@ export const unitsQuery = {
   getUnitsError,
   getAllUnits,
   getDeletedUnit,
-  getRestoredUnit
+  getRestoredUnit,
+  getCreatedId,
+  getCreated
 };
