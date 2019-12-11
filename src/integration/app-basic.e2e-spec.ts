@@ -16,7 +16,6 @@ describe('Product Selector - valve category', () => {
   const borderRedClass = 'red-margins';
   const classAttribute = 'class';
   const ariaExpanded = 'aria-expanded';
-  const EC = protractor.ExpectedConditions;
 
   beforeAll(async () => {
     page = new AppPage();
@@ -394,12 +393,12 @@ describe('Product Selector - pump category', () => {
   });
 
   it('Test if Diameter is empty', async () => {
-    const diameterSelectBox = await page.getTexteditorInputs().get(3);
-    diameterSelectBox.sendKeys(wrongString);
-    const searchTextbox = await page.getTexteditorInputs().get(0);
-    searchTextbox.sendKeys(wrongString);
+    const diameterSelectBox = page.getTexteditorInputs().get(3);
+    await diameterSelectBox.sendKeys(wrongString);
+    const searchTextbox = page.getTexteditorInputs().get(0);
+    await searchTextbox.sendKeys(wrongString);
 
-    browser.wait(
+    await browser.wait(
       EC.elementToBeClickable(page.getTexteditorInputs().get(1)),
       sleepTime,
       'Category SelectBox taking too long to appear in the DOM'
@@ -408,7 +407,7 @@ describe('Product Selector - pump category', () => {
       .getTexteditorInputs()
       .get(1)
       .click();
-    browser.wait(
+    await browser.wait(
       EC.elementToBeClickable(page.getItems().get(0)),
       sleepTime,
       'Category SelectBox item taking too long to appear in the DOM'
