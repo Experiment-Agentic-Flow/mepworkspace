@@ -113,9 +113,9 @@ export const initialFiltersState: FiltersState = {
   selectedDiameter: undefined,
   searchedWord: null,
 
-  showCategoriesLoadingScreen: true,
-  showManufacturersLoadingScreen: true,
-  showDiametersLoadingScreen: true,
+  showCategoriesLoadingScreen: false,
+  showManufacturersLoadingScreen: false,
+  showDiametersLoadingScreen: false,
 
   error: null
 };
@@ -372,7 +372,7 @@ export const initialProductsState: ProductsState = {
   lastLoadedProducts: [],
   selectedProduct: null,
 
-  showProductListLoadingScreen: true,
+  showProductListLoadingScreen: false,
   error: null
 };
 
