@@ -257,7 +257,7 @@ export class CostTypeTemplates {
       order: 2,
       iconName: "",
       lastModified: undefined,
-      quantityAdjustmentMethod: AdjustmentMethod.Multiply,
+      quantityAdjustmentMethod: AdjustmentMethod.MarkupPercent,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
       conversionFlags: ConversionFlags.ZeroIsOne | ConversionFlags.DoNotRecalc,
       displayNameCode: "Price Link",
