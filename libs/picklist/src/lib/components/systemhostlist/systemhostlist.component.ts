@@ -18,6 +18,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   selected: SystemSetupViewModel;
   context: ContextSetting = ContextSetting.Estimate;
   anySystemUpdating = false;
+  @Input() inEditMode = false;
   
   constructor(private itemService: ItemService) {
   }

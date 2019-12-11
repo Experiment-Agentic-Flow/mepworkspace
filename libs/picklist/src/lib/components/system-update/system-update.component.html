@@ -57,7 +57,7 @@
   </form>
 
   <ng-template #isStatic>
-    <div class="text-right disp-block" (mouseover)="isHovering=true" (mouseout)="isHovering=false">
+    <div class="text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false">
       <div class="update-color-name">
         <div [ngStyle]="{'background-color': systemForEstimate.color}" class="color-swatch"></div>
         <div class="static-estimate-name" [ngClass]="{'graytext' : anySystemUpdating}"> {{systemForEstimate.name}} </div>
