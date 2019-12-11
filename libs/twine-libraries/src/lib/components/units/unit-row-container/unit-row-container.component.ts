@@ -191,7 +191,6 @@ export class UnitRowContainerComponent implements OnInit {
       if (this.unit.isNewUnit) {
         this.unit.isCreateSave = true;
         this.unitsFacade.createUnit(this.unit.toUnitVM().toDto());
-        this.showSnackbar('UnitsComponent_UnitsAdded', [],SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
       } else {
         this.applyChanges(this.unit);
       }
@@ -241,13 +240,6 @@ export class UnitRowContainerComponent implements OnInit {
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
     }
   }
-
-  // Snackbar stuff
-  showSnackbar(message: string, messageArgs: string[], messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {
-    let localizationMessage = LocalizationManager.getElementText(message, messageArgs);
-    this._snackbarService.show("unit-of-measure", messageType, localizationMessage, actionType);
-  }
-
 
   get getColor() {
     if (this.unit.isNewUnit) {
@@ -439,7 +431,7 @@ export class UnitRowContainerComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
-    if (this.unit.pendingDelete || this._snackbarService.entry != undefined) {
+    if (this.unit.pendingDelete || (this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo)) {
       return true;
     }
 

@@ -141,7 +141,6 @@ export class WbsItemRowComponent implements OnInit {
     if (wbs.isNewParentWbs) {
       wbs.isCreateSave = true;
       this.wbsItemsFacade.createWbsItem(wbs.toWbsVM().toDto());
-      this.showSnackbar('WbsComponent_WbsItemAdded', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
     } else {
       this.applyChanges(wbs);
     }
@@ -441,6 +440,9 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
+    if (this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo) {
+      return true;
+    }
     if (this.wbs.wbsHasError) {
       return false;
     }

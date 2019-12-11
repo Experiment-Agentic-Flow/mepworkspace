@@ -12,6 +12,8 @@ import { JsonPatch } from '../../CrudService';
 export class UnitsFacade {
   loaded$ = this.store.pipe(select(unitsQuery.getLoaded));
   allUnits$ = this.store.pipe(select(unitsQuery.getAllUnits));
+  getCreated$ = this.store.pipe(select(unitsQuery.getCreated));
+  createdId$ = this.store.pipe(select(unitsQuery.getCreatedId));
   deletedUnit$ = this.store.pipe(select(unitsQuery.getDeletedUnit));
   unitsError$ = this.store.pipe(select(unitsQuery.getUnitsError));
   restoredUnit$ = this.store.pipe(select(unitsQuery.getRestoredUnit));

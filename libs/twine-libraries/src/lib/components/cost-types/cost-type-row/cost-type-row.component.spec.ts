@@ -22,7 +22,6 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostTypeTemplate, CostTypeTemplates } from './cost-type-templates';
-import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 import { BaseModalData } from '../../../common/modals/bs-base-modal';
 
 describe('CostTypeRowComponent', () => {
@@ -303,17 +302,6 @@ describe('CostTypeRowComponent', () => {
     expect(component.costTypesTemplates[0].order).toBe(1);
   });
 
-  it('should show the snackbar', () => {
-    component.showSnackbar('CostTypeComponent_CostTypeDeleted', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
-    fixture.detectChanges();
-    expect(component.showSnackbar).toBeTruthy();
-
-    let data = allCostTypes.find(ct => ct.costType.id === '1');
-    component.showSnackbar('CostTypeComponent_CostTypeDeleted', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, data);
-    fixture.detectChanges();
-    expect(component.showSnackbar).toBeTruthy();
-  });
-
   it('save or update', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
@@ -358,51 +346,16 @@ describe('CostTypeRowComponent', () => {
     expect(component.costTypesTemplates[0].order).toBe(1);
   });
 
-  it('should show the snackbar', () => {
-    component.showSnackbar('CostTypeComponent_CostTypeDeleted', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
-    fixture.detectChanges();
-    expect(component.showSnackbar).toBeTruthy();
-
-    let data = allCostTypes.find(ct => ct.costType.id === '1');
-    component.showSnackbar('CostTypeComponent_CostTypeDeleted', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, data);
-    fixture.detectChanges();
-    expect(component.showSnackbar).toBeTruthy();
-  });
-
-  it('applyChanges - Update CT', () => {
-    const costType1: CostTypeDto = {
-      id: "1",
-      code: "",
-      name: "Labor",
-      order: 1,
-      iconName: "user",
-      lastModified: undefined,
-      quantityAdjustmentMethod: 1,
-      costAdjustmentMethod: 1,
-      conversionFlags: 0,
-      displayNameCode: "Crew",
-      displayNameConversion: "Productivity",
-      displayNameConversionAdjusted: "Productivity - Adjusted",
-      displayNameQuantity: "Hours",
-      displayNameQuantityAdjustment: "Factor",
-      displayNameQuantityAdjustmentMethod: "",
-      displayNameQuantityAdjusted: "Hours - Adjusted",
-      displayNameUnit: "Productivity Unit",
-      displayNameRate: "Rate",
-      displayNameCostAdjustment: "Adjustment",
-      displayNameCostAdjustmentMethod: "",
-      displayNameRateAdjusted: "Rate - Adjusted",
-      displayNameUnitCost: "Unit Cost",
-      displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-      displayNameTotal: "Total",
-      displayNameTotalAdjusted: "Total - Adjusted",
-      displayNameGrossUnitCost: "Gross Unit Cost",
-      displayNameGrossTotal: "Gross Total",
-    }
-    const allCostTypes = [costType1];
+  it('applyChanges - Update CT', () => { 
+    component.allCostTypes = allCostTypes;
     const facadeStub = TestBed.get(CosttypesFacade);
     component.costType.nameLogic.value = 'test';
-    component.costType.costType.loadFromDto(costType1);
+    component.costType.costType.loadFromDto(allCostTypeDtos[1]);
+
+    let template = allCostTypeDtos.find(x => x.id === '1');  
+    component.costType.costTypeTemplate = template;
+    const costTypeDto = component.costType.toCostTypeVM().toDto();
+    CostTypeTemplates.copyTemplate(costTypeDto, component.costType.costTypeTemplate);
 
     const updateCostTypeSpy = spyOn(facadeStub, 'editCostType');
     component.applyChanges()
@@ -413,13 +366,10 @@ describe('CostTypeRowComponent', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
     let template = allCostTypeDtos.find(x => x.id === '1');
-
     component.costType.costTypeTemplate = template;
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Labor';
-
     component.allCostTypes = allCostTypes;
-    component.costType.costType.loadFromDto(allCostTypeDtos[1]);
     component.validateNameBlur();
     expect(component.costType.nameLogic.errorCode).toBeTruthy();
   });
