@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { UnitsPartialState } from './units.reducer';
 import { unitsQuery } from './units.selectors';
-import { LoadUnits, CreateUnit, UnitEdit, DeleteUnit, RestoreUnit, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit, ClearUnits } from './units.actions';
+import { LoadUnits, CreateUnit, UnitEdit, DeleteUnit, RestoreUnit, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit, ClearUnits, ClearCreatedUnit } from './units.actions';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { JsonPatch } from '../../CrudService';
 
@@ -34,6 +34,10 @@ export class UnitsFacade {
 
   deleteUnit(id: string) {
     this.store.dispatch(new DeleteUnit(id));
+  }
+
+  clearCreatedUnit(){
+    this.store.dispatch(new ClearCreatedUnit());
   }
 
   restoreUnit(id: string) {

@@ -57,6 +57,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       if (createdId) {
         this.showSnackbar('CostTypeComponent_CostTypeAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
       }
+      this.costtypefacade.clearCreatedCostType();
     });
 
     this.costtypefacade.duplicatedCostTypeId$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {

@@ -135,7 +135,8 @@ describe('CostTypeTableComponent', () => {
       deleteCostType: (id: string) => { },
       duplicateCostType: (costType: CostTypeDto) => { },
       restoreCostType: () => { },
-      clearDuplicatedCostType: () => {}
+      clearDuplicatedCostType: () => {},
+      clearCreatedCostType: () => {}
     };
 
     const snackBarServiceStub = <any>{

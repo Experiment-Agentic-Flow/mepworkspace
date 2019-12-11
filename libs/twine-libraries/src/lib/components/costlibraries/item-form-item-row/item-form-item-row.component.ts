@@ -290,7 +290,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 // if we have an undefined key for the item and we enter the key field, we create the record
                 if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
                     this.addItem(this.itemKeyFieldName, newValue);
-                    this.showSnackbar('ItemsContainerComponent_ItemAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
                 } else {
                     this.updateItem(fieldName, newValue);
                 }
@@ -368,6 +367,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     }
                 }, 250);
                 */
+
+               this.showSnackbar('ItemsContainerComponent_ItemAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+
               },
             error => {
                 // TODO: show error state
