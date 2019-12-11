@@ -62,8 +62,6 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    // TODO: Remove when done
-    console.log("ngOnInit", environment, this.credentialsService.logoutUrl)
 
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
