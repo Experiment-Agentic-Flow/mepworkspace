@@ -1,4 +1,4 @@
-<div class="container-fluid takeoff-holder"
+<div id="takeoffMasterContainer" class="container-fluid takeoff-holder"
   [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)
   || (isCreatingJobItem$ | async) || (isGettingPricing$ | async)" mepBusySize="large" mepBusyPosition="centre" style="overflow:hidden;">
   <div class="row flex-x1-nowrap h-100">
@@ -114,8 +114,16 @@
       </div>
     </div>
     <div class="control-section">
-      <div class="inner-container grey-border-right">
-        <div class="control-section-title">{{ t('rotate') }}</div>
+      <div class="inner-container" style="padding-right:0;">
+        <div class="control-section-title">{{ t('navigate') }}</div>
+        <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
+        (toolSelectedEvent)="onToolSelected($event)">
+      </mep-toolbar>
+      </div>
+    </div>
+    <div class="control-section">
+      <div class="inner-container grey-border-right" style="padding:0;">
+          <div class="control-section-title">&nbsp;</div>
         <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChangedEvent($event)"
           [canRotate]="(auditTrail$ | async)?.length == 0 && (allTakeoffs$ | async)?.length == 0">
         </mep-drawing-rotation>
