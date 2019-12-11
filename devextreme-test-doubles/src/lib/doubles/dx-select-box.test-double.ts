@@ -15,4 +15,10 @@ export class DxSelectBoxTestDoubleComponent {
   @Input() disabled;
   @Input() searchEnabled;
   @Input() readOnly;
+  @Input() placeholder;
+  @Input() noDataText;
+  @Input() searchMode;
+  @Input() searchTimeout;
+  @Input() minSearchLength;
+  @Input() searchExpr;
 }

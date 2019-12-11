@@ -2,7 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dx-autocomplete', template: '' })
-export class DxAutocompleteTestDoubleComponent {}
+export class DxAutocompleteTestDoubleComponent {
+  @Input() placeholder;
+  @Input() dataSource;
+}
