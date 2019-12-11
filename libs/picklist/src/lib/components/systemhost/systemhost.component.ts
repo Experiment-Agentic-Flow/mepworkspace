@@ -89,6 +89,14 @@ export class SystemhostComponent implements OnInit {
 
   }
 
+  materialsCount(): number {
+    if (!this.systemSetupViewModel.pickLists) {
+      this.systemSetupViewModel.pickLists = new Array<PickListSetupViewModel>();
+    }
+    return this.systemSetupViewModel.pickLists.length;
+  }
+
+
   onRemovePicklistSelected(e, index) {
     this.systemSetupViewModel.pickLists.splice(index, 1);
     this.trackPicklistSelects.splice(index, 1);
