@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, SimpleChange } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
@@ -15,8 +15,7 @@ import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
-import { nameof } from "../../../utils/nameof";
-import { costtypesQuery } from "@hcworkspace/twine-persist";
+import { RecalcOnChanges } from "./recalc-on-changes";
 
 @Component({
     selector: "item-form-cost-row",
@@ -53,7 +52,8 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        const keys = Object.keys(changes);
+      let nameof = <T>(name: keyof T) => name;
+      const keys = Object.keys(changes);
         //console.log("ItemFormCostRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         if (keys.any(key => key == nameof<ItemFormCostRowComponent>("item") || key == nameof<ItemFormCostRowComponent>("costItem")))
             this.initFromInputs();
@@ -104,6 +104,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     }
 
     initFromInputs() {
+        let nameof = <T>(name: keyof T) => name;
         this.includeJcc = this.jobCostCategoryWbsItems && this.jobCostCategoryWbsItems.length > 0;
         this.dataEntryLogics.clear();
         
@@ -170,6 +171,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 
      // the callback function for handling changes
      private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
+        let nameof = <T>(name: keyof T) => name;
 
         // is unit is a produnit, then newValue is id of combobox entries
         if (fieldName === nameof<CostItem>("unit") && this.hasProductivity) {
@@ -189,11 +191,17 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             // TODO: Double check any missing props
             patch.replace(costPath, newValue);
 
-            let changes = Recalc.recalcCostItem(fieldName, this.costItem, newValue);
-            Object.keys(changes).forEach(key => {
-                let change = changes[key];
+            let recalcChanges = RecalcOnChanges.recalcCostItem(this.costItem, fieldName, newValue);
+            
+            // TODO: remove this once we have SignalR or whatever working - service should do this recalc as well and
+            // send the changes.  Important to send service only user-instigated changes (not recalc changes) so we can correctly 
+            // record history
+            Object.keys(recalcChanges).forEach(key => {
+                //let recalcChange = recalcChanges[key];
+                //let newValueRecalc = recalcChange.currentValue;
+                let newValueRecalc = recalcChanges[key];
                 const costPath = FieldUtils.composeCostPath(this.costType, this.costItem.costCenter, key);
-                patch.replace(costPath, change.currentValue);
+                patch.replace(costPath, newValueRecalc);
             });
 
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
@@ -205,10 +213,12 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                  const values = {};
                  values[fieldName] = newValue;
 
-                 Object.keys(changes).forEach(key => {
-                    let change = changes[key];
-                    FieldUtils.setFieldValue(this.costItem, key, change.currentValue);
-                    values[key] = change.currentValue;
+                 Object.keys(recalcChanges).forEach(key => {
+                    //let recalcChange = recalcChanges[key];
+                    //let newValueRecalc = recalcChange.currentValue;
+                    let newValueRecalc = recalcChanges[key];
+                    FieldUtils.setFieldValue(this.costItem, key, newValueRecalc);
+                    values[key] = newValueRecalc;
                  });
   
 
