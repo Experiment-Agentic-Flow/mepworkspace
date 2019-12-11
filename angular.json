@@ -628,14 +628,7 @@
           },
           "configurations": {
             "dev": {},
-            "stg": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/twineui/src/environments/environment.ts",
-                  "with": "apps/twineui/src/environments/environment.stg.ts"
-                }
-              ]
-            },
+            "stg": {},
             "prod": {
               "fileReplacements": [
                 {
