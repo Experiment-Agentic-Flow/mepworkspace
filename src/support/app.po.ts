@@ -131,12 +131,12 @@ export class AppPage {
       .element(by.tagName('img'));
   }
 
-  getSelectBoxs() {
+  getSelectBoxes() {
     return element.all(by.className('dx-selectbox'));
   }
 
   getSelectBoxInput(i: number) {
-    return this.getSelectBoxs()
+    return this.getSelectBoxes()
       .get(i)
       .element(by.className('dx-texteditor-input'));
   }
@@ -156,7 +156,7 @@ export class AppPage {
   getItems() {
     return element.all(by.className('dx-list-item'));
   }
-  getManufacturersCheckboxs() {
+  getManufacturersCheckboxes() {
     return element.all(by.className('dx-list-select-checkbox'));
   }
 
@@ -185,11 +185,11 @@ export class AppPage {
   }
 
   getSelectBoxSelectedValueCategories() {
-    return this.getSelectBoxs().getAttribute('ng-reflect-value');
+    return this.getSelectBoxes().getAttribute('ng-reflect-value');
   }
 
   getSelectBoxSelectedValueDiameters() {
-    return this.getSelectBoxs()
+    return this.getSelectBoxes()
       .get(2)
       .element(by.tagName('input'))
       .getAttribute('value');
