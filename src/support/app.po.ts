@@ -189,9 +189,11 @@ export class AppPage {
   }
 
   getSelectBoxSelectedValueDiameters() {
+    // select box has 2 inputs, the first contains selected value
     return this.getSelectBoxes()
       .get(2)
-      .element(by.tagName('input'))
+      .all(by.tagName('input'))
+      .get(0)
       .getAttribute('value');
   }
 

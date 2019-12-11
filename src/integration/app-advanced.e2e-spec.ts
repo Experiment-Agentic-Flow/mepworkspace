@@ -315,7 +315,7 @@ describe('Product Selector Advanced - valve category', async () => {
       .get(2)
       .click();
     // scroll to DN
-    browser
+    await browser
       .actions()
       .mouseMove(page.getDiameterHeaders().get(2))
       .perform();
