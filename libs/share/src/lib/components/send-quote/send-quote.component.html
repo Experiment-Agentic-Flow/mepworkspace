@@ -1,12 +1,20 @@
-<form id="send-quote-content" #submitQuoteForm="ngForm" name="submitQuoteForm"
+<form id="send-quote-content" #submitQuoteForm="ngForm" name="submitQuoteForm" (keydown.enter)="$event.preventDefault()"
   [ngClass]="{ 'not-shown' : !showSendQuotePanel, 'submitted' : submitQuoteForm.submitted }" (submit)="submitForm(submitQuoteForm)">
   <div #sendQuoteTitle class="send-quote-header">
     <div class="send-quote-title" *ngIf="!editingSubject">
       {{sendQuoteModel.subject}}
       <i class="ticons ticons-edit" id="edit-send-quote-title" (click)="startEditSubject()"></i>
     </div>
-    <input id="send-quote-title-edit" [ngModelOptions]="{standalone: true}" [(ngModel)]="sendQuoteModel.subject" *ngIf="editingSubject"
-      (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()" type="text" />
+    
+    <div *ngIf="editingSubject" class="send-quote-title-edit-holder">
+      <input *ngIf="editingSubject" id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
+        (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()" type="text" #sendquotetitleedit="ngModel" />
+      <div class="t-input-error-message" [hidden]="sendQuoteModel.subject.length > 0">
+        Quote name is required
+      </div>
+      <!-- This validation is different than the others because the form control shows/hides unlike the others -->
+    </div>
+    
   </div>
 
   <div class="send-quote-scrollable">
@@ -21,9 +29,14 @@
 
       <div class="field-label">Estimator Email</div>
       <input id="estimator-email" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromAddress"
-        required maxlength="255" name="estimator-email" #estimatoremail="ngModel" />
+        required email maxlength="255" name="estimator-email" #estimatoremail="ngModel" />
       <div class="t-input-error-message" *ngIf="estimatoremail.invalid && submitQuoteForm.submitted">
-        Estimator email is required
+        <div *ngIf="estimatoremail.errors.required">
+            Estimator email is required
+        </div>
+        <div *ngIf="!estimatoremail.errors.required && estimatoremail.errors.email">
+            Estimator email must be a valid email address
+        </div>
       </div>
     </div>
 
@@ -31,17 +44,22 @@
       <div *ngFor="let vendor of sendQuoteModel.vendors; let i = index;" class="single-vendor">
         <div class="single-vendor-fields">
           <div class="field-label">Vendor {{i + 1}} Company</div>
-          <input id="vendor-name-{{i}}" type="text" class="t-input" [(ngModel)]="vendor.name"
+          <input id="vendor-name-{{i}}" type="text" class="t-input" [(ngModel)]="vendor.vendorName"
             required maxlength="255" name="vendor-name-{{i}}" #vendorname="ngModel" />
           <div class="t-input-error-message" *ngIf="vendorname.invalid && submitQuoteForm.submitted">
             Vendor company is required
           </div>
       
           <div class="field-label">Vendor {{i + 1}} Email</div>
-          <input id="vendor-email-{{i}}" type="text" class="t-input" [(ngModel)]="vendor.email"
-            required maxlength="255" name="vendor-email-{{i}}" #vendoremail="ngModel" />
+          <input id="vendor-email-{{i}}" type="text" class="t-input" [(ngModel)]="vendor.vendorEmail"
+            required email maxlength="255" name="vendor-email-{{i}}" #vendoremail="ngModel" />
           <div class="t-input-error-message" *ngIf="vendoremail.invalid && submitQuoteForm.submitted">
-            Vendor email is required
+            <div *ngIf="vendoremail.errors.required">
+                Vendor email is required
+            </div>
+            <div *ngIf="!vendoremail.errors.required && vendoremail.errors.email">
+                Vendor email must be a valid email address
+            </div>
           </div>
 
         </div>
@@ -79,7 +97,7 @@
 
     <div class="message-holder">
       <div class="field-label">Message</div>
-      <textarea placeholder="Type your message here" id="send-quote-message"></textarea>
+      <textarea placeholder="Type your message here" id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.textContent"></textarea>
     </div>
 
     <div class="additional-attachments">
