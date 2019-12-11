@@ -112,7 +112,7 @@
         #diameter
         [dataSource]="groupedDiameters"
         placeholder="{{ 'search/select' | translate }}"
-        (onInput)="inputValueChangeForDiameters($event)"
+        (onInput)="inputValueChangeForDiameters($event, groupedDiameters)"
         noDataText="{{ 'noResults' | translate }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown()"

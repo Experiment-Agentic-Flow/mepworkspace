@@ -52,11 +52,7 @@ export class PSEffects {
    */
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        actions.loadCategoriesSuccess,
-        actions.changeCategory,
-        actions.changeDiameter
-      ),
+      ofType(actions.loadCategoriesSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
@@ -86,11 +82,7 @@ export class PSEffects {
    */
   loadDiameters$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        actions.loadCategoriesSuccess,
-        actions.changeCategory,
-        actions.changeManufacturers
-      ),
+      ofType(actions.loadCategoriesSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
@@ -143,6 +135,61 @@ export class PSEffects {
   );
 
   /**
+   * Set disable property on manufacturers$ of pseffects
+   */
+  setDisableMPropertyOnManufacturersSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeCategory),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.filtersService
+          .setDisableManufacturers(store.manufacturers, store.selectedCategory)
+          .pipe(
+            map(manufacturersQueryResult =>
+              actions.setDisablePropertyOnManufacturersSuccess({
+                manufacturers: manufacturersQueryResult
+              })
+            )
+          )
+      ),
+      catchError(error => {
+        error = { message: error.message, stack: error.stack };
+        return of(actions.displayError({ newError: error }));
+      })
+    )
+  );
+
+  /**
+   * Set disable property on diameters$ of pseffects
+   */
+  setDisableMPropertyOnDiametersSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeCategory, actions.changeManufacturers),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.filtersService
+          .setDisableDiameters(
+            store.diameters,
+            store.selectedCategory,
+            store.selectedManufacturers
+          )
+          .pipe(
+            map(diametersQueryResult =>
+              actions.setDisablePropertyOnDiametersSuccess({
+                diameters: diametersQueryResult
+              })
+            )
+          )
+      ),
+      catchError(error => {
+        error = { message: error.message, stack: error.stack };
+
+        return of(actions.displayError({ newError: error }));
+      })
+    )
+  );
+
+  /**
    * DeselectProduct$ of pseffects
    */
   deselectProduct$ = createEffect(() =>
@@ -164,13 +211,13 @@ export class PSEffects {
   /**
    * Categories show loading screen effect
    */
-  categoriesShowLoading$ = createEffect(() =>
+  categoriesShowLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.initializeFilters),
       withLatestFrom(this.store$.select(store => store.Filters)),
       map(([action, store]) => {
         return actions.showHideCategoriesLoadingScreen({
-          showCategoriesLoading: true
+          showCategoriesLoadingScreen: true
         });
       })
     )
@@ -179,13 +226,13 @@ export class PSEffects {
   /**
    * Categories hide loading screen effect
    */
-  categoriesHideLoading$ = createEffect(() =>
+  categoriesHideLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadCategoriesSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       map(([action, store]) => {
         return actions.showHideCategoriesLoadingScreen({
-          showCategoriesLoading: false
+          showCategoriesLoadingScreen: false
         });
       })
     )
@@ -194,13 +241,13 @@ export class PSEffects {
   /**
    * Manufacturers show loading screen effect
    */
-  manufacturersShowLoading$ = createEffect(() =>
+  manufacturersShowLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.initializeFilters),
       withLatestFrom(this.store$.select(store => store.Filters)),
       map(([action, store]) => {
         return actions.showHideManufacturersLoadingScreen({
-          showManufacturersLoading: true
+          showManufacturersLoadingScreen: true
         });
       })
     )
@@ -209,13 +256,13 @@ export class PSEffects {
   /**
    * Manufacturers hide loading screen effect
    */
-  manufacturersHideLoading$ = createEffect(() =>
+  manufacturersHideLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadManufacturersSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       map(([action, store]) => {
         return actions.showHideManufacturersLoadingScreen({
-          showManufacturersLoading: false
+          showManufacturersLoadingScreen: false
         });
       })
     )
@@ -224,13 +271,13 @@ export class PSEffects {
   /**
    * Diameters show loading screen effect
    */
-  diametersShowLoading$ = createEffect(() =>
+  diametersShowLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.initializeFilters),
       withLatestFrom(this.store$.select(store => store.Filters)),
       map(([action, store]) => {
         return actions.showHideDiametersLoadingScreen({
-          showDiametersLoading: true
+          showDiametersLoadingScreen: true
         });
       })
     )
@@ -239,13 +286,13 @@ export class PSEffects {
   /**
    * Diameters hide loading screen effect
    */
-  diametersHideLoading$ = createEffect(() =>
+  diametersHideLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadDiametersSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       map(([action, store]) => {
         return actions.showHideDiametersLoadingScreen({
-          showDiametersLoading: false
+          showDiametersLoadingScreen: false
         });
       })
     )
@@ -254,7 +301,7 @@ export class PSEffects {
   /**
    * Products show loading screen effect
    */
-  productsShowLoading$ = createEffect(() =>
+  productsShowLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
         actions.initializeFilters,
@@ -266,7 +313,7 @@ export class PSEffects {
       withLatestFrom(this.store$.select(store => store.Products)),
       map(([action, store]) => {
         return actions.showHideProductListLoadingScreen({
-          showProductListLoading: true
+          showProductListLoadingScreen: true
         });
       })
     )
@@ -275,14 +322,14 @@ export class PSEffects {
   /**
    * Products hide loading screen effect
    */
-  productsHideLoading$ = createEffect(() =>
+  productsHideLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadProductsSuccess),
       withLatestFrom(this.store$.select(store => store.Products)),
       map(([action, store]) => {
         return store.showProductListLoadingScreen
           ? actions.showHideProductListLoadingScreen({
-              showProductListLoading: false
+              showProductListLoadingScreen: false
             })
           : actions.noOpAction();
       })

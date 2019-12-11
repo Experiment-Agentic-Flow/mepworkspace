@@ -27,7 +27,9 @@ export class FiltersComponentDataMocks {
           name: 'Danfoss',
           manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
         }
-      ]
+      ],
+      categories: new Set<string>(),
+      disabled: false
     },
     {
       id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
@@ -38,7 +40,9 @@ export class FiltersComponentDataMocks {
           name: 'IMI Hydronic Engineering',
           manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
         }
-      ]
+      ],
+      categories: new Set<string>(),
+      disabled: true
     }
   ];
 

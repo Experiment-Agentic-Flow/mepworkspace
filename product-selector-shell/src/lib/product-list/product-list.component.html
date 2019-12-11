@@ -4,8 +4,6 @@
   </div>
   <div class="loading-screen-container" *ngIf="showLoadingScreen">
     <contentselectorworkspacenew-infinite-scroll-list-loading-screen
-      loadingPhrase="Loading"
-      class="filter-loading-screen"
       [numberOfOccurences]="
         isPumpSelector ? pumpLoadingElementNumber : valveLoadingElementNumber
       "
@@ -48,7 +46,7 @@
         <td
           class="productListDetail"
           [ngClass]="{
-            grayColor: (product.data.type | productproperty) === 'unknown'
+            grayColor: (product.data.type | productproperty) === 'Unknown'
           }"
         >
           {{ product.data.type | productproperty }}
@@ -60,7 +58,7 @@
           class="productListDetail"
           [ngClass]="{
             grayColor:
-              (product.data.manufacturerName | productproperty) === 'unknown'
+              (product.data.manufacturerName | productproperty) === 'Unknown'
           }"
         >
           {{ product.data.manufacturerName | productproperty }}
@@ -74,7 +72,7 @@
           class="productListDetail"
           [ngClass]="{
             grayColor:
-              (product.data.specification | productproperty) === 'unknown'
+              (product.data.specification | productproperty) === 'Unknown'
           }"
         >
           {{ product.data.specification | productproperty }}
@@ -86,7 +84,7 @@
           class="productListDetail"
           [ngClass]="{
             grayColor:
-              (product.data.articleNumber | productproperty) === 'unknown'
+              (product.data.articleNumber | productproperty) === 'Unknown'
           }"
         >
           {{ product.data.articleNumber | productproperty }}
