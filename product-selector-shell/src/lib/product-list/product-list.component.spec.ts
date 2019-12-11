@@ -4,7 +4,8 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductListComponent } from './product-list.component';
-import { DxDataGridModule } from 'devextreme-angular';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
+
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -18,9 +19,6 @@ import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { PropertyPipe } from '../product-details/product-property.pipe';
-import * as actions from '../+state/ps-shell.actions';
-import { cold, hot } from 'jasmine-marbles';
-import { HttpErrorResponse } from '@angular/common/http';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 const initialState = {
@@ -50,7 +48,7 @@ describe('ProductListComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ProductListComponent, PropertyPipe],
       imports: [
-        DxDataGridModule,
+        SharedDevextremeTestDoublesModule,
         HttpClientTestingModule,
         SharedLoadingScreenModule,
         TranslateModule.forRoot({})
