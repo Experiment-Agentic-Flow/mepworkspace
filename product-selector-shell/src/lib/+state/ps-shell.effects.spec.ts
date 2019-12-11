@@ -8,7 +8,7 @@ import { TestBed } from '@angular/core/testing';
 import { NxModule } from '@nrwl/nx';
 import { EffectsModule } from '@ngrx/effects';
 import { TranslateModule } from '@ngx-translate/core';
-import { provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { using } from 'jasmine-test-cases';
@@ -17,14 +17,19 @@ import { PSEffects } from './ps-shell.effects';
 import * as actions from '../+state/ps-shell.actions';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { FiltersService } from '../filters/filters.service';
-import { PropertyPipe } from '../product-details/product-property.pipe';
-import { ProductSelectorShellComponent } from '../product-selector-shell/product-selector-shell.component';
+import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
+import { Store } from '@ngrx/store';
 
 describe('PSEfects', () => {
   let psEffects: PSEffects;
   let actions$: Observable<any>;
+  let store: MockStore<{
+    Filters: FiltersState;
+    Error: ErrorState;
+    Products: ProductsState;
+  }>;
 
-  let state = {
+  const initialState = {
     Filters: {
       categories: [],
       manufacturers: [],
@@ -33,13 +38,20 @@ describe('PSEfects', () => {
       selectedCategory: 'VALVE',
       selectedManufacturers: [],
       selectedDiameter: 0,
-      searchedWord: undefined
+      searchedWord: undefined,
+      showCategoriesLoadingScreen: false,
+      showManufacturersLoadingScreen: false,
+      showDiametersLoadingScreen: false,
+      error: null
     },
     Error: {
       error: null
     },
     Products: {
-      showHideProductListLoadingScreen: false
+      showProductListLoadingScreen: false,
+      lastLoadedProducts: [],
+      selectedProduct: null,
+      error: null
     }
   };
 
@@ -55,7 +67,7 @@ describe('PSEfects', () => {
         PSEffects,
         DataAccessMsdsService,
         FiltersService,
-        provideMockStore({ initialState: state }),
+        provideMockStore({ initialState }),
         provideMockActions(() => actions$),
         {
           provide: 'msdsApiUrl',
@@ -64,6 +76,13 @@ describe('PSEfects', () => {
       ]
     });
     psEffects = TestBed.get(PSEffects);
+    store = TestBed.get<
+      Store<{
+        Filters: FiltersState;
+        Error: ErrorState;
+        Products: ProductsState;
+      }>
+    >(Store);
   });
 
   afterEach(() => {
@@ -164,10 +183,10 @@ describe('PSEfects', () => {
       ]
     )
     .it('loadDiameters', (actionDispatched, selectedCategory) => {
-      state = {
-        ...state,
-        Filters: { ...state.Filters, selectedCategory }
-      };
+      store.setState({
+        ...initialState,
+        Filters: { ...initialState.Filters, selectedCategory }
+      });
       actions$ = hot('-a', {
         a: actionDispatched
       });
@@ -228,10 +247,10 @@ describe('PSEfects', () => {
       ]
     )
     .it('loadManufacturers', (actionDispatched, selectedCategory) => {
-      state = {
-        ...state,
-        Filters: { ...state.Filters, selectedCategory }
-      };
+      store.setState({
+        ...initialState,
+        Filters: { ...initialState.Filters, selectedCategory }
+      });
 
       actions$ = hot('-a', {
         a: actionDispatched
@@ -335,10 +354,11 @@ describe('PSEfects', () => {
       [false, actions.noOpAction()]
     )
     .it('productsHideLoading', (showLoading, action) => {
-      provideMockStore({
-        initialState: {
-          ...state,
-          Products: { ...state.Products, showProductListLoading: showLoading }
+      store.setState({
+        ...initialState,
+        Products: {
+          ...initialState.Products,
+          showProductListLoadingScreen: showLoading
         }
       });
       actions$ = hot('-a', {
