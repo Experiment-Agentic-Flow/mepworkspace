@@ -26,29 +26,6 @@ export class SendQuoteComponent implements OnInit {
 
   ngOnInit() {
 
-    //const spysendQuoteModel = this.sendQuoteModel;
-    // this.sendQuoteModel = {
-    //   subject: "Vendor Quote Name",
-    //   //estimatorName: "",
-    //   fromName: "",
-    //   fromAddress: "",
-    //   //numItems: 69,
-    //   vendors: [
-    //     { vendorName: "",
-    //       vendorEmail: ""
-    //     }
-    //   ],
-    //   //documentType: "excel",
-    //   textContent: "",
-    //   htmlContent: "",
-    //   attachments: []
-    // }
-
-    // this.vendorList = [
-    //   { company: "",
-    //     email: ""
-    //   }
-    // ];
   }
 
   onDocTypeChange(val) {
@@ -95,7 +72,9 @@ export class SendQuoteComponent implements OnInit {
   }
 
   endEditSubject() {
-    this.editingSubject = false;
+    if(this.sendQuoteModel.subject && this.sendQuoteModel.subject.length > 0){
+      this.editingSubject = false;
+    }
   }
 
   selectVendorQuoteTitleInput() {
