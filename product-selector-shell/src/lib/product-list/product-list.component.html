@@ -5,7 +5,6 @@
   <div class="loading-screen-container" *ngIf="showLoadingScreen">
     <contentselectorworkspacenew-infinite-scroll-list-loading-screen
       loadingPhrase="Loading"
-      class="filter-loading-screen"
       [numberOfOccurences]="
         isPumpSelector ? pumpLoadingElementNumber : valveLoadingElementNumber
       "
@@ -31,6 +30,7 @@
       dataField="data.image"
       [allowFiltering]="false"
       [allowSorting]="false"
+      [width]="90"
       cellTemplate="cellTemplate"
     >
     </dxi-column>
