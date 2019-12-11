@@ -1,3 +1,5 @@
+@import '../../../../../../apps/hcui/src/styles/colors';
+
 ::ng-deep .system-select-holder input{
     color: #363545;
   }
@@ -9,7 +11,6 @@
   
   .systemHostDiv{
     background:#F5F5F5;
-    padding-top: 16px;
     border-top: 1px solid #E2E2E7;
     border-bottom: 1px solid #E2E2E7;  
   }
@@ -23,10 +24,43 @@
     font-size: 14px;
   }
 
+  .materials-disp {
+    color: gray;
+    font-size: smaller;
+    margin: 16px 0 8px 24px;
+    text-align: left;
+  }
+
   #btnRemoveSystemNew i {
     padding-right: 8px;
   }
   
+
+  .material-element {
+    width: 50%;
+    text-align: left;
+    padding: 4px 0 10px 24px;
+  }
+  
+  .edit-body {
+    border-top: 1px solid #e2e2e7;
+    background-color: #f3f3f7;
+    margin: -16px;
+    padding: 16px;
+  }
+  
+  .edit-element {
+    width: 50%;
+    text-align: left;
+    padding: 4px 0 4px 16px;
+  }
+  
+  #btnRemoveSystemTop {
+    margin-top: -4px;
+    position: absolute;
+    right: 24px;
+  }
+
   #btnAddMaterialNew{
     background-color: inherit;
     border: none;
@@ -69,9 +103,7 @@
     padding-right: 4px;
 }
 
-.system-add-controls{
-    padding: 16px 16px 16px 24px;
-}
+
 
 .system-add-buttons{
     display: flex;
@@ -89,6 +121,22 @@
     width: 80px;
 }
 
+#btnAddMaterial {
+  background-color: inherit;
+  border: none;
+  color: $col_blue;
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 16px;
+  margin-bottom: 24px;
+  padding-left: 24px;
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus {
+    outline: none;
+  }
+}
 button:disabled{
     cursor: default;
     pointer-events: none;
@@ -116,21 +164,57 @@ button:disabled{
     white-space: normal;
     display: flex;
     flex-wrap: wrap;
+   
+    padding-left:20px;
   }
   
+  .edit-picklist-div{
+    background-color: #F3F3F7;
+  }
+
+  .materials-edit {
+    color: gray;
+    font-size: 10px;
+    text-align: left;
+    padding-left: 40px;
+    padding-top:16px;
+  }
+
 #buttons-holder{
     float: right;
     margin-left: auto;
     
   }
+ 
 
 .system-color-holder{
     padding-right: 9px;
   }
 
-#add-system-div{
+.add-system-div{
   height:66px;
   padding: 16px 24px;
   display: flex;   
+  border-bottom: 1px solid #E2E2E7;  
+}
+
+.system-controls {
+  border-top: 1px solid #e2e2e7;
+  padding: 16px;
+}
+
+.system-buttons {
+  padding-right: 14px;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+
+  & .dx-button {
+    width: 172px;
+  }
+
+  & #btnCancelSystem {
+    margin-right: 16px;
+  }
 }
 
