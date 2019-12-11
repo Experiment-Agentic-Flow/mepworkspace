@@ -154,8 +154,8 @@
     "systemRequired": "System is required",
     "picklistRequired": "Picklist is required",
     "systemNameRequired": "System name is required",
-    "removeSystemTitle": "Remove System",     
-    "removeSystemQuestion": "Are you sure you want to remove this system?"   
+    "removeSystemTitle": "Remove System",
+    "removeSystemQuestion": "Are you sure you want to remove this system?"
   },
   "scheduleitems": {
     "addScheduleItem": "Add a Schedule Item",
@@ -273,6 +273,7 @@
       "scale": "Scale",
       "edit": "Edit",
       "rotate": "Rotate",
+      "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary":"Next: Summary",
       "unableToRotate": "Unable to rotate after annotations added",

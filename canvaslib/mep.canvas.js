@@ -30575,17 +30575,21 @@ var MEPCanvas = (function(self) {
     self.canvas.requestRenderAll();
   }
   function changeZoom(step) {
-    // var zoom = self.canvas.getZoom();
-    // zoom = zoom + step / 200;
-    // if (zoom > 20) zoom = 20;
-    // if (zoom < 0.01) zoom = 0.01;
-    if (step > 0) zoom = self.canvas.getZoom() * step;
-    else zoom = self.canvas.getZoom() / step;
+    if (step > 0) {
+      zoom = self.canvas.getZoom() * step;
+    } else {
+      zoom = self.canvas.getZoom() / step;
+    }
 
-    if (step == 0) zoom = 1;
+    if (step == 0) {
+      zoom = 1;
+    }
+
     zoom = Math.abs(zoom);
 
-    self.canvas.zoomToPoint(new fabric.Point(self.canvas.width / 2, self.canvas.height / 2), zoom);
+    let point = new fabric.Point(self.canvas.width / 2, self.canvas.height / 2);
+
+    self.canvas.zoomToPoint(point, zoom);
     self.canvas.requestRenderAll();
   }
   function zoomOut(step) {
