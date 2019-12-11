@@ -10,6 +10,7 @@ import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../comm
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { ConfirmModalData, BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -36,7 +37,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.newCostLibraries$ = this.costLibraryFacade.allCostlibraries$;
 
-    this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
+    this.systemWbsesFacade.isSystemWbsesLoaded$.subscribe(result => {
       if (result) {
         this.costLibraryFacade.loadAll();
       }

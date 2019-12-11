@@ -10,6 +10,7 @@ import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewMode
 import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
 import { Key } from 'wijmo/wijmo';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
+import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -430,7 +431,7 @@ export class UnitRowContainerComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
-    if (this.unit.pendingDelete || this._snackbarService.entry != undefined) {
+    if (this.unit.pendingDelete || (this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo)) {
       return true;
     }
 
