@@ -106,7 +106,7 @@ export class PricedItemsComponent implements OnDestroy {
     );
 
     this.sendQuoteModel = {
-      subject: "Vendor Quote",
+      subject: "Quote Request",
       fromName: null,
       fromAddress: null,
       vendors: [
@@ -443,10 +443,10 @@ export class PricedItemsComponent implements OnDestroy {
       })
 
       //testing w/dummay vendor and textcontent payload for now
-      sendQuoteModel.subject = "vq6"
-      sendQuoteModel.textContent = "hi there!!"
-      sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
-      sendQuoteModel.vendors[0].vendorName =  "karen";
+      // sendQuoteModel.subject = "vq6"
+      // sendQuoteModel.textContent = "hi there!!"
+      // sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
+      // sendQuoteModel.vendors[0].vendorName =  "karen";
       sendQuoteModel.summary = summarySelected;
        
       this.summaryFacade.sendQuoteRequest(sendQuoteModel);
