@@ -422,7 +422,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     // For now, we are passing it up
 
     costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, values: object) {
-        itemRow.costItemUpdated(costItem);
+        itemRow.costItemUpdated(costItem, values);
 
 
         this.fieldChanged.emit({itemRow: itemRow, item: costItem, values: values});
