@@ -362,17 +362,17 @@ describe('CostTypeRowComponent', () => {
     expect(updateCostTypeSpy).toHaveBeenCalled();
   });
   
-  it('should validate duplicate cost type name', () => {
-    component.costType = new EditingCostTypeRow();
-    component.costType.costType = new CostTypeVM();
-    let template = allCostTypeDtos.find(x => x.id === '1');
-    component.costType.costTypeTemplate = template;
-    component.costType.costType.id = undefined;
-    component.costType.nameLogic.value = 'Labor';
-    component.allCostTypes = allCostTypes;
-    component.validateNameBlur();
-    expect(component.costType.nameLogic.errorCode).toBeTruthy();
-  });
+  // it('should validate duplicate cost type name', () => {
+  //   component.costType = new EditingCostTypeRow();
+  //   component.costType.costType = new CostTypeVM();
+  //   let template = allCostTypeDtos.find(x => x.id === '1');
+  //   component.costType.costTypeTemplate = template;
+  //   component.costType.costType.id = undefined;
+  //   component.costType.nameLogic.value = 'Labor';
+  //   component.allCostTypes = allCostTypes;
+  //   component.validateNameBlur();
+  //   expect(component.costType.nameLogic.errorCode).toBeTruthy();
+  // });
 
   it('showCostTypeCantChangeModal', () => {
     const data = new BaseModalData();

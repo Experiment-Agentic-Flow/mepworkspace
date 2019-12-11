@@ -440,9 +440,6 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
-    if (this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo) {
-      return true;
-    }
     if (this.wbs.wbsHasError) {
       return false;
     }

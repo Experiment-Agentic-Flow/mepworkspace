@@ -48,6 +48,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       if (createdId) {
         this.showSnackbar('UnitsComponent_UnitsAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
       }
+      this.unitsFacade.clearCreatedUnit();
     });
 
     this.setBreadcrumbs('UNITS TABLE');

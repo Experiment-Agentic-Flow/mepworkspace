@@ -92,6 +92,7 @@ export class WbsComponent implements OnInit, OnDestroy {
       if (createdId) {
         this.showSnackbar('WbsComponent_WbsItemAdded', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
       }
+      this.wbsItemsFacade.clearCreatedWbsItem();
     });
 
     this.systemWbsesFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(updatedWbsType => {

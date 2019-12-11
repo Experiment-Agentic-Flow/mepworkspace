@@ -145,6 +145,14 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       break;
     }
 
+    case UnitsActionTypes.ClearCreatedUnit: {
+      state = {
+        ...state,
+        created: null
+      };
+      break;
+    }
+
     case UnitsActionTypes.ClearRestoredUnit: {
       state = {
         ...state,
