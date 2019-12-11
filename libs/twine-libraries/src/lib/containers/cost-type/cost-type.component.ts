@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { CosttypesFacade, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
+import { CosttypesFacade} from '@hcworkspace/twine-persist';
 import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import 'rxjs/add/operator/map'
@@ -41,7 +41,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   @ViewChild('costTypeSettingsPanel', { static: false }) costTypeSettingsPanel: SidePanelComponent;
   @ViewChild('costTypeCantDeleteModal', { static: true }) costTypeCantDeleteModal: BsSimpleModalComponent;
 
-  constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade,
+  constructor(private router: Router, public costtypefacade: CosttypesFacade,
     private readonly _snackbarService: SnackbarService) {
     this.dateModified = new Date();
     this.recentModifiedDate = new Date();
@@ -215,38 +215,15 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     }
   }
 
-  showCantDeleteModal() {
-    if (this.costTypeCantDeleteModal) {
-      const data = new BaseModalData();
-      data.modalClass = 'modal-lg';
-      data.width = '560px';
-
-      data.title = LocalizationManager.getElementText('CostTypesComponent_CantDeleteUnit');
-      data.paragraphs = [LocalizationManager.getElementText('CostTypesComponent_CantDeleteUnit_Paragraph')];
-
-      data.okText = LocalizationManager.getElementText('Generic_OK');
-
-      this.costTypeCantDeleteModal.init(data);
-      this.costTypeCantDeleteModal.show();
-    }
-  }
-
-  costTypeCantDeleteOkClick() {
-    let costType = this.allCostTypes.find(ac => ac.costTypeHasError);
-
-    // if (costType) {
-    //   costType.setFocusOnErrorElement();
-    // }
-  }
-
-  escapeNewRow(costType: CostTypeVM) {
-    let data = this.allCostTypes && this.allCostTypes.any(r => r.costType.id == undefined);
-    if (data) {
-      costType.pendingDelete = false;
-      // this.allCostTypes.remove(costType);
-      costType.isDeleted = true;
-    }
-  }
+  //uncomment it when escape new row in scope
+  // escapeNewRow(costType: CostTypeVM) {
+  //   let data = this.allCostTypes && this.allCostTypes.any(r => r.costType.id == undefined);
+  //   if (data) {
+  //     costType.pendingDelete = false;
+  //     // this.allCostTypes.remove(costType);
+  //     costType.isDeleted = true;
+  //   }
+  // }
 
   navigateToLibrariesPage() {
     this.router.navigate(['/libraries/cost']);
