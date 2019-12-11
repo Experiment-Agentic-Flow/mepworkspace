@@ -4,12 +4,27 @@
 
 import { PropertyPipe } from './product-property.pipe';
 import { using } from 'jasmine-test-cases';
+import { TestBed, getTestBed } from '@angular/core/testing';
+import { TranslateService, TranslateModule } from '@ngx-translate/core';
 
 describe('PropertyPipe', () => {
+  let injector: TestBed;
+  let service: TranslateService;
   let pipe: PropertyPipe;
 
   beforeEach(() => {
-    pipe = new PropertyPipe();
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot({})]
+    }).compileComponents();
+
+    injector = getTestBed();
+    service = injector.get(TranslateService);
+
+    pipe = new PropertyPipe(service);
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
   });
 
   it('should create', () => {
