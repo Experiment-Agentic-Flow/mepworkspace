@@ -9,15 +9,6 @@ import { ProductDetailsComponent } from '../product-details/product-details.comp
 import { ProductListComponent } from '../product-list/product-list.component';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-// import {
-//   DxTextBoxModule,
-//   DxSelectBoxModule,
-//   DxDataGridModule,
-//   DxTagBoxModule,
-//   DxTabPanelModule,
-//   DxAutocompleteModule,
-//   DxScrollViewModule
-// } from 'devextreme-angular';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { of } from 'rxjs';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
@@ -50,7 +41,7 @@ const initialState = {
   }
 };
 
-fdescribe('ProductSelectorShellComponent', () => {
+describe('ProductSelectorShellComponent', () => {
   let component: ProductSelectorShellComponent;
   let fixture: ComponentFixture<ProductSelectorShellComponent>;
   let translateService: TranslateService;
@@ -67,13 +58,6 @@ fdescribe('ProductSelectorShellComponent', () => {
       ],
       imports: [
         TranslateModule.forRoot({}),
-        // DxTextBoxModule,
-        // DxTagBoxModule,
-        // DxSelectBoxModule,
-        // DxDataGridModule,
-        // DxTabPanelModule,
-        // DxScrollViewModule,
-        // DxAutocompleteModule,
         SharedDevextremeTestDoublesModule,
         SharedButtonsModule,
         SharedUtilsPipesMarkTextModule,
