@@ -342,12 +342,12 @@ describe('PSEfects', () => {
       [actions.changeManufacturers({ newManufacturers: ['Belimo'] })],
       [actions.changeTextSearch({ newSearchedWord: 'Bel' })]
     )
-    .it('productsShowLoading', action => {
+    .it('productsShowLoadingScreen', action => {
       actions$ = hot('-a', {
         a: action
       });
 
-      expect(psEffects.productsShowLoading$).toBeObservable(
+      expect(psEffects.productsShowLoadingScreen$).toBeObservable(
         hot('-a', {
           a: actions.showHideProductListLoadingScreen({
             showProductListLoading: true

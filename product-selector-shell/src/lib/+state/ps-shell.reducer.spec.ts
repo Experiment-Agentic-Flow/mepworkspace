@@ -111,7 +111,7 @@ describe('PSShell reducer', () => {
           }
         ],
         [
-          // hideProductListLoadingScreen
+          // hide ProductList loading screen
           PSActions.showHideProductListLoadingScreen({
             showProductListLoading: false
           }),
@@ -125,7 +125,7 @@ describe('PSShell reducer', () => {
           }
         ],
         [
-          // hideProductListLoadingScreen
+          // show ProductList loading screen
           PSActions.showHideProductListLoadingScreen({
             showProductListLoading: true
           }),
