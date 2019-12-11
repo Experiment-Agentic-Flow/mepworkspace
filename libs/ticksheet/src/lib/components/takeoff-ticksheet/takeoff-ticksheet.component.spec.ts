@@ -666,7 +666,7 @@ describe('TakeoffTicksheetComponent', () => {
       fixture.detectChanges();
       const spy = spyOn(component.loadingEvent, 'emit');
 
-      const event = { tag: 'a' };
+      const event = { tag: 'a', value: '1/2' };
       const ekp = { row: { rowIndex: 3 }, data: { quantity: 0 }, value: '1/2' };
       component.itemSizeChanged(event, ekp, mkc.dummy);
       expect(component.currentSizeOnEdit).toEqual('1/2');
