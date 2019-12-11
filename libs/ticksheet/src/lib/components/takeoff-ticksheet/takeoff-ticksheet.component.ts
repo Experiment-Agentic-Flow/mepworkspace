@@ -865,7 +865,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   itemSizeChanged(event, ekp, setValueMethod) {
-    this.currentSizeOnEdit = ekp.value === null ? event.value : ekp.value;
+    this.currentSizeOnEdit = event.value == null ? event : event.value;
     this.currentRowIndexOnEdit = ekp.row.rowIndex;
     if (event.tag) {
       this.customSizeItem = new CustomSizeViewModel();
@@ -877,11 +877,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         value = event.value;
         ekp.data.isValid = true;
       }
-      else if (event === 'No Size'){
+      else if (event){ //when there is a custom item the size is selected based on ng-select which return the value selected on event (not on event.value)
         value = event;
         ekp.data.isValid = true;
       }
-       else {
+      else {
         ekp.data.isValid = false;
         // if no event.value they didn't select a valid size, reject
         return;
