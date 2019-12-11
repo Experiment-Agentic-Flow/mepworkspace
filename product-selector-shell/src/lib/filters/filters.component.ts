@@ -31,7 +31,7 @@ export class FiltersComponent implements OnInit {
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
   groupedDiameters: DataSource;
-  diametersSet: Set<Value>;
+  diametersSet: Array<Value>;
 
   currentEvent: DOMTokenList;
   dropdownContent: DOMTokenList;
@@ -83,28 +83,13 @@ export class FiltersComponent implements OnInit {
       });
 
     this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
-      this.diametersSet = new Set<Value>();
-
       if (!data) {
         return;
       }
-
-      data.forEach(diam => {
-        const d1SortingValue = diam[util.readD1];
-        const d1Value = diam[util.readD1Description];
-
-        if (d1SortingValue && d1Value) {
-          const value = {
-            value: d1Value,
-            sortingValue: d1SortingValue
-          };
-          this.diametersSet.addValue(value);
-        }
-      });
-
-      this.groupedDiameters = this.groupDiameters(
-        Array.from(this.diametersSet.sort())
-      );
+      this.diametersSet = Query(data)
+        .sortBy(nameof<Value>('sortingValue'))
+        .toArray();
+      this.groupedDiameters = this.groupDiameters(this.diametersSet);
     });
 
     this.filtersStore
