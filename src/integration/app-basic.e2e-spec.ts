@@ -283,7 +283,7 @@ describe('Product Selector - valve category', () => {
   });
 
   it('Test should check if dropdowns placeholder is "No result" if try to search non-existent item', async () => {
-    index = await page.getSelectBoxs().count();
+    index = await page.getSelectBoxes().count();
     for (let i = 0; i < index; i++) {
       await page.getSelectBoxInput(i).click();
       await page.getSelectBoxInput(i).sendKeys(wrongString);
@@ -298,14 +298,14 @@ describe('Product Selector - valve category', () => {
   });
 
   it('Test should check if select box has red border if try to search non-existent item', async () => {
-    index = await page.getSelectBoxs().count();
+    index = await page.getSelectBoxes().count();
     for (let i = 0; i < index; i++) {
       await page.getSelectBoxInput(i).click();
       await page.getSelectBoxInput(i).sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
       expect(
         await page
-          .getSelectBoxs()
+          .getSelectBoxes()
           .get(i)
           .getAttribute(classAttribute)
       ).toContain(borderRedClass);
