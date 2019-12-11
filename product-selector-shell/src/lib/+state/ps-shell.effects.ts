@@ -301,7 +301,7 @@ export class PSEffects {
   /**
    * Products show loading screen effect
    */
-  productsShowLoading$ = createEffect(() =>
+  productsShowLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
         actions.initializeFilters,
