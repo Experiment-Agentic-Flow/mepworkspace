@@ -41,6 +41,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { PSEffects } from './+state/ps-shell.effects';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { PropertyPipe } from './product-details/product-property.pipe';
+import { SharedUtilsHelpersModule } from '@contentselectorworkspacenew/shared/utils/helpers';
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
@@ -71,6 +72,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     DxScrollViewModule,
     DxAutocompleteModule,
     SharedUtilsPipesMarkTextModule,
+    SharedUtilsHelpersModule,
     StoreModule.forFeature('Filters', reducerFilters),
     StoreModule.forFeature('Products', reducerProducts),
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),

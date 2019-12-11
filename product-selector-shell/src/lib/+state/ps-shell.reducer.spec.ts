@@ -691,6 +691,98 @@ describe('PSShell reducer', () => {
             showManufacturersLoadingScreen: false,
             showDiametersLoadingScreen: true
           }
+        ],
+        [
+          // setDisablePropertyOnDiametersSuccess
+          PSActions.setDisablePropertyOnDiametersSuccess({
+            diameters: StateMocks.diameters
+          }),
+          {
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: StateMocks.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error,
+            showCategoriesLoadingScreen: false,
+            showManufacturersLoadingScreen: false,
+            showDiametersLoadingScreen: false
+          }
+        ],
+        [
+          // setDisablePropertyOnDiametersSuccess with null diameters
+          PSActions.setDisablePropertyOnDiametersSuccess({
+            diameters: null
+          }),
+          {
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: [],
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error,
+            showCategoriesLoadingScreen: false,
+            showManufacturersLoadingScreen: false,
+            showDiametersLoadingScreen: false
+          }
+        ],
+        [
+          // setDisablePropertyOnManufacturersSuccess
+          PSActions.setDisablePropertyOnManufacturersSuccess({
+            manufacturers: [StateMocks.manufacturer]
+          }),
+          {
+            manufacturers: [StateMocks.manufacturer],
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error,
+            showCategoriesLoadingScreen: false,
+            showManufacturersLoadingScreen: false,
+            showDiametersLoadingScreen: false
+          }
+        ],
+        [
+          // setDisablePropertyOnManufacturersSuccess with null manufacturers
+          PSActions.setDisablePropertyOnManufacturersSuccess({
+            manufacturers: null
+          }),
+          {
+            manufacturers: [],
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory:
+              PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers:
+              PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter:
+              PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            error: PsShellReducer.initialFiltersState.error,
+            showCategoriesLoadingScreen: false,
+            showManufacturersLoadingScreen: false,
+            showDiametersLoadingScreen: false
+          }
         ]
       )
       .it('actions', (productsAction, expectedProducts) => {
