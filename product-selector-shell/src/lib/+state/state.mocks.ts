@@ -6,6 +6,7 @@ import {
   ControlType,
   ConnectionType
 } from '@contentselectorworkspacenew/ps/util';
+import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class StateMocks {
   static get product() {
@@ -47,7 +48,9 @@ export class StateMocks {
     return {
       id: 'manufacturer_id',
       name: 'manufacturer_name',
-      productLineList: []
+      productLineList: [],
+      categories: new Set<string>(),
+      disabled: false
     };
   }
 
@@ -56,7 +59,22 @@ export class StateMocks {
   }
 
   static get diameters() {
-    return [22, 80];
+    return [
+      {
+        sortingValue: 22,
+        type: 'mm',
+        value: '22',
+        dictionary: [],
+        disabled: false
+      },
+      {
+        sortingValue: 80,
+        type: 'mm',
+        value: '80',
+        dictionary: [],
+        disabled: false
+      }
+    ];
   }
 
   static get suggestions() {
@@ -92,12 +110,52 @@ export class StateMocks {
 
         selectedCategory: StateMocks.categories[0],
         selectedManufacturers: StateMocks.selectedManufacturers,
-        selectedDiameter: StateMocks.diameters[0],
+        selectedDiameter: StateMocks.diameters[0].sortingValue,
         searchedWord: StateMocks.searchedWord
       },
       TrimbleId: {
         trimbleId: 'test_trimbleId'
       }
     };
+  }
+
+  static get diametersSet() {
+    return [
+      {
+        sortingValue: 10,
+        type: 'mm',
+        value: '10',
+        dictionary: [],
+        disabled: false
+      },
+      {
+        sortingValue: 12,
+        type: 'mm',
+        value: '12',
+        dictionary: [],
+        disabled: false
+      },
+      {
+        sortingValue: 15.3,
+        type: 'mm',
+        value: '15.3',
+        dictionary: [],
+        disabled: false
+      },
+      {
+        sortingValue: 32.8,
+        type: 'mm',
+        value: '32.8',
+        dictionary: [],
+        disabled: false
+      },
+      {
+        sortingValue: 65.5,
+        type: 'mm',
+        value: '65.5',
+        dictionary: [],
+        disabled: false
+      }
+    ];
   }
 }
