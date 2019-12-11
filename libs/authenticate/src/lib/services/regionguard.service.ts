@@ -28,7 +28,7 @@ export class RegionGuardService implements CanActivate {
           console.log('Load settings!');
           this.customerFacade.loadCustomerSettings(customer.accountId);
           return this.customerFacade.region$.pipe(
-            filter(region => region !== undefined), 
+            filter(region => region != null), 
             map(region => {
               if (region && region.length > 0) {
                 return true;

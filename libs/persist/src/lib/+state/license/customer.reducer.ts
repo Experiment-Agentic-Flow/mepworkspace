@@ -31,7 +31,7 @@ export const initialStateCust: CustomerState = {
   deletedUserIndex: -1,
   selectedId: null,
   customer: null,
-  region: undefined
+  region: null
 };
 
 export function customerReducer(

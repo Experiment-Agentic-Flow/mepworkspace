@@ -48,7 +48,7 @@ export class CustomerFacade {
     this.region$.pipe(
       take(1),
       map(region => { 
-        if (region === undefined) {
+        if (region == null) {
           this.store.dispatch(new LoadCustomerSettings(accountId));
         }
       })
