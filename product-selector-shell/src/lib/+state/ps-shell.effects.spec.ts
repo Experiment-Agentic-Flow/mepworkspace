@@ -292,7 +292,7 @@ describe('PSEfects', () => {
 
   it('setDisableMPropertyOnManufacturersSuccess', () => {
     actions$ = hot('-a', {
-      a: [actions.changeCategory({ newCategory: 'VALVE' }), null]
+      a: actions.changeCategory({ newCategory: 'VALVE' })
     });
     spyOn(
       (psEffects as any).filtersService,
@@ -310,10 +310,10 @@ describe('PSEfects', () => {
 
   it('setDisableMPropertyOnManufacturersSuccess - throw error', () => {
     actions$ = hot('-a', {
-      a: [actions.changeCategory({ newCategory: 'VALVE' }), null]
+      a: actions.changeCategory({ newCategory: 'VALVE' })
     });
     spyOn(
-      (psEffects as any).dataService,
+      (psEffects as any).filtersService,
       'setDisableManufacturers'
     ).and.throwError('Error');
 
@@ -323,4 +323,58 @@ describe('PSEfects', () => {
       }
     );
   });
+
+  using
+    .cases(
+      [actions.changeCategory({ newCategory: 'VALVE' })],
+      [
+        actions.changeManufacturers({
+          newManufacturers: ['Belimo']
+        })
+      ]
+    )
+    .it('setDisableMPropertyOnDiametersSuccess', actionDispatched => {
+      actions$ = hot('-a', {
+        a: actionDispatched
+      });
+      spyOn(
+        (psEffects as any).filtersService,
+        'setDisableDiameters'
+      ).and.returnValue(of(StateMocks.diameters));
+
+      expect(psEffects.setDisableMPropertyOnDiametersSuccess$).toBeObservable(
+        hot('-a', {
+          a: actions.setDisablePropertyOnDiametersSuccess({
+            diameters: StateMocks.diameters
+          })
+        })
+      );
+    });
+  using
+    .cases(
+      [actions.changeCategory({ newCategory: 'VALVE' })],
+      [
+        actions.changeManufacturers({
+          newManufacturers: ['Belimo']
+        })
+      ]
+    )
+    .it(
+      'setDisableMPropertyOnDiametersSuccess - throw error',
+      actionDispatched => {
+        actions$ = hot('-a', {
+          a: actionDispatched
+        });
+        spyOn(
+          (psEffects as any).filtersService,
+          'setDisableDiameters'
+        ).and.throwError('Error');
+
+        psEffects.setDisableMPropertyOnDiametersSuccess$.subscribe(
+          expectedResult => {
+            expect((expectedResult as any).newError.message).toEqual('Error');
+          }
+        );
+      }
+    );
 });

@@ -13,6 +13,7 @@ import {
   pumpsCategories
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { FiltersComponentDataMocks } from './filters.component.mocks';
 
 describe('FiltersService', () => {
   let service: FiltersService;
@@ -69,6 +70,136 @@ describe('FiltersService', () => {
         const categories = service.translateCategories(categoriesKey);
 
         expect(categories).toEqual(translateCategoriesResult);
+      }
+    );
+
+  it('setDisableManufacturers', () => {
+    const expectedResult = [
+      {
+        id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        name: 'Danfoss',
+        productLineList: [
+          {
+            id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
+            name: 'Danfoss',
+            manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+          }
+        ],
+        categories: new Set<string>(['VALVE', 'BALLVALVE']),
+        disabled: false
+      },
+      {
+        id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+        name: 'IMI Hydronic Engineering',
+        productLineList: [
+          {
+            id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
+            name: 'IMI Hydronic Engineering',
+            manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
+          }
+        ],
+        categories: new Set<string>(['BALANCINGVALVE']),
+        disabled: true
+      }
+    ];
+    service
+      .setDisableManufacturers(
+        FiltersComponentDataMocks.manufacturers,
+        'BALLVALVE'
+      )
+      .subscribe(manufacturers => {
+        expect(manufacturers).toEqual(expectedResult);
+      });
+  });
+
+  it('setDisableManufacturers with empty categories', () => {
+    service
+      .setDisableManufacturers(
+        [
+          {
+            id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+            name: 'IMI Hydronic Engineering',
+            productLineList: [
+              {
+                id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
+                name: 'IMI Hydronic Engineering',
+                manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
+              }
+            ],
+            categories: undefined,
+            disabled: false
+          }
+        ],
+        'VALVE'
+      )
+      .subscribe(manufacturers => {
+        expect(manufacturers).toEqual([
+          {
+            id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+            name: 'IMI Hydronic Engineering',
+            productLineList: [
+              {
+                id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
+                name: 'IMI Hydronic Engineering',
+                manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
+              }
+            ],
+            categories: undefined,
+            disabled: false
+          }
+        ]);
+      });
+  });
+
+  using
+    .cases(
+      // first case from switch
+      [
+        FiltersComponentDataMocks.disabledDiameters,
+        null,
+        null,
+        FiltersComponentDataMocks.activeDiameters
+      ],
+      // second case from switch
+      [
+        FiltersComponentDataMocks.disabledDiameters,
+        'VALVE',
+        null,
+        FiltersComponentDataMocks.activeDiameterWithValveCategory
+      ],
+
+      // third case from switch
+      [
+        FiltersComponentDataMocks.disabledDiameters,
+        null,
+        ['Belimo'],
+        FiltersComponentDataMocks.activeDiameterWithValveCategory
+      ],
+      // fourth case from switch
+      [
+        FiltersComponentDataMocks.disabledDiameters,
+        'VALVE',
+        ['Belimo'],
+        FiltersComponentDataMocks.activeDiameterWithValveCategory
+      ]
+    )
+    .it(
+      'setDisableDiameters',
+      (
+        diameters,
+        selectedCategory,
+        selectedManufacturers,
+        expectedDiameters
+      ) => {
+        service
+          .setDisableDiameters(
+            diameters,
+            selectedCategory,
+            selectedManufacturers
+          )
+          .subscribe(actualDiameters => {
+            expect(actualDiameters).toEqual(expectedDiameters);
+          });
       }
     );
 });
