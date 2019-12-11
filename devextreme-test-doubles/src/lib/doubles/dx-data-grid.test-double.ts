@@ -21,6 +21,8 @@ export class DxDataGridTestDoubleComponent {
   @Input() showRowLines;
   @Input() focusedRowEnabled;
   @Input() columnMinWidth;
+  @Input() showColumnHeaders;
+  @Input() remoteOperations;
 
   instance = {
     columnOption() {},
