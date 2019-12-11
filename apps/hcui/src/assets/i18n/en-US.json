@@ -211,8 +211,8 @@
     "select": "Select...",
     "search": "Search",
     "grid": {
-      "picklist": "Picklist",
-      "itemDescription": "Takeoff List",
+      "picklist": "Takeoff List",
+      "itemDescription": "Item Description",
       "size": "Size",
       "quantity": "Quantity",
       "price": "Price",
