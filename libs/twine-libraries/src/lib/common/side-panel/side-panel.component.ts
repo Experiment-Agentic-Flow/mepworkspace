@@ -16,6 +16,7 @@ export class SidePanelComponent {
    * The width of the panel.  Defaults to 360px;
    */
   @Input() width: number = 360;
+  @Input() focusOutHide: boolean = false;
   @Output() close = new EventEmitter();
 
   @ViewChild('panel', { static: true }) panel: ElementRef;
@@ -67,7 +68,7 @@ export class SidePanelComponent {
   }
 
   onFocusOut(event: FocusEvent) {
-    if (event.relatedTarget == null || !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement)) {
+    if (this.focusOutHide && (event.relatedTarget == null || !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement))) {
       this.hide();
     }
   }
