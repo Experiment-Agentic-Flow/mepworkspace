@@ -34,7 +34,8 @@ xdescribe('Costtypes Reducer', () => {
       displayNameTotal: string,
       displayNameTotalAdjusted: string,
       displayNameGrossUnitCost: string,
-      displayNameGrossTotal: string
+      displayNameGrossTotal: string,
+      conversionFlags: number
     ): CostTypeDto => ({
       id,
       name: name || `name-${id}`,
@@ -61,7 +62,8 @@ xdescribe('Costtypes Reducer', () => {
       displayNameTotalAdjusted,
       displayNameUnit,
       displayNameUnitCost,
-      displayNameUnitCostAdjusted
+      displayNameUnitCostAdjusted,
+      conversionFlags
     });
   });
 
