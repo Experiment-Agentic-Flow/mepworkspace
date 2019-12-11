@@ -147,22 +147,12 @@ describe('PSEfects', () => {
   });
 
   using
-    .cases(
-      [
-        actions.loadCategoriesSuccess({
-          categories: ['VALVE', 'THREEWAYVALVE']
-        }),
-        null
-      ]
-      // TODO ICS
-      // [actions.changeCategory({ newCategory: 'VALVE' }), null],
-      // [
-      //   actions.changeManufacturers({
-      //     newManufacturers: ['Belimo', 'Spirax', 'Danfoss']
-      //   }),
-      //   'VALVE'
-      // ]
-    )
+    .cases([
+      actions.loadCategoriesSuccess({
+        categories: ['VALVE', 'THREEWAYVALVE']
+      }),
+      null
+    ])
     .it('loadDiameters', (actionDispatched, selectedCategory) => {
       state = {
         ...state,
@@ -212,22 +202,12 @@ describe('PSEfects', () => {
     });
 
   using
-    .cases(
-      [
-        actions.loadCategoriesSuccess({
-          categories: ['VALVE', 'THREEWAYVALVE']
-        }),
-        null
-      ]
-      // TODO ICS
-      // [actions.changeCategory({ newCategory: 'VALVE' }), null],
-      // [
-      //   actions.changeDiameter({
-      //     newDiameter: 12
-      //   }),
-      //   'VALVE'
-      // ]
-    )
+    .cases([
+      actions.loadCategoriesSuccess({
+        categories: ['VALVE', 'THREEWAYVALVE']
+      }),
+      null
+    ])
     .it('loadManufacturers', (actionDispatched, selectedCategory) => {
       state = {
         ...state,
@@ -309,4 +289,38 @@ describe('PSEfects', () => {
         expect((expectedResult as any).newError.message).toEqual('Error');
       });
     });
+
+  it('setDisableMPropertyOnManufacturersSuccess', () => {
+    actions$ = hot('-a', {
+      a: [actions.changeCategory({ newCategory: 'VALVE' }), null]
+    });
+    spyOn(
+      (psEffects as any).filtersService,
+      'setDisableManufacturers'
+    ).and.returnValue(of([StateMocks.manufacturer]));
+
+    expect(psEffects.setDisableMPropertyOnManufacturersSuccess$).toBeObservable(
+      hot('-a', {
+        a: actions.setDisablePropertyOnManufacturersSuccess({
+          manufacturers: [StateMocks.manufacturer]
+        })
+      })
+    );
+  });
+
+  it('setDisableMPropertyOnManufacturersSuccess - throw error', () => {
+    actions$ = hot('-a', {
+      a: [actions.changeCategory({ newCategory: 'VALVE' }), null]
+    });
+    spyOn(
+      (psEffects as any).dataService,
+      'setDisableManufacturers'
+    ).and.throwError('Error');
+
+    psEffects.setDisableMPropertyOnManufacturersSuccess$.subscribe(
+      expectedResult => {
+        expect((expectedResult as any).newError.message).toEqual('Error');
+      }
+    );
+  });
 });
