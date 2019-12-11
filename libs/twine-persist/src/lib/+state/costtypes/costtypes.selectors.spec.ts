@@ -36,7 +36,8 @@ xdescribe('Costtypes Selectors', () => {
       displayNameTotal: string,
       displayNameTotalAdjusted: string,
       displayNameGrossUnitCost: string,
-      displayNameGrossTotal: string
+      displayNameGrossTotal: string,
+      conversionFlags: number
     ): CostTypeDto => ({
       id,
       name: name || `name-${id}`,
@@ -63,7 +64,8 @@ xdescribe('Costtypes Selectors', () => {
       displayNameTotalAdjusted,
       displayNameUnit,
       displayNameUnitCost,
-      displayNameUnitCostAdjusted
+      displayNameUnitCostAdjusted,
+      conversionFlags
     });
     storeState = {
       costtypes: {
@@ -94,7 +96,8 @@ xdescribe('Costtypes Selectors', () => {
             '',
             '',
             '',
-            ''
+            '',
+            0
           ),
           createCosttypes(
             'PRODUCT-BBB',
@@ -122,7 +125,8 @@ xdescribe('Costtypes Selectors', () => {
             '',
             '',
             '',
-            ''
+            '',
+            0
           ),
           createCosttypes(
             'PRODUCT-CCC',
@@ -150,7 +154,8 @@ xdescribe('Costtypes Selectors', () => {
             '',
             '',
             '',
-            ''
+            '',
+            0
           )
         ],
         selectedId: 'PRODUCT-BBB',
