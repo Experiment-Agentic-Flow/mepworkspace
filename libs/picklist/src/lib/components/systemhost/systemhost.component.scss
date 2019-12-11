@@ -11,9 +11,10 @@
   
   .systemHostDiv{
     background:#F5F5F5;
-    border-top: 1px solid #E2E2E7;
-    border-bottom: 1px solid #E2E2E7;  
+         
   }
+
+  
 
 #btnRemoveSystemNew{
     background-color: inherit;
@@ -193,7 +194,12 @@ button:disabled{
   height:66px;
   padding: 16px 24px;
   display: flex;   
-  border-bottom: 1px solid #E2E2E7;  
+  border-top: 1px solid #E2E2E7;
+  
+}
+
+.border-bottom{
+  border-bottom: 1px solid #E2E2E7;
 }
 
 .system-controls {
