@@ -70,12 +70,8 @@
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.category | productproperty) === 'unknown'
-                    }"
                   >
-                    {{ entity.category | productproperty | translate }}
+                    {{ entity.category | translate }}
                   </div>
                 </div>
                 <div class="property-row-container">
@@ -90,10 +86,10 @@
                     [ngClass]="{
                       grayColor:
                         (entity.manufacturerName | productproperty) ===
-                        'unknown'
+                        'Unknown'
                     }"
                   >
-                    {{ entity.manufacturerName | productproperty | translate }}
+                    {{ entity.manufacturerName | productproperty }}
                   </div>
                 </div>
                 <div class="property-row-container">
@@ -107,10 +103,10 @@
                     placement="left"
                     [ngClass]="{
                       grayColor:
-                        (entity.specification | productproperty) === 'unknown'
+                        (entity.specification | productproperty) === 'Unknown'
                     }"
                   >
-                    {{ entity.specification | productproperty | translate }}
+                    {{ entity.specification | productproperty }}
                   </div>
                 </div>
                 <div class="property-row-container">
@@ -123,10 +119,10 @@
                     class="col-6  no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                     [ngClass]="{
-                      grayColor: (entity.type | productproperty) === 'unknown'
+                      grayColor: (entity.type | productproperty) === 'Unknown'
                     }"
                   >
-                    {{ entity.type | productproperty | translate }}
+                    {{ entity.type | productproperty }}
                   </div>
                 </div>
               </div>
@@ -145,14 +141,10 @@
                     placement="left"
                     [ngClass]="{
                       grayColor:
-                        (entity.diameter1 | productproperty) === 'unknown'
+                        (entity.diameter1 | productproperty) === 'Unknown'
                     }"
                   >
-                    {{
-                      entity.diameter1DisplayingValue
-                        | productproperty
-                        | translate
-                    }}
+                    {{ entity.diameter1DisplayingValue | productproperty }}
                   </div>
                 </div>
                 <div *ngIf="isPumpSelector" class="property-row-container ">
@@ -164,19 +156,20 @@
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
+                    [ngClass]="{
+                      grayColor:
+                        (entity.diameter2DisplayingValue | productproperty) ===
+                        'Unknown'
+                    }"
                   >
-                    {{
-                      entity.diameter2DisplayingValue
-                        | productproperty
-                        | translate
-                    }}
+                    {{ entity.diameter2DisplayingValue | productproperty }}
                   </div>
                 </div>
                 <div class="property-row-container ">
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'port to port' | translate }}
+                    {{ 'portToPort' | translate }}
                   </div>
                   <div
                     class="col-6 no-padding  text-overflow property-line-height align-to-bottom "
@@ -184,14 +177,10 @@
                     [ngClass]="{
                       grayColor:
                         (entity.portToPortLength | productproperty) ===
-                        'unknown'
+                        'Unknown'
                     }"
                   >
-                    {{
-                      entity.portToPortLength
-                        | productproperty: ' mm'
-                        | translate
-                    }}
+                    {{ entity.portToPortLength | productproperty: ' mm' }}
                   </div>
                 </div>
                 <div class="property-row-container ">
@@ -201,13 +190,12 @@
                     {{ 'connectionType' | translate }}
                   </div>
                   <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom "
+                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                   >
                     {{
                       this.getConnectionType(entity.connectionType)
                         | productproperty
-                        | translate
                     }}
                   </div>
                 </div>
@@ -215,7 +203,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'control type' | translate }}
+                    {{ 'controlType' | translate }}
                   </div>
                   <div
                     class="col-6 no-padding  text-overflow property-line-height align-to-bottom"
@@ -227,9 +215,7 @@
                     }"
                   >
                     {{
-                      this.getControlType(entity.controlType)
-                        | productproperty
-                        | translate
+                      this.getControlType(entity.controlType) | productproperty
                     }}
                   </div>
                 </div>
@@ -246,10 +232,10 @@
                     placement="left"
                     [ngClass]="{
                       grayColor:
-                        (entity.articleNumber | productproperty) === 'unknown'
+                        (entity.articleNumber | productproperty) === 'Unknown'
                     }"
                   >
-                    {{ entity.articleNumber | productproperty | translate }}
+                    {{ entity.articleNumber | productproperty }}
                   </div>
                 </div>
                 <div class="property-row-container ">
@@ -262,10 +248,10 @@
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                     [ngClass]="{
-                      grayColor: (entity.gtin | productproperty) === 'unknown'
+                      grayColor: (entity.gtin | productproperty) === 'Unknown'
                     }"
                   >
-                    {{ entity.gtin | productproperty | translate }}
+                    {{ entity.gtin | productproperty }}
                   </div>
                 </div>
                 <div class="property-row-container ">
@@ -278,10 +264,10 @@
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                     [ngClass]="{
-                      grayColor: (entity.etim | productproperty) === 'unknown'
+                      grayColor: (entity.etim | productproperty) === 'Unknown'
                     }"
                   >
-                    {{ entity.etim | productproperty | translate }}
+                    {{ entity.etim | productproperty }}
                   </div>
                 </div>
               </div>
@@ -296,14 +282,10 @@
                     class="col-6 no-padding property-line-height align-to-bottom"
                     [ngClass]="{
                       grayColor:
-                        (entity.pressureStage | productproperty) === 'unknown'
+                        (entity.pressureStage | productproperty) === 'Unknown'
                     }"
                   >
-                    {{
-                      entity.pressureStage
-                        | productproperty: 'PN ':true
-                        | translate
-                    }}
+                    {{ entity.pressureStage | productproperty: 'PN ':true }}
                   </div>
                 </div>
                 <div *ngIf="isPumpSelector">
@@ -320,7 +302,6 @@
                       {{
                         entity.nominalVolumeFlowRate
                           | productproperty: ' m&#179;/h'
-                          | translate
                       }}
                     </div>
                   </div>
@@ -334,9 +315,7 @@
                       class="col-6 no-padding text-overflow property-line-heigh align-to-bottom"
                       placement="left"
                     >
-                      {{
-                        entity.dischargeHead | productproperty: ' m' | translate
-                      }}
+                      {{ entity.dischargeHead | productproperty: ' m' }}
                     </div>
                   </div>
                 </div>
@@ -351,21 +330,19 @@
                     [ngClass]="{
                       grayColor:
                         (entity.minimumMediumTemperature | productproperty) ===
-                          'unknown' ||
+                          'Unknown' ||
                         (entity.maximumMediumTemperature | productproperty) ===
-                          'unknown'
+                          'Unknown'
                     }"
                   >
                     {{
                       entity.minimumMediumTemperature
                         | productproperty: ' &#8451;'
-                        | translate
                     }}
                     -
                     {{
                       entity.maximumMediumTemperature
                         | productproperty: ' &#8451;'
-                        | translate
                     }}
                   </div>
                 </div>
@@ -380,13 +357,11 @@
                     [ngClass]="{
                       grayColor:
                         (entity.maximumPressureDifference | productproperty) ===
-                        'unknown'
+                        'Unknown'
                     }"
                   >
                     {{
-                      entity.maximumPressureDifference
-                        | productproperty: ' bar'
-                        | translate
+                      entity.maximumPressureDifference | productproperty: ' bar'
                     }}
                   </div>
                 </div>
@@ -400,9 +375,7 @@
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                   >
-                    {{
-                      entity.motorPower | productproperty: ' watt' | translate
-                    }}
+                    {{ entity.motorPower | productproperty: ' watt' }}
                   </div>
                 </div>
               </div>

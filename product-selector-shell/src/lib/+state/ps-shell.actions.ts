@@ -3,7 +3,10 @@
  */
 
 import { createAction, props } from '@ngrx/store';
-import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  Manufacturer,
+  Value
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Product } from '@contentselectorworkspacenew/ps/util';
 
 /**
@@ -40,12 +43,22 @@ export const loadManufacturersSuccess = createAction(
   props<{ manufacturers: Manufacturer[] }>()
 );
 
+export const setDisablePropertyOnManufacturersSuccess = createAction(
+  '[Filters] Set disable property on manufacturers success',
+  props<{ manufacturers: Manufacturer[] }>()
+);
+
 /**
  * Load Diameters Success action
  */
 export const loadDiametersSuccess = createAction(
   '[Filters] Load diameters Success',
-  props<{ diameters: number[] }>()
+  props<{ diameters: Array<Value> }>()
+);
+
+export const setDisablePropertyOnDiametersSuccess = createAction(
+  '[Filters] Set disable property on diameters success',
+  props<{ diameters: Array<Value> }>()
 );
 
 /**

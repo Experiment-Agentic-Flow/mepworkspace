@@ -43,10 +43,23 @@ describe('FiltersComponent', () => {
     { id: 'id_manufacturer_2', name: 'manufacturer_2' }
   ];
 
-  const testDiameters: Set<Value> = new Set<Value>([
-    { type: 'DN', value: 'DN15', sortingValue: 12 },
-    { type: 'Milimeters', value: '40', sortingValue: 40 }
-  ]);
+  const testDiameters: Array<Value> = [
+    {
+      type: 'DN',
+      value: 'DN15',
+      sortingValue: 12,
+      dictionary: [{ category: 'PUMP', manufacturer: 'Wilo' }],
+
+      disabled: false
+    },
+    {
+      type: 'Milimeters',
+      value: '40',
+      sortingValue: 40,
+      dictionary: [{ category: 'DOUBLEPUMP', manufacturer: 'Grundfos' }],
+      disabled: true
+    }
+  ];
 
   const initialState = {
     Filters: {
@@ -348,6 +361,7 @@ describe('FiltersComponent', () => {
         expect(component.currentManufacturers).toEqual([]);
         expect(component.currentDiameter).toBeUndefined();
         expect((component as any).filtersStore).toBeTruthy();
+
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
           expectedNumberOfCalls
         );
