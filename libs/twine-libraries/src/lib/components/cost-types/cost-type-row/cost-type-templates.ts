@@ -348,7 +348,7 @@ export class CostTypeTemplates {
   }
 
   static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
-    const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
+    const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified", /* for now: */ "conversionFlags" ];
 
     for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
       const costTypeTemplate = CostTypeTemplates.templates[index];
