@@ -15,8 +15,8 @@ import {
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 import Query from 'devextreme/data/query';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Injectable({
   providedIn: 'root'
