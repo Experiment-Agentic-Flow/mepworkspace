@@ -22,6 +22,16 @@
   background-color: #f9f9fb;
 }
 
+.background-edit{
+  background-color: #F3F3F7 !important;
+}
+
+.background-view{
+  background: #F5F5F5 !important;
+}
+
+
+
 #txtSystemPicklists {
   width: 542px;
   color: #363545;
@@ -44,11 +54,13 @@
 }
 
 .card-outer-body {
-  padding: 24px 24px 0 24px;
+  padding: 24px;
 }
 
 .card-inner-body {
-  background-color: #f9f9fb;
+  border: 1px solid #e2e2e7;
+  min-height: 593px;  
+  background-color: #F3F3F7 !important;
 }
 
 ::ng-deep .card-body {
@@ -76,7 +88,7 @@
 
 .systems-page {
   width: 754px;
-  margin: auto;
+  min-height:640px;
 }
 
 ::ng-deep dx-text-box.dx-textbox.dx-widget {
