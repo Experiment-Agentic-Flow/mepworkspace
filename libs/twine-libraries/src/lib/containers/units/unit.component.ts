@@ -44,6 +44,13 @@ export class UnitComponent implements OnInit, OnDestroy {
       this.unitsLoading = false;
     });
 
+    this.unitsFacade.createdId$.subscribe(createdId => {
+      if (createdId) {
+        this.showSnackbar('UnitsComponent_UnitsAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+      }
+      this.unitsFacade.clearCreatedUnit();
+    });
+
     this.setBreadcrumbs('UNITS TABLE');
 
     combineLatest([this.unitTypesFacade.allUnittypes$, this.unitSystemsFacade.allUnitsystems$])
@@ -344,6 +351,6 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   get snackBarIsOpen(): boolean {
-    return this._snackbarService.entry != undefined;
+    return this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo;
   }
 }
