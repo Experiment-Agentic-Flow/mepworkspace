@@ -6,12 +6,15 @@
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
     [selectedRowKeys]="[]"
+    [noDataText]="'Grid_NoDataText' | translate"
     (onRowPrepared)="onRowPrepared($event)"
     (onRowDblClick)="onIssueDoubleClick($event)"
     (selectedRowKeysChange)="onIssueClick()"
     (onToolbarPreparing)="onToolbarPreparing($event)"
-    (onContentReady)="onContentReady($event)">
+    (onContentReady)="onContentReady($event)"
+    height="200">
 
+    <dxo-scrolling mode="virtual" [useNative]="false"></dxo-scrolling>
     <dxo-sorting
       mode="single"
       [ascendingText]="'Sorting_AscendingText' | translate"
@@ -39,8 +42,8 @@
     <dxi-column dataField="type" caption="" alignment="left" fixed="true" [allowResizing]="false" [allowGrouping]="false" cellTemplate="issueTypeTemplate" width="30px">
       <dxo-header-filter [dataSource]="typeHeaderFilters"></dxo-header-filter>
     </dxi-column>
-    <dxi-column dataField="name" [caption]="'Column_Name' | translate" [groupIndex]="0"></dxi-column>
-    <dxi-column dataField="affectedEntities" [caption]="'Column_AffectedEntities' | translate"></dxi-column>
+    <dxi-column dataField="name" [caption]="'Column_Name' | translate" [groupIndex]="0" groupCellTemplate="cellTemplate" cellTemplate="cellTemplate"></dxi-column>
+    <dxi-column dataField="affectedEntities" [caption]="'Column_AffectedEntities' | translate" groupCellTemplate="cellTemplate" cellTemplate="cellTemplate"></dxi-column>
 
     <div *dxTemplate="let item of 'GroupedOnTemplate'">
       <div class="grouped-on-label" *ngIf="isGrouped">{{ 'GroupPanel_GroupOnLabel' | translate}}</div>
@@ -50,6 +53,10 @@
       <div *ngIf="issueType.value == 1" class="icon-issue icon-issue-error"></div>
       <div *ngIf="issueType.value == 2" class="icon-issue icon-issue-warning"></div>
       <div *ngIf="issueType.value == 3" class="icon-issue icon-issue-info"></div>
+    </div>
+
+    <div *dxTemplate="let cell of 'cellTemplate'">
+      <span [innerHtml]="cell.value"></span>
     </div>
   </dx-data-grid>
   <div class="extended-info-container">
@@ -64,8 +71,8 @@
     <div [ngStyle]="{'display': showExtendedInformation ? 'block' : 'none' }" class="extended-info-box">
       <ng-template [ngIf]="grid.selectedRowKeys.length == 0">{{ 'ExtendedInfo_NoIssueSelected' | translate}}</ng-template>
       <ng-template [ngIf]="grid.selectedRowKeys.length > 0">
-        <strong>{{'ExtendedInfo_LongName' | translate}}:</strong> {{grid.instance.getSelectedRowsData()[0].longName}}<br />
-        <strong>{{'ExtendedInfo_Description' | translate}}:</strong> {{grid.instance.getSelectedRowsData()[0].description}}
+        <strong>{{'ExtendedInfo_LongName' | translate}}: </strong> <span [innerHtml]="grid.instance.getSelectedRowsData()[0].longName"></span><br />
+        <strong>{{'ExtendedInfo_Description' | translate}}: </strong> <span [innerHtml]="grid.instance.getSelectedRowsData()[0].description"></span>
       </ng-template>
     </div>
   </div>

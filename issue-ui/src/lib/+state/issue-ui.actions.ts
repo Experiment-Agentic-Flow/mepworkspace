@@ -11,8 +11,7 @@ import { DisplayIssue } from '../models/display-issue';
  * Issue actions
  */
 export const LoadIssues = createAction(
-    'LoadIssues',
-    props<{page: number}>()
+    'LoadIssues'
 );
 
 export const LoadEntityDisplayNames = createAction(

@@ -19,7 +19,7 @@ export class IssueUIEffects {
         ofType(actions.LoadIssues),
         map((action) => {
 
-            let resultIssues: Issue[] = [];
+            const resultIssues: Issue[] = [];
             let i = 0;
             while (true) {
                 const controllerIssues = this.issueController.getIssues(i);
@@ -27,7 +27,9 @@ export class IssueUIEffects {
                     break;
                 }
 
-                resultIssues = resultIssues.concat(controllerIssues);
+                controllerIssues.forEach(issue => {
+                  resultIssues.push(issue);
+                });
                 i++;
             }
 
