@@ -2,10 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Store, select } from '@ngrx/store';
-import { Subscription } from 'rxjs';
 
 import {
   Manufacturer,
@@ -13,7 +12,7 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
+import { TreeViewDirective } from '@contentselectorworkspacenew/es/util';
 import {
   keyCodes,
   keyEvent,
@@ -36,7 +35,7 @@ export class TreeViewComponent implements OnInit {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) { }
+  ) {}
 
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
@@ -65,8 +64,8 @@ export class TreeViewComponent implements OnInit {
             return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
               ? -1
               : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-                ? 1
-                : 0;
+              ? 1
+              : 0;
           });
           manufacturer.productLineList.forEach(productLine => {
             productLine.tags = manufacturer.name;
@@ -126,12 +125,12 @@ export class TreeViewComponent implements OnInit {
         return x.name === this.unspecifiedManufacturerName
           ? -1
           : y.name === this.unspecifiedManufacturerName
-            ? 1
-            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-              ? -1
-              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-                ? 1
-                : 0;
+          ? 1
+          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+          ? -1
+          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+          ? 1
+          : 0;
       });
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;
