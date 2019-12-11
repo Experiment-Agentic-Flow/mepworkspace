@@ -125,6 +125,9 @@ describe('CostTypeTableComponent', () => {
       get updateError$() {
         return of([]);
       },
+      get createdId$() {
+        return of([]);
+      },
       loadAllCostTypes() { },
       clearDeletedCostType() { },
       clearRestoredCostType() { },

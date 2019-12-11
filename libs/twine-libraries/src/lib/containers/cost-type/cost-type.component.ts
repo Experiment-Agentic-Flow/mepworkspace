@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { CosttypesFacade} from '@hcworkspace/twine-persist';
+import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import 'rxjs/add/operator/map'
@@ -51,6 +51,12 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
       this.setUpCostTypes([...allCostTypes]);
       this.allCostTypes = [...this.allCostTypes];
+    });
+
+    this.costtypefacade.createdId$.subscribe(createdId => {
+      if (createdId) {
+        this.showSnackbar('CostTypeComponent_CostTypeAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+      }
     });
 
     this.costtypefacade.duplicatedCostTypeId$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
@@ -255,6 +261,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   get snackBarIsOpen(): boolean {
-    return this._snackbarService.entry != undefined;
+    return this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo;
   }
 }

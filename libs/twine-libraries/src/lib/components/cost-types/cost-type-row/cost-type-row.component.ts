@@ -131,7 +131,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
             CostTypeTemplates.copyTemplate(costTypeDto, this.costType.costTypeTemplate);
 
             this.costTypesFacade.createCostType(costTypeDto);
-            this.showSnackbar('CostTypeComponent_CostTypeAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
           }
         });
       }
@@ -268,12 +267,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
   }
   
-  // Snackbar stuff
-  showSnackbar(message: string, messageArgs: string[], messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data?: any, action?: any) {
-    let localizationMessage = LocalizationManager.getElementText(message, messageArgs);
-    this._snackbarService.show("cost-types", messageType, localizationMessage, actionType);
-  }
-
   // @HostListener('document:keyup', ['$event.key'])
   // onTabEsc(key: string) {
   //   switch (key) {
@@ -363,7 +356,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   }
 
   get isDisabled(): boolean {
-    if (this.costType.pendingDelete || this._snackbarService.entry != undefined) {
+    if (this.costType.pendingDelete || (this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo)) {
       return true;
     }
 
