@@ -25,8 +25,8 @@ export const costLibrariesFacadeStub = <any>{
 };
 
 export const systemWbsesFacadeStub = <any>{
-  get allSystemWbses$() {
-    return of([]);
+  get isSystemWbsesLoaded$() {
+    return of(true);
   }
 };
 
