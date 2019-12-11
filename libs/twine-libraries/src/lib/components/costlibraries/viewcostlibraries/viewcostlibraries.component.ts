@@ -26,6 +26,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   costLibraryCollection: CostLibraryDto[];
   public name: TextInputLogic;
   deleteCostLibraryDto: CostLibraryDto;
+  libraryName = "Sample Cost Library";
 
   constructor(private costLibraryFacade: CostLibrariesFacade,
     private readonly _snackbarService: SnackbarService,
@@ -124,16 +125,10 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       this.costLibraryNavigation(costLibrary);
     }
   }
-
-  sampleCostLibraryNavigation() {
-    this.router.navigate([`/libraries/costs/12345`]);
-  }
-
-  onTabSampleCostLibraryNavigation(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.sampleCostLibraryNavigation();
-    }
-  }
+  //Uncomment when real sample CL required
+  // sampleCostLibraryNavigation() {
+  //   this.router.navigate([`/libraries/costs/12345`]);
+  // }
 
   confirmOk() {
     if (this.deleteCostLibraryDto) {
