@@ -72,10 +72,10 @@ export class SidePanelComponent {
     }
   }
 
-  @HostListener('document:keyup', ['$event.key'])
-  onTabEsc(key: string) {
-    switch (key) {
-      case 'Escape':
+  @HostListener('document:keyup', ['$event.keyCode'])
+  onTabEsc(keyCode: number) {
+    switch (keyCode) {
+      case Key.Escape:
         this.hide();
     }
   }
