@@ -51,7 +51,7 @@ export class FiltersService {
   ) {
     diameters.forEach(diameter => {
       switch (true) {
-        case !selectedCategory && !!selectedManufacturers: {
+        case !selectedCategory && !selectedManufacturers: {
           diameter.disabled = false;
           break;
         }
