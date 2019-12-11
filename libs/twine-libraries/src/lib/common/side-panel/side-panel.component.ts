@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 
 export const sidePanelConsts = {
@@ -66,9 +66,17 @@ export class SidePanelComponent {
     }
   }
 
-  onFocusOut(event: FocusEvent){
-    if (event.relatedTarget == null || !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement)){
+  onFocusOut(event: FocusEvent) {
+    if (event.relatedTarget == null || !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement)) {
       this.hide();
+    }
+  }
+
+  @HostListener('document:keyup', ['$event.key'])
+  onTabEsc(key: string) {
+    switch (key) {
+      case 'Escape':
+        this.hide();
     }
   }
 }
