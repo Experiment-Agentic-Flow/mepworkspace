@@ -6,12 +6,13 @@ import { HttpClientModule } from '@angular/common/http';
 import { Store, StoreModule } from '@ngrx/store';
 
 import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
-import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { TestHelper } from '../../../../test/TestHelper';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { Router } from '@angular/router';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
@@ -23,6 +24,16 @@ export const costLibrariesFacadeStub = <any>{
   loadAll() { }
 };
 
+export const systemWbsesFacadeStub = <any>{
+  get allSystemWbses$() {
+    return of([]);
+  }
+};
+
+const routerMock = {
+  navigate: () => { }
+}
+
 describe(ViewCostLibrariesComponent.name, () => {
   let component: ViewCostLibrariesComponent;
   let fixture: ComponentFixture<ViewCostLibrariesComponent>;
@@ -32,7 +43,8 @@ describe(ViewCostLibrariesComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [ViewCostLibrariesComponent],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({}), TwineCommonModule],
-      providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
+      providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }, { provide: Router, useFactory: () => routerMock },
+      { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
     }).compileComponents();
   }));
 
