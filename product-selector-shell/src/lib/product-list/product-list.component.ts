@@ -32,7 +32,8 @@ export class ProductListComponent implements OnInit {
   ) {}
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid: DxDataGridComponent;
-
+  readonly valveLoadingElementNumber = 7;
+  readonly pumpLoadingElementNumber = 8;
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
 
