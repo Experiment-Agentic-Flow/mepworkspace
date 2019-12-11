@@ -65,7 +65,7 @@
       </div>
       <!-- For TypeScript strings -->
     </div>
-    <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" (close)="onCloseSettings()">
+    <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" (close)="onCloseSettings()" [focusOutHide]="true">
       <hcworkspace-wbssettings *ngIf="showSettings" [wbsSettingsData]="wbsSettings"></hcworkspace-wbssettings>
     </side-panel>
   </div>
