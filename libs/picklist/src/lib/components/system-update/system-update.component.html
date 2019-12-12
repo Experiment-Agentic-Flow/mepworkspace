@@ -26,7 +26,7 @@
     </div>
 
     <div class="edit-body">
-      <div *ngIf="materialsCount() > 0" class="materials-edit">{{ t('systems.materials') }}:</div>
+      <div *ngIf="materialsCount() > 0" class="materials-edit">{{ t('systems.itemLists') }}:</div>
 
       <div *ngIf="systemForEstimate.jobItem===false">
         <div style="padding-left: 20px">
@@ -41,7 +41,7 @@
           </div>
         </div>
         <button id="btnAddMaterialNew" (click)="addMaterial($event)">
-          + {{systemForEstimate.jobItem===true ? t('systems.addCategory') : t('systems.addMaterial') }}
+          + {{systemForEstimate.jobItem===true ? t('systems.addCategory') : t('systems.addItemList') }}
         </button>
       </div>
 
@@ -87,7 +87,7 @@
       <div class="read-only-view" *ngIf="materialsCount() > 0">
         <div class="vi-divider"></div>
 
-        <div class="materials-disp">{{ t('systems.materials') }}:</div>
+        <div class="materials-disp">{{ t('systems.itemLists') }}:</div>
 
         <div style="padding: 0 0 8px 8px">
           <div class="multi-col-container">

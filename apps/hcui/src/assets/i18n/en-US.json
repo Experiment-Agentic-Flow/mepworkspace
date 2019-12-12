@@ -148,6 +148,7 @@
     "saveSystem": "Save System",
     "addMaterial": "Add material",
     "addPicklist": "+ Add item list",
+    "addItemList": "Add item list",
     "addCategory": "+ Add category",
     "picklist": "Item list",
     "category": "Category",
@@ -159,7 +160,7 @@
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
-    "materials": "Materials"
+    "itemLists": "Item Lists"
   },
   "closeout": {
     "totalHours": "Total Hours",
