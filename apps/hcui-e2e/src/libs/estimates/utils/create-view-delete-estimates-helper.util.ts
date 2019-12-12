@@ -20,7 +20,6 @@ export async function clickCreateEstimateOrCreateFirstEstimateButton() {
 
 export async function createNewEstimates(estimateNames: string[], laborUnit: EstimateLaborUnits, measurmentUnit: MeasurementUnits) {
     for (let i = 0; i < estimateNames.length; i++) {
-        await navigateToEstimatesPage();
         await createNewEstimate(estimateNames[i], laborUnit, measurmentUnit);
     }
 }
@@ -45,8 +44,6 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
     if (laborUnit !== EstimateLaborUnits.NoLaborUnitRequired) {
         await createEstimatePage.selectLaborUnit(laborUnit)
     }
-
-    await browser.sleep(1500);
 
     if (measurmentUnit !== MeasurementUnits.NoMeasurementUnitRequired) {
         await createEstimatePage.selectMeasurementUnit(measurmentUnit);
