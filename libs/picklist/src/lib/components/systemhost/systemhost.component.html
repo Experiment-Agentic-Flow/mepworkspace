@@ -46,7 +46,7 @@
                         </div>
                         <div class="system-select-holder">
                             <dx-text-box [(value)]="systemSetupViewModel.name" [width]="288" id="txtSystemName">
-                                <dx-validator>
+                                <dx-validator [validationGroup]="systemNameValidationGroup">
                                     <dxi-validation-rule type="required" message="System is required">
                                     </dxi-validation-rule>
                                     <dxi-validation-rule type="custom"
@@ -92,9 +92,9 @@
                              {{ t('cancel') }}
                         </button>
 
-                        <button class="btn btn-primary --small" itemtype="default" id="btnSaveSystem" (click)="onSaveSystem(e)">
+                        <dx-button class="btn btn-primary --small" itemtype="default" id="btnSaveSystem" (onClick)="onSaveSystem($event)" [validationGroup]="validationGroupName">
                             {{ t('systems.addThisSystem') }}
-                        </button>
+                        </dx-button>
                     </div>
                 </div>
 

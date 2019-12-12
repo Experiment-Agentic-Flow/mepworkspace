@@ -4,6 +4,7 @@ import { confirm, custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslocoService } from '@ngneat/transloco';
+import Validator from "devextreme/ui/validator";
 
 @Component({
   selector: 'mep-systemhost',
@@ -20,7 +21,7 @@ export class SystemhostComponent implements OnInit {
   @Output() deleteNewSystemForEstimate: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   systemSetupViewModel: SystemSetupViewModel;
   translationSystems: { removeSystemTitle: any; removeSystemQuestion: any; };
-  
+  systemNameTextBox;
   saved = false;
   systemSelected = false;
   trackPicklistSelects: PickListSetupViewModel[];
@@ -155,18 +156,24 @@ export class SystemhostComponent implements OnInit {
 
 
   onSaveSystem(e) {
-    if (this.systemSetupViewModel.jobItem) {
-      this.systemSetupViewModel.pickLists.forEach(x =>
-        x.jobItem = true
-      );
-    }
+    const systemNameValidator = e.validationGroup.validate(); 
 
-    if (!this.systemSetupViewModel.jobItem) {
-      this.systemSetupViewModel.pickLists = this.trackPicklistSelects;
-    }
+    if (systemNameValidator.isValid){
+   
 
-    this.saveSystem.emit(this.systemSetupViewModel);
-    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+      if (this.systemSetupViewModel.jobItem) {
+        this.systemSetupViewModel.pickLists.forEach(x =>
+          x.jobItem = true
+        );
+      }
+
+      if (!this.systemSetupViewModel.jobItem) {
+        this.systemSetupViewModel.pickLists = this.trackPicklistSelects;
+      }
+
+      this.saveSystem.emit(this.systemSetupViewModel);
+      this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+    }
   }
 
   isValidPicklist = (picklistId: string) => {

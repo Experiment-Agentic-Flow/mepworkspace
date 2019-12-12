@@ -26,7 +26,6 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
     this.isHovering = false;
-    this.onFormSubmit = this.onFormSubmit.bind(this);
   }
 
   ngOnInit() {
@@ -67,21 +66,27 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     this.trackPicklistSelects.splice(index, 1);
   }
 
-  onFormSubmit(e) {
-    this.scrolledCancelBtn = false;
+  onSaveSystem(e) {
+    const systemNameValidator = e.validationGroup.validate();
 
-    if (this.systemForEstimate.jobItem) {
-      this.systemForEstimate.pickLists.forEach(x =>
-        x.jobItem = true
-      );
+    if (systemNameValidator.isValid) {
+
+
+      this.scrolledCancelBtn = false;
+
+      if (this.systemForEstimate.jobItem) {
+        this.systemForEstimate.pickLists.forEach(x =>
+          x.jobItem = true
+        );
+      }
+
+      if (!this.systemForEstimate.jobItem) {
+        this.systemForEstimate.pickLists = this.trackPicklistSelects;
+      }
+
+      this.saveChanges.emit(this.systemForEstimate);
+      this.trackPicklistSelects = new Array<PickListSetupViewModel>();
     }
-
-    if (!this.systemForEstimate.jobItem) {
-      this.systemForEstimate.pickLists = this.trackPicklistSelects;
-    }
-
-    this.saveChanges.emit(this.systemForEstimate);
-    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
   }
 
   onCancel(e) {
