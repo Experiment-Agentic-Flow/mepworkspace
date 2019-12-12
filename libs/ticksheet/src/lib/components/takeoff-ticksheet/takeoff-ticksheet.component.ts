@@ -1005,13 +1005,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   itemSearchEnterClick() {
     if (document.getElementsByClassName('ng-option-marked').length == 0) {
-      document.getElementById('createNewItemDiv').click();
+     let createItemDiv = document.getElementById('createNewItemDiv');
+     if(createItemDiv){
+       createItemDiv.click();
+     }
     }
   }
 
   sizeSearchEnterClick() {
     if (document.getElementsByClassName('ng-option-marked').length == 0) {
-      document.getElementById('createNewSizeDiv').click();
+     let newSizeDiv = document.getElementById('createNewSizeDiv');
+     if(newSizeDiv){
+       newSizeDiv.click();
+     }
     }
   }
 
