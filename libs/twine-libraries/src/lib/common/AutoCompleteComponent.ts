@@ -178,11 +178,15 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         } else if (event.keyCode !== Key.Tab && event.keyCode !== Key.Down && event.keyCode !== Key.Up) {
             // Ignore Tab since it can be fired from previous element!
             // Get and show suggestions if any
-            const ret = this.searchProvider.suggest(this.textInput.value, this.id);
-            if (ret > 0) {
-                this.gotSuggestions();
+            if (this.textInput.hasValue) {
+                const ret = this.searchProvider.suggest(this.textInput.value, this.id);
+                if (ret > 0) {
+                    this.gotSuggestions();
+                } else {
+                    this.textInput.errorCode = "FieldDataError_NoMatchesFound"
+                }
             } else {
-                this.textInput.errorCode = "FieldDataError_NoMatchesFound"
+                this.textInput.errorCode = "";
             }
         }
     }
