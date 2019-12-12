@@ -99,7 +99,6 @@ describe('Grid Data Source Service', () => {
       subject.addRow({ id: '1', description: null, quantity: 0 });
 
       // Assert
-      // TODO: Check id as well or leave to consumer??
       expect(subject.dataGrid.dataSource[0]).toEqual(jasmine.objectContaining(
         {
           id: '1', description: null, quantity: 0
@@ -192,7 +191,7 @@ describe('Grid Data Source Service', () => {
       expect((<any[]>subject.dataGrid.dataSource).length).toBe(1);
     });
 
-    it('should add the new row with the first cell focused and in edit mode', async () => {
+    it('should put the new row into edit mode when adding for the first time', async () => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       const dataGrid = <any>{
@@ -221,6 +220,82 @@ describe('Grid Data Source Service', () => {
       expect(dataGrid.instance.getCellElement).toHaveBeenCalledWith(0, 0);
       expect(dataGrid.instance.focus).toHaveBeenCalledWith({ mockElement: true });
       expect(dataGrid.instance.editCell).toHaveBeenCalledWith(0, 0);
+    });
+
+    // When we add a new row we bypass validation, this test is to make sure we do still validate the new row after the inital insertion.
+    it('should put the new row BACK into edit mode if it has been edited but it is not valid so that the grid validation will be displayed', async () => {
+      // Arrange
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      const dataGrid = <any>{
+        dataSource: undefined,
+        instance: {
+          getCellElement: jasmine.createSpy('getCellElement').and.returnValue({ mockElement: true }),
+          focus: jasmine.createSpy('focus'),
+          editCell: jasmine.createSpy('editCell'),
+          onCellPrepared: null,
+          on: (name: string, event) => {
+            // Events should be hooked up.
+            if(name === 'editorPreparing') dataGrid.instance.onEditorPreparing = event;
+            if(name === 'rowValidating') dataGrid.instance.onRowValidating = event;
+            if(name === 'cellPrepared') dataGrid.instance.onCellPrepared = event;
+          },
+          addRow: () => { },
+          addColumn: () => { },
+          columnOption: () => ({ validationRules: [] })
+        }
+      }
+      subject.initialise(dataGrid);
+      subject.setDataSource([]);
+
+      // Act
+
+      // Add the row
+      subject.addRow({ id: '1', description: null });
+
+      // Simulate putting added row into edit mode for first time
+      dataGrid.instance.onCellPrepared({ rowIndex: 0, columnIndex: 0, data: { inserted: true } }) 
+      const editArgs = { parentType: "dataRow", row: { data: { inserted: true} }, editorOptions: { onFocusOut: null } };
+      dataGrid.instance.onEditorPreparing(editArgs);
+      editArgs.editorOptions.onFocusOut({});
+
+      // Fail validation
+      dataGrid.instance.onRowValidating({key: { inserted: true}, brokenRules: [{ columnIndex: 0}], isValid: false});
+
+      // Assert
+      expect(dataGrid.instance.getCellElement).toHaveBeenCalledWith(0, 0);
+      expect(dataGrid.instance.focus).toHaveBeenCalledWith({ mockElement: true });
+      expect(dataGrid.instance.editCell).toHaveBeenCalledWith(0, 0);
+    });
+
+    it('should NOT put the row into edit mode if it is currently editing', async () => {
+      // Arrange
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      const dataGrid = <any>{
+        dataSource: undefined,
+        instance: {
+          getCellElement: jasmine.createSpy('getCellElement').and.returnValue({ mockElement: true }),
+          focus: jasmine.createSpy('focus'),
+          editCell: jasmine.createSpy('editCell'),
+          onCellPrepared: null,
+          on: (name: string, event) => {
+            if (name === 'cellPrepared') dataGrid.instance.onCellPrepared = event; // Event should be hooked up.
+          },
+          addRow: () => { },
+          addColumn: () => { },
+          columnOption: () => ({ validationRules: [] })
+        }
+      }
+      subject.initialise(dataGrid);
+      subject.setDataSource([]);
+
+      // Act
+      subject.addRow({ id: '1', description: undefined });
+      dataGrid.instance.onCellPrepared({ isEditing: true, rowIndex: 0, columnIndex: 0, data: { inserted: true } })
+
+      // Assert
+      expect(dataGrid.instance.getCellElement).not.toHaveBeenCalled();
+      expect(dataGrid.instance.focus).not.toHaveBeenCalled();
+      expect(dataGrid.instance.editCell).not.toHaveBeenCalled();
     });
 
   });
@@ -464,7 +539,18 @@ describe('Grid Data Source Service', () => {
   });
 
   describe('Deleting', ()=> {
-    it('should remove the existing row from the grid and emit the deleted item', () => {
+    it('should ignore request to remove a row that does not exist and report that the delete was not successfull', ()=> {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
+      subject.setDataSource([]);
+
+      // Act
+      const success = subject.deleteRow('X');
+
+      expect(success).toBeFalsy();
+    });
+
+    it('should remove the existing row from the grid for a valid id, emit the deleted item and report the delete was successfull', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
       subject.setDataSource([
@@ -473,9 +559,10 @@ describe('Grid Data Source Service', () => {
       ]);
 
       // Act
-      subject.deleteRow('2');
+      const success = subject.deleteRow('2');
 
       // Assert
+      expect(success).toBeTruthy();
       expect((<any[]>subject.dataGrid.dataSource).length).toBe(1);
       expect((<any[]>subject.dataGrid.dataSource[0].id)).toEqual('1');
 
@@ -492,9 +579,10 @@ describe('Grid Data Source Service', () => {
 
       // Act
       subject.addRow({ id: '1', description: null});
-      subject.deleteRow('1');
+      const success = subject.deleteRow('1');
       
       // Assert
+      expect(success).toBeTruthy();
       expect((<any[]>subject.dataGrid.dataSource).length).toBe(0);
 
       const emits = [];
@@ -525,7 +613,7 @@ describe('Grid Data Source Service', () => {
   });
 
   describe('Hot Updates', ()=> {
-    it('should apply the update to the local item so that the latest changes are reflected', ()=> {
+    it('should apply the update to the local item so that the latest changes are reflected and report the update was successfull', ()=> {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
       subject.setDataSource([
@@ -535,13 +623,30 @@ describe('Grid Data Source Service', () => {
       const serverItem = { id: '2', description: 'item b', price: 10, quantity: 1, total: 10 };
 
       // Act
-      subject.applyHotUpdate('2', (currentItem) => {
+      const success = subject.applyHotUpdate('2', (currentItem) => {
         currentItem.total = serverItem.total;
         return currentItem;
       });
 
       // Assert
+      expect(success).toBeTruthy();
       expect(subject.dataGrid.dataSource[1].total).toEqual(10);
+    });
+
+    it('should not apply any updates if the item for the specified id does not exist and report the update was not succesfull', ()=> {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
+      subject.setDataSource([
+        { id: '1', description: 'item a', price: 5, quantity: 1, total: 0 }
+      ]);
+
+      const updateSpy = jasmine.createSpy();
+      // Act
+      const success = subject.applyHotUpdate('X', updateSpy);
+
+      // Assert
+      expect(success).toBeFalsy();
+      expect(updateSpy).not.toHaveBeenCalled();
     });
   });
 });

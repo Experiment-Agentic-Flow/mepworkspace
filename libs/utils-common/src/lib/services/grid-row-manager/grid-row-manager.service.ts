@@ -62,6 +62,9 @@ export class GridRowManagerService<T extends { id: string}>  {
     });
   }
 
+  /**
+   * Configures the grid instance so that new rows can be added at the configured position
+   * */
   initialise(dataGrid: DxDataGridComponent) {
     if(!dataGrid || !dataGrid.instance) {
       throw('Grid instance not defined. Check grid has been initalised'); 
@@ -103,6 +106,11 @@ export class GridRowManagerService<T extends { id: string}>  {
     //this.dataGrid.loadPanel.enabled = false;
   }
 
+  /**
+   * Sets the datasource of the grid.
+   * 
+   * Specified items will be cloned.
+   * */
   setDataSource(data: T[]) {
     
     if(!this.dataGrid || !this.dataGrid.instance) throw('Not initialised, unable to set datasource');
@@ -111,32 +119,50 @@ export class GridRowManagerService<T extends { id: string}>  {
     this.dataGrid.dataSource = this.items;
   }
 
+  /**
+   * Calls the specified update function passing the item that matches the id.
+   * 
+   * If the item is not found the update function will not be called.
+   * */
   applyHotUpdate(id: string, update: (item: T) => T) {
     const localItem = this.items.find(x => x.id === id);
-    const hotUpdatedItem = update(_.cloneDeep(localItem));
-    
-    if(!hotUpdatedItem) return;
-    for (const property in hotUpdatedItem) {
-      if(localItem[property] !== hotUpdatedItem[property]){
-        localItem[property] = hotUpdatedItem[property]
+    if(!localItem) return false;
+
+    const updatedItem = update(_.cloneDeep(localItem));
+
+    for (const property in updatedItem) {
+      if(localItem[property] !== updatedItem[property]){
+        localItem[property] = updatedItem[property]
       }
     }
+
+    return true;
   }
 
+  /**
+   * Adds a new row to the grid.
+   * 
+   * The position of new row depends on what has been configured.
+   * */
   addRow(item: any) {
-    if(this.newRowModel.key && !this.newRowModel.isValid) { return };
+    if(this.newRowModel.key && !this.newRowModel.isValid) { return false};
 
     this.items.forEach(i => { delete i['inserted']});
-    // should own setting of id???
+    // should own setting of id??? or check it has been set?
     item.inserted = true;
     this.newRowModel.update(item.id);
     this.items.push(<any>item);
+
+    return true;
   }
 
+  /**
+   * Removes the item matching the specified id from the grid.
+   * */
   deleteRow(id: string) {
     const itemForDeletion = this.items.find(item => item.id === id);
 
-    if(!itemForDeletion) return;
+    if(!itemForDeletion) return false;
 
     if(itemForDeletion['inserted']) {
       this.removeNewRow();
@@ -147,6 +173,8 @@ export class GridRowManagerService<T extends { id: string}>  {
       
       this.deleteSubject.next(deletedItem);
     }
+
+    return true;
   }
 
   private onOptionChanged = (e) => {
