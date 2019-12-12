@@ -118,6 +118,7 @@
 
 #btnSaveSystem{
     width: 128px;
+    padding: 0px
 }
 
 #btnAddMaterial {
@@ -216,7 +217,6 @@ button:disabled{
 }
 
 .system-buttons {
-  padding-right: 14px;
   width: 100%;
   display: flex;
   justify-content: flex-end;

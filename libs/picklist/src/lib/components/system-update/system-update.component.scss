@@ -45,6 +45,10 @@
   
 }
 
+#btnSaveSystem{
+  width: 128px;
+}
+
 .background-view{
   background: #F5F5F5 !important;
 }
@@ -111,7 +115,6 @@
 }
 
 .system-buttons {
-  padding-right: 14px;
   width: 100%;
   display: flex;
   justify-content: flex-end;
