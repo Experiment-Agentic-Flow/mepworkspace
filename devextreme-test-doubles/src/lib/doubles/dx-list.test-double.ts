@@ -24,4 +24,6 @@ export class DxListTestDoubleComponent {
   @Input() searchEnabled: boolean;
   @Input() searchExpr: string;
   @Input() hoverStateEnabled: boolean;
+  @Input() searchMode;
+  @Input() searchValue;
 }

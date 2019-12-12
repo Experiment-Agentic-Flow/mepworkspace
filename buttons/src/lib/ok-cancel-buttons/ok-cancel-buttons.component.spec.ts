@@ -4,7 +4,7 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons.component';
-import { DxButtonModule } from 'devextreme-angular/ui/button';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { TranslateModule } from '@ngx-translate/core';
 
 describe('OkCancelButtonsComponent', () => {
@@ -14,7 +14,11 @@ describe('OkCancelButtonsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [OkCancelButtonsComponent],
-      imports: [DxButtonModule, HttpClientModule, TranslateModule.forRoot()]
+      imports: [
+        SharedDevextremeTestDoublesModule,
+        HttpClientModule,
+        TranslateModule.forRoot()
+      ]
     }).compileComponents();
   });
 
