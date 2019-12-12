@@ -20,6 +20,9 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
+import { LocalizationManager } from "../../../common/localization/LocalizationManager";
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
+import { SnackbarService } from "../../../common/snackbar/SnackbarService";
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
@@ -71,7 +74,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     }
     */
 
-    constructor(public itemService: CostLibraryItemService) {//, private readonly itemRowService: ItemRowService) {
+    constructor(public itemService: CostLibraryItemService, private readonly _snackbarService: SnackbarService) {//, private readonly itemRowService: ItemRowService) {
         this.label = "";
         this.iconName = "";
         this.itemKeyFieldName = nameof<Item>("code") as string;
@@ -294,6 +297,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         }
     };
 
+    
     // 
     private addItem(itemKeyFieldName: string, itemKeyValue: string) {
         const values = {};
@@ -363,6 +367,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     }
                 }, 250);
                 */
+
+               this.showSnackbar('ItemsContainerComponent_ItemAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+
               },
             error => {
                 // TODO: show error state
@@ -451,6 +458,12 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
         return columnInfosSubSet;
         */
+    }
+
+    // Snackbar stuff
+    showSnackbar(message: string, messageArgs: string[], messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data?: any, action?: any) {
+        let localizationMessage = LocalizationManager.getElementText(message, messageArgs);
+        this._snackbarService.show("cl-items", messageType, localizationMessage, actionType);
     }
 
     onFocus() {

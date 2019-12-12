@@ -25,8 +25,8 @@ export const costLibrariesFacadeStub = <any>{
 };
 
 export const systemWbsesFacadeStub = <any>{
-  get allSystemWbses$() {
-    return of([]);
+  get isSystemWbsesLoaded$() {
+    return of(true);
   }
 };
 
@@ -65,15 +65,6 @@ describe(ViewCostLibrariesComponent.name, () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should display UI elements', () => {
-    const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([
-      'default-cost-library-container-info',
-      'default-cost-library-card-name',
-      'cost-libraries-card-date-info'
-    ]);
   });
 
   describe('onInit', () => {
@@ -123,24 +114,16 @@ describe(ViewCostLibrariesComponent.name, () => {
     expect(library).toBeFalsy;
   });
 
-  it('on Tab by enter key should navigate to Cost Library page', () => {
-    component.onTabSampleCostLibraryNavigation({ keyCode: 13 } as KeyboardEvent);
-    fixture.detectChanges();
-  });
-
-  it('on Tab by space key should navigate to Cost Library page', () => {
-    component.onTabSampleCostLibraryNavigation({ keyCode: 32 } as KeyboardEvent);
-    fixture.detectChanges();
-  });
-
-  it('on Tab by enter key should navigate to respective Cost Library page', () => {
-    component.onTabCostLibraryNavigation({ keyCode: 13 } as KeyboardEvent, library);
-    fixture.detectChanges();
-  });
-
   it('on Tab by space key should navigate to respective Cost Library page', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
     component.onTabCostLibraryNavigation({ keyCode: 32 } as KeyboardEvent, library);
     fixture.detectChanges();
+    expect(routerSpy).toHaveBeenCalled();
+
+    component.onTabCostLibraryNavigation({ keyCode: 13 } as KeyboardEvent, library);
+    fixture.detectChanges();
+    expect(routerSpy).toHaveBeenCalled();
   });
 
   it('should call deleteCostLibrary with the object in the facade that particular cost library should be deleted when clicking confirmOk()', () => {
