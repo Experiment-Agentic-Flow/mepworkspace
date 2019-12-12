@@ -1,29 +1,4 @@
 <div class="d-flex flex-row flex-wrap m-4 side-scrollbar">
-  <div id="default-cost-library-tile-view-card" class="cost-library-card mr-3">
-    <!-- Mock data when not using persist -->
-    <div id="default-cost-library-card-default-image" class="cost-library-card-image"
-      (click)="sampleCostLibraryNavigation()" (keyup)="onTabSampleCostLibraryNavigation($event)" tabindex="0">
-      <div id="toggleTile">
-        <div class="triangle-topright-green"> </div>
-        <i class="ticons ticons-check white-icon"></i>
-      </div>
-      <i class="ticons ticons-hard_hat"></i>
-    </div>
-    <div id="default-cost-library-container-info" class="cost-library-card-container">
-      <div id="default-cost-library-card-info" class="cost-library-info">
-        <div id="default-cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
-          <span>Sample Cost Library</span>
-        </div>
-        <div id="cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
-          <span>Owner: Trimble Inc</span>
-        </div>
-        <div id="cost-libraries-card-date-info" class="cost-library-date-info useEllipses">
-          <span>Last Modified: Jan 13 2019 11:23:00 AM</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <ng-container *ngIf="costLibraryCollection != null">
     <div *ngFor="let lib of costLibraryCollection" id="cost-library-tile-view-card" class="cost-library-card mr-3">
       <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="costLibraryNavigation(lib)"
@@ -49,7 +24,7 @@
           </div>
         </div>
       </div>
-      <div style="margin-left: 227px; margin-top: -28px;">
+      <div *ngIf="!lib.isdefault" style="margin-left: 227px; margin-top: -28px;">
         <more-menu id="cost-library-more-menu" [items]="getMoreItems(lib)" (onItem)="moreClicked($event, lib, deleteInput)">
         </more-menu>
       </div>

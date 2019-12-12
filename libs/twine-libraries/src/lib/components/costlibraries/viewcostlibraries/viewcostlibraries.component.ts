@@ -125,16 +125,6 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     }
   }
 
-  sampleCostLibraryNavigation() {
-    this.router.navigate([`/libraries/costs/12345`]);
-  }
-
-  onTabSampleCostLibraryNavigation(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.sampleCostLibraryNavigation();
-    }
-  }
-
   confirmOk() {
     if (this.deleteCostLibraryDto) {
       this.costLibraryFacade.deleteCostLibrary(this.deleteCostLibraryDto.id);
