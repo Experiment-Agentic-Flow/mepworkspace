@@ -17,7 +17,7 @@ import {
   valvesCategories
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { ArrayHelper } from '@contentselectorworkspacenew/shared/utils/helpers';
+import { findArrayInAnotherArray } from '@contentselectorworkspacenew/shared/utils/helpers';
 
 @Injectable({
   providedIn: 'root'
@@ -56,7 +56,7 @@ export class FiltersService {
           diameter.disabled = false;
           break;
         }
-        case selectedCategory && !selectedManufacturers: {
+        case selectedCategory && !!selectedManufacturers: {
           diameter.disabled =
             diameter.dictionary.filter(d => d.category === selectedCategory)
               .length === 0;
@@ -76,8 +76,7 @@ export class FiltersService {
           });
 
           diameter.disabled =
-            ArrayHelper.findArrayInAnotherArray(diameter.dictionary, ar)
-              .length === 0;
+            findArrayInAnotherArray(diameter.dictionary, ar).length === 0;
           break;
         }
         default:
