@@ -20,7 +20,7 @@ export class EditingCostTypeRow {
 
   get name(): string {
     if (this.nameLogic.hasValue) {
-      return this.nameLogic.value.trim();
+      return this.nameLogic.value.trim().replace(/ +/g, " ");
     }
     return '';
   }
