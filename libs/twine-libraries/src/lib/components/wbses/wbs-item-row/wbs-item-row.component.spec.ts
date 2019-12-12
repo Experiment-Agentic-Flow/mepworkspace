@@ -30,7 +30,9 @@ describe('WbsItemsRowComponent', () => {
       get getCreated$() {
         return of([]);
       },
-
+      get createdId$() {
+        return of([]);
+      },
       deleteWbsItem: () => {}
     };
 
