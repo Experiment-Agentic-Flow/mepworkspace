@@ -30,6 +30,8 @@ export const initialStateUnits: UnitsState = {
   list: [],
   loaded: false,
   error: undefined,
+  created: undefined,
+  createdId: undefined,
   deletedUnitId: undefined,
   restoredUnitId: undefined
 };
@@ -148,7 +150,8 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.ClearCreatedUnit: {
       state = {
         ...state,
-        created: null
+        created: null,
+        createdId: null
       };
       break;
     }
