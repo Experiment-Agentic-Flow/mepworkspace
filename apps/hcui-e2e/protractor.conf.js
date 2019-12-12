@@ -14,6 +14,7 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    //'./src/**/spec16-page-footer-tests.e2e-spec.ts'
     //'./src/**/authenticate/specs/**.e2e-spec.ts'
     // './src/**/spec06-labor-column-tests.e2e-spec.ts'
     // './src/**/drawings/specs/spec01*.e2e-spec.ts',

@@ -1,85 +1,36 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage } from "../../pages/priced-items.page";
-import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
-import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
-import { SeedDataUtils } from "../../utils/seed-data.util";
+import { EstimateLaborUnits, MeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
+import { DrawingsPage } from "../../../../../../../../apps/hcui-e2e/src/libs/drawings/pages/drawings.page";
+import { addSystems } from "../../../../../../../../apps/hcui-e2e/src/libs/systems/utils/add-system-helper.util";
+import { setDrawingScale } from "../../../../../../../../apps/hcui-e2e/src/libs/takeoff/utils/set-drawing-scale-helper.util";
+import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../../../../../apps/hcui-e2e/src/libs/common/utils/navigation-helper.util";
+import { addTakeoffItem } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/utils/upload-takeoff-item-helper.util";
+import { SystemsPage } from "../../../../../../../../apps/hcui-e2e/src/libs/systems/pages/systems.page";
 
 describe('Spec16 - Ungrouped Priced Items - Summary page footer Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
-    const takeoffPage = new TakeoffPage();
-    const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO';
+    const systemsPage = new SystemsPage();
+    const drawingsPage = new DrawingsPage();
+    const drawingName = 'E1.1 - Trimble WCO';
     const estimateName = generateUniqueName('PricedItemsPageFooterTests');
-    const dataArray = [
-        {
-            id: '0',
-            fittingEntryId: "1",
-            systemName: 'Chilled Water (Return)',
-            materialName: 'Carbon Steel',
-            manufacturerName: 'WeldBend',
-            itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
-            sizeId: '1',
-            quantity: 34.00,
-            unitPrice: 2999.99,
-            discountMultiplier: 1.000,
-            unitLabor: 1.027,
-            netPrice: 2999.99
-        },
-        {
-            id: '1',
-            fittingEntryId: "1",
-            systemName: 'Heating Hot Water (Return)',
-            materialName: 'Carbon Steel',
-            manufacturerName: 'WeldBend',
-            itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
-            sizeId: '1',
-            quantity: 129.00,
-            unitPrice: 2999.99,
-            unitLabor: 1.027,
-            discountMultiplier: 1.000,
-            netPrice: 2999.99
-        },
-        {
-            id: '2',
-            fittingEntryId: "1",
-            systemName: 'Heating Hot Water (Return)',
-            materialName: 'Carbon Steel',
-            manufacturerName: 'WeldBend',
-            itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
-            sizeId: '4',
-            quantity: 129.00,
-            unitPrice: 4589.99,
-            unitLabor: 2.333,
-            discountMultiplier: 1.000,
-            netPrice: 4589.99
-        },
-        {
-            id: '3',
-            fittingEntryId: "3",
-            systemName: 'Chilled Water (Return)',
-            materialName: 'Ductile Iron',
-            manufacturerName: 'Victaulic',
-            itemType: 'Elbow',
-            itemName: 'VIC 10 90 Elbow',
-            sizeId: '2',
-            quantity: 2.00,
-            unitPrice: 49.99,
-            unitLabor: 0.250,
-            discountMultiplier: 1.000,
-            netPrice: 49.99
-        },
-    ]
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
-        await browser.refresh();
-        await takeoffPage.navigateToSummaryPage();
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.USCustomaryUnit);
+        await drawingsPage.uploadSingleFile(drawingName);
+        await drawingsPage.clickSelectSystemButton();
+        await addSystems(['Chilled Water (Return)', 'Heating Hot Water (Return)']);
+        await systemsPage.clickBeginTakeoffButton();
+        await setDrawingScale([drawingName]);
+        await navigateToTicksheetPage();
+        await addTakeoffItem('Carbon Steel, Std Wt, Butt Weld-Chilled Water (Return)', ' CS 90 LR Elbow STD', '1', 17.00);
+        await addTakeoffItem('Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)', ' CS 90 LR Elbow STD', '1', 17.00);
+        await addTakeoffItem('Carbon Steel, Std Wt, Groove-Heating Hot Water (Return)','VIC 10 90 Elbow','2',2.00);
+        await navigateToSummaryPage();
         done();
     })
 
@@ -95,10 +46,10 @@ describe('Spec16 - Ungrouped Priced Items - Summary page footer Tests', () => {
 
     it('Test02 ensure that "deselect all" deselcts all selected rows', async () => {
         await pricedItemsPage.clickDeselectAll();
-        expect(await pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([false, false, false]);
+        expect(await pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([false, false]);
     });
 
-    it('FAILING!!! - Test03 ensure that next link on priced items page takes to closeout page', async () => {
+    it('Test03 ensure that next link on priced items page takes to closeout page', async () => {
         await pricedItemsPage.navigateToCloseout();
         expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/closeout');
     });
