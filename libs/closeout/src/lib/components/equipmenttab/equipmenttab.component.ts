@@ -69,7 +69,6 @@ export class EquipmenttabComponent {
   ngOnChanges(changes: SimpleChanges) {
 
     if (!changes.payloadModel || changes.payloadModel.firstChange) return;
-    [].forEach
     // We will end up with the inconsistent totals here if a second user is also making updates.
     changes.payloadModel.currentValue['equipmentList'].forEach(latest => {
       this.gridService.applyHotUpdate(latest.id, (current) => {
