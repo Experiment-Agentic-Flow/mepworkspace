@@ -260,11 +260,12 @@ describe('Grid Data Source Service', () => {
 
       // Fail validation
       dataGrid.instance.onRowValidating({key: { inserted: true}, brokenRules: [{ columnIndex: 0}], isValid: false});
+      dataGrid.instance.onCellPrepared({ rowIndex: 0, columnIndex: 0, data: { inserted: true } }) 
 
       // Assert
-      expect(dataGrid.instance.getCellElement).toHaveBeenCalledWith(0, 0);
-      expect(dataGrid.instance.focus).toHaveBeenCalledWith({ mockElement: true });
-      expect(dataGrid.instance.editCell).toHaveBeenCalledWith(0, 0);
+      expect(dataGrid.instance.getCellElement).toHaveBeenCalledTimes(2);
+      expect(dataGrid.instance.focus).toHaveBeenCalledTimes(2);
+      expect(dataGrid.instance.editCell).toHaveBeenCalledTimes(3); // extra time as after we force the edit of the cell the validation will also edit.
     });
 
     it('should NOT put the row into edit mode if it is currently editing', async () => {
