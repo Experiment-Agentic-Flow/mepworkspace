@@ -56,7 +56,9 @@ export class FiltersService {
           diameter.disabled = false;
           break;
         }
-        case selectedCategory && !!selectedManufacturers: {
+        case selectedCategory &&
+          selectedManufacturers &&
+          selectedManufacturers.length === 0: {
           diameter.disabled =
             diameter.dictionary.filter(d => d.category === selectedCategory)
               .length === 0;

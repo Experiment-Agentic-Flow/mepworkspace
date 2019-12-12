@@ -164,7 +164,7 @@ describe('FiltersService', () => {
       [
         FiltersComponentDataMocks.disabledDiameters,
         'VALVE',
-        null,
+        [],
         FiltersComponentDataMocks.activeDiameterWithValveCategory
       ],
 
