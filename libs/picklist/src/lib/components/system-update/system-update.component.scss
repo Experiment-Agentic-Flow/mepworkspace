@@ -1,5 +1,8 @@
 @import '../../../../../../apps/hcui/src/styles/colors';
 
+::ng-deep .system-select-holder input{
+  color: #363545;
+}
 .disp-block {
   background-color: #fcfcfd;
   margin: -16px;
@@ -21,15 +24,44 @@
 
 .materials-edit {
   color: gray;
-  font-size: smaller;
+  font-size: 10px;
   text-align: left;
-  margin-left: 24px;
+  padding-left: 40px;
+  padding-top:16px;
+}
+
+.background-edit{
+  background-color: #F3F3F7 !important;
+}
+
+.static-item{
+  padding:10px;
+}
+
+.background-view{
+  background: #F5F5F5 !important;
+}
+
+#btnAddMaterialNew{
+  background-color: inherit;
+  border: none;
+  color: #005F9E;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 15px 0 24px 44px;  
+  &:hover{
+      text-decoration: underline;
+  }
+  &:focus{
+      outline: none;
+  }
 }
 
 .multi-col-container {
   white-space: normal;
   display: flex;
   flex-wrap: wrap;
+  padding-left:20px;
 }
 
 .material-element {
@@ -48,52 +80,27 @@
   padding: 4px 0 4px 16px;
 }
 
-#btnRemoveSystemTop {
-  margin-top: -4px;
-  position: absolute;
-  right: 24px;
+#btnRemoveSystemTop { 
+ margin-left: 193px;
 }
 
-#btnAddMaterial {
-  background-color: inherit;
-  border: none;
-  color: $col_blue;
-  font-size: 12px;
-  cursor: pointer;
-  margin-top: 16px;
-  margin-bottom: 8px;
-  padding-left: 24px;
-  &:hover {
-    text-decoration: underline;
-  }
-  &:focus {
-    outline: none;
-  }
-}
+
 
 .system-color-type {
-  display: flex;
-  background-color: #f9f9fb;
-  margin: -16px;
-  padding: 24px 16px 32px 24px;
+  display: flex;   
 }
 
-.system-color-holder {
+.system-color-holder{
   padding-right: 4px;
-  background-color: #f9f9fb;
 }
 
 .edit-body {
-  border-top: 1px solid #e2e2e7;
   background-color: #f3f3f7;
-  margin: -16px;
-  padding: 16px;
+  
 }
 
 .system-controls {
   border-top: 1px solid #e2e2e7;
-  background-color: #f9f9fb;
-  margin: -16px;
   padding: 16px;
 }
 
@@ -135,4 +142,12 @@
   margin-left: auto;
   justify-self: flex-end;
   padding-right: 20px;
+}
+
+.add-system-div{
+  height:66px;
+  padding: 16px 24px;
+  display: flex;   
+  
+  
 }
