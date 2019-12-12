@@ -391,19 +391,19 @@ class ItemFormCostRowColumns {
     // this is temp hack stuff
     static isLaborCostType(costType: CostType): boolean {
         //return costType.class == CostClass.Labor; 
-        return costType.code.indexOf("Labor") >= 0 ; 
+        return costType.iconName == CostType.iconNames.Labor; 
     }
 
     static isEquipmentCostType(costType: CostType): boolean {
-        return costType.code.indexOf("Equip") >= 0; 
+        return costType.iconName == CostType.iconNames.Equipment; 
     }
 
     static isMaterialCostType(costType: CostType): boolean {
-        return costType.code.indexOf("Material") >= 0; 
+        return costType.iconName == CostType.iconNames.Material; 
     }
 
     static isSubcontractorCostType(costType: CostType): boolean {
-        return costType.code.indexOf("Subcon") >= 0; 
+        return costType.iconName == CostType.iconNames.Subcontractor; 
     }
 
     static isOtherCostType(costType: CostType): boolean {
