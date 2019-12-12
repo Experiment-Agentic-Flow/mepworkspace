@@ -49,7 +49,11 @@
     </div>
 
     <div class="system-controls">
+       
       <div class="system-buttons">
+        <div class="validation-div">
+          <dx-validation-summary id="summary"></dx-validation-summary>
+        </div>
         <button class="btn btn-secondary --small" itemType="button" id="btnCancelSystem" (click)="onCancel($event)">
           {{ t('cancel') }}
         </button>
@@ -63,7 +67,7 @@
       </div>
     </div>
 
-    <dx-validation-summary id="summary"></dx-validation-summary>
+  
 
   </div>
 
