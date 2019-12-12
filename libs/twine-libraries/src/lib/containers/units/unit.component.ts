@@ -44,6 +44,16 @@ export class UnitComponent implements OnInit, OnDestroy {
       this.unitsLoading = false;
     });
 
+    this.unitsFacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe(createdId => {
+      if (createdId) {
+        let unit = this.allUnits.find(unit => unit.unit.id === createdId);
+        if (unit) {
+          this.showSnackbar('UnitsComponent_UnitsAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+        }
+      }
+      this.unitsFacade.clearCreatedUnit();
+    });
+
     this.setBreadcrumbs('UNITS TABLE');
 
     combineLatest([this.unitTypesFacade.allUnittypes$, this.unitSystemsFacade.allUnitsystems$])
@@ -102,7 +112,6 @@ export class UnitComponent implements OnInit, OnDestroy {
       if (error) {
         if (error.id && error.message) {
           let unit = this.allUnits.find(unit => unit.unit.id === error.id);
-
           if (unit) {
             let messages = error.message.split('-');
             if (messages && messages.length > 0 && messages[0] === '424') {
@@ -145,6 +154,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this._snackbarService.clearEntry();
     this.unitsFacade.clearUnits();
     this.unitTypesFacade.clearUnitTypes();
     this.unitSystemsFacade.clearUnitSystems();
@@ -344,6 +354,6 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   get snackBarIsOpen(): boolean {
-    return this._snackbarService.entry != undefined;
+    return this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo;
   }
 }

@@ -867,13 +867,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   itemSizeChanged(event, ekp, setValueMethod) {
     this.currentSizeOnEdit = ekp.value === null ? event.value : ekp.value;
     this.currentRowIndexOnEdit = ekp.row.rowIndex;
-    if (event.tag) {
+    if (event && event.tag) {
       this.customSizeItem = new CustomSizeViewModel();
       //this.customSizeItem.size = event.name;
       this.addCustomSizeVisible = true;
     } else {
       let value;
-      if (event.value) {
+      if (event && event.value) {
         value = event.value;
         ekp.data.isValid = true;
       }

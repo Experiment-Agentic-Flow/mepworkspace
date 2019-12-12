@@ -11,7 +11,7 @@
         <input [ngClass]="(isCssMedium)?'plus-minus-number-medium':'plus-minus-number'" [(ngModel)]="textInput.value"
             [id]="id" [maxlength]="maxLength" [disabled]="inputDisabled" [title]="title"
             class="flexColumnFill centerVertical" (keyup)="onKeyUp($event)" (focus)="onFocus()"
-            (focusout)="onFocusOut()" (keypress)="numericOnly($event)" style="margin-left: 56px;" />
+            (focusout)="onFocusOut()" (keypress)="numericOnlyKeyPress($event)" (paste)="numericOnlyPaste($event)" style="margin-left: 56px;" />
         <div *ngIf="unitTextForNumber" tabindex="0" id="{{id}}UnitText"
             [ngClass]="(isCssMedium)?'text-input-medium':'text-input'" (focus)="onFocus()" (focusout)="onFocusOut()"
             class="flexColumnFill centerVertical">{{'&nbsp;' + unitTextForNumber}}</div>

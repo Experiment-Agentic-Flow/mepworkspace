@@ -216,7 +216,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       return false;
     }
 
-    const value = this.name.value.trim();
+    let value = this.name.value.trim();
+    value = value.replace(/ +/g, " ");
     // Set it back
     this.name.value = value;
 
@@ -229,8 +230,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     let sampleCostLibraryString = "sample cost library"
 
     if (this.costLibrary && this.name.dirty) {
-      if (sampleCostLibraryString.trim().toLowerCase() === value.toLowerCase() || this.costLibrary.any(p => p.name.trim().toLowerCase() === value.toLowerCase())) {
-        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists';
+      if (sampleCostLibraryString.trim().toLowerCase() === value.toLowerCase().trim().replace(/[\s\t]+/g,' ') || this.costLibrary.any(p => p.name.trim().toLowerCase() === value.toLowerCase().trim().replace(/[\s\t]+/g,' '))) {
+        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists';      
         return false;
       }
     }

@@ -42,7 +42,12 @@ export interface WbsItemsPartialState {
 
 export const initialStateWbsItems: WbsItemsState = {
   wbsItemList: [],
-  loaded: false
+  loaded: false,
+  selectedId: undefined,
+  error: null,
+  createdId: undefined,
+  created: undefined,
+  updated: undefined
 };
 
 export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, action: WbsItemsAction): WbsItemsState {
@@ -113,7 +118,8 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
     case WbsItemsActionTypes.ClearCreatedWbsItem: {
       state = {
         ...state,
-        created: null
+        created: null,
+        createdId: null
       };
       break;
     }

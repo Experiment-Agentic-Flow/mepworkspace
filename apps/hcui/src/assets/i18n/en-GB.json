@@ -131,7 +131,7 @@
     "continueWithoutDrawings": "Continue without drawings"
   },
   "settingsMenu": {
-    "picklistManagement": "Picklist Management",
+    "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out"
   },
@@ -147,9 +147,9 @@
     "createNewSystem": "Create new system",
     "saveSystem": "Save System",
     "addMaterial": "Add material",
-    "addPicklist": "+ Add picklist",
+    "addPicklist": "+ Add item list",
     "addCategory": "+ Add category",
-    "picklist": "Picklist",
+    "picklist": "Item list",
     "category": "Category",
     "systemInUseValidation": "This System is in use. Select a unique System.",
     "picklistInUseValidation": "This Material is in use. Enter a unique Material.",
@@ -215,7 +215,7 @@
     "select": "Select...",
     "search": "Search",
     "grid": {
-      "picklist": "Picklist",
+      "picklist": "Takeoff List",
       "itemDescription": "Item Description",
       "size": "Size",
       "quantity": "Quantity",
@@ -271,7 +271,7 @@
       "drawScale": "Draw Scale",
       "dimension": "Dimension",
       "unitOfMeasurement": "Unit of Measurement",
-      "meters": "Meters",
+      "meters": "Metre",
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
