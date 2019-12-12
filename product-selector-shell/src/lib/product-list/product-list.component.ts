@@ -47,7 +47,7 @@ export class ProductListComponent implements OnInit {
   selectedDiameter: number;
   searchedWord: string;
 
-  showLoadingScreen: boolean;
+  showLoadingScreen = false;
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === pumpCategory;

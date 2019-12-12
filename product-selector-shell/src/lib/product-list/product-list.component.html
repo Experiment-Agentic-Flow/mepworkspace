@@ -3,12 +3,12 @@
     {{ (isPumpSelector ? 'availablePumps' : 'availableValves') | translate }}
   </div>
   <div class="loading-screen-container" *ngIf="showLoadingScreen">
-    <contentselectorworkspacenew-infinite-scroll-list-loading-screen
+    <contentselectorworkspacenew-data-grid-loading-screen
       [numberOfOccurences]="
         isPumpSelector ? pumpLoadingElementNumber : valveLoadingElementNumber
       "
     >
-    </contentselectorworkspacenew-infinite-scroll-list-loading-screen>
+    </contentselectorworkspacenew-data-grid-loading-screen>
   </div>
   <dx-data-grid
     [hidden]="showLoadingScreen"
@@ -29,6 +29,7 @@
       dataField="data.image"
       [allowFiltering]="false"
       [allowSorting]="false"
+      [width]="90"
       cellTemplate="cellTemplate"
     >
     </dxi-column>
