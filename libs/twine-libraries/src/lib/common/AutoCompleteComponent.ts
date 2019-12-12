@@ -178,8 +178,11 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         } else if (event.keyCode !== Key.Tab && event.keyCode !== Key.Down && event.keyCode !== Key.Up) {
             // Ignore Tab since it can be fired from previous element!
             // Get and show suggestions if any
-            if (this.searchProvider.suggest(this.textInput.value, this.id) > -1) {
+            const ret = this.searchProvider.suggest(this.textInput.value, this.id);
+            if (ret > 0) {
                 this.gotSuggestions();
+            } else {
+                this.textInput.errorCode = "FieldDataError_NoMatchesFound"
             }
         }
     }
@@ -198,8 +201,19 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private hideDropdown() {
-        // Can't open again once closed
-        // TODO: Fix it
+        // If inputs like yards find no results, then the dropdown won't open when clicking arrow or pressing down key 
+        // May show "No unit found"; may treat clicking arrow differently than clicking input where the former shows whole list
+        // but the latter shows matching ones
+        // If it can't open again once closed, try these
+        // import * as $ from 'jquery'
+        /*const id =`#${this.id}Button`;
+        const btn = $(id);
+        btn.attr('aria-expanded', 'false')
+        btn.dropdown('toggle');
+        btn.trigger('click.bs.dropdown');
+        e.stopPropagation();
+        e.preventDefault();*/
+
         let dropdownListElements = document.getElementsByClassName('dropdown-menu dropdown-list show');
         let dropdownElements = document.getElementsByClassName('dropdown show');
         if (dropdownListElements && dropdownListElements.length > 0) {

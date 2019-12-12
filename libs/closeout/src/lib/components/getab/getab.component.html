@@ -1,6 +1,6 @@
 <div class="genexpenses-content">
   <div>
-    <dx-button id="btnAddGeneralExpense" template="buttonTemplate" (onClick)="addNewRow()">
+    <dx-button id="btnAddGeneralExpense" template="buttonTemplate" (onClick)="addExepnse()">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
         <i class="ticons ticons-add_circle_outline"
           style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add General Expense
@@ -9,14 +9,9 @@
   </div>
 
   <div class="expenses-grid-holder">
-    <dx-data-grid id="gridGeneralExpense" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40" 
-      [dataSource]="localItems"
-      (onEditorPreparing)="onEditorPreparing($event)"
-      (onInitNewRow)="onInitNewRow($event)"
-      (onRowInserted)="onRowInserted($event)"
-      (onRowUpdating)="onRowUpdating($event)"
-      (onRowValidating)="onRowValidating($event)">
+    <dx-data-grid id="gridGeneralExpense" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
 
+      <dxo-load-panel [enabled]="false"></dxo-load-panel> 
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
       <dxo-scrolling mode="virtual"></dxo-scrolling>
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
@@ -24,7 +19,10 @@
       <!-- Column Definitions-->
       <dxi-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [editorOptions]="{ placeholder: 'Enter description' }" [cssClass]="'editable-cell'" width="150">
-        <dxi-validation-rule type="required" message="Description is a required value"></dxi-validation-rule>
+        <dxi-validation-rule 
+          type="custom"  
+          message="Description is a required value" [validationCallback]="validateDescription">
+        </dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
@@ -80,7 +78,7 @@
         editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'commandTemplate'">
           <span style="padding:0;color:#b2b2b7;cursor: pointer; vertical-align: middle;"
-            (click)="deleteRow(data)" title="Delete General Expense" class="btn">
+            (click)="deleteExpense(data)" title="Delete General Expense" class="btn">
             <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteGEImage">
           </span>
         </div>

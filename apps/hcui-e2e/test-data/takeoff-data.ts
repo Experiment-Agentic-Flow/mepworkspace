@@ -12,10 +12,7 @@ export const takeoffData: Takeoff[] = [
         manufacturerName: 'WeldBend',
         quantity: 34,
         unitPrice: 15,
-        unit: '',
         discountMultiplier: 1.000,
-        netPrice: 15.00,
-        unitLabor: 1.027,
         drawingName: 'E1.1 - Trimble WCO Page 1',
     },
     {
@@ -32,10 +29,7 @@ export const takeoffData: Takeoff[] = [
         unit: '',
         discountMultiplier: 1.000,
         netPrice: 233.33,
-        unitLabor: 0.333,       
-        priceTotal: 13066.48,
-        laborTotal: 18.648,
-
+        unitLabor: 0.333, 
         changedDiscountMultiplier: 9.000,        
         changedNetPrice: 5432.00,
         drawingName: 'E1.1 - Trimble WCO Page 1',
