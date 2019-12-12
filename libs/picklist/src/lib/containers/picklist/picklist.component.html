@@ -1,4 +1,4 @@
-<div class="systems-page flex-container">
+<div class="systems-page flex-container" [ngClass]="{'card card-large' : !router.url.includes('estimate-setup')}">
   <div class="card-outer-body">
     <div class="card-inner-body" [ngClass]="{'background-edit': newSystemAddVisible}">
       <div class="card-body-header">
@@ -26,6 +26,7 @@
       </div>
     </div>
   </div>
+
 </div>
 
 <div class="footer">
