@@ -65,7 +65,10 @@ export const initialCostTypeState: CosttypesState = {
   loaded: false,
   restoredCostTypeId: undefined,
   deletedCostTypeId: undefined,
-  duplicatedId: undefined
+  duplicatedId: undefined,
+  createdId: undefined,
+  created: undefined,
+  updatedError: undefined,
 };
 
 export function costtypesReducer(
@@ -207,7 +210,9 @@ export function costtypesReducer(
     case CosttypesActionTypes.ClearCreatedCostType: {
       state = {
         ...state,
-        created: null
+        created: null,
+        createdId: null
+
       };
       break;
     }

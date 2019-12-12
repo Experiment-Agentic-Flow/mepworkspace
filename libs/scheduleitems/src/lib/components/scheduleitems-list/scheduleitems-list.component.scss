@@ -20,11 +20,7 @@
   }
 }
 
-#btnAddItem:hover {
-  background-color: gainsboro;
-}
-
-::ng-deep #btnAddItem {
+#btnAddItem {
   border-radius: 8px;
   border: 1px dashed #d0d0d7;
   padding: 12px 0 24px 0;

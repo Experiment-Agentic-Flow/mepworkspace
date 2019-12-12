@@ -25,7 +25,11 @@ describe('WbsItemsContainerComponent', () => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
         return of([]);
-      }
+      },
+      get createdId$() {
+        return of([]);
+      },
+      clearCreatedWbsItem: () => {}
     };
     TestBed.configureTestingModule({
       imports: [
