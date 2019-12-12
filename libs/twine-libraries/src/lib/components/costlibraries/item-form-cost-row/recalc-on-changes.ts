@@ -83,7 +83,8 @@ export class RecalcOnChanges {
         return this.fixFractionalErrors(baseValue);
     }
 
-
+  
+  // NOTE: this does not actually change any fields - it returns a set of changes to apply
   static recalcCostItem(costItem: CostItem, fieldName: string, newValue: number): Object /*SimpleChanges*/ {
       let nameof = <T>(name: keyof T) => name;
       //let changes: SimpleChanges = {};
@@ -94,14 +95,13 @@ export class RecalcOnChanges {
       switch (fieldName) {
           case nameof<CostItem>("rate"):
           {
-              let newRate = newValue;
+              let rate = newValue;
+              let quantityAdjustment = Object.defaultIfUndefined<number>(costItem.quantityAdjustment, 0);
               let conversion = Object.defaultIfUndefined<number>(costItem.conversion, 0); 
               if (conversionIsZeroIsOne && conversion == 0)
                   conversion = 1;
 
-              let conversionAdjusted = RecalcOnChanges.calculateAdjustedFromBase(conversion, costItem.quantityAdjustment, quantityAdjustmentMethod);
-              
-              let newUnitCost = newRate * Object.defaultIfUndefined<number>(conversionAdjusted, 0);
+              let newUnitCost = RecalcOnChanges.calculateAdjustedFromBase(rate * conversion, quantityAdjustment, quantityAdjustmentMethod);
               let oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
               if (newUnitCost != oldUnitCost)
                   changes.unitCost = newUnitCost;//new SimpleChange(oldUnitCost, newUnitCost, false);
@@ -111,18 +111,16 @@ export class RecalcOnChanges {
 
           case nameof<CostItem>("conversion"):
           {
-              let newConversion = newValue;
-              let conversionAdjusted = RecalcOnChanges.calculateAdjustedFromBase(newConversion, costItem.quantityAdjustment, quantityAdjustmentMethod);
+              let rate = Object.defaultIfUndefined<number>(costItem.rate, 0);
+              let quantityAdjustment = Object.defaultIfUndefined<number>(costItem.quantityAdjustment, 0);
+              let conversion = newValue;
+              if (conversionIsZeroIsOne && conversion == 0)
+                  conversion = 1;
 
-              if (conversionIsZeroIsOne && conversionAdjusted == 0)
-                  conversionAdjusted = 1;
-
-              if (costItem.rate != 0 && costItem.rate != undefined) {
-                  let newUnitCost = costItem.rate * Object.defaultIfUndefined<number>(conversionAdjusted, 0);
-                  let oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
-                  if (newUnitCost != oldUnitCost)
-                    changes.unitCost = newUnitCost;//new SimpleChange(oldUnitCost, newUnitCost, false);
-              }
+              let newUnitCost = RecalcOnChanges.calculateAdjustedFromBase(rate * conversion, quantityAdjustment, quantityAdjustmentMethod);
+              let oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
+              if (newUnitCost != oldUnitCost)
+                  changes.unitCost = newUnitCost;//new SimpleChange(oldUnitCost, newUnitCost, false);
 
               break;
           }
@@ -130,28 +128,28 @@ export class RecalcOnChanges {
           case nameof<CostItem>("unitCost"):
           {
               let newUnitCost = newValue;
-              if (costItem.rate != 0 && costItem.rate != undefined) {
-                  let changeConversionOnUnitCostUpdate = ! (costItem.costType.conversionFlags & ConversionFlags.DoNotRecalc);
-                  
-                  if (changeConversionOnUnitCostUpdate) {
-                      let conversionAdjusted = newUnitCost / costItem.rate;
-                      let newConversion = RecalcOnChanges.calculateBaseFromAdjusted(conversionAdjusted, costItem.quantityAdjustment, quantityAdjustmentMethod);
-                      let oldConversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
-                      if (newConversion != oldConversion)
-                          changes.conversion = newConversion;//new SimpleChange(oldConversion, newConversion, false);
-                  } else {
-                      let oldRate = costItem.rate;
-                      let newRate = RecalcOnChanges.calculateBaseFromAdjusted(newUnitCost, costItem.quantityAdjustment, quantityAdjustmentMethod);
-                      let conversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
-                      if (conversionIsZeroIsOne && conversion == 0)
-                          conversion = 1;
-    
-                      if (conversion)
-                          newRate = newRate / conversion;
+              let quantityAdjustment = Object.defaultIfUndefined<number>(costItem.quantityAdjustment, 0);
+              let changeConversionOnUnitCostUpdate = ! (costItem.costType.conversionFlags & ConversionFlags.DoNotRecalc);
+              
+              if (changeConversionOnUnitCostUpdate) {
+                  let rate = Object.defaultIfUndefined<number>(costItem.rate, 0);
+                  if (rate != 0) { 
+                    let newConversion = RecalcOnChanges.calculateBaseFromAdjusted(newUnitCost / rate, quantityAdjustment, quantityAdjustmentMethod);
+                    let oldConversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
+                    if (newConversion != oldConversion)
+                        changes.conversion = newConversion;//new SimpleChange(oldConversion, newConversion, false);
+                  }
+              } else {
+                  let conversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
+                  if (conversionIsZeroIsOne && conversion == 0)
+                      conversion = 1;
 
+                  if (conversion != 0) { 
+                      let newRate = RecalcOnChanges.calculateBaseFromAdjusted(newUnitCost / conversion, quantityAdjustment, quantityAdjustmentMethod);
+                      let oldRate = Object.defaultIfUndefined<number>(costItem.rate, 0);
+  
                       if (newRate != oldRate)
                           changes.rate = newRate;//new SimpleChange(oldConversion, newConversion, false);
-
                   }
               }
               break;
@@ -159,19 +157,14 @@ export class RecalcOnChanges {
 
           case nameof<CostItem>("quantityAdjustment"):
           {
-              // quantityAdjustment is:
-              // for Material: Waste
-              // for Labor and Equip: Factor
-              let newQuantityAdjustment = newValue;
+              let quantityAdjustment = newValue;
+              let rate = costItem.rate;
               let conversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
               if (conversionIsZeroIsOne && conversion == 0)
                   conversion = 1;
 
-              let rateAdjusted = costItem.rate * conversion;
-              
-              let newUnitCost = RecalcOnChanges.calculateAdjustedFromBase(rateAdjusted, newQuantityAdjustment, quantityAdjustmentMethod);
+              let newUnitCost = RecalcOnChanges.calculateAdjustedFromBase(rate * conversion, quantityAdjustment, quantityAdjustmentMethod);
               let oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
-
               if (newUnitCost != oldUnitCost)
                   changes.unitCost = newUnitCost;//new SimpleChange(oldUnitCost, newUnitCost, false);
               break;
