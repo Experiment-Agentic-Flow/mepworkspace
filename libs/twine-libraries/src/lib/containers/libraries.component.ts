@@ -13,8 +13,4 @@ export class LibrariesComponent implements OnInit {
   ngOnInit() {
     this.cdr.detectChanges();
   }
-
-  onScroll() {
-    TwineCommon.hideDropdownOnScroll();
-  }
 }
