@@ -26,7 +26,6 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   costLibraryCollection: CostLibraryDto[];
   public name: TextInputLogic;
   deleteCostLibraryDto: CostLibraryDto;
-  libraryName = "Sample Cost Library";
 
   constructor(private costLibraryFacade: CostLibrariesFacade,
     private readonly _snackbarService: SnackbarService,
@@ -125,10 +124,6 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       this.costLibraryNavigation(costLibrary);
     }
   }
-  //Uncomment when real sample CL required
-  // sampleCostLibraryNavigation() {
-  //   this.router.navigate([`/libraries/costs/12345`]);
-  // }
 
   confirmOk() {
     if (this.deleteCostLibraryDto) {
