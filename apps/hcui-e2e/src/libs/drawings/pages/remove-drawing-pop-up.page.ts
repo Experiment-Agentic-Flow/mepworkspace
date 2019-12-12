@@ -18,4 +18,16 @@ export class RemoveDrawingPopUpPage {
             return false;
         })
     }      
+
+    async getRemoveDrawingPopUpTitle(): Promise<string> {
+        return await this.removeDrawingPopUpTitle.getText();
+    }
+
+    async getRemoveDrawingPopUpMessage(): Promise<string> {
+        return await this.removeDrawingPopUpMessage.getText();
+    }
+
+    async clickOkButtonOnRemoveDrawingDialogue(): Promise<void> {
+        await this.okButtonOnRemoveDrawingDialogue.click();
+    }
 }

@@ -1,54 +1,264 @@
 import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { IndirectlaborComponent } from './indirectlabor.component';
-import { CloseoutFacade, LaborPayloadModel, IndirectLaborCrewItemModel, LicenseFacade } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { of, ReplaySubject } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { GridRowManagerService } from '@hcworkspace/utils-common';
 
 describe('IndirectlaborComponent', () => {
-  let component: IndirectlaborComponent;
-  let fixture: ComponentFixture<IndirectlaborComponent>;
-  let closeoutFacadeStub: CloseoutFacade;
-
-  closeoutFacadeStub = <any> {
-    LaborLandingShow(x: boolean) {},
-    DirectLaborTotalsShow(x: boolean) {}
-  }
-
-  const licenseFacadeStub = <any> {
-    get isUkLicenseFlag$() {
-      return of(true);
-    }
-  };
 
   beforeEach(async(() => {
+    const closeoutFacadeStub = <any> {
+      LaborLandingShow(x: boolean) {},
+      DirectLaborTotalsShow(x: boolean) {}
+    }
+  
+    const licenseFacadeStub = <any> {
+      get isUkLicenseFlag$() {
+        return of(true);
+      }
+    };
+
+    const gridServiceStub = {
+      rowUpdated$: of(),
+      rowDeleted$: of(),
+      initialise: ()=> {}, 
+      setDataSource: ()=> {}, 
+      deleteRow: null,
+      addRow: null
+    }
+
+    TestBed.overrideProvider(GridRowManagerService, { useFactory: ()=> gridServiceStub }); // Required when overiding providers at component level.
     TestBed.configureTestingModule({
       declarations: [IndirectlaborComponent],
       imports: [DevextremeTestDoublesModule],
-      providers: [IndirectlaborComponent,
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
-        {provide: LicenseFacade, useFactory: () => licenseFacadeStub}
+      providers: [
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: GridRowManagerService, useFactory: () => gridServiceStub }
       ],
     })
     .compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(IndirectlaborComponent);
-    component = fixture.componentInstance;
-    component.dataGrid = <any>{
-      instance: {
-        columnOption: jasmine.createSpy('columnOption')
-      }
-    };
-    fixture.detectChanges();
+  
+  it('should create', () => {
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    expect(subject).toBeTruthy();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should initalise the grid service with the component instance of the grid after the view has initalised', async() => {
+
+    
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialise = jasmine.createSpy('initialise');
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    
+    // Act
+    fixture.detectChanges(); // Calls afterViewChanges on first call
+
+    // Assert
+    expect(gridServiceStub.initialise).toHaveBeenCalledWith(subject.dataGrid);
+
+  });
+
+  it('should provide the grid service with the inital data source of items when the view has initalised', async() => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.setDataSource = jasmine.createSpy('setDataSource');
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1'}]}
+    
+    //Act
+    fixture.detectChanges();
+
+    // Assert
+    expect(gridServiceStub.setDataSource).toHaveBeenCalledWith([{ id: '1'}]);
+
+  });
+
+  it('should configure the grid service to add new rows to the top of the grid.', async() => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1'}]}
+    
+    //Act
+    fixture.detectChanges();
+
+    // Assert
+    expect(gridServiceStub.newRowPosition).toEqual("top");
+  });
+
+  it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async()=> {
+    
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.rowDeleted$ = new ReplaySubject(1);
+    gridServiceStub.deleteRow = (id) => { gridServiceStub.rowDeleted$.next({ id: id }); };
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1' }, { id: '2' }] };
+
+    const emitSpy = jasmine.createSpy('emit');
+    subject.save = <any>{ emit: emitSpy };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Act
+    subject.deleteLabor({row: { key: { id: '2' }}});
+
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith({ indirectLaborCrewItemList: [ { id: '1'}, {id: '2', delete: true }]});
+  });
+
+  it('should emit a new payload that contains all items including the modified item when an item has been updated', async()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.rowUpdated$ = new ReplaySubject(1);
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1', description: 'item a'}, { id: '2', description: 'item b'}] }; // Current payload with existing items
+
+    const emitSpy = jasmine.createSpy('emit');
+    subject.save = <any>{ emit: emitSpy };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Act
+    gridServiceStub.rowUpdated$.next({ id: '1', description: 'item a edit' }); // Existing item edited
+
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith({ indirectLaborCrewItemList: [ { id: '1', description: 'item a edit'}, { id: '2', description: 'item b'}]});
+  });
+
+  it('should emit a new payload that contains all items including a newly added item which has been edited and then emitted', async()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.rowUpdated$ = new ReplaySubject(1);
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [] }; // // Current payload with no items
+
+    const emitSpy = jasmine.createSpy('emit');
+    subject.save = <any>{ emit: emitSpy };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Act
+    gridServiceStub.rowUpdated$.next({ id: '1', description: 'item a' }); // New item edited
+
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith({ indirectLaborCrewItemList: [ { id: '1', description: 'item a'}]});
+  });
+
+  it('should apply "hot" i.e live updates to the existing item totals when new data is recieved so that server side calculations are reflected', async ()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const localItemForTest = { id: '1', description: 'item a', total: 0 } // local value
+    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
+      updateFunc(localItemForTest) // call the actual update to check if applies the totals correctly to our item.
+    });
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{id: '1', total: 10 }]};
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Act
+    subject.ngOnChanges(<any>{ 
+      payloadModel: { 
+        currentValue: { indirectLaborCrewItemList: [{id: '1', total: 10 }] } // server value
+      }
+    });
+
+    // Assert
+    expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
+    expect(localItemForTest.total).toEqual(10);
+  });
+
+  it('should ONLY apply "hot" i.e live updates to existing item totals when receiving updated items, not first load.', ()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate')
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: []};
+    fixture.detectChanges();
+
+    // Act
+    subject.ngOnChanges(<any>{ 
+      payloadModel: {
+        firstChange: true, 
+        currentValue: { indirectLaborCrewItemList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] }
+      }
+    });
+
+    // Assert
+    expect(gridServiceStub.applyHotUpdate).not.toHaveBeenCalled();
+  });
+
+  it('should provide an item with default values and an Id when adding a new row', ()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.addRow = jasmine.createSpy('addRow');
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+    fixture.detectChanges();
+
+    // Act
+    subject.addLabor();
+
+    // Assert
+    expect(gridServiceStub.addRow).toHaveBeenCalledWith(jasmine.objectContaining(
+      {
+        hours: 0,
+        cost: 0,
+        burden: 0,
+        fringe: 0,
+        hourlyCost: 0,
+        total: 0,
+        delete: false
+      }));
+
+      expect(gridServiceStub.addRow.calls.first().args[0].id).toBeDefined();
+  });
+
+  it('should validate that a description has been specified', () => {
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+
+    expect(subject.validateDescription({ value: null})).toBeFalsy();
+    expect(subject.validateDescription({ value: undefined})).toBeFalsy();
+    expect(subject.validateDescription({ value: ''})).toBeFalsy();
+    expect(subject.validateDescription({ value: ' '})).toBeFalsy();
+
+    expect(subject.validateDescription({ value: 'item'})).toBeTruthy();
   });
 
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+
     const fakeEvent = {
       event: {
         keyCode : 14, // Random number not 46 (46 is delete)
@@ -56,38 +266,59 @@ describe('IndirectlaborComponent', () => {
       }
     };
     spyOn(fakeEvent.event, 'preventDefault');
-    component.onKeyPress(fakeEvent);
+    subject.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
 
     fakeEvent.event.keyCode = 46;
-    component.onKeyPress(fakeEvent);
+    subject.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
 
   describe('licensing', () => {
     it('should hide "Burden" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      fixture.detectChanges();
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
     });
 
     it('should hide "Fringe" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      fixture.detectChanges();
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
     });
 
     it('should hide "Hourly Cost" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("hourlyCost", "visible", false);
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      fixture.detectChanges();
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("hourlyCost", "visible", false);
     });
 
     it('should display "Burden", "Fringe" and "Hourly Cost" columns for US license ', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
       spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
 
-      fixture = TestBed.createComponent(IndirectlaborComponent);
-      component = fixture.componentInstance;
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      fixture.detectChanges();
 
-      component.dataGrid = <any>{
+      subject.dataGrid = <any>{
         instance: {
           columnOption: jasmine.createSpy('columnOption')
         }
@@ -95,183 +326,7 @@ describe('IndirectlaborComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
-  });
-
-  describe('Add labor item', () => {
-    it('should add a new row when the "add" button is clicked', fakeAsync(() => {
-      // Arrange
-      const fixture = TestBed.createComponent(IndirectlaborComponent);
-      const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow') } };
-      subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: 1 }]};
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
-
-      // Act
-      subject.addNewRow();
-      tick(10);
-
-      // Assert
-      expect(subject.dataGrid.instance.addRow).toHaveBeenCalledTimes(1);
-    }));
-
-    it('should add the new row with default values including an id when the "add" button is clicked', fakeAsync(() => {
-      const fixture = TestBed.createComponent(IndirectlaborComponent);
-      const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow') } }
-      subject.payloadModel = <any>{ indirectLaborCrewItemList: []}
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
-
-      // Act
-      const newRowArgs = <any>{ data: { '__KEY__': '1' } }
-      subject.onInitNewRow(newRowArgs);
-
-      // Assert
-      expect(newRowArgs).toEqual({
-        data: {
-          '__KEY__': '1',
-          id: '1', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false
-        }
-      });
-    }));
-
-    it('should emit all items including the new item when added succesfully', fakeAsync(() => {
-      const fixture = TestBed.createComponent(IndirectlaborComponent);
-      const subject = fixture.componentInstance;
-      subject.payloadModel = <any>{ indirectLaborCrewItemList: [
-        { id: '1', description: 'existing item', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false },
-        { // underlying data for the new row with default values.
-          id: '2', description: undefined, hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false
-        }]
-      };
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
-
-      const emitSpy = jasmine.createSpy('emit')
-      subject.save = <any>{ emit: emitSpy };
-
-      // Act
-      const newRowArgs = {
-        data: { // the new row with modified values
-          id: '2', description: 'new item', hours: 1, cost: 2, burden: 3, fringe: 4, hourlyCost: 5, total: 6, delete: false
-        }
-      }
-      subject.onRowInserted(newRowArgs);
-      tick(1);
-
-      // Assert
-      expect(emitSpy.calls.argsFor(0)[0]).toEqual({
-        indirectLaborCrewItemList: [
-          { id: '1', description: 'existing item', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false },
-          { id: '2', description: 'new item', hours: 1, cost: 2, burden: 3, fringe: 4, hourlyCost: 5, total: 6, delete: false }
-        ]
-      });
-    }));
-  });
-
-  describe('Edit labor item', () => {
-    it('should select all text when you start editing', () => {
-      var editorArgs = {
-        parentType: 'dataRow',
-        editorOptions: { onFocusIn: null }
-      };
-
-      component.onEditorPreparing(editorArgs);
-      expect(editorArgs.editorOptions.onFocusIn).toBeTruthy();
-    });
-
-    it('should emit all items when an item is modified', () => {
-      const fixture = TestBed.createComponent(IndirectlaborComponent);
-      const subject = fixture.componentInstance;
-      subject.payloadModel = <any>{ indirectLaborCrewItemList:[
-          { id: '1', description: 'item a', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false }
-        ]
-      };
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
-
-      const emitSpy = jasmine.createSpy('emit')
-      subject.save = <any>{ emit: emitSpy };
-
-      // Act
-      const updateRowArgs = {
-        oldData: {
-           id: '1', description: 'item a', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false
-        },
-        newData: {
-          id: '1', description: 'item a edit', hours: 1, cost: 2, burden: 3, fringe: 4, hourlyCost: 5, total: 6, delete: false
-        }
-      }
-      subject.onRowUpdating(updateRowArgs);
-
-      // Assert
-      expect(emitSpy.calls.argsFor(0)[0]).toEqual({
-        indirectLaborCrewItemList: [
-          {
-            id: '1', description: 'item a edit', hours: 1, cost: 2, burden: 3, fringe: 4, hourlyCost: 5, total: 6, delete: false
-          }
-        ]
-      });
-    });
-  });
-
-  describe('Delete labor item', ()=> {
-    it('should flag an existing record as being deleted and emit the changes', fakeAsync(() => {
-      const fixture = TestBed.createComponent(IndirectlaborComponent);
-      const subject = fixture.componentInstance;
-      const emitSpy = jasmine.createSpy('emit')
-      subject.save = <any>{ emit: emitSpy };
-
-      subject.payloadModel = <any>{ indirectLaborCrewItemList: [
-          { id: '1', description: 'item a', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: false }
-        ]
-      };
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
-  
-      // Act
-      subject.deleteRow({ row: { key: { id: '1'} } });
-      tick(1);
-
-      // Assert
-      expect(emitSpy.calls.argsFor(0)[0]).toEqual({
-        indirectLaborCrewItemList: [
-          { id: '1', description: 'item a', hours: 0, cost: 0, burden: 0, fringe: 0, hourlyCost: 0, total: 0, delete: true }
-        ]
-      });
-    }));
-
-    it('should remove the inserted row and NOT emit any changes', () => {
-      const fixture = TestBed.createComponent(IndirectlaborComponent);
-      const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { cancelEditData: jasmine.createSpy('cancelEditData') } }
-      subject.save = <any>{ emit: jasmine.createSpy('emit') };
-
-      // Act
-      const deleteArgs = { row: { inserted: true } };
-      subject.deleteRow(deleteArgs);
-      
-      // Assert
-      expect(subject.dataGrid.instance.cancelEditData).toHaveBeenCalled();
-      expect(subject.save.emit).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('datasource updates', ()=> {
-    it('should set the local datasource on first load', fakeAsync(() => {
-      const fixture = TestBed.createComponent(IndirectlaborComponent);
-      const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
-
-      // Act
-      subject.payloadModel = <any> {
-        indirectLaborCrewItemList: [
-          { id: '1', description: 'item a' },
-          { id: '2', description: 'item b' }] 
-      }
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true } });
-
-      // Assert
-      expect(subject.localItems.length).toBe(2);
-
-    }));
   });
 });

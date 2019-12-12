@@ -10,8 +10,8 @@ import { MockMatIconComponent } from '../../../test/TestHelper';
 import { Store, StoreModule } from '@ngrx/store';
 
 import { TestHelper } from '../../../test/TestHelper';
-import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
-import { costLibrariesFacadeStub } from '../../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
+import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { costLibrariesFacadeStub, systemWbsesFacadeStub } from '../../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
 
 import { CostLibrariesComponent } from './costlibraries.component';
 import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
@@ -30,14 +30,15 @@ describe(CostLibrariesComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [
         CostLibrariesComponent, ViewCostLibrariesComponent, WbsRowComponent,
-        ItemsContainerComponent, 
+        ItemsContainerComponent,
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
         ItemFormCostRowComponent,
       ],
       imports: [RouterTestingModule, MatIconModule, TwineCommonModule, FormsModule, BrowserModule, StoreModule.forRoot({}), ScrollDispatchModule],
-      providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
+      providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
+      { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
     })
       .overrideModule(MatIconModule, {
         remove: {

@@ -1,6 +1,6 @@
 <div class="equipment-content">
   <div>
-    <dx-button id="btnAddEquipment" template="buttonTemplate" (onClick)="addNewRow()">
+    <dx-button id="btnAddEquipment" template="buttonTemplate" (onClick)="addEquipment()">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
         <i class="ticons ticons-add_circle_outline"
           style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add Rental Equipment
@@ -8,23 +8,15 @@
     </dx-button>
   </div>
 
-  <div class="equipment-grid-holder" (focusout)="gridFocusLost()">
-    <dx-data-grid id="gridRentalEquipment" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40"
-      [dataSource]="localItems"
-      (onEditorPreparing)="onEditorPreparing($event)"
-      (onRowUpdating)="onRowUpdating($event)"
-      (onRowValidating)="onRowValidating($event)"
-      (onOptionChanged)="onOptionChanged($event)"
-      (onKeyDown)="onKeyDown($event)"
-      (onCellPrepared)="onCellPrepared($event)">
+  <div class="equipment-grid-holder">
+    <dx-data-grid id="gridRentalEquipment" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
 
+      <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
       <dxo-scrolling mode="virtual"></dxo-scrolling>
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
       <!-- Column Definitions-->
-      <dxi-column dataField="isInserted" [visible]="false" sortOrder="desc" [sortIndex]="0" [allowSorting]="true"></dxi-column>
-
       <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [editorOptions]="{ placeholder: 'Enter description' }" [cssClass]="'editable-cell'" width="150">
         <dxi-validation-rule 
@@ -104,7 +96,7 @@
         editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'commandTemplate'">
           <span style="padding:0;color:#b2b2b7; cursor: pointer; vertical-align: middle;" class="btn"
-            title="Delete Equipment" (click)="$event.stopPropagation(); deleteRow(data)">
+            title="Delete Equipment" (click)="deleteEquipment(data)">
             <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteEquipmentImage">
           </span>
         </div>
@@ -133,8 +125,7 @@
 
       <div *dxTemplate="let cell of 'adjustedTotalCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
-        <div style="font-weight: bold;">{{cell.text}}
-        </div>
+        <div style="font-weight: bold;">{{cell.text}}</div>
       </div>
     </dx-data-grid>
   </div>

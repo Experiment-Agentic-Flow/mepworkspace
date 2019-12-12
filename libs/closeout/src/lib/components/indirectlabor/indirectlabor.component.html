@@ -1,7 +1,7 @@
 <div class="indirect-labor-content">
   <div>
     <header style="padding-bottom: 8px;">
-      <dx-button id="btnAddLabor" template="buttonTemplate" (onClick)="addNewRow()">
+      <dx-button id="btnAddLabor" template="buttonTemplate" (onClick)="addLabor()">
         <div *dxTemplate="let itemData of 'buttonTemplate'">
           <i class="ticons ticons-add_circle_outline"
             style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add Indirect Labor
@@ -11,22 +11,18 @@
   </div>
 
   <div id="indirect-labor-grid-holder">
-    <dx-data-grid id="gridIndirectLabor" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true"
-      [dataSource]="localItems"
-      (onEditorPreparing)="onEditorPreparing($event)"
-      (onInitNewRow)="onInitNewRow($event)"
-      (onRowInserted)="onRowInserted($event)"
-      (onRowUpdating)="onRowUpdating($event)"
-      (onRowValidating)="onRowValidating($event)">
+    <dx-data-grid id="gridIndirectLabor" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true">
+      <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
-
       <dxo-scrolling mode="virtual"></dxo-scrolling>
-
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
       <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
         [allowEditing]="true" [editorOptions]="{ placeholder: 'Enter description' }" [cssClass]="'editable-cell'" width="150">
-        <dxi-validation-rule type="required" message="Description is a required value"></dxi-validation-rule>
+        <dxi-validation-rule 
+          type="custom"  
+          message="Description is a required value" [validationCallback]="validateDescription">
+        </dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="hours" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
@@ -77,12 +73,13 @@
         editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'commandTemplate'">
           <span style="padding:0;color:#b2b2b7; cursor: pointer; vertical-align: middle;"
-            (click)="$event.stopPropagation(); deleteRow(data)" title="Delete Indirect Labor" class="btn">
+            (click)="deleteLabor(data)" title="Delete Indirect Labor" class="btn">
             <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteIndirectLaborImage">
           </span>
         </div>
 
       </dxi-column>
+      
       <!-- Column Header Templates-->
       <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
         {{cell.column.caption}}

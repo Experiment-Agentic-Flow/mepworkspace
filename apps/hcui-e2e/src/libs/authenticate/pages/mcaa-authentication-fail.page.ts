@@ -20,4 +20,12 @@ export class McaaAuthenticationFailPage {
     await browserWaitUntilInvisibilityOf(this.mcaaAuthenticationFailedPageTitle, 120000);
   }
 
+  async isMcaaAuthenticationFailedPageTitleDisplayed(): Promise<boolean> {
+    return await this.mcaaAuthenticationFailedPageTitle.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
 }

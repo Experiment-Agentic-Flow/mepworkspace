@@ -34,10 +34,11 @@
                         id="{{id}}Suggestions-checkbox-input-{{item.key}}"
                         [value]="item.key"
                         [checked]="isChecked(item.key)"
+                        noFocus="true"
                         (onCheckbox)="checkBoxClicked(item.key)">
                     </custom-checkbox>
                     <span id="{{id}}Suggestions-checkbox-label-{{item.key}}" [style.font-size]="itemFontSize" [title]="item.text" class="useEllipses"
-                        (click)="checkBoxClicked(item.key)">
+                        (click)="checkBoxClicked(item.key)" style="width: 100%">
                         {{item.text}}
                     </span>
                 </a>

@@ -2,54 +2,265 @@ import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { GetabComponent } from './getab.component';
 import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
+import { GridRowManagerService } from '@hcworkspace/utils-common';
 
 describe('GetabComponent', () => {
-  let component: GetabComponent;
-  let fixture: ComponentFixture<GetabComponent>;
-  const licenseFacadeStub = <any> {
-    get isUkLicenseFlag$() {
-      return of(true);
-    }
-  }
 
   beforeEach(async(() => {
+    const licenseFacadeStub = <any> {
+      get isUkLicenseFlag$() {
+        return of(true);
+      }
+    }
+
     const closeoutFacade = <any>{
       get generalExpense$() {
         return of();
       }
     };
 
+    const gridServiceStub = {
+      rowUpdated$: of(),
+      rowDeleted$: of(),
+      initialise: ()=> {}, 
+      setDataSource: ()=> {}, 
+      deleteRow: null,
+      addRow: null
+    }
+
+    TestBed.overrideProvider(GridRowManagerService, { useFactory: ()=> gridServiceStub }); // Required when overiding providers at component level.
     TestBed.configureTestingModule({
       declarations: [GetabComponent],
       imports: [DevextremeTestDoublesModule],
       providers: [
-        GetabComponent,
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: GridRowManagerService, useFactory: () => gridServiceStub }
       ]
     })
-      .compileComponents();
+    .compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(GetabComponent);
-    component = fixture.componentInstance;
-    component.payloadModel = <any>{};
-    component.dataGrid = <any> {
-      instance: {
-        columnOption: jasmine.createSpy('columnOption')
-      }
-    };
-    fixture.detectChanges();
+  it('should create', () => {
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+    expect(subject).toBeTruthy();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should initalise the grid service with the component instance of the grid after the view has initalised', async() => {
+
+    
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialise = jasmine.createSpy('initialise');
+
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ generalExpenseList: [] };
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    
+    // Act
+    fixture.detectChanges(); // Calls afterViewChanges on first call
+
+    // Assert
+    expect(gridServiceStub.initialise).toHaveBeenCalledWith(subject.dataGrid);
+
+  });
+
+  it('should provide the grid service with the inital data source of items when the view has initalised', async() => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.setDataSource = jasmine.createSpy('setDataSource');
+
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1'}]}
+    
+    //Act
+    fixture.detectChanges();
+
+    // Assert
+    expect(gridServiceStub.setDataSource).toHaveBeenCalledWith([{ id: '1'}]);
+
+  });
+
+  it('should configure the grid service to add new rows to the top of the grid.', async() => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1'}]}
+    
+    //Act
+    fixture.detectChanges();
+
+    // Assert
+    expect(gridServiceStub.newRowPosition).toEqual("top");
+  });
+
+  it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async()=> {
+    
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.rowDeleted$ = new ReplaySubject(1);
+    gridServiceStub.deleteRow = (id) => { gridServiceStub.rowDeleted$.next({ id: id }); };
+
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1' }, { id: '2' }] };
+
+    const emitSpy = jasmine.createSpy('emit');
+    subject.save = <any>{ emit: emitSpy };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Act
+    subject.deleteExpense({row: { key: { id: '2' }}});
+
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith({ generalExpenseList: [ { id: '1'}, {id: '2', delete: true }]});
+  });
+
+  it('should emit a new payload that contains all items including the modified item when an item has been updated', async()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.rowUpdated$ = new ReplaySubject(1);
+
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1', description: 'item a'}, { id: '2', description: 'item b'}] }; // Current payload with existing items
+
+    const emitSpy = jasmine.createSpy('emit');
+    subject.save = <any>{ emit: emitSpy };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Act
+    gridServiceStub.rowUpdated$.next({ id: '1', description: 'item a edit' }); // Existing item edited
+
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith({ generalExpenseList: [ { id: '1', description: 'item a edit'}, { id: '2', description: 'item b'}]});
+  });
+
+  it('should emit a new payload that contains all items including a newly added item which has been edited and then emitted', async()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.rowUpdated$ = new ReplaySubject(1);
+
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ generalExpenseList: [] }; // // Current payload with no items
+
+    const emitSpy = jasmine.createSpy('emit');
+    subject.save = <any>{ emit: emitSpy };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Act
+    gridServiceStub.rowUpdated$.next({ id: '1', description: 'item a' }); // New item edited
+
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith({ generalExpenseList: [ { id: '1', description: 'item a'}]});
+  });
+
+  it('should apply "hot" i.e live updates to the existing item totals when new data is recieved so that server side calculations are reflected', async ()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const localItemForTest = { id: '1', description: 'item a', adjustedTotal: 0, initialTotal: 0 }
+    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
+      updateFunc(localItemForTest) // call the actual update to check if applies the totals correctly to our item.
+    });
+
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ generalExpenseList: []};
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Act
+    subject.ngOnChanges(<any>{ 
+      payloadModel: { 
+        currentValue: { generalExpenseList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] }
+      }
+    });
+
+    // Assert
+    expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
+    expect(localItemForTest.adjustedTotal).toEqual(10);
+    expect(localItemForTest.initialTotal).toEqual(20);
+  });
+
+  it('should ONLY apply "hot" i.e live updates to existing item totals when receiving updated items, not first load.', ()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate')
+
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ generalExpenseList: []};
+    fixture.detectChanges();
+
+    // Act
+    subject.ngOnChanges(<any>{ 
+      payloadModel: {
+        firstChange: true, 
+        currentValue: { generalExpenseList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] }
+      }
+    });
+
+    // Assert
+    expect(gridServiceStub.applyHotUpdate).not.toHaveBeenCalled();
+  });
+
+  it('should provide an item with default values and an Id when adding a new row', ()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.addRow = jasmine.createSpy('addRow');
+
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ generalExpenseList: [] };
+    fixture.detectChanges();
+
+    // Act
+    subject.addExepnse();
+
+    // Assert
+    expect(gridServiceStub.addRow).toHaveBeenCalledWith(jasmine.objectContaining(
+      {
+        generalExpense: null, 
+        quantity: 0,
+        cost: 0,
+        initialTotal: 0,
+        tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+        overhead: 0,
+        markup: 0,
+        adjustedTotal: 0,
+        delete: false,
+      }));
+
+      expect(gridServiceStub.addRow.calls.first().args[0].id).toBeDefined();
+  });
+
+  it('should validate that a description has been specified', () => {
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+
+    expect(subject.validateDescription({ value: null})).toBeFalsy();
+    expect(subject.validateDescription({ value: undefined})).toBeFalsy();
+    expect(subject.validateDescription({ value: ''})).toBeFalsy();
+    expect(subject.validateDescription({ value: ' '})).toBeFalsy();
+
+    expect(subject.validateDescription({ value: 'item'})).toBeTruthy();
   });
 
   it('should allow integers on keyPress', () => {
-    const subject: GetabComponent = TestBed.get(GetabComponent);
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+
     spyOn(subject, 'onKeyPress').and.callFake(() => { });
     const e = { event: { keyCode: 46 } };
     subject.onKeyPress(e);
@@ -57,6 +268,10 @@ describe('GetabComponent', () => {
   });
 
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
+
+    const fixture = TestBed.createComponent(GetabComponent);
+    const subject = fixture.componentInstance;
+
     const fakeEvent = {
       event: {
         keyCode : 14, // Random number not 46 (46 is delete/decimal)
@@ -64,243 +279,51 @@ describe('GetabComponent', () => {
       }
     };
     spyOn(fakeEvent.event, 'preventDefault');
-    component.onKeyPress(fakeEvent);
+    subject.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
 
     fakeEvent.event.keyCode = 46;
-    component.onKeyPress(fakeEvent);
+    subject.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
 
   describe('Licensing', () => {
     it('should hide "Tax" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false);
+      const fixture = TestBed.createComponent(GetabComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      subject.payloadModel = <any>{ generalExpenseList: [] };
+      fixture.detectChanges();
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false);
     });
 
     it('should hide "Overhead" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false);
+      const fixture = TestBed.createComponent(GetabComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      subject.payloadModel = <any>{ generalExpenseList: [] };
+      fixture.detectChanges();
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false);
     });
 
     it('should display "Tax" and "Overhead" columns for US license', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
       spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
 
-      fixture = TestBed.createComponent(GetabComponent);
-      component = fixture.componentInstance;
-      component.payloadModel = <any>{};
-      component.payloadModel.generalExpenseList = [];
-      component.dataGrid = <any> {
-        instance: {
-          columnOption: jasmine.createSpy('columnOption')
-        }
-      };
-
+      const fixture = TestBed.createComponent(GetabComponent);
+      const subject = fixture.componentInstance;
+      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      subject.payloadModel = <any>{ generalExpenseList: [] };
       fixture.detectChanges();
 
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
 
    
-  });
-
-  describe('Add general expense', () => {
-    it('should add a new grid row when the "add" button is clicked', fakeAsync(() => {
-      // Arrange
-      const fixture = TestBed.createComponent(GetabComponent);
-      const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow') } }
-      subject.payloadModel = <any>{generalExpenseList: [{ id: 1 }] }
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true} });
-
-      // Act
-      subject.addNewRow();
-      tick(10);
-
-      // Assert
-      expect(subject.dataGrid.instance.addRow).toHaveBeenCalledTimes(1);
-    }));
-
-    it('should emit all items including the added item when added succesfully', fakeAsync(() => {
-      const fixture = TestBed.createComponent(GetabComponent);
-      const subject = fixture.componentInstance;
-      subject.payloadModel = <any>{generalExpenseList: [
-          { id: 1, quantity: 1 },
-          {   // underlying data for the new row with default values.
-            id: '2', generalExpense: undefined, quantity: 0, cost: 0, initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal:  0, delete: false
-          }] 
-      }
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true} });
-
-      const emitSpy = jasmine.createSpy('emit')
-      subject.save = <any>{ emit: emitSpy };
-
-      // Act
-      const newRowArgs = {
-        data: { // the new row with modified values
-          id: '2', generalExpense: 'new item', quantity: 0, cost: 0, initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal:  0, delete: false
-        }
-      }
-      subject.onRowInserted(newRowArgs);
-      tick(1);
-
-      // Assert
-      expect(emitSpy.calls.argsFor(0)[0]).toEqual({
-        generalExpenseList: [
-          { id: 1, quantity: 1 },
-          {
-            id: '2', generalExpense: 'new item', quantity: 0, cost: 0, initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal:  0, delete: false
-          }
-        ]
-      });
-    }));
-  });
-
-  describe('Edit general expense item', () => {
-    it('should select all text when you start editing', () => {
-      var editorArgs = {
-        parentType: 'dataRow',
-        editorOptions: { onFocusIn: null }
-      };
-
-      component.onEditorPreparing(editorArgs);
-      expect(editorArgs.editorOptions.onFocusIn).toBeTruthy();
-    });
-
-    it('should emit all items when an item has been modified', () => {
-      const fixture = TestBed.createComponent(GetabComponent);
-      const subject = fixture.componentInstance;
-      subject.payloadModel = <any>{generalExpenseList: [
-        { id :1, generalExpense: 'item a', quantity: 0, cost: 0, initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal:  0, delete: false }
-      ] }
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true} });
-
-      const emitSpy = jasmine.createSpy('emit')
-      subject.save = <any>{ emit: emitSpy };
-
-      // Act
-      const updateArgs = {
-        oldData: {
-          id :1, generalExpense: 'item a', quantity: 0, cost: 0, initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal:  0, delete: false 
-        },
-        newData: {
-          id :1, generalExpense: 'item a edit', quantity: 2, cost: 3, initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal:  8, delete: false 
-        }
-      }
-      subject.onRowUpdating(updateArgs);
-
-      // Assert
-      expect(emitSpy.calls.argsFor(0)[0]).toEqual({
-        generalExpenseList: [
-            { id :1, generalExpense: 'item a edit', quantity: 2, cost: 3, initialTotal: 4, tax: 5, overhead: 6, markup: 7, adjustedTotal:  8, delete: false }
-        ]
-      });
-    });
-  });
-
-  describe('Delete general expense item', ()=> {
-    it('should flag an existing record as being deleted and emit all items', fakeAsync(() => {
-      const fixture = TestBed.createComponent(GetabComponent);
-      const subject = fixture.componentInstance;
-      subject.payloadModel = <any>{generalExpenseList: [
-        {
-          id: '1', generalExpense: 'item a', quantity: 0, cost: 0, initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal: 0, delete: false
-        }
-      ] }
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true} });
-  
-      const emitSpy = jasmine.createSpy('emit')
-      subject.save = <any>{ emit: emitSpy };
-  
-      // Act
-      subject.deleteRow({ row: { key: { id: '1'} } });
-      tick(1);
-
-      // Assert
-      expect(emitSpy.calls.argsFor(0)[0]).toEqual({
-        generalExpenseList: [
-          {
-            id: '1', generalExpense: 'item a', quantity: 0, cost: 0, initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal: 0, delete: true
-          }
-        ]
-      });
-    }));
-
-    it('should remove the inserted row and NOT emit any items', () => {
-      const fixture = TestBed.createComponent(GetabComponent);
-      const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { cancelEditData: jasmine.createSpy('cancelEditData') } }
-      subject.save = <any>{ emit: jasmine.createSpy('emit') };
-
-      // Act
-      const deleteArgs = { row: { inserted: true } };
-      subject.deleteRow(deleteArgs);
-      
-      // Assert
-      expect(subject.dataGrid.instance.cancelEditData).toHaveBeenCalled();
-      expect(subject.save.emit).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('datasource updates', ()=> {
-    it('should set the local datasource on first load', fakeAsync(() => {
-      const fixture = TestBed.createComponent(GetabComponent);
-      const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { columnOption: () => { } } }
-
-      // Act
-      subject.payloadModel = <any>{
-        generalExpenseList: [
-          { id: '1', generalExpense: 'item a' },
-          { id: '2', generalExpense: 'item b' }]
-      };
-      const changeArgs = <any>{ 
-        payloadModel: {
-          firstChange: true
-        } 
-      };
-
-      subject.ngOnChanges(changeArgs);
-
-      // Assert
-      expect(subject.localItems.length).toBe(2);
-
-    }));
-
-    /**
-     * This has the potential to lose data when working in a multi-user environment, we need to have a strategy in place to handle. 
-     * Currently 2 users editing the same list of items will keep overwiting each others changes as we only ever publish our local state.
-     * Additionally we could end up with the inconsistent totals, an item is edited by 1 user would be applied to the second users totals 
-     * even though they have not made a change to that particular item.
-     * */
-    it('should update items in the local datasource when an update is recieved to match the totals from the server', fakeAsync(() => {
-      const fixture = TestBed.createComponent(GetabComponent);
-      const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { addRow: jasmine.createSpy('addRow'), columnOption: () => { } } }
-      subject.payloadModel = <any>{ generalExpenseList: [
-        { id: '1', generalExpense: 'item a', quantity: 1, cost: 2, initialTotal: 0, tax: 3, overhead: 4, markup: 5, adjustedTotal: 0 },
-        { id: '2', generalExpense: 'item b', quantity: 6, cost: 7, initialTotal: 0, tax: 8, overhead: 9, markup: 10, adjustedTotal: 0 }] 
-      };
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: true} });
-      fixture.detectChanges();
-
-      // Act
-      subject.payloadModel = <any>{ 
-        generalExpenseList: [
-          { id: '1', generalExpense: 'item a', quantity: 1, cost: 2, initialTotal: 3, tax: 3, overhead: 4, markup: 5, adjustedTotal: 33 },
-          { id: '2', generalExpense: 'item b', quantity: 6, cost: 7, initialTotal: 42, tax: 8, overhead: 9, markup: 10, adjustedTotal: 99 },
-        ]
-      };
-      subject.ngOnChanges(<any>{ payloadModel: { firstChange: false} });
-
-      // Assert
-      expect(subject.localItems[0].initialTotal).toEqual(3);
-      expect(subject.localItems[0].adjustedTotal).toEqual(33);
-      
-      expect(subject.localItems[1].initialTotal).toEqual(42);
-      expect(subject.localItems[1].adjustedTotal).toEqual(99);
-    }));
   });
 });
  
