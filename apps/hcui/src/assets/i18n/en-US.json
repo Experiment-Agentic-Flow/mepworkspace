@@ -4,6 +4,8 @@
   "name": "Name",
   "edit": "Edit",
   "remove": "Remove",
+  "total": "Total",
+  "quantity": "Quantity",
   "labor": "Labor",
   "start": "Start",
   "estimates": {
@@ -96,12 +98,10 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Vendor",
-      "quantity": "Quantity",
+      "quantity":"Quantity",
       "price": "Price",
       "discount": "Discount",
-      "net": "Net",
-      "labor": "Labor",
-      "total": "Total"
+      "net": "Net"
     },
     "footer": {
       "summaryLabor": "Summary Labor",
@@ -149,13 +149,38 @@
     "addCategory": "+ Add category",
     "picklist": "Picklist",
     "category": "Category",
-    "systemInUseValidation": "This System is in use.  Select a unique System.",
-    "picklistInUseValidation": "This Picklist is in use.  Enter a unique Picklist.",
+    "systemInUseValidation": "This System is in use. Select a unique System.",
+    "picklistInUseValidation": "This Picklist is in use. Enter a unique Picklist.", 
     "systemRequired": "System is required",
-    "picklistRequired": " Picklist is required",
+    "picklistRequired": "Picklist is required",
     "systemNameRequired": "System name is required",
-    "removeSystemTitle": "Remove System",
-    "removeSystemQuestion": "Are you sure you want to remove this system?"
+    "removeSystemTitle": "Remove System",     
+    "removeSystemQuestion": "Are you sure you want to remove this system?"   
+  },
+  "scheduleitems": {
+    "addScheduleItem": "Add a Schedule Item",
+    "noItems": "No Items",
+    "title": "Add items from schedules",
+    "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
+    "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
+    "symbol": "Symbol",
+    "description": "Description",
+    "itemType": "Item Type",
+    "labor": "Labour",
+    "price": "Price",
+    "quantityIs": "Quantity is",
+    "deleteItem": "Delete Item",
+    "countBased": "Count based",
+    "lengthBased": "Length based",
+    "symbolRequiredValidation": "Symbol is required",
+    "descriptionRequiredValidation": "Description is required",
+    "itemTypeRequiredValidation": "Item type is required",
+    "quantityTypeRequiredValidation": "Quantity type is required",
+    "laborRangeValidation": "Labor must be a number greater than or equal to 0.000",
+    "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
+    "symbolPlaceholder": "Enter a symbol",
+    "descriptionPlaceholder": "Enter a description",
+    "itemTypePlaceholder": "Enter an item type"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -171,12 +196,105 @@
       "indirectLabor": "Indirect Labor",
       "factoredHours": "Factored Hours",
       "totalCost": "Total Cost",
-      "review": "Review"
+      "review": "Review",
+      "useToAverageCrewRate": "Use this table to enter your average crew rate per man hour plus additional burden and fringe if applicable.",
+      "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. Then, enter their cost plus burden and fringe if applicable.  TruEst will calculate your average rate per man hour based on this crew mix.",
+      "rateTable": "Rate table",
+      "averageCrewRate": "Average crew rate",
+      "calculatedCrewRate": "Calculated crew rate",
+      "cost": "Cost",
+      "burden": "Burden",
+      "fringe": "Fringe",
+      "description": "Description",
+      "averageRate": "Average rate per man hour",
+      "totalHours": "Total Hours",
+      "totalLaborCost": "Total Labor Cost",
+      "burdenMessage": "Burden must be a number between 0.000 and 100.000",
+      "burdenRequired": "Burden is a required value",
+      "descriptionRequired": "Description is a required value",
+      "quantityMessage": "Quantity must be a number between 0 and 1,000,000,000",
+      "quantityRequired": "Quantity is a required value",
+      "costMessage": "Cost must be a number between 0.00 and 1,000,000,000.00",
+      "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
+      "fringeRequired": "Fringe is a required value"
     },
     "footer": {
       "totalLaborCost": "Total Labor Cost",
       "totalLaborHours": "Total Labor Hours",
       "projectTotal": "Project Total"
+    }
+  },
+  "ticksheet": {
+    "projectDrawings": "Project drawings",
+    "noDrawing": "No drawing",
+    "startTakeoff": "Start Takeoff",
+    "endTakeoff": "End Takeoff",
+    "searchTakeoff": "Search takeoff...",
+    "createNewSize": "Create New Size",
+    "enterItem": "Enter Item",
+    "searchAndCreateItem": "Search and Create Item",
+    "select": "Select...",
+    "search": "Search",
+    "grid": {
+      "picklist": "Picklist",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "labor": "Labor",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labor"
+    },
+    "footer": {
+      "takeoffLabor": "Takeoff Labor",
+      "takeoffMaterial": "Takeoff Material",
+      "nextSummary": "Next: Summary",
+      "hrs": "hrs"
+    }
+  },
+  "takeoff": {
+    "uploadNewDrawing": "Upload new drawing",
+    "manageDrawingList": "Manage drawing list",
+    "addTakeoffText": "Click the canvas to add item quantity or type at the right.",
+    "drawingScaleMessage": "You must set your drawing scale before you ",
+    "canBeginTakeoff": "can begin takeoff",
+    "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
+    "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
+    "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
+    "toBeginTakeoff": " to begin taking off items.",
+    "clickSummaryToReview": "After you are done with takeoff, click Summary to review a full bill of material.",
+    "grid": {
+      "qty": "Qty"
+    },
+    "footer": {
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "fullscreen": "Fullscreen",
+      "scale": "Scale",
+      "edit": "Edit",
+      "rotate": "Rotate",
+      "annotate": "Annotate",
+      "nextSummary":"Next: Summary",
+      "unableToRotate": "Unable to rotate after annotations added",
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "arrow": "Arrow",
+      "note": "Note",
+      "highlighter": "Highlighter"
+    },
+    "drawingPopup": {
+      "uploadYourDrawings": "Upload your drawings"
+    },
+    "drawingScale": {
+      "chooseAScale": "Choose a Scale",
+      "setScale": "Set Scale",
+      "or": "- OR -",
+      "drawScale": "Draw Scale",
+      "dimension": "Dimension",
+      "unitOfMeasurement": "Unit of Measurement",
+      "meters": "Meter",
+      "feet": "Feet",
+      "drawNotificationMessage": "Click to draw two points of a known distance."
     }
   }
 }

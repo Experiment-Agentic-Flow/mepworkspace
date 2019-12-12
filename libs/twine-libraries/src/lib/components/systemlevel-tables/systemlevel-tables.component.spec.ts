@@ -11,13 +11,18 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { FormsModule } from '@angular/forms';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { SnackbarService } from '../../common/snackbar/SnackbarService';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
     return of([]);
   },
-  clearSelectedWbsTypes() {},
-  loadAllSystemWbses() {}
+  get deletedWbsType$() {
+    return of([]);
+  },
+  clearSelectedWbsTypes() { },
+  clearDeletedWbsType() { },
+  loadAllSystemWbses() { }
 };
 describe('SystemlevelTablesComponent', () => {
   let component: SystemlevelTablesComponent;
@@ -34,7 +39,7 @@ describe('SystemlevelTablesComponent', () => {
         HttpClientModule,
         StoreModule.forRoot({})
       ],
-      providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }, {provide: CostLibraryService}]
+      providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }, { provide: CostLibraryService }]
     }).compileComponents();
   }));
 

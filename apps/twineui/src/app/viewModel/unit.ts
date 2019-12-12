@@ -78,18 +78,17 @@ export class EditingUnitRow {
   pendingRestore: boolean = false;
   showCantDeleteModal: () => void;
   isAssociatedWithOtherUnit: boolean = false;
-  avoidFocusOnRowFocusOut: boolean = false;
 
   get unitText(): string {
     if (this.unitLogic.hasValue) {
-      return this.unitLogic.value.trim();
+      return this.unitLogic.value.trim().replace(/ +/g, " ");
     }
     return '';
   }
 
   get name(): string {
     if (this.nameLogic.hasValue) {
-      return this.nameLogic.value.trim();
+      return this.nameLogic.value.trim().replace(/ +/g, " ");
     }
     return '';
   }
