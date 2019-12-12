@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
+import { DrawingView } from './models/thumbnail-model';
 
 export enum EstimatesActionTypes {
   ApiErrorEstimates = 'API Error Estimates',
@@ -32,6 +33,8 @@ export enum EstimatesActionTypes {
   EstimateLaborUpdated = '[Estimates] Estimate Labor Updated',
   CreateEstimateLaborUpdated = "CreateEstimateLaborUpdated",
   SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
+  FetchThumbNails = "[Estimates]  FetchThumbNails",
+  ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded"
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -41,6 +44,20 @@ export class ApiErrorEstimates implements Action {
 export class LoadEstimates implements Action {
   readonly type = EstimatesActionTypes.LoadEstimates;
 }
+
+export class FetchThumbNails implements Action {
+  readonly type = EstimatesActionTypes.FetchThumbNails;
+  constructor(public payload: string[]) { }
+}
+
+export class ThumbNailsLoaded implements Action {
+  readonly type = EstimatesActionTypes.ThumbNailsLoaded;
+  constructor(public payload: DrawingView[]) { }
+}
+
+
+
+
 
 export class EstimateLaborUpdated implements Action {
   readonly type = EstimatesActionTypes.EstimateLaborUpdated;
@@ -190,6 +207,8 @@ export type EstimatesAction =
   | LoadEstimateSuccess
   | EstimateLaborUpdated
   | SelectPhysicalDrawing
+  | FetchThumbNails
+  | ThumbNailsLoaded
   ;
 
 export const fromEstimatesActions = {
@@ -216,5 +235,7 @@ export const fromEstimatesActions = {
   DuplicateEstimateError,
   EstimateDuplicated,
   LoadEstimateSuccess,
-  EstimateLaborUpdated
+  EstimateLaborUpdated,
+  FetchThumbNails,
+  ThumbNailsLoaded
 };

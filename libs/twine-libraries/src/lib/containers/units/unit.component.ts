@@ -10,7 +10,7 @@ import { TwineCommon } from '../../utils/common/common';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
-import { Subject } from 'rxjs';
+import { Subject, forkJoin, Observable, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
@@ -26,6 +26,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   public unitTypes: UnitTypeVM[] = [];
   public unitSystems: UnitSystemVM[] = [];
   private unitsLoading: boolean = false;
+  private unitTypesOrSystemsLoading: boolean = false;
   private unsubscribe = new Subject<void>();
 
   constructor(
@@ -36,35 +37,52 @@ export class UnitComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit() {
-    this.unitsFacade.allUnits$.subscribe(results => {
+    this.unitsFacade.allUnits$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
       this.setUpUnits([...results]);
       this.allUnits = [...this.allUnits];
       this.allUnitsDto = [...results];
       this.unitsLoading = false;
     });
 
+    this.unitsFacade.createdId$.subscribe(createdId => {
+      if (createdId) {
+        this.showSnackbar('UnitsComponent_UnitsAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+      }
+      this.unitsFacade.clearCreatedUnit();
+    });
+
     this.setBreadcrumbs('UNITS TABLE');
 
-    this.unitTypesFacade.allUnittypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allTypes => {
-      if (allTypes) {
-        let unitTypes = allTypes.map(dto => {
-          const unitType = new UnitTypeVM();
-          unitType.loadFromDto(dto);
-          return unitType;
-        });
-        this.unitTypes = unitTypes.sort((a, b) => a.typeName.localeCompare(b.typeName));
-      }
-    });
+    combineLatest([this.unitTypesFacade.allUnittypes$, this.unitSystemsFacade.allUnitsystems$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([allTypes, allSystems]) => {
+        if (this.unitTypesOrSystemsLoading) {
+          let loadCount = 0;
+          if (allTypes && allTypes.length > 0) {
+            loadCount++;
+            let unitTypes = allTypes.map(dto => {
+              const unitType = new UnitTypeVM();
+              unitType.loadFromDto(dto);
+              return unitType;
+            });
+            this.unitTypes = unitTypes.sort((a, b) => a.typeName.localeCompare(b.typeName));
+          }
 
-    this.unitSystemsFacade.allUnitsystems$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystems => {
-      if (allSystems) {
-        this.unitSystems = allSystems.map(dto => {
-          const unitSystem = new UnitSystemVM();
-          unitSystem.loadFromDto(dto);
-          return unitSystem;
-        });
-      }
-    });
+          if (allSystems && allSystems.length > 0) {
+            loadCount++;
+            this.unitSystems = allSystems.map(dto => {
+              const unitSystem = new UnitSystemVM();
+              unitSystem.loadFromDto(dto);
+              return unitSystem;
+            });
+          }
+
+          if (loadCount == 2) {
+            this.unitTypesOrSystemsLoading = false;
+            this.unitsFacade.loadAllUnits();
+          }
+        }
+      })
 
     this.unitsFacade.deletedUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
@@ -97,7 +115,6 @@ export class UnitComponent implements OnInit, OnDestroy {
             if (messages && messages.length > 0 && messages[0] === '424') {
               if (error.type === 'delete') {
                 unit.pendingDelete = false;
-                unit.avoidFocusOnRowFocusOut = true;
                 this.showCantDeleteModal();
               }
             } else {
@@ -128,15 +145,16 @@ export class UnitComponent implements OnInit, OnDestroy {
     });
 
     this.setBreadcrumbs('UNITS TABLE');
-
-    this.unitsFacade.loadAllUnits();
-    this.unitsLoading = true;
     this.unitTypesFacade.loadAllUnitTypes();
     this.unitSystemsFacade.loadAllUnitSystems();
+    this.unitsLoading = true;
+    this.unitTypesOrSystemsLoading = true;
   }
 
   ngOnDestroy() {
     this.unitsFacade.clearUnits();
+    this.unitTypesFacade.clearUnitTypes();
+    this.unitSystemsFacade.clearUnitSystems();
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }
@@ -320,14 +338,10 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   unitCantDeleteOkClick() {
-    let unit = this.allUnits.find(au => au.avoidFocusOnRowFocusOut);
+    let unit = this.allUnits.find(au => au.unitHasError);
 
     if (unit) {
-      unit.avoidFocusOnRowFocusOut = false;
-
-      if (unit.unitHasError) {
-        unit.setFocusOnErrorElement();
-      }
+      unit.setFocusOnErrorElement();
     }
   }
 
@@ -337,6 +351,6 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   get snackBarIsOpen(): boolean {
-    return this._snackbarService.entry != undefined;
+    return this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo;
   }
 }

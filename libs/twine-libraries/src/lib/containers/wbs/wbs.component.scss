@@ -16,7 +16,6 @@
 .column-header {
   color: #6A6976;
   font-weight: 600;
-  margin-top: 8px;
   font-size: 14px;
 }
 // on hover scroll bar styles
@@ -66,7 +65,7 @@
 .drop-shadow-left{
   top: 0;
   right: 0;
-  z-index: 1001;
+  // z-index: 1001;
   margin-top: 87px;
   padding-bottom: 87px;
 }
@@ -76,4 +75,5 @@
   margin-left: 15px;
   margin-right: 15px;
   height: 50px;
+  align-items: center;
 }

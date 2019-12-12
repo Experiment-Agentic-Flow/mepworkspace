@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, SimpleChange, SimpleChanges } from "@angular/core";
 import { CostItem } from "../../estimating/spreadsheet/data/CostItem";
 import { CostType, CostTypeFlags } from "../../estimating/spreadsheet/data/CostType";
 import { WbsItem } from "../../estimating/spreadsheet/data/WbsItem";
@@ -177,4 +177,7 @@ export class ItemFormCostRowComponent implements OnInit {
         return columnInfos;
     }
 }
+
+
+
 

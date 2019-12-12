@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
@@ -6,6 +6,9 @@ import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../common/snackbar/SnackbarEntry';
+import { WbsItemRowComponent } from '../../components/wbses/wbs-item-row/wbs-item-row.component';
+import { SnackbarService } from '../../common/snackbar/SnackbarService';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -26,7 +29,8 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade, private wbsItemsFacade: WbsItemsFacade) { }
+  constructor(private systemWbsesFacade: SystemwbsesFacade, private wbsItemsFacade: WbsItemsFacade, 
+    private readonly _snackbarService: SnackbarService) { }
 
   ngOnInit() {
     EditingWbsRow.errorId = '';
@@ -83,6 +87,13 @@ export class WbsComponent implements OnInit, OnDestroy {
           this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
         }
       });
+
+    this.wbsItemsFacade.createdId$.subscribe(createdId => {
+      if (createdId) {
+        this.showSnackbar('WbsComponent_WbsItemAdded', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
+      }
+      this.wbsItemsFacade.clearCreatedWbsItem();
+    });
 
     this.systemWbsesFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(updatedWbsType => {
       if (this.wbsTypeData && updatedWbsType) {
@@ -184,10 +195,34 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   onCloseSettings() {
     this.showSettings = false;
+    let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
+
+    if(wbs){
+      wbs.setFocusOnErrorElement();
+    }
   }
 
   onScroll(event: MouseEvent) {
     // TwineCommon.hideDropdownOnScroll();
     // event.stopPropagation();
+  }
+
+  // Snackbar stuff
+  public showSnackbar(
+    messageId: string,
+    messageArgs: string[],
+    actionType: SnackbarEntryActionType,
+    messageType = SnackbarEntryMessageType.Success
+  ) {
+    this._snackbarService.show(
+      WbsItemRowComponent.constRouter,
+      messageType,
+      LocalizationManager.getElementText(messageId, messageArgs),
+      actionType
+    );
+  }
+
+  get snackBarIsOpen(): boolean {
+    return this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo;
   }
 }

@@ -55,6 +55,7 @@ export interface SystemwbsesState {
   // Which wbs is just created? It's different than selectedId
   selectedWbsTypes?: WbsTypeEntities;
   updated?: WbsTypeEntity | WbsTypeDto;
+  deletedWbsTypeId?: string;
 }
 
 export interface SystemwbsesPartialState {
@@ -63,7 +64,8 @@ export interface SystemwbsesPartialState {
 
 export const initialSystemWbsesState: SystemwbsesState = {
   wbsTypeList: [],
-  loaded: false
+  loaded: false,
+  deletedWbsTypeId: undefined
 };
 
 export function systemwbsesReducer(
@@ -126,7 +128,8 @@ export function systemwbsesReducer(
       state = {
         ...state,
         wbsTypeList: oldWbsTypes,
-        selectedWbsTypes: null
+        selectedWbsTypes: null,
+        deletedWbsTypeId: action.id
       };
       break;
     }
@@ -137,6 +140,14 @@ export function systemwbsesReducer(
         selectedWbsTypes: null,
         updated: null
       };
+      break;
+    }
+
+    case SystemwbsesActionTypes.ClearDeletedWbsType: {
+      state = {
+        ...state,
+        deletedWbsTypeId: undefined
+      }
       break;
     }
   }
