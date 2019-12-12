@@ -110,7 +110,6 @@
 }
 
 #btnCancelSystem{
-    margin-left: auto;
     width: 77px;
     height: 32px;
     margin-right: 16px;
@@ -184,6 +183,10 @@ button:disabled{
     float: right;
     margin-left: auto;
     
+  }
+
+  .validation-div{
+    padding: 10px 170px 0 0;
   }
 
   .background-edit{
