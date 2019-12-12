@@ -7,14 +7,15 @@ import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons/ok-cancel-buttons.component';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n', '.json');
 }
 
 @NgModule({
-  imports: [DxButtonModule,
+  imports: [
+    DxButtonModule,
     HttpClientModule,
     TranslateModule.forRoot({
       loader: {
@@ -22,14 +23,10 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
         useFactory: HttpLoaderFactory,
         deps: [HttpClient]
       }
-    })],
-  declarations:
-  [
-    OkCancelButtonsComponent
+    })
   ],
+  declarations: [OkCancelButtonsComponent],
   providers: [UserConfig],
-  exports: [
-    OkCancelButtonsComponent
-  ]
+  exports: [OkCancelButtonsComponent]
 })
-export class SharedButtonsModule { }
+export class SharedButtonsModule {}
