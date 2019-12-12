@@ -33,7 +33,8 @@ describe('WbsItemsRowComponent', () => {
       get createdId$() {
         return of([]);
       },
-      deleteWbsItem: () => {}
+      deleteWbsItem: () => {},
+      clearCreatedWbsItem: () => {}
     };
 
     const libraryItemsFacadeStub: CostLibraryItemService = <any>{
