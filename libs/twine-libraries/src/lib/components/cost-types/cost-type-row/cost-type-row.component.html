@@ -28,7 +28,7 @@
         </bs-combo-box>
       </div>
     </div>
-    <div class="centerVertical col-2 pr-2" style=" width: 328px; padding-left: 4px;"
+    <div class="centerVertical col-2 pr-2 date-modified"
       [ngClass]="isDisabled?'disabledExistingRows':'enabledExistingDiv'">
       {{ costType?.costType?.lastModified | date: 'MMM dd y h:mm a' }}
     </div>
