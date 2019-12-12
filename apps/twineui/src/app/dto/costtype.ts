@@ -8,6 +8,7 @@ export class CostTypeDto {
     lastModified: Date;  
     quantityAdjustmentMethod: number;
     costAdjustmentMethod: number;
+    conversionFlags: number;
     displayNameCode: string;
     displayNameConversion: string;
     displayNameConversionAdjusted: string;
