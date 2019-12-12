@@ -21,4 +21,5 @@ export class DxTextBoxTestDoubleComponent {
   @Input() elementAttr;
   @Input() width;
   @Input() placeholder;
+  @Input() focusStateEnabled;
 }
