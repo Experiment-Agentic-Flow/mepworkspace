@@ -79,8 +79,7 @@ export class IndirectlaborComponent implements OnChanges {
         }
     });
 
-    this.gridService.initialise(this.dataGrid);
-    this.gridService.setDataSource(this.payloadModel.indirectLaborCrewItemList);
+    this.gridService.initialize(this.dataGrid, this.payloadModel.indirectLaborCrewItemList);
   }
 
   onKeyPress(e) {
@@ -103,7 +102,7 @@ export class IndirectlaborComponent implements OnChanges {
     this.gridService.addRow(item);
   }
 
-  deleteLabor = (e) => {
+  deleteIndirectLabor = (e) => {
     this.gridService.deleteRow(e.row.key.id);
   }
 

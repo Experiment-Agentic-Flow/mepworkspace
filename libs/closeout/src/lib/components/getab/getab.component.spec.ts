@@ -23,7 +23,7 @@ describe('GetabComponent', () => {
     const gridServiceStub = {
       rowUpdated$: of(),
       rowDeleted$: of(),
-      initialise: ()=> {}, 
+      initialize: ()=> {}, 
       setDataSource: ()=> {}, 
       deleteRow: null,
       addRow: null
@@ -48,40 +48,22 @@ describe('GetabComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should initalise the grid service with the component instance of the grid after the view has initalised', async() => {
+  it('should initalise the grid service with the instance of the grid and inital source of items after the view has initalised', async() => {
 
     
     const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.initialise = jasmine.createSpy('initialise');
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [] };
+    subject.payloadModel = <any>{ generalExpenseList: [ {id: '1'}] };
     subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     
     // Act
     fixture.detectChanges(); // Calls afterViewChanges on first call
 
     // Assert
-    expect(gridServiceStub.initialise).toHaveBeenCalledWith(subject.dataGrid);
-
-  });
-
-  it('should provide the grid service with the inital data source of items when the view has initalised', async() => {
-
-    const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.setDataSource = jasmine.createSpy('setDataSource');
-
-    const fixture = TestBed.createComponent(GetabComponent);
-    const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
-    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1'}]}
-    
-    //Act
-    fixture.detectChanges();
-
-    // Assert
-    expect(gridServiceStub.setDataSource).toHaveBeenCalledWith([{ id: '1'}]);
+    expect(gridServiceStub.initialize).toHaveBeenCalledWith(subject.dataGrid, [{ id: '1'}]);
 
   });
 
@@ -118,7 +100,7 @@ describe('GetabComponent', () => {
     await fixture.whenStable();
 
     // Act
-    subject.deleteExpense({row: { key: { id: '2' }}});
+    subject.deleteGeneralExpense({row: { key: { id: '2' }}});
 
     // Assert
     expect(emitSpy).toHaveBeenCalledWith({ generalExpenseList: [ { id: '1'}, {id: '2', delete: true }]});
