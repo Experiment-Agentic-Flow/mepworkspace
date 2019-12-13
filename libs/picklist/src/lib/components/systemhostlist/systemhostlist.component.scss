@@ -12,11 +12,18 @@
     border-bottom: 1px solid #e2e2e7 !important;
   }
   
-  ::ng-deep .dx-scrollview-content {
+::ng-deep .dx-scrollview-content {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
-    background: white;
-  }
+}
+
+.enabled-color {
+  background:white;
+}
+
+.disabled-color {
+  background: #F9F9FB;
+}
 
   .background-edit{
     background-color: #F3F3F7 !important;
