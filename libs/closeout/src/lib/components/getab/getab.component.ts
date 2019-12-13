@@ -62,8 +62,7 @@ export class GetabComponent {
         }
       });
       
-    this.gridService.initialise(this.dataGrid);
-    this.gridService.setDataSource(this.payloadModel.generalExpenseList);
+    this.gridService.initialize(this.dataGrid, this.payloadModel.generalExpenseList);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -106,7 +105,7 @@ export class GetabComponent {
     this.gridService.addRow(item);
   }
 
-  deleteExpense = (e) => {
+  deleteGeneralExpense = (e) => {
     this.gridService.deleteRow(e.row.key.id);
   }
 

@@ -78,7 +78,7 @@
         editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'commandTemplate'">
           <span style="padding:0;color:#b2b2b7;cursor: pointer; vertical-align: middle;"
-            (click)="deleteExpense(data)" title="Delete General Expense" class="btn">
+            (click)="deleteGeneralExpense(data)" title="Delete General Expense" class="btn">
             <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteGEImage">
           </span>
         </div>

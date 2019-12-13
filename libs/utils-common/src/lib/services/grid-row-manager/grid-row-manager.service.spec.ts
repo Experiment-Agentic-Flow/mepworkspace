@@ -15,17 +15,16 @@ describe('Grid Data Source Service', () => {
     const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
     expect(subject).toBeTruthy();
   });
-
+  
   it('should throw an error if the datagrid is not defined or has not yet been initialised', () => {
     const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
-    expect(() => subject.initialise(null)).toThrow();
-    expect(() => subject.initialise(<any>{ instance: null })).toThrow();
+    expect(() => subject.initialize(null)).toThrow();
+    expect(() => subject.initialize(<any>{ instance: null })).toThrow();
   });
 
-  it('should check that only validators that can be overidden have been defined on the first column that is to be put into edit mode for a new row', () => {
+  it('should check that only validation rules that can be overidden have been defined on the first column that is to be put into edit mode for a new row', () => {
     const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-    subject.newRowPosition = "bottom";
     const gridStub = <any>{
       instance: {
         on: () => { },
@@ -34,19 +33,35 @@ describe('Grid Data Source Service', () => {
       }
     };
 
-    expect(() => subject.initialise(gridStub)).toThrow()
+    expect(() => subject.initialize(gridStub)).toThrow()
     expect(gridStub.instance.columnOption).toHaveBeenCalledWith(0);
   });
 
   it('should check a grid instance has been provided before allowing the datasource to be set', () => {
     const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
     expect(() => subject.setDataSource([{}])).toThrow();
-  })
+  });
+
+  it('should set the grids datasource when specified as part of the initialization', ()=> {
+    const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+    const gridStub = <any>{
+      instance: {
+        on: () => { },
+        addColumn: ()=>{},
+        columnOption: ()=>{ return { validationRules: [] }; }
+      }
+    };
+
+    // Act
+    subject.initialize(gridStub, [{}]);
+
+    expect(subject.dataGrid.dataSource).toEqual([{}]);
+  });
 
   it('should set the grids datasource to be a copy of the data provided', () => {
     const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
     const dataGrid = <any>{ dataSource: undefined, instance: { on: ()=> {}, addColumn: ()=> {}, columnOption: ()=> ({ validationRules: [] }) } };
-    subject.initialise(dataGrid);
+    subject.initialize(dataGrid);
     const sourceItems = [{}];
 
     // Act
@@ -57,8 +72,24 @@ describe('Grid Data Source Service', () => {
     expect(subject.dataGrid.dataSource).toEqual([{}]);
   })
 
+  it('should stop listening for cell edit events when the grid has been disposed of', ()=> {
+    const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+    const gridStub = <any>{
+      ngOnDestroy: null,
+      instance: {
+        on: () => { },
+        addColumn: ()=>{},
+        columnOption: ()=>{ return { validationRules: [] }; }
+      }
+    };
+
+    // Act
+    subject.initialize(gridStub, []);
+    expect(()=> gridStub.ngOnDestroy()).not.toThrow();
+  });
+
   /**
-   * The grid will occasionally not show the validation error for a cell that has failed validation, usually it is because
+   * The grid will occasionally not show the validation errors for a cell that has failed validation, usually it is because
    * the cell in question has left edit mode so you only see the cell highlight red but the message is not displayed. This test is for a 
    * specific workaround that has been implemented to force the cell that has failed validation to be put into edit mode. 
    * */
@@ -77,7 +108,7 @@ describe('Grid Data Source Service', () => {
         editCell: jasmine.createSpy('editCell')
       }
     }
-    subject.initialise(dataGrid);
+    subject.initialize(dataGrid);
     subject.setDataSource([]);
 
     // Act
@@ -110,10 +141,10 @@ describe('Grid Data Source Service', () => {
      * When adding a row we automatically put the first cell of the row into edit mode, that cell will fail any validation rules that have been specified.
      * This test is to ensure we skip validation and avoid displaying an error messages when we first add the row in edit mode.
      * */
-    it('should add a new row that will not fail validation after insertion by overriding the validation for the first cell that gets put into edit mode', () => {
+    it('should add a new row that will NOT fail validation after being inserted by overriding the validation for the first cell that gets put into edit mode', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       const validationSpy = jasmine.createSpy('validationCallback').and.returnValue(false);
-      const fakeDescriptionValidationRule = { type: 'custom', validationCallback: validationSpy };
+      const descriptionValidationRuleFake = { type: 'custom', validationCallback: validationSpy };
 
       const dataGrid = <any>{
         instance: {
@@ -121,19 +152,56 @@ describe('Grid Data Source Service', () => {
           addRow: jasmine.createSpy('addRow'),
           addColumn: () => { },
           columnOption: jasmine.createSpy('columnOption').and.callFake((index) => {
-            return index === 0 ? { validationRules: [fakeDescriptionValidationRule] } : undefined;
+            return index === 0 ? { validationRules: [descriptionValidationRuleFake] } : undefined;
           })
         }
       }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([]);
 
       // Act
       subject.addRow({ id: '1', description: null, quantity: 0 });
-      const isValid = fakeDescriptionValidationRule.validationCallback();
+      const isValid = descriptionValidationRuleFake.validationCallback();
 
       // Assert
       expect(isValid).toBeTruthy();
+    });
+
+    it('should add a new row that will validate once edited by calling the original validation function', () => {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      const validationSpy = jasmine.createSpy('validationCallback').and.returnValue(false);
+      const descriptionValidationRule = { type: 'custom', validationCallback: validationSpy };
+
+      const dataGrid = <any>{
+        instance: {
+          on: (name: string, event) => {
+            if(name === 'editorPreparing') dataGrid.instance.onEditorPreparing = event;
+            if(name === 'cellPrepared') dataGrid.instance.onCellPrepared = event;
+          },
+          addRow: jasmine.createSpy('addRow'),
+          addColumn: () => { },
+          columnOption: jasmine.createSpy('columnOption').and.callFake((index) => {
+            return index === 0 ? { validationRules: [descriptionValidationRule] } : undefined;
+          })
+        }
+      }
+      subject.initialize(dataGrid);
+      subject.setDataSource([]);
+
+      // Act
+      subject.addRow({ id: '1', description: null });
+      
+      // Simulate the edit of the added row for first time
+      dataGrid.instance.onCellPrepared({ isEditing: true });
+      const editArgs = { parentType: "dataRow", row: { data: { inserted: true} }, editorOptions: { onFocusOut: null } };
+      dataGrid.instance.onEditorPreparing(editArgs);
+      editArgs.editorOptions.onFocusOut({});
+
+      // We should no longer be bypassing validation as an edit has occured so validation should fail.
+      const isValid = descriptionValidationRule.validationCallback();
+
+      // Assert
+      expect(isValid).toBeFalsy();
     });
 
     it('should add another new row if the current row being added is in a VALID state', () => {
@@ -150,7 +218,7 @@ describe('Grid Data Source Service', () => {
           columnOption: () => ({ validationRules: [] })
         }
       }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([]);
 
       subject.addRow({ id: '1', description: 'item a', quantity: 0 });
@@ -178,7 +246,7 @@ describe('Grid Data Source Service', () => {
           columnOption: () => ({ validationRules: [] })
         }
       }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([]);
 
       subject.addRow({ id: '1', description: null, quantity: 0 });
@@ -209,7 +277,7 @@ describe('Grid Data Source Service', () => {
           columnOption: () => ({ validationRules: [] })
         }
       }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([]);
 
       // Act
@@ -223,13 +291,13 @@ describe('Grid Data Source Service', () => {
     });
 
     // When we add a new row we bypass validation, this test is to make sure we do still validate the new row after the inital insertion.
-    it('should put the new row BACK into edit mode if it has been edited but it is not valid so that the grid validation will be displayed', async () => {
+    it('should put a new row that has been edited but is invalid BACK into edit mode so that validation will occur', async () => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       const dataGrid = <any>{
         dataSource: undefined,
         instance: {
-          getCellElement: jasmine.createSpy('getCellElement').and.returnValue({ mockElement: true }),
+          getCellElement: jasmine.createSpy('getCellElement').and.returnValue({ }),
           focus: jasmine.createSpy('focus'),
           editCell: jasmine.createSpy('editCell'),
           onCellPrepared: null,
@@ -244,28 +312,27 @@ describe('Grid Data Source Service', () => {
           columnOption: () => ({ validationRules: [] })
         }
       }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([]);
 
       // Act
-
       // Add the row
       subject.addRow({ id: '1', description: null });
 
-      // Simulate putting added row into edit mode for first time
+      // Simulate edit of the added row for first time.
       dataGrid.instance.onCellPrepared({ rowIndex: 0, columnIndex: 0, data: { inserted: true } }) 
       const editArgs = { parentType: "dataRow", row: { data: { inserted: true} }, editorOptions: { onFocusOut: null } };
       dataGrid.instance.onEditorPreparing(editArgs);
       editArgs.editorOptions.onFocusOut({});
 
-      // Fail validation
+      // Fail validation and simulate cell rendering
       dataGrid.instance.onRowValidating({key: { inserted: true}, brokenRules: [{ columnIndex: 0}], isValid: false});
       dataGrid.instance.onCellPrepared({ rowIndex: 0, columnIndex: 0, data: { inserted: true } }) 
 
       // Assert
       expect(dataGrid.instance.getCellElement).toHaveBeenCalledTimes(2);
       expect(dataGrid.instance.focus).toHaveBeenCalledTimes(2);
-      expect(dataGrid.instance.editCell).toHaveBeenCalledTimes(3); // extra time as after we force the edit of the cell the validation will also edit.
+      expect(dataGrid.instance.editCell).toHaveBeenCalledTimes(3); // after we force the edit of the cell the validation will also edit.
     });
 
     it('should NOT put the row into edit mode if it is currently editing', async () => {
@@ -286,7 +353,7 @@ describe('Grid Data Source Service', () => {
           columnOption: () => ({ validationRules: [] })
         }
       }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([]);
 
       // Act
@@ -298,7 +365,6 @@ describe('Grid Data Source Service', () => {
       expect(dataGrid.instance.focus).not.toHaveBeenCalled();
       expect(dataGrid.instance.editCell).not.toHaveBeenCalled();
     });
-
   });
 
   describe('Add New Row, Positioning', () => {
@@ -312,7 +378,7 @@ describe('Grid Data Source Service', () => {
           columnOption: () => ({ validationRules: [] })
         }
       };
-      subject.initialise(gridStub);
+      subject.initialize(gridStub);
 
       expect(gridStub.instance.addColumn).toHaveBeenCalledWith({ dataField: 'inserted', sortOrder: 'asc', sortIndex: 0, visible: false });
     });
@@ -327,7 +393,7 @@ describe('Grid Data Source Service', () => {
           columnOption: () => ({ validationRules: [] })
         }
       };
-      subject.initialise(gridStub);
+      subject.initialize(gridStub);
 
       expect(gridStub.instance.addColumn).toHaveBeenCalledWith({ dataField: 'inserted', sortOrder: 'desc', sortIndex: 0, visible: false });
     });
@@ -347,7 +413,7 @@ describe('Grid Data Source Service', () => {
         }
       }
       subject.newRowPosition = "top";
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
 
       // Act
       dataGrid.instance.onOptionChanged({ fullName: 'description.sortOrder' }); // Sort order set on a column
@@ -394,7 +460,7 @@ describe('Grid Data Source Service', () => {
           columnOption: () => ({ validationRules: [] })
         }
       }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([]);
       subject.addRow({ id: '1', description: 'item a' });
       dataGrid.instance.onRowValidating({ key: { inserted: true }, isValid: true });
@@ -431,7 +497,7 @@ describe('Grid Data Source Service', () => {
           refresh: jasmine.createSpy('refresh')
         }
       }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([]);
 
       subject.addRow({ id: '1', description: 'item a' });
@@ -488,7 +554,7 @@ describe('Grid Data Source Service', () => {
           columnOption: () => ({ validationRules: [] })
         }
       }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([{ id: '1', description: 'item a' }]);
 
       // Act
@@ -514,7 +580,7 @@ describe('Grid Data Source Service', () => {
           columnOption: () => ({ validationRules: [] })
         } 
       }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([
         { id: '1', description: 'item a' },
         { id: '2', description: 'item b' }
@@ -575,7 +641,7 @@ describe('Grid Data Source Service', () => {
     it('should remove the new row and NOT emit the deleted item when deleting a new row that has not yet been saved', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       const dataGrid = <any>{ instance: { addRow: ()=> {}, columnOption: () => ({ validationRules: []}), on: ()=> {}, addColumn:()=> {} } }
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([]);
 
       // Act
@@ -597,7 +663,7 @@ describe('Grid Data Source Service', () => {
         onKeyDown: null,
         on: (eventName, event)=> { if(eventName === 'keyDown') dataGrid.instance.onKeyDown = event }
       }}
-      subject.initialise(dataGrid);
+      subject.initialize(dataGrid);
       subject.setDataSource([]);
 
       // Act
