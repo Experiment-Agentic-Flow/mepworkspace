@@ -4,7 +4,6 @@
 
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { nameof } from './nameof';
 
 @NgModule({
   imports: [CommonModule]
