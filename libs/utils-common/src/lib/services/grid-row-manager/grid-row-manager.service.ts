@@ -1,7 +1,8 @@
 import { DxDataGridComponent } from "devextreme-angular";
-import { Observable, timer, of, ReplaySubject } from "rxjs";
+import { Observable, timer, of, ReplaySubject, interval } from "rxjs";
 import * as _ from 'lodash';
-import { tap, filter, map, switchMap, mapTo, throttleTime } from "rxjs/operators";
+import { tap, filter, map, switchMap, mapTo, throttleTime, takeWhile } from "rxjs/operators";
+import { Injectable, OnDestroy } from "@angular/core";
 
 class NewRowModel {
   constructor() {
@@ -18,54 +19,52 @@ class NewRowModel {
   }
   reset() { this.key = null, this.isValid = false, this.isEditing = false, this.hasBeenEdited = false }
 }
+@Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
 export class GridRowManagerService<T extends { id: string}>  {
-  private items: T[] = [];
+  
+  private isAlive = true;
+  private gridItems: T[] = [];
   private newRowModel = new NewRowModel();
-  private currentCellEditIndex$ = new ReplaySubject();
+  private cellEditIndex$ = new ReplaySubject();
+  private updateSubject = new ReplaySubject<T>(1);
+  private deleteSubject = new ReplaySubject<T>(1);
+
+  dataGrid: DxDataGridComponent;
   
   /**
    * Emits row data that has been modified and is valid.
    * 
    * New row data will not be emitted until valid.
    * */
-  private updateSubject = new ReplaySubject<T>(1);
   rowUpdated$ = new Observable<T>();
-
-  private deleteSubject = new ReplaySubject<T>(1);
   rowDeleted$ = new Observable<T>();
-
   newRowPosition: "top" | "bottom";
-  items$: Observable<T[]>;
-  dataGrid: DxDataGridComponent
   
   constructor() {
-    
     this.rowDeleted$ = this.deleteSubject.asObservable().pipe(
-      map((items) => _.cloneDeep(items))
+      map((item) => _.cloneDeep(item))
     );
 
     this.rowUpdated$ = this.updateSubject.asObservable().pipe(
-      map((items) => _.cloneDeep(items))
+      map((item) => _.cloneDeep(item))
     );
     
     // Wait for short period after no longer editing to make sure the user hasn't gone back into edit mode before removing the "inserted" flag
     // i.e the user is tabbing between cells or quickly clicking between them. 
-    this.currentCellEditIndex$.pipe(
+    this.cellEditIndex$.pipe(
+      takeWhile(() => this.isAlive),
       throttleTime(30), // Filter out phantom cell editing event that incorrectly reports cell as editing. Normal grid cell focus events take at least 100ms. 
       switchMap(editingIndex => editingIndex === -1 ? timer(1000).pipe(mapTo(true)) : of(false)),
       filter(finishedEdit => finishedEdit && this.newRowModel.isValid)
     )
-    .subscribe(()=> { // No need to unsubscribe as the service is transient.
-      this.items.forEach(i => delete i['inserted']);
+    .subscribe(()=> {
+      this.gridItems.forEach(i => delete i['inserted']);
       this.newRowModel.reset();
       this.dataGrid.instance.refresh();
     });
   }
 
-  /**
-   * Configures the grid instance so that new rows can be added at the configured position
-   * */
-  initialise(dataGrid: DxDataGridComponent) {
+  initialize(dataGrid: DxDataGridComponent, dataSource: T[] = []) {
     if(!dataGrid || !dataGrid.instance) {
       throw('Grid instance not defined. Check grid has been initalised'); 
     }
@@ -85,8 +84,9 @@ export class GridRowManagerService<T extends { id: string}>  {
 
     // Get validators of the first visible column so we can ignore them during a row insert.
     // NOTE: We can only intercept "custom" validator rules that define a callback.
+    
     if(this.dataGrid.instance.columnOption(0).validationRules) {
-      if(this.dataGrid.instance.columnOption(0).validationRules.some(x=> x.type !== 'custom')) {
+      if(!this.dataGrid.instance.columnOption(0).validationRules.every(x=> x.type === 'custom')) {
         throw('Only validator rules of type="custom" are supported');
       }
       
@@ -104,28 +104,32 @@ export class GridRowManagerService<T extends { id: string}>  {
     // then it remains true and is never re-evaluated.
     // Setting the equivalent markup will work but means it has to be done on a per grid basis.
     //this.dataGrid.loadPanel.enabled = false;
+
+    this.setDataSource(dataSource);
+
+    this.dataGrid.ngOnDestroy = ()=> this.isAlive = false;
   }
 
   /**
    * Sets the datasource of the grid.
    * 
-   * Specified items will be cloned.
+   * The specified items will be cloned.
    * */
   setDataSource(data: T[]) {
     
     if(!this.dataGrid || !this.dataGrid.instance) throw('Not initialised, unable to set datasource');
 
-    this.items = _.cloneDeep(data);
-    this.dataGrid.dataSource = this.items;
+    this.gridItems = _.cloneDeep(data);
+    this.dataGrid.dataSource = this.gridItems;
   }
 
   /**
-   * Calls the specified update function passing the item that matches the id.
+   * Calls the specified update function passing any item that matches the id.
    * 
    * If the item is not found the update function will not be called.
    * */
   applyHotUpdate(id: string, update: (item: T) => T) {
-    const localItem = this.items.find(x => x.id === id);
+    const localItem = this.gridItems.find(x => x.id === id);
     if(!localItem) return false;
 
     const updatedItem = update(_.cloneDeep(localItem));
@@ -140,18 +144,18 @@ export class GridRowManagerService<T extends { id: string}>  {
   }
 
   /**
-   * Adds a new row to the grid.
+   * Adds a new row to the grid 
    * 
    * The position of new row depends on what has been configured.
    * */
   addRow(item: any) {
     if(this.newRowModel.key && !this.newRowModel.isValid) { return false};
 
-    this.items.forEach(i => { delete i['inserted']});
-    // should own setting of id??? or check it has been set?
+    this.gridItems.forEach(item => { delete item['inserted']});
+    
     item.inserted = true;
     this.newRowModel.update(item.id);
-    this.items.push(<any>item);
+    this.gridItems.push(<any>_.cloneDeep(item));
 
     return true;
   }
@@ -160,7 +164,7 @@ export class GridRowManagerService<T extends { id: string}>  {
    * Removes the item matching the specified id from the grid.
    * */
   deleteRow(id: string) {
-    const itemForDeletion = this.items.find(item => item.id === id);
+    const itemForDeletion = this.gridItems.find(item => item.id === id);
 
     if(!itemForDeletion) return false;
 
@@ -168,8 +172,8 @@ export class GridRowManagerService<T extends { id: string}>  {
       this.removeNewRow();
     }
     else {
-      const targetIndex = this.items.findIndex(item => item.id === id);
-      const deletedItem = this.items.splice(targetIndex,1)[0];
+      const targetIndex = this.gridItems.findIndex(item => item.id === id);
+      const deletedItem = this.gridItems.splice(targetIndex,1)[0];
       
       this.deleteSubject.next(deletedItem);
     }
@@ -206,7 +210,7 @@ export class GridRowManagerService<T extends { id: string}>  {
    * */
   private onRowValidating = (e) => {
     if(e.key && e.key.inserted) {
-      this.newRowModel.isValid = e.isValid
+      this.newRowModel.isValid = e.isValid;
     }
 
     if (!e.isValid) {
@@ -219,27 +223,28 @@ export class GridRowManagerService<T extends { id: string}>  {
    * 
    * */
   private onRowUpdating = (e) => {
-    const updateIndex = this.items.findIndex(x => x.id === e.key.id);
+    const updateIndex = this.gridItems.findIndex(x => x.id === e.key.id);
 
     if (e.oldData && e.newData) {
       for (const property in e.newData) {
-        this.items[updateIndex][property] = e.newData[property]
+        this.gridItems[updateIndex][property] = e.newData[property]
       }
-      this.updateSubject.next(this.items[updateIndex]);
+      this.updateSubject.next(this.gridItems[updateIndex]);
     }
   }
 
   private onEditorPreparing = (e) => {
+
     if (e.parentType === "dataRow") {
       e.editorOptions.onFocusIn = (args) => {
         args.element.querySelector('.dx-texteditor-input').select();
         if(e.row.data.inserted) {
-          this.currentCellEditIndex$.next(e.index);
+          this.cellEditIndex$.next(e.index);
         }
       }
       e.editorOptions.onFocusOut = (args) => {
         if(e.row.data.inserted) {
-          this.currentCellEditIndex$.next(-1);
+          this.cellEditIndex$.next(-1);
           this.newRowModel.hasBeenEdited = true;
         }
       }
@@ -254,6 +259,6 @@ export class GridRowManagerService<T extends { id: string}>  {
 
   private removeNewRow() {
     this.newRowModel.reset();
-    this.items.pop();
+    this.gridItems.pop();
   }
 }
