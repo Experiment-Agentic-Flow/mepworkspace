@@ -31,7 +31,7 @@ describe("UnitSearchProvider", () => {
     subject.reloadSuggestions();
 
     expect(subject.hasItems).toBeTruthy();
-    expect(subject.suggest("ft")).toBe(2); // ft, FT
+    expect(subject.suggest("ft")).toBe(1); // ft
     expect(subject.suggest("mm")).toBe(0);
 
     expect(subject.getEnteredValue("m")).toBe('m');
@@ -39,7 +39,7 @@ describe("UnitSearchProvider", () => {
 
     const ss = new SuggestionSelection();
     ss.suggestion = new UnitSearchType(units[0], "FT");
-    expect(subject.getSelectedValue(ss)).toBe("ft");
+    expect(subject.getSelectedValue(ss)).toBe("FT");
   });
 });
 

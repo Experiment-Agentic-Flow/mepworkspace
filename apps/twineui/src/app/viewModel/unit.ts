@@ -81,14 +81,14 @@ export class EditingUnitRow {
 
   get unitText(): string {
     if (this.unitLogic.hasValue) {
-      return this.unitLogic.value.trim();
+      return this.unitLogic.value.trim().replace(/ +/g, " ");
     }
     return '';
   }
 
   get name(): string {
     if (this.nameLogic.hasValue) {
-      return this.nameLogic.value.trim();
+      return this.nameLogic.value.trim().replace(/ +/g, " ");
     }
     return '';
   }
@@ -231,14 +231,6 @@ export class EditingUnitRow {
           this.targetUnitID = found.id;
         }
       }
-
-      if (!this.isNewUnit) {
-        this.isAssociatedWithOtherUnit = units.any(unit => {
-          let utf = new UnitOfMeasureToFrom();
-          utf.fromDefinition(unit.definition, undefined);
-          return !unit.isDeleted && (unit.defaultConversionUnitID === this.unit.id || utf.toCode === this.unit.unit);
-        });
-      }
     }
   }
 
@@ -337,27 +329,29 @@ export class UnitOfMeasureToFrom {
     //let definition = this.definition;
 
     // this is some primitive parsing tha handles basic definition format
-    let partMult = definition.split(multChar);
-    if (partMult.length > 1) {
-      if (this.isNumeric(partMult[0])) {
-        this.toFactor = parseFloat(partMult[0]);
-        let partDiv = partMult[1].split(divChar);
-        this.toCode = partDiv[0];
-        if (partDiv.length > 1) this.fromFactor = parseFloat(partDiv[1]);
-      } else if (this.isNumeric(partMult[1])) {
-        this.toFactor = parseFloat(partMult[1]);
-        let partDiv = partMult[0].split(divChar);
-        this.toCode = partDiv[0];
-        if (partDiv.length > 1) this.fromFactor = parseFloat(partDiv[1]);
-      }
-    } else {
-      let partDiv = definition.split(divChar);
-      if (this.isNumeric(partDiv[0])) {
-        this.fromFactor = parseFloat(partDiv[0]);
-        if (partDiv.length > 1) this.toCode = partDiv[1];
+    if (definition) {
+      let partMult = definition.split(multChar);
+      if (partMult.length > 1) {
+        if (this.isNumeric(partMult[0])) {
+          this.toFactor = parseFloat(partMult[0]);
+          let partDiv = partMult[1].split(divChar);
+          this.toCode = partDiv[0];
+          if (partDiv.length > 1) this.fromFactor = parseFloat(partDiv[1]);
+        } else if (this.isNumeric(partMult[1])) {
+          this.toFactor = parseFloat(partMult[1]);
+          let partDiv = partMult[0].split(divChar);
+          this.toCode = partDiv[0];
+          if (partDiv.length > 1) this.fromFactor = parseFloat(partDiv[1]);
+        }
       } else {
-        this.toCode = partDiv[0];
-        if (partDiv.length > 1) this.fromFactor = parseFloat(partDiv[1]);
+        let partDiv = definition.split(divChar);
+        if (this.isNumeric(partDiv[0])) {
+          this.fromFactor = parseFloat(partDiv[0]);
+          if (partDiv.length > 1) this.toCode = partDiv[1];
+        } else {
+          this.toCode = partDiv[0];
+          if (partDiv.length > 1) this.fromFactor = parseFloat(partDiv[1]);
+        }
       }
     }
 
