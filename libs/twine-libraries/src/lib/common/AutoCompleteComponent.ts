@@ -26,7 +26,9 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() label: string;
     @Input() alwaysShowLabel: boolean = false;
     
-    @Input() inputDivHeight: string;
+    // Event
+    @Input() escapeKeyReverts: boolean = false;
+
     // Width of dropdown; use 100% to match width of the box
     @Input() menuWidth: string;
     @Input() menuHeight: string;
@@ -37,16 +39,16 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() width: string;
     @Input() height = '2.5em';
 
-    get divHeight(): string {
-        if (this._divHeight !== undefined) {
-            return this._divHeight;
+    get inputDivHeight(): string {
+        if (this._inputDivHeight !== undefined) {
+            return this._inputDivHeight;
         }
         return this.overrideCss ? '37px' : '48px';
     }
-    @Input() set divHeight(height: string) {
-        this._divHeight = height;
+    @Input() set inputDivHeight(height: string) {
+        this._inputDivHeight = height;
     }
-    private _divHeight: string;
+    private _inputDivHeight: string;
 
     @Input() iconSize: string;
     // Custom class for the box
@@ -89,7 +91,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private enterSuggestion() {
-        // TODO: Error handling
         this.suggestionEntered.emit(this.id);
     }
 
