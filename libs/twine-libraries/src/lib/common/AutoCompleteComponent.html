@@ -7,6 +7,7 @@
         <text-input id="{{id}}Input" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight"
             [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder" [title]="title" 
             [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon" [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize"
+            [escapeKeyReverts]="escapeKeyReverts"
             (rightIconClick)="onRightIconClick()" (keyup)="onKeyUp($event)">
             <!-- Don't use TI's label-->
             <!--[includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel"-->
@@ -23,3 +24,4 @@
         </li>
     </ul>
 </div>
+<text-input-error id="{{id}}Error" [textInput]="textInput"></text-input-error>
