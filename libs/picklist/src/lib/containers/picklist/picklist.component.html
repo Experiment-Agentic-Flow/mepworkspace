@@ -11,9 +11,9 @@
       </div>
       <div class="card-body-main">
         <div *ngIf="newSystemAddVisible">
-          <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)"
+          <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" 
             (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)" (saveSystem)="onSaveNewSystem($event)"
-            (removeSystemPicklist)="onRemoveSystemPicklist($event)" [beforeSavingSystem]="isValid"
+            (removeSystemPicklist)="onRemoveSystemPicklist($event)" [beforeSavingSystem]="isValid" [nextAvailableColor]="nextAvailableColor"
             [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy">
           </mep-systemhost>
         </div>

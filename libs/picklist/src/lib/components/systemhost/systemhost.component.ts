@@ -13,6 +13,7 @@ import Validator from "devextreme/ui/validator";
 })
 export class SystemhostComponent implements OnInit {
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
+  @Input() nextAvailableColor: () => string;
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
@@ -25,6 +26,7 @@ export class SystemhostComponent implements OnInit {
   saved = false;
   systemSelected = false;
   trackPicklistSelects: PickListSetupViewModel[];
+
   constructor(private route: ActivatedRoute, public sanitizer: DomSanitizer, private translocoService: TranslocoService) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
@@ -34,7 +36,7 @@ export class SystemhostComponent implements OnInit {
       context: ContextSetting.Estimate,
       estimateId: null,
       name: null,
-      color: null,
+      color: '',
       createdDate: null,
       modifiedDate: null,
       delete: false,
@@ -57,6 +59,10 @@ export class SystemhostComponent implements OnInit {
   }
 
   onSystemSelected(system: SystemSetupViewModel) {
+
+    if(!system.color){
+      system.color = this.nextAvailableColor();
+    }
     //assigning to systemSetupViewModel to use in the onFormSubmit method,
     //note: with custom/user entered systems, system will come from systemselector component onFormSubmit
     this.systemSetupViewModel = system;

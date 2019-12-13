@@ -22,20 +22,6 @@
                     </button>
                 </div>
             </div>
-            <!-- <div class="system-add-controls">
-                    <div>
-                        <div class="system-add-buttons">
-                            <button id="btnRemoveSystemNew" (click)="onCancel()">
-                                <i class="ticons ticons-trash_outline"></i> {{ t('systems.removeSystem') }}
-                            </button>
-                            
-                           
-                            
-                            
-                        </div>
-                    </div>
-                </div> -->
-
 
             <div *ngIf="saved">
                 <div class="add-system-div border-bottom background-view" >
@@ -84,8 +70,6 @@
             </div>
 
             <div *ngIf="saved">
-
-
                 <div class="system-controls">
                     <div class="system-buttons">
                             <div class="validation-div">
@@ -101,21 +85,7 @@
                     </div>
                 </div>
 
-
-                <!-- <div class="system-add-buttons">
-
-
-                        <button type="button" id="btnCancelSystem" class="t-button secondary-color"
-                            (click)="onCancel()">{{ t('cancel') }}</button>
-
-                        <dx-button type="default" id="btnSaveSystem" class="t-button" text="{{ t('systems.saveChanges') }}"
-                            [useSubmitBehavior]="true" (click)="onSaveSystem(e)"></dx-button>
-                    </div> -->
-
             </div>
-
-         
         </div>
-
     </form>
 </div>

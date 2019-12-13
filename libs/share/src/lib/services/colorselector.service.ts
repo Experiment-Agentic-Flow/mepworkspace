@@ -30,13 +30,6 @@ export class ColorSelectorService {
   }
 
   getNextAvailableColor(usedColors : Array<string>) {
-
-    this.colors.forEach(availableColor => {
-      if (!usedColors.includes(availableColor))  {
-        return availableColor;
-      }
-    });
-
-    return this.colors[0];
+   return this.colors.find(color => !usedColors.includes(color)) || this.colors[0];
   }
 }
