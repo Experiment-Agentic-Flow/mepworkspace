@@ -1,9 +1,9 @@
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from '@hcworkspace/persist';
+import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { updatedDiff, diff } from 'deep-object-diff';
+import { diff } from 'deep-object-diff';
 
 
 @Component({
@@ -32,7 +32,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   subContractorsPricingModel: SubContractorsPricingModel;
   subModelState: SubContractorsPricingModel;
 
-  finalPricingState: FinalPricingPayloadModel;
+  
 
   key: string;
   value: number;
