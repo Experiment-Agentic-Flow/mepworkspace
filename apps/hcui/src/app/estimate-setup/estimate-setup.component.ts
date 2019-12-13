@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 export class EstimateSetupComponent {
   menuEstimateSetupDataItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
 
-  constructor(public navigationService: NavigationService, private router: Router) {
+  constructor(public navigationService: NavigationService, public router: Router) {
     this.menuEstimateSetupDataItems$ = navigationService.menuEstimateSetupItems$;
     }
 

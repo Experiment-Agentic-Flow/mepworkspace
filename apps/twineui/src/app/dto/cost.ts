@@ -7,6 +7,7 @@ export class CostDto {
     conversion: number;
     unit: string;
     rate: number;
+    quantityAdjustment: number;
     unitCost: number;
     jobCostCategoryId: string;
     costTypeId: string;
