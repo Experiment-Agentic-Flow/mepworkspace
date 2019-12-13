@@ -142,9 +142,10 @@ export class EditingUnitRow {
 
   toUnitVM(): UnitVM {
     let unit = new UnitVM();
-    unit = this.unit;
+    unit.id = this.unit.id;
     unit.unit = this.unitText;
     unit.name = this.name;
+    unit.definition = this.unit.definition;
     unit.abbreviations = this.aliases;
     unit.defaultConversionUnitID = this.defaultConversionUnitID;
     unit.unitTypeId = this.unitTypeId;
