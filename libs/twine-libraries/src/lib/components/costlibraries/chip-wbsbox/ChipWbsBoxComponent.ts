@@ -256,7 +256,7 @@ export class ChipWbsBoxComponent {
 
   addingCostCenter() {
     if (this.textInput.hasValue && this.textInput.value.trim() !== '' && !this.textInput.hasError) {
-      const value = this.textInput.value.trim();
+      const value = this.textInput.value.trim().replace(/ +/g, " ");
       this.focusHelper.requestFocusOnId('textInput');
 
       if (this.items && this.items.length > 0) {
