@@ -130,7 +130,7 @@
               <text-input [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name"
                 [includeMagicLabel]="true" [maxLength]="consts.maxLengths.wbsTypeName + 1"
                 [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true"
-                (focusout)="hierarchyLevelFocusOut($event)" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+                (focusout)="hierarchyLevelFocusOut(hierarchyLevel)" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
               </text-input>
             </div>
           </div>
