@@ -2,7 +2,7 @@
   (onItemClick)="onItemSelected($event);$event.stopPropagation;" noDataText="" [focusStateEnabled]="false"
   [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">
   <div *dxTemplate="let item of 'item'; let i = index" >
-    <div [ngClass]="{'default-cursor' : item.jobItem}">     
+    <div [ngClass]="{'default-cursor' : item.jobItem, 'disabled-color' : anySystemUpdating || inAddMode, 'enabled-color' : !anySystemUpdating && !inAddMode} ">     
         <mep-system-update [systemForEstimate]=item [tenantPicklistsForEstimate]="tenantPicklistsForEstimate"
           [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)" [beforeSavingSystem]="isValid"
           (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)"
