@@ -937,7 +937,9 @@ describe('NewestimateComponent', () => {
 
         component.onFormSubmit({ preventDefault: function () { } });
 
+        expect(component.statusTypeRecord.Draft).toEqual(component.estimateViewModel.status);
         expect(newEstimateSpy).toHaveBeenCalled();
+
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
         component.estimateViewModel.estimateid ='testEstimateId';
@@ -982,6 +984,29 @@ describe('NewestimateComponent', () => {
         component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
+      });
+
+      it('should set Status on Form Submit when a new estimate is created', () => {
+        const fixture = TestBed.createComponent(NewestimateComponent);
+         const component = fixture.componentInstance;
+        component.estimateForm = <any>{
+          instance: {
+            resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+          }
+        }
+        fixture.detectChanges();
+        const estimateFacadeStub = TestBed.get(EstimatesFacade);
+        const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+
+        const logsFacadeStub = TestBed.get(LogsFacade);
+        const logSpy = spyOn(logsFacadeStub, 'saveLog').and.callThrough();
+
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        component.onFormSubmit({ preventDefault: function () { } });
+
+        expect(component.statusTypeRecord.Draft).toEqual(component.estimateViewModel.status);
+        expect(newEstimateSpy).toHaveBeenCalled();
+        expect(logSpy).toHaveBeenCalled();
       });
 
       it('should set estimateViewModel.mcaaLaborChosen to true if the user has set the current Labor Unit to MCAA Labor', () => {
