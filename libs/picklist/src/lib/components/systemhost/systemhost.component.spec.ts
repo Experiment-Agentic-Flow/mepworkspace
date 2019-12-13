@@ -130,11 +130,10 @@ describe('SystemhostComponent', () => {
 
   it('should emit on save', () => {
     let called = false;
-    component.saveSystem.subscribe(() => {
-      called = true;
-    });
-    component.onFormSubmit(null);
-    expect(called).toBe(true);
+    const emissions = [];
+    component.saveSystem.subscribe(v => emissions.push(v));
+    component.onSaveSystem({});
+    expect(emissions).toEqual([true]);
   });
 
   it('should validate name', () => {
@@ -143,8 +142,8 @@ describe('SystemhostComponent', () => {
     expect(res).toBe(true);
   });
 
-  it('should add first picklist', () => {
-    component.addPicklist();
+  it('should add first material', () => {
+    component.addMaterial();
     expect(component.systemSetupViewModel.pickLists.length).toBe(1);
   });
 
@@ -161,7 +160,7 @@ describe('SystemhostComponent', () => {
       discriminator: Discriminator.US
     };
     component.onSystemSelected(system);
-    component.addPicklist();
+    component.addMaterial();
 
     expect(component.systemSetupViewModel.pickLists[0].discriminator).toBe(system.discriminator);
   })
