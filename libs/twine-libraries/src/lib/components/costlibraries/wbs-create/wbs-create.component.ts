@@ -142,7 +142,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
           setTimeout (() => this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]), delay);
         }
       }
-    });
+    });   
     this.systemWbsesFacade.error$.subscribe(error => {
       if (error != null && error.status === 409) {
         this.name.errorCode = 'FieldDataError_WbsAlreadyExists';
@@ -490,7 +490,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
     if (this.name.dirty && this.name.value != undefined) {
       let trim = this.name.value.trim();
-      trim = trim.replace(/ +/g, " ");
+     // trim = trim.replace(/ +/g, " ");
       if (this.name.value != trim) this.name.value = trim;
 
       if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
@@ -571,7 +571,13 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
         if (this.hierarchyLevels[i].name.value != trim) this.hierarchyLevels[i].name.value = trim;
 
         if (!this.hierarchyLevels[i].name.value) {
-          this.hierarchyLevels[i].name.value = 'Level ' + (this.hierarchyLevels[i].index + 1);
+          let data = this.hierarchyLevels[i].name.value = 'Level ' + (this.hierarchyLevels[i].index + 1);
+          if(data) {
+            var isDuplicate = this.hierarchyLevels.find(x=>x.name.value = data);
+            if(isDuplicate){
+              this.hierarchyLevels[i].name.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+            }
+          }
         }
       }
     }
