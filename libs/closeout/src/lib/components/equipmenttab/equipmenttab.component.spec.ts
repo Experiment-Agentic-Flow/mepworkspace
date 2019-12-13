@@ -43,7 +43,7 @@ describe('EquipmenttabComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should initalise the grid service with the instance of the grid and inital source of items after the view has initalised', async() => {
+  it('should initalize the grid service with the instance of the grid and initial source of items after the view has initialized', async() => {
 
     const gridStub = <any>{ instance: { columnOption: ()=> {} }};
     const gridServiceStub = TestBed.get(GridRowManagerService);
@@ -59,7 +59,6 @@ describe('EquipmenttabComponent', () => {
 
     // Assert
     expect(gridServiceStub.initialize).toHaveBeenCalledWith(gridStub, [{ id: '1'}]);
-
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async() => {
@@ -145,7 +144,7 @@ describe('EquipmenttabComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith({ equipmentList: [ { id: '1', description: 'item a'}]});
   });
 
-  it('should apply "hot" i.e live updates to the existing item totals when new data is recieved so that server side calculations are reflected', ()=> {
+  it('should apply "hot" i.e live updates to the existing item totals when new data is received so that server side calculations are reflected', ()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     const localItemForTest = { id: '1', description: 'item a', adjustedTotal: 0, initialTotal: 0 }
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {

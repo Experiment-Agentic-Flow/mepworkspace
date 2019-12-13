@@ -41,7 +41,6 @@ describe('IndirectlaborComponent', () => {
     })
     .compileComponents();
   }));
-
   
   it('should create', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -49,8 +48,7 @@ describe('IndirectlaborComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should initalise the grid service with the instance of the grid and inital source of items after the view has initalised', async() => {
-
+  it('should initalize the grid service with the instance of the grid and initial source of items after the view has initialized', async() => {
     
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
@@ -58,14 +56,13 @@ describe('IndirectlaborComponent', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [ { id: '1'}] };
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
-    
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+
     // Act
     fixture.detectChanges(); // Calls afterViewChanges on first call
 
     // Assert
     expect(gridServiceStub.initialize).toHaveBeenCalledWith(subject.dataGrid, [{ id: '1'}]);
-
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async() => {
@@ -149,7 +146,7 @@ describe('IndirectlaborComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith({ indirectLaborCrewItemList: [ { id: '1', description: 'item a'}]});
   });
 
-  it('should apply "hot" i.e live updates to the existing item totals when new data is recieved so that server side calculations are reflected', async ()=> {
+  it('should apply "hot" i.e live updates to the existing item totals when new data is received so that server side calculations are reflected', async ()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     const localItemForTest = { id: '1', description: 'item a', total: 0 } // local value
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
