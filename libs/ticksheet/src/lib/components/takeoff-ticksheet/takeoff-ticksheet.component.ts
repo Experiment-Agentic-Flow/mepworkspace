@@ -881,13 +881,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   itemSizeChanged(event, ekp, setValueMethod) {
     this.currentSizeOnEdit = ekp.value === null ? event.value : ekp.value;
     this.currentRowIndexOnEdit = ekp.row.rowIndex;
-    if (event.tag) {
+    if (event && event.tag) {
       this.customSizeItem = new CustomSizeViewModel();
       //this.customSizeItem.size = event.name;
       this.addCustomSizeVisible = true;
     } else {
       let value;
-      if (event.value) {
+      if (event && event.value) {
         value = event.value;
         ekp.data.isValid = true;
       }
@@ -1020,13 +1020,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   itemSearchEnterClick() {
     if (document.getElementsByClassName('ng-option-marked').length == 0) {
-      document.getElementById('createNewItemDiv').click();
+     let createItemDiv = document.getElementById('createNewItemDiv');
+     if(createItemDiv){
+       createItemDiv.click();
+     }
     }
   }
 
   sizeSearchEnterClick() {
     if (document.getElementsByClassName('ng-option-marked').length == 0) {
-      document.getElementById('createNewSizeDiv').click();
+     let newSizeDiv = document.getElementById('createNewSizeDiv');
+     if(newSizeDiv){
+       newSizeDiv.click();
+     }
     }
   }
 

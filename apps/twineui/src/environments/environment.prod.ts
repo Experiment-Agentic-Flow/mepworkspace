@@ -1,4 +1,43 @@
 export const environment = {
   production: true,
-  showToasts: false
+  showToasts: false,
+  isUnitTestEnvironment : false,
+  tpassUrl : "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
+  redirectUrl : "https://twine.trimbleplatform.com/login",
+  clientIdQ : "&client_id=",
+  consumerKey : "aq7xKXVZA5rzfYx8poH2XTC17yYa",
+  productId : "763d129c-b42c-492c-b42e-0f87315069e9",
+  logoutUrl : "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftwine.trimbleplatform.com%3A%2Flogin",
+  authenticationURI : "https://services.trimbleplatform.com/authentications",
+  licenseURI : "https://services.trimbleplatform.com/licenses",
+  estimateURI : "https://services.trimbleplatform.com/estimates",
+  honeycombProductSKU : "HON-LCC-PROD-D",
+  takeoffURI : "https://services.trimbleplatform.com/takeoffs",
+  toolsURI : "toolsuri-goes-here",
+  settingsURI : "settingsuri-goes-here",
+  drawingsURI : "https://services.trimbleplatform.com/drawings",
+  drawingScalesURI : "https://services.trimbleplatform.com/canvasutilities",
+  closeoutURI : "https://services.trimbleplatform.com/closeouts",
+  drawingConvertURI : "https://services.trimbleplatform.com/conversions",
+  summaryURI : "https://services.trimbleplatform.com/summaries/summary",
+  pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
+  mcaaWebLemURI : "https://services.trimbleplatform.com/mcaaweblems",
+
+  socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
+  loggerURI : "",
+
+  licenseURIv2 : "https://services.trimbleplatform.com/licenses/v2",
+  authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
+  featureFlagURI : "https://services.trimbleplatform.com/featureflags",
+
+  productSKU : "SUB-TRUEST-12M",
+  trialproductSKU : "SOF-TRUEST-TRIAL",
+
+  luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
+  trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
+  ipServiceURI: "https://api.ipify.org?format=json",
+
+  costLibraryURI: "https://services.trimbleplatform.ninja/costlibraries",
+  unitURI: "https://services.trimbleplatform.ninja/units",
+  wbsURI: "https://services.trimbleplatform.ninja/workbreakdowns"
 };

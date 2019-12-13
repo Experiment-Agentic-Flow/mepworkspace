@@ -13,6 +13,7 @@ import { JsonPatch } from '../../CrudService';
   providedIn: 'root'
 })
 export class SystemwbsesFacade {
+  isSystemWbsesLoaded$ = this.store.pipe(select(systemwbsesQuery.getLoaded));
   allSystemWbses$ = this.store.pipe(select(systemwbsesQuery.getAllSystemwbses));
   error$ = this.store.pipe(select(systemwbsesQuery.getError))
   getSelectedWbsTypes$ = this.store.pipe(select(systemwbsesQuery.getSelectedWbsTypes));

@@ -1,5 +1,5 @@
 import { GridColumn } from './../models/grid-column.model';
-import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ContentDataPartialState } from './content-data.reducer';
@@ -18,7 +18,7 @@ import {
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
-import { LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
+import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 
 @Injectable()
 export class ContentDataFacade {
