@@ -16,6 +16,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EditingCostTypeRow } from './editing-cost-type-row';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
+import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 
 @Component({
   selector: 'hcworkspace-cost-type-row',
@@ -265,7 +266,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       return null;
     }
   }
-
+  
   // @HostListener('document:keyup', ['$event.key'])
   // onTabEsc(key: string) {
   //   switch (key) {
@@ -288,7 +289,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   //   }
   // }
 
-  private showCostTypeCantChangeModal() {
+  showCostTypeCantChangeModal() {
     if (this.costTypeCantChangeModal) {
       const data = new BaseModalData();
       data.modalClass = "modal-lg";
@@ -306,7 +307,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
   }
 
-  private showCostCategoryCantChangeModal() {
+  showCostCategoryCantChangeModal() {
     if (this.costCategoryCantChangeModal) {
       const data = new BaseModalData();
       data.modalClass = "modal-lg";
@@ -355,7 +356,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   }
 
   get isDisabled(): boolean {
-    if (this.costType.pendingDelete || this._snackbarService.entry != undefined) {
+    if (this.costType.pendingDelete || (this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo)) {
       return true;
     }
 

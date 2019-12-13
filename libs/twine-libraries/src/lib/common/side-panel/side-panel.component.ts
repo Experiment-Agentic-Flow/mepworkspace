@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 
 export const sidePanelConsts = {
@@ -16,7 +16,10 @@ export class SidePanelComponent {
    * The width of the panel.  Defaults to 360px;
    */
   @Input() width: number = 360;
+  @Input() focusOutHide: boolean = false;
   @Output() close = new EventEmitter();
+
+  @ViewChild('panel', { static: true }) panel: ElementRef;
 
   /**
    * Whether or not the panel is visible.
@@ -61,6 +64,20 @@ export class SidePanelComponent {
   onTabKeyClose(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.hide();
+    }
+  }
+
+  onFocusOut(event: FocusEvent) {
+    if (this.focusOutHide && (event.relatedTarget == null || !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement))) {
+      this.hide();
+    }
+  }
+
+  @HostListener('document:keyup', ['$event.keyCode'])
+  onTabEsc(keyCode: number) {
+    switch (keyCode) {
+      case Key.Escape:
+        this.hide();
     }
   }
 }
