@@ -51,7 +51,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() label: string;
   @Input() alwaysShowLabel: boolean = false;
   @Input() includeMagicLabel: boolean;
-  
+
   // Size
   get divHeight(): string {
     if (this._divHeight !== undefined) {
@@ -131,8 +131,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   clickRightIcon() {
-    if (!this.disabled)
-      this.rightIconClick.emit(null);
+    if (!this.disabled) this.rightIconClick.emit(null);
   }
 
   editCompleted() {
@@ -169,6 +168,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   onFocusOut() {
     //if (!this.textInput.tabDown)
     {
+      this.textInput.value = this.textInput.value ? this.textInput.value.trim().replace(/ +/g, ' ') : '';
       this.validateBlurAndClearFocus();
 
       if (!this.textInput.hasError) {
