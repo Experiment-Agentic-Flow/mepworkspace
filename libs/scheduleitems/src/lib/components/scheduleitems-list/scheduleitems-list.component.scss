@@ -73,3 +73,7 @@
 ::ng-deep #scheduleItemsGrid .dx-datagrid-rowsview .dx-row > td {
   white-space: pre;
 }
+
+::ng-deep .dx-revert-button {
+  display: none !important;
+}
