@@ -174,6 +174,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               // and items
               if (this.library.costCenters.length == 1)
               {
+                this.itemsContainerComponent.costCenterAdded(ccVM);
                 this.itemsContainerComponent.costCenterSwitched(ccVM, undefined);
               }
               this.getLastModified();
