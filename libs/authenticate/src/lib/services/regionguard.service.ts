@@ -1,6 +1,4 @@
-import { distinctUntilChanged, distinct, tap, distinctUntilKeyChanged } from 'rxjs/operators';
 import { switchMap } from 'rxjs/operators';
-import { Customer } from '../../../../meplicense/src/lib/models/customer-model';
 import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { CustomerFacade } from '@hcworkspace/persist';
@@ -14,21 +12,21 @@ export class RegionGuardService implements CanActivate {
   constructor(private customerFacade: CustomerFacade, private router: Router) {}
 
   canActivate(): Observable<boolean> {
-    return combineLatest(this.customerFacade.selectedCustomer$, this.customerFacade.region$).pipe(
+    return combineLatest(
+      this.customerFacade.selectedCustomer$,
+      this.customerFacade.region$,
+      this.customerFacade.isCustomerSettingsPending$
+    ).pipe(
       filter(([customer, _]) => customer != null && customer.accountId != null),
-      switchMap(([customer, region]) => {
-        if (this.router.getCurrentNavigation()) {
-          console.log(this.router.getCurrentNavigation());
-          console.log(this.router.getCurrentNavigation().finalUrl);
-          console.log(this.router.url);
-        }
+      switchMap(([customer, region, isCustomerSettingsPending]) => {        
         if (region && region.length > 0) {
           return of(true);
-        } else {
-          console.log('Load settings!');
-          this.customerFacade.loadCustomerSettings(customer.accountId);
+        } else {       
+          if (!isCustomerSettingsPending) {
+            this.customerFacade.loadCustomerSettings(customer.accountId);
+          }
           return this.customerFacade.region$.pipe(
-            filter(region => region != null), 
+            filter(region => region != null),
             map(region => {
               if (region && region.length > 0) {
                 return true;

@@ -77,6 +77,11 @@ const getCustomerRegion = createSelector(
   (isCustomerSelected: boolean, state: CustomerState) => isCustomerSelected ? state.region: undefined
 )
 
+const getCustomerSettingsPending = createSelector(
+  getCustomerState,
+  (state: CustomerState) => state.isCustomerSettingsPending
+)
+
 export const customerQuery = {
   getLoaded,
   getError,
@@ -87,5 +92,6 @@ export const customerQuery = {
   customerSelected,
   selectedOrSingle,
   getCustomer,
-  getCustomerRegion
+  getCustomerRegion,
+  getCustomerSettingsPending
 };

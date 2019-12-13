@@ -32,6 +32,7 @@ export class CustomerFacade {
   selectedOrSingle$ = this.store.select(customerQuery.selectedOrSingle);
   customer$ = this.store.select(customerQuery.getCustomer);
   region$ = this.store.select(customerQuery.getCustomerRegion);
+  isCustomerSettingsPending$ = this.store.select(customerQuery.getCustomerSettingsPending);
 
    
   constructor(private store: Store<{ customer: CustomerState }>) {}
@@ -49,7 +50,7 @@ export class CustomerFacade {
       take(1),
       map(region => { 
         if (region == null) {
-          this.store.dispatch(new LoadCustomerSettings(accountId));
+          this.store.dispatch(new LoadCustomerSettings(accountId)); //customer settings pending
         }
       })
     ).subscribe();
