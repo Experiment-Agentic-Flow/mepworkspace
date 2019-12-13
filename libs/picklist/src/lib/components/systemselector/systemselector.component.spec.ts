@@ -93,14 +93,16 @@ describe('SystemselectorComponent', () => {
     expect(component.newSystemName).toEqual('cookies');
   });
 
-  it('should hide the popup on cancel', () => {
-    component.form = <any>{ instance: { resetValues() {} } };
-    component.onCancel();
-    fixture.detectChanges();
-    expect(component.popupVisible).toBeFalsy();
-  });
+  // it('should hide the popup on cancel', () => {
+  //   component.form = <any>{ instance: { resetValues() {} } };
+  //   component.onCancel();
+  //   fixture.detectChanges();
+  //   expect(component.popupVisible).toBeFalsy();
+  // });
 
-  it('if the form submit it must emit', () => {
+  describe('onAddNewItem', () => {
+
+  it('emit systemSelected', () => {
     let called = false;
     component.newSystem = {name: 'cookies'};
     component.form = <any>{ instance: { resetValues() {} } };
@@ -109,11 +111,11 @@ describe('SystemselectorComponent', () => {
       called = true;
       expect(called).toBe(true);
     });
-    component.onFormSubmit();
+    component.onAddNewItem("System Name");
 
   });
 
-  it('onFormSubmit should set the discriminator to US based on the feature flag for a new system created', () => {
+  it('should set the discriminator to US based on the feature flag for a new system created', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUkLicense$ = of(false);
     component.newSystem = {name: 'system discriminator'};
@@ -122,12 +124,12 @@ describe('SystemselectorComponent', () => {
 
     const spyEmit = spyOn(component.systemSelected, 'emit')
 
-    component.onFormSubmit();
+    component.onAddNewItem("System Name");
 
     expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.US }));
   })
 
-  it('onFormSubmit should set the discriminator to UK based on the feature flag for a new system created', () => {
+  it('should set the discriminator to UK based on the feature flag for a new system created', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUkLicense$ = of(true);
     component.newSystem = {name: 'system discriminator'};
@@ -136,36 +138,12 @@ describe('SystemselectorComponent', () => {
 
     const spyEmit = spyOn(component.systemSelected, 'emit')
 
-    component.onFormSubmit();
+    component.onAddNewItem("System Name");
 
     expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.UK }));
   })
+});
 
-  it('onCreateNewSystem should set the discriminator to US based on the feature flag for a new system created', () => {
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(false);
-    component.newSystemName = 'system discriminator';
 
-    component.form = <any>{ instance: { resetValues() {} } };
-
-    const spyEmit = spyOn(component.systemSelected, 'emit')
-
-    component.onCreateNewSystem(null);
-
-    expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.US }));
-  })
-
-  it('onCreateNewSystem should set the discriminator to UK based on the feature flag for a new system created', () => {
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
-    component.newSystemName = 'system discriminator';
-
-    component.form = <any>{ instance: { resetValues() {} } };
-
-    const spyEmit = spyOn(component.systemSelected, 'emit')
-
-    component.onCreateNewSystem(null);
-
-    expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.UK }));
-  })
+ 
 });

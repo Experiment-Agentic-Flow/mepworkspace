@@ -8,11 +8,15 @@ import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router, Routes } from '@angular/router';
+import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
   @Input() beforeSavingSystem;
   @Input() tenantPicklistsForEstimate;
+  @Input() nextAvailableColor;
  
 }
 
@@ -20,6 +24,7 @@ class MeppicklistDoubleComponent {
 class MepSystemHostListDoubleComponent {
   @Input() systemsForEstimate;
   @Input() tenantPicklistsForEstimate;
+  @Input() inAddMode;
 }
 
 @Directive({
@@ -42,25 +47,47 @@ class BusyStubDirective {
   @Input() mepBusySize;
 }
 
+@Component({ template: '' })
+class FakeComponent { }
+
 describe('PicklistComponent', () => {
+
+  let router: Router;
+
+  const routes: Routes = [
+    { path: '', redirectTo: 'scheduleitems', pathMatch: 'full' },
+    { path: 'scheduleitems', component: FakeComponent },
+    { path: 'drawings', component: FakeComponent }
+  ];
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule, TranslocoTestingModule
-      ],
-      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub],
+        DevextremeTestDoublesModule, TranslocoTestingModule, RouterTestingModule.withRoutes(routes)
+      ],     
       providers: [
-        { provide: PicklistsFacade, useValue: {
-          allPicklists$: of([]),
-          allPicklistsForTenant$: of([]),
-          createSystem() {}
-        } },
-        { provide: PicklistNavigationService, useValue: {
-          menuItems$: of([])
-        } }
-      ]
-    })
-    .compileComponents();
+        { provide: ColorSelectorService, useValue: { } },
+        {   
+          provide: PicklistsFacade, 
+          useValue: {
+            allPicklists$: of([]),
+            allPicklistsForTenant$: of([]),
+            createSystem() {}
+          } 
+        },
+        { 
+          provide: PicklistNavigationService, 
+          useValue: {
+            menuItems$: of([])
+          } 
+        }
+      ],
+      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent],
+    }).compileComponents();
+
+    router = TestBed.get(Router);
+    router.initialNavigation();
+
   }));
 
   it('should set buttons on add system', () => {

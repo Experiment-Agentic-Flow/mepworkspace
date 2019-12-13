@@ -195,17 +195,17 @@ describe('SystemUpdateComponent', () => {
     expect(component.systemForEstimate.pickLists.length).toEqual(expected);
   });
 
-  it('should emit on submit', () => {
+  it('should emit on SaveSystem', () => {
     const spy = spyOn(component.saveChanges, 'emit');
-    component.onFormSubmit({});
+    component.onSaveSystem({});
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should emit on submit job item', () => {
+  it('should emit on SaveSystem job item', () => {
     component.systemForEstimate.jobItem = true;
     const spy = spyOn(component.saveChanges, 'emit');
-    component.onFormSubmit({});
+    component.onSaveSystem({});
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
   });
