@@ -246,6 +246,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         //devnote: keep this console log as we're using it to determine why
         //multiple estimates can sometimes get created on a single create estimate
         console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
+        this.estimateViewModel.status = this.statusTypeRecord.Draft;
         this.estimateFacade.createEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate created', 'success');
       }
