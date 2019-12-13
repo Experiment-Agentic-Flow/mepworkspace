@@ -122,7 +122,7 @@ export class PricedItemsComponent implements OnDestroy {
       htmlContent: null,
       estimateName: null,
       tenantName:null,
-      summary: null,
+      summaryView: null,
       attachments: [],
       id: null,
       estimateId: null,//this is the loosely defined value that end user can provided

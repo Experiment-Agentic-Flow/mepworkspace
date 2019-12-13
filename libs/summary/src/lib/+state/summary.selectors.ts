@@ -27,17 +27,19 @@ const getSelectedPricedItems = createSelector(getSummaryState, getSummaryLoaded,
 
   let summary: TakeoffSummaryModel = new TakeoffSummaryModel();
   let pricedItemList = new Array<PricedItem>();
-  state.summary.pricedItems.forEach(x => {
-    state.selectedPricedItemIds.forEach(y => {
-      if (x.id === y) {
-        let pricedItemTarget = state.summary.pricedItems.find(z => z.id === y);
-        pricedItemList.push(pricedItemTarget);
-        summary.id = state.summary.id;
-        summary.pricedItems = pricedItemList;
-      }
+  if (isLoaded) {
+    state.summary.pricedItems.forEach(x => {
+      state.selectedPricedItemIds.forEach(y => {
+        if (x.id === y) {
+          let pricedItemTarget = state.summary.pricedItems.find(z => z.id === y);
+          pricedItemList.push(pricedItemTarget);
+          summary.id = state.summary.id;
+          summary.pricedItems = pricedItemList;
+        }
+      })
     })
-  })
-  return summary? summary : null;
+  }
+  return summary ? summary : null;
 });
 
 const getVendors = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
