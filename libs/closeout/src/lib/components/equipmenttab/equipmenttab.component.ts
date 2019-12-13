@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, ViewChild, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ViewChild, SimpleChanges, OnDestroy } from '@angular/core';
 import { LicenseFacade, CloseoutFacade, EquipmentViewModel } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, RateType } from '@hcworkspace/persist';
 import { Observable, BehaviorSubject, timer, of, ReplaySubject } from 'rxjs';
@@ -14,7 +14,10 @@ import { GridRowManagerService } from '@hcworkspace/utils-common';
   styleUrls: ['./equipmenttab.component.scss'],
   providers: [GridRowManagerService]
 })
-export class EquipmenttabComponent {
+export class EquipmenttabComponent implements OnDestroy {
+  ngOnDestroy(): void {
+    console.log("component destroyed");
+  }
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
   @Input() payloadModel: EquipmentPayloadModel;
@@ -62,8 +65,7 @@ export class EquipmenttabComponent {
         }
       });
 
-    this.gridService.initialise(this.dataGrid);
-    this.gridService.setDataSource(this.payloadModel.equipmentList);
+    this.gridService.initialize(this.dataGrid, this.payloadModel.equipmentList);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -102,7 +104,7 @@ export class EquipmenttabComponent {
     this.gridService.addRow(newItem);
   }
 
-  deleteEquipment = (e) => {
+  deleteEquipmentItem = (e) => {
     this.gridService.deleteRow(e.row.key.id);
   }
 

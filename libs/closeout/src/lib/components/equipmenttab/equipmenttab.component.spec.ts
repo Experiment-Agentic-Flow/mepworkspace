@@ -18,7 +18,7 @@ describe('EquipmenttabComponent', () => {
     const gridServiceStub = {
       rowUpdated$: of(),
       rowDeleted$: of(),
-      initialise: ()=> {}, 
+      initialize: ()=> {}, 
       setDataSource: ()=> {}, 
       deleteRow: null,
       addRow: null
@@ -43,41 +43,22 @@ describe('EquipmenttabComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should initalise the grid service with the component instance of the grid after the view has initalised', async() => {
+  it('should initalise the grid service with the instance of the grid and inital source of items after the view has initalised', async() => {
 
     const gridStub = <any>{ instance: { columnOption: ()=> {} }};
     const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.initialise = jasmine.createSpy('initialise');
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ equipmentList: [] };
+    subject.payloadModel = <any>{ equipmentList: [{ id: '1'}] };
     subject.dataGrid = gridStub;
     
     // Act
     fixture.detectChanges(); // Calls afterViewChanges on first call
 
     // Assert
-    expect(gridServiceStub.initialise).toHaveBeenCalledWith(gridStub);
-
-  });
-
-  it('should provide the grid service with the inital data source of items when the view has initalised', async() => {
-
-    const gridStub = <any>{ instance: { columnOption: ()=> {} }};
-    const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.setDataSource = jasmine.createSpy('setDataSource') 
-
-    const fixture = TestBed.createComponent(EquipmenttabComponent);
-    const subject = fixture.componentInstance;
-    subject.dataGrid = gridStub;
-    subject.payloadModel = <any>{ equipmentList: [{ id: '1'}]}
-    
-    //Act
-    fixture.detectChanges();
-
-    // Assert
-    expect(gridServiceStub.setDataSource).toHaveBeenCalledWith([{ id: '1'}]);
+    expect(gridServiceStub.initialize).toHaveBeenCalledWith(gridStub, [{ id: '1'}]);
 
   });
 
@@ -116,7 +97,7 @@ describe('EquipmenttabComponent', () => {
     await fixture.whenStable();
 
     // Act
-    subject.deleteEquipment({row: { key: { id: '2' }}});
+    subject.deleteEquipmentItem({row: { key: { id: '2' }}});
 
     // Assert
     expect(emitSpy).toHaveBeenCalledWith({ equipmentList: [ { id: '1'}, {id: '2', delete: true }]});
