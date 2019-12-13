@@ -24,4 +24,5 @@ export class PricedItem {
   drawingName: string;
   vendor: string;
   sendQuoteModelSubject: string;
+  isMultipleVendorQuote: boolean;
 }
