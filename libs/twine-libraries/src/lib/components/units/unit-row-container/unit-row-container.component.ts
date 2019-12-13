@@ -10,6 +10,7 @@ import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewMode
 import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
 import { Key } from 'wijmo/wijmo';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
+import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -29,17 +30,19 @@ export const UnitComponentConsts = {
   styleUrls: ['./unit-row-container.component.scss']
 })
 export class UnitRowContainerComponent implements OnInit {
-  @Input('unit') set setUnits(value: EditingUnitRow) {
+  @Input('unit') set setUnit(value: EditingUnitRow) {
     if (value) {
       this.unit = value;
       this.loadLocalUnitSystems();
       this.loadDefaultTargetUnits();
+      this.checkIsAssoicatedUnit();
     }
   }
   @Input('allUnits') set setAllUnits(value: EditingUnitRow[]) {
     if (value) {
       this.allUnits = value;
       this.loadDefaultTargetUnits();
+      this.checkIsAssoicatedUnit();
     }
   }
   @Input('unitTypes') set setUnitTypes(values: UnitTypeVM[]) {
@@ -88,21 +91,15 @@ export class UnitRowContainerComponent implements OnInit {
 
   @ViewChild('textUnit', { static: false })
   set setTextUnit(value: TextInputComponent) {
-    if (this.unit) {
-      this.unit.unitInput = value;
-    }
+    this.unit.unitInput = value;
   }
   @ViewChild('textAliases', { static: false })
   set setTextAliases(value: TextInputComponent) {
-    if (this.unit) {
-      this.unit.aliasesInput = value;
-    }
+    this.unit.aliasesInput = value;
   }
   @ViewChild('textName', { static: false })
   set setTextName(value: TextInputComponent) {
-    if (this.unit) {
-      this.unit.nameInput = value;
-    }
+    this.unit.nameInput = value;
   }
   @ViewChild('unitRowContainer', { static: true }) unitRowContainer: ElementRef;
   @ViewChild('unitRowExpandCollapse', { static: true }) unitRowExpandCollapse: ElementRef;
@@ -148,28 +145,26 @@ export class UnitRowContainerComponent implements OnInit {
           unit.isExpanded = (unit.unit.id === this.unit.unit.id);
         })
 
-        if (!this.isDisabled) {
-          setTimeout(() => {
-            let divUnitRow = this.unit.divUnitRow;
-            if (divUnitRow) {
-              divUnitRow.scrollIntoView();
-            }
-          }, 0);
-        }
+        setTimeout(() => {
+          let divUnitRow = this.unit.divUnitRow;
+          if (divUnitRow) {
+            divUnitRow.scrollIntoView();
+          }
+        }, 0);
       }
     }
   }
 
   get toolTipUnitName() {
-    return this.unit.unitLogic.hasValue ? this.unit.unitLogic.value : '';
+    return this.unit.unitLogic.hasValue ? this.unit.unitLogic.value.trim() : '';
   }
 
   get toolTipAliasName() {
-    return this.unit.aliasesLogic.hasValue ? this.unit.aliasesLogic.value : '';
+    return this.unit.aliasesLogic.hasValue ? this.unit.aliasesLogic.value.trim() : '';
   }
 
   get toolTipName() {
-    return this.unit.nameLogic.hasValue ? this.unit.nameLogic.value : '';
+    return this.unit.nameLogic.hasValue ? this.unit.nameLogic.value.trim() : '';
   }
 
   onKeyupExpandOrCollapse(event: KeyboardEvent) {
@@ -232,19 +227,11 @@ export class UnitRowContainerComponent implements OnInit {
       let definition = utf.toDefinition();
 
       if (definition !== unit.unit.definition) {
-        patch.replace('definition', (this.unit.unit.definition = definition));
+        patch.replace('definition', (unit.unit.definition = definition));
       }
     }
     if (patch.items.length > 0) {
       this.unitsFacade.editUnit(unit.toUnitVM().toDto(), patch);
-    }
-  }
-
-  get getColor() {
-    if (this.unit.isNewUnit) {
-      return 'rgb(207, 225, 238)';
-    } else {
-      return '';
     }
   }
 
@@ -290,14 +277,7 @@ export class UnitRowContainerComponent implements OnInit {
     }
 
     if (!this.unit.unitLogic.hasValue) {
-      this.unit.unitLogic.setValueDirect(this.unit.unitLogic.value != null ? this.unit.unitLogic.value.trim() : '');
       this.unit.unitLogic.errorCode = 'FieldDataError_FieldIsRequired';
-      return false;
-    }
-
-    if (this.unit.unitLogic.value.length > 0 && this.unit.unitLogic.value.length < this.consts.minLengths.unit) {
-      this.unit.unitLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.unit.unitLogic.errorArgs = { minLength: this.consts.minLengths.unit };
       return false;
     }
 
@@ -430,16 +410,16 @@ export class UnitRowContainerComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
-    if (this.unit.pendingDelete || this._snackbarService.entry != undefined) {
+    if (this.unit.pendingDelete || (this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo)) {
       return true;
-    }
-
-    if (this.unit.isNewUnit) {
-      return this.unit.isCreateSave;
     }
 
     if (this.unit.unitHasError) {
       return false;
+    }
+
+    if (this.unit.isNewUnit) {
+      return this.unit.isCreateSave;
     }
 
     return this.allUnits.any(
@@ -450,22 +430,13 @@ export class UnitRowContainerComponent implements OnInit {
     );
   }
 
-  get isSystemDisabled(): boolean {
-    if (this.unit.unitSystemId === this.noneUnitSystemId) {
-      return true;
-    }
-    return false;
-  }
-
   onChangeType(unitTypeId: string) {
     this.unit.unitTypeId = unitTypeId;
     this.unit.targetUnitID = undefined;
     this.loadLocalUnitSystems();
     let localUnitSystems = this.localUnitSystems.filter(lus => lus.visible);
-    if (localUnitSystems && localUnitSystems.length > 0) {
-      let lus = this.localUnitSystems.find(lus => lus.key === this.unit.unitSystemId);
-      this.onChangeSystem(lus == null || !lus.visible ? localUnitSystems[0].key : this.unit.unitSystemId, false);
-    }
+    let lus = this.localUnitSystems.find(lus => lus.key === this.unit.unitSystemId);
+    this.onChangeSystem(lus == null || !lus.visible ? localUnitSystems[0].key : this.unit.unitSystemId, false);
 
     setTimeout(() => {
       this.loadDefaultTargetUnits();
@@ -556,7 +527,7 @@ export class UnitRowContainerComponent implements OnInit {
   loadDefaultTargetUnits() {
     if (this.allUnits && this.allUnits.length > 0 && this.unit) {
       this.targetUnits = this.allUnits
-        .filter(au => !au.unit.isDeleted && au.unit.id !== this.unit.unit.id && au.unitTypeId === this.unit.unitTypeId)
+        .filter(au => !au.unit.isDeleted && au.unit.id !== this.unit.unit.id && au.unit.unitTypeId === this.unit.unitTypeId)
         .map(u => u.unit);
       this.loadDefaultConversionUnits();
     }
@@ -626,5 +597,15 @@ export class UnitRowContainerComponent implements OnInit {
 
   get isEditable(): boolean {
     return this.unit.isExpanded || this.unit.isRowSelected;
+  }
+
+  checkIsAssoicatedUnit() {
+    if (this.unit && !this.unit.isNewUnit && this.allUnits && this.allUnits.length > 0) {
+      this.unit.isAssociatedWithOtherUnit = this.allUnits.any(unit => {
+        let utf = new UnitOfMeasureToFrom();
+        utf.fromDefinition(unit.unit.definition, undefined);
+        return !unit.unit.isDeleted && (unit.defaultConversionUnitID === this.unit.unit.id || utf.toCode === this.unit.unit.unit);
+      });
+    }
   }
 }

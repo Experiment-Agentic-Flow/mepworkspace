@@ -52,7 +52,8 @@ xdescribe('CosttypesFacade', () => {
       displayNameTotal: string,
       displayNameTotalAdjusted: string,
       displayNameGrossUnitCost: string,
-      displayNameGrossTotal: string
+      displayNameGrossTotal: string,
+      conversionFlags: number
     ): CostTypeDto => ({
       id,
       name: name || `name-${id}`,
@@ -79,7 +80,8 @@ xdescribe('CosttypesFacade', () => {
       displayNameTotalAdjusted,
       displayNameUnit,
       displayNameUnitCost,
-      displayNameUnitCostAdjusted
+      displayNameUnitCostAdjusted,
+      conversionFlags
     });
   });
 

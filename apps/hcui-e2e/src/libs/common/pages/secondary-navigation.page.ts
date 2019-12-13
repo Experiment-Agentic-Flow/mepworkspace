@@ -11,6 +11,16 @@ export class SecondaryNavigationPage {
     ticksheetLink = browser.element(by.id('Ticksheet'));
     closeoutLink = browser.element(by.id('Closeout'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
+    estimateSetUpLink = browser.element(by.id('Estimate Setup'));
+
+    async isEstimateSetUpLinkDisplayed() {
+        return await this.estimateSetUpLink.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+
+    }
 
     async clickSummaryLink() {
         await this.summaryLink.click();
