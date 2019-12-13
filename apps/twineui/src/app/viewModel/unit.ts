@@ -81,14 +81,14 @@ export class EditingUnitRow {
 
   get unitText(): string {
     if (this.unitLogic.hasValue) {
-      return this.unitLogic.value.trim().replace(/ +/g, " ");
+      return this.unitLogic.value.trim();
     }
     return '';
   }
 
   get name(): string {
     if (this.nameLogic.hasValue) {
-      return this.nameLogic.value.trim().replace(/ +/g, " ");
+      return this.nameLogic.value.trim();
     }
     return '';
   }
