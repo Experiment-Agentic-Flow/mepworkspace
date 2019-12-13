@@ -32,6 +32,8 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   subContractorsPricingModel: SubContractorsPricingModel;
   subModelState: SubContractorsPricingModel;
 
+  
+
   key: string;
   value: number;
   index: number;
@@ -110,7 +112,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
 
 
   aptriniscHandleMaterialChange(e) {
-    var ekp = diff(this.materialPricingState, this.materialPricingModel);
+    var ekp = diff(this.materialPricingState, e);
     this.iterate(ekp);
     if (this.key === "tax") {
       let changed = true;
@@ -136,7 +138,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   }
 
   aptriniscHandleLaborChange(e) {
-    var ekp = diff(this.laborPricingState, this.laborPricingModel);
+    var ekp = diff(this.laborPricingState, e);
     this.iterate(ekp);
     if (this.key === "tax") {
       let changed = true;
