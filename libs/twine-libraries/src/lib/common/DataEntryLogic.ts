@@ -64,6 +64,11 @@ export class DataEntryLogic {
                 this.textInputLogic.validatorKey = () => this.validateTextInputOnKey();
                 this.textInputLogic.validatorBlur = () => this.validateTextInputOnBlur();
             }
+
+            if (dataEntryMode === DataEntryMode.AutoComplete) {
+                // Let AC show error since TI may not wrap long message
+                this.textInputLogic.showError = false;
+            }
         }
         
         // defaults
@@ -226,6 +231,8 @@ export class DataEntryLogic {
                 const value = this.autoCompleteProvider.getEnteredValue(this.textInputLogic.value);
                 if (value) {
                     this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, value);
+                } else {
+                    this.textInputLogic.errorCode = "FieldDataError_NoMatchesFound"
                 }
             } else {
                 this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, '');
