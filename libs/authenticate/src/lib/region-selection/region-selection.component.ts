@@ -21,8 +21,7 @@ export class RegionSelectionComponent implements OnInit {
     type: 'default',
     useSubmitBehavior: true,
     elementAttr: { id: 'btnSelectRegion' },
-    width: '200px',
-    cssClass: 'btn btn-primary'
+    width: '150px'
   };
   regionsRecord: RegionRecord = {
     UK: 'United Kingdom',
