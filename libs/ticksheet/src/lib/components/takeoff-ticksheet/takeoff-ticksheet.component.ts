@@ -1038,14 +1038,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   fetchPriceForLuckinsItems(id: string) {
     this.picklistFacade.startSpinnerForGettingPricing();
-    this.contentDataFacade.clearFetchedPriceForLuckinsItems();
-    this.contentDataFacade.takeOffItemPrice$.pipe(
-      take(1),
-      filter(price => price == null),
-      tap(() =>
-        this.contentDataFacade.fetchPriceForLuckinsItems(id)
-      )
-    ).subscribe();
+    this.contentDataFacade.fetchPriceForLuckinsItems(id);
   }
 
   loadPriceBasedOnSize(sizeId: string, rowIndex: number, fittingEntryId: string) {
