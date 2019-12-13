@@ -1,7 +1,6 @@
 <div class="genexpenses-content">
   <div>
-    <dx-button id="btnAddGeneralExpense" template="buttonTemplate"
-      (onClick)="addGeneralExpense();$event.stopPropagation;">
+    <dx-button id="btnAddGeneralExpense" template="buttonTemplate" (onClick)="addExepnse()">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
         <i class="ticons ticons-add_circle_outline"
           style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add General Expense
@@ -10,27 +9,25 @@
   </div>
 
   <div class="expenses-grid-holder">
-    <dx-data-grid #gridContainerGeneralExpense id="gridContainerGeneralExpense" [dataSource]="_generalExpensePayloadModel.generalExpenseList"
-      showRowLines="true" [showBorders]="true" [allowColumnResizing]="true"
-      (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)"  (onRowUpdating)="onRowUpdating($event)">
+    <dx-data-grid id="gridGeneralExpense" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
 
-      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
-      </dxo-filter-row>
-
+      <dxo-load-panel [enabled]="false"></dxo-load-panel> 
+      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
       <dxo-scrolling mode="virtual"></dxo-scrolling>
-
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
       <!-- Column Definitions-->
       <dxi-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
-        <dxi-validation-rule type="required" message="General Expense is a required value"></dxi-validation-rule>
+        [allowEditing]="true" [editorOptions]="{ placeholder: 'Enter description' }" [cssClass]="'editable-cell'" width="150">
+        <dxi-validation-rule 
+          type="custom"  
+          message="Description is a required value" [validationCallback]="validateDescription">
+        </dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70"
         [editorOptions]="{onKeyPress: onKeyPress, step:0}">
-        <!-- , onKeyDown: onKeyDown -->
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
           message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
@@ -81,7 +78,7 @@
         editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'commandTemplate'">
           <span style="padding:0;color:#b2b2b7;cursor: pointer; vertical-align: middle;"
-            (click)="$event.stopPropagation(); deleteRow(data)" title="Delete General Expense" class="btn">
+            (click)="deleteExpense(data)" title="Delete General Expense" class="btn">
             <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteGEImage">
           </span>
         </div>
@@ -126,11 +123,11 @@
 <div class="closeout-footer">
   <div class="closeout-footer-initialcost">
     <div class="closeout-footer-title"> General Expenses Initial Cost</div>
-    <div class="closeout-footer-value"> {{(generalExpenseAsync | async)?.generalExpenseInitialCost | currency: (currencySymbol$ | async)}}</div>
+    <div class="closeout-footer-value"> {{(generalExpense$ | async)?.generalExpenseInitialCost | currency: (currencySymbol$ | async)}}</div>
   </div>
 
   <div class="closeout-footer-totalcost">
     <div class="closeout-footer-title">Total General Expenses Cost</div>
-    <div class="closeout-footer-value"> {{(generalExpenseAsync | async)?.generalExpenseTotalCost | currency: (currencySymbol$ | async)}}</div>
+    <div class="closeout-footer-value"> {{(generalExpense$ | async)?.generalExpenseTotalCost | currency: (currencySymbol$ | async)}}</div>
   </div>
 </div>

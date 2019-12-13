@@ -50,10 +50,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   value: number;
   index: number;
 
-
-
-
-
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
   set finalPricingPayloadModel(value: FinalPricingPayloadModel){
@@ -136,9 +132,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     this.aptrinsicHandleLaborChange(e);
     this.closeoutFacade.saveLabor(e);
   }
-
-
-
 
   onUpdateFooterNav(callingComponent: string) {
     this.callingComponetRef = callingComponent;
@@ -499,9 +492,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   }
 
   // ** end aptrinsic
-
-
-
 
   ngOnDestroy() {
     this.alive = false;
