@@ -12,8 +12,7 @@ import {
   LoadDataSourceItems,
   CancelLoadPaging,
   CancelLoadItemDetails,
-  FetchPriceForLuckinsItems,
-  ClearFetchedPriceForLuckinsItems
+  FetchPriceForLuckinsItems
 } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
 import {
@@ -321,16 +320,5 @@ describe('ContentDataFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(jasmine.any(FetchPriceForLuckinsItems));
-  });
-
-  it('clearFetchedPriceForLuckinsItems should dispatch a clearFetchedPriceForLuckinsItems action', () => {
-    const service = TestBed.get(ContentDataService);
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const subject = new ContentDataFacade(store, service);
-
-    subject.clearFetchedPriceForLuckinsItems();
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(jasmine.any(ClearFetchedPriceForLuckinsItems));
   });
 });

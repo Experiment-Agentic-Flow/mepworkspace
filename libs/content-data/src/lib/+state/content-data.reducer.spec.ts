@@ -7,7 +7,7 @@ import {
   ItemDetailsLoaded,
   DataSourceItemsLoaded,
   PriceForLuckinsItemsLoaded,
-  ClearFetchedPriceForLuckinsItems
+  FetchPriceForLuckinsItems
 } from './content-data.actions';
 import { ContentDataState, initialState, contentDataReducer } from './content-data.reducer';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
@@ -103,7 +103,7 @@ describe('ContentData Reducer', () => {
       expect(result.price).toBe(price);
     });
 
-    it('should clear the price on ClearFetchedPriceForLuckinsItems', () => {
+    it('should clear the price on FetchPriceForLuckinsItems', () => {
       const previousState: ContentDataState = <any>{
         price: {
           tsiItemCode: '1234',
@@ -111,7 +111,7 @@ describe('ContentData Reducer', () => {
         }
       };
 
-      const action = new ClearFetchedPriceForLuckinsItems();
+      const action = new FetchPriceForLuckinsItems('1234');
       const result: ContentDataState = contentDataReducer(previousState, action);
 
       expect(result.price).toBe(null);
