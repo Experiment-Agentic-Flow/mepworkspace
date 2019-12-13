@@ -625,11 +625,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
-        if (costCenter) {
-            // Add it when pricing enabled
-            this.currentCostCentersSelected.push(costCenter);
-        }
-
         this.itemRows.forEach(itemRow => {
             this.costCenterSwitchInItem(itemRow, costCenter, oldName);
             Object.keys(itemRow.item.costs).forEach(key => {
