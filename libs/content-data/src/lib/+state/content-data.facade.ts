@@ -13,8 +13,7 @@ import {
   LoadDataSourceItems,
   CancelLoadPaging,
   CancelLoadItemDetails,
-  FetchPriceForLuckinsItems,
-  ClearFetchedPriceForLuckinsItems
+  FetchPriceForLuckinsItems
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
@@ -73,9 +72,5 @@ export class ContentDataFacade {
 
   fetchPriceForLuckinsItems(tsiItemCode: string) {
     this.store.dispatch(new FetchPriceForLuckinsItems(tsiItemCode));
-  }
-
-  clearFetchedPriceForLuckinsItems() {
-    this.store.dispatch(new ClearFetchedPriceForLuckinsItems());
   }
 }

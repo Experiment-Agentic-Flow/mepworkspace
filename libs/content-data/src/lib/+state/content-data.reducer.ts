@@ -107,7 +107,7 @@ export function contentDataReducer(
       };
       break;
     }
-    case ContentDataActionTypes.ClearFetchedPriceForLuckinsItems: {
+    case ContentDataActionTypes.FetchPriceForLuckinsItems: {
       state = {
         ...state,
         price: null

@@ -20,9 +20,7 @@ export enum ContentDataActionTypes {
   CancelLoadPaging = '[ContentData] Cancel Load Paging',
   CancelLoadItemDetails = '[ContentData] Cancel Load ItemDetails',
   FetchPriceForLuckinsItems = '[ContentData] FetchPriceForLuckinsItems',
-  LoadPriceFromLuckinsService = '[ContentData] ClearBeforeFetchPriceForLuckinsItems',
-  PriceForLuckinsItemsLoaded = '[ContentData] PriceForLuckinsItemsLoaded',
-  ClearFetchedPriceForLuckinsItems = '[ContentData] ClearFetchedPriceForLuckinsItems'
+  PriceForLuckinsItemsLoaded = '[ContentData] PriceForLuckinsItemsLoaded'
 }
 
 export class LoadContentData implements Action {
@@ -100,16 +98,6 @@ export class PriceForLuckinsItemsLoaded implements Action {
   constructor(public payload: LuckinsItemPriceViewModel) {}
 }
 
-export class ClearFetchedPriceForLuckinsItems implements Action {
-  readonly type = ContentDataActionTypes.ClearFetchedPriceForLuckinsItems;
-  constructor() {}
-}
-
-export class LoadPriceFromLuckinsService implements Action {
-  readonly type = ContentDataActionTypes.LoadPriceFromLuckinsService;
-  constructor(public payload: string) {}
-}
-
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
@@ -125,9 +113,7 @@ export type ContentDataAction =
   | CancelLoadPaging
   | CancelLoadItemDetails
   | FetchPriceForLuckinsItems
-  | LoadPriceFromLuckinsService
-  | PriceForLuckinsItemsLoaded
-  | ClearFetchedPriceForLuckinsItems;
+  | PriceForLuckinsItemsLoaded;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -144,7 +130,5 @@ export const fromContentDataActions = {
   CancelLoadPaging,
   CancelLoadItemDetails,
   FetchPriceForLuckinsItems,
-  LoadPriceFromLuckinsService,
-  PriceForLuckinsItemsLoaded,
-  ClearFetchedPriceForLuckinsItems
+  PriceForLuckinsItemsLoaded
 };
