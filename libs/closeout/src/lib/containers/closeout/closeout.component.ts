@@ -50,10 +50,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   value: number;
   index: number;
 
-
-
-
-
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
   set finalPricingPayloadModel(value: FinalPricingPayloadModel){
@@ -61,6 +57,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       this._finalPricingPayloadModel = value;
     }
     else {
+      this._finalPricingPayloadModel.id = value.id;
       this._finalPricingPayloadModel.footerProjectTotal = value.footerProjectTotal;
     }
   }
