@@ -97,7 +97,7 @@ export class SystemselectorComponent implements OnInit {
         context: ContextSetting.Estimate,
         estimateId: '',
         name: name,
-        color: "#ff0000", //just a default color of red
+        color: "", 
         createdDate: null,
         modifiedDate: null,
         delete: false,
