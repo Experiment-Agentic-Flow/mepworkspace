@@ -323,7 +323,7 @@ describe('PSEfects', () => {
       'setDisableManufacturers'
     ).and.returnValue(of([StateMocks.manufacturer]));
 
-    expect(psEffects.setDisableMPropertyOnManufacturersSuccess$).toBeObservable(
+    expect(psEffects.setDisablePropertyOnManufacturersSuccess$).toBeObservable(
       hot('-a', {
         a: actions.setDisablePropertyOnManufacturersSuccess({
           manufacturers: [StateMocks.manufacturer]
@@ -397,7 +397,7 @@ describe('PSEfects', () => {
     );
   });
 
-  it('setDisableMPropertyOnManufacturersSuccess - throw error', () => {
+  it('setDisablePropertyOnManufacturersSuccess - throw error', () => {
     actions$ = hot('-a', {
       a: actions.changeCategory({ newCategory: 'VALVE' })
     });
@@ -406,7 +406,7 @@ describe('PSEfects', () => {
       'setDisableManufacturers'
     ).and.throwError('Error');
 
-    psEffects.setDisableMPropertyOnManufacturersSuccess$.subscribe(
+    psEffects.setDisablePropertyOnManufacturersSuccess$.subscribe(
       expectedResult => {
         expect((expectedResult as any).newError.message).toEqual('Error');
       }
@@ -422,7 +422,7 @@ describe('PSEfects', () => {
         })
       ]
     )
-    .it('setDisableMPropertyOnDiametersSuccess', actionDispatched => {
+    .it('setDisablePropertyOnDiametersSuccess', actionDispatched => {
       actions$ = hot('-a', {
         a: actionDispatched
       });
@@ -431,7 +431,7 @@ describe('PSEfects', () => {
         'setDisableDiameters'
       ).and.returnValue(of(StateMocks.diameters));
 
-      expect(psEffects.setDisableMPropertyOnDiametersSuccess$).toBeObservable(
+      expect(psEffects.setDisablePropertyOnDiametersSuccess$).toBeObservable(
         hot('-a', {
           a: actions.setDisablePropertyOnDiametersSuccess({
             diameters: StateMocks.diameters
@@ -449,7 +449,7 @@ describe('PSEfects', () => {
       ]
     )
     .it(
-      'setDisableMPropertyOnDiametersSuccess - throw error',
+      'setDisablePropertyOnDiametersSuccess - throw error',
       actionDispatched => {
         actions$ = hot('-a', {
           a: actionDispatched
@@ -459,7 +459,7 @@ describe('PSEfects', () => {
           'setDisableDiameters'
         ).and.throwError('Error');
 
-        psEffects.setDisableMPropertyOnDiametersSuccess$.subscribe(
+        psEffects.setDisablePropertyOnDiametersSuccess$.subscribe(
           expectedResult => {
             expect((expectedResult as any).newError.message).toEqual('Error');
           }
