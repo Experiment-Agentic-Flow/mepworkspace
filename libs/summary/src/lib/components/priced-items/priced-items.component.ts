@@ -119,7 +119,7 @@ export class PricedItemsComponent implements OnDestroy {
       htmlContent: null,
       estimateName: null,
       tenantName:null,
-      summary: null,
+      summaryView: null,
       attachments: [],
       id: null,
       estimateId: null,//this is the loosely defined value that end user can provided
@@ -443,11 +443,11 @@ export class PricedItemsComponent implements OnDestroy {
       })
 
       //testing w/dummay vendor and textcontent payload for now
-      sendQuoteModel.subject = "vq6"
+      sendQuoteModel.subject = "vq4"
       sendQuoteModel.textContent = "hi there!!"
       sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
       sendQuoteModel.vendors[0].vendorName =  "karen";
-      sendQuoteModel.summary = summarySelected;
+      sendQuoteModel.summaryView = summarySelected;
        
       this.summaryFacade.sendQuoteRequest(sendQuoteModel);
     }
