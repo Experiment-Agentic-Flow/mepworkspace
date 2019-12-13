@@ -1,9 +1,9 @@
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
+import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { diff } from 'deep-object-diff';
+import { updatedDiff, diff } from 'deep-object-diff';
 
 
 @Component({
@@ -31,6 +31,8 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
 
   subContractorsPricingModel: SubContractorsPricingModel;
   subModelState: SubContractorsPricingModel;
+
+  finalPricingState: FinalPricingPayloadModel;
 
   key: string;
   value: number;
@@ -110,7 +112,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
 
 
   aptriniscHandleMaterialChange(e) {
-    var ekp = diff(this.materialPricingState, this.materialPricingModel);
+    var ekp = diff(this.materialPricingState, e);
     this.iterate(ekp);
     if (this.key === "tax") {
       let changed = true;
@@ -136,7 +138,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   }
 
   aptriniscHandleLaborChange(e) {
-    var ekp = diff(this.laborPricingState, this.laborPricingModel);
+    var ekp = diff(this.laborPricingState, e);
     this.iterate(ekp);
     if (this.key === "tax") {
       let changed = true;
