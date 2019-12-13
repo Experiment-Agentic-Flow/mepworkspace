@@ -53,9 +53,12 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       this.allCostTypes = [...this.allCostTypes];
     });
 
-    this.costtypefacade.createdId$.subscribe(createdId => {
+    this.costtypefacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe(createdId => {
       if (createdId) {
-        this.showSnackbar('CostTypeComponent_CostTypeAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+        let costType = this.allCostTypes.find(costType => costType.costType.id === createdId);
+        if (costType) {
+          this.showSnackbar('CostTypeComponent_CostTypeAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+        }
       }
       this.costtypefacade.clearCreatedCostType();
     });
@@ -115,6 +118,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.costtypefacade.clearCostType();
     this.unsubscribe.next();
     this.unsubscribe.complete();
+    this._snackbarService.clearEntry();
   }
 
   get hasCostTypeError(): boolean {
