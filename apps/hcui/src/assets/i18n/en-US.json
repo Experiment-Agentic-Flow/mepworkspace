@@ -300,7 +300,7 @@
   },
   "region": {
     "selectBoxText": "Please select your region",
-    "title": "Please select where you're localized",
+    "title": "Please select your region",
     "description": "This impacts the way that you will be using TruEst.",
     "validationMessage": "You need to select a region before starting!"
   }
