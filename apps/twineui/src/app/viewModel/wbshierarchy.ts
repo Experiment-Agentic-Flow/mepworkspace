@@ -32,7 +32,7 @@ export class WbsHierarchyVM {
         const uniqueIds = Array.from(set);            
         uniqueIds.forEach(id => {
             let wbsTypeSet = systemWbsTypes.filter(wt => wt.rootWorkBreakDownTypeId == id);
-            if (wbsTypeSet.length > 2) {
+            if (wbsTypeSet.length > 1) {
                 let wbsHierarchy = new WbsHierarchyVM();
                 wbsHierarchy.id = id;
                 
