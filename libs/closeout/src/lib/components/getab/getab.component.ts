@@ -5,7 +5,7 @@ import { take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import * as _ from 'lodash';
 import { Guid } from 'guid-typescript';
-import { GridRowManagerService } from '@hcworkspace/utils-common';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-getab',
@@ -25,7 +25,6 @@ export class GetabComponent {
 
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade,
     private gridService: GridRowManagerService<GeneralExpenseViewModel>) {
-    this.gridService.newRowPosition = "top";
 
     // Multiple users editing the same list of items will keep overwiting each others changes as we only 
     // publish our local version of state without updating from the server.
@@ -42,7 +41,7 @@ export class GetabComponent {
     const payload: GeneralExpensePayloadModel = _.cloneDeep(this.payloadModel);
     const targetIndex = payload.generalExpenseList.findIndex(x => x.id == item.id);
 
-    if(targetIndex >= 0) {
+    if (targetIndex >= 0) {
       payload.generalExpenseList[targetIndex] = item;
     }
     else {
@@ -61,8 +60,21 @@ export class GetabComponent {
           this.dataGrid.instance.columnOption("overhead", "visible", false);
         }
       });
-      
-    this.gridService.initialize(this.dataGrid, this.payloadModel.generalExpenseList);
+
+    const config = new NewRowConfig<GeneralExpenseViewModel>();
+    config.newRowPosition = 'top';
+    config.newRowItemTemplate = {
+      generalExpense: null,
+      quantity: 0,
+      cost: 0,
+      initialTotal: 0,
+      tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+      overhead: 0,
+      markup: 0,
+      adjustedTotal: 0,
+      delete: false
+    };
+    this.gridService.initialize(this.dataGrid, config, this.payloadModel.generalExpenseList);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -73,7 +85,7 @@ export class GetabComponent {
     changes.payloadModel.currentValue['generalExpenseList'].forEach(latest => {
 
       this.gridService.applyHotUpdate(latest.id, (current) => {
-        if(!current) return; // item has been deleted locally, nothing to update.
+        if (!current) return; // item has been deleted locally, nothing to update.
 
         current.adjustedTotal = latest.adjustedTotal;
         current.initialTotal = latest.initialTotal;
@@ -90,19 +102,7 @@ export class GetabComponent {
   }
 
   addExepnse() {
-    const item = {
-      id: Guid.create().toString(),
-      generalExpense: null,
-      quantity: 0,
-      cost: 0,
-      initialTotal: 0,
-      tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
-      overhead: 0,
-      markup: 0,
-      adjustedTotal: 0,
-      delete: false,
-    }
-    this.gridService.addRow(item);
+    this.gridService.addRow();
   }
 
   deleteGeneralExpense = (e) => {

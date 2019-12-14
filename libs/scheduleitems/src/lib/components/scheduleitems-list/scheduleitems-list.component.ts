@@ -33,9 +33,6 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
 
   constructor(private scheduleitemsFacade: ScheduleitemsFacade, private translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
     this.translator = translocoService.translateObject('scheduleitems');
-
-    this.gridService.newRowPosition = 'bottom';
-
     this.showBusy$ = new BehaviorSubject(true);
     this.scheduleitemsFacade.allScheduleitems$.pipe(takeWhile(() => this.alive))
       .subscribe(items => {
@@ -56,10 +53,23 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
   }
 
   ngAfterViewInit() {
-    this.gridService.initialize(this.dataGrid, this.dataSource);
+    this.gridService.initialize(this.dataGrid, {
+      newRowPosition: "bottom",
+      autoAddNewRow: true,
+      newRowTemplate: {
+        id: null,
+        symbol: null,
+        description: null,
+        labor: 0.000,
+        price: 0.00,
+        itemType: '',
+        quantityType: QuantityType.countBased
+      }
+    },
+      this.dataSource);
 
     if (this.dataGrid) {
-      this.addNewRow(undefined);
+      this.gridService.addRow();
     }
   }
 
@@ -84,7 +94,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       price: 0.00,
       quantityType: QuantityType.countBased
     }
-    this.gridService.addRow(newItem);
+    this.gridService.addRow();
   }
 
   deleteRow(data, event) {
