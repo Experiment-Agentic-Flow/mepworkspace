@@ -30588,7 +30588,11 @@ var MEPCanvas = (function(self) {
       zoom = 1;
     }
 
+
     zoom = Math.abs(zoom);
+
+    if (zoom > 5) zoom = 5;
+    if (zoom < 0.1) zoom = 0.1;
 
     let point = new fabric.Point(self.canvas.width / 2, self.canvas.height / 2);
 
