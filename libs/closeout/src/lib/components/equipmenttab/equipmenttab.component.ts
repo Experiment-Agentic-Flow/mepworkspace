@@ -6,7 +6,7 @@ import { take, switchMap, mapTo, filter, throttleTime, tap } from "rxjs/operator
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 import { Guid } from 'guid-typescript';
-import { GridRowManagerService } from '@hcworkspace/utils-common';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-equipmenttab',
@@ -26,10 +26,10 @@ export class EquipmenttabComponent implements OnDestroy {
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
   rateTypesData: string[] = [...Object.values(RateType)];
-  
-  constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade, private gridService: GridRowManagerService<EquipmentViewModel>) {
-    this.gridService.newRowPosition = "top";
-    
+
+  constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade,
+    private gridService: GridRowManagerService<EquipmentViewModel>) {
+
     // Multiple users editing the same list of items will keep overwiting each others changes as we only 
     // publish our local version of state without updating from the server.
     // Need a strategy to handle multi user edits, hash on record etc.
@@ -65,7 +65,23 @@ export class EquipmenttabComponent implements OnDestroy {
         }
       });
 
-    this.gridService.initialize(this.dataGrid, this.payloadModel.equipmentList);
+    const config = new NewRowConfig<EquipmentViewModel>();
+    config.newRowPosition = 'top';
+    config.newRowItemTemplate = {
+      equipment: null,
+      quantity: 0,
+      rentalLength: 0,
+      rateType: RateType.Hourly,
+      rentalRate: 0,
+      initialTotal: 0,
+      tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+      overhead: 0,
+      markup: 0,
+      adjustedTotal: 0,
+      delete: false
+    }
+
+    this.gridService.initialize(this.dataGrid, config, this.payloadModel.equipmentList);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -84,24 +100,7 @@ export class EquipmenttabComponent implements OnDestroy {
   }
 
   addEquipment() {
-
-    const newItem = {
-      id: Guid.create().toString(),
-      equipment: null,
-      quantity: 0,
-      rentalLength: 0,
-      rateType: RateType.Hourly,
-      rentalRate: 0,
-      initialTotal: 0,
-      tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
-      overhead: 0,
-      markup: 0,
-      adjustedTotal: 0,
-      delete: false,
-      inserted: true
-    };
-
-    this.gridService.addRow(newItem);
+    this.gridService.addRow();
   }
 
   deleteEquipmentItem = (e) => {

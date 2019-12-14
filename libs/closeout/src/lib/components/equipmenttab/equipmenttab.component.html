@@ -28,10 +28,15 @@
       <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70"
         [editorOptions]="{onKeyPress: onKeyPress, step:0}">
-        <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
+        <dxi-validation-rule 
+          type="custom"  
+          message="Description is a required value" [validationCallback]="validateDescription">
+        </dxi-validation-rule>
+
+        <!-- <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
           message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule> -->
       </dxi-column>
 
       <dxi-column dataField="rentalLength" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
@@ -39,7 +44,8 @@
         [editorOptions]="{onKeyPress: onKeyPress, step:0}" dataType="number">
         <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-          message="Rental Length must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
+          message="Rental Length must be a number between 0 and 1,000,000,000">
+        </dxi-validation-rule>
         <dxi-validation-rule type="required" message="Rental Length is a required value"></dxi-validation-rule>
       </dxi-column>
 
