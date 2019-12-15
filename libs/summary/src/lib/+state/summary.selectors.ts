@@ -23,24 +23,23 @@ const getSelectedPricedItemIds = createSelector(getSummaryState, getSummaryLoade
   return isLoaded ? state.selectedPricedItemIds : []
 });
 
-const getSelectedPricedItems = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
-
+const getSelectedPricedItems = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState) => {
   let summary: TakeoffSummaryModel = new TakeoffSummaryModel();
   let pricedItemList = new Array<PricedItem>();
-  if (isLoaded) {
-    state.summary.pricedItems.forEach(x => {
-      state.selectedPricedItemIds.forEach(y => {
-        if (x.id === y) {
-          let pricedItemTarget = state.summary.pricedItems.find(z => z.id === y);
-          pricedItemList.push(pricedItemTarget);
-          summary.id = state.summary.id;
-          summary.pricedItems = pricedItemList;
-        }
-      })
-    })
-  }
+  state.summary.pricedItems.forEach(x => {
+    let splitY = state.selectedPricedItemIds.toString().split(',');
+    let targetX = splitY.indexOf(x.id);
+
+    if (targetX !== -1) {
+      let pricedItemTarget = state.summary.pricedItems.find(z => z.id === splitY[targetX]);
+      pricedItemList.push(pricedItemTarget);
+      summary.id = state.summary.id;
+      summary.pricedItems = pricedItemList;
+    }
+  });
   return summary ? summary : null;
 });
+
 
 const getVendors = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
   let vendorViewArray = new Array<VendorView>();

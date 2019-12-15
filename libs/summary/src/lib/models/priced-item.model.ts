@@ -25,4 +25,11 @@ export class PricedItem {
   vendor: string;
   sendQuoteModelSubject: string;
   isMultipleVendorQuote: boolean;
+  originId: string;
+  vendorQuotes: VendorQuoteView[];
+}
+
+export interface VendorQuoteView
+{
+    subject: string;
 }

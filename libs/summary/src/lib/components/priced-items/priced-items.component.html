@@ -156,6 +156,14 @@
         <dxi-column dataField="sendQuoteModelSubject" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
         </dxi-column>
+  
+          <dxi-column dataField="vendorQuotes">
+          <!-- <dxo-lookup
+              [dataSource]="vendorquotes$ | async"
+              valueExpr="subject"
+              displayExpr="subject">
+          </dxo-lookup> -->
+      </dxi-column>  
 
         <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
           {{cell.column.caption}}
