@@ -1,3 +1,4 @@
+import { VendorQuoteView } from './../../models/priced-item.model';
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
 import { SummaryService } from './../../services/summary.service';
 import { Component, ViewChild, OnDestroy } from "@angular/core";
@@ -17,7 +18,7 @@ import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
- 
+import { Guid } from 'guid-typescript';
 interface GroupRowInfo {
   key: string[],
   isExpanded: boolean,
@@ -201,6 +202,7 @@ export class PricedItemsComponent implements OnDestroy {
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
     const updateValuetring = Object.values<string>(update)[0];
+
     switch (updatePropertyName) {
       case 'discountMultiplier':
         {
@@ -221,7 +223,7 @@ export class PricedItemsComponent implements OnDestroy {
         {
           this.summaryFacade.updatePricedItemVendor(pricedItem.getItemIds(), updateValuetring);
           break;
-        }
+        } 
     }
   }
 
@@ -443,7 +445,7 @@ export class PricedItemsComponent implements OnDestroy {
       })
 
       //testing w/dummay vendor and textcontent payload for now
-      sendQuoteModel.subject = "vq4"
+      sendQuoteModel.subject = "vq12-"+  Guid.create().toString();//has to be unique
       sendQuoteModel.textContent = "hi there!!"
       sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
       sendQuoteModel.vendors[0].vendorName =  "karen";

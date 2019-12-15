@@ -1,4 +1,4 @@
-import { PricedItem } from "../../models/priced-item.model";
+import { PricedItem, VendorQuoteView } from "../../models/priced-item.model";
 
 export class PricedItemViewModel {
 
@@ -20,6 +20,9 @@ export class PricedItemViewModel {
   subProductName;
   vendor;
   sendQuoteModelSubject;
+  originId: string;
+  vendorQuotes: VendorQuoteView[];
+  isMultipleVendorQuote: boolean;
   
 
   private pricedItems: PricedItem[] = [];
@@ -48,6 +51,9 @@ export class PricedItemViewModel {
       this.subProductName = 'default'; //TODO: change this when subProductName is provided from takeOff
       this.vendor = item.vendor;
       this.sendQuoteModelSubject = item.sendQuoteModelSubject;
+      this.originId = item.originId;
+      this.vendorQuotes = item.vendorQuotes;
+      this.isMultipleVendorQuote = item.isMultipleVendorQuote;  
     }
 
     this.pricedItems.push(item);
