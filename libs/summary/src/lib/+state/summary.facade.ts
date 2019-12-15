@@ -1,3 +1,5 @@
+import { ItemDetailsComponent } from './../../../../content-data/src/lib/components/item-details/item-details.component';
+import { ReplaySubject } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
@@ -5,8 +7,10 @@ import { summaryQuery } from './summary.selectors';
 import { LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote } from './summary.actions';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { MantaEmailRequestModel } from '@hcworkspace/share';
+import { VendorQuoteView } from '../models/priced-item.model';
 @Injectable()
 export class SummaryFacade {
+
  
   summary$ = this.store.select(summaryQuery.getSummary);
   summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
@@ -45,7 +49,7 @@ export class SummaryFacade {
   updatePricedItemVendor(ids: string[], vendor: string) {
     this.store.dispatch(new UpdatePricedItemVendor({ ids, vendor }));
   }
-
+  
   updateSelectedPricedItems(ids: string[]) {
     this.store.dispatch(new UpdateSelectedPricedItems({ ids }));
   }
