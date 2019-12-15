@@ -23,11 +23,10 @@ export class UnitComponent implements OnInit, OnDestroy {
   readonly breadcrumbItems: [string, string][] = [];
   allUnits: EditingUnitRow[] = [];
   allUnitsDto: UnitDto[] = [];
-  public unitTypes: UnitTypeVM[] = [];
-  public unitSystems: UnitSystemVM[] = [];
-  private unitsLoading: boolean = false;
-  private unitTypesOrSystemsLoading: boolean = false;
-  private unsubscribe = new Subject<void>();
+  unitTypes: UnitTypeVM[] = [];
+  unitSystems: UnitSystemVM[] = [];
+  unitsLoaded: boolean = false;
+  unsubscribe = new Subject<void>();
 
   constructor(
     public unitsFacade: UnitsFacade,
@@ -38,44 +37,24 @@ export class UnitComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.unitsFacade.allUnits$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
-      this.setUpUnits([...results]);
-      this.allUnits = [...this.allUnits];
-      this.allUnitsDto = [...results];
-      this.unitsLoading = false;
+      if (results) {
+        this.setUpUnits([...results]);
+        this.allUnits = [...this.allUnits];
+        this.allUnitsDto = [...results];
+      }
+    });
+
+    this.unitsFacade.createdId$.subscribe(createdId => {
+      if (createdId) {
+        let unit = this.allUnits.find(unit => unit.unit.id === createdId);
+        if (unit) {
+          this.showSnackbar('UnitsComponent_UnitsAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+        }
+      }
+      this.unitsFacade.clearCreatedUnit();
     });
 
     this.setBreadcrumbs('UNITS TABLE');
-
-    combineLatest([this.unitTypesFacade.allUnittypes$, this.unitSystemsFacade.allUnitsystems$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([allTypes, allSystems]) => {
-        if (this.unitTypesOrSystemsLoading) {
-          let loadCount = 0;
-          if (allTypes && allTypes.length > 0) {
-            loadCount++;
-            let unitTypes = allTypes.map(dto => {
-              const unitType = new UnitTypeVM();
-              unitType.loadFromDto(dto);
-              return unitType;
-            });
-            this.unitTypes = unitTypes.sort((a, b) => a.typeName.localeCompare(b.typeName));
-          }
-
-          if (allSystems && allSystems.length > 0) {
-            loadCount++;
-            this.unitSystems = allSystems.map(dto => {
-              const unitSystem = new UnitSystemVM();
-              unitSystem.loadFromDto(dto);
-              return unitSystem;
-            });
-          }
-
-          if (loadCount == 2) {
-            this.unitTypesOrSystemsLoading = false;
-            this.unitsFacade.loadAllUnits();
-          }
-        }
-      })
 
     this.unitsFacade.deletedUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
@@ -102,7 +81,6 @@ export class UnitComponent implements OnInit, OnDestroy {
       if (error) {
         if (error.id && error.message) {
           let unit = this.allUnits.find(unit => unit.unit.id === error.id);
-
           if (unit) {
             let messages = error.message.split('-');
             if (messages && messages.length > 0 && messages[0] === '424') {
@@ -137,14 +115,40 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.unitsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+      if (loaded) {
+        this.unitsLoaded = true;
+        this.unitTypesFacade.loadAllUnitTypes();
+        this.unitSystemsFacade.loadAllUnitSystems();
+      }
+    })
+
+    this.unitTypesFacade.allUnittypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allTypes => {
+      if (allTypes) {
+        this.unitTypes = allTypes.map(dto => {
+          const unitType = new UnitTypeVM();
+          unitType.loadFromDto(dto);
+          return unitType;
+        });
+      }
+    })
+
+    this.unitSystemsFacade.allUnitsystems$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystems => {
+      if (allSystems) {
+        this.unitSystems = allSystems.map(dto => {
+          const unitSystem = new UnitSystemVM();
+          unitSystem.loadFromDto(dto);
+          return unitSystem;
+        });
+      }
+    })
+
     this.setBreadcrumbs('UNITS TABLE');
-    this.unitTypesFacade.loadAllUnitTypes();
-    this.unitSystemsFacade.loadAllUnitSystems();
-    this.unitsLoading = true;
-    this.unitTypesOrSystemsLoading = true;
+    this.unitsFacade.loadAllUnits();
   }
 
   ngOnDestroy() {
+    this._snackbarService.clearEntry();
     this.unitsFacade.clearUnits();
     this.unitTypesFacade.clearUnitTypes();
     this.unitSystemsFacade.clearUnitSystems();
@@ -159,7 +163,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   addUnit() {
-    if (!this.hasUnitError && !this.unitsLoading) {
+    if (!this.hasUnitError && !this.snackBarIsOpen && this.unitsLoaded) {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
       unit.unit = '';
@@ -282,12 +286,6 @@ export class UnitComponent implements OnInit, OnDestroy {
     }
   }
 
-  onUnitsScroll(event: Event) {
-    event.preventDefault();
-    event.stopPropagation();
-    TwineCommon.hideDropdownOnScroll();
-  }
-
   onUndoDelete(data: EditingUnitRow) {
     if (data) {
       let unit = this.allUnits.find(unit => unit.unit.id === data.unit.id);
@@ -344,6 +342,6 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   get snackBarIsOpen(): boolean {
-    return this._snackbarService.entry != undefined;
+    return this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo;
   }
 }

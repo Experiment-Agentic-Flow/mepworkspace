@@ -1,37 +1,35 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, SimpleChange } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
-import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { ItemRow } from "../ItemRowContainer/item-row";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { throwError, Observable, Subscription } from "rxjs";
-import { catchError } from "rxjs/operators";
+import { Observable, Subscription } from "rxjs";
 import { DataType } from 'wijmo/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "../common/components/autoComplete/SearchProviders"
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
-import { PropertyBindingType } from "@angular/compiler";
 import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
-import { map } from "rxjs-compat/operator/map";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
+import { RecalcOnChanges } from "./recalc-on-changes";
 
 @Component({
-    selector: "item-form-cost-row", // [] is required in selector for the component to be used as table row
+    selector: "item-form-cost-row",
     templateUrl: "./item-form-cost-row.component.html",
     styleUrls: [
         "./item-form-cost-row.component.css"
     ]
 })
-export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
+export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     @Input() item: Item; 
     @Input() costItem: CostItem;
+    @Input() itemRow: ItemRow;
     @Input() jobCostCategoryWbsItems: WbsItem[];
-    @Input() updated$: Observable<ItemUpdate<CostItem>>;    
-    //@Input() unitSearchProvider: SearchProvider; // for material types
+    @Input() updated$: Observable<ItemUpdate<CostItem>>;
     @Output() fieldChanged = new EventEmitter<object>();
  
     public costType: CostType;
@@ -44,9 +42,6 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     public hasProductivity: boolean;
     public prodUnits:  {id: string, name: string}[]; 
     private _updatedSubscription: Subscription;
-    private _item: Item;
-    private _costItem: CostItem;
-    private nameof = <T>(name: keyof T) => name;
 
     constructor(private itemService: CostLibraryItemService) {
         this.prodUnits = ProductivityUnits.list;
@@ -57,16 +52,14 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        const keys = Object.keys(changes);
+      let nameof = <T>(name: keyof T) => name;
+      const keys = Object.keys(changes);
         //console.log("ItemFormCostRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-        if (keys.any(key => key == this.nameof<ItemFormCostRowComponent>("item") || key == this.nameof<ItemFormCostRowComponent>("costItem")))
+        if (keys.any(key => key == nameof<ItemFormCostRowComponent>("item") || key == nameof<ItemFormCostRowComponent>("costItem")))
             this.initFromInputs();
         
-        if (this.costItem && keys.any(key => key === this.nameof<ItemFormCostRowComponent>("updated$"))) 
+        if (this.costItem && keys.any(key => key === nameof<ItemFormCostRowComponent>("updated$"))) 
             this.initFromUpdated();
-    }
-
-    ngOnInit() {
     }
 
     ngOnDestroy() {
@@ -111,6 +104,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     initFromInputs() {
+        let nameof = <T>(name: keyof T) => name;
         this.includeJcc = this.jobCostCategoryWbsItems && this.jobCostCategoryWbsItems.length > 0;
         this.dataEntryLogics.clear();
         
@@ -131,31 +125,41 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
                 entries.push(entry);
             });
 
-
             // create the DataEntryLogic from each of the entries that describe a control
             entries.forEach(entry => {
                 const elementId = this.generateElementId(entry.fieldName);
-                const isJcc = this.nameof<CostItem>("jobCostCategory") === entry.fieldName;
+                const isJcc = nameof<CostItem>("jobCostCategory") === entry.fieldName;
                 const addThisColumn = isJcc ? this.includeJcc : true; // we won't show JCC  combos if the user has no jcc defined
                 
                 if (addThisColumn) {
                     let value = FieldUtils.getFieldValue(this.costItem, entry.fieldName);
+
+                    // Apply to all CT, even custom ones
+                    // TODO: Remove when not needed
+                    const isCode = entry.fieldName === nameof<CostItem>("code");
+                    if (isCode) {
+                        value = "Coming Soon...";
+                    }
                     
                     if (value == undefined) {
                         value = FieldUtils.defaultValueFromDataType(entry.dataType);
                     }
-                    
-                    const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
 
+                    const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
+                    
                     logic.noBorder = false;
 
                     if (isJcc)
                         this.setupJobCostCategory(logic);
-                    else if (entry.fieldName === this.nameof<CostItem>("unit")) {
-                        if (this.hasProductivity) 
+                    else if (entry.fieldName === nameof<CostItem>("unit")) {
+                        if (ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType) || !this.hasProductivity) {
+                            logic.setupUints(this.itemRow.collections.units);
+                        } else {
                             this.setupProdUnits(logic);
-                        else
-                            this.setupUnits(logic);
+                        }
+                    } else if (isCode) {
+                        // TODO: Remove when not needed
+                        logic.disabled = true;
                     }
                 
                     this.dataEntryLogics.push(logic);
@@ -167,9 +171,10 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
 
      // the callback function for handling changes
      private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
+        let nameof = <T>(name: keyof T) => name;
 
         // is unit is a produnit, then newValue is id of combobox entries
-        if (fieldName === this.nameof<CostItem>("unit") && this.hasProductivity) {
+        if (fieldName === nameof<CostItem>("unit") && this.hasProductivity) {
             const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
             if (match)
                 newValue = match.name;
@@ -185,6 +190,20 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
             const costPath = FieldUtils.composeCostPath(this.costType, this.costItem.costCenter, fieldName);
             // TODO: Double check any missing props
             patch.replace(costPath, newValue);
+
+            let recalcChanges = RecalcOnChanges.recalcCostItem(this.costItem, fieldName, newValue);
+            
+            // TODO: remove this once we have SignalR or whatever working - service should do this recalc as well and
+            // send the changes.  Important to send service only user-instigated changes (not recalc changes) so we can correctly 
+            // record history
+            Object.keys(recalcChanges).forEach(key => {
+                //let recalcChange = recalcChanges[key];
+                //let newValueRecalc = recalcChange.currentValue;
+                let newValueRecalc = recalcChanges[key];
+                const costPath = FieldUtils.composeCostPath(this.costType, this.costItem.costCenter, key);
+                patch.replace(costPath, newValueRecalc);
+            });
+
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
                 console.log("itemService patch succeeded: " + JSON.stringify(patch));
                 
@@ -193,6 +212,16 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
                  // we still tell the parent of this component about change in case it is interested (and it is)
                  const values = {};
                  values[fieldName] = newValue;
+
+                 Object.keys(recalcChanges).forEach(key => {
+                    //let recalcChange = recalcChanges[key];
+                    //let newValueRecalc = recalcChange.currentValue;
+                    let newValueRecalc = recalcChanges[key];
+                    FieldUtils.setFieldValue(this.costItem, key, newValueRecalc);
+                    values[key] = newValueRecalc;
+                 });
+  
+
                  this.fieldChanged.emit(values);
             },
             error => {
@@ -226,7 +255,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
         //    return true;
 
         // various hacks
-        if (costType.displayNameConversion && costType.displayNameConversion.indexOf("Prod"))
+        if (costType.displayNameConversion && costType.displayNameConversion.indexOf("Prod") != -1)
             return true;
 
         return ItemFormCostRowColumns.isLaborCostType(costType)  || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isSubcontractorCostType(costType); 
@@ -240,13 +269,6 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
             if (match)
                 puLogic.comboBoxSelectedId = match.id;
         }
-    }
-
-    // TODO when we have an seatrch provider for units
-    setupUnits(logic: DataEntryLogic) {
-        if (logic && logic.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete) {
-            //logic.autoCompleteProvider = this.unitSearchProvider;
-         }
     }
 
     setupJobCostCategory(jccLogic: DataEntryLogic) {
@@ -265,7 +287,7 @@ class ItemFormCostRowColumns {
         { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
         { "fieldDisplayName": "", "fieldName": "quantityAdjustment", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
         { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -369,19 +391,19 @@ class ItemFormCostRowColumns {
     // this is temp hack stuff
     static isLaborCostType(costType: CostType): boolean {
         //return costType.class == CostClass.Labor; 
-        return costType.code.indexOf("Labor") >= 0 ; 
+        return costType.iconName == CostType.iconNames.Labor; 
     }
 
     static isEquipmentCostType(costType: CostType): boolean {
-        return costType.code.indexOf("Equip") >= 0; 
+        return costType.iconName == CostType.iconNames.Equipment; 
     }
 
     static isMaterialCostType(costType: CostType): boolean {
-        return costType.code.indexOf("Material") >= 0; 
+        return costType.iconName == CostType.iconNames.Material; 
     }
 
     static isSubcontractorCostType(costType: CostType): boolean {
-        return costType.code.indexOf("Subcon") >= 0; 
+        return costType.iconName == CostType.iconNames.Subcontractor; 
     }
 
     static isOtherCostType(costType: CostType): boolean {

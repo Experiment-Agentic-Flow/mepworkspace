@@ -28,7 +28,8 @@ export class DxDataGridTestDoubleComponent {
     clearFilter() { },
     clearGrouping() { },
     getDataSource() { return { load() { } } },
-    saveEditData() { }
+    saveEditData() { },
+    totalCount() { }
   }
 }
 

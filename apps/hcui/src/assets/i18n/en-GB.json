@@ -131,7 +131,7 @@
     "continueWithoutDrawings": "Continue without drawings"
   },
   "settingsMenu": {
-    "picklistManagement": "Picklist Management",
+    "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out"
   },
@@ -145,9 +145,9 @@
     "removeSystem": "Remove this system",
     "createSystem": "Create New System",
     "saveSystem": "Save System",
-    "addPicklist": "+ Add picklist",
+    "addPicklist": "+ Add item list",
     "addCategory": "+ Add category",
-    "picklist": "Picklist",
+    "picklist": "Item list",
     "category": "Category",
     "systemInUseValidation": "This System is in use. Select a unique System.",
     "picklistInUseValidation": "This Picklist is in use. Enter a unique Picklist.",
@@ -156,6 +156,31 @@
     "systemNameRequired": "System name is required",
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?"
+  },
+  "scheduleitems": {
+    "addScheduleItem": "Add a Schedule Item",
+    "noItems": "No Items",
+    "title": "Add items from schedules",
+    "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
+    "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
+    "symbol": "Symbol",
+    "description": "Description",
+    "itemType": "Item Type",
+    "labor": "Labour",
+    "price": "Price",
+    "quantityIs": "Quantity is",
+    "deleteItem": "Delete Item",
+    "countBased": "Count based",
+    "lengthBased": "Length based",
+    "symbolRequiredValidation": "Symbol is required",
+    "descriptionRequiredValidation": "Description is required",
+    "itemTypeRequiredValidation": "Item type is required",
+    "quantityTypeRequiredValidation": "Quantity type is required",
+    "laborRangeValidation": "Labour must be a number greater than or equal to 0.000",
+    "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
+    "symbolPlaceholder": "Enter a symbol",
+    "descriptionPlaceholder": "Enter a description",
+    "itemTypePlaceholder": "Enter an item type"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -211,7 +236,7 @@
     "select": "Select...",
     "search": "Search",
     "grid": {
-      "picklist": "Picklist",
+      "picklist": "Takeoff List",
       "itemDescription": "Item Description",
       "size": "Size",
       "quantity": "Quantity",
@@ -248,6 +273,7 @@
       "scale": "Scale",
       "edit": "Edit",
       "rotate": "Rotate",
+      "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary":"Next: Summary",
       "unableToRotate": "Unable to rotate after annotations added",
@@ -267,7 +293,7 @@
       "drawScale": "Draw Scale",
       "dimension": "Dimension",
       "unitOfMeasurement": "Unit of Measurement",
-      "meters": "Meters",
+      "meters": "Metre",
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
