@@ -1,3 +1,4 @@
+import { VendorQuoteView } from './../../models/priced-item.model';
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
 import { SummaryService } from './../../services/summary.service';
 import { Component, ViewChild, OnDestroy } from "@angular/core";
@@ -204,6 +205,7 @@ export class PricedItemsComponent implements OnDestroy {
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
     const updateValuetring = Object.values<string>(update)[0];
+
     switch (updatePropertyName) {
       case 'discountMultiplier':
         {
@@ -224,7 +226,7 @@ export class PricedItemsComponent implements OnDestroy {
         {
           this.summaryFacade.updatePricedItemVendor(pricedItem.getItemIds(), updateValuetring);
           break;
-        }
+        } 
     }
   }
 
