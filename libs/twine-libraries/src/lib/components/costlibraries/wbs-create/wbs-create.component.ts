@@ -136,10 +136,9 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
         if (parentWbsType != null) {
           let delay = 0;
-          if (this.isAutoGenerateName(parentWbsType.name))
-            delay = 10000;
+          if (this.isAutoGenerateName(parentWbsType.name)) delay = 10000;
 
-          setTimeout (() => this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]), delay);
+          setTimeout(() => this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]), delay);
         }
       }
     });
@@ -152,20 +151,18 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   private isAutoGenerateName(name: string): boolean {
-    let index = name.indexOf("@");
+    let index = name.indexOf('@');
     if (index > 0) {
-      let parts = name.split("@");
+      let parts = name.split('@');
       if (parts.length > 1) {
         let afterAmperand = parts[1];
         let char = afterAmperand[0];
-        if (char >= "0" && char <= "9")
-          return true;
+        if (char >= '0' && char <= '9') return true;
       }
     }
 
     return false;
   }
-
 
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
@@ -490,6 +487,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
     if (this.name.dirty && this.name.value != undefined) {
       let trim = this.name.value.trim();
+      // trim = trim.replace(/ +/g, " ");
       if (this.name.value != trim) this.name.value = trim;
 
       if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
@@ -562,17 +560,11 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     return true;
   }
 
-  hierarchyLevelFocusOut() {
+  hierarchyLevelFocusOut(hierarchyLevel: HierarchyLevel) {
     // If the user erases the default value and does not enter their own, set it to the default value upon clicking off the field
-    for (let i = 0; i < this.hierarchyLevels.length; i++) {
-      if (this.hierarchyLevels[i].name.dirty && this.hierarchyLevels[i].name.value != undefined) {
-        let trim = this.hierarchyLevels[i].name.value.trim();
-        if (this.hierarchyLevels[i].name.value != trim) this.hierarchyLevels[i].name.value = trim;
-
-        if (!this.hierarchyLevels[i].name.value) {
-          this.hierarchyLevels[i].name.value = 'Level ' + (this.hierarchyLevels[i].index + 1);
-        }
-      }
+    if (!hierarchyLevel.name.hasValue) {
+      hierarchyLevel.name.setInitialValue(`Level ${hierarchyLevel.index + 1}`);
+      this.validateHierarchyLevel(hierarchyLevel.index, false);
     }
   }
 }
