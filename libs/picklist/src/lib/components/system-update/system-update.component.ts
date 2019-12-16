@@ -7,7 +7,7 @@ import { custom } from 'devextreme/ui/dialog';
   templateUrl: './system-update.component.html',
   styleUrls: ['./system-update.component.scss']
 })
-export class SystemUpdateComponent implements OnInit, AfterContentChecked {
+export class SystemUpdateComponent implements OnInit{
   @Input() isUpdate: boolean;
   @Input() systemForEstimate: SystemSetupViewModel;
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
@@ -32,17 +32,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     this.trackPicklistSelects = new Array<PickListSetupViewModel>();
     this.determineSystemUsed();
   }
-
-  ngAfterContentChecked() {
-    if (this.isUpdate && !this.scrolledCancelBtn) {
-      const cancelBtn = document.getElementById('btnCancelSystem');
-      if (cancelBtn) {
-        this.scrolledCancelBtn = true;
-        cancelBtn.scrollIntoView();
-      }
-    }
-  }
-
+ 
   determineSystemUsed() {
     // if any of the materials are used then the system is used
     const found = this.systemForEstimate.pickLists.find(x => x.used);
