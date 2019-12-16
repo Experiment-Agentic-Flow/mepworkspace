@@ -20,8 +20,17 @@
 
 .card-body-main {
   background-color: #f9f9fb;
-  min-height: 395px;
 }
+
+.background-edit{
+  background-color: #F3F3F7 !important;
+}
+
+.background-view{
+  background: #F5F5F5 !important;
+}
+
+
 
 #txtSystemPicklists {
   width: 542px;
@@ -44,12 +53,14 @@
   text-align: center;
 }
 
-.card-outer-body{
+.card-outer-body {
   padding: 24px;
 }
 
 .card-inner-body {
-  background-color: #f9f9fb;
+  border: 1px solid #e2e2e7;
+  min-height: 593px;  
+  background-color: #F3F3F7 !important;
 }
 
 ::ng-deep .card-body {
@@ -69,15 +80,17 @@
   height: 44px;
 }
 
-.card-large {  
-  width: 754px;
+.card-large {
+  width: 754px;  
   max-width: 754px;
-  display: inline-block;
+  margin: auto;
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.2);
+  margin-bottom: 100px;
 }
 
 .systems-page {
   width: 754px;
-  margin: auto;
+  min-height:640px;
 }
 
 ::ng-deep dx-text-box.dx-textbox.dx-widget {
@@ -102,8 +115,8 @@
   }
 }
 
-::ng-deep .card{
-    border: 0px;
+::ng-deep .card {
+  border: 0;
 }
 
 ::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {

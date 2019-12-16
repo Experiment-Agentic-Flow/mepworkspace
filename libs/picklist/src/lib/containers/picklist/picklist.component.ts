@@ -6,6 +6,8 @@ import { takeWhile, map } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
+import { Router } from '@angular/router';
+import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 
 @Component({
   selector: 'mep-picklist',
@@ -22,7 +24,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
   nextLocation$: Observable<string[]>;
 
-  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService) {
+  constructor(private picklistFacade: PicklistsFacade, 
+    navService: PicklistNavigationService, 
+    public router: Router, 
+    private colorSelectorService: ColorSelectorService) {
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
     );
@@ -61,6 +66,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.onSaveSystem(system);
   }
 
+  
   onSaveNewSystem(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
@@ -85,6 +91,23 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   isValid = (systemName: string, id: string) => {
     return this.isSystemNameValid(systemName, id);
+  }
+
+  nextAvailableColor = () => {
+    return this.getNextAvailableColor();
+  }
+
+  getUsedColors(){
+    const usedColors = new Array<string>();
+
+    this.systemSetupViewModelsForEstimateCopy.forEach(system => {
+      usedColors.push(system.color);
+    });
+    return usedColors;
+  }
+
+  getNextAvailableColor(){
+    return this.colorSelectorService.getNextAvailableColor(this.getUsedColors());
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {

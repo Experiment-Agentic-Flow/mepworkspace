@@ -8,11 +8,16 @@ import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router, Routes } from '@angular/router';
+import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
+import { compileComponentFromMetadata } from '@angular/compiler';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
   @Input() beforeSavingSystem;
   @Input() tenantPicklistsForEstimate;
+  @Input() nextAvailableColor;
  
 }
 
@@ -20,6 +25,7 @@ class MeppicklistDoubleComponent {
 class MepSystemHostListDoubleComponent {
   @Input() systemsForEstimate;
   @Input() tenantPicklistsForEstimate;
+  @Input() inAddMode;
 }
 
 @Directive({
@@ -42,25 +48,48 @@ class BusyStubDirective {
   @Input() mepBusySize;
 }
 
+@Component({ template: '' })
+class FakeComponent { }
+
 describe('PicklistComponent', () => {
+
+  let router: Router;
+
+  const routes: Routes = [
+    { path: '', redirectTo: 'scheduleitems', pathMatch: 'full' },
+    { path: 'scheduleitems', component: FakeComponent },
+    { path: 'drawings', component: FakeComponent },
+    { path: 'takeoff-link', component: FakeComponent }
+  ];
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule, TranslocoTestingModule
-      ],
-      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub],
+        DevextremeTestDoublesModule, TranslocoTestingModule, RouterTestingModule.withRoutes(routes)
+      ],     
       providers: [
-        { provide: PicklistsFacade, useValue: {
-          allPicklists$: of([]),
-          allPicklistsForTenant$: of([]),
-          createSystem() {}
-        } },
-        { provide: PicklistNavigationService, useValue: {
-          menuItems$: of([])
-        } }
-      ]
-    })
-    .compileComponents();
+        { provide: ColorSelectorService, useValue: { } },
+        {   
+          provide: PicklistsFacade, 
+          useValue: {
+            allPicklists$: of([]),
+            allPicklistsForTenant$: of([]),
+            createSystem() {}
+          } 
+        },
+        { 
+          provide: PicklistNavigationService, 
+          useValue: {
+            menuItems$: of([])
+          } 
+        }
+      ],
+      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent],
+    }).compileComponents();
+
+    router = TestBed.get(Router);
+    router.initialNavigation();
+
   }));
 
   it('should set buttons on add system', () => {
@@ -134,5 +163,44 @@ describe('PicklistComponent', () => {
       
       expect(stub.navigatedTo).toEqual(['/takeoff-link']);
     });
+  });
+
+  describe('getUsedColors', () => {
+
+    it('should return a list of system colors already used ', () => {
+      const component = TestBed.createComponent(PicklistComponent).componentInstance;
+  
+      component.systemSetupViewModelsForEstimateCopy = <any>[
+        {color: "red"},
+        {color: "blue"},
+        {color: "green"},
+        {color: "black"},
+        {color: "orange"},
+      ];
+      
+      expect(component.getUsedColors()).toEqual(<any>["red","blue","green","black","orange"]);
+    });
+    
+  });
+
+  describe('getNextAvailableColor', () => {
+
+    it('should call colorSelectorService.getNextAvailableColor and return the next available color ', () => {
+      let colorSelectorService = TestBed.get(ColorSelectorService);
+      colorSelectorService.getNextAvailableColor = () => {        
+          return 'indigo';
+      }
+      
+      const fixture = TestBed.createComponent(PicklistComponent);
+      fixture.detectChanges();
+      const component = TestBed.createComponent(PicklistComponent).componentInstance;
+  
+      component.systemSetupViewModelsForEstimateCopy = <any>[
+        {color: "red"},
+      ];
+      
+      expect(component.getNextAvailableColor()).toEqual('indigo');
+    });
+    
   });
 });

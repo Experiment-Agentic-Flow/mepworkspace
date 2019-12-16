@@ -4,6 +4,7 @@ import { confirm, custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslocoService } from '@ngneat/transloco';
+import Validator from "devextreme/ui/validator";
 
 @Component({
   selector: 'mep-systemhost',
@@ -12,6 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class SystemhostComponent implements OnInit {
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
+  @Input() nextAvailableColor: () => string;
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
@@ -20,9 +22,11 @@ export class SystemhostComponent implements OnInit {
   @Output() deleteNewSystemForEstimate: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   systemSetupViewModel: SystemSetupViewModel;
   translationSystems: { removeSystemTitle: any; removeSystemQuestion: any; };
-
+  systemNameTextBox;
+  saved = false;
   systemSelected = false;
   trackPicklistSelects: PickListSetupViewModel[];
+
   constructor(private route: ActivatedRoute, public sanitizer: DomSanitizer, private translocoService: TranslocoService) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
@@ -32,7 +36,7 @@ export class SystemhostComponent implements OnInit {
       context: ContextSetting.Estimate,
       estimateId: null,
       name: null,
-      color: null,
+      color: '',
       createdDate: null,
       modifiedDate: null,
       delete: false,
@@ -55,10 +59,15 @@ export class SystemhostComponent implements OnInit {
   }
 
   onSystemSelected(system: SystemSetupViewModel) {
+
+    if(!system.color){
+      system.color = this.nextAvailableColor();
+    }
     //assigning to systemSetupViewModel to use in the onFormSubmit method,
     //note: with custom/user entered systems, system will come from systemselector component onFormSubmit
     this.systemSetupViewModel = system;
     this.systemSelected = true;
+    this.saved = false;
   }
 
 
@@ -66,7 +75,7 @@ export class SystemhostComponent implements OnInit {
     this.systemSetupViewModel.color = color;
   }
 
-  addPicklist() {
+  addMaterial() {
     if (this.systemSetupViewModel.pickLists === null) {
       this.systemSetupViewModel.pickLists = new Array<PickListSetupViewModel>();
     }
@@ -86,6 +95,14 @@ export class SystemhostComponent implements OnInit {
     });
 
   }
+
+  materialsCount(): number {
+    if (!this.systemSetupViewModel.pickLists) {
+      this.systemSetupViewModel.pickLists = new Array<PickListSetupViewModel>();
+    }
+    return this.systemSetupViewModel.pickLists.length;
+  }
+
 
   onRemovePicklistSelected(e, index) {
     this.systemSetupViewModel.pickLists.splice(index, 1);
@@ -132,20 +149,37 @@ export class SystemhostComponent implements OnInit {
     return e.isValid;
   }
 
-
-  onFormSubmit(e) {
+  onCreateNewSystem(e){
     if (this.systemSetupViewModel.jobItem) {
       this.systemSetupViewModel.pickLists.forEach(x =>
         x.jobItem = true
       );
     }
 
-    if (!this.systemSetupViewModel.jobItem) {
-      this.systemSetupViewModel.pickLists = this.trackPicklistSelects;
-    }
+    this.saved = true;
+  }
+  
 
-    this.saveSystem.emit(this.systemSetupViewModel);
-    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+
+  onSaveSystem(e) {
+    const systemNameValidator = e.validationGroup.validate(); 
+
+    if (systemNameValidator.isValid){
+   
+
+      if (this.systemSetupViewModel.jobItem) {
+        this.systemSetupViewModel.pickLists.forEach(x =>
+          x.jobItem = true
+        );
+      }
+
+      if (!this.systemSetupViewModel.jobItem) {
+        this.systemSetupViewModel.pickLists = this.trackPicklistSelects;
+      }
+
+      this.saveSystem.emit(this.systemSetupViewModel);
+      this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+    }
   }
 
   isValidPicklist = (picklistId: string) => {

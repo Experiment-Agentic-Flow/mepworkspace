@@ -1,111 +1,168 @@
-#btnRemoveSystemNew{
-    background-color: inherit;
-    border: none; 
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    font-size: 14px;
+@import '../../../../../../apps/hcui/src/styles/colors';
+
+::ng-deep .system-select-holder input{
+  color: #363545;
+}
+.disp-block {
+  background-color: #fcfcfd;
+  margin: -16px;
+  padding: 16px;
+  padding-top: 24px;
 }
 
-#btnRemoveSystemNew i {
-    padding-right: 8px;
+.horiz-line {
+  width: 100%;
+  color: #eeeef1;
 }
 
-#btnAddPicklist{
-    background-color: inherit;
-    border: none;
-    color: #005F9E;
-    font-size: 12px;
-    cursor: pointer;
-    padding-left: 32px;
-    padding-bottom: 24px;
-    &:hover{
-        text-decoration: underline;
-    }
-    &:focus{
-        outline: none;
-    }
+.vi-divider {
+  border-top: 1px solid #E2E2E7;
+  height:10px;
 }
 
-    
-.system-color-type {
-    padding-left: 16px;
-    display: flex;
+.materials-disp {
+  color: gray;
+  font-size: smaller;  
+  text-align: left;
+  padding-bottom: 5px;
 }
 
-.system-color-holder{
-    padding-right: 4px;
+.materials-edit {
+  color: #8C8B96;
+  font-size: 10px;
+  text-align: left;
+  padding-left: 40px;
+  padding-top:16px; 
+  line-height: 14px;
 }
 
-.system-add-controls{
-    padding: 16px 16px 16px 24px;
+.background-edit{
+  background-color: #F3F3F7 !important;
 }
 
-.system-add-buttons{
-    display: flex;
-    align-items: center;
-}
-
-#btnCancelSystem{
-    margin-left: auto;
-    width: 80px;
-    margin-right: 8px;
+.read-only-view{
+  margin: 0 56px ;
+  border-top: 1px #eeeef1 solid;
+  
 }
 
 #btnSaveSystem{
-    width: 80px;
+  width: 128px;
 }
 
-.update-color-name{
-    display: flex;
-    align-items: center;
-    padding-bottom: 4px;
+.background-view{
+  background: #F5F5F5 !important;
 }
 
-.color-swatch{
-    height: 16px;
-    width: 16px;
-    border-radius: 2px;
-    margin-right: 8px;
+#btnAddMaterialNew{
+  background-color: inherit;
+  border: none;
+  color: #005F9E;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 15px 0 24px 44px;  
+  &:hover{
+      text-decoration: underline;
+  }
+  &:focus{
+      outline: none;
+  }
 }
 
-.static-estimate-name{
-    font-weight: bold;
+.multi-col-container {
+  white-space: normal;
+  display: flex;
+  flex-wrap: wrap;
 }
 
-.edit-pencil{
-    margin-left: auto;
-    justify-self: flex-end;
-    padding-right: 20px; 
+.material-element {
+  width: 50%;
+  text-align: left;
+  padding: 5px 0 10px 0;
 }
 
-.picklist-element{
-    text-align: left;
-    padding: 4px 0 4px 16px;
+.graytext {
+  color: gray;
 }
 
-// ::ng-deep dx-select-box.dx-widget.dx-dropdowneditor{
-//     height:32px;
-//     border: none;
-//     border-radius: 0px;
+.edit-element {
+  width: 50%;
+  text-align: left;
+  padding: 4px 0 4px 16px;
+}
 
-//     & .dx-dropdowneditor-input-wrapper{
-//         height:32px;
+#btnRemoveSystemTop { 
+ margin-left: 193px;
+}
 
-//         & .dx-texteditor-container{
-//             height:32px;
 
-//             & input.dx-texteditor-input{
-//                 height:32px;
-//                 min-height: 32px;
 
-//                 border: 1px solid #E2E2E7;
-//                 border-radius: 0px;
+.system-color-type {
+  display: flex;   
+}
 
-//                 &:focus{
-//                     border-bottom: 2px solid #197CB6;
-//                 }
-//             }
-//         }
-//     }
-// }
+.system-color-holder{
+  padding-right: 4px;
+}
+
+.edit-body {
+  background-color: #f3f3f7;
+  
+}
+
+.system-controls {
+  border-top: 1px solid #e2e2e7;
+  padding: 16px;
+}
+
+.system-buttons {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+
+  & .dx-button {
+    width: 172px;
+  }
+
+  & #btnCancelSystem {
+    margin-right: 16px;
+  }
+}
+
+.validation-div{
+  padding: 10px 178px 0 0;
+}
+
+.update-color-name {
+  display: flex;
+  align-items: center;
+  padding: 23px 0px 15px 25px
+}
+
+.color-swatch {
+  height: 16px;
+  width: 16px;
+  border-radius: 2px;
+  margin-right: 16px;
+}
+
+.static-estimate-name {
+  color: #3E3D4C;
+  font-size: 14px;	
+  font-weight: 600;	
+  line-height: 19px;
+}
+
+.edit-pencil {
+  margin-left: auto;
+  justify-self: flex-end;
+  padding-right: 20px;
+}
+
+.add-system-div{
+  height:66px;
+  padding: 16px 24px;
+  display: flex;   
+  
+  
+}
