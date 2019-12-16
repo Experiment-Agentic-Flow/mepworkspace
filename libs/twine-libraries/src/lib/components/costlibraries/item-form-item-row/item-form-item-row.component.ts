@@ -698,8 +698,16 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             const patch = new JsonPatch();
             costCenters.forEach(costCenter => {
                 const costPath = FieldUtils.composeCostPath(costType, costCenter);
-    
-                patch.remove(costPath);
+                let replaceWithEmptyInsteadOfRemove = true;
+                if (replaceWithEmptyInsteadOfRemove) {
+                    const costItem = {};
+                    costItem[nameof<CostDto>("costTypeId")] = "";
+                    
+                    patch.replace(costPath, costItem);
+                } else {
+
+                    patch.remove(costPath);
+                }
             });
     
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
