@@ -1,57 +1,55 @@
-<ng-container *transloco="let t">
-  <div class="form tree-view">
-    <label id="productLineLabel" class="property-label">{{
-      t(productline)
-    }}</label>
-    <dx-text-box
-      id="treeview-text-box"
-      *ngIf="!selectedProductLine.id"
-      class="dx-list-search"
-      [ngClass]="{
-        'border-red': noResultsDisplayed()
-      }"
-      valueChangeEvent="keyup"
-      [showClearButton]="true"
-      (onEnterKey)="tryToSelect(false)"
-      [(value)]="searchValue"
-      (onFocusOut)="tryToSelect(true)"
-      (onKeyDown)="keyDownEvent($event)"
-      placeholder="{{ t('search/select') }}"
-      [focusStateEnabled]="!noProductLinesDisplayed()"
-      [disabled]="noProductLines()"
-    ></dx-text-box>
-    <dx-text-box
-      placeholder="{{ t('search/select') }}"
-      *ngIf="selectedProductLine.id"
-      class="dx-list-select dx-list-search"
-      [showClearButton]="true"
-      [value]="selectedProductLine.name"
-      valueChangeEvent="keyup"
-      (onValueChanged)="onRemove($event)"
-      (onKeyDown)="keyDownEvent($event)"
-    ></dx-text-box>
-    <dx-tree-view
-      id="tree-view-list"
-      class="tree"
-      [items]="manufacturers"
-      [animationEnabled]="false"
-      [searchValue]="searchValue"
-      searchMode="contains"
-      itemsExpr="productLineList"
-      displayExpr="name"
-      [searchExpr]="['name', 'tags']"
-      (onItemClick)="selectItem($event)"
-      [noDataText]="
-        showLoadingScreenOnTreeView ? ' ' : t(noProductLinesAvailable)
-      "
-      (itemsChange)="resetList()"
-      [focusStateEnabled]="!noProductLinesDisplayed()"
-      appTreeViewDirective
-    ></dx-tree-view>
-    <contentselectorworkspacenew-loading-screen
-      *ngIf="showLoadingScreenOnTreeView"
-      class="show-loading-tree"
-    >
-    </contentselectorworkspacenew-loading-screen>
-  </div>
-</ng-container>
+<div class="form tree-view" *transloco="let t">
+  <label id="productLineLabel" class="property-label">{{
+    t(productline)
+  }}</label>
+  <dx-text-box
+    id="treeview-text-box"
+    *ngIf="!selectedProductLine.id"
+    class="dx-list-search"
+    [ngClass]="{
+      'border-red': noResultsDisplayed()
+    }"
+    valueChangeEvent="keyup"
+    [showClearButton]="true"
+    (onEnterKey)="tryToSelect(false)"
+    [(value)]="searchValue"
+    (onFocusOut)="tryToSelect(true)"
+    (onKeyDown)="keyDownEvent($event)"
+    placeholder="{{ t('search/select') }}"
+    [focusStateEnabled]="!noProductLinesDisplayed()"
+    [disabled]="noProductLines()"
+  ></dx-text-box>
+  <dx-text-box
+    placeholder="{{ t('search/select') }}"
+    *ngIf="selectedProductLine.id"
+    class="dx-list-select dx-list-search"
+    [showClearButton]="true"
+    [value]="selectedProductLine.name"
+    valueChangeEvent="keyup"
+    (onValueChanged)="onRemove($event)"
+    (onKeyDown)="keyDownEvent($event)"
+  ></dx-text-box>
+  <dx-tree-view
+    id="tree-view-list"
+    class="tree"
+    [items]="manufacturers"
+    [animationEnabled]="false"
+    [searchValue]="searchValue"
+    searchMode="contains"
+    itemsExpr="productLineList"
+    displayExpr="name"
+    [searchExpr]="['name', 'tags']"
+    (onItemClick)="selectItem($event)"
+    [noDataText]="
+      showLoadingScreenOnTreeView ? ' ' : t(noProductLinesAvailable)
+    "
+    (itemsChange)="resetList()"
+    [focusStateEnabled]="!noProductLinesDisplayed()"
+    appTreeViewDirective
+  ></dx-tree-view>
+  <contentselectorworkspacenew-list-loading-screen
+    *ngIf="showLoadingScreenOnTreeView"
+    class="show-loading-tree"
+  >
+  </contentselectorworkspacenew-list-loading-screen>
+</div>

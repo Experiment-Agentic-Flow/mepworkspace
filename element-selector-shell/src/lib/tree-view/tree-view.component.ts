@@ -2,10 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Store, select } from '@ngrx/store';
-import { Subscription } from 'rxjs';
 
 import {
   Manufacturer,
@@ -13,7 +12,7 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
+import { TreeViewDirective } from '@contentselectorworkspacenew/es/util';
 import {
   keyCodes,
   keyEvent,
