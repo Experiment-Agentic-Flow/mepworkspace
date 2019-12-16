@@ -7,7 +7,7 @@ import { McaaAuthenticationFailPage } from "../pages/mcaa-authentication-fail.pa
 import { clickCreateEstimateOrCreateFirstEstimateButton } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { CreateEstimatePopUpPage } from "../../estimates/pages/create-estimate-pop-up.page";
 
-describe('MCAA Authentication Fail Tests', () => {
+describe('Spec03 - MCAA Authentication Fail Tests', () => {
   const indexPage = new HoneycombIndexPage();
   const userSettingsPage = new UserSettingsPage();
   const enterMcaaTokenPopUpPage = new EnterMcaaTokenPopUpPage();
@@ -15,7 +15,6 @@ describe('MCAA Authentication Fail Tests', () => {
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
 
   beforeAll(async (done) => {
-    await browser.waitForAngularEnabled(false);
     await loginIfUserIsNotAlreadyLoggedIn();
     done();
   })
