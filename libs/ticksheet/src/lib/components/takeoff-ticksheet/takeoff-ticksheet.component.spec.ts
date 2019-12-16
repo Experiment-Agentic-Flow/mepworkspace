@@ -40,6 +40,7 @@ class MepJobItemTestDoubleComponent {
 class MepNewSizeTestDoubleComponent {
   @Input() sizeData;
   @Input() sizeLov;
+  @Input() currencySymbol$;
 }
 
 @Component({ selector: 'mep-new-item', template: '' })
