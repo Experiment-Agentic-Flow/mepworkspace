@@ -4,22 +4,26 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LoadingScreenComponent } from './loading-screen.component';
+import { ListLoadingScreenComponent } from './list-loading-screen';
 
 describe('LoadingScreenComponent', () => {
-  let component: LoadingScreenComponent;
-  let fixture: ComponentFixture<LoadingScreenComponent>;
+  let component: ListLoadingScreenComponent;
+  let fixture: ComponentFixture<ListLoadingScreenComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [LoadingScreenComponent]
+      declarations: [ListLoadingScreenComponent]
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(LoadingScreenComponent);
+    fixture = TestBed.createComponent(ListLoadingScreenComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
   });
 
   afterEach(() => {

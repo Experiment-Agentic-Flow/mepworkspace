@@ -4,11 +4,7 @@
 
 import { Component, OnInit, Input } from '@angular/core';
 import { Lightbox } from 'ngx-lightbox';
-interface Album {
-  src: string;
-  caption: string;
-  thumb: string;
-}
+import { Album } from '../../models/album.model';
 
 @Component({
   selector: 'contentselectorworkspacenew-lightbox',

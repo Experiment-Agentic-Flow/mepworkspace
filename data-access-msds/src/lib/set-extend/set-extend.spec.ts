@@ -8,31 +8,130 @@ import './set-extend';
 
 describe('Set extensions', () => {
   let set: Set<Value> = new Set<Value>([
-    { value: 'aaa', sortingValue: '10inch' },
-    { value: '1aaa', sortingValue: undefined },
-    { value: '101' },
-    { value: '' },
-    { value: 'aaa', sortingValue: '10inches' },
-    { value: 'aaa', sortingValue: '1aaaa' },
-    { value: 'bbb', sortingValue: '10inch' },
-    { value: 'aaa', sortingValue: '10' }
+    {
+      value: 'aaa',
+      sortingValue: '10inch',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: '1aaa',
+      sortingValue: undefined,
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: '101',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: '',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'aaa',
+      sortingValue: '10inches',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'aaa',
+      sortingValue: '1aaaa',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'bbb',
+      sortingValue: '10inch',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'aaa',
+      sortingValue: '10',
+      dictionary: [],
+      disabled: false
+    }
   ]);
   const expectedSortedSet: Set<Value> = new Set<Value>([
-    { value: '1aaa', sortingValue: undefined },
-    { value: 'aaa', sortingValue: '1aaaa' },
-    { value: 'aaa', sortingValue: '10' },
-    { value: 'aaa', sortingValue: '10inch' },
-    { value: 'bbb', sortingValue: '10inch' },
-    { value: 'aaa', sortingValue: '10inches' },
-    { value: '101' },
-    { value: '' }
+    {
+      value: '1aaa',
+      sortingValue: undefined,
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'aaa',
+      sortingValue: '1aaaa',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'aaa',
+      sortingValue: '10',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'aaa',
+      sortingValue: '10inch',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'bbb',
+      sortingValue: '10inch',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'aaa',
+      sortingValue: '10inches',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: '101',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: '',
+      dictionary: [],
+      disabled: false
+    }
   ]);
   const addvalueSet: Set<Value> = new Set<Value>([
-    { value: '1aaa', sortingValue: undefined },
-    { value: 'aaa', sortingValue: '10inches' },
-    { value: 'bbb', sortingValue: '10inch' },
-    { value: '101' },
-    { value: '' }
+    {
+      value: '1aaa',
+      sortingValue: undefined,
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'aaa',
+      sortingValue: '10inches',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: 'bbb',
+      sortingValue: '10inch',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: '101',
+      dictionary: [],
+      disabled: false
+    },
+    {
+      value: '',
+      dictionary: [],
+      disabled: false
+    }
   ]);
 
   it('SortTest', () => {

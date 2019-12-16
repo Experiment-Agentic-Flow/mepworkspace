@@ -232,7 +232,7 @@ mep-issue-overview {
   }
 
   .extended-info-box {
-    height: 70px;
+    min-height: 70px;
     padding: 5px;
     border: 2px solid $col_gray_3;
     background-color: $col_gray_half;

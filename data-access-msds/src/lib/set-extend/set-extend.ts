@@ -32,7 +32,7 @@ Set.prototype.sort = function(this: Set<any>): Set<any> {
     })
   );
 };
-
+// TODO: make this generic
 Set.prototype.addValue = function(this: Set<Value>, value: Value): Set<Value> {
   let validObjectToAdd = true;
   this.forEach(item => {
