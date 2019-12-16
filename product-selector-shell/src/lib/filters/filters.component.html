@@ -34,6 +34,7 @@
     <div class="filter-label">{{ t('category') }}</div>
     <div>
       <dx-select-box
+        *ngIf="!showCategoriesLoadingScreen"
         #category
         class="input"
         id="categoriesClearButton"
@@ -55,12 +56,23 @@
         (onValueChanged)="selectCategory($event)"
       >
       </dx-select-box>
+      <div
+        *ngIf="showCategoriesLoadingScreen"
+        class="filter-loading-screen-container"
+      >
+        <contentselectorworkspacenew-dropdown-loading-screen
+          loadingPhrase="Loading"
+          class="filter-loading-screen"
+        >
+        </contentselectorworkspacenew-dropdown-loading-screen>
+      </div>
     </div>
   </div>
   <div class="dx-field">
     <div class="filter-label">{{ t('manufacturers') }}</div>
     <div>
       <dx-tag-box
+        *ngIf="!showManufacturersLoadingScreen"
         #manufacturer
         [dataSource]="manufacturers"
         displayExpr="name"
@@ -82,12 +94,23 @@
         [value]="currentManufacturers"
         (onValueChanged)="selectManufacturers($event)"
       ></dx-tag-box>
+      <div
+        *ngIf="showManufacturersLoadingScreen"
+        class="filter-loading-screen-container"
+      >
+        <contentselectorworkspacenew-dropdown-loading-screen
+          loadingPhrase="Loading"
+          class="filter-loading-screen"
+        >
+        </contentselectorworkspacenew-dropdown-loading-screen>
+      </div>
     </div>
   </div>
   <div class="dx-field">
     <div class="filter-label">{{ t('diameter') }}</div>
     <div>
       <dx-select-box
+        *ngIf="!showDiametersLoadingScreen"
         #diameter
         [dataSource]="groupedDiameters"
         placeholder="{{ t('search/select') }}"
@@ -105,6 +128,16 @@
         [grouped]="true"
         displayExpr="value"
       ></dx-select-box>
+      <div
+        *ngIf="showDiametersLoadingScreen"
+        class="filter-loading-screen-container"
+      >
+        <contentselectorworkspacenew-dropdown-loading-screen
+          loadingPhrase="Loading"
+          class="filter-loading-screen"
+        >
+        </contentselectorworkspacenew-dropdown-loading-screen>
+      </div>
     </div>
   </div>
 </ng-container>

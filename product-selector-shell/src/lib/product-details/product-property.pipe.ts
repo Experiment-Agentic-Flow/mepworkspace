@@ -8,10 +8,10 @@ import { TranslocoService } from '@ngneat/transloco';
 @Pipe({ name: 'productproperty' })
 export class PropertyPipe implements PipeTransform {
   private readonly noPropValue = '-';
-  private unknown = '';
+  private unknown = 'unknown';
 
   constructor(private readonly translateService: TranslocoService) {
-    this.translateService.selectTranslate('unknown').subscribe((translation) => {
+    this.translateService.selectTranslate(this.unknown).subscribe((translation) => {
       this.unknown = translation;
     });
   }

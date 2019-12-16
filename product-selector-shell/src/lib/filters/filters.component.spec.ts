@@ -29,6 +29,7 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { keyCodes } from '@contentselectorworkspacenew/ps/util';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -45,10 +46,23 @@ describe('FiltersComponent', () => {
     { id: 'id_manufacturer_2', name: 'manufacturer_2' }
   ];
 
-  const testDiameters: Set<Value> = new Set<Value>([
-    { type: 'DN', value: 'DN15', sortingValue: 12 },
-    { type: 'Milimeters', value: '40', sortingValue: 40 }
-  ]);
+  const testDiameters: Array<Value> = [
+    {
+      type: 'DN',
+      value: 'DN15',
+      sortingValue: 12,
+      dictionary: [{ category: 'PUMP', manufacturer: 'Wilo' }],
+
+      disabled: false
+    },
+    {
+      type: 'Milimeters',
+      value: '40',
+      sortingValue: 40,
+      dictionary: [{ category: 'DOUBLEPUMP', manufacturer: 'Grundfos' }],
+      disabled: true
+    }
+  ];
 
   const initialState = {
     Filters: {
@@ -56,9 +70,12 @@ describe('FiltersComponent', () => {
       manufacturers: [],
       diameters: [],
 
-      selectedCategory: null,
-      selectedManufacturers: null,
-      selectedDiameter: null
+      selectedCategory: undefined,
+      selectedManufacturers: [],
+      selectedDiameter: undefined,
+      showCategoriesLoadingScreen: false,
+      showManufacturersLoadingScreen: false,
+      showDiametersLoadingScreen: false
     },
     Error: {
       error: null
@@ -74,7 +91,8 @@ describe('FiltersComponent', () => {
         DxTextBoxModule,
         DxTagBoxModule,
         DxAutocompleteModule,
-        SharedUtilsPipesMarkTextModule
+        SharedUtilsPipesMarkTextModule,
+        SharedLoadingScreenModule
       ],
       declarations: [FiltersComponent],
       providers: [provideMockStore({ initialState })]
@@ -85,8 +103,9 @@ describe('FiltersComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     // Create the input element. Use a copy of it.
+    // TODO: will be refactored in red_margins fix
     inputElement = Object.assign(
-      fixture.debugElement.query(By.css('.input')).nativeElement
+      fixture.debugElement.query(By.css('.filters-container')).nativeElement
     );
   });
 
@@ -119,7 +138,10 @@ describe('FiltersComponent', () => {
         spyOn((component as any).filtersStore, 'pipe').and.returnValues(
           of(categories),
           of(manufacturers),
-          of(diameters)
+          of(diameters),
+          of(false),
+          of(false),
+          of(false)
         );
         spyOn(
           (component as any).filterService,
@@ -144,7 +166,10 @@ describe('FiltersComponent', () => {
     spyOn((component as any).filtersStore, 'pipe').and.returnValues(
       of(FiltersComponentDataMocks.categoriesFromStore),
       of(FiltersComponentDataMocks.manufacturers),
-      of(FiltersComponentDataMocks.diameters)
+      of(FiltersComponentDataMocks.diameters),
+      of(false),
+      of(false),
+      of(false)
     );
 
     spyOn(
@@ -164,20 +189,10 @@ describe('FiltersComponent', () => {
   });
 
   using
-    .cases(
-      ['Danfoss', 'Danfos', 1, null, null, null],
-      ['Dan', 'Dan', 0, undefined, [], undefined]
-    )
+    .cases(['Danfoss', 'Danfos', 1], ['Dan', 'Dan', 0])
     .it(
       'test TextBox value changed event',
-      (
-        value,
-        previousValue,
-        expectedNumberOfCalls,
-        expectedCurrentCategory,
-        expectedCurrentManufacturers,
-        expectedCurrentDiameter
-      ) => {
+      (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
           () => { }
         );
@@ -192,11 +207,9 @@ describe('FiltersComponent', () => {
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
           expectedNumberOfCalls
         );
-        expect(component.currentCategory).toEqual(expectedCurrentCategory);
-        expect(component.currentManufacturers).toEqual(
-          expectedCurrentManufacturers
-        );
-        expect(component.currentDiameter).toEqual(expectedCurrentDiameter);
+        expect(component.currentCategory).toBeUndefined();
+        expect(component.currentManufacturers).toEqual([]);
+        expect(component.currentDiameter).toBeUndefined();
       }
     );
 
@@ -231,7 +244,7 @@ describe('FiltersComponent', () => {
           return inputElement;
         });
 
-        component.inputValueChangeForDropwdowns(event, testCategories);
+        component.inputValueChangeForDropdowns(event, testCategories);
 
         const expectedLength = initialClassListLength + adjustEventClassList;
         expect(component.currentEvent.length).toEqual(expectedLength);
@@ -349,7 +362,10 @@ describe('FiltersComponent', () => {
         };
         component.selectCategory(event);
 
+        expect(component.currentManufacturers).toEqual([]);
+        expect(component.currentDiameter).toBeUndefined();
         expect((component as any).filtersStore).toBeTruthy();
+
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
           expectedNumberOfCalls
         );
@@ -387,6 +403,7 @@ describe('FiltersComponent', () => {
         };
         component.selectManufacturers(event);
 
+        expect(component.currentDiameter).toBeUndefined();
         expect((component as any).filtersStore).toBeTruthy();
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
           expectedNumberOfCalls

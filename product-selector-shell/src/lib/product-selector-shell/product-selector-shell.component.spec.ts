@@ -25,6 +25,7 @@ import { PropertyPipe } from '../product-details/product-property.pipe';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { ErrorHandler } from '@angular/core';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 const initialState = {
   Error: {
@@ -35,9 +36,9 @@ const initialState = {
     manufacturers: [],
     diameters: [],
 
-    selectedCategory: null,
-    selectedManufacturers: null,
-    selectedDiameter: null
+    selectedCategory: undefined,
+    selectedManufacturers: [],
+    selectedDiameter: undefined
   },
   Products: {
     products: [],
@@ -71,7 +72,8 @@ describe('ProductSelectorShellComponent', () => {
         DxScrollViewModule,
         DxAutocompleteModule,
         SharedButtonsModule,
-        SharedUtilsPipesMarkTextModule
+        SharedUtilsPipesMarkTextModule,
+        SharedLoadingScreenModule
       ],
       providers: [
         ErrorHandlerService,
