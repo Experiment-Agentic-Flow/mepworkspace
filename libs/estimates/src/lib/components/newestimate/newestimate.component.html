@@ -6,6 +6,13 @@
       <dxo-label [visible]="false"></dxo-label>
     </dxi-item>
 
+    <dxi-item *ngIf="isExistingEstimate" dataField="status" cssClass="form-row" editorType="dxSelectBox" [label]="{text: Status}"
+        [editorOptions]="{
+          items: statusList,
+          displayExpr: 'value',
+          valueExpr: 'key' }">
+    </dxi-item>
+
     <dxi-item dataField="name" cssClass="form-row" [label]="{text:  'estimates.estimateName' | transloco}" id="txtEstimateName" #nameTextBox>
       <dxi-validation-rule type="required" message="{{'estimates.estimateNameRequired' | transloco}}"></dxi-validation-rule>
       <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateNameNotTaken"

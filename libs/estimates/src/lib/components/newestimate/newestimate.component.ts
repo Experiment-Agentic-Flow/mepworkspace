@@ -46,11 +46,16 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   localizationLanguage = "en-US";
 
   statusTypeRecord: statusRecord = {
-    'Draft': 'Draft',
-    'Lost': 'Lost',
-    'Pending': 'Pending',
-    'Won': 'Won'
-  }
+    Draft: this.translocoService.translate("status.draft"),
+    Lost: this.translocoService.translate("status.lost"),
+    Pending: this.translocoService.translate("status.pending"),
+    Won: this.translocoService.translate("status.won")
+  };
+
+  statusList = Object.entries(this.statusTypeRecord).map(([statusKey, statusValue]) => {
+    return { key: statusKey, value: statusValue };
+  });
+
 
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
@@ -246,7 +251,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         //devnote: keep this console log as we're using it to determine why
         //multiple estimates can sometimes get created on a single create estimate
         console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
-        this.estimateViewModel.status = this.statusTypeRecord.Draft;
+        this.estimateViewModel.status = Object.keys(this.statusTypeRecord).filter(key => key === 'Draft')[0];
         this.estimateFacade.createEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate created', 'success');
       }
