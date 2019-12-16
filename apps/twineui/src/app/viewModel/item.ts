@@ -55,7 +55,15 @@ export class ItemVM {
             Object.keys(dto.costs).forEach(costTypeCode => {
                 const costDto = dto.costs[costTypeCode];
                 if (costDto) {
-                    vm.costs[costTypeCode] = CostVM.fromDto(costDto, systemWbsTypes, systemCostTypes, costCenters);
+                    let cost = CostVM.fromDto(costDto, systemWbsTypes, systemCostTypes, costCenters);
+                    if ( ! cost.costType) {
+                        console.log("Cost Item for '" + costTypeCode + "' has no costType.  costTypeId is:" + costDto.costTypeId);
+                        cost.costType = systemCostTypes.firstOrDefault(ct => ct.code == costTypeCode);
+                        if ( cost.costType)
+                            console.log("Cost Item '" + costTypeCode + "' has been reconnected with its costType.  costTypeId is:" + cost.costType);
+                    }
+
+                    vm.costs[costTypeCode] = cost;
                 }
             });
         }
