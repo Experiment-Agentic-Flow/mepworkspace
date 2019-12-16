@@ -1,3 +1,4 @@
+@import '../../../../../apps/hcui/src/styles/variables.scss';
 #region {
   padding-top: 60px;
   h1 {
@@ -9,7 +10,11 @@
     color: #363545;
     line-height: 24px;
   }
+  #btnContinue{
+    background-color: $trimble_blue_default;
+    width: 150px;
+  }
 }
 ::ng-deep #region .dx-button-mode-contained.dx-button-default {
-  background-color: #0d6aa8;
+  background-color: $trimble_blue_default;
 }
