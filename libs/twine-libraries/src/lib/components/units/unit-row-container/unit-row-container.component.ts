@@ -184,6 +184,7 @@ export class UnitRowContainerComponent implements OnInit {
     if (!this.isDisabled && !this.unit.unitHasError) {
       if (this.unit.isNewUnit) {
         this.unit.isCreateSave = true;
+        this.unit.unit.definition = this.getDefinition(this.unit);
         this.unitsFacade.createUnit(this.unit.toUnitVM().toDto());
       } else {
         this.applyChanges(this.unit);
@@ -220,11 +221,7 @@ export class UnitRowContainerComponent implements OnInit {
         patch.replace('defaultConversionUnitID', unit.defaultConversionUnitID);
       }
 
-      let utf = new UnitOfMeasureToFrom();
-      utf.fromFactor = unit.sourceValueLogic.floatingPointValue;
-      utf.toFactor = unit.targetValueLogic.floatingPointValue;
-      utf.toCode = this.allUnits.find(u => u.unit.id == unit.targetUnitID).unit.unit;
-      let definition = utf.toDefinition();
+      let definition = this.getDefinition(unit);
 
       if (definition !== unit.unit.definition) {
         patch.replace('definition', (unit.unit.definition = definition));
@@ -607,5 +604,14 @@ export class UnitRowContainerComponent implements OnInit {
         return !unit.unit.isDeleted && (unit.defaultConversionUnitID === this.unit.unit.id || utf.toCode === this.unit.unit.unit);
       });
     }
+  }
+
+  getDefinition(unit: EditingUnitRow): string {
+    let utf = new UnitOfMeasureToFrom();
+    utf.fromFactor = unit.sourceValueLogic.floatingPointValue;
+    utf.toFactor = unit.targetValueLogic.floatingPointValue;
+    utf.toCode = this.allUnits.find(u => u.unit.id == unit.targetUnitID).unit.unit;
+
+    return utf.toDefinition();
   }
 }
