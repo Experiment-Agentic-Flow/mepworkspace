@@ -31,7 +31,7 @@ export class FiltersComponent implements OnInit {
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
   groupedDiameters: DataSource;
-  diametersSet: Set<Value>;
+  diametersSet: Array<Value>;
 
   currentEvent: DOMTokenList;
   dropdownContent: DOMTokenList;
@@ -46,6 +46,10 @@ export class FiltersComponent implements OnInit {
   searchExprOption: any = 'name';
   searchTimeoutOption = 200;
   minSearchLengthOption = 0;
+
+  showCategoriesLoadingScreen: boolean;
+  showManufacturersLoadingScreen: boolean;
+  showDiametersLoadingScreen: boolean;
 
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
@@ -79,29 +83,32 @@ export class FiltersComponent implements OnInit {
       });
 
     this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
-      this.diametersSet = new Set<Value>();
-
       if (!data) {
         return;
       }
+      this.diametersSet = Query(data)
+        .sortBy(nameof<Value>('sortingValue'))
+        .toArray();
+      this.groupedDiameters = this.groupDiameters(this.diametersSet);
+    });
 
-      data.forEach(diam => {
-        const d1SortingValue = diam[util.readD1];
-        const d1Value = diam[util.readD1Description];
-
-        if (d1SortingValue && d1Value) {
-          const value = {
-            value: d1Value,
-            sortingValue: d1SortingValue
-          };
-          this.diametersSet.addValue(value);
-        }
+    this.filtersStore
+      .pipe(select(fromPSState.getCategoriesLoadingScreen))
+      .subscribe(showState => {
+        this.showCategoriesLoadingScreen = showState;
       });
 
-      this.groupedDiameters = this.groupDiameters(
-        Array.from(this.diametersSet.sort())
-      );
-    });
+    this.filtersStore
+      .pipe(select(fromPSState.getManufacturersLoadingScreen))
+      .subscribe(showState => {
+        this.showManufacturersLoadingScreen = showState;
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getDiametersLoadingScreen))
+      .subscribe(showState => {
+        this.showDiametersLoadingScreen = showState;
+      });
   }
 
   /**
@@ -113,8 +120,8 @@ export class FiltersComponent implements OnInit {
     }
     if (event.value !== event.previousValue) {
       this.currentCategory = event.value;
-      this.currentManufacturers = null;
-      this.currentDiameter = null;
+      this.currentManufacturers = [];
+      this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeCategory({
           newCategory: event.value
@@ -132,7 +139,7 @@ export class FiltersComponent implements OnInit {
     }
     if (event.value !== event.previousValue) {
       this.currentManufacturers = event.value;
-      this.currentDiameter = null;
+      this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeManufacturers({
           newManufacturers: event.value
@@ -160,7 +167,7 @@ export class FiltersComponent implements OnInit {
       ? event.value.sortingValue
         ? event.value.sortingValue
         : event.value.value
-      : null;
+      : undefined;
     this.filtersStore.dispatch(
       fromPSShellAction.changeDiameter({
         newDiameter
@@ -174,9 +181,9 @@ export class FiltersComponent implements OnInit {
   onSearch(event: any) {
     if (event.value !== event.previousValue) {
       this.searchInput = event.value;
-      this.currentCategory = null;
-      this.currentManufacturers = null;
-      this.currentDiameter = null;
+      this.currentCategory = undefined;
+      this.currentManufacturers = [];
+      this.currentDiameter = undefined;
       this.filtersStore.dispatch(
         fromPSShellAction.changeTextSearch({
           newSearchedWord: event.value
@@ -191,7 +198,7 @@ export class FiltersComponent implements OnInit {
   /**
    * Input value change for dropdowns (categories and manufacturers)
    */
-  inputValueChangeForDropwdowns(event: any, items: any[]) {
+  inputValueChangeForDropdowns(event: any, items: any[]) {
     this.currentEvent = event.element.classList;
     this.dropdownContent = document.querySelector(
       util.dropdownContent

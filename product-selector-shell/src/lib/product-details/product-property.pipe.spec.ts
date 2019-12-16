@@ -4,23 +4,27 @@
 
 import { PropertyPipe } from './product-property.pipe';
 import { using } from 'jasmine-test-cases';
-import { TranslocoService, TranslocoTestingModule, TranslocoConfig } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TestBed, getTestBed } from '@angular/core/testing';
 
 describe('PropertyPipe', () => {
   let injector: TestBed;
   let pipe: PropertyPipe;
-  let translateService: TranslocoService;
+  let service: TranslocoService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule]
-    });
+    }).compileComponents();
 
     injector = getTestBed();
-    translateService = injector.get(TranslocoService);
+    service = injector.get(TranslocoService);
 
-    pipe = new PropertyPipe(translateService);
+    pipe = new PropertyPipe(service);
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
   });
 
   it('should create', () => {

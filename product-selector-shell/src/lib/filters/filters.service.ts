@@ -6,7 +6,11 @@ import { Injectable } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 
-import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  FilterItem,
+  Manufacturer,
+  Value
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import {
   pumpsCategories,
   pumpCategory,
@@ -22,11 +26,70 @@ export class FiltersService {
 
   loadCategories(): Observable<Array<string>> {
     const categories =
-      UserConfig.category === pumpCategory
-        ? pumpsCategories
-        : valvesCategories;
+      UserConfig.category === pumpCategory ? pumpsCategories : valvesCategories;
 
     return of(categories);
+  }
+
+  setDisableManufacturers(
+    manufacturers: Manufacturer[],
+    selectedCategory: string
+  ) {
+    manufacturers.forEach(manufacturer => {
+      if (manufacturer && manufacturer.categories) {
+        manufacturer.disabled =
+          !!selectedCategory && !manufacturer.categories.has(selectedCategory);
+      }
+    });
+    return of(manufacturers);
+  }
+
+  setDisableDiameters(
+    diameters: Array<Value>,
+    selectedCategory: string,
+    selectedManufacturers: string[]
+  ) {
+    diameters.forEach(diameter => {
+      switch (true) {
+        case !selectedCategory && !selectedManufacturers: {
+          diameter.disabled = false;
+          break;
+        }
+        case selectedCategory && !!selectedManufacturers: {
+          diameter.disabled =
+            diameter.dictionary.filter(d => d.category === selectedCategory)
+              .length === 0;
+          break;
+        }
+        case !selectedCategory && selectedManufacturers.length > 0: {
+          diameter.disabled =
+            diameter.dictionary.filter(d =>
+              selectedManufacturers.includes(d.manufacturer)
+            ).length === 0;
+          break;
+        }
+        case selectedCategory && selectedManufacturers.length > 0: {
+          const ar = [];
+          selectedManufacturers.forEach(man => {
+            ar.push({ category: selectedCategory, manufacturer: man });
+          });
+
+          // TODO: move this in shared
+          diameter.disabled =
+            diameter.dictionary.filter(i => {
+              return ar.some(j => {
+                return !Object.keys(j).some(prop => {
+                  return i[prop] !== j[prop];
+                });
+              });
+            }).length === 0;
+          break;
+        }
+        default:
+          diameter.disabled = false;
+      }
+    });
+    return of(diameters);
   }
 
   translateCategories(rawCategories: Array<string>): Array<FilterItem> {

@@ -52,11 +52,7 @@ export class PSEffects {
    */
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        actions.loadCategoriesSuccess,
-        actions.changeCategory,
-        actions.changeDiameter
-      ),
+      ofType(actions.loadCategoriesSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
@@ -86,11 +82,7 @@ export class PSEffects {
    */
   loadDiameters$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        actions.loadCategoriesSuccess,
-        actions.changeCategory,
-        actions.changeManufacturers
-      ),
+      ofType(actions.loadCategoriesSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
@@ -143,6 +135,61 @@ export class PSEffects {
   );
 
   /**
+   * Set disable property on manufacturers$ of pseffects
+   */
+  setDisableMPropertyOnManufacturersSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeCategory),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.filtersService
+          .setDisableManufacturers(store.manufacturers, store.selectedCategory)
+          .pipe(
+            map(manufacturersQueryResult =>
+              actions.setDisablePropertyOnManufacturersSuccess({
+                manufacturers: manufacturersQueryResult
+              })
+            )
+          )
+      ),
+      catchError(error => {
+        error = { message: error.message, stack: error.stack };
+        return of(actions.displayError({ newError: error }));
+      })
+    )
+  );
+
+  /**
+   * Set disable property on diameters$ of pseffects
+   */
+  setDisableMPropertyOnDiametersSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeCategory, actions.changeManufacturers),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.filtersService
+          .setDisableDiameters(
+            store.diameters,
+            store.selectedCategory,
+            store.selectedManufacturers
+          )
+          .pipe(
+            map(diametersQueryResult =>
+              actions.setDisablePropertyOnDiametersSuccess({
+                diameters: diametersQueryResult
+              })
+            )
+          )
+      ),
+      catchError(error => {
+        error = { message: error.message, stack: error.stack };
+
+        return of(actions.displayError({ newError: error }));
+      })
+    )
+  );
+
+  /**
    * DeselectProduct$ of pseffects
    */
   deselectProduct$ = createEffect(() =>
@@ -157,6 +204,134 @@ export class PSEffects {
         return actions.selectProduct({
           selectedProduct: null
         });
+      })
+    )
+  );
+
+  /**
+   * Categories show loading screen effect
+   */
+  categoriesShowLoadingScreen$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.initializeFilters),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideCategoriesLoadingScreen({
+          showCategoriesLoadingScreen: true
+        });
+      })
+    )
+  );
+
+  /**
+   * Categories hide loading screen effect
+   */
+  categoriesHideLoadingScreen$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadCategoriesSuccess),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideCategoriesLoadingScreen({
+          showCategoriesLoadingScreen: false
+        });
+      })
+    )
+  );
+
+  /**
+   * Manufacturers show loading screen effect
+   */
+  manufacturersShowLoadingScreen$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.initializeFilters),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideManufacturersLoadingScreen({
+          showManufacturersLoadingScreen: true
+        });
+      })
+    )
+  );
+
+  /**
+   * Manufacturers hide loading screen effect
+   */
+  manufacturersHideLoadingScreen$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadManufacturersSuccess),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideManufacturersLoadingScreen({
+          showManufacturersLoadingScreen: false
+        });
+      })
+    )
+  );
+
+  /**
+   * Diameters show loading screen effect
+   */
+  diametersShowLoadingScreen$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.initializeFilters),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideDiametersLoadingScreen({
+          showDiametersLoadingScreen: true
+        });
+      })
+    )
+  );
+
+  /**
+   * Diameters hide loading screen effect
+   */
+  diametersHideLoadingScreen$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadDiametersSuccess),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showHideDiametersLoadingScreen({
+          showDiametersLoadingScreen: false
+        });
+      })
+    )
+  );
+
+  /**
+   * Products show loading screen effect
+   */
+  productsShowLoadingScreen$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        actions.initializeFilters,
+        actions.changeCategory,
+        actions.changeDiameter,
+        actions.changeManufacturers,
+        actions.changeTextSearch
+      ),
+      withLatestFrom(this.store$.select(store => store.Products)),
+      map(([action, store]) => {
+        return actions.showHideProductListLoadingScreen({
+          showProductListLoadingScreen: true
+        });
+      })
+    )
+  );
+
+  /**
+   * Products hide loading screen effect
+   */
+  productsHideLoadingScreen$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadProductsSuccess),
+      withLatestFrom(this.store$.select(store => store.Products)),
+      map(([action, store]) => {
+        return store.showProductListLoadingScreen
+          ? actions.showHideProductListLoadingScreen({
+              showProductListLoadingScreen: false
+            })
+          : actions.noOpAction();
       })
     )
   );

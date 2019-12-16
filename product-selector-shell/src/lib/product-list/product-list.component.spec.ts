@@ -21,6 +21,7 @@ import { PropertyPipe } from '../product-details/product-property.pipe';
 import * as actions from '../+state/ps-shell.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HttpErrorResponse } from '@angular/common/http';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 const initialState = {
   Filters: {
@@ -28,9 +29,9 @@ const initialState = {
     manufacturers: [],
     diameters: [],
 
-    selectedCategory: null,
-    selectedManufacturers: null,
-    selectedDiameter: null
+    selectedCategory: undefined,
+    selectedManufacturers: [],
+    selectedDiameter: undefined
   },
   Products: {
     products: [],
@@ -51,7 +52,8 @@ describe('ProductListComponent', () => {
       imports: [
         DxDataGridModule,
         HttpClientTestingModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
+        SharedLoadingScreenModule
       ],
       providers: [
         {
@@ -76,21 +78,30 @@ describe('ProductListComponent', () => {
 
   using
     .cases(
-      [valvesCategories[0], of(ProductListMocks.manufacturersList), 1, 1],
-      [pumpCategory, of(ProductListMocks.manufacturersList), 1, 1],
-      [valvesCategories[0], of([]), 1, 0]
+      [
+        valvesCategories[0],
+
+        of(ProductListMocks.manufacturersList),
+        of(false),
+        2,
+        1
+      ],
+      [pumpCategory, of(ProductListMocks.manufacturersList), of(false), 2, 1],
+      [valvesCategories[0], of([]), of(false), 2, 0]
     )
     .it(
       'ngOnInit method',
       (
         category,
         manufacturersList,
+        loadProductsLoading,
         numberOfCallsForPipe,
         numberOfCallsForGetEntities
       ) => {
         UserConfig.category = category;
         spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-          manufacturersList
+          manufacturersList,
+          loadProductsLoading
         );
         spyOn(component as any, 'getEntities');
         component.ngOnInit();
@@ -152,7 +163,7 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: component.selectedRowItem
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
 
     component.selectItem(event);
 
@@ -168,9 +179,9 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: { classList: list }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => { });
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => { });
 
     component.selectItem(event);
 
@@ -187,7 +198,7 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
 
     component.selectItem(event);
 

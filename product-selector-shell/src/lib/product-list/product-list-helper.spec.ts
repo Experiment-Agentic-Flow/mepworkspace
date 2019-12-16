@@ -9,13 +9,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductListMocks } from './product-list.mocks';
 import { using } from 'jasmine-test-cases';
 import { stringEmpty, noPropValue } from '@contentselectorworkspacenew/ps/util';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 describe('ProductListHelper', () => {
   let dataService: DataAccessMsdsService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [HttpClientTestingModule, SharedLoadingScreenModule],
       providers: [
         {
           provide: 'msdsApiUrl',
@@ -48,12 +49,16 @@ describe('ProductListHelper', () => {
         {
           name: 'Danfoss',
           id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
-          productLineList: []
+          productLineList: [],
+          categories: new Set<string>(),
+          disabled: false
         },
         {
           name: 'IMI Hydronic Engineering',
           id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-          productLineList: []
+          productLineList: [],
+          categories: new Set<string>(),
+          disabled: false
         }
       ],
       dataService

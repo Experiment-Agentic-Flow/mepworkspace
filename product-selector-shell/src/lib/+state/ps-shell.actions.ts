@@ -3,7 +3,10 @@
  */
 
 import { createAction, props } from '@ngrx/store';
-import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  Manufacturer,
+  Value
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Product } from '@contentselectorworkspacenew/ps/util';
 
 /**
@@ -40,12 +43,22 @@ export const loadManufacturersSuccess = createAction(
   props<{ manufacturers: Manufacturer[] }>()
 );
 
+export const setDisablePropertyOnManufacturersSuccess = createAction(
+  '[Filters] Set disable property on manufacturers success',
+  props<{ manufacturers: Manufacturer[] }>()
+);
+
 /**
  * Load Diameters Success action
  */
 export const loadDiametersSuccess = createAction(
   '[Filters] Load diameters Success',
-  props<{ diameters: number[] }>()
+  props<{ diameters: Array<Value> }>()
+);
+
+export const setDisablePropertyOnDiametersSuccess = createAction(
+  '[Filters] Set disable property on diameters success',
+  props<{ diameters: Array<Value> }>()
 );
 
 /**
@@ -119,3 +132,30 @@ export const suggestionsList = createAction(
   '[Filters] Suggestions',
   props<{ suggestions: Array<string> }>()
 );
+
+/** Show/hide Categories Loading Screen Action */
+export const showHideCategoriesLoadingScreen = createAction(
+  '[Filters] Show/hide categories loading screen',
+  props<{ showCategoriesLoadingScreen: boolean }>()
+);
+
+/** Show/hide Manufacturers Loading Screen Action */
+export const showHideManufacturersLoadingScreen = createAction(
+  '[Filters] Show/hide manufacturers loading screen',
+  props<{ showManufacturersLoadingScreen: boolean }>()
+);
+
+/** Show/hide Diameters Loading Screen Action */
+export const showHideDiametersLoadingScreen = createAction(
+  '[Filters] Show/hide diameters loading screen',
+  props<{ showDiametersLoadingScreen: boolean }>()
+);
+
+/** Show/hide Diameters Loading Screen Action */
+export const showHideProductListLoadingScreen = createAction(
+  '[Products] Show/hide product list loading screen',
+  props<{ showProductListLoadingScreen: boolean }>()
+);
+
+/** No operation Action */
+export const noOpAction = createAction('[General] No Operation Action');

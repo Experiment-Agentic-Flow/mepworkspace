@@ -32,7 +32,8 @@ export class ProductListComponent implements OnInit {
   ) {}
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid: DxDataGridComponent;
-
+  readonly valveLoadingElementNumber = 7;
+  readonly pumpLoadingElementNumber = 8;
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
 
@@ -46,6 +47,8 @@ export class ProductListComponent implements OnInit {
   selectedDiameter: number;
   searchedWord: string;
 
+  showLoadingScreen = false;
+
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === pumpCategory;
     this.filtersStore
@@ -55,6 +58,12 @@ export class ProductListComponent implements OnInit {
         if (data && data.length > 0) {
           this.getEntities();
         }
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getProductListLoadingScreen))
+      .subscribe(showState => {
+        this.showLoadingScreen = showState;
       });
   }
 
